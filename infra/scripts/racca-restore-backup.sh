@@ -1,0 +1,191 @@
+#!/bin/sh
+# ═══════════════════════════════════════════════════════════════════════════════
+#  Racca Supportmi — Restore from Encrypted Backup
+#
+#  Usage:
+#    BACKUP_ENCRYPTION_KEY="mypassword" bash restore-backup.sh <backup-file>
+#
+#  Examples:
+#    # Database restore
+#    BACKUP_ENCRYPTION_KEY="..." restore-backup.sh backups/database/racca-db-20260410-150000.sql.gz.enc
+#
+#    # Uploads restore
+#    BACKUP_ENCRYPTION_KEY="..." restore-backup.sh backups/uploads/racca-uploads-20260410-150000.tar.gz.enc
+#
+#  Environment Variables:
+#    - BACKUP_ENCRYPTION_KEY: Decryption key (required for .enc files)
+#    - DB_USER:               Database user      (default: racca_user)
+#    - DB_NAME:               Database name      (default: racca_production)
+#    - DB_CONTAINER:          Docker container   (default: racca_database)
+#    - UPLOADS_VOLUME:        Docker volume      (default: racca_uploads_data)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+set -eu
+
+BACKUP_FILE="${1:-}"
+BACKUP_ENCRYPTION_KEY="${BACKUP_ENCRYPTION_KEY:-}"
+DB_USER="${DB_USER:-racca_user}"                        # ← racca_user
+DB_NAME="${DB_NAME:-racca_production}"                  # ← racca_production
+DB_CONTAINER="${DB_CONTAINER:-racca_database}"          # ← racca_database
+UPLOADS_VOLUME="${UPLOADS_VOLUME:-racca_uploads_data}"  # ← racca_uploads_data
+
+# Temp files — tracked globally so trap can clean them up
+KEY_FILE=""
+TEMP_DEC=""
+TEMP_SQL=""
+
+cleanup() {
+  [ -n "${KEY_FILE}"  ] && [ -f "${KEY_FILE}"  ] && rm -f "${KEY_FILE}"  || true
+  [ -n "${TEMP_DEC}"  ] && [ -f "${TEMP_DEC}"  ] && rm -f "${TEMP_DEC}"  || true
+  [ -n "${TEMP_SQL}"  ] && [ -f "${TEMP_SQL}"  ] && rm -f "${TEMP_SQL}"  || true
+}
+trap cleanup EXIT INT TERM
+
+# ───────────────────────────────────────────────────────────────────────────────
+#  Validation
+# ───────────────────────────────────────────────────────────────────────────────
+if [ -z "${BACKUP_FILE}" ]; then
+  echo "❌ Usage: BACKUP_ENCRYPTION_KEY='...' $0 <backup-file>"
+  echo ""
+  echo "   Examples:"
+  echo "     BACKUP_ENCRYPTION_KEY='pw' $0 backups/database/racca-db-20260410-150000.sql.gz.enc"
+  echo "     BACKUP_ENCRYPTION_KEY='pw' $0 backups/uploads/racca-uploads-20260410-150000.tar.gz.enc"
+  exit 1
+fi
+
+if [ ! -f "${BACKUP_FILE}" ]; then
+  echo "❌ Backup file not found: ${BACKUP_FILE}"
+  exit 1
+fi
+
+# Detect backup type from filename — racca- prefixed filenames
+case "${BACKUP_FILE}" in
+  *racca-db-*)      BACKUP_TYPE="database" ;;   # ← racca-db-
+  *racca-uploads-*) BACKUP_TYPE="uploads"  ;;   # ← racca-uploads-
+  *)                BACKUP_TYPE="unknown"  ;;
+esac
+
+echo ""
+echo "📦 Racca Restore from backup: ${BACKUP_FILE}"
+echo "   Type:      ${BACKUP_TYPE}"
+echo "   Container: ${DB_CONTAINER}"
+echo "   DB:        ${DB_NAME}"
+echo "   Volume:    ${UPLOADS_VOLUME}"
+echo ""
+
+# ───────────────────────────────────────────────────────────────────────────────
+#  Decryption (if .enc)
+# ───────────────────────────────────────────────────────────────────────────────
+RESTORE_FILE="${BACKUP_FILE}"
+
+case "${BACKUP_FILE}" in
+  *.enc)
+    if [ -z "${BACKUP_ENCRYPTION_KEY}" ]; then
+      echo "❌ Backup is encrypted (.enc) but BACKUP_ENCRYPTION_KEY is not set"
+      exit 1
+    fi
+
+    echo "🔓 Decrypting backup..."
+
+    KEY_FILE="$(mktemp /tmp/restore-key.XXXXXX)"
+    chmod 600 "${KEY_FILE}"
+    printf '%s' "${BACKUP_ENCRYPTION_KEY}" > "${KEY_FILE}"
+
+    TEMP_DEC="$(mktemp /tmp/restore-dec.XXXXXX)"
+    chmod 600 "${TEMP_DEC}"
+
+    if ! openssl enc -d -aes-256-cbc \
+        -in "${BACKUP_FILE}" \
+        -out "${TEMP_DEC}" \
+        -pass "file:${KEY_FILE}" \
+        -md sha256 -pbkdf2 -iter 1000000; then
+      echo "❌ Decryption failed — wrong key, or file is not a PBKDF2-encrypted backup"
+      exit 1
+    fi
+
+    RESTORE_FILE="${TEMP_DEC}"
+    echo "✅ Decrypted successfully"
+    echo ""
+    ;;
+esac
+
+# ───────────────────────────────────────────────────────────────────────────────
+#  Decompression (DB only — uploads stay as tar.gz)
+# ───────────────────────────────────────────────────────────────────────────────
+if [ "${BACKUP_TYPE}" != "uploads" ] && gzip -t "${RESTORE_FILE}" >/dev/null 2>&1; then
+  echo "📂 Decompressing..."
+  TEMP_SQL="$(mktemp /tmp/restore-sql.XXXXXX)"
+  chmod 600 "${TEMP_SQL}"
+  gunzip -c "${RESTORE_FILE}" > "${TEMP_SQL}"
+  RESTORE_FILE="${TEMP_SQL}"
+  echo "✅ Decompressed"
+  echo ""
+fi
+
+# ───────────────────────────────────────────────────────────────────────────────
+#  Restore
+# ───────────────────────────────────────────────────────────────────────────────
+case "${BACKUP_TYPE}" in
+  database)
+    echo "🗂️  Restoring database ${DB_NAME} into container ${DB_CONTAINER}..."
+    echo "⚠️  This will OVERWRITE all existing data. Press Ctrl+C within 5s to abort."
+    sleep 5
+
+    if ! docker exec -i "${DB_CONTAINER}" \
+        psql -v ON_ERROR_STOP=1 -U "${DB_USER}" "${DB_NAME}" < "${RESTORE_FILE}"; then
+      echo "❌ Database restore failed"
+      exit 1
+    fi
+
+    echo ""
+    echo "✅ Database restore complete!"
+    echo "   Database:  ${DB_NAME}"
+    echo "   User:      ${DB_USER}"
+    echo "   Container: ${DB_CONTAINER}"
+    ;;
+
+  uploads)
+    RESTORE_DIR="$(dirname "${RESTORE_FILE}")"
+    RESTORE_NAME="$(basename "${RESTORE_FILE}")"
+    echo "📁 Restoring uploads archive into Docker volume ${UPLOADS_VOLUME}..."
+    echo "⚠️  This will OVERWRITE files in uploads volume ${UPLOADS_VOLUME}. Press Ctrl+C within 5s to abort."
+    sleep 5
+
+    if gzip -t "${RESTORE_FILE}" >/dev/null 2>&1; then
+      TAR_FLAG="-xzf"
+    else
+      TAR_FLAG="-xf"
+    fi
+
+    if ! docker run --rm \
+      -v "${UPLOADS_VOLUME}:/uploads" \
+      -v "${RESTORE_DIR}:/restore:ro" \
+      alpine:3.20 \
+      sh -c "tar ${TAR_FLAG} /restore/${RESTORE_NAME} -C /uploads"; then
+      echo "❌ Uploads restore failed (volume=${UPLOADS_VOLUME})"
+      exit 1
+    fi
+
+    echo ""
+    echo "✅ Uploads restore complete!"
+    echo "   Volume: ${UPLOADS_VOLUME}"
+    ;;
+
+  *)
+    echo "⚠️  Unknown backup type — attempting generic SQL restore into ${DB_NAME}..."
+    echo "⚠️  Press Ctrl+C within 5s to abort."
+    sleep 5
+
+    if ! docker exec -i "${DB_CONTAINER}" \
+        psql -v ON_ERROR_STOP=1 -U "${DB_USER}" "${DB_NAME}" < "${RESTORE_FILE}"; then
+      echo "❌ Restore failed"
+      exit 1
+    fi
+
+    echo "✅ Restore complete (generic)"
+    ;;
+esac
+
+echo ""
+echo "   Next: Run 'docker compose up -d' to restart Racca services if needed"
+echo ""

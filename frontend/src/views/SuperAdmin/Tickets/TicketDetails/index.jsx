@@ -1,0 +1,420 @@
+// AdminTicketView.jsx
+import React, { useState } from "react";
+import {
+  Row, Col, Typography, Tag, Space, Button, Divider, Timeline,
+  Spin, Result, Flex, Avatar, App, Card, Tooltip,
+} from "antd";
+import {
+  CheckCircleOutlined, UserOutlined, MailOutlined, PhoneOutlined,
+  HistoryOutlined, EnvironmentOutlined, FileImageOutlined, ClockCircleOutlined,
+  ToolOutlined, SafetyCertificateOutlined, CalendarOutlined, TagOutlined,
+  SyncOutlined, CrownOutlined, ArrowLeftOutlined, FileTextOutlined,
+  ApartmentOutlined, UserAddOutlined, EditOutlined, DeleteOutlined,
+} from "@ant-design/icons";
+import { useParams, useNavigate } from "react-router-dom";
+import AppLayout from "@layouts/index";
+import PageShell from "@layouts/PageShell";
+import GstDownloadButton from "@views/SuperAdmin/Customers/GstDownloadButton";
+import { useGetTicketQuery, useGetTicketHistoryQuery } from "@redux/api/ticketApi";
+import CloseTicketModal from "@components/CloseTicketModal";
+import PartialDoneModal from "@components/PartialDoneModal";
+
+const { Text, Paragraph, Title } = Typography;
+
+const BRAND = "#701a40";
+const BRAND_LIGHT = "#f9f0f4";
+const SUCCESS = "#3B6D11";
+const SUCCESS_LIGHT = "#f0f7e6";
+const CYAN = "#0891b2";
+
+const STATUS_CONFIG = {
+  PENDING:      { color: "orange", label: "Pending" },
+  PARTIAL_DONE: { color: "cyan",   label: "Partial Done" },
+  DONE:         { color: "green",  label: "Done" },
+};
+const PRIORITY_CONFIG = {
+  LOW:    { color: "#6b7280", bg: "#f3f4f6", label: "Low" },
+  NORMAL: { color: "#3b82f6", bg: "#eff6ff", label: "Normal" },
+  HIGH:   { color: "#f59e0b", bg: "#fffbeb", label: "High" },
+  URGENT: { color: "#ef4444", bg: "#fef2f2", label: "Urgent" },
+};
+
+function getCreatorInfo(ticket) {
+  if (ticket.createdByTech) return { name: ticket.createdByTech.fullName, role: "Technician", icon: <ToolOutlined /> };
+  if (ticket.createdByUser) return { name: ticket.createdByUser.name, role: "Admin", icon: <SafetyCertificateOutlined /> };
+  return { name: "System", role: "Auto", icon: <ClockCircleOutlined /> };
+}
+function getClosedByDisplay(ticket, history) {
+  if (ticket.status !== "DONE") return null;
+  const ev = [...(history ?? [])].reverse().find((h) => h.toStatus === "DONE");
+  if (ev) return { name: ev.actorName, type: ev.actorType };
+  return ticket.closedByActorType === "TECHNICIAN"
+    ? { name: ticket.technician?.fullName ?? "Technician", type: "TECHNICIAN" }
+    : { name: "Admin", type: "USER" };
+}
+
+function KV({ label, value }) {
+  return (
+    <Flex justify="space-between" align="center" style={{ padding: "7px 0", borderBottom: "1px solid #f5f5f5" }}>
+      <Text style={{ fontSize: 12, color: "#9ca3af" }}>{label}</Text>
+      <Text strong style={{ fontSize: 13, color: "#1f2937", maxWidth: 180, textAlign: "right" }}>
+        {value ?? <Text type="secondary" italic style={{ fontWeight: 400 }}>—</Text>}
+      </Text>
+    </Flex>
+  );
+}
+
+function SCard({ title, icon, children, extra, style }) {
+  return (
+    <Card
+      size="small" bordered={false}
+      style={{ borderRadius: 14, boxShadow: "0 2px 12px rgba(0,0,0,0.06)", ...style }}
+      title={
+        <Flex align="center" gap={8}>
+          <span style={{ color: BRAND, fontSize: 14 }}>{icon}</span>
+          <Text style={{ fontSize: 13, fontWeight: 600, color: "#374151" }}>{title}</Text>
+        </Flex>
+      }
+      extra={extra}
+    >
+      {children}
+    </Card>
+  );
+}
+
+export default function AdminTicketView() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { notification } = App.useApp();
+
+  const [closeModal,   setCloseModal]   = useState(false);
+  const [partialModal, setPartialModal] = useState(false);
+
+  const { data: res, isLoading, isError, refetch } = useGetTicketQuery(id);
+  const { data: histRes, isLoading: loadHist }      = useGetTicketHistoryQuery(id);
+
+  const ticket  = res?.data;
+  const history = histRes?.data ?? [];
+
+  if (isLoading) return <Spin fullscreen tip="Loading ticket..." />;
+  if (isError || !ticket)
+    return (
+      <AppLayout>
+        <Result status="404" title="Ticket Not Found"
+          extra={<Button icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)}>Go Back</Button>}
+        />
+      </AppLayout>
+    );
+
+  const isResolved = ticket.status === "DONE";
+  const creator    = getCreatorInfo(ticket);
+  const closedBy   = getClosedByDisplay(ticket, history);
+  const priority   = PRIORITY_CONFIG[ticket.priority] ?? PRIORITY_CONFIG.NORMAL;
+  const status     = STATUS_CONFIG[ticket.status]     ?? STATUS_CONFIG.PENDING;
+
+  return (
+    <AppLayout>
+      <PageShell
+        title={
+          <Flex align="center" gap={12}>
+            <span style={{ fontFamily: "monospace", fontSize: 20, fontWeight: 700, color: BRAND }}>
+              {ticket.ticketNo}
+            </span>
+            {ticket.createdByTech && (
+              <Tooltip title="Created by Technician">
+                <Tag color="volcano" style={{ borderRadius: 20, fontSize: 11 }}>Tech Created</Tag>
+              </Tooltip>
+            )}
+          </Flex>
+        }
+        subtitle={
+          <Flex align="center" gap={8} wrap="wrap" style={{ marginTop: 4 }}>
+            <Tag color={status.color} style={{ borderRadius: 20, fontWeight: 600, fontSize: 12 }}>
+              {status.label}
+            </Tag>
+            <Tag style={{
+              borderRadius: 20, fontWeight: 600, fontSize: 12,
+              color: priority.color, background: priority.bg, border: `1px solid ${priority.color}33`,
+            }}>
+              {priority.label} Priority
+            </Tag>
+            {ticket.serviceLocation && (
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                <EnvironmentOutlined style={{ marginRight: 4 }} />{ticket.serviceLocation}
+              </Text>
+            )}
+          </Flex>
+        }
+        backPath="/super-admin/all-calls"
+        extra={
+          !isResolved && (
+            <Flex gap={10}>
+              {/* Admin can also push to partial done */}
+              <Button
+                icon={<SyncOutlined />}
+                onClick={() => setPartialModal(true)}
+                style={{ borderRadius: 8, borderColor: CYAN, color: CYAN }}
+              >
+                Mark Partial
+              </Button>
+              <Button
+                danger type="primary"
+                icon={<CheckCircleOutlined />}
+                onClick={() => setCloseModal(true)}
+                style={{ borderRadius: 8 }}
+              >
+                Force Close
+              </Button>
+            </Flex>
+          )
+        }
+      >
+        <Row gutter={[16, 16]}>
+
+          {/* LEFT */}
+          <Col xs={24} lg={16}>
+            <Space direction="vertical" size={14} style={{ width: "100%" }}>
+
+              {/* Issue */}
+              <SCard icon={<FileTextOutlined />} title="Issue Details"
+                extra={
+                  <Tag color="purple" style={{ borderRadius: 20, fontSize: 11 }}>
+                    {ticket.productCategory?.name}{ticket.otherProduct ? ` — ${ticket.otherProduct}` : ""}
+                  </Tag>
+                }
+              >
+                <Title level={4} style={{ margin: "10px 0 4px", color: "#111827" }}>{ticket.issueBrief}</Title>
+                {ticket.description
+                  ? <Paragraph style={{ color: "#6b7280", lineHeight: 1.7, marginBottom: 0 }}>{ticket.description}</Paragraph>
+                  : <Text type="secondary" italic>No description provided.</Text>
+                }
+                {ticket.secondaryPhone && (
+                  <>
+                    <Divider style={{ margin: "12px 0" }} />
+                    <Flex align="center" gap={8}>
+                      <PhoneOutlined style={{ color: BRAND }} />
+                      <Text style={{ fontSize: 13 }}>On-site Contact: <Text strong>{ticket.secondaryPhone}</Text></Text>
+                    </Flex>
+                  </>
+                )}
+              </SCard>
+
+              {/* Resolution */}
+              {isResolved && (ticket.callOutcome || ticket.workNotes) && (
+                <SCard icon={<CheckCircleOutlined />} title="Resolution Details" style={{ borderLeft: `3px solid ${SUCCESS}` }}>
+                  {ticket.callOutcome && (
+                    <div style={{ marginBottom: 12 }}>
+                      <Text style={{ fontSize: 11, color: "#9ca3af", textTransform: "uppercase", letterSpacing: "0.06em" }}>Call Outcome</Text>
+                      <Paragraph style={{ margin: "4px 0 0", color: "#1f2937", fontWeight: 500 }}>{ticket.callOutcome}</Paragraph>
+                    </div>
+                  )}
+                  {ticket.workNotes && (
+                    <div>
+                      <Text style={{ fontSize: 11, color: "#9ca3af", textTransform: "uppercase", letterSpacing: "0.06em" }}>Work Notes</Text>
+                      <Paragraph style={{ margin: "4px 0 0", color: "#374151" }}>{ticket.workNotes}</Paragraph>
+                    </div>
+                  )}
+                  {closedBy && (
+                    <Flex align="center" gap={8} style={{ marginTop: 12, padding: "10px 12px", background: SUCCESS_LIGHT, borderRadius: 8 }}>
+                      {closedBy.type === "TECHNICIAN" ? <ToolOutlined style={{ color: SUCCESS }} /> : <CrownOutlined style={{ color: SUCCESS }} />}
+                      <Text style={{ fontSize: 13, color: SUCCESS }}>
+                        Closed by <Text strong style={{ color: SUCCESS }}>{closedBy.name}</Text>
+                        {" "}({closedBy.type === "TECHNICIAN" ? "Technician" : "Admin"})
+                      </Text>
+                      {ticket.closedAt && (
+                        <Text type="secondary" style={{ fontSize: 11, marginLeft: "auto" }}>
+                          {new Date(ticket.closedAt).toLocaleString()}
+                        </Text>
+                      )}
+                    </Flex>
+                  )}
+                </SCard>
+              )}
+
+              {/* Attachments */}
+              {ticket.proofPhotoUrls?.length > 0 && (
+                <SCard icon={<FileImageOutlined />} title={`Attachments (${ticket.proofPhotoUrls.length})`}>
+                  <Flex gap={10} wrap="wrap" style={{ paddingTop: 8 }}>
+                    {ticket.proofPhotoUrls.map((path, i) => (
+                      <GstDownloadButton key={i} storedPath={path}
+                        notify={(type, msg) => notification[type]({ message: msg.message, description: msg.description })}
+                        type="proof"
+                      />
+                    ))}
+                  </Flex>
+                </SCard>
+              )}
+
+              {/* Activity log — admin sees full detail */}
+              <SCard icon={<HistoryOutlined />} title="Activity Log" style={{ minHeight: 100 }}>
+                {loadHist
+                  ? <Flex justify="center" style={{ padding: 24 }}><Spin /></Flex>
+                  : history.length === 0
+                    ? <Text type="secondary" italic>No history yet.</Text>
+                    : (
+                      <Timeline style={{ paddingTop: 12 }}
+                        items={history.map((h, i) => ({
+                          color: h.toStatus === "DONE" ? SUCCESS : h.toStatus === "PARTIAL_DONE" ? CYAN : BRAND,
+                          dot: i === history.length - 1 ? (
+                            <div style={{
+                              width: 10, height: 10, borderRadius: "50%",
+                              background: h.toStatus === "DONE" ? SUCCESS : BRAND,
+                              boxShadow: `0 0 0 3px ${h.toStatus === "DONE" ? SUCCESS_LIGHT : BRAND_LIGHT}`,
+                            }} />
+                          ) : undefined,
+                          children: (
+                            <div style={{ paddingBottom: 4 }}>
+                              <Flex justify="space-between" align="center">
+                                <Flex align="center" gap={8}>
+                                  <Tag color={STATUS_CONFIG[h.toStatus]?.color ?? "default"}
+                                    style={{ borderRadius: 20, fontSize: 11, margin: 0 }}>
+                                    {h.toStatus.replace("_", " ")}
+                                  </Tag>
+                                  <Text style={{ fontSize: 12, color: "#374151" }}>
+                                    by <Text strong style={{ color: h.actorType === "TECHNICIAN" ? BRAND : "#1d4ed8" }}>{h.actorName}</Text>
+                                    {" "}<Text type="secondary" style={{ fontSize: 11 }}>({h.actorType === "TECHNICIAN" ? "Tech" : "Admin"})</Text>
+                                  </Text>
+                                </Flex>
+                                <Text type="secondary" style={{ fontSize: 11, whiteSpace: "nowrap" }}>
+                                  {new Date(h.changedAt).toLocaleString()}
+                                </Text>
+                              </Flex>
+                              {h.note && (
+                                <div style={{
+                                  marginTop: 6, padding: "6px 10px", background: "#f8fafc",
+                                  borderRadius: 6, borderLeft: `3px solid ${BRAND}44`, fontSize: 12, color: "#6b7280",
+                                }}>
+                                  {h.note}
+                                </div>
+                              )}
+                            </div>
+                          ),
+                        }))}
+                      />
+                    )
+                }
+              </SCard>
+            </Space>
+          </Col>
+
+          {/* RIGHT SIDEBAR */}
+          <Col xs={24} lg={8}>
+            <Space direction="vertical" size={14} style={{ width: "100%" }}>
+
+              {/* Customer */}
+              <SCard icon={<UserOutlined />} title="Customer">
+                <Flex align="center" gap={12} style={{ margin: "10px 0 14px" }}>
+                  <Avatar size={44} style={{ background: BRAND, flexShrink: 0, fontWeight: 700, fontSize: 16 }}>
+                    {ticket.customer?.pocName?.[0]?.toUpperCase()}
+                  </Avatar>
+                  <div>
+                    <Text strong style={{ display: "block", fontSize: 14 }}>{ticket.customer?.pocName}</Text>
+                    <Text type="secondary" style={{ fontSize: 12 }}>{ticket.customer?.companyName}</Text>
+                  </div>
+                </Flex>
+                <Space direction="vertical" size={6} style={{ width: "100%" }}>
+                  <Flex align="center" gap={8}>
+                    <PhoneOutlined style={{ color: BRAND, fontSize: 12 }} />
+                    <Text style={{ fontSize: 13 }}>{ticket.customer?.pocPhone}</Text>
+                  </Flex>
+                  <Flex align="center" gap={8}>
+                    <MailOutlined style={{ color: BRAND, fontSize: 12 }} />
+                    <Text style={{ fontSize: 13 }}>{ticket.customer?.pocEmail}</Text>
+                  </Flex>
+                </Space>
+              </SCard>
+
+              {/* Staff Attribution — admin sees everything */}
+              <SCard icon={<ApartmentOutlined />} title="Staff Attribution">
+                <div style={{ paddingTop: 4 }}>
+                  <KV label="Assigned Tech"
+                    value={
+                      ticket.technician ? (
+                        <Flex align="center" gap={6} justify="flex-end">
+                          <Avatar size={18} style={{ background: BRAND, fontSize: 10 }}>{ticket.technician.fullName[0]}</Avatar>
+                          <span>{ticket.technician.fullName}</span>
+                          <Text type="secondary" style={{ fontSize: 11 }}>#{ticket.technician.techId}</Text>
+                        </Flex>
+                      ) : <Tag style={{ borderRadius: 20, fontSize: 11 }}>Unassigned</Tag>
+                    }
+                  />
+                  <KV label="Created By"
+                    value={
+                      <Flex align="center" gap={6} justify="flex-end">
+                        <span style={{ fontSize: 12, color: creator.role === "Technician" ? BRAND : "#1d4ed8" }}>{creator.icon}</span>
+                        <span>{creator.name}</span>
+                        <Tag style={{ borderRadius: 20, fontSize: 10, margin: 0, lineHeight: "16px", padding: "0 6px" }}>{creator.role}</Tag>
+                      </Flex>
+                    }
+                  />
+                  {ticket.assignedBy && (
+                    <KV label="Dispatched By"
+                      value={
+                        <Flex align="center" gap={6} justify="flex-end">
+                          <CrownOutlined style={{ color: "#1d4ed8", fontSize: 12 }} />
+                          <span>{ticket.assignedBy.name}</span>
+                        </Flex>
+                      }
+                    />
+                  )}
+                  {isResolved && closedBy && (
+                    <KV label="Closed By"
+                      value={
+                        <Flex align="center" gap={6} justify="flex-end">
+                          {closedBy.type === "TECHNICIAN"
+                            ? <ToolOutlined style={{ color: SUCCESS, fontSize: 12 }} />
+                            : <CrownOutlined style={{ color: SUCCESS, fontSize: 12 }} />}
+                          <span style={{ color: SUCCESS }}>{closedBy.name}</span>
+                          <Tag color={closedBy.type === "TECHNICIAN" ? "volcano" : "blue"}
+                            style={{ borderRadius: 20, fontSize: 10, margin: 0, lineHeight: "16px", padding: "0 6px" }}>
+                            {closedBy.type === "TECHNICIAN" ? "Tech" : "Admin"}
+                          </Tag>
+                        </Flex>
+                      }
+                    />
+                  )}
+                  <KV label="Created"
+                    value={new Date(ticket.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                  />
+                  {ticket.closedAt && (
+                    <KV label="Closed At"
+                      value={new Date(ticket.closedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                    />
+                  )}
+                </div>
+              </SCard>
+
+              {/* Ticket meta */}
+              <SCard icon={<TagOutlined />} title="Ticket Info">
+                <div style={{ paddingTop: 4 }}>
+                  <KV label="Ticket No" value={<Text style={{ fontFamily: "monospace", color: BRAND }}>{ticket.ticketNo}</Text>} />
+                  <KV label="Category"  value={ticket.productCategory?.name} />
+                  {ticket.otherProduct && <KV label="Product" value={ticket.otherProduct} />}
+                  <KV label="Priority"
+                    value={
+                      <Tag style={{
+                        borderRadius: 20, fontSize: 11, margin: 0,
+                        color: priority.color, background: priority.bg, border: `1px solid ${priority.color}44`,
+                      }}>{priority.label}</Tag>
+                    }
+                  />
+                  <KV label="Status"
+                    value={<Tag color={status.color} style={{ borderRadius: 20, fontSize: 11, margin: 0 }}>{status.label}</Tag>}
+                  />
+                </div>
+              </SCard>
+
+            </Space>
+          </Col>
+        </Row>
+      </PageShell>
+
+      {closeModal && (
+        <CloseTicketModal ticket={ticket} isAdmin={true} onClose={() => { setCloseModal(false); refetch(); }} />
+      )}
+      {partialModal && (
+        <PartialDoneModal ticket={ticket} onClose={() => { setPartialModal(false); refetch(); }} />
+      )}
+    </AppLayout>
+  );
+}

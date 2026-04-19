@@ -1,0 +1,68 @@
+// src/modules/customer/router.mts
+import { Router } from "express";
+import customerController from "./controller.mts";
+import authMiddleware, { requireRole } from "@/middlewares/authMiddleware.mts";
+import { validate } from "@/lib/validator.mts";
+import asyncHandler from "@/lib/asyncHandler.mts";
+import { gstUploadMiddleware } from "@/middlewares/upload.mts";
+import {
+  CreateCustomerDto,
+  UpdateCustomerDto,
+  CustomerListQueryDto,
+  IdParamDto,
+  CustomerSearchQueryDto,
+} from "./dto.mts";
+const router = Router();
+router.use(authMiddleware);
+
+// ── Utility / Search ─────────────────────────────────────────────
+router.get(
+  "/search",
+  validate(CustomerSearchQueryDto, "query"),
+  asyncHandler(customerController.search),
+);
+
+router.get("/options", asyncHandler(customerController.getCustomerOptions));
+
+// ── Read ─────────────────────────────────────────────────────────
+router.get(
+  "/",
+  validate(CustomerListQueryDto, "query"),
+  asyncHandler(customerController.getAllCustomers),
+);
+
+router.get(
+  "/:id",
+  validate(IdParamDto, "params"),
+  asyncHandler(customerController.getCustomerById),
+);
+
+// ── Write (SUPER_ADMIN) ──────────────────────────────────────────
+router.post(
+  "/",
+  gstUploadMiddleware(),
+  requireRole("SUPER_ADMIN"),
+  validate(CreateCustomerDto),
+
+  asyncHandler(customerController.createCustomer),
+);
+
+// src/modules/customer/router.mts
+
+router.patch(
+  "/:id",
+  gstUploadMiddleware(), // 1. Multer runs first and populates req.body
+  requireRole("SUPER_ADMIN"),
+  validate(IdParamDto, "params"),
+
+  validate(UpdateCustomerDto), // 2. Zod now has data to validate
+  asyncHandler(customerController.updateCustomer),
+);
+
+router.delete(
+  "/:id",
+  requireRole("SUPER_ADMIN"),
+  validate(IdParamDto, "params"),
+  asyncHandler(customerController.deleteCustomer),
+);
+export default router;

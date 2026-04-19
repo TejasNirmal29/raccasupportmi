@@ -1,0 +1,29 @@
+import type { Prisma } from "@prisma/client.ts";
+
+export interface ITechnician {
+  id: string;
+  techId: string;
+  fullName: string;
+  phone: string;
+  email: string;
+  city: string;
+  panNumber: string | null;
+  address: string | null;
+  isActive: boolean;
+  joinDate: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface TechnicianFilters {
+  page: number;
+  limit: number;
+  search?: string;
+  city?: string;
+  isActive?: boolean;
+}
+
+export interface PaginatedTechnicians {
+  data: ITechnician[];
+  meta: { total: number; page: number; limit: number; totalPages: number };
+}

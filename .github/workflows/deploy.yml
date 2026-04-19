@@ -1,0 +1,380 @@
+name: Racca Supportmi — Build & Deploy to Production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      skip_tests:
+        description: "Skip tests"
+        required: false
+        default: "false"
+        type: choice
+        options: ["false", "true"]
+      first_deploy:
+        description: "First deploy (skip pre-deploy backup check)"
+        required: false
+        default: "false"
+        type: choice
+        options: ["false", "true"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: racca-supportmi       # ← different from "supportmi"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build & Typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: github.event.inputs.skip_tests != 'true'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/package-lock.json
+
+      - name: Frontend — install & build
+        working-directory: ./frontend
+        run: npm ci && npm run build
+
+      - name: Backend — install, typecheck & build
+        working-directory: ./backend
+        run: npm ci && npm run typecheck && npm run build
+
+  build:
+    name: Build & Push Docker Images
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    needs: test
+    if: always() && (needs.test.result == 'success' || needs.test.result == 'skipped')
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      owner_lower: ${{ steps.owner.outputs.value }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Normalise owner to lowercase
+        id: owner
+        run: echo "value=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@f7ce87c1d6bead3e36075b2ce75da1f6cc28aaca
+
+      - uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Extract image metadata
+        id: meta
+        uses: docker/metadata-action@369eb591f429131d6889c46b94e711f089e6ca96
+        with:
+          images: ${{ env.REGISTRY }}/${{ steps.owner.outputs.value }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=sha,prefix=,suffix=,format=short
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build & push — frontend
+        uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ steps.owner.outputs.value }}/${{ env.IMAGE_NAME }}-frontend:${{ steps.meta.outputs.version }}
+            ${{ env.REGISTRY }}/${{ steps.owner.outputs.value }}/${{ env.IMAGE_NAME }}-frontend:latest
+          cache-from: type=gha,scope=racca-supportmi-frontend
+          cache-to: type=gha,mode=max,scope=racca-supportmi-frontend
+          build-args: |
+            VITE_BASE_URL=${{ secrets.VITE_BASE_URL }}
+
+      - name: Build & push — backend
+        uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ steps.owner.outputs.value }}/${{ env.IMAGE_NAME }}-backend:${{ steps.meta.outputs.version }}
+            ${{ env.REGISTRY }}/${{ steps.owner.outputs.value }}/${{ env.IMAGE_NAME }}-backend:latest
+          cache-from: type=gha,scope=racca-supportmi-backend
+          cache-to: type=gha,mode=max,scope=racca-supportmi-backend
+
+  deploy:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: build
+    environment: production
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Write .env.production
+        run: |
+          mkdir -p .deploy
+          cat > .deploy/.env.production << ENVEOF
+          NODE_ENV=production
+          PORT=8000
+          APP_VERSION="$APP_VERSION"
+
+          DB_NAME="$DB_NAME"
+          DB_USER="$DB_USER"
+          DB_PASSWORD="$DB_PASSWORD"
+          DATABASE_URL="postgresql://$DB_USER:$DB_PASSWORD@racca_database:5432/$DB_NAME"
+          DB_POOL_MIN=2
+          DB_POOL_MAX=10
+          DB_POOL_IDLE_TIMEOUT=30000
+          DB_POOL_CONNECTION_TIMEOUT=2000
+          DB_SSL=false
+
+          JWT_SECRET="$JWT_SECRET"
+          JWT_EXPIRATION=1d
+          PASSWORD_RESET_EXPIRATION=15m
+
+          CORS_ORIGIN="$CORS_ORIGIN"
+          FRONTEND_RESET_PASSWORD_URL="$FRONTEND_RESET_PASSWORD_URL"
+          VITE_BASE_URL="$VITE_BASE_URL"
+
+          UPLOAD_BASE_DIR=/app/data/uploads
+
+          SMTP_HOST="$SMTP_HOST"
+          SMTP_PORT="$SMTP_PORT"
+          SMTP_SECURE="$SMTP_SECURE"
+          SMTP_USER="$SMTP_USER"
+          SMTP_PASS="$SMTP_PASS"
+
+          RATE_LIMIT_MAX=100
+          AUTH_RATE_LIMIT_MAX=50
+
+          BACKUP_ENCRYPTION_KEY="$BACKUP_ENCRYPTION_KEY"
+          BACKUP_SCHEDULE="${BACKUP_SCHEDULE:-0 3 * * *}"
+          BACKUP_RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-7}"
+          BACKUP_TZ="${BACKUP_TZ:-Asia/Kolkata}"
+
+          ALERT_WEBHOOK_URL="$ALERT_WEBHOOK_URL"
+
+          GITHUB_REPOSITORY_OWNER="$OWNER_LOWER"
+
+          SA_L1_EMAIL="${SA_L1_EMAIL:-}"
+          SA_L2_EMAIL="${SA_L2_EMAIL:-}"
+          SA_L1_PHONE="${SA_L1_PHONE:-}"
+          SA_L2_PHONE="${SA_L2_PHONE:-}"
+          SA_L1_PASSWORD="${SA_L1_PASSWORD:-}"
+          SA_L2_PASSWORD="${SA_L2_PASSWORD:-}"
+          ENVEOF
+          chmod 644 .deploy/.env.production
+        env:
+          APP_VERSION: ${{ needs.build.outputs.version }}
+          OWNER_LOWER: ${{ needs.build.outputs.owner_lower }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          CORS_ORIGIN: ${{ secrets.CORS_ORIGIN }}
+          FRONTEND_RESET_PASSWORD_URL: ${{ secrets.FRONTEND_RESET_PASSWORD_URL }}
+          VITE_BASE_URL: ${{ secrets.VITE_BASE_URL }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_SECURE: ${{ secrets.SMTP_SECURE }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+          BACKUP_SCHEDULE: ${{ secrets.BACKUP_SCHEDULE }}
+          BACKUP_RETENTION_DAYS: ${{ secrets.BACKUP_RETENTION_DAYS }}
+          BACKUP_TZ: ${{ secrets.BACKUP_TZ }}
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+
+      - name: Copy .env to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          source: ".deploy/.env.production"
+          target: "/opt/racca"           # ← /opt/racca, not /opt/myapp
+          strip_components: 1
+
+      - name: Copy docker-compose and scripts to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          source: "infra/docker-compose.yml,infra/storage/nginx.conf,infra/nginx,infra/scripts/run-backup.sh,infra/scripts/backup-scheduler.sh,infra/scripts/restore-backup.sh"
+          target: "/opt/racca"
+          strip_components: 1
+
+      - name: Cleanup local deploy files
+        if: always()
+        run: rm -rf .deploy
+
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
+        env:
+          GHCR_PAT: ${{ secrets.GHCR_PAT }}
+          GHCR_USERNAME: ${{ secrets.GHCR_USERNAME }}
+          OWNER: ${{ needs.build.outputs.owner_lower }}
+          VERSION: ${{ needs.build.outputs.version }}
+          FIRST_DEPLOY: ${{ github.event.inputs.first_deploy || 'false' }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          envs: GHCR_PAT,GHCR_USERNAME,OWNER,VERSION,FIRST_DEPLOY
+          script: |
+            set -euo pipefail
+            cd /opt/racca                 # ← racca deploy dir
+
+            chmod 600 .env.production 2>/dev/null || true
+
+            REGISTRY="ghcr.io"
+            BACKEND_IMG="${REGISTRY}/${OWNER}/racca-supportmi-backend"
+            FRONTEND_IMG="${REGISTRY}/${OWNER}/racca-supportmi-frontend"
+
+            echo "${GHCR_PAT}" | docker login ghcr.io -u "${GHCR_USERNAME}" --password-stdin
+
+            echo "📸 Snapshotting current images as :rollback ..."
+            docker tag "${BACKEND_IMG}:latest"  "${BACKEND_IMG}:rollback"  2>/dev/null || true
+            docker tag "${FRONTEND_IMG}:latest" "${FRONTEND_IMG}:rollback" 2>/dev/null || true
+
+            echo "⬇️  Pulling images for version ${VERSION} ..."
+            docker compose --env-file .env.production pull
+
+            test -f docker-compose.yml   || { echo "❌ Missing docker-compose.yml"; exit 1; }
+            test -f storage/nginx.conf   || { echo "❌ Missing storage/nginx.conf"; exit 1; }
+
+            echo "🚀 Starting stack ..."
+            docker compose --env-file .env.production down --remove-orphans || true
+
+            # Cleanup any legacy/orphan racca containers
+            for legacy in racca_frontend racca_backend racca_storage racca_database racca_migrate; do
+              docker rm -f "$legacy" >/dev/null 2>&1 || true
+            done
+
+            check_port_free() {
+              local port="$1"
+              if command -v ss >/dev/null 2>&1; then
+                PORT_IN_USE=$(ss -ltn 2>/dev/null | awk '{print $4}' | grep -c ":${port}$" || true)
+              elif command -v netstat >/dev/null 2>&1; then
+                PORT_IN_USE=$(netstat -ltn 2>/dev/null | awk '{print $4}' | grep -c ":${port}$" || true)
+              else
+                echo "⚠️  Skipping port ${port} check"
+                return 0
+              fi
+              if [ "${PORT_IN_USE}" -gt 0 ]; then
+                echo "❌ Port ${port} is already in use."
+                return 1
+              fi
+              return 0
+            }
+
+            # Racca uses 3001 / 8001 / 5002 — NOT the igii ports
+            check_port_free 3001
+            check_port_free 8001
+            check_port_free 5002
+
+            docker compose --env-file .env.production up -d --no-build
+
+            if [ "${FIRST_DEPLOY}" = "true" ]; then
+              echo "ℹ️  First deploy — skipping pre-migration backup check"
+            else
+              LATEST_BACKUP=$(ls -t ./backups/database/racca-db-*.sql.gz.enc 2>/dev/null | head -1 || true)
+              if [ -z "${LATEST_BACKUP}" ]; then
+                echo "❌ No backup found! Aborting."
+                exit 1
+              fi
+              echo "✅ Latest backup: ${LATEST_BACKUP}"
+            fi
+
+            echo "💾 Creating pre-deployment backup snapshot ..."
+            if [ -f ./scripts/run-backup.sh ]; then
+              docker compose --env-file .env.production exec -T racca_backup sh /run-backup.sh
+              echo "✅ Backup snapshot created"
+            else
+              echo "❌ Backup script not found"
+              exit 1
+            fi
+
+            echo "🔄 Running database migrations ..."
+            docker compose --env-file .env.production --profile migrate up racca_migrate --no-build
+
+            MIGRATE_ID=$(docker ps -a --filter "name=racca_migrate" --filter "status=exited" -q | head -1 || true)
+            if [ -n "${MIGRATE_ID}" ]; then
+              MIGRATE_EXIT=$(docker inspect -f '{{.State.ExitCode}}' "${MIGRATE_ID}" 2>/dev/null || echo "unknown")
+              if [ "${MIGRATE_EXIT}" != "0" ]; then
+                echo "❌ Migrations failed (exit: ${MIGRATE_EXIT})"
+                docker compose --env-file .env.production logs racca_migrate
+                exit 1
+              fi
+            fi
+
+            poll_health() {
+              local label="$1" url="$2" max="$3" interval="$4"
+              local i=1
+              while [ "$i" -le "$max" ]; do
+                if wget -q --timeout=3 -O- "$url" >/dev/null 2>&1; then
+                  echo "✅ ${label} healthy after $((i * interval))s"
+                  return 0
+                fi
+                echo "  ${label}: attempt ${i}/${max} ..."
+                sleep "$interval"
+                i=$((i + 1))
+              done
+              return 1
+            }
+
+            # Health checks hit 8001 / 3001 — not the igii ports
+            BACKEND_HEALTHY=false
+            if poll_health "Backend" "http://127.0.0.1:8001/api/v1/health" 36 5; then
+              BACKEND_HEALTHY=true
+            fi
+
+            FRONTEND_HEALTHY=false
+            if [ "${BACKEND_HEALTHY}" = "true" ]; then
+              if poll_health "Frontend" "http://127.0.0.1:3001/health" 24 5; then
+                FRONTEND_HEALTHY=true
+              fi
+            fi
+
+            if [ "${BACKEND_HEALTHY}" != "true" ] || [ "${FRONTEND_HEALTHY}" != "true" ]; then
+              echo "❌ Health checks failed — rolling back ..."
+              docker tag "${BACKEND_IMG}:rollback"  "${BACKEND_IMG}:latest"  2>/dev/null || true
+              docker tag "${FRONTEND_IMG}:rollback" "${FRONTEND_IMG}:latest" 2>/dev/null || true
+              docker compose --env-file .env.production down --remove-orphans || true
+              docker compose --env-file .env.production up -d --no-build
+              exit 1
+            fi
+
+            echo "✅ Racca Supportmi v${VERSION} deployed!"
+            docker image prune -f
+
+      - name: Notify failure
+        if: failure()
+        run: |
+          echo "::error title=Racca Deploy FAILED::v${{ needs.build.outputs.version }} failed"
+          if [ -n "${ALERT_WEBHOOK_URL}" ]; then
+            curl -s -X POST "${ALERT_WEBHOOK_URL}" \
+              -H "Content-Type: application/json" \
+              -d "{\"content\": \"🚨 Racca Supportmi FAILED\\nVersion: v${{ needs.build.outputs.version }}\\nLogs: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"}" || true
+          fi
+        env:
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}

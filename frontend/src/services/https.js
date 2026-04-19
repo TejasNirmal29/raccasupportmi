@@ -1,0 +1,105 @@
+/**
+ * src/api/http.js
+ */
+import axios from "axios";
+import qs from "qs";
+import { store } from "@redux/store";
+import { logout } from "@redux/features/auth/slice";
+
+/**
+ *
+ * parse error response
+ */
+function parseError(messages) {
+  if (!messages) {
+    return Promise.reject({ messages: ["Something went wrong!"] });
+  }
+
+  if (typeof messages === "string") {
+    return Promise.reject({ messages: [messages] });
+  }
+
+  if (Array.isArray(messages)) {
+    return Promise.reject({ messages });
+  }
+
+  if (typeof messages === "object") {
+    const normalized =
+      messages.messages ||
+      messages.message ||
+      messages.error ||
+      "Request failed";
+    return Promise.reject({
+      messages: Array.isArray(normalized) ? normalized : [normalized],
+    });
+  }
+
+  return Promise.reject({ messages: ["Something went wrong!"] });
+}
+
+/**
+ * parse response
+ */
+function parseBody(response) {
+  if (response.status >= 200 && response.status < 300) {
+    return response.data;
+  } else if (response.status >= 500) {
+    return parseError("Internal Server Error");
+  } else {
+    return parseError(
+      response.data.messages ?? response.data.message ?? "Request failed",
+    );
+  }
+}
+
+/**
+ * axios instance
+ */
+
+let https = axios.create({
+  baseURL: import.meta.env.VITE_BASE_URL,
+  paramsSerializer: function (params) {
+    return qs.stringify(params, { indices: false });
+  },
+});
+
+// request header
+https.interceptors.request.use(
+  (config) => {
+    const state = store.getState();
+    const token = state.auth?.token;
+
+    config.headers = {
+      ...config.headers,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    };
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  },
+);
+
+// response parse
+https.interceptors.response.use(
+  (response) => {
+    return parseBody(response);
+  },
+  (error) => {
+    const status = error?.response?.status;
+
+    if (status === 401) {
+      localStorage.clear();
+      store.dispatch(logout());
+      return parseError(error?.response?.data || "Unauthorized");
+    }
+
+    if (error?.response) {
+      return parseError(error.response.data);
+    }
+
+    return parseError(error?.message || "Network error");
+  },
+);
+
+export default https;

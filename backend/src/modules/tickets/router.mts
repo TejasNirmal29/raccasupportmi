@@ -1,0 +1,103 @@
+// src/modules/ticket/routes.mts
+import { Router } from "express";
+import ticketController from "./controller.mts";
+import authMiddleware, {
+  requireRole,
+  requireSystemAdmin,
+} from "@/middlewares/authMiddleware.mts";
+import { validate } from "@/lib/validator.mts";
+import asyncHandler from "@/lib/asyncHandler.mts";
+import {
+  CreateTicketDto,
+  UpdateTicketDto,
+  AssignTechnicianDto,
+  UpdateStatusDto,
+  CloseTicketDto,
+  TicketListQueryDto,
+  IdParamDto,
+} from "./dto.mts";
+import { ticketProofUploadMiddleware } from "@/middlewares/upload.mjs";
+
+const router = Router();
+router.use(authMiddleware);
+
+// ─── SUPER_ADMIN + TECHNICIAN (read) ─────────────────────────────────────────
+
+router.get(
+  "/",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  validate(TicketListQueryDto, "query"),
+  asyncHandler(ticketController.getAllTickets),
+);
+
+router.get(
+  "/:id",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  validate(IdParamDto, "params"),
+  asyncHandler(ticketController.getTicketById),
+);
+
+router.get(
+  "/:id/history",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  validate(IdParamDto, "params"),
+  asyncHandler(ticketController.getStatusHistory),
+);
+
+// ─── SUPER_ADMIN + TECHNICIAN (write) ────────────────────────────────────────
+// Service layer enforces that TECHNICIAN can only mutate their own assigned tickets
+
+router.patch(
+  "/:id/status",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  ticketProofUploadMiddleware(),
+  validate(IdParamDto, "params"),
+  validate(UpdateStatusDto),
+  asyncHandler(ticketController.updateStatus),
+);
+
+router.patch(
+  "/:id/close",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  ticketProofUploadMiddleware(),
+  validate(IdParamDto, "params"),
+  validate(CloseTicketDto),
+  asyncHandler(ticketController.closeTicket),
+);
+
+// ─── SUPER_ADMIN only ─────────────────────────────────────────────────────────
+
+// Allow both SUPER_ADMIN and TECHNICIAN to create tickets
+router.post(
+  "/",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  validate(CreateTicketDto),
+  asyncHandler(ticketController.createTicket),
+);
+
+router.patch(
+  "/:id",
+  requireRole("SUPER_ADMIN"),
+  validate(IdParamDto, "params"),
+  validate(UpdateTicketDto),
+  asyncHandler(ticketController.updateTicket),
+);
+
+router.patch(
+  "/:id/assign",
+  requireRole("SUPER_ADMIN"),
+  validate(IdParamDto, "params"),
+  validate(AssignTechnicianDto),
+  asyncHandler(ticketController.assignTechnician),
+);
+
+// DELETE — SUPER_ADMIN + must be system admin (isSystemAdmin: true)
+router.delete(
+  "/:id",
+  requireRole("SUPER_ADMIN"),
+  requireSystemAdmin, // extra guard: only isSystemAdmin=true can delete
+  validate(IdParamDto, "params"),
+  asyncHandler(ticketController.deleteTicket),
+);
+
+export default router;

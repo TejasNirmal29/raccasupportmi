@@ -1,0 +1,61 @@
+import { Router } from "express";
+import controller from "./controller.mts";
+import authMiddleware, { requireRole } from "@/middlewares/authMiddleware.mts";
+import { validate } from "@/lib/validator.mts";
+import asyncHandler from "@/lib/asyncHandler.mts";
+import {
+  CreateTechnicianDto,
+  UpdateTechnicianDto,
+  TechnicianListQueryDto,
+  IdParamDto,
+} from "./dto.mts";
+
+const router = Router();
+router.use(authMiddleware);
+
+// Technician options for dropdown/select
+router.get(
+  "/options",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  asyncHandler(controller.getOptions),
+);
+
+// SUPER_ADMIN + TECHNICIAN (read)
+router.get(
+  "/",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  validate(TechnicianListQueryDto, "query"),
+  asyncHandler(controller.getAll),
+);
+
+router.get(
+  "/:id",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  validate(IdParamDto, "params"),
+  asyncHandler(controller.getById),
+);
+
+// SUPER_ADMIN only (write)
+router.post(
+  "/",
+  requireRole("SUPER_ADMIN"),
+  validate(CreateTechnicianDto),
+  asyncHandler(controller.create),
+);
+
+router.patch(
+  "/:id",
+  requireRole("SUPER_ADMIN"),
+  validate(IdParamDto, "params"),
+  validate(UpdateTechnicianDto),
+  asyncHandler(controller.update),
+);
+
+router.delete(
+  "/:id",
+  requireRole("SUPER_ADMIN"),
+  validate(IdParamDto, "params"),
+  asyncHandler(controller.delete),
+);
+
+export default router;

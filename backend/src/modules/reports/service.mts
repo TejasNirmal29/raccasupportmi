@@ -1,0 +1,134 @@
+// src/modules/reports/reports.service.mts
+import { AppError } from "@/middlewares/error.middleware.mts";
+import reportsRepository from "./repository.mts";
+import { resolvePreset } from "./dto.mts";
+import type {
+  TechReportQueryDtoType,
+  OverviewQueryDtoType,
+  CustomerReportQueryDtoType,
+} from "./dto.mts";
+import type {
+  TechReportResponse,
+  OverviewReportResponse,
+  CustomerReportResponse,
+} from "./interface.mts";
+
+function resolvePeriod(query: { preset?: string; from?: Date; to?: Date }): {
+  from: Date;
+  to: Date;
+} {
+  if (query.preset) return resolvePreset(query.preset);
+  if (query.from && query.to) return { from: query.from, to: query.to };
+  return resolvePreset("this_month");
+}
+
+class ReportsService {
+  // ── Overview ─────────────────────────────────────────────────────────────
+  async getOverview(
+    query: OverviewQueryDtoType,
+  ): Promise<OverviewReportResponse> {
+    const { from, to } = resolvePeriod(query);
+    const data = await reportsRepository.getOverviewReport(from, to);
+    return { type: "overview", data };
+  }
+
+  // ── Technician report (list or detail) ────────────────────────────────────
+  async getTechReport(
+    query: TechReportQueryDtoType,
+  ): Promise<TechReportResponse> {
+    const { from, to } = resolvePeriod(query);
+
+    if (query.technicianId) {
+      const data = await reportsRepository.getTechnicianDetail(
+        query.technicianId,
+        from,
+        to,
+      );
+      if (!data) throw new AppError("Technician not found", 404);
+      return { type: "detail", data };
+    }
+
+    const [{ data, total }, siteOverview, leaderboard] = await Promise.all([
+      reportsRepository.getTechnicianSummaryList(from, to, {
+        city: query.city,
+        search: query.search,
+        page: query.page,
+        limit: query.limit,
+      }),
+      reportsRepository.getSiteOverview(from, to, { city: query.city }),
+      reportsRepository.getLeaderboard(from, to, query.city),
+    ]);
+
+    return {
+      type: "list",
+      summary: {
+        period: { from, to },
+        data,
+        meta: {
+          total,
+          page: query.page,
+          limit: query.limit,
+          totalPages: Math.ceil(total / query.limit),
+        },
+      },
+      siteOverview,
+      leaderboard,
+    };
+  }
+
+  // ── Customer report (list or detail) ─────────────────────────────────────
+  async getCustomerReport(
+    query: CustomerReportQueryDtoType,
+  ): Promise<CustomerReportResponse> {
+    const { from, to } = resolvePeriod(query);
+
+    if (query.customerId) {
+      const data = await reportsRepository.getCustomerDetail(
+        query.customerId,
+        from,
+        to,
+      );
+      if (!data) throw new AppError("Customer not found", 404);
+      return { type: "detail", data };
+    }
+
+    const { data, totals, total } = await reportsRepository.getCustomerList(
+      from,
+      to,
+      {
+        city: query.city,
+        search: query.search,
+        categoryId: query.categoryId,
+        page: query.page,
+        limit: query.limit,
+      },
+    );
+
+    return {
+      type: "list",
+      data,
+      totals,
+      meta: {
+        total,
+        page: query.page,
+        limit: query.limit,
+        totalPages: Math.ceil(total / query.limit),
+      },
+    };
+  }
+  async getMyTechReport(
+    query: OverviewQueryDtoType,
+    technicianId: string,
+  ): Promise<TechReportResponse> {
+    const { from, to } = resolvePeriod(query);
+    const data = await reportsRepository.getTechnicianDetail(
+      technicianId,
+      from,
+      to,
+    );
+    if (!data) throw new AppError("Not found", 404);
+    return { type: "detail", data };
+  }
+}
+
+export default new ReportsService();

@@ -1,0 +1,114 @@
+import React, { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { Form, Input, Button, Card, Typography, Flex } from "antd";
+import {
+  UserOutlined,
+  LockOutlined,
+  EyeInvisibleOutlined,
+  EyeTwoTone,
+} from "@ant-design/icons";
+import Constant from "@constants";
+import Logo from "@components/Logo";
+import { loginAsAdmin } from "@redux/features/auth/slice";
+import { useNotifier } from "@components/NotificationProvider";
+import Helpers from "@helpers/common";
+
+const { Text, Title } = Typography;
+const BRAND = "#1E88E5";
+const DARK = "#1a1c2d";
+const GOLD = "#f5b041";
+
+export default function SuperAdminLogin() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const notify = useNotifier();
+  const { loading, token, user } = useSelector((state) => state.auth);
+
+  useEffect(() => {
+    if (token && Helpers.hasRole(user, Constant.Role.SUPER_ADMIN)) {
+      navigate("/super-admin/home", { replace: true });
+    }
+  }, [token, user, navigate]);
+
+  const onFinish = async (values) => {
+    try {
+      const res = await dispatch(loginAsAdmin(values)).unwrap();
+      notify("success", {
+        message: "Access Granted",
+        description: "Welcome to Control Center",
+      });
+      navigate("/super-admin/home");
+    } catch (err) {
+      notify("error", {
+        message: "Login Failed",
+        description: Helpers.errorHandler(err),
+      });
+    }
+  };
+
+  return (
+    <Flex
+      align="center"
+      justify="center"
+      style={{
+        height: "100dvh",
+        background: `radial-gradient(circle at 50% 0%, ${BRAND} 0%, ${DARK} 100%)`,
+      }}
+    >
+      <Card
+        style={{ width: "100%", maxWidth: 360, borderRadius: 20 }}
+        styles={{ body: { padding: "32px 28px" } }}
+      >
+        <Flex vertical align="center" style={{ marginBottom: 28 }}>
+          <Logo size="large" />
+          <Title level={3} style={{ marginTop: 12, marginBottom: 0 }}>
+            Super Admin
+          </Title>
+          <Text type="secondary">System Management Portal</Text>
+        </Flex>
+        <Form layout="vertical" onFinish={onFinish}>
+          <Form.Item name="email" rules={[{ required: true, type: "email" }]}>
+            <Input
+              prefix={<UserOutlined />}
+              placeholder="Admin Email"
+              size="large"
+              style={{ borderRadius: 8 }}
+            />
+          </Form.Item>
+          <Form.Item name="password" rules={[{ required: true }]}>
+            <Input.Password
+              prefix={<LockOutlined />}
+              placeholder="Password"
+              size="large"
+              style={{ borderRadius: 8 }}
+            />
+          </Form.Item>
+          <Button
+            type="primary"
+            htmlType="submit"
+            block
+            loading={loading}
+            style={{ height: 45, background: BRAND, borderRadius: 8 }}
+          >
+            Secure Login
+          </Button>
+          <Flex justify="center" style={{ marginTop: 16 }}>
+            <Button
+              type="link"
+              onClick={() => navigate("/auth/technician-login")}
+            >
+              Technician Login?
+            </Button>
+          </Flex>
+          <Flex justify="center" style={{ marginTop: 8 }}>
+          <Text style={{ fontSize: 11, color: "#bfbfbf" }}>
+            Powered by{" "}
+            <span style={{ fontWeight: 600, color: GOLD }}>Racca Infotech</span>
+          </Text>
+          </Flex>
+        </Form>
+      </Card>
+    </Flex>
+  );
+}

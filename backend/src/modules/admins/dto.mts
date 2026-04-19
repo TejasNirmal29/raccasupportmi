@@ -1,0 +1,47 @@
+import { z } from "zod";
+
+const nameField = z.string().min(2).max(100).trim();
+const emailField = z.string().email("Invalid email").toLowerCase().trim();
+const phoneField = z.string().regex(/^[6-9]\d{9}$/, "Invalid Indian phone number");
+const passwordField = z
+  .string()
+  .min(8)
+  .max(72)
+  .regex(/[A-Z]/, "Must contain uppercase")
+  .regex(/[a-z]/, "Must contain lowercase")
+  .regex(/[0-9]/, "Must contain digit")
+  .regex(/[^A-Za-z0-9]/, "Must contain special character");
+
+export const CreateAdminDto = z.object({
+  name: nameField,
+  email: emailField,
+  phone: phoneField,
+  password: passwordField,
+  superAdminLevel: z.enum(["LEVEL_1", "LEVEL_2", "LEVEL_3"]),
+  isSystemAdmin: z.boolean().optional().default(false),
+});
+export type CreateAdminDtoType = z.infer<typeof CreateAdminDto>;
+
+export const UpdateAdminDto = z
+  .object({
+    name: nameField.optional(),
+    email: emailField.optional(),
+    phone: phoneField.optional(),
+    superAdminLevel: z.enum(["LEVEL_1", "LEVEL_2", "LEVEL_3"]).optional(),
+    isSystemAdmin: z.boolean().optional(),
+  })
+  .refine((d) => Object.values(d).some((v) => v !== undefined), {
+    message: "At least one field required",
+  });
+export type UpdateAdminDtoType = z.infer<typeof UpdateAdminDto>;
+
+export const AdminListQueryDto = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(10),
+  search: z.string().trim().optional(),
+  isActive: z.coerce.boolean().optional(),
+});
+export type AdminListQueryDtoType = z.infer<typeof AdminListQueryDto>;
+
+export const IdParamDto = z.object({ id: z.string().cuid("Invalid ID") });
+export type IdParamDtoType = z.infer<typeof IdParamDto>;

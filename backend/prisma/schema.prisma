@@ -1,0 +1,395 @@
+generator client {
+  provider      = "prisma-client"
+  output        = "./generated/prisma"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ENUMS
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum Role {
+  SUPER_ADMIN
+  TECHNICIAN
+}
+
+enum SuperAdminLevel {
+  LEVEL_1
+  LEVEL_2
+  LEVEL_3
+}
+
+enum TicketStatus {
+  PENDING
+  PARTIAL_DONE
+  DONE
+}
+
+enum TicketPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum AuditAction {
+  TICKET_CREATED
+  TICKET_UPDATED
+  TICKET_CLOSED
+  TICKET_DELETED
+  TICKET_STATUS_CHANGED
+  TECHNICIAN_ASSIGNED
+  TECHNICIAN_CREATED
+  TECHNICIAN_UPDATED
+  TECHNICIAN_DELETED
+  CUSTOMER_CREATED
+  CUSTOMER_UPDATED
+  CUSTOMER_DELETED
+  ADMIN_CREATED
+  ADMIN_UPDATED
+  ADMIN_DELETED
+  PRODUCT_CATEGORY_CREATED
+  PRODUCT_CATEGORY_UPDATED
+  PRODUCT_CATEGORY_DELETED
+  ESCALATION_SENT
+  NOTIFICATION_SENT
+  LOGIN
+  CLOCK_IN
+  CLOCK_OUT
+}
+
+enum NotificationType {
+  TICKET_CREATED
+  TICKET_CLOSED
+  TICKET_ESCALATION
+  TECHNICIAN_ASSIGNED
+}
+
+enum ActorType {
+  USER
+  TECHNICIAN
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// COUNTER
+// ─────────────────────────────────────────────────────────────────────────────
+
+model IdCounter {
+  prefix    String @id
+  lastValue Int    @default(0)
+
+  @@map("id_counters")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// USER (Super Admins)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model User {
+  id              String           @id @default(cuid())
+  name            String
+  email           String           @unique
+  phone           String           @unique
+  passwordHash    String
+  role            Role             @default(SUPER_ADMIN)
+  superAdminLevel SuperAdminLevel?
+  isSystemAdmin   Boolean          @default(false)
+  isActive        Boolean          @default(true)
+  tokenVersion    Int              @default(0)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  createdTickets  Ticket[]       @relation("TicketCreatedByUser")
+  assignedTickets Ticket[]       @relation("TicketAssignedBy")
+  auditLogs       AuditLog[]     @relation("AuditPerformedBy")
+  notifications   Notification[] @relation("NotificationRecipient")
+
+  @@index([email])
+  @@index([phone])
+  @@index([role, isActive])
+  @@map("users")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TECHNICIAN
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Technician {
+  id              String             @id @default(cuid())
+  techId          String             @unique
+  fullName        String
+  role            Role               @default(TECHNICIAN)
+  phone           String             @unique
+  email           String             @unique
+  city            String
+  panNumber       String?            @unique
+  address         String?
+  passwordHash    String
+  isActive        Boolean            @default(true)
+  tokenVersion    Int                @default(0)
+  joinDate        DateTime           @default(now())
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  assignedTickets Ticket[]           @relation("TicketTechnician")
+  createdTickets  Ticket[]           @relation("TicketCreatedByTech")
+  clockLogs       ClockLog[]
+  notifications   TechNotification[] @relation("TechNotificationRecipient")
+
+  @@index([email])
+  @@index([phone])
+  @@index([isActive])
+  @@map("technicians")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CLOCK LOG
+// ─────────────────────────────────────────────────────────────────────────────
+
+model ClockLog {
+  id       String    @id @default(cuid())
+  clockIn  DateTime  @default(now())
+  clockOut DateTime?
+  date     DateTime  @db.Date
+
+  technician   Technician @relation(fields: [technicianId], references: [id], onDelete: Cascade)
+  technicianId String
+
+  @@unique([technicianId, date])
+  @@index([technicianId])
+  @@map("clock_logs")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CUSTOMER
+// ─────────────────────────────────────────────────────────────────────────────
+
+model CustomerCategory {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  prefix    String   @unique
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  customers Customer[]
+
+  @@map("customer_categories")
+}
+
+model Customer {
+  id          String   @id @default(cuid())
+  customerId  String   @unique
+  companyName String
+  pocName     String
+  pocPhone    String
+  pocEmail    String
+  city        String
+  address     String?
+  gstNumber   String?  @unique
+  gstImageUrl String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  category   CustomerCategory @relation(fields: [categoryId], references: [id])
+  categoryId String
+
+  tickets Ticket[]
+
+  @@index([isActive, companyName])
+  @@index([pocPhone])
+  @@index([pocEmail])
+  @@index([categoryId])
+  @@map("customers")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PRODUCT CATEGORY  (was ServiceCatalog)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model ProductCategory {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  isActive  Boolean  @default(true)
+  isDefault Boolean  @default(false)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tickets Ticket[]
+
+  @@map("product_categories")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TICKET
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Ticket {
+  id       String         @id @default(cuid())
+  ticketNo String         @unique
+  status   TicketStatus   @default(PENDING)
+  priority TicketPriority @default(NORMAL)
+
+  customer       Customer @relation(fields: [customerId], references: [id])
+  customerId     String
+  secondaryPhone String?
+
+  productCategory   ProductCategory @relation(fields: [productCategoryId], references: [id])
+  productCategoryId String
+  otherProduct      String?
+
+  issueBrief      String
+  description     String?
+  serviceLocation String?
+
+  technician   Technician? @relation("TicketTechnician", fields: [technicianId], references: [id])
+  technicianId String?
+
+  callOutcome    String?
+  workNotes      String?
+  proofPhotoUrls String[] @default([])
+
+  // Who created
+  createdByUserId String?
+  createdByUser   User?       @relation("TicketCreatedByUser", fields: [createdByUserId], references: [id])
+  createdByTechId String?
+  createdByTech   Technician? @relation("TicketCreatedByTech", fields: [createdByTechId], references: [id])
+
+  // Who assigned technician
+  assignedById String?
+  assignedBy   User?   @relation("TicketAssignedBy", fields: [assignedById], references: [id])
+
+  // Who closed — single unified pattern
+  closedByActorId   String?
+  closedByActorType ActorType?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  closedAt  DateTime?
+
+  statusHistory TicketStatusHistory[]
+  escalations   TicketEscalation[]
+  auditLogs     AuditLog[]
+
+  @@index([status])
+  @@index([customerId])
+  @@index([technicianId])
+  @@index([productCategoryId])
+  @@index([priority])
+  @@index([createdAt])
+  @@index([status, createdAt(sort: Desc)])
+  @@index([technicianId, status, createdAt(sort: Desc)])
+  @@map("tickets")
+}
+
+model TicketStatusHistory {
+  id         String        @id @default(cuid())
+  fromStatus TicketStatus?
+  toStatus   TicketStatus
+  actorId    String
+  actorName  String
+  actorType  ActorType
+  note       String?
+  changedAt  DateTime      @default(now())
+
+  ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  ticketId String
+
+  @@index([ticketId])
+  @@map("ticket_status_history")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TICKET ESCALATION
+// ─────────────────────────────────────────────────────────────────────────────
+
+model TicketEscalation {
+  id           String          @id @default(cuid())
+  level        SuperAdminLevel
+  hoursElapsed Int
+  sentAt       DateTime        @default(now())
+
+  ticket         Ticket       @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  ticketId       String
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  notificationId String       @unique
+
+  @@unique([ticketId, level])
+  @@index([ticketId])
+  @@map("ticket_escalations")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// AUDIT LOG
+// ─────────────────────────────────────────────────────────────────────────────
+
+model AuditLog {
+  id         String      @id @default(cuid())
+  action     AuditAction
+  entityType String
+  entityId   String
+  detail     Json?
+  ipAddress  String?
+  createdAt  DateTime    @default(now())
+
+  performedBy   User    @relation("AuditPerformedBy", fields: [performedById], references: [id])
+  performedById String
+  ticket        Ticket? @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+  ticketId      String?
+
+  @@index([entityType, entityId])
+  @@index([entityType, entityId, createdAt(sort: Desc)])
+  @@index([performedById])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// NOTIFICATIONS
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Notification {
+  id         String           @id @default(cuid())
+  type       NotificationType
+  title      String
+  body       String
+  isRead     Boolean          @default(false)
+  entityType String?
+  entityId   String?
+  createdAt  DateTime         @default(now())
+
+  recipient   User   @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  recipientId String
+
+  ticketEscalation TicketEscalation?
+
+  @@index([recipientId, isRead])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TECH NOTIFICATIONS
+// ─────────────────────────────────────────────────────────────────────────────
+
+model TechNotification {
+  id         String           @id @default(cuid())
+  type       NotificationType
+  title      String
+  body       String
+  isRead     Boolean          @default(false)
+  entityType String?
+  entityId   String?
+  createdAt  DateTime         @default(now())
+
+  recipient   Technician @relation("TechNotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  recipientId String
+
+  @@index([recipientId, isRead])
+  @@index([createdAt])
+  @@map("tech_notifications")
+}

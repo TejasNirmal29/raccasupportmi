@@ -1,0 +1,128 @@
+import BcryptService from "@/lib/brcypt.mts";
+import { AppError } from "@/middlewares/error.middleware.mts";
+import AuditService from "@/utils/audit.service.mts";
+import adminRepository from "./repository.mts";
+import { Role, AuditAction } from "@prisma/client.ts";
+import type { CreateAdminDtoType, UpdateAdminDtoType, AdminListQueryDtoType } from "./dto.mts";
+import type { JWTPayload } from "@/lib/jwt.mts";
+
+class AdminService {
+  async createAdmin(dto: CreateAdminDtoType, actor: JWTPayload, ip?: string) {
+    const exists = await adminRepository.findByEmailOrPhone(dto.email, dto.phone);
+    if (exists) throw new AppError("Email or phone already in use", 409);
+
+    const passwordHash = await BcryptService.hashPassword(dto.password);
+
+    const admin = await adminRepository.create({
+      name: dto.name,
+      email: dto.email,
+      phone: dto.phone,
+      passwordHash,
+      role: Role.SUPER_ADMIN,
+      superAdminLevel: dto.superAdminLevel,
+      isSystemAdmin: dto.isSystemAdmin,
+      isActive: true,
+    });
+
+    void AuditService.log({
+      action: AuditAction.ADMIN_CREATED,
+      entityType: "User",
+      entityId: admin.id,
+      performedById: actor.id,
+      detail: { email: admin.email, superAdminLevel: admin.superAdminLevel },
+      ipAddress: ip,
+    }).catch(console.error);
+
+    return admin;
+  }
+
+  async getAllAdmins(query: AdminListQueryDtoType) {
+    return adminRepository.findAll(query);
+  }
+
+  async getAdminById(id: string) {
+    const admin = await adminRepository.findById(id);
+    if (!admin) throw new AppError("Admin not found", 404);
+    return admin;
+  }
+
+  async updateAdmin(id: string, dto: UpdateAdminDtoType, actor: JWTPayload, ip?: string) {
+    const admin = await this.getAdminById(id);
+
+    // Guard: system admin cannot be modified by non-system-admin
+    if (admin.isSystemAdmin && !actor.isSystemAdmin) {
+      throw new AppError("Cannot modify a system admin account", 403);
+    }
+
+    // Check uniqueness if email/phone is being changed
+    if (dto.email || dto.phone) {
+      const conflict = await adminRepository.findByEmailOrPhone(
+        dto.email ?? admin.email,
+        dto.phone ?? admin.phone,
+        id,
+      );
+      if (conflict) throw new AppError("Email or phone already in use", 409);
+    }
+
+    const updated = await adminRepository.update(id, dto);
+
+    void AuditService.log({
+      action: AuditAction.ADMIN_UPDATED,
+      entityType: "User",
+      entityId: id,
+      performedById: actor.id,
+      detail: dto,
+      ipAddress: ip,
+    }).catch(console.error);
+
+    return updated;
+  }
+
+  async toggleStatus(id: string, actor: JWTPayload, ip?: string) {
+    const admin = await this.getAdminById(id);
+
+    if (admin.isSystemAdmin) {
+      throw new AppError("Cannot deactivate a system admin account", 403);
+    }
+    if (id === actor.id) {
+      throw new AppError("Cannot toggle your own account status", 400);
+    }
+
+    const updated = await adminRepository.update(id, { isActive: !admin.isActive });
+
+    void AuditService.log({
+      action: AuditAction.ADMIN_UPDATED,
+      entityType: "User",
+      entityId: id,
+      performedById: actor.id,
+      detail: { isActive: updated.isActive },
+      ipAddress: ip,
+    }).catch(console.error);
+
+    return updated;
+  }
+
+  async deleteAdmin(id: string, actor: JWTPayload, ip?: string) {
+    const admin = await this.getAdminById(id);
+
+    if (admin.isSystemAdmin) {
+      throw new AppError("Cannot delete a system admin account", 403);
+    }
+    if (id === actor.id) {
+      throw new AppError("Cannot delete your own account", 400);
+    }
+
+    await adminRepository.hardDelete(id);
+
+    void AuditService.log({
+      action: AuditAction.ADMIN_DELETED,
+      entityType: "User",
+      entityId: id,
+      performedById: actor.id,
+      detail: { email: admin.email },
+      ipAddress: ip,
+    }).catch(console.error);
+  }
+}
+
+export default new AdminService();

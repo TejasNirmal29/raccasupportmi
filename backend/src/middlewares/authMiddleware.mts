@@ -1,0 +1,187 @@
+import { Request, Response, NextFunction } from "express";
+import JWTService, {
+  type JWTPayload,
+  TokenExpiredAuthError,
+  TokenInvalidAuthError,
+} from "@/lib/jwt.mts";
+import { prisma } from "@/lib/prisma.mts";
+import type { Role } from "@prisma/client.ts";
+
+// ─── Augment Express Request ──────────────────────────────────────────────────
+declare global {
+  namespace Express {
+    interface Request {
+      user: JWTPayload;
+    }
+  }
+}
+
+export interface AuthRequest extends Request {
+  user: JWTPayload;
+}
+
+// ─── Auth Middleware ───────────────────────────────────────────────────────────
+// Supports both SUPER_ADMIN (User table) and TECHNICIAN (Technician table).
+// Token must carry: { id, role, tokenVersion, ... }
+// The `role` field is the single source of truth for which table to query.
+const authMiddleware = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  // ── 1. Extract Bearer token ────────────────────────────────────────────────
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader?.startsWith("Bearer ")) {
+    res
+      .status(401)
+      .json({ success: false, message: "Unauthorized: No token provided" });
+    return;
+  }
+
+  const token = authHeader.slice(7).trim();
+  if (!token) {
+    res
+      .status(401)
+      .json({ success: false, message: "Unauthorized: No token provided" });
+    return;
+  }
+
+  // ── 2. Cryptographically verify JWT ───────────────────────────────────────
+  let decoded: JWTPayload;
+  try {
+    decoded = JWTService.verify(token);
+  } catch (err) {
+    if (err instanceof TokenExpiredAuthError) {
+      res
+        .status(401)
+        .json({ success: false, message: "Unauthorized: Token has expired" });
+      return;
+    }
+    if (err instanceof TokenInvalidAuthError) {
+      res
+        .status(401)
+        .json({ success: false, message: "Unauthorized: Invalid token" });
+      return;
+    }
+    next(err); // Unknown crypto/config failure → 500
+    return;
+  }
+
+  // ── 3. Validate required payload fields (defense against malformed tokens) ─
+  if (
+    !decoded.id ||
+    !decoded.role ||
+    typeof decoded.tokenVersion !== "number"
+  ) {
+    res
+      .status(401)
+      .json({
+        success: false,
+        message: "Unauthorized: Malformed token payload",
+      });
+    return;
+  }
+
+  // ── 4. DB liveness check — role determines which table to hit ─────────────
+  // This prevents:
+  //   • deleted / deactivated accounts from using old valid JWTs
+  //   • token reuse after logout (tokenVersion rotation)
+  //   • a TECHNICIAN token being accepted as a SUPER_ADMIN (different tables)
+  let dbTokenVersion: number | null = null;
+
+  try {
+    if (decoded.role === "SUPER_ADMIN") {
+      const user = await prisma.user.findFirst({
+        where: { id: decoded.id, isActive: true },
+        select: { tokenVersion: true },
+      });
+      dbTokenVersion = user?.tokenVersion ?? null;
+    } else if (decoded.role === "TECHNICIAN") {
+      const technician = await prisma.technician.findFirst({
+        where: { id: decoded.id, isActive: true },
+        select: { tokenVersion: true },
+      });
+      dbTokenVersion = technician?.tokenVersion ?? null;
+    } else {
+      // Unknown role in token — reject hard; never trust it
+      res
+        .status(401)
+        .json({
+          success: false,
+          message: "Unauthorized: Unknown role in token",
+        });
+      return;
+    }
+  } catch (err) {
+    next(err); // DB failure → 500, not 401
+    return;
+  }
+
+  // ── 5. Guard: entity must exist, be active, and token must not be revoked ──
+  if (dbTokenVersion === null || dbTokenVersion !== decoded.tokenVersion) {
+    res.status(401).json({
+      success: false,
+      message: "Unauthorized: Session expired. Please log in again",
+    });
+    return;
+  }
+
+  // ── 6. Attach decoded payload and continue ─────────────────────────────────
+  (req as AuthRequest).user = decoded;
+  next();
+};
+
+export default authMiddleware;
+
+// ─── Role Guard ───────────────────────────────────────────────────────────────
+// Use after authMiddleware. Accepts one or more roles.
+// Example: router.delete("/", authMiddleware, requireRole("SUPER_ADMIN"), handler)
+export const requireRole =
+  (...roles: Role[]) =>
+  (req: Request, res: Response, next: NextFunction): void => {
+    const user = (req as AuthRequest).user;
+
+    // authMiddleware sets req.user; if somehow missing, reject
+    if (!user?.role) {
+      res
+        .status(403)
+        .json({ success: false, message: "Forbidden: Insufficient role" });
+      return;
+    }
+
+    if (!roles.includes(user.role)) {
+      res
+        .status(403)
+        .json({ success: false, message: "Forbidden: Insufficient role" });
+      return;
+    }
+
+    next();
+  };
+
+// ─── System Admin Guard ───────────────────────────────────────────────────────
+// Use after authMiddleware. Only Users with isSystemAdmin: true may proceed.
+// Technicians can never pass this guard (they have no isSystemAdmin field).
+export const requireSystemAdmin = (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): void => {
+  const user = (req as AuthRequest).user;
+
+  if (!user) {
+    res.status(401).json({ success: false, message: "Unauthorized" });
+    return;
+  }
+
+  // Technicians do not have isSystemAdmin — reject explicitly
+  if (user.role !== "SUPER_ADMIN" || !user.isSystemAdmin) {
+    res
+      .status(403)
+      .json({ success: false, message: "Forbidden: System admin only" });
+    return;
+  }
+
+  next();
+};
