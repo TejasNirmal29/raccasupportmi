@@ -24,7 +24,7 @@ concurrency:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: racca-supportmi # ← different from "supportmi"
+  IMAGE_NAME: racca-supportmi
 
 permissions:
   contents: read
@@ -125,7 +125,21 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
-      # ── Ensure deploy directory exists on server ───────────────────────────
+      # ── Fail fast: verify all required files exist in the repo ────────────
+      - name: Verify required repo files exist
+        run: |
+          FAIL=0
+          for f in \
+            infra/docker-compose.yml \
+            infra/storage/nginx.conf \
+            infra/scripts/run-backup.sh \
+            infra/scripts/backup-scheduler.sh \
+            infra/scripts/restore-backup.sh; do
+            test -f "$f" && echo "  ✅ $f" || { echo "  ❌ $f MISSING"; FAIL=1; }
+          done
+          [ "$FAIL" -eq 0 ] || exit 1
+
+      # ── Ensure deploy directory structure exists on server ────────────────
       - name: Ensure /opt/racca exists on server
         uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
         with:
@@ -134,8 +148,11 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
           script: |
-            sudo mkdir -p /opt/racca
-            sudo chown $USER:$USER /opt/racca
+            sudo mkdir -p /opt/racca/storage
+            sudo mkdir -p /opt/racca/scripts
+            sudo mkdir -p /opt/racca/backups/database
+            sudo mkdir -p /opt/racca/backups/uploads
+            sudo chown -R $USER:$USER /opt/racca
 
       - name: Write .env.production
         run: |
@@ -212,7 +229,8 @@ jobs:
           BACKUP_TZ: ${{ secrets.BACKUP_TZ }}
           ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
 
-      - name: Copy .env to server
+      # ── SCP 1: .env.production ────────────────────────────────────────────
+      - name: Copy .env.production to server
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.SSH_HOST }}
@@ -220,23 +238,71 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
           source: ".deploy/.env.production"
-          target: "/opt/racca" # ← /opt/racca, not /opt/myapp
+          target: "/opt/racca"
           strip_components: 1
 
-      - name: Copy docker-compose and scripts to server
+      # ── SCP 2: docker-compose.yml ─────────────────────────────────────────
+      # strip_components:1 strips "infra/" → /opt/racca/docker-compose.yml
+      - name: Copy docker-compose.yml to server
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
-          source: "infra/docker-compose.yml,infra/storage/nginx.conf,infra/nginx,infra/scripts/run-backup.sh,infra/scripts/backup-scheduler.sh,infra/scripts/restore-backup.sh"
+          source: "infra/docker-compose.yml"
+          target: "/opt/racca"
+          strip_components: 1
+
+      # ── SCP 3: storage/nginx.conf ─────────────────────────────────────────
+      # strip_components:1 strips "infra/" → /opt/racca/storage/nginx.conf
+      - name: Copy storage/nginx.conf to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          source: "infra/storage/nginx.conf"
+          target: "/opt/racca"
+          strip_components: 1
+
+      # ── SCP 4: backup scripts ─────────────────────────────────────────────
+      # strip_components:1 strips "infra/" → /opt/racca/scripts/
+      - name: Copy scripts to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          source: "infra/scripts/run-backup.sh,infra/scripts/backup-scheduler.sh,infra/scripts/restore-backup.sh"
           target: "/opt/racca"
           strip_components: 1
 
       - name: Cleanup local deploy files
         if: always()
         run: rm -rf .deploy
+
+      # ── Verify all files landed before deploying ──────────────────────────
+      - name: Verify server file layout
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          script: |
+            echo "=== /opt/racca layout ==="
+            find /opt/racca -maxdepth 3 -not -path '*/backups/*' | sort
+            echo ""
+            FAIL=0
+            test -f /opt/racca/docker-compose.yml             && echo "  ✅ docker-compose.yml"          || { echo "  ❌ docker-compose.yml MISSING";          FAIL=1; }
+            test -f /opt/racca/storage/nginx.conf             && echo "  ✅ storage/nginx.conf"           || { echo "  ❌ storage/nginx.conf MISSING";           FAIL=1; }
+            test -f /opt/racca/scripts/run-backup.sh          && echo "  ✅ scripts/run-backup.sh"        || { echo "  ❌ scripts/run-backup.sh MISSING";        FAIL=1; }
+            test -f /opt/racca/scripts/backup-scheduler.sh    && echo "  ✅ scripts/backup-scheduler.sh"  || { echo "  ❌ scripts/backup-scheduler.sh MISSING";  FAIL=1; }
+            test -f /opt/racca/.env.production                && echo "  ✅ .env.production"              || { echo "  ❌ .env.production MISSING";              FAIL=1; }
+            [ "$FAIL" -eq 0 ] || exit 1
 
       - name: Deploy via SSH
         uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
@@ -254,7 +320,7 @@ jobs:
           envs: GHCR_PAT,GHCR_USERNAME,OWNER,VERSION,FIRST_DEPLOY
           script: |
             set -euo pipefail
-            cd /opt/racca                 # ← racca deploy dir
+            cd /opt/racca
 
             chmod 600 .env.production 2>/dev/null || true
 
@@ -271,13 +337,12 @@ jobs:
             echo "⬇️  Pulling images for version ${VERSION} ..."
             docker compose --env-file .env.production pull
 
-            test -f docker-compose.yml   || { echo "❌ Missing docker-compose.yml"; exit 1; }
-            test -f storage/nginx.conf   || { echo "❌ Missing storage/nginx.conf"; exit 1; }
+            test -f docker-compose.yml  || { echo "❌ Missing docker-compose.yml"; exit 1; }
+            test -f storage/nginx.conf  || { echo "❌ Missing storage/nginx.conf"; exit 1; }
 
             echo "🚀 Starting stack ..."
             docker compose --env-file .env.production down --remove-orphans || true
 
-            # Cleanup any legacy/orphan racca containers
             for legacy in racca_frontend racca_backend racca_storage racca_database racca_migrate; do
               docker rm -f "$legacy" >/dev/null 2>&1 || true
             done
@@ -299,7 +364,6 @@ jobs:
               return 0
             }
 
-            # Racca uses 3001 / 8001 / 5002 — NOT the igii ports
             check_port_free 3001
             check_port_free 8001
             check_port_free 5002
@@ -322,7 +386,7 @@ jobs:
               docker compose --env-file .env.production exec -T racca_backup sh /run-backup.sh
               echo "✅ Backup snapshot created"
             else
-              echo "❌ Backup script not found"
+              echo "❌ Backup script not found at ./scripts/run-backup.sh"
               exit 1
             fi
 
@@ -354,7 +418,6 @@ jobs:
               return 1
             }
 
-            # Health checks hit 8001 / 3001 — not the igii ports
             BACKEND_HEALTHY=false
             if poll_health "Backend" "http://127.0.0.1:8001/api/v1/health" 36 5; then
               BACKEND_HEALTHY=true
@@ -369,6 +432,12 @@ jobs:
 
             if [ "${BACKEND_HEALTHY}" != "true" ] || [ "${FRONTEND_HEALTHY}" != "true" ]; then
               echo "❌ Health checks failed — rolling back ..."
+              echo "---- docker compose ps ----"
+              docker compose --env-file .env.production ps || true
+              echo "---- backend logs (last 50) ----"
+              docker compose --env-file .env.production logs --tail 50 racca_backend || true
+              echo "---- frontend logs (last 50) ----"
+              docker compose --env-file .env.production logs --tail 50 racca_frontend || true
               docker tag "${BACKEND_IMG}:rollback"  "${BACKEND_IMG}:latest"  2>/dev/null || true
               docker tag "${FRONTEND_IMG}:rollback" "${FRONTEND_IMG}:latest" 2>/dev/null || true
               docker compose --env-file .env.production down --remove-orphans || true
@@ -383,7 +452,7 @@ jobs:
         if: failure()
         run: |
           echo "::error title=Racca Deploy FAILED::v${{ needs.build.outputs.version }} failed"
-          if [ -n "${ALERT_WEBHOOK_URL}" ]; then
+          if [ -n "${ALERT_WEBHOOK_URL:-}" ]; then
             curl -s -X POST "${ALERT_WEBHOOK_URL}" \
               -H "Content-Type: application/json" \
               -d "{\"content\": \"🚨 Racca Supportmi FAILED\\nVersion: v${{ needs.build.outputs.version }}\\nLogs: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"}" || true
