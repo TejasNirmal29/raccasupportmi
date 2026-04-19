@@ -133,7 +133,7 @@ encrypt_inplace() {
 echo "[backup] Racca Backup Run Started: ${STAMP}"
 
 if PGPASSWORD="${DB_PASSWORD}" pg_dump \
-  --host="racca_database" \                                              # ← racca_database container
+  --host="racca_database" \
   --port="5432" \
   --username="${DB_USER}" \
   --dbname="${DB_NAME}" \
