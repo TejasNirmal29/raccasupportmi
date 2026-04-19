@@ -1,14 +1,9 @@
 # =============================================================================
 # Racca Supportmi — docker-compose.yml
-# Completely isolated from Igii Supportmi stack.
+# Isolated from Igii Supportmi stack.
 #
-# Port mapping (host → container):
-#   Frontend  : 3001 → 80
-#   Backend   : 8001 → 8000
-#   Storage   : 5002 → 80
-#
-# All networks, volumes, and container names are prefixed "racca_"
-# so they cannot collide with the igii stack.
+# Host ports:  Frontend 3001 | Backend 8001 | Storage 5002
+# All names prefixed "racca_" to avoid collisions.
 # =============================================================================
 
 networks:
@@ -40,15 +35,20 @@ x-security-defaults: &security-defaults
     - no-new-privileges:true
 
 services:
+
   racca_uploads_init:
     container_name: racca_uploads_init
     image: alpine:3.20
     restart: "no"
+    # Creates the exact subdirs that upload.mts expects:
+    #   customers/gst  — for GST documents
+    #   tickets/proofs — for ticket proof photos
     command: >
       sh -c "
-        mkdir -p /uploads/racca/vendors &&
-        OWNER=$(stat -c '%u' /uploads 2>/dev/null || echo '0') &&
-        if [ \"$OWNER\" != '1001' ]; then
+        mkdir -p /uploads/customers/gst &&
+        mkdir -p /uploads/tickets/proofs &&
+        OWNER=\$(stat -c '%u' /uploads 2>/dev/null || echo '0') &&
+        if [ \"\$OWNER\" != '1001' ]; then
           echo 'racca_uploads_init: setting ownership to 1001:1001' &&
           chown -R 1001:1001 /uploads;
         else
@@ -100,7 +100,7 @@ services:
 
   racca_migrate:
     container_name: racca_migrate
-    image: "ghcr.io/${GITHUB_REPOSITORY_OWNER:?}/racca-supportmi-backend:${APP_VERSION:-latest}"
+    image: "ghcr.io/${GITHUB_REPOSITORY_OWNER:?GITHUB_REPOSITORY_OWNER is required}/racca-supportmi-backend:${APP_VERSION:-latest}"
     restart: "no"
     profiles: ["migrate"]
     env_file:
@@ -133,7 +133,7 @@ services:
     networks:
       - racca_backend_net
     ports:
-      - "127.0.0.1:5002:80"           # ← 5002, not 5001
+      - "127.0.0.1:5002:80"
     healthcheck:
       <<: *hc-defaults
       test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/health || exit 1"]
@@ -156,7 +156,7 @@ services:
 
   racca_backend:
     container_name: racca_backend
-    image: "ghcr.io/${GITHUB_REPOSITORY_OWNER:?}/racca-supportmi-backend:${APP_VERSION:-latest}"
+    image: "ghcr.io/${GITHUB_REPOSITORY_OWNER:?GITHUB_REPOSITORY_OWNER is required}/racca-supportmi-backend:${APP_VERSION:-latest}"
     restart: unless-stopped
     env_file:
       - .env.production
@@ -170,7 +170,7 @@ services:
     networks:
       - racca_backend_net
     ports:
-      - "127.0.0.1:8001:8000"          # ← 8001, not 8000
+      - "127.0.0.1:8001:8000"
     depends_on:
       racca_database:
         condition: service_healthy
@@ -198,14 +198,14 @@ services:
 
   racca_frontend:
     container_name: racca_frontend
-    image: "ghcr.io/${GITHUB_REPOSITORY_OWNER:?}/racca-supportmi-frontend:${APP_VERSION:-latest}"
+    image: "ghcr.io/${GITHUB_REPOSITORY_OWNER:?GITHUB_REPOSITORY_OWNER is required}/racca-supportmi-frontend:${APP_VERSION:-latest}"
     restart: unless-stopped
     user: "101:101"
     networks:
       - racca_frontend_net
       - racca_backend_net
     ports:
-      - "127.0.0.1:3001:80"            # ← 3001, not 3000
+      - "127.0.0.1:3001:80"
     depends_on:
       racca_backend:
         condition: service_healthy
@@ -239,20 +239,21 @@ services:
       - .env.production
     environment:
       PGPASSWORD: "${DB_PASSWORD}"
-      DB_HOST: racca_database             # ← points to racca DB container
+      DB_HOST: racca_database
       DB_USER: "${DB_USER}"
       DB_NAME: "${DB_NAME}"
-      BACKUP_DIR: /opt/racca/backups      # ← separate backup path
+      BACKUP_DIR: /opt/racca/backups
       BACKUP_ENCRYPTION_KEY: "${BACKUP_ENCRYPTION_KEY}"
       BACKUP_PROTECT_MODE: "${BACKUP_PROTECT_MODE:-immutable}"
-      BACKUP_SCHEDULE: "${BACKUP_SCHEDULE:-0 3 * * *}"   # ← 3am, not 2am
+      BACKUP_SCHEDULE: "${BACKUP_SCHEDULE:-0 3 * * *}"
       BACKUP_RETENTION_DAYS: "${BACKUP_RETENTION_DAYS:-7}"
       TZ: "${BACKUP_TZ:-Asia/Kolkata}"
     volumes:
       - ./backups:/opt/racca/backups
       - racca_uploads_data:/uploads:ro
-      - ./scripts/run-backup.sh:/run-backup.sh:ro
-      - ./scripts/backup-scheduler.sh:/backup-scheduler.sh:ro
+      # Mount using the actual racca-prefixed filenames from ./scripts/
+      - ./scripts/racca-run-backup.sh:/run-backup.sh:ro
+      - ./scripts/racca-backup-scheduler.sh:/backup-scheduler.sh:ro
     networks:
       - racca_backend_net
     depends_on:

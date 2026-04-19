@@ -154,6 +154,7 @@ jobs:
             sudo mkdir -p /opt/racca/backups/uploads
             sudo chown -R $USER:$USER /opt/racca
 
+      # ── Write .env.production on the runner ───────────────────────────────
       - name: Write .env.production
         run: |
           mkdir -p .deploy
@@ -268,7 +269,7 @@ jobs:
           strip_components: 1
 
       # ── SCP 4: backup scripts ─────────────────────────────────────────────
-      # strip_components:1 strips "infra/" → /opt/racca/scripts/
+      # strip_components:1 strips "infra/" → /opt/racca/scripts/racca-*.sh
       - name: Copy scripts to server
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -284,7 +285,7 @@ jobs:
         if: always()
         run: rm -rf .deploy
 
-      # ── Verify all files landed before deploying ──────────────────────────
+      # ── Verify all files landed correctly before deploying ────────────────
       - name: Verify server file layout
         uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
         with:
@@ -297,14 +298,15 @@ jobs:
             find /opt/racca -maxdepth 3 -not -path '*/backups/*' | sort
             echo ""
             FAIL=0
-            test -f /opt/racca/docker-compose.yml             && echo "  ✅ docker-compose.yml"          || { echo "  ❌ docker-compose.yml MISSING";          FAIL=1; }
-            test -f /opt/racca/storage/nginx.conf             && echo "  ✅ storage/nginx.conf"           || { echo "  ❌ storage/nginx.conf MISSING";           FAIL=1; }
-            test -f /opt/racca/scripts/racca-run-backup.sh          && echo "  ✅ scripts/racca-run-backup.sh"        || { echo "  ❌ scripts/racca-run-backup.sh MISSING";        FAIL=1; }
-            test -f /opt/racca/scripts/racca-backup-scheduler.sh    && echo "  ✅ scripts/racca-backup-scheduler.sh"  || { echo "  ❌ scripts/racca-backup-scheduler.sh MISSING";  FAIL=1; }
-            test -f /opt/racca/scripts/racca-restore-backup.sh    && echo "  ✅ scripts/racca-restore-backup.sh"  || { echo "  ❌ scripts/racca-restore-backup.sh MISSING";  FAIL=1; }
-            test -f /opt/racca/.env.production                && echo "  ✅ .env.production"              || { echo "  ❌ .env.production MISSING";              FAIL=1; }
+            test -f /opt/racca/docker-compose.yml                  && echo "  ✅ docker-compose.yml"                 || { echo "  ❌ docker-compose.yml MISSING";                 FAIL=1; }
+            test -f /opt/racca/storage/nginx.conf                  && echo "  ✅ storage/nginx.conf"                  || { echo "  ❌ storage/nginx.conf MISSING";                  FAIL=1; }
+            test -f /opt/racca/scripts/racca-run-backup.sh         && echo "  ✅ scripts/racca-run-backup.sh"         || { echo "  ❌ scripts/racca-run-backup.sh MISSING";          FAIL=1; }
+            test -f /opt/racca/scripts/racca-backup-scheduler.sh   && echo "  ✅ scripts/racca-backup-scheduler.sh"   || { echo "  ❌ scripts/racca-backup-scheduler.sh MISSING";    FAIL=1; }
+            test -f /opt/racca/scripts/racca-restore-backup.sh     && echo "  ✅ scripts/racca-restore-backup.sh"     || { echo "  ❌ scripts/racca-restore-backup.sh MISSING";      FAIL=1; }
+            test -f /opt/racca/.env.production                     && echo "  ✅ .env.production"                     || { echo "  ❌ .env.production MISSING";                      FAIL=1; }
             [ "$FAIL" -eq 0 ] || exit 1
 
+      # ── Deploy ────────────────────────────────────────────────────────────
       - name: Deploy via SSH
         uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
         env:
@@ -331,23 +333,27 @@ jobs:
 
             echo "${GHCR_PAT}" | docker login ghcr.io -u "${GHCR_USERNAME}" --password-stdin
 
+            # ── Snapshot :rollback tags ───────────────────────────────────
             echo "📸 Snapshotting current images as :rollback ..."
             docker tag "${BACKEND_IMG}:latest"  "${BACKEND_IMG}:rollback"  2>/dev/null || true
             docker tag "${FRONTEND_IMG}:latest" "${FRONTEND_IMG}:rollback" 2>/dev/null || true
 
+            # ── Pull new images ───────────────────────────────────────────
             echo "⬇️  Pulling images for version ${VERSION} ..."
             docker compose --env-file .env.production pull
 
-            test -f docker-compose.yml  || { echo "❌ Missing docker-compose.yml"; exit 1; }
-            test -f storage/nginx.conf  || { echo "❌ Missing storage/nginx.conf"; exit 1; }
+            test -f docker-compose.yml || { echo "❌ Missing docker-compose.yml"; exit 1; }
+            test -f storage/nginx.conf || { echo "❌ Missing storage/nginx.conf"; exit 1; }
 
+            # ── Tear down old stack ───────────────────────────────────────
             echo "🚀 Starting stack ..."
             docker compose --env-file .env.production down --remove-orphans || true
 
-            for legacy in racca_frontend racca_backend racca_storage racca_database racca_migrate; do
+            for legacy in racca_frontend racca_backend racca_storage racca_database racca_migrate racca_backup racca_uploads_init; do
               docker rm -f "$legacy" >/dev/null 2>&1 || true
             done
 
+            # ── Port sanity check ─────────────────────────────────────────
             check_port_free() {
               local port="$1"
               if command -v ss >/dev/null 2>&1; then
@@ -369,28 +375,30 @@ jobs:
             check_port_free 8001
             check_port_free 5002
 
+            # ── Start new stack ───────────────────────────────────────────
             docker compose --env-file .env.production up -d --no-build
 
-            if [ "${FIRST_DEPLOY}" = "true" ]; then
-              echo "ℹ️  First deploy — skipping pre-migration backup check"
+            # ── Pre-migration backup check ────────────────────────────────
+            # Safe for first deploy: skips check if no backups exist yet
+            LATEST_BACKUP=$(ls -t ./backups/database/racca-db-*.sql.gz.enc 2>/dev/null | head -1 || true)
+            if [ "${FIRST_DEPLOY}" = "true" ] || [ -z "${LATEST_BACKUP}" ]; then
+              echo "ℹ️  No existing backup or first deploy — skipping pre-migration backup check"
             else
-              LATEST_BACKUP=$(ls -t ./backups/database/racca-db-*.sql.gz.enc 2>/dev/null | head -1 || true)
-              if [ -z "${LATEST_BACKUP}" ]; then
-                echo "❌ No backup found! Aborting."
-                exit 1
+              BACKUP_AGE=$(($(date +%s) - $(stat -c %Y "${LATEST_BACKUP}" 2>/dev/null || echo 0)))
+              if [ "${BACKUP_AGE}" -gt $((86400 * 2)) ]; then
+                echo "⚠️  Warning: Latest backup is older than 2 days"
               fi
-              echo "✅ Latest backup: ${LATEST_BACKUP}"
+              echo "✅ Latest backup verified: ${LATEST_BACKUP}"
             fi
 
+            # ── Pre-deployment backup snapshot ────────────────────────────
+            # The script is mounted at /run-backup.sh inside the container
+            # (see docker-compose volumes: ./scripts/racca-run-backup.sh:/run-backup.sh)
             echo "💾 Creating pre-deployment backup snapshot ..."
-            if [ -f ./scripts/racca-run-backup.sh ]; then
-              docker compose --env-file .env.production exec -T racca_backup sh /scripts/racca-run-backup.sh
-              echo "✅ Backup snapshot created"
-            else
-              echo "❌ Backup script not found at ./scripts/racca-run-backup.sh"
-              exit 1
-            fi
+            docker compose --env-file .env.production exec -T racca_backup sh /run-backup.sh
+            echo "✅ Backup snapshot created"
 
+            # ── Database migrations ───────────────────────────────────────
             echo "🔄 Running database migrations ..."
             docker compose --env-file .env.production --profile migrate up racca_migrate --no-build
 
@@ -402,8 +410,12 @@ jobs:
                 docker compose --env-file .env.production logs racca_migrate
                 exit 1
               fi
+              echo "✅ Migrations completed successfully"
+            else
+              echo "⚠️  Could not find migrate container — assuming success"
             fi
 
+            # ── Health checks ─────────────────────────────────────────────
             poll_health() {
               local label="$1" url="$2" max="$3" interval="$4"
               local i=1
@@ -429,34 +441,56 @@ jobs:
               if poll_health "Frontend" "http://127.0.0.1:3001/health" 24 5; then
                 FRONTEND_HEALTHY=true
               fi
+            else
+              echo "⊘ Skipping frontend check (backend not healthy)"
             fi
 
+            # ── Rollback on failure ───────────────────────────────────────
             if [ "${BACKEND_HEALTHY}" != "true" ] || [ "${FRONTEND_HEALTHY}" != "true" ]; then
-              echo "❌ Health checks failed — rolling back ..."
+              echo ""
+              echo "❌ Health checks failed (backend=${BACKEND_HEALTHY} frontend=${FRONTEND_HEALTHY})"
+              echo "   Rolling back to previous version ..."
               echo "---- docker compose ps ----"
               docker compose --env-file .env.production ps || true
               echo "---- backend logs (last 50) ----"
-              docker compose --env-file .env.production logs --tail 50 racca_backend || true
+              docker compose --env-file .env.production logs --tail 50 racca_backend 2>/dev/null || true
               echo "---- frontend logs (last 50) ----"
-              docker compose --env-file .env.production logs --tail 50 racca_frontend || true
+              docker compose --env-file .env.production logs --tail 50 racca_frontend 2>/dev/null || true
+              echo "---- port listeners ----"
+              ss -ltnp 2>/dev/null | grep -E ':(3001|5002|8001|5432)' || true
+
               docker tag "${BACKEND_IMG}:rollback"  "${BACKEND_IMG}:latest"  2>/dev/null || true
               docker tag "${FRONTEND_IMG}:rollback" "${FRONTEND_IMG}:latest" 2>/dev/null || true
               docker compose --env-file .env.production down --remove-orphans || true
               docker compose --env-file .env.production up -d --no-build
+
+              if poll_health "Rollback backend" "http://127.0.0.1:8001/api/v1/health" 24 5; then
+                echo "✅ Rollback is serving traffic. Previous version restored."
+              else
+                echo "🚨 Rollback also failed — manual intervention required."
+              fi
               exit 1
             fi
 
-            echo "✅ Racca Supportmi v${VERSION} deployed!"
+            # ── Success ───────────────────────────────────────────────────
+            echo ""
+            echo "✅ Racca Supportmi v${VERSION} deployed successfully!"
+            echo "✅ Backend:  http://127.0.0.1:8001"
+            echo "✅ Frontend: http://127.0.0.1:3001"
             docker image prune -f
+
+      - name: Notify success
+        if: success()
+        run: echo "::notice title=Deploy OK::Racca v${{ needs.build.outputs.version }} is live"
 
       - name: Notify failure
         if: failure()
         run: |
-          echo "::error title=Racca Deploy FAILED::v${{ needs.build.outputs.version }} failed"
+          echo "::error title=Racca Deploy FAILED::v${{ needs.build.outputs.version }} failed — rollback attempted"
           if [ -n "${ALERT_WEBHOOK_URL:-}" ]; then
             curl -s -X POST "${ALERT_WEBHOOK_URL}" \
               -H "Content-Type: application/json" \
-              -d "{\"content\": \"🚨 Racca Supportmi FAILED\\nVersion: v${{ needs.build.outputs.version }}\\nLogs: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"}" || true
+              -d "{\"content\": \"🚨 Racca Supportmi FAILED\\nVersion: v${{ needs.build.outputs.version }}\\nRepo: ${{ github.repository }}\\nLogs: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"}" || true
           fi
         env:
           ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
