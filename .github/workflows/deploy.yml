@@ -132,9 +132,9 @@ jobs:
           for f in \
             infra/docker-compose.yml \
             infra/storage/nginx.conf \
-            infra/scripts/run-backup.sh \
-            infra/scripts/backup-scheduler.sh \
-            infra/scripts/restore-backup.sh; do
+            infra/scripts/racca-run-backup.sh \
+            infra/scripts/racca-backup-scheduler.sh \
+            infra/scripts/racca-restore-backup.sh; do
             test -f "$f" && echo "  ✅ $f" || { echo "  ❌ $f MISSING"; FAIL=1; }
           done
           [ "$FAIL" -eq 0 ] || exit 1
@@ -276,7 +276,7 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
-          source: "infra/scripts/run-backup.sh,infra/scripts/backup-scheduler.sh,infra/scripts/restore-backup.sh"
+          source: "infra/scripts/racca-run-backup.sh,infra/scripts/racca-backup-scheduler.sh,infra/scripts/racca-restore-backup.sh"
           target: "/opt/racca"
           strip_components: 1
 
@@ -299,8 +299,9 @@ jobs:
             FAIL=0
             test -f /opt/racca/docker-compose.yml             && echo "  ✅ docker-compose.yml"          || { echo "  ❌ docker-compose.yml MISSING";          FAIL=1; }
             test -f /opt/racca/storage/nginx.conf             && echo "  ✅ storage/nginx.conf"           || { echo "  ❌ storage/nginx.conf MISSING";           FAIL=1; }
-            test -f /opt/racca/scripts/run-backup.sh          && echo "  ✅ scripts/run-backup.sh"        || { echo "  ❌ scripts/run-backup.sh MISSING";        FAIL=1; }
-            test -f /opt/racca/scripts/backup-scheduler.sh    && echo "  ✅ scripts/backup-scheduler.sh"  || { echo "  ❌ scripts/backup-scheduler.sh MISSING";  FAIL=1; }
+            test -f /opt/racca/scripts/racca-run-backup.sh          && echo "  ✅ scripts/racca-run-backup.sh"        || { echo "  ❌ scripts/racca-run-backup.sh MISSING";        FAIL=1; }
+            test -f /opt/racca/scripts/racca-backup-scheduler.sh    && echo "  ✅ scripts/racca-backup-scheduler.sh"  || { echo "  ❌ scripts/racca-backup-scheduler.sh MISSING";  FAIL=1; }
+            test -f /opt/racca/scripts/racca-restore-backup.sh    && echo "  ✅ scripts/racca-restore-backup.sh"  || { echo "  ❌ scripts/racca-restore-backup.sh MISSING";  FAIL=1; }
             test -f /opt/racca/.env.production                && echo "  ✅ .env.production"              || { echo "  ❌ .env.production MISSING";              FAIL=1; }
             [ "$FAIL" -eq 0 ] || exit 1
 
@@ -382,11 +383,11 @@ jobs:
             fi
 
             echo "💾 Creating pre-deployment backup snapshot ..."
-            if [ -f ./scripts/run-backup.sh ]; then
-              docker compose --env-file .env.production exec -T racca_backup sh /run-backup.sh
+            if [ -f ./scripts/racca-run-backup.sh ]; then
+              docker compose --env-file .env.production exec -T racca_backup sh /scripts/racca-run-backup.sh
               echo "✅ Backup snapshot created"
             else
-              echo "❌ Backup script not found at ./scripts/run-backup.sh"
+              echo "❌ Backup script not found at ./scripts/racca-run-backup.sh"
               exit 1
             fi
 
