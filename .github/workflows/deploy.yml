@@ -24,7 +24,7 @@ concurrency:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: racca-supportmi       # ← different from "supportmi"
+  IMAGE_NAME: racca-supportmi # ← different from "supportmi"
 
 permissions:
   contents: read
@@ -125,6 +125,18 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
+      # ── Ensure deploy directory exists on server ───────────────────────────
+      - name: Ensure /opt/racca exists on server
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          script: |
+            sudo mkdir -p /opt/racca
+            sudo chown $USER:$USER /opt/racca
+
       - name: Write .env.production
         run: |
           mkdir -p .deploy
@@ -208,7 +220,7 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
           source: ".deploy/.env.production"
-          target: "/opt/racca"           # ← /opt/racca, not /opt/myapp
+          target: "/opt/racca" # ← /opt/racca, not /opt/myapp
           strip_components: 1
 
       - name: Copy docker-compose and scripts to server
