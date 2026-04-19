@@ -30,12 +30,11 @@ check_immutable_support() {
 
   PROBE_FILE="${BACKUP_DIR}/.immutable-probe"
   rm -f "${PROBE_FILE}" 2>/dev/null || true
-  : > "${PROBE_FILE}" 2>/dev/null || {
+if ! { : > "${PROBE_FILE}"; } 2>/dev/null; then
     echo "[backup] WARN: cannot write probe file in ${BACKUP_DIR}, continuing without immutable protection"
     BACKUP_PROTECT_MODE="none"
     return 0
-  }
-
+  fi
   if chattr +i "${PROBE_FILE}" >/dev/null 2>&1; then
     chattr -i "${PROBE_FILE}" >/dev/null 2>&1 || true
     rm -f "${PROBE_FILE}" >/dev/null 2>&1 || true
