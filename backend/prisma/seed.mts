@@ -6,11 +6,6 @@ import dotenv from "dotenv";
 const envFile = `.env.${process.env.NODE_ENV || "development"}`;
 dotenv.config({ path: envFile });
 
-// ─── SAFETY GUARD ─────────────────────────────────────────────────────────────
-if (process.env.NODE_ENV === "production") {
-  throw new Error("❌ Seeding is disabled in production environment");
-}
-
 const getRequiredEnv = (key: string): string => {
   const value = process.env[key];
   if (!value) throw new Error(`${key} is required to run the seed.`);
@@ -23,27 +18,65 @@ const prisma = new PrismaClient({
   }),
 });
 
-// ─── ONLY 2 SUPER ADMINS ─────────────────────────────────────────────────────
-const superAdmins = [
-  {
-    name: "Super Admin 1",
-    email: getRequiredEnv("SA_L1_EMAIL"),
-    phone: getRequiredEnv("SA_L1_PHONE"),
-    password: getRequiredEnv("SA_L1_PASSWORD"),
-    superAdminLevel: SuperAdminLevel.LEVEL_1,
-  },
-  {
-    name: "Super Admin 2",
-    email: getRequiredEnv("SA_L2_EMAIL"),
-    phone: getRequiredEnv("SA_L2_PHONE"),
-    password: getRequiredEnv("SA_L2_PASSWORD"),
-    superAdminLevel: SuperAdminLevel.LEVEL_2,
-  },
-];
-
-// ─── MAIN ─────────────────────────────────────────────────────────────────────
 async function main() {
-  console.log("🚀 Seeding Super Admin Users...\n");
+  console.log("🌱 Seeding started...\n");
+
+  // ── 1. Customer Categories ─────────────────────────────
+  console.log("Seeding Customer Categories...");
+
+  const customerTypes = [
+    "AMC Customer",
+    "Commercial Customer",
+    "Corporate Customer",
+    "Domestic Customer",
+    "Industrial Customer",
+    "New Customer",
+    "Old Customer",
+    "One Time Customer",
+    "Residential Customer",
+    "Service Customer",
+  ];
+
+  let prefixCounter = 1;
+
+  for (const name of customerTypes) {
+    const prefix =
+      name.split(" ")[0].substring(0, 3).toUpperCase() +
+      String(prefixCounter).padStart(2, "0");
+
+    const result = await prisma.customerCategory.upsert({
+      where: { name },
+      update: {},
+      create: {
+        name,
+        prefix,
+        isDefault: true,
+      },
+    });
+
+    console.log(`  OK  ${result.name} [${result.prefix}]`);
+    prefixCounter++;
+  }
+
+  // ── 2. Super Admin Users ─────────────────────────────
+  console.log("\nSeeding Super Admins...");
+
+  const superAdmins = [
+    {
+      name: "Super Admin 1",
+      email: getRequiredEnv("SA_L1_EMAIL"),
+      phone: getRequiredEnv("SA_L1_PHONE"),
+      password: getRequiredEnv("SA_L1_PASSWORD"),
+      superAdminLevel: SuperAdminLevel.LEVEL_1,
+    },
+    {
+      name: "Super Admin 2",
+      email: getRequiredEnv("SA_L2_EMAIL"),
+      phone: getRequiredEnv("SA_L2_PHONE"),
+      password: getRequiredEnv("SA_L2_PASSWORD"),
+      superAdminLevel: SuperAdminLevel.LEVEL_2,
+    },
+  ];
 
   for (const admin of superAdmins) {
     const passwordHash = await Brcypt.hashPassword(admin.password);
@@ -52,7 +85,6 @@ async function main() {
       where: { email: admin.email },
       update: {
         name: admin.name,
-        phone: admin.phone,
         superAdminLevel: admin.superAdminLevel,
       },
       create: {
@@ -67,15 +99,12 @@ async function main() {
       },
     });
 
-    console.log(
-      `✅ ${user.name} (${user.superAdminLevel}) → ${user.email} [id: ${user.id}]`,
-    );
+    console.log(`  OK  ${user.name} (${user.superAdminLevel}) — ${user.email}`);
   }
 
-  console.log("\n🎉 Seed completed successfully.");
+  console.log("\n✅ Seed complete.");
 }
 
-// ─── EXECUTION ────────────────────────────────────────────────────────────────
 main()
   .catch((err) => {
     console.error("❌ Seed failed:", err);
