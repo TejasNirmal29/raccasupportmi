@@ -1,10 +1,10 @@
+// src/components/AssignTechnicianModal.jsx  (Admin only)
 import React from "react";
 import {
   Modal,
   Form,
   Select,
   Typography,
-  Space,
   Divider,
   Tag,
   Avatar,
@@ -33,7 +33,11 @@ export default function AssignTechnicianModal({ ticket, onClose }) {
 
   const onFinish = async (values) => {
     try {
-      await assignTech({ id: ticket.id, ...values }).unwrap();
+      // Backend: PATCH /tickets/:id/assign  { technicianId }
+      await assignTech({
+        id: ticket.id,
+        technicianId: values.technicianId,
+      }).unwrap();
       notify("success", { message: "Technician assigned successfully" });
       onClose();
     } catch (err) {
@@ -47,52 +51,89 @@ export default function AssignTechnicianModal({ ticket, onClose }) {
   return (
     <Modal
       open
-      title={
-        <Flex align="center" gap={12}>
-          <Avatar
-            icon={<UserAddOutlined />}
-            style={{ backgroundColor: "#fdf2f2", color: BRAND }}
-          />
-          <div>
-            <div style={{ fontWeight: 600 }}>Assign Technician</div>
-            <div style={{ fontSize: 12, color: "#8c8c8c" }}>
-              {ticket.ticketNo}
-            </div>
-          </div>
-        </Flex>
-      }
+      centered
+      width={450}
+      onCancel={onClose}
       onOk={() => form.submit()}
       okText="Confirm Assignment"
       confirmLoading={isLoading}
-      onCancel={onClose}
-      width={450}
-      centered
+      okButtonProps={{
+        style: {
+          background: BRAND,
+          borderColor: BRAND,
+          height: 38,
+          borderRadius: 8,
+          fontWeight: 600,
+        },
+      }}
+      cancelButtonProps={{ style: { height: 38, borderRadius: 8 } }}
+      title={
+        <Flex align="center" gap={12}>
+          <div
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: 10,
+              background: "#fdf2f2",
+              border: `1.5px solid ${BRAND}33`,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <UserAddOutlined style={{ color: BRAND, fontSize: 18 }} />
+          </div>
+          <Flex vertical gap={1}>
+            <Text strong style={{ fontSize: 15 }}>
+              Assign Technician
+            </Text>
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              {ticket?.ticketNo}
+            </Text>
+          </Flex>
+        </Flex>
+      }
     >
-      <Divider style={{ margin: "12px 0" }} />
+      <Divider style={{ margin: "12px 0 20px" }} />
 
-      <Form form={form} layout="vertical" onFinish={onFinish}>
+      <Form
+        form={form}
+        layout="vertical"
+        onFinish={onFinish}
+        requiredMark={false}
+      >
         <Form.Item
           name="technicianId"
-          label="Select Technician"
-          rules={[{ required: true, message: "Required" }]}
-          initialValue={ticket.technician?.id}
+          label={
+            <Text strong style={{ fontSize: 13 }}>
+              Select Technician
+            </Text>
+          }
+          rules={[{ required: true, message: "Please select a technician" }]}
+          initialValue={ticket?.technician?.id}
         >
           <Select
             showSearch
             size="large"
             placeholder="Search by name..."
             loading={loadingTechs}
-            options={techRes?.data?.map((t) => ({
+            filterOption={(input, opt) =>
+              (opt?.label ?? "").toLowerCase().includes(input.toLowerCase())
+            }
+            options={(techRes?.data ?? []).map((t) => ({
               value: t.id,
               label: t.fullName,
-              content: (
-                <Flex justify="space-between">
-                  <Text strong>{t.fullName}</Text>
-                  <Tag icon={<EnvironmentOutlined />}>{t.city || "Field"}</Tag>
-                </Flex>
-              ),
             }))}
-            optionRender={(opt) => opt.data.content}
+            optionRender={(opt) => (
+              <Flex justify="space-between" align="center">
+                <Text strong>{opt.label}</Text>
+                {opt.data.city && (
+                  <Tag icon={<EnvironmentOutlined />} color="blue">
+                    {opt.data.city}
+                  </Tag>
+                )}
+              </Flex>
+            )}
           />
         </Form.Item>
       </Form>
@@ -101,10 +142,10 @@ export default function AssignTechnicianModal({ ticket, onClose }) {
         gap={8}
         style={{ background: "#f0f5ff", padding: 12, borderRadius: 8 }}
       >
-        <InfoCircleOutlined style={{ color: "#1890ff" }} />
-        <Text type="secondary" style={{ fontSize: 11 }}>
-          The technician will receive an app notification and the ticket status
-          will be updated to "In Progress".
+        <InfoCircleOutlined style={{ color: "#1890ff", marginTop: 2 }} />
+        <Text type="secondary" style={{ fontSize: 12 }}>
+          The technician will receive an app notification. The ticket will be
+          linked to them immediately.
         </Text>
       </Flex>
     </Modal>

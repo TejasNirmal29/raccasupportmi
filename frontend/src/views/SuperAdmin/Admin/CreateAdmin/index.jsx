@@ -1,13 +1,11 @@
 import React from "react";
-import { Form, Input, Button, Select, Card, Row, Col, Switch } from "antd";
+import { Form, Input, Button, Select, Card, Row, Col, Switch,Space } from "antd";
 import { useNavigate } from "react-router-dom";
 import PageShell from "@layouts/PageShell";
 import { useCreateAdminMutation } from "@redux/api/adminApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import AppLayout from "@layouts/index";
-
-// ... (imports)
 
 export default function CreateAdmin() {
   const navigate = useNavigate();
@@ -17,8 +15,20 @@ export default function CreateAdmin() {
 
   const onFinish = async (values) => {
     try {
-      await createAdmin(values).unwrap();
-      notify("success", { message: "Admin Created Successfully" });
+      const payload = {
+        ...values,
+        name: values.name.trim(),
+        email: values.email.trim().toLowerCase(),
+      };
+
+      await createAdmin(payload).unwrap();
+
+      notify("success", {
+        message: "Admin Created Successfully",
+        description: `${payload.name} has been added as a new admin.`,
+      });
+
+      form.resetFields();
       navigate("/super-admin/admins");
     } catch (err) {
       notify("error", {
@@ -36,40 +46,59 @@ export default function CreateAdmin() {
         backPath="/super-admin/admins"
       >
         <Card>
-          <Form form={form} layout="vertical" onFinish={onFinish}>
+          <Form
+            form={form}
+            layout="vertical"
+            onFinish={onFinish}
+            initialValues={{
+              isSystemAdmin: false,
+            }}
+          >
             <Row gutter={16}>
               <Col span={12}>
                 <Form.Item
                   name="name"
                   label="Full Name"
-                  rules={[{ required: true }]}
+                  rules={[{ required: true, message: "Name is required" }]}
                 >
                   <Input placeholder="Enter Name" />
                 </Form.Item>
               </Col>
+
               <Col span={12}>
                 <Form.Item
                   name="email"
                   label="Email"
-                  rules={[{ required: true, type: "email" }]}
+                  rules={[
+                    { required: true, message: "Email is required" },
+                    { type: "email", message: "Invalid email" },
+                  ]}
                 >
                   <Input placeholder="Email Address" />
                 </Form.Item>
               </Col>
+
               <Col span={12}>
                 <Form.Item
                   name="phone"
                   label="Phone"
-                  rules={[{ required: true, pattern: /^[6-9]\d{9}$/ }]}
+                  rules={[
+                    { required: true, message: "Phone is required" },
+                    {
+                      pattern: /^[6-9]\d{9}$/,
+                      message: "Enter valid 10-digit Indian number",
+                    },
+                  ]}
                 >
                   <Input placeholder="10 Digit Mobile" />
                 </Form.Item>
               </Col>
+
               <Col span={12}>
                 <Form.Item
                   name="superAdminLevel"
                   label="Level"
-                  rules={[{ required: true }]}
+                  rules={[{ required: true, message: "Select level" }]}
                 >
                   <Select placeholder="Select Level">
                     <Select.Option value="LEVEL_1">Level 1</Select.Option>
@@ -78,15 +107,36 @@ export default function CreateAdmin() {
                   </Select>
                 </Form.Item>
               </Col>
+
               <Col span={12}>
                 <Form.Item
                   name="password"
                   label="Password"
-                  rules={[{ required: true, min: 8 }]}
+                  rules={[
+                    { required: true, message: "Password is required" },
+                    { min: 8, message: "Minimum 8 characters" },
+                    {
+                      pattern: /[A-Z]/,
+                      message: "Must include uppercase letter",
+                    },
+                    {
+                      pattern: /[a-z]/,
+                      message: "Must include lowercase letter",
+                    },
+                    {
+                      pattern: /[0-9]/,
+                      message: "Must include a number",
+                    },
+                    {
+                      pattern: /[^A-Za-z0-9]/,
+                      message: "Must include special character",
+                    },
+                  ]}
                 >
                   <Input.Password placeholder="Secure Password" />
                 </Form.Item>
               </Col>
+
               <Col span={12}>
                 <Form.Item
                   name="isSystemAdmin"
@@ -97,14 +147,14 @@ export default function CreateAdmin() {
                 </Form.Item>
               </Col>
             </Row>
-            <Button
-              type="primary"
-              htmlType="submit"
-              loading={isLoading}
-              size="large"
-            >
-              Create Admin Account
-            </Button>
+
+            <Space style={{ marginTop: 20 }}>
+              <Button type="primary" htmlType="submit" loading={isLoading}>
+                Create Admin
+              </Button>
+
+              <Button onClick={() => navigate(-1)}>Cancel</Button>
+            </Space>
           </Form>
         </Card>
       </PageShell>

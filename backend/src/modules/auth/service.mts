@@ -1,3 +1,4 @@
+// src/modules/auth/service.mts
 import BcryptService from "@/lib/brcypt.mts";
 import JWTService, {
   TokenExpiredAuthError,
@@ -6,7 +7,6 @@ import JWTService, {
 import MailerService from "@/lib/nodeMailerService.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import AuditService from "@/utils/audit.service.mts";
-import { AuditAction } from "@prisma/client.ts";
 import authRepository from "./repository.mts";
 import { buildGreeting } from "./greeting.mts";
 import type {
@@ -25,6 +25,7 @@ import type {
   ChangePasswordDtoType,
 } from "./dto.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
+import { AuditAction, ActorType } from "@prisma/client.ts";
 
 function getResetBaseUrl(): string {
   return (
@@ -35,6 +36,11 @@ function getResetBaseUrl(): string {
 
 class AuthService {
   // ── Technician clock-in (public endpoint, accepts credentials) ──────────────
+  //
+  // This endpoint is for the clock-in terminal / kiosk flow — it validates
+  // credentials and creates a clock log for today if one doesn't exist yet.
+  // If the technician already clocked in (and out) today, the upsert is a
+  // no-op and we reflect the current state in `clockedIn`.
 
   async clockInTechnician(
     dto: LoginDtoType,
@@ -51,10 +57,10 @@ class AuthService {
     );
     if (!valid) throw new AppError("Invalid credentials", 401);
 
-    // Upsert today's clock log (create if absent, no-op if already exists)
-    const clockLog = await authRepository.upsertTodayClockLog(tech.id);
+    // Create today's clock log if absent; no-op if it already exists
+    await authRepository.upsertTodayClockLog(tech.id);
 
-    // clockedIn = there is still an OPEN log (clockOut is null)
+    // clockedIn = an OPEN log exists (clockOut still null)
     const openLog = await authRepository.findOpenClockLogForToday(tech.id);
     const clockedIn = !!openLog;
 
@@ -70,14 +76,35 @@ class AuthService {
       tokenVersion,
     });
 
-    void AuditService.log({
-      action: AuditAction.LOGIN,
-      entityType: "Technician",
-      entityId: tech.id,
-      performedById: tech.id,
-      detail: { portal: "TECHNICIAN", action: "CLOCK_IN" },
-      ipAddress: ip,
-    }).catch(console.error);
+    // Only log CLOCK_IN when the log is still open (i.e. a fresh clock-in occurred)
+    if (clockedIn) {
+      void AuditService.log({
+        action: AuditAction.CLOCK_IN,
+        entityType: "Technician",
+        entityId: tech.id,
+        actorName: tech.fullName,
+        actorType: ActorType.TECHNICIAN,
+        performedByTechId: tech.id,
+        detail: { portal: "TECHNICIAN_KIOSK", tokenVersion },
+        ipAddress: ip,
+      }).catch(console.error);
+    } else {
+      // Already clocked out today — just log a login, not a clock-in
+      void AuditService.log({
+        action: AuditAction.LOGIN,
+        entityType: "Technician",
+        entityId: tech.id,
+        actorName: tech.fullName,
+        actorType: ActorType.TECHNICIAN,
+        performedByTechId: tech.id,
+        detail: {
+          portal: "TECHNICIAN_KIOSK",
+          note: "already_clocked_out_today",
+          tokenVersion,
+        },
+        ipAddress: ip,
+      }).catch(console.error);
+    }
 
     return {
       token,
@@ -87,8 +114,10 @@ class AuthService {
         name: tech.fullName,
         role: tech.role,
       },
-      clockLog,
-      clockedIn, // ✅ true only when clockOut is still null
+      clockLog: openLog
+        ? { id: openLog.id, clockIn: openLog.clockIn, date: openLog.date }
+        : undefined,
+      clockedIn,
     };
   }
 
@@ -100,9 +129,8 @@ class AuthService {
   ): Promise<LoginResult> {
     const user = await authRepository.findUserByIdentity(dto.email);
 
-    if (!user || user.role !== "SUPER_ADMIN") {
+    if (!user || user.role !== "SUPER_ADMIN")
       throw new AppError("Invalid credentials", 401);
-    }
     if (!user.isActive) throw new AppError("Account is deactivated", 403);
 
     const valid = await BcryptService.comparePassword(
@@ -114,7 +142,6 @@ class AuthService {
     const tokenVersion = await authRepository.incrementUserTokenVersion(
       user.id,
     );
-
     const token = JWTService.sign({
       id: user.id,
       role: user.role,
@@ -128,13 +155,14 @@ class AuthService {
       action: AuditAction.LOGIN,
       entityType: "User",
       entityId: user.id,
-      performedById: user.id,
+      actorName: user.name,
+      actorType: ActorType.USER,
+      performedByUserId: user.id,
       detail: { portal: "SUPER_ADMIN", tokenVersion },
       ipAddress: ip,
     }).catch(console.error);
 
     const { passwordHash: _, ...safeUser } = user;
-
     return {
       token,
       user: { ...safeUser, tokenVersion } as IAdminAuthUser,
@@ -142,7 +170,11 @@ class AuthService {
     };
   }
 
-  // ── Technician login + clock-in ─────────────────────────────────────────────
+  // ── Technician app login ────────────────────────────────────────────────────
+  //
+  // This is the mobile app login — it does NOT create a clock log.
+  // Clock-in is a separate intentional action in the app.
+  // Audit action is LOGIN, not CLOCK_IN.
 
   async loginAsTechnician(
     dto: LoginDtoType,
@@ -159,11 +191,7 @@ class AuthService {
     );
     if (!valid) throw new AppError("Invalid credentials", 401);
 
-    // Upsert today's clock log (create if absent, no-op if already exists)
-    const clockLog = await authRepository.upsertTodayClockLog(tech.id);
-
-    // clockedIn = there is still an OPEN log (clockOut is null)
-    // This correctly returns false if the technician already clocked out today
+    // Reflect current clock state so the app can show the right UI on launch
     const openLog = await authRepository.findOpenClockLogForToday(tech.id);
     const clockedIn = !!openLog;
 
@@ -179,12 +207,15 @@ class AuthService {
       tokenVersion,
     });
 
+    // ✅ LOGIN — not CLOCK_IN; no clock log is created here
     void AuditService.log({
       action: AuditAction.LOGIN,
       entityType: "Technician",
       entityId: tech.id,
-      performedById: tech.id,
-      detail: { portal: "TECHNICIAN", tokenVersion, action: "CLOCK_IN" },
+      actorName: tech.fullName,
+      actorType: ActorType.TECHNICIAN,
+      performedByTechId: tech.id,
+      detail: { portal: "TECHNICIAN_APP", tokenVersion },
       ipAddress: ip,
     }).catch(console.error);
 
@@ -196,8 +227,7 @@ class AuthService {
         name: tech.fullName,
         role: tech.role,
       },
-      clockLog,
-      clockedIn, // ✅ true only when clockOut is still null
+      clockedIn,
     };
   }
 
@@ -205,6 +235,7 @@ class AuthService {
 
   async clockOutTechnician(
     technicianId: string,
+    actor: JWTPayload,
     ip?: string,
   ): Promise<ClockOutResult> {
     const openLog = await authRepository.findOpenClockLogForToday(technicianId);
@@ -220,7 +251,9 @@ class AuthService {
       action: AuditAction.CLOCK_OUT,
       entityType: "Technician",
       entityId: technicianId,
-      performedById: technicianId,
+      actorName: actor.name,
+      actorType: ActorType.TECHNICIAN,
+      performedByTechId: technicianId,
       detail: { clockIn, clockOut, hoursWorked },
       ipAddress: ip,
     }).catch(console.error);
@@ -235,6 +268,7 @@ class AuthService {
   ): Promise<ForgotPasswordResult> {
     const user = await authRepository.findUserByIdentity(dto.email);
 
+    // Always return the same message — prevents email enumeration
     if (!user || !user.isActive) {
       return { message: "If that email exists, a reset link has been sent." };
     }
@@ -245,15 +279,20 @@ class AuthService {
     });
     const link = `${getResetBaseUrl()}?token=${token}`;
     const transporter = await MailerService.createTransporter();
+
     void transporter
       .sendMail({
         to: user.email,
         subject: "Password Reset Request",
-        text: `Hello ${user.name},\n\nYou can reset your password using the following link:\n${link}\n\nIf you did not request this, please ignore this email.\n\nBest regards,\nSupport Team`,
+        text:
+          `Hello ${user.name},\n\n` +
+          `You can reset your password using the following link:\n${link}\n\n` +
+          `If you did not request this, please ignore this email.\n\n` +
+          `Best regards,\nSupport Team`,
       })
-      .catch((err) => {
-        console.error("Failed to send password reset email:", err);
-      });
+      .catch((err) =>
+        console.error("Failed to send password reset email:", err),
+      );
 
     return { message: "If that email exists, a reset link has been sent." };
   }
@@ -274,7 +313,8 @@ class AuthService {
       throw err;
     }
 
-    const user = await authRepository.findUserById(payload.email);
+    // ✅ Fixed: was incorrectly passing payload.email to findUserById
+    const user = await authRepository.findUserById(payload.sub);
     if (!user || user.id !== payload.sub) {
       throw new AppError("Invalid reset request", 400);
     }
@@ -322,11 +362,14 @@ class AuthService {
       passwordHash,
     );
 
+    // ✅ Fixed: was incorrectly using AuditAction.LOGIN for a password change
     void AuditService.log({
-      action: AuditAction.LOGIN,
+      action: AuditAction.ADMIN_UPDATED,
       entityType: "User",
       entityId: user.id,
-      performedById: user.id,
+      actorName: user.name,
+      actorType: ActorType.USER,
+      performedByUserId: user.id,
       detail: { action: "PASSWORD_CHANGED" },
       ipAddress: ip,
     }).catch(console.error);

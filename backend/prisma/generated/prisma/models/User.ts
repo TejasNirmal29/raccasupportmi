@@ -276,6 +276,7 @@ export type UserWhereInput = {
   assignedTickets?: Prisma.TicketListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
+  createdWarranties?: Prisma.WarrantyListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -295,6 +296,7 @@ export type UserOrderByWithRelationInput = {
   assignedTickets?: Prisma.TicketOrderByRelationAggregateInput
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
+  createdWarranties?: Prisma.WarrantyOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -317,6 +319,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   assignedTickets?: Prisma.TicketListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
+  createdWarranties?: Prisma.WarrantyListRelationFilter
 }, "id" | "email" | "phone">
 
 export type UserOrderByWithAggregationInput = {
@@ -372,8 +375,9 @@ export type UserCreateInput = {
   updatedAt?: Date | string
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
-  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -391,8 +395,9 @@ export type UserUncheckedCreateInput = {
   updatedAt?: Date | string
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
-  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUpdateInput = {
@@ -410,8 +415,9 @@ export type UserUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
-  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -429,8 +435,9 @@ export type UserUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
-  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -557,6 +564,22 @@ export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
 }
 
+export type UserCreateNestedOneWithoutCreatedWarrantiesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedWarrantiesInput, Prisma.UserUncheckedCreateWithoutCreatedWarrantiesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedWarrantiesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutCreatedWarrantiesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedWarrantiesInput, Prisma.UserUncheckedCreateWithoutCreatedWarrantiesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedWarrantiesInput
+  upsert?: Prisma.UserUpsertWithoutCreatedWarrantiesInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedWarrantiesInput, Prisma.UserUpdateWithoutCreatedWarrantiesInput>, Prisma.UserUncheckedUpdateWithoutCreatedWarrantiesInput>
+}
+
 export type UserCreateNestedOneWithoutCreatedTicketsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedTicketsInput, Prisma.UserUncheckedCreateWithoutCreatedTicketsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedTicketsInput
@@ -595,10 +618,12 @@ export type UserCreateNestedOneWithoutAuditLogsInput = {
   connect?: Prisma.UserWhereUniqueInput
 }
 
-export type UserUpdateOneRequiredWithoutAuditLogsNestedInput = {
+export type UserUpdateOneWithoutAuditLogsNestedInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutAuditLogsInput, Prisma.UserUncheckedCreateWithoutAuditLogsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuditLogsInput
   upsert?: Prisma.UserUpsertWithoutAuditLogsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.UserUpdateWithoutAuditLogsInput>, Prisma.UserUncheckedUpdateWithoutAuditLogsInput>
 }
@@ -617,6 +642,98 @@ export type UserUpdateOneRequiredWithoutNotificationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutNotificationsInput, Prisma.UserUpdateWithoutNotificationsInput>, Prisma.UserUncheckedUpdateWithoutNotificationsInput>
 }
 
+export type UserCreateWithoutCreatedWarrantiesInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+}
+
+export type UserUncheckedCreateWithoutCreatedWarrantiesInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+}
+
+export type UserCreateOrConnectWithoutCreatedWarrantiesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedWarrantiesInput, Prisma.UserUncheckedCreateWithoutCreatedWarrantiesInput>
+}
+
+export type UserUpsertWithoutCreatedWarrantiesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCreatedWarrantiesInput, Prisma.UserUncheckedUpdateWithoutCreatedWarrantiesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedWarrantiesInput, Prisma.UserUncheckedCreateWithoutCreatedWarrantiesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCreatedWarrantiesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCreatedWarrantiesInput, Prisma.UserUncheckedUpdateWithoutCreatedWarrantiesInput>
+}
+
+export type UserUpdateWithoutCreatedWarrantiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCreatedWarrantiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+}
+
 export type UserCreateWithoutCreatedTicketsInput = {
   id?: string
   name: string
@@ -631,8 +748,9 @@ export type UserCreateWithoutCreatedTicketsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
-  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedTicketsInput = {
@@ -649,8 +767,9 @@ export type UserUncheckedCreateWithoutCreatedTicketsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
-  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedTicketsInput = {
@@ -672,8 +791,9 @@ export type UserCreateWithoutAssignedTicketsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
-  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutAssignedTicketsInput = {
@@ -690,8 +810,9 @@ export type UserUncheckedCreateWithoutAssignedTicketsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
-  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutAssignedTicketsInput = {
@@ -724,8 +845,9 @@ export type UserUpdateWithoutCreatedTicketsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
-  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedTicketsInput = {
@@ -742,8 +864,9 @@ export type UserUncheckedUpdateWithoutCreatedTicketsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
-  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUpsertWithoutAssignedTicketsInput = {
@@ -771,8 +894,9 @@ export type UserUpdateWithoutAssignedTicketsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
-  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedTicketsInput = {
@@ -789,8 +913,9 @@ export type UserUncheckedUpdateWithoutAssignedTicketsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
-  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateWithoutAuditLogsInput = {
@@ -809,6 +934,7 @@ export type UserCreateWithoutAuditLogsInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -827,6 +953,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -861,6 +988,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -879,6 +1007,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -896,7 +1025,8 @@ export type UserCreateWithoutNotificationsInput = {
   updatedAt?: Date | string
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
-  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -914,7 +1044,8 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   updatedAt?: Date | string
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
-  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -948,7 +1079,8 @@ export type UserUpdateWithoutNotificationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
-  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -966,7 +1098,8 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
-  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 
@@ -979,6 +1112,7 @@ export type UserCountOutputType = {
   assignedTickets: number
   auditLogs: number
   notifications: number
+  createdWarranties: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -986,6 +1120,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   assignedTickets?: boolean | UserCountOutputTypeCountAssignedTicketsArgs
   auditLogs?: boolean | UserCountOutputTypeCountAuditLogsArgs
   notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
+  createdWarranties?: boolean | UserCountOutputTypeCountCreatedWarrantiesArgs
 }
 
 /**
@@ -1026,6 +1161,13 @@ export type UserCountOutputTypeCountNotificationsArgs<ExtArgs extends runtime.Ty
   where?: Prisma.NotificationWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCreatedWarrantiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WarrantyWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1044,6 +1186,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   assignedTickets?: boolean | Prisma.User$assignedTicketsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
   notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
+  createdWarranties?: boolean | Prisma.User$createdWarrantiesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1098,6 +1241,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   assignedTickets?: boolean | Prisma.User$assignedTicketsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
   notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
+  createdWarranties?: boolean | Prisma.User$createdWarrantiesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1110,6 +1254,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     assignedTickets: Prisma.$TicketPayload<ExtArgs>[]
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
+    createdWarranties: Prisma.$WarrantyPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1522,6 +1667,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   assignedTickets<T extends Prisma.User$assignedTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.User$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifications<T extends Prisma.User$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdWarranties<T extends Prisma.User$createdWarrantiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdWarrantiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WarrantyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2049,6 +2195,30 @@ export type User$notificationsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.NotificationScalarFieldEnum | Prisma.NotificationScalarFieldEnum[]
+}
+
+/**
+ * User.createdWarranties
+ */
+export type User$createdWarrantiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Warranty
+   */
+  select?: Prisma.WarrantySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Warranty
+   */
+  omit?: Prisma.WarrantyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WarrantyInclude<ExtArgs> | null
+  where?: Prisma.WarrantyWhereInput
+  orderBy?: Prisma.WarrantyOrderByWithRelationInput | Prisma.WarrantyOrderByWithRelationInput[]
+  cursor?: Prisma.WarrantyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WarrantyScalarFieldEnum | Prisma.WarrantyScalarFieldEnum[]
 }
 
 /**

@@ -19,20 +19,20 @@ class ReminderService {
   ): Promise<PaginatedReminders> {
     if (actor.role === "SUPER_ADMIN") {
       return reminderRepository.findOpenTickets({
-        page:        query.page,
-        limit:       query.limit,
-        search:      query.search,
+        page: query.page,
+        limit: query.limit,
+        search: query.search,
         thresholdMs: REMINDER_THRESHOLD.SUPER_ADMIN,
       });
     }
 
     if (actor.role === "TECHNICIAN") {
       return reminderRepository.findOpenTickets({
-        page:         query.page,
-        limit:        query.limit,
-        search:       query.search,
-        technicianId: actor.id,           // scoped to themselves
-        thresholdMs:  REMINDER_THRESHOLD.TECHNICIAN,
+        page: query.page,
+        limit: query.limit,
+        search: query.search,
+        technicianId: actor.id, // scoped to themselves
+        thresholdMs: REMINDER_THRESHOLD.TECHNICIAN,
       });
     }
 
@@ -45,19 +45,18 @@ class ReminderService {
    */
   async getCount(actor: JWTPayload): Promise<{ count: number }> {
     if (actor.role === "SUPER_ADMIN") {
-      const result = await reminderRepository.findOpenTickets({
-        page: 1, limit: 1, thresholdMs: REMINDER_THRESHOLD.SUPER_ADMIN,
+      const count = await reminderRepository.countOpenTickets({
+        thresholdMs: REMINDER_THRESHOLD.SUPER_ADMIN,
       });
-      return { count: result.meta.total };
+      return { count };
     }
-
     if (actor.role === "TECHNICIAN") {
-      const result = await reminderRepository.findOpenTickets({
-        page: 1, limit: 1, technicianId: actor.id, thresholdMs: REMINDER_THRESHOLD.TECHNICIAN,
+      const count = await reminderRepository.countOpenTickets({
+        technicianId: actor.id,
+        thresholdMs: REMINDER_THRESHOLD.TECHNICIAN,
       });
-      return { count: result.meta.total };
+      return { count };
     }
-
     throw new AppError("Forbidden", 403);
   }
 }

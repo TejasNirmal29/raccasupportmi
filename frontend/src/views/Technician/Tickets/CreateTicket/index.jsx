@@ -1,5 +1,16 @@
+// src/views/Technician/Tickets/CreateTicket.jsx
 import React, { useMemo, useState, useEffect } from "react";
-import { Form, Input, Select, Button, Row, Col, Typography, Tag } from "antd";
+import {
+  Form,
+  Input,
+  Select,
+  Button,
+  Row,
+  Col,
+  Typography,
+  Tag,
+  Spin,
+} from "antd";
 import { useNavigate } from "react-router-dom";
 import {
   SearchOutlined,
@@ -7,22 +18,56 @@ import {
   MailOutlined,
   UserOutlined,
   EnvironmentOutlined,
+  BarcodeOutlined,
+  CheckCircleFilled,
+  CloseCircleFilled,
+  ClockCircleFilled,
+  LoadingOutlined,
 } from "@ant-design/icons";
-
-// Layouts & Hooks
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import { useNotifier } from "@components/NotificationProvider";
 import { useCreateTicketMutation } from "@redux/api/ticketApi";
-import { useGetServiceOptionsQuery } from "@redux/api/serviceApi";
+import { useLazyLookupWarrantyQuery } from "@redux/api/warrantyApi";
+import {
+  useGetProductCategoryOptionsQuery,
+  useGetIssueTypeOptionsQuery,
+  useGetJobTypeOptionsQuery,
+} from "@redux/api/serviceApi";
 import { useSearchCustomersQuery } from "@redux/api/customerApi";
+import Helpers from "@helpers/common";
+import { useDebounce } from "use-debounce";
 
-const { Text, Title } = Typography;
+const { Text } = Typography;
 const { TextArea } = Input;
+const BRAND = "#701a40";
 
-const BRAND_COLOR = "#701a40";
+// ── Warranty status config ────────────────────────────────────────────────────
+const WARRANTY_STATUS = {
+  ACTIVE: {
+    icon: <CheckCircleFilled />,
+    color: "#16a34a",
+    bg: "#f0fdf4",
+    border: "#bbf7d0",
+    label: "Active",
+  },
+  EXPIRED: {
+    icon: <CloseCircleFilled />,
+    color: "#dc2626",
+    bg: "#fef2f2",
+    border: "#fecaca",
+    label: "Expired",
+  },
+  EXPIRING_SOON: {
+    icon: <ClockCircleFilled />,
+    color: "#d97706",
+    bg: "#fffbeb",
+    border: "#fde68a",
+    label: "Expiring Soon",
+  },
+};
 
-// --- Sub-components for Cleanliness ---
+// ── Tiny components ───────────────────────────────────────────────────────────
 const SectionLabel = ({ children }) => (
   <p
     style={{
@@ -31,7 +76,7 @@ const SectionLabel = ({ children }) => (
       letterSpacing: "0.05em",
       textTransform: "uppercase",
       color: "#9ca3af",
-      margin: "0 0 16px 0",
+      margin: "0 0 14px 0",
     }}
   >
     {children}
@@ -79,62 +124,273 @@ const InfoChip = ({ icon, label, value }) => (
   </div>
 );
 
-// --- Main Component ---
+const HR = () => (
+  <div style={{ height: 1, background: "#f3f4f6", margin: "24px 0" }} />
+);
+
+// ── Warranty Banner ───────────────────────────────────────────────────────────
+const WarrantyBanner = ({ data, isLoading, notFound }) => {
+  if (isLoading) {
+    return (
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 10,
+          padding: "12px 16px",
+          background: "#f9fafb",
+          border: "1px solid #e5e7eb",
+          borderRadius: 12,
+          marginTop: 8,
+          color: "#6b7280",
+          fontSize: 13,
+        }}
+      >
+        <LoadingOutlined style={{ fontSize: 15 }} spin />
+        Looking up warranty…
+      </div>
+    );
+  }
+
+  if (notFound) {
+    return (
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 10,
+          padding: "12px 16px",
+          background: "#fafafa",
+          border: "1px dashed #d1d5db",
+          borderRadius: 12,
+          marginTop: 8,
+          color: "#9ca3af",
+          fontSize: 13,
+        }}
+      >
+        <CloseCircleFilled style={{ color: "#d1d5db" }} />
+        No warranty record found for this serial number.
+      </div>
+    );
+  }
+
+  if (!data) return null;
+
+  const cfg = WARRANTY_STATUS[data.status] ?? WARRANTY_STATUS.ACTIVE;
+  const expiry = data.expiresAt
+    ? new Date(data.expiresAt).toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : null;
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 14,
+        padding: "12px 18px",
+        background: cfg.bg,
+        border: `1px solid ${cfg.border}`,
+        borderRadius: 12,
+        marginTop: 8,
+      }}
+    >
+      <span style={{ color: cfg.color, fontSize: 18 }}>{cfg.icon}</span>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontSize: 13, fontWeight: 600, color: cfg.color }}>
+          Warranty {cfg.label}
+          {data.warrantyNo && (
+            <span style={{ fontWeight: 400, color: "#6b7280", marginLeft: 8 }}>
+              #{data.warrantyNo}
+            </span>
+          )}
+        </div>
+        <div style={{ fontSize: 12, color: "#6b7280", marginTop: 2 }}>
+          {data.productCategory?.name && (
+            <span style={{ marginRight: 12 }}>
+              Category:{" "}
+              <strong style={{ color: "#374151" }}>
+                {data.productCategory.name}
+              </strong>
+            </span>
+          )}
+          {expiry && (
+            <span>
+              {data.status === "EXPIRED" ? "Expired" : "Expires"}:{" "}
+              <strong style={{ color: "#374151" }}>{expiry}</strong>
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ── Main component ────────────────────────────────────────────────────────────
 export default function TechnicianCreateTicket() {
   const navigate = useNavigate();
   const notify = useNotifier();
   const [form] = Form.useForm();
 
+  // State hooks (all together, no duplicates)
   const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearch] = useDebounce(searchTerm, 400); // ← replaces manual setTimeout
   const [selectedCustomer, setSelectedCustomer] = useState(null);
-  const [showOther, setShowOther] = useState(false);
-
-  // Debounce Search
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  useEffect(() => {
-    const handler = setTimeout(() => setDebouncedSearch(searchTerm), 400);
-    return () => clearTimeout(handler);
-  }, [searchTerm]);
-
-  // API Queries
-  const { data: serviceRes } = useGetServiceOptionsQuery();
+  const [selectedCategoryId, setSelectedCategoryId] = useState(null);
+  const [isOtherCategory, setIsOtherCategory] = useState(false);
+  const [isOtherIssue, setIsOtherIssue] = useState(false);
+  const [isOtherJobType, setIsOtherJobType] = useState(false);
+  const [serial, setSerial] = useState("");
+  const [debouncedSerial] = useDebounce(serial, 600);
+  const [warrantyResult, setWarrantyResult] = useState(null);
+  // ── API ──────────────────────────────────────────────────────────────────────
+  const { data: categoryRes } = useGetProductCategoryOptionsQuery();
+  const { data: jobTypeRes } = useGetJobTypeOptionsQuery();
+  const { data: issueTypeRes } = useGetIssueTypeOptionsQuery(
+    { productCategoryId: selectedCategoryId },
+    { skip: !selectedCategoryId },
+  );
   const { data: customerRes, isFetching: isSearching } =
     useSearchCustomersQuery(
       { q: debouncedSearch, limit: 10 },
       { skip: debouncedSearch.length < 2 },
     );
   const [createTicket, { isLoading: isSubmitting }] = useCreateTicketMutation();
+  const [lookupWarranty, { isFetching: isLookingUp }] =
+    useLazyLookupWarrantyQuery();
 
-  const categoryOptions = useMemo(
-    () => serviceRes?.data?.map((s) => ({ label: s.name, value: s.id })) || [],
-    [serviceRes],
-  );
-
-  const handleCustomerSelect = (id) => {
-    const customer = customerRes?.data?.find((c) => c.id === id);
-    if (customer) {
-      setSelectedCustomer(customer);
-      form.setFieldValue("serviceLocation", customer.city || "");
+  // ── Auto-lookup warranty when both customerId + serial are ready ─────────────
+  useEffect(() => {
+    const customerId = form.getFieldValue("customerId");
+    if (!debouncedSerial || !customerId) {
+      setWarrantyResult(null);
+      return;
     }
+    let cancelled = false;
+    lookupWarranty({ serialNumber: debouncedSerial, customerId })
+      .unwrap()
+      .then((res) => {
+        if (!cancelled) setWarrantyResult(res?.data ?? "NOT_FOUND");
+      })
+      .catch(() => {
+        if (!cancelled) setWarrantyResult("NOT_FOUND");
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedSerial]);
+
+  // ── Options ──────────────────────────────────────────────────────────────────
+  // ── Options ──────────────────────────────────────────────────────────────────
+  const categoryOptions = useMemo(
+    () =>
+      (categoryRes?.data ?? []).map((c) => ({
+        label: c.name,
+        value: c.id,
+        isOther: c.isOther,
+      })),
+    [categoryRes],
+  );
+  const issueTypeOptions = useMemo(
+    () =>
+      (issueTypeRes?.data ?? []).map((i) => ({
+        label: i.name,
+        value: i.id,
+        isOther: i.isOther,
+      })),
+    [issueTypeRes],
+  );
+  const jobTypeOptions = useMemo(
+    () =>
+      (jobTypeRes?.data ?? []).map((j) => ({
+        label: j.name,
+        value: j.id,
+        isOther: j.isOther,
+      })),
+    [jobTypeRes],
+  );
+  // Handler for job type change (for Other Job Type field)
+  const handleJobTypeChange = (_, opt) => {
+    setIsOtherJobType(!!opt?.isOther);
+    form.setFieldValue("otherJobType", undefined);
+  };
+
+  // ── Handlers ─────────────────────────────────────────────────────────────────
+  const handleCustomerSelect = (id) => {
+    const c = customerRes?.data?.find((x) => x.id === id);
+    if (c) {
+      setSelectedCustomer(c);
+      form.setFieldValue("serviceLocation", c.city || "");
+    }
+    // Re-trigger warranty lookup if serial already typed
+    if (serial) setWarrantyResult(null);
+  };
+
+  const handleCustomerClear = () => {
+    setSelectedCustomer(null);
+    setWarrantyResult(null);
+  };
+
+  const handleCategoryChange = (val, opt) => {
+    setSelectedCategoryId(val);
+    setIsOtherCategory(!!opt?.isOther);
+    form.setFieldsValue({
+      issueTypeId: undefined,
+      otherIssue: undefined,
+      otherProduct: undefined,
+    });
+    setIsOtherIssue(false);
+  };
+
+  const handleIssueTypeChange = (_, opt) => {
+    setIsOtherIssue(!!opt?.isOther);
+    form.setFieldValue("otherIssue", undefined);
+  };
+
+  const handleSerialChange = (e) => {
+    const val = e.target.value;
+    setSerial(val);
+    form.setFieldValue("serialNumber", val);
+    if (!val) setWarrantyResult(null);
   };
 
   const onFinish = async (values) => {
     try {
-      await createTicket(values).unwrap();
-      notify("success", { message: "Support Ticket Raised Successfully" });
+      await createTicket({
+        customerId: values.customerId,
+        productCategoryId: values.productCategoryId,
+        jobTypeId: values.jobTypeId,
+        issueTypeId: values.issueTypeId || undefined,
+        otherIssue: values.otherIssue || undefined,
+        otherProduct: values.otherProduct || undefined,
+        otherJobType: values.otherJobType || undefined,
+        serialNumber: values.serialNumber || undefined,
+        issueBrief: values.issueBrief,
+        description: values.description || undefined,
+        priority: values.priority,
+        serviceLocation: values.serviceLocation || undefined,
+        secondaryPhone: values.secondaryPhone || undefined,
+        // technicianId omitted — backend sets actor.id as technician for TECHNICIAN role
+      }).unwrap();
+      notify("success", { message: "Ticket raised successfully" });
       navigate("/technician/all-calls");
     } catch (err) {
       notify("error", {
         message: "Failed to create ticket",
-        description: err.data?.message || "Something went wrong",
+        description: Helpers.errorHandler(err),
       });
     }
   };
 
+  // ── Render ────────────────────────────────────────────────────────────────────
   return (
     <AppLayout>
       <PageShell
-        title="Raise Support Ticket"
+        title="Raise Ticket"
         subtitle="Log a new service request for a client"
         backPath="/technician/home"
       >
@@ -149,9 +405,10 @@ export default function TechnicianCreateTicket() {
               background: "#fff",
               borderRadius: 16,
               border: "1px solid #e5e7eb",
-              padding: "32px",
+              padding: 32,
             }}
           >
+            {/* 1 ── Customer ─────────────────────────────────────────────────── */}
             <SectionLabel>Client Selection</SectionLabel>
             <Form.Item
               name="customerId"
@@ -161,16 +418,17 @@ export default function TechnicianCreateTicket() {
               <Select
                 showSearch
                 size="large"
-                placeholder="Search by company, POC name or email..."
                 filterOption={false}
+                placeholder="Search by company, POC name or phone..."
+                suffixIcon={<SearchOutlined />}
                 onSearch={setSearchTerm}
                 onChange={handleCustomerSelect}
+                onClear={handleCustomerClear}
+                allowClear
                 loading={isSearching}
                 optionLabelProp="label"
-                suffixIcon={<SearchOutlined />}
-                style={{ width: "100%" }}
               >
-                {customerRes?.data?.map((c) => (
+                {(customerRes?.data ?? []).map((c) => (
                   <Select.Option key={c.id} value={c.id} label={c.companyName}>
                     <div style={{ padding: "4px 0" }}>
                       <Text strong style={{ color: "#111827" }}>
@@ -189,9 +447,9 @@ export default function TechnicianCreateTicket() {
               <div
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-                  gap: 12,
-                  marginTop: 16,
+                  gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                  gap: 10,
+                  marginBottom: 8,
                 }}
               >
                 <InfoChip
@@ -201,56 +459,240 @@ export default function TechnicianCreateTicket() {
                 />
                 <InfoChip
                   icon={<PhoneOutlined />}
-                  label="Primary Phone"
+                  label="Phone"
                   value={selectedCustomer.pocPhone}
                 />
                 <InfoChip
                   icon={<MailOutlined />}
-                  label="Email Address"
+                  label="Email"
                   value={selectedCustomer.pocEmail}
                 />
+                <InfoChip
+                  icon={<BarcodeOutlined />}
+                  label="Customer ID"
+                  value={selectedCustomer.customerId}
+                />
+                <InfoChip
+                  icon={<EnvironmentOutlined />}
+                  label="City"
+                  value={selectedCustomer.city}
+                />
+                <InfoChip
+                  icon={<span style={{ fontWeight: 600 }}>🏷️</span>}
+                  label="Company Name"
+                  value={selectedCustomer.companyName}
+                />
+                <InfoChip
+                  label="Customer Category"
+                  value={selectedCustomer.category?.name}
+                />
+                <InfoChip
+                  label="Customer Type"
+                  value={selectedCustomer.customerType?.name}
+                />
+                <div
+                  title={
+                    selectedCustomer.productCategories
+                      ?.map((pc) => pc.name)
+                      .join(", ") || "—"
+                  }
+                >
+                  <InfoChip
+                    label="Product Categories"
+                    value={
+                      selectedCustomer.productCategories
+                        ?.map((pc) => pc.name)
+                        .join(", ") || "—"
+                    }
+                  />
+                </div>
               </div>
             )}
 
-            <div
-              style={{ height: 1, background: "#f3f4f6", margin: "24px 0" }}
-            />
+            <HR />
 
+            {/* 2 ── Product & Issue ─────────────────────────────────────────── */}
+            <SectionLabel>Product & Issue</SectionLabel>
+            <Row gutter={16}>
+              {/* Product Category */}
+              <Col xs={24} md={12}>
+                <Form.Item
+                  name="productCategoryId"
+                  label="Product Category"
+                  rules={[{ required: true, message: "Required" }]}
+                >
+                  <Select
+                    size="large"
+                    placeholder="Select category"
+                    options={categoryOptions}
+                    onChange={handleCategoryChange}
+                  />
+                </Form.Item>
+              </Col>
+
+              {/* Other Product — shown only when category isOther */}
+              {isOtherCategory && (
+                <Col xs={24} md={12}>
+                  <Form.Item
+                    name="otherProduct"
+                    label="Specify Product"
+                    rules={[{ required: true, message: "Required" }]}
+                  >
+                    <Input
+                      size="large"
+                      placeholder="What specific product?"
+                      style={{ borderRadius: 8 }}
+                    />
+                  </Form.Item>
+                </Col>
+              )}
+
+              {/* Issue Type */}
+              <Col xs={24} md={12}>
+                <Form.Item
+                  name="issueTypeId"
+                  label="Issue Type"
+                  rules={[
+                    {
+                      required: !isOtherCategory, // Required if not Other Category
+                      message: "Required unless 'Other' category selected",
+                    },
+                  ]}
+                >
+                  <Select
+                    size="large"
+                    allowClear
+                    placeholder={
+                      selectedCategoryId
+                        ? "Select issue type"
+                        : "Select category first"
+                    }
+                    options={issueTypeOptions}
+                    onChange={handleIssueTypeChange}
+                    disabled={!selectedCategoryId}
+                  />
+                </Form.Item>
+              </Col>
+
+              {/* Other Issue — shown only when issueType isOther */}
+              {isOtherIssue && (
+                <Col xs={24} md={12}>
+                  <Form.Item
+                    name="otherIssue"
+                    label="Specify Issue"
+                    rules={[{ required: true, message: "Required" }]}
+                  >
+                    <Input
+                      size="large"
+                      placeholder="Describe the specific issue..."
+                      style={{ borderRadius: 8 }}
+                    />
+                  </Form.Item>
+                </Col>
+              )}
+
+              {/* Serial Number + inline warranty result */}
+              <Col xs={24} md={12}>
+                <Form.Item
+                  name="serialNumber"
+                  label="Serial Number"
+                  tooltip="Warranty is looked up automatically once a customer is selected"
+                >
+                  <Input
+                    size="large"
+                    prefix={<BarcodeOutlined style={{ color: "#9ca3af" }} />}
+                    suffix={
+                      isLookingUp ? (
+                        <Spin
+                          indicator={
+                            <LoadingOutlined
+                              style={{ fontSize: 14, color: BRAND }}
+                              spin
+                            />
+                          }
+                        />
+                      ) : null
+                    }
+                    placeholder={
+                      selectedCustomer
+                        ? "Optional"
+                        : "Search for a customer to enable warranty lookup"
+                    }
+                    style={{ borderRadius: 8 }}
+                    value={serial}
+                    onChange={handleSerialChange}
+                    allowClear
+                    onClear={() => {
+                      setSerial("");
+                      setWarrantyResult(null);
+                    }}
+                    disabled={!selectedCustomer}
+                  />
+                </Form.Item>
+
+                {/* Warranty banner lives directly below the serial field */}
+                <WarrantyBanner
+                  data={warrantyResult !== "NOT_FOUND" ? warrantyResult : null}
+                  isLoading={isLookingUp}
+                  notFound={warrantyResult === "NOT_FOUND"}
+                />
+              </Col>
+
+              <Col xs={24} md={12}>
+                <Form.Item
+                  name="jobTypeId"
+                  label="Job Type"
+                  rules={[{ required: true, message: "Required" }]}
+                >
+                  <Select
+                    size="large"
+                    placeholder="Select job type"
+                    options={jobTypeOptions}
+                    onChange={handleJobTypeChange}
+                  />
+                </Form.Item>
+              </Col>
+              {/* Other Job Type — shown only when jobType isOther */}
+              {isOtherJobType && (
+                <Col xs={24} md={12}>
+                  <Form.Item
+                    name="otherJobType"
+                    label="Specify Job Type"
+                    rules={[{ required: true, message: "Required" }]}
+                  >
+                    <Input
+                      size="large"
+                      placeholder="Describe the job type..."
+                      style={{ borderRadius: 8 }}
+                    />
+                  </Form.Item>
+                </Col>
+              )}
+            </Row>
+
+            <HR />
+
+            {/* 3 ── Issue Details ────────────────────────────────────────────── */}
             <SectionLabel>Issue Details</SectionLabel>
             <Row gutter={16}>
               <Col span={24}>
                 <Form.Item
                   name="issueBrief"
-                  label="Short Summary"
-                  rules={[{ required: true, min: 5, max: 100 }]}
+                  label="Issue Summary"
+                  rules={[{ required: true }, { min: 5 }, { max: 100 }]}
                 >
                   <Input
-                    placeholder="e.g., Water purifier leaking"
-                    style={{ height: 44, borderRadius: 8 }}
+                    size="large"
+                    placeholder="e.g., AC not cooling"
+                    maxLength={100}
+                    showCount
+                    style={{ borderRadius: 8 }}
                   />
                 </Form.Item>
               </Col>
-
               <Col xs={24} md={12}>
-                <Form.Item
-                  name="productCategoryId"
-                  label="Category"
-                  rules={[{ required: true }]}
-                >
-                  <Select
-                    options={categoryOptions}
-                    placeholder="Select product type"
-                    style={{ height: 44 }}
-                    onChange={(v, opt) =>
-                      setShowOther(opt.label.toLowerCase().includes("other"))
-                    }
-                  />
-                </Form.Item>
-              </Col>
-
-              <Col xs={24} md={12}>
-                <Form.Item name="priority" label="Urgency">
-                  <Select style={{ height: 44 }}>
+                <Form.Item name="priority" label="Priority">
+                  <Select size="large">
                     <Select.Option value="LOW">
                       <Tag color="blue">Low</Tag>
                     </Select.Option>
@@ -266,81 +708,61 @@ export default function TechnicianCreateTicket() {
                   </Select>
                 </Form.Item>
               </Col>
-
-              {showOther && (
-                <Col span={24}>
-                  <Form.Item
-                    name="otherProduct"
-                    label="Specify Product"
-                    rules={[{ required: true }]}
-                  >
-                    <Input
-                      placeholder="What specific model/product?"
-                      style={{ height: 44, borderRadius: 8 }}
-                    />
-                  </Form.Item>
-                </Col>
-              )}
-            </Row>
-
-            <div
-              style={{ height: 1, background: "#f3f4f6", margin: "24px 0" }}
-            />
-
-            <SectionLabel>Location & Contact</SectionLabel>
-            <Row gutter={16}>
               <Col xs={24} md={12}>
-                <Form.Item name="serviceLocation" label="Service City">
+                <Form.Item name="serviceLocation" label="Service Location">
                   <Input
-                    prefix={<EnvironmentOutlined />}
-                    placeholder="Pune, Mumbai..."
-                    style={{ height: 44, borderRadius: 8 }}
+                    size="large"
+                    prefix={
+                      <EnvironmentOutlined style={{ color: "#9ca3af" }} />
+                    }
+                    placeholder="City / address"
+                    style={{ borderRadius: 8 }}
                   />
                 </Form.Item>
               </Col>
               <Col xs={24} md={12}>
                 <Form.Item
                   name="secondaryPhone"
-                  label="On-Site Mobile No."
+                  label="On-Site Phone"
                   rules={[
-                    {
-                      pattern: /^[6-9]\d{9}$/,
-                      message: "Enter valid 10-digit number",
-                    },
+                    { pattern: /^[6-9]\d{9}$/, message: "Invalid number" },
                   ]}
                 >
                   <Input
-                    prefix={<PhoneOutlined />}
+                    size="large"
+                    prefix={<PhoneOutlined style={{ color: "#9ca3af" }} />}
                     placeholder="Alternate contact"
-                    style={{ height: 44, borderRadius: 8 }}
+                    maxLength={10}
+                    style={{ borderRadius: 8 }}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={24}>
+                <Form.Item
+                  name="description"
+                  label="Detailed Notes"
+                  rules={[{ max: 500, min: 10 }]}
+                >
+                  <TextArea
+                    rows={4}
+                    placeholder="What exactly is the problem?"
+                    maxLength={500}
+                    showCount
+                    style={{ borderRadius: 8 }}
                   />
                 </Form.Item>
               </Col>
             </Row>
 
-            <Form.Item
-              name="description"
-              label="Detailed Complaint Notes"
-              rules={[{ required: true, min: 10 }]}
-            >
-              <TextArea
-                rows={4}
-                placeholder="Mention specific details about the issue..."
-                showCount
-                maxLength={500}
-                style={{ borderRadius: 8 }}
-              />
-            </Form.Item>
-
-            {/* Footer Actions */}
+            {/* Actions */}
             <div
               style={{
                 display: "flex",
                 justifyContent: "flex-end",
                 gap: 12,
-                marginTop: 32,
+                marginTop: 28,
                 borderTop: "1px solid #f3f4f6",
-                paddingTop: 24,
+                paddingTop: 20,
               }}
             >
               <Button
@@ -356,10 +778,10 @@ export default function TechnicianCreateTicket() {
                 htmlType="submit"
                 loading={isSubmitting}
                 style={{
-                  background: BRAND_COLOR,
-                  borderColor: BRAND_COLOR,
+                  background: BRAND,
+                  borderColor: BRAND,
                   borderRadius: 8,
-                  padding: "0 40px",
+                  padding: "0 32px",
                   fontWeight: 600,
                 }}
               >

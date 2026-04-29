@@ -8,6 +8,7 @@ import {
   UpdateTechnicianDto,
   TechnicianListQueryDto,
   IdParamDto,
+  BulkCreateTechnicianDto,
 } from "./dto.mts";
 
 const router = Router();
@@ -56,6 +57,12 @@ router.delete(
   requireRole("SUPER_ADMIN"),
   validate(IdParamDto, "params"),
   asyncHandler(controller.delete),
+);
+router.post(
+  "/bulk",
+  requireRole("SUPER_ADMIN"),
+  validate(BulkCreateTechnicianDto),
+  asyncHandler(controller.bulkCreate),
 );
 
 export default router;

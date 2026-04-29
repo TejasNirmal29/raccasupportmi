@@ -156,7 +156,13 @@ export interface OverviewReport {
   byCategory: CategoryBreakdown[];
   byCity: CityBreakdown[];
   topTechnicians: LeaderboardEntry[]; // top 5
-  topCustomers: SiteOverviewRow[];    // top 5 by ticket volume
+  topCustomers: {
+    id: string;
+    companyName: string;
+    city: string;
+    category: string;
+    totalTickets: number;
+  }[]; // top 5
 }
 
 // ─── Customer Detail ──────────────────────────────────────────────────────────

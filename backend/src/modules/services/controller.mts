@@ -1,38 +1,75 @@
-// src/modules/product-category/controller.mts
+// src/modules/catalog/controller.mts
+// ─────────────────────────────────────────────────────────────────────────────
+// Single controller for: ProductCategory, IssueType, JobType, CustomerCategory
+// ─────────────────────────────────────────────────────────────────────────────
 import { Request, Response } from "express";
-import productCategoryService from "./service.mts";
 import HttpResponse from "@/utils/response.mts";
 import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
+import {
+  productCategoryService,
+  issueTypeService,
+  jobTypeService,
+  customerCategoryService,
+  customerTypeService,
+} from "./service.mts";
 import type {
+  // ProductCategory
   CreateProductCategoryDtoType,
   UpdateProductCategoryDtoType,
   ProductCategoryListQueryDtoType,
+  // IssueType
+  CreateIssueTypeDtoType,
+  UpdateIssueTypeDtoType,
+  IssueTypeListQueryDtoType,
+  IssueTypeOptionQueryDtoType,
+  // JobType
+  CreateJobTypeDtoType,
+  UpdateJobTypeDtoType,
+  JobTypeListQueryDtoType,
+  // CustomerCategory
+  CreateCustomerCategoryDtoType,
+  UpdateCustomerCategoryDtoType,
+  CustomerCategoryListQueryDtoType,
+  // Shared
   IdParamDtoType,
+  // CustomerType
+  CustomerTypeListQueryDtoType,
+  CreateCustomerTypeDtoType,
+  UpdateCustomerTypeDtoType,
+
 } from "./dto.mts";
 
-function getParsedParams<T>(req: Request): T {
-  return ((req as AuthRequest).parsedParams ??
-    req.parsedParams) as unknown as T;
+// ─── Request accessor helpers ─────────────────────────────────────────────────
+
+function params<T>(req: Request): T {
+  return ((req as AuthRequest).parsedParams ?? (req as any).parsedParams) as T;
 }
-function getParsedQuery<T>(req: Request): T {
-  return ((req as AuthRequest).parsedQuery ?? req.parsedQuery) as unknown as T;
+function query<T>(req: Request): T {
+  return ((req as AuthRequest).parsedQuery ?? (req as any).parsedQuery) as T;
 }
-function getParsedBody<T>(req: Request): T {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return (((req as any).parsedBody as T | undefined) ?? req.body) as T;
+function body<T>(req: Request): T {
+  return ((req as any).parsedBody ?? req.body) as T;
+}
+function actor(req: Request) {
+  return (req as AuthRequest).user;
 }
 
+// ══════════════════════════════════════════════════════════════════════════════
+// PRODUCT CATEGORY CONTROLLER
+// ══════════════════════════════════════════════════════════════════════════════
+
 class ProductCategoryController {
-  getAllCategories = async (req: Request, res: Response): Promise<void> => {
-    const result = await productCategoryService.getAllCategories(
-      getParsedQuery<ProductCategoryListQueryDtoType>(req),
-      (req as AuthRequest).user,
+  // GET /product-categories
+  getAll = async (req: Request, res: Response): Promise<void> => {
+    const result = await productCategoryService.getAll(
+      query<ProductCategoryListQueryDtoType>(req),
     );
     HttpResponse.ok(res, result, "Product categories fetched successfully");
   };
 
-  getCategoryOptions = async (_req: Request, res: Response): Promise<void> => {
-    const options = await productCategoryService.getCategoryOptions();
+  // GET /product-categories/options
+  getOptions = async (_req: Request, res: Response): Promise<void> => {
+    const options = await productCategoryService.getOptions();
     HttpResponse.ok(
       res,
       options,
@@ -40,17 +77,19 @@ class ProductCategoryController {
     );
   };
 
-  getCategoryById = async (req: Request, res: Response): Promise<void> => {
-    const category = await productCategoryService.getCategoryById(
-      getParsedParams<IdParamDtoType>(req).id,
+  // GET /product-categories/:id
+  getById = async (req: Request, res: Response): Promise<void> => {
+    const category = await productCategoryService.getById(
+      params<IdParamDtoType>(req).id,
     );
     HttpResponse.ok(res, category, "Product category fetched successfully");
   };
 
-  createCategory = async (req: Request, res: Response): Promise<void> => {
-    const category = await productCategoryService.createCategory(
-      getParsedBody<CreateProductCategoryDtoType>(req),
-      (req as AuthRequest).user,
+  // POST /product-categories
+  create = async (req: Request, res: Response): Promise<void> => {
+    const category = await productCategoryService.create(
+      body<CreateProductCategoryDtoType>(req),
+      actor(req),
       req.ip,
     );
     HttpResponse.created(
@@ -60,24 +99,275 @@ class ProductCategoryController {
     );
   };
 
-  updateCategory = async (req: Request, res: Response): Promise<void> => {
-    const category = await productCategoryService.updateCategory(
-      getParsedParams<IdParamDtoType>(req).id,
-      getParsedBody<UpdateProductCategoryDtoType>(req),
-      (req as AuthRequest).user,
+  // PATCH /product-categories/:id
+  update = async (req: Request, res: Response): Promise<void> => {
+    const category = await productCategoryService.update(
+      params<IdParamDtoType>(req).id,
+      body<UpdateProductCategoryDtoType>(req),
+      actor(req),
       req.ip,
     );
     HttpResponse.ok(res, category, "Product category updated successfully");
   };
 
-  deleteCategory = async (req: Request, res: Response): Promise<void> => {
-    await productCategoryService.deleteCategory(
-      getParsedParams<IdParamDtoType>(req).id,
-      (req as AuthRequest).user,
+  // DELETE /product-categories/:id
+  delete = async (req: Request, res: Response): Promise<void> => {
+    await productCategoryService.delete(
+      params<IdParamDtoType>(req).id,
+      actor(req),
       req.ip,
     );
     HttpResponse.ok(res, null, "Product category deleted successfully");
   };
 }
 
-export default new ProductCategoryController();
+// ══════════════════════════════════════════════════════════════════════════════
+// ISSUE TYPE CONTROLLER
+// ══════════════════════════════════════════════════════════════════════════════
+
+class IssueTypeController {
+  // GET /issue-types
+  getAll = async (req: Request, res: Response): Promise<void> => {
+    const result = await issueTypeService.getAll(
+      query<IssueTypeListQueryDtoType>(req),
+    );
+    HttpResponse.ok(res, result, "Issue types fetched successfully");
+  };
+
+  // GET /issue-types/options?productCategoryId=xxx
+  getOptions = async (req: Request, res: Response): Promise<void> => {
+    const options = await issueTypeService.getOptions(
+      query<IssueTypeOptionQueryDtoType>(req),
+    );
+    HttpResponse.ok(res, options, "Issue type options fetched successfully");
+  };
+
+  // GET /issue-types/:id
+  getById = async (req: Request, res: Response): Promise<void> => {
+    const issueType = await issueTypeService.getById(
+      params<IdParamDtoType>(req).id,
+    );
+    HttpResponse.ok(res, issueType, "Issue type fetched successfully");
+  };
+
+  // POST /issue-types
+  create = async (req: Request, res: Response): Promise<void> => {
+    const issueType = await issueTypeService.create(
+      body<CreateIssueTypeDtoType>(req),
+      actor(req),
+      req.ip,
+    );
+    HttpResponse.created(res, issueType, "Issue type created successfully");
+  };
+
+  // PATCH /issue-types/:id
+  update = async (req: Request, res: Response): Promise<void> => {
+    const issueType = await issueTypeService.update(
+      params<IdParamDtoType>(req).id,
+      body<UpdateIssueTypeDtoType>(req),
+      actor(req),
+      req.ip,
+    );
+    HttpResponse.ok(res, issueType, "Issue type updated successfully");
+  };
+
+  // DELETE /issue-types/:id
+  delete = async (req: Request, res: Response): Promise<void> => {
+    await issueTypeService.delete(
+      params<IdParamDtoType>(req).id,
+      actor(req),
+      req.ip,
+    );
+    HttpResponse.ok(res, null, "Issue type deleted successfully");
+  };
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// JOB TYPE CONTROLLER
+// ══════════════════════════════════════════════════════════════════════════════
+
+class JobTypeController {
+  // GET /job-types
+  getAll = async (req: Request, res: Response): Promise<void> => {
+    const result = await jobTypeService.getAll(
+      query<JobTypeListQueryDtoType>(req),
+    );
+    HttpResponse.ok(res, result, "Job types fetched successfully");
+  };
+
+  // GET /job-types/options
+  getOptions = async (_req: Request, res: Response): Promise<void> => {
+    const options = await jobTypeService.getOptions();
+    HttpResponse.ok(res, options, "Job type options fetched successfully");
+  };
+
+  // GET /job-types/:id
+  getById = async (req: Request, res: Response): Promise<void> => {
+    const jobType = await jobTypeService.getById(
+      params<IdParamDtoType>(req).id,
+    );
+    HttpResponse.ok(res, jobType, "Job type fetched successfully");
+  };
+
+  // POST /job-types
+  create = async (req: Request, res: Response): Promise<void> => {
+    const jobType = await jobTypeService.create(
+      body<CreateJobTypeDtoType>(req),
+      actor(req),
+      req.ip,
+    );
+    HttpResponse.created(res, jobType, "Job type created successfully");
+  };
+
+  // PATCH /job-types/:id
+  update = async (req: Request, res: Response): Promise<void> => {
+    const jobType = await jobTypeService.update(
+      params<IdParamDtoType>(req).id,
+      body<UpdateJobTypeDtoType>(req),
+      actor(req),
+      req.ip,
+    );
+    HttpResponse.ok(res, jobType, "Job type updated successfully");
+  };
+
+  // DELETE /job-types/:id
+  delete = async (req: Request, res: Response): Promise<void> => {
+    await jobTypeService.delete(
+      params<IdParamDtoType>(req).id,
+      actor(req),
+      req.ip,
+    );
+    HttpResponse.ok(res, null, "Job type deleted successfully");
+  };
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// CUSTOMER CATEGORY CONTROLLER
+// ══════════════════════════════════════════════════════════════════════════════
+
+class CustomerCategoryController {
+  // GET /customer-categories
+  getAll = async (req: Request, res: Response): Promise<void> => {
+    const result = await customerCategoryService.getAll(
+      query<CustomerCategoryListQueryDtoType>(req),
+    );
+    HttpResponse.ok(res, result, "Customer categories fetched successfully");
+  };
+
+  // GET /customer-categories/options
+  getOptions = async (_req: Request, res: Response): Promise<void> => {
+    const options = await customerCategoryService.getOptions();
+    HttpResponse.ok(
+      res,
+      options,
+      "Customer category options fetched successfully",
+    );
+  };
+
+  // GET /customer-categories/:id
+  getById = async (req: Request, res: Response): Promise<void> => {
+    const category = await customerCategoryService.getById(
+      params<IdParamDtoType>(req).id,
+    );
+    HttpResponse.ok(res, category, "Customer category fetched successfully");
+  };
+
+  // POST /customer-categories
+  create = async (req: Request, res: Response): Promise<void> => {
+    const category = await customerCategoryService.create(
+      body<CreateCustomerCategoryDtoType>(req),
+      actor(req),
+      req.ip,
+    );
+    HttpResponse.created(
+      res,
+      category,
+      "Customer category created successfully",
+    );
+  };
+
+  // PATCH /customer-categories/:id
+  update = async (req: Request, res: Response): Promise<void> => {
+    const category = await customerCategoryService.update(
+      params<IdParamDtoType>(req).id,
+      body<UpdateCustomerCategoryDtoType>(req),
+      actor(req),
+      req.ip,
+    );
+    HttpResponse.ok(res, category, "Customer category updated successfully");
+  };
+
+  // DELETE /customer-categories/:id
+  delete = async (req: Request, res: Response): Promise<void> => {
+    await customerCategoryService.delete(
+      params<IdParamDtoType>(req).id,
+      actor(req),
+      req.ip,
+    );
+    HttpResponse.ok(res, null, "Customer category deleted successfully");
+  };
+}
+
+class CustomerTypeController {
+  // GET /customer-types
+  getAll = async (req: Request, res: Response): Promise<void> => {
+    const result = await customerTypeService.getAll(
+      query<CustomerTypeListQueryDtoType>(req),
+    );
+    HttpResponse.ok(res, result, "Customer types fetched successfully");
+  };
+
+  // GET /customer-types/options
+  getOptions = async (_req: Request, res: Response): Promise<void> => {
+    const options = await customerTypeService.getOptions();
+    HttpResponse.ok(res, options, "Customer type options fetched successfully");
+  };
+
+  // GET /customer-types/:id
+  getById = async (req: Request, res: Response): Promise<void> => {
+    const type = await customerTypeService.getById(
+      params<IdParamDtoType>(req).id,
+    );
+    HttpResponse.ok(res, type, "Customer type fetched successfully");
+  };
+
+  // POST /customer-types
+  create = async (req: Request, res: Response): Promise<void> => {
+    const type = await customerTypeService.create(
+      body<CreateCustomerTypeDtoType>(req),
+      actor(req),
+      req.ip,
+    );
+    HttpResponse.created(res, type, "Customer type created successfully");
+  };
+
+  // PATCH /customer-types/:id
+  update = async (req: Request, res: Response): Promise<void> => {
+    const type = await customerTypeService.update(
+      params<IdParamDtoType>(req).id,
+      body<UpdateCustomerTypeDtoType>(req),
+      actor(req),
+      req.ip,
+    );
+    HttpResponse.ok(res, type, "Customer type updated successfully");
+  };
+
+  // DELETE /customer-types/:id
+  delete = async (req: Request, res: Response): Promise<void> => {
+    await customerTypeService.delete(
+      params<IdParamDtoType>(req).id,
+      actor(req),
+      req.ip,
+    );
+    HttpResponse.ok(res, null, "Customer type deleted successfully");
+  };
+}
+
+// ─── Singleton exports ────────────────────────────────────────────────────────
+export const productCategoryController = new ProductCategoryController();
+export const issueTypeController = new IssueTypeController();
+export const jobTypeController = new JobTypeController();
+export const customerCategoryController = new CustomerCategoryController();
+
+// Add to singleton exports at the bottom of controller.mts:
+export const customerTypeController = new CustomerTypeController();

@@ -1,137 +1,157 @@
-import React, { useState, useMemo, useCallback } from "react";
+import React, { useState, useMemo } from "react";
 import {
   Input,
   Space,
-  Select,
   Button,
   Card,
   Tag,
   Switch,
   Typography,
-  message,
   Row,
   Col,
 } from "antd";
-import {
-  SearchOutlined,
-  PlusOutlined,
-  EditOutlined,
-  FilterOutlined,
-} from "@ant-design/icons";
+import { PlusOutlined, EditOutlined, SearchOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { useDebounce } from "use-debounce";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import DataTable from "@components/DataTable";
+import { useNotifier } from "@components/NotificationProvider";
+import Helpers from "@helpers/common";
 import {
   useListAdminsQuery,
   useToggleAdminStatusMutation,
 } from "@redux/api/adminApi";
 
 const { Text } = Typography;
-// ... (imports remain similar)
 
-const LEVEL_COLORS = { LEVEL_1: "blue", LEVEL_2: "cyan", LEVEL_3: "purple" };
+const LEVEL_COLORS = {
+  LEVEL_1: "blue",
+  LEVEL_2: "cyan",
+  LEVEL_3: "purple",
+};
 
 export default function AllAdmins() {
   const navigate = useNavigate();
+  const notify = useNotifier();
+
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebounce(search, 500);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
-  const [level, setLevel] = useState(undefined);
 
-  const { data: response, isFetching } = useListAdminsQuery({
+  const { data, isFetching } = useListAdminsQuery({
     search: debouncedSearch || undefined,
     page,
     limit,
-    // Note: superAdminLevel filtering usually requires backend support in AdminListQueryDto
   });
 
   const [toggleStatus] = useToggleAdminStatusMutation();
 
-  const columns = useMemo(() => [
-    {
-      title: "Admin",
-      key: "admin",
-      render: (_, record) => (
-        <Space direction="vertical" size={0}>
-          <Text strong>{record.name}</Text>
-          {record.isSystemAdmin && <Tag color="gold" style={{ fontSize: '10px' }}>SYSTEM ADMIN</Tag>}
-        </Space>
-      ),
-    },
-    {
-      title: "Contact",
-      key: "contact",
-      render: (_, record) => (
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <Text type="secondary" style={{ fontSize: '12px' }}>{record.email}</Text>
-          <Text type="secondary" style={{ fontSize: '11px' }}>{record.phone}</Text>
-        </div>
-      ),
-    },
-    {
-      title: "Access Level",
-      dataIndex: "superAdminLevel",
-      key: "level",
-      render: (lvl) => (
-        <Tag color={LEVEL_COLORS[lvl]}>{lvl?.replace("_", " ")}</Tag>
-      ),
-    },
-    {
-      title: "Status",
-      dataIndex: "isActive",
-      key: "status",
-      align: "center",
-      render: (isActive, { id }) => (
-        <Switch
-          size="small"
-          checked={isActive}
-          onChange={async () => {
-            try {
-              await toggleStatus(id).unwrap();
-              message.success("Status updated");
-            } catch {
-              message.error("Update failed");
-            }
-          }}
-        />
-      ),
-    },
-    {
-      title: "Action",
-      key: "action",
-      align: "right",
-      render: (_, { id }) => (
-        <Button 
-          icon={<EditOutlined />} 
-          type="text" 
-          onClick={() => navigate(`/super-admin/admins/edit/${id}`)} 
-        />
-      ),
-    },
-  ], [navigate, toggleStatus]);
+  const columns = useMemo(
+    () => [
+      {
+        title: "Admin",
+        render: (_, r) => (
+          <Space direction="vertical" size={0}>
+            <Text strong>{r.name}</Text>
+            {r.isSystemAdmin && <Tag color="gold">SYSTEM ADMIN</Tag>}
+          </Space>
+        ),
+      },
+      {
+        title: "Contact",
+        render: (_, r) => (
+          <>
+            <div>{r.email}</div>
+            <div>{r.phone}</div>
+          </>
+        ),
+      },
+      {
+        title: "Level",
+        dataIndex: "superAdminLevel",
+        render: (lvl) => (
+          <Tag color={LEVEL_COLORS[lvl]}>{lvl?.replace("_", " ")}</Tag>
+        ),
+      },
+      {
+        title: "Status",
+        dataIndex: "isActive",
+        render: (isActive, { id }) => (
+          <Switch
+            checked={isActive}
+            onChange={async () => {
+              try {
+                await toggleStatus(id).unwrap();
+                notify("success", {
+                  message: "Status updated successfully",
+                  description: `Admin has been ${isActive ? "deactivated" : "activated"}`,
+                });
+              } catch (error) {
+                notify("error", {
+                  message: "Failed to update status",
+                  description: Helpers.errorHandler(error),
+                });
+              }
+            }}
+          />
+        ),
+      },
+      {
+        title: "Action",
+        render: (_, { id }) => (
+          <Button
+            icon={<EditOutlined />}
+            onClick={() => navigate(`/super-admin/admins/edit/${id}`)}
+          />
+        ),
+      },
+    ],
+    [navigate, toggleStatus, notify],
+  );
 
   return (
     <AppLayout>
-      <PageShell title="System Administrators" subtitle="Manage system administrators" backPath="/super-admin/home">
+      <PageShell
+        title="Administrators"
+        subtitle="Manage system administrators"
+        backPath="/super-admin/home"
+      >
         <Card style={{ marginBottom: 16 }}>
-          <Row justify="space-between" gutter={[16, 16]}>
-            <Col><Input.Search placeholder="Search name/email..." onSearch={setSearch} style={{ width: 300 }} /></Col>
+          <Row justify="space-between">
             <Col>
-              <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate("/super-admin/admins/create")}>
-                Create Admin
+              <Input
+                prefix={<SearchOutlined />}
+                placeholder="Search by name, email, or phone"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                allowClear
+                style={{ width: 320 }}
+              />
+            </Col>
+
+            <Col>
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                onClick={() => navigate("/super-admin/admins/create")}
+              >
+                Create
               </Button>
             </Col>
           </Row>
         </Card>
+
         <DataTable
-          dataSource={response?.data?.data}
+          dataSource={data?.data?.data}
           columns={columns}
-          meta={response?.data?.meta}
+          meta={data?.data?.meta}
           loading={isFetching}
-          onChange={(p, l) => { setPage(p); setLimit(l); }}
+          onChange={(p, l) => {
+            setPage(p);
+            setLimit(l);
+          }}
         />
       </PageShell>
     </AppLayout>

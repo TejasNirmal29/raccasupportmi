@@ -62,6 +62,11 @@ export type Technician = Prisma.TechnicianModel
  */
 export type ClockLog = Prisma.ClockLogModel
 /**
+ * Model CustomerType
+ * 
+ */
+export type CustomerType = Prisma.CustomerTypeModel
+/**
  * Model CustomerCategory
  * 
  */
@@ -76,6 +81,21 @@ export type Customer = Prisma.CustomerModel
  * 
  */
 export type ProductCategory = Prisma.ProductCategoryModel
+/**
+ * Model IssueType
+ * 
+ */
+export type IssueType = Prisma.IssueTypeModel
+/**
+ * Model JobType
+ * 
+ */
+export type JobType = Prisma.JobTypeModel
+/**
+ * Model Warranty
+ * 
+ */
+export type Warranty = Prisma.WarrantyModel
 /**
  * Model Ticket
  * 

@@ -56,7 +56,11 @@ class AdminRepository {
     }) as Promise<IAdmin | null>;
   }
 
-  async findByEmailOrPhone(email: string, phone: string, excludeId?: string): Promise<boolean> {
+  async findByEmailOrPhone(
+    email: string,
+    phone: string,
+    excludeId?: string,
+  ): Promise<boolean> {
     const count = await prisma.user.count({
       where: {
         OR: [{ email }, { phone }],

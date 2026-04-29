@@ -166,6 +166,17 @@ export type StringNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedStringNullableFilter<$PrismaModel> | string | null
 }
 
+export type DateTimeNullableFilter<$PrismaModel = never> = {
+  equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null
+  in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
+  notIn?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
+  lt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
+  lte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
+  gt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
+  gte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+}
+
 export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
@@ -184,17 +195,6 @@ export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedStringNullableFilter<$PrismaModel>
 }
 
-export type DateTimeNullableFilter<$PrismaModel = never> = {
-  equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null
-  in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
-  notIn?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
-  lt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
-  lte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
-  gt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
-  gte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
-}
-
 export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null
   in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
@@ -209,6 +209,40 @@ export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>
 }
 
+export type EnumWarrantyStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.WarrantyStatus | Prisma.EnumWarrantyStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.WarrantyStatus[] | Prisma.ListEnumWarrantyStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WarrantyStatus[] | Prisma.ListEnumWarrantyStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWarrantyStatusFilter<$PrismaModel> | $Enums.WarrantyStatus
+}
+
+export type EnumActorTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.ActorType | Prisma.EnumActorTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ActorType[] | Prisma.ListEnumActorTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ActorType[] | Prisma.ListEnumActorTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumActorTypeFilter<$PrismaModel> | $Enums.ActorType
+}
+
+export type EnumWarrantyStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WarrantyStatus | Prisma.EnumWarrantyStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.WarrantyStatus[] | Prisma.ListEnumWarrantyStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WarrantyStatus[] | Prisma.ListEnumWarrantyStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWarrantyStatusWithAggregatesFilter<$PrismaModel> | $Enums.WarrantyStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWarrantyStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWarrantyStatusFilter<$PrismaModel>
+}
+
+export type EnumActorTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ActorType | Prisma.EnumActorTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ActorType[] | Prisma.ListEnumActorTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ActorType[] | Prisma.ListEnumActorTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumActorTypeWithAggregatesFilter<$PrismaModel> | $Enums.ActorType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumActorTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumActorTypeFilter<$PrismaModel>
+}
+
 export type EnumTicketStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.TicketStatus | Prisma.EnumTicketStatusFieldRefInput<$PrismaModel>
   in?: $Enums.TicketStatus[] | Prisma.ListEnumTicketStatusFieldRefInput<$PrismaModel>
@@ -221,6 +255,20 @@ export type EnumTicketPriorityFilter<$PrismaModel = never> = {
   in?: $Enums.TicketPriority[] | Prisma.ListEnumTicketPriorityFieldRefInput<$PrismaModel>
   notIn?: $Enums.TicketPriority[] | Prisma.ListEnumTicketPriorityFieldRefInput<$PrismaModel>
   not?: Prisma.NestedEnumTicketPriorityFilter<$PrismaModel> | $Enums.TicketPriority
+}
+
+export type EnumTicketSourceFilter<$PrismaModel = never> = {
+  equals?: $Enums.TicketSource | Prisma.EnumTicketSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.TicketSource[] | Prisma.ListEnumTicketSourceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TicketSource[] | Prisma.ListEnumTicketSourceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTicketSourceFilter<$PrismaModel> | $Enums.TicketSource
+}
+
+export type EnumWarrantyLinkStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.WarrantyLinkStatus | Prisma.EnumWarrantyLinkStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.WarrantyLinkStatus[] | Prisma.ListEnumWarrantyLinkStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WarrantyLinkStatus[] | Prisma.ListEnumWarrantyLinkStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWarrantyLinkStatusFilter<$PrismaModel> | $Enums.WarrantyLinkStatus
 }
 
 export type EnumActorTypeNullableFilter<$PrismaModel = never> = {
@@ -250,6 +298,26 @@ export type EnumTicketPriorityWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumTicketPriorityFilter<$PrismaModel>
 }
 
+export type EnumTicketSourceWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TicketSource | Prisma.EnumTicketSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.TicketSource[] | Prisma.ListEnumTicketSourceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TicketSource[] | Prisma.ListEnumTicketSourceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTicketSourceWithAggregatesFilter<$PrismaModel> | $Enums.TicketSource
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTicketSourceFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTicketSourceFilter<$PrismaModel>
+}
+
+export type EnumWarrantyLinkStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WarrantyLinkStatus | Prisma.EnumWarrantyLinkStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.WarrantyLinkStatus[] | Prisma.ListEnumWarrantyLinkStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WarrantyLinkStatus[] | Prisma.ListEnumWarrantyLinkStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWarrantyLinkStatusWithAggregatesFilter<$PrismaModel> | $Enums.WarrantyLinkStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWarrantyLinkStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWarrantyLinkStatusFilter<$PrismaModel>
+}
+
 export type EnumActorTypeNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.ActorType | Prisma.EnumActorTypeFieldRefInput<$PrismaModel> | null
   in?: $Enums.ActorType[] | Prisma.ListEnumActorTypeFieldRefInput<$PrismaModel> | null
@@ -267,13 +335,6 @@ export type EnumTicketStatusNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumTicketStatusNullableFilter<$PrismaModel> | $Enums.TicketStatus | null
 }
 
-export type EnumActorTypeFilter<$PrismaModel = never> = {
-  equals?: $Enums.ActorType | Prisma.EnumActorTypeFieldRefInput<$PrismaModel>
-  in?: $Enums.ActorType[] | Prisma.ListEnumActorTypeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.ActorType[] | Prisma.ListEnumActorTypeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumActorTypeFilter<$PrismaModel> | $Enums.ActorType
-}
-
 export type EnumTicketStatusNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.TicketStatus | Prisma.EnumTicketStatusFieldRefInput<$PrismaModel> | null
   in?: $Enums.TicketStatus[] | Prisma.ListEnumTicketStatusFieldRefInput<$PrismaModel> | null
@@ -282,16 +343,6 @@ export type EnumTicketStatusNullableWithAggregatesFilter<$PrismaModel = never> =
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedEnumTicketStatusNullableFilter<$PrismaModel>
   _max?: Prisma.NestedEnumTicketStatusNullableFilter<$PrismaModel>
-}
-
-export type EnumActorTypeWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.ActorType | Prisma.EnumActorTypeFieldRefInput<$PrismaModel>
-  in?: $Enums.ActorType[] | Prisma.ListEnumActorTypeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.ActorType[] | Prisma.ListEnumActorTypeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumActorTypeWithAggregatesFilter<$PrismaModel> | $Enums.ActorType
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumActorTypeFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumActorTypeFilter<$PrismaModel>
 }
 
 export type EnumSuperAdminLevelFilter<$PrismaModel = never> = {
@@ -562,6 +613,17 @@ export type NestedStringNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedStringNullableFilter<$PrismaModel> | string | null
 }
 
+export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
+  equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null
+  in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
+  notIn?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
+  lt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
+  lte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
+  gt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
+  gte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+}
+
 export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
@@ -579,17 +641,6 @@ export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedStringNullableFilter<$PrismaModel>
 }
 
-export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
-  equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null
-  in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
-  notIn?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
-  lt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
-  lte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
-  gt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
-  gte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
-}
-
 export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null
   in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
@@ -604,6 +655,40 @@ export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>
 }
 
+export type NestedEnumWarrantyStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.WarrantyStatus | Prisma.EnumWarrantyStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.WarrantyStatus[] | Prisma.ListEnumWarrantyStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WarrantyStatus[] | Prisma.ListEnumWarrantyStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWarrantyStatusFilter<$PrismaModel> | $Enums.WarrantyStatus
+}
+
+export type NestedEnumActorTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.ActorType | Prisma.EnumActorTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ActorType[] | Prisma.ListEnumActorTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ActorType[] | Prisma.ListEnumActorTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumActorTypeFilter<$PrismaModel> | $Enums.ActorType
+}
+
+export type NestedEnumWarrantyStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WarrantyStatus | Prisma.EnumWarrantyStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.WarrantyStatus[] | Prisma.ListEnumWarrantyStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WarrantyStatus[] | Prisma.ListEnumWarrantyStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWarrantyStatusWithAggregatesFilter<$PrismaModel> | $Enums.WarrantyStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWarrantyStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWarrantyStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumActorTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ActorType | Prisma.EnumActorTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ActorType[] | Prisma.ListEnumActorTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ActorType[] | Prisma.ListEnumActorTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumActorTypeWithAggregatesFilter<$PrismaModel> | $Enums.ActorType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumActorTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumActorTypeFilter<$PrismaModel>
+}
+
 export type NestedEnumTicketStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.TicketStatus | Prisma.EnumTicketStatusFieldRefInput<$PrismaModel>
   in?: $Enums.TicketStatus[] | Prisma.ListEnumTicketStatusFieldRefInput<$PrismaModel>
@@ -616,6 +701,20 @@ export type NestedEnumTicketPriorityFilter<$PrismaModel = never> = {
   in?: $Enums.TicketPriority[] | Prisma.ListEnumTicketPriorityFieldRefInput<$PrismaModel>
   notIn?: $Enums.TicketPriority[] | Prisma.ListEnumTicketPriorityFieldRefInput<$PrismaModel>
   not?: Prisma.NestedEnumTicketPriorityFilter<$PrismaModel> | $Enums.TicketPriority
+}
+
+export type NestedEnumTicketSourceFilter<$PrismaModel = never> = {
+  equals?: $Enums.TicketSource | Prisma.EnumTicketSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.TicketSource[] | Prisma.ListEnumTicketSourceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TicketSource[] | Prisma.ListEnumTicketSourceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTicketSourceFilter<$PrismaModel> | $Enums.TicketSource
+}
+
+export type NestedEnumWarrantyLinkStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.WarrantyLinkStatus | Prisma.EnumWarrantyLinkStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.WarrantyLinkStatus[] | Prisma.ListEnumWarrantyLinkStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WarrantyLinkStatus[] | Prisma.ListEnumWarrantyLinkStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWarrantyLinkStatusFilter<$PrismaModel> | $Enums.WarrantyLinkStatus
 }
 
 export type NestedEnumActorTypeNullableFilter<$PrismaModel = never> = {
@@ -645,6 +744,26 @@ export type NestedEnumTicketPriorityWithAggregatesFilter<$PrismaModel = never> =
   _max?: Prisma.NestedEnumTicketPriorityFilter<$PrismaModel>
 }
 
+export type NestedEnumTicketSourceWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TicketSource | Prisma.EnumTicketSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.TicketSource[] | Prisma.ListEnumTicketSourceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TicketSource[] | Prisma.ListEnumTicketSourceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTicketSourceWithAggregatesFilter<$PrismaModel> | $Enums.TicketSource
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTicketSourceFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTicketSourceFilter<$PrismaModel>
+}
+
+export type NestedEnumWarrantyLinkStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WarrantyLinkStatus | Prisma.EnumWarrantyLinkStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.WarrantyLinkStatus[] | Prisma.ListEnumWarrantyLinkStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WarrantyLinkStatus[] | Prisma.ListEnumWarrantyLinkStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWarrantyLinkStatusWithAggregatesFilter<$PrismaModel> | $Enums.WarrantyLinkStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWarrantyLinkStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWarrantyLinkStatusFilter<$PrismaModel>
+}
+
 export type NestedEnumActorTypeNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.ActorType | Prisma.EnumActorTypeFieldRefInput<$PrismaModel> | null
   in?: $Enums.ActorType[] | Prisma.ListEnumActorTypeFieldRefInput<$PrismaModel> | null
@@ -662,13 +781,6 @@ export type NestedEnumTicketStatusNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumTicketStatusNullableFilter<$PrismaModel> | $Enums.TicketStatus | null
 }
 
-export type NestedEnumActorTypeFilter<$PrismaModel = never> = {
-  equals?: $Enums.ActorType | Prisma.EnumActorTypeFieldRefInput<$PrismaModel>
-  in?: $Enums.ActorType[] | Prisma.ListEnumActorTypeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.ActorType[] | Prisma.ListEnumActorTypeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumActorTypeFilter<$PrismaModel> | $Enums.ActorType
-}
-
 export type NestedEnumTicketStatusNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.TicketStatus | Prisma.EnumTicketStatusFieldRefInput<$PrismaModel> | null
   in?: $Enums.TicketStatus[] | Prisma.ListEnumTicketStatusFieldRefInput<$PrismaModel> | null
@@ -677,16 +789,6 @@ export type NestedEnumTicketStatusNullableWithAggregatesFilter<$PrismaModel = ne
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedEnumTicketStatusNullableFilter<$PrismaModel>
   _max?: Prisma.NestedEnumTicketStatusNullableFilter<$PrismaModel>
-}
-
-export type NestedEnumActorTypeWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.ActorType | Prisma.EnumActorTypeFieldRefInput<$PrismaModel>
-  in?: $Enums.ActorType[] | Prisma.ListEnumActorTypeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.ActorType[] | Prisma.ListEnumActorTypeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumActorTypeWithAggregatesFilter<$PrismaModel> | $Enums.ActorType
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumActorTypeFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumActorTypeFilter<$PrismaModel>
 }
 
 export type NestedEnumSuperAdminLevelFilter<$PrismaModel = never> = {

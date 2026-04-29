@@ -2,25 +2,40 @@ import { Router } from "express";
 import authRouter from "@/modules/auth/router.mts";
 import adminRouter from "@/modules/admins/router.mts";
 import ticketRouter from "@/modules/tickets/router.mts";
-import serviceRouter from "@/modules/services/router.mts";
 import technicianRouter from "@/modules/technician/router.mts";
-import CustomerRouter from "@/modules/customer/router.mts";
-import uploadRoter from "@/modules/uploads/router.mts";
+import customerRouter from "@/modules/customer/router.mts";
+import uploadRouter from "@/modules/uploads/router.mts";
 import notificationsRouter from "@/modules/notifications/router.mts";
 import reportsRouter from "@/modules/reports/router.mts";
 import reminderRouter from "@/modules/reminders/router.mts";
+import warrantyRouter from "@/modules/warranty/router.mts";
+import BulkCustomer from "@/modules/BulkCustomer/router.mts";
+import {
+  productCategoryRouter,
+  issueTypeRouter,
+  customerCategoryRouter,
+  jobTypeRouter,
+  customerTypeRouter,
+} from "@/modules/services/router.mts";
+
 const routes: Record<string, Router> = {
+  warranty: warrantyRouter,
   auth: authRouter,
   admins: adminRouter,
   tickets: ticketRouter,
-  services: serviceRouter,
   technicians: technicianRouter,
-  customers: CustomerRouter,
-  uploads: uploadRoter,
+  customers: customerRouter,
+  uploads: uploadRouter,
   notifications: notificationsRouter,
-  reminders: notificationsRouter,
+  reminders: reminderRouter,
   reports: reportsRouter,
-  reminder: reminderRouter,
+  productCategories: productCategoryRouter,
+  issueTypes: issueTypeRouter,
+  customerCategories: customerCategoryRouter,
+  jobTypes: jobTypeRouter,
+  customerTypes: customerTypeRouter,
+  bulkCustomers: BulkCustomer,
 };
+
 
 export default routes;

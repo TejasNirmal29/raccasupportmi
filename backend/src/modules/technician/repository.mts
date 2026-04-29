@@ -5,7 +5,6 @@ import type {
   TechnicianFilters,
   PaginatedTechnicians,
 } from "./interface.mts";
-import { log } from "node:console";
 
 export const technicianSelect = {
   id: true,
@@ -15,6 +14,7 @@ export const technicianSelect = {
   email: true,
   city: true,
   panNumber: true,
+  dob: true,
   address: true,
   isActive: true,
   joinDate: true,
@@ -35,7 +35,6 @@ class TechnicianRepository {
   async findAll(filters: TechnicianFilters): Promise<PaginatedTechnicians> {
     const { page, limit, search, city, isActive } = filters;
     const skip = (page - 1) * limit;
-    log("Repository findAll called with filters:", limit);
     const where: Prisma.TechnicianWhereInput = {
       ...(isActive !== undefined && { isActive }),
       ...(city && { city: { contains: city, mode: "insensitive" } }),
@@ -88,7 +87,17 @@ class TechnicianRepository {
     return count > 0;
   }
 
-  async create(data: Prisma.TechnicianCreateInput): Promise<ITechnician> {
+  async create(data: {
+    techId: string;
+    fullName: string;
+    phone: string;
+    email: string;
+    city: string;
+    panNumber?: string;
+    address?: string;
+    dob?: Date;
+    passwordHash: string;
+  }): Promise<ITechnician> {
     return prisma.technician.create({
       data,
       select: technicianSelect,
@@ -113,6 +122,35 @@ class TechnicianRepository {
   async countActiveTickets(id: string): Promise<number> {
     return prisma.ticket.count({
       where: { technicianId: id, status: { in: ["PENDING", "PARTIAL_DONE"] } },
+    });
+  }
+  async findAllByEmailsOrPhones(
+    emails: string[],
+    phones: string[],
+  ): Promise<{ email: string; phone: string }[]> {
+    return prisma.technician.findMany({
+      where: { OR: [{ email: { in: emails } }, { phone: { in: phones } }] },
+      select: { email: true, phone: true },
+    });
+  }
+
+  async bulkCreate(
+    records: {
+      techId: string;
+      fullName: string;
+      phone: string;
+      email: string;
+      city: string;
+      panNumber?: string;
+      address?: string;
+      passwordHash: string;
+      joinDate: Date;
+      dob?: Date;
+    }[],
+  ): Promise<{ count: number }> {
+    return prisma.technician.createMany({
+      data: records,
+      skipDuplicates: false,
     });
   }
 }

@@ -5,6 +5,7 @@ import {
   TeamOutlined,
   ShopOutlined,
   SolutionOutlined,
+  SafetyCertificateOutlined,
   BarChartOutlined,
   BellOutlined,
   CheckCircleOutlined,
@@ -45,6 +46,27 @@ export const NAV_CONFIG = {
         path: "/super-admin/technicians",
         color: "#d97706",
       },
+      {
+        key: "warranty",
+        label: "Warranty",
+        icon: <SafetyCertificateOutlined />, // better suited icon
+        path: "/super-admin/warranty",
+        color: "#16a34a",
+      },
+      {
+        key: "reminders",
+        label: "Reminders",
+        icon: <BellOutlined />,
+        path: "/super-admin/reminders",
+        color: "#ef4444",
+      },
+      {
+        key: "categories",
+        label: "Categories",
+        icon: <AppstoreOutlined />,
+        path: "/super-admin/categories",
+        color: "#312e81",
+      },
       // {
       //   key: "enquiry",
       //   label: "Sale Enquiry",
@@ -59,26 +81,13 @@ export const NAV_CONFIG = {
         path: "/super-admin/performance",
         color: "#db2777",
       },
-      {
-        key: "reminders",
-        label: "Reminders",
-        icon: <BellOutlined />,
-        path: "/super-admin/reminders",
-        color: "#ef4444",
-      },
+
       {
         key: "super-admin",
         label: "Super Admin",
         icon: <TeamOutlined />,
         path: "/super-admin/admins",
         color: "#1e1b4b",
-      },
-      {
-        key: "product-categories",
-        label: "Product Categories",
-        icon: <AppstoreOutlined />,
-        path: "/super-admin/product-categories",
-        color: "#312e81",
       },
     ],
   },

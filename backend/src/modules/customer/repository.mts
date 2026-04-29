@@ -22,13 +22,20 @@ const customerSelect = {
   pocEmail: true,
   city: true,
   address: true,
+  gmapLink: true,
   gstNumber: true,
   gstImageUrl: true,
   isActive: true,
+  portalEnabled: true,
   categoryId: true,
+  customerTypeId: true,
   createdAt: true,
   updatedAt: true,
-  category: { select: { id: true, name: true, prefix: true } },
+  category: { select: { id: true, name: true } },
+  customerType: {
+    select: { id: true, name: true, allowsProductCategory: true },
+  },
+  productCategories: { select: { id: true, name: true } },
   _count: { select: { tickets: true } },
 } satisfies Prisma.CustomerSelect;
 
@@ -47,6 +54,7 @@ function buildWhere(filters: CustomerFilters): Prisma.CustomerWhereInput {
       city: { contains: filters.city, mode: "insensitive" },
     }),
     ...(filters.categoryId && { categoryId: filters.categoryId }),
+    ...(filters.customerTypeId && { customerTypeId: filters.customerTypeId }),
     ...(filters.search && {
       OR: [
         { companyName: { contains: filters.search, mode: "insensitive" } },
@@ -60,18 +68,11 @@ function buildWhere(filters: CustomerFilters): Prisma.CustomerWhereInput {
 
 // ─── Repository ───────────────────────────────────────────────────────────────
 class CustomerRepository implements ICustomerRepository {
-  // ─── repository.mts (method) ──────────────────────────────────────────────────
-  //
-  // Perf strategy for 1000+ rows:
-  //  • All OR branches target indexed columns → PG runs parallel index scans
-  //  • isInitials detection limits JS post-filter to abbreviation queries only
-  //  • take: limit*4 only when initials mode; otherwise exact limit from DB
-  //
+  // ─── Search ───────────────────────────────────────────────────────────────
   async searchCustomers(
     q: string,
     limit: number,
   ): Promise<ICustomerSearchResult[]> {
-    // Initials detection: "rsm" / "R S M" — all words single/double char, no digits
     const initials = q.replace(/\s+/g, "").toLowerCase();
     const isInitials =
       /^[a-z]{1,6}$/i.test(initials) &&
@@ -81,10 +82,10 @@ class CustomerRepository implements ICustomerRepository {
       where: {
         isActive: true,
         OR: [
-          { companyName: { contains: q, mode: "insensitive" } }, // @@index([isActive, companyName])
+          { companyName: { contains: q, mode: "insensitive" } },
           { pocName: { contains: q, mode: "insensitive" } },
-          { pocPhone: { contains: q } }, // @@index([pocPhone])
-          { pocEmail: { contains: q, mode: "insensitive" } }, // @@index([pocEmail])
+          { pocPhone: { contains: q } },
+          { pocEmail: { contains: q, mode: "insensitive" } },
         ],
       },
       select: {
@@ -95,6 +96,9 @@ class CustomerRepository implements ICustomerRepository {
         pocPhone: true,
         pocEmail: true,
         city: true,
+        category: { select: { id: true, name: true } },
+        customerType: { select: { id: true, name: true } },
+        productCategories: { select: { id: true, name: true } },
       },
       orderBy: { companyName: "asc" },
       take: isInitials ? limit * 4 : limit,
@@ -102,7 +106,6 @@ class CustomerRepository implements ICustomerRepository {
 
     if (!isInitials) return rows;
 
-    // JS pass — initials only (e.g. "rsm" → "Racca Support Mumbai")
     const out: ICustomerSearchResult[] = [];
     for (const c of rows) {
       const ci = c.companyName
@@ -117,6 +120,7 @@ class CustomerRepository implements ICustomerRepository {
     return out;
   }
 
+  // ─── List ─────────────────────────────────────────────────────────────────
   async findAll(filters: CustomerFilters): Promise<PaginatedCustomers> {
     const page = Math.max(filters.page, 1);
     const limit = Math.max(filters.limit, 1);
@@ -141,7 +145,7 @@ class CustomerRepository implements ICustomerRepository {
   }
 
   async findOptions(): Promise<CustomerOption[]> {
-    const rows = await prisma.customer.findMany({
+    return prisma.customer.findMany({
       where: { isActive: true },
       select: {
         id: true,
@@ -151,10 +155,11 @@ class CustomerRepository implements ICustomerRepository {
         pocPhone: true,
         city: true,
         category: { select: { id: true, name: true } },
+        customerType: { select: { id: true, name: true } },
+        productCategories: { select: { id: true, name: true } },
       },
       orderBy: { companyName: "asc" },
     });
-    return rows;
   }
 
   async findById(id: string): Promise<ICustomer | null> {
@@ -165,6 +170,7 @@ class CustomerRepository implements ICustomerRepository {
     return raw ? mapCustomer(raw) : null;
   }
 
+  // ─── Write ────────────────────────────────────────────────────────────────
   async create(data: CreateCustomerData): Promise<ICustomer> {
     const raw = await prisma.customer.create({
       data: {
@@ -175,9 +181,21 @@ class CustomerRepository implements ICustomerRepository {
         pocEmail: data.pocEmail,
         city: data.city,
         address: data.address,
+        gmapLink: data.gmapLink,
         gstNumber: data.gstNumber,
         gstImageUrl: data.gstImageUrl,
-        categoryId: data.categoryId,
+        category: { connect: { id: data.categoryId } },
+        customerType: { connect: { id: data.customerTypeId } },
+        // Only connect product categories when the caller supplies IDs.
+        // Service layer guarantees this array is empty/absent when
+        // CustomerType.allowsProductCategory = false.
+        ...(data.productCategoryIds?.length
+          ? {
+              productCategories: {
+                connect: data.productCategoryIds.map((id) => ({ id })),
+              },
+            }
+          : {}),
       },
       select: customerSelect,
     });
@@ -185,19 +203,36 @@ class CustomerRepository implements ICustomerRepository {
   }
 
   async update(id: string, data: UpdateCustomerData): Promise<ICustomer> {
+    // Destructure M2M IDs out — they need special Prisma syntax
+    const { productCategoryIds, customerTypeId, categoryId, ...scalarData } =
+      data;
+
     const raw = await prisma.customer.update({
       where: { id },
-      data,
+      data: {
+        ...scalarData,
+        ...(categoryId ? { category: { connect: { id: categoryId } } } : {}),
+        ...(customerTypeId
+          ? { customerType: { connect: { id: customerTypeId } } }
+          : {}),
+        // productCategoryIds = undefined → leave M2M untouched
+        // productCategoryIds = []        → clear all (service sends [] when type flips to no-allow)
+        // productCategoryIds = [...]     → replace full set
+        ...(productCategoryIds !== undefined
+          ? {
+              productCategories: {
+                set: productCategoryIds.map((pcId) => ({ id: pcId })),
+              },
+            }
+          : {}),
+      },
       select: customerSelect,
     });
     return mapCustomer(raw);
   }
 
-  async softDelete(id: string): Promise<void> {
-    await prisma.customer.update({
-      where: { id },
-      data: { isActive: false },
-    });
+  async hardDelete(id: string): Promise<void> {
+    await prisma.customer.delete({ where: { id } });
   }
 }
 

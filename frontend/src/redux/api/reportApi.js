@@ -6,6 +6,7 @@ export const reportsApi = baseApi.injectEndpoints({
     // GET /reports/overview — super admin cross-entity KPIs
     getOverview: builder.query({
       query: (params = {}) => ({ url: "/reports/overview", params }),
+      // FIX: providesTags must be an array (RTK Query spec)
       providesTags: ["Overview"],
     }),
 
@@ -21,7 +22,7 @@ export const reportsApi = baseApi.injectEndpoints({
       providesTags: ["CustomerReport"],
     }),
 
-    // GET /reports/my-report — technician's own report only
+    // GET /reports/my-report — technician's own report (auth-scoped server-side)
     getMyReport: builder.query({
       query: (params = {}) => ({ url: "/reports/my-report", params }),
       providesTags: ["MyReport"],

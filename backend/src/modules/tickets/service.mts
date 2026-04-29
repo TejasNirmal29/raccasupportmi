@@ -1,8 +1,11 @@
+// src/modules/ticket/service.mts
 import {
   AuditAction,
   NotificationType,
   Prisma,
   TicketStatus,
+  WarrantyLinkStatus,
+  WarrantyStatus,
   Role,
   ActorType,
 } from "@prisma/client.ts";
@@ -26,6 +29,7 @@ import type {
 } from "./dto.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 
+// ─── Transition table ─────────────────────────────────────────────────────────
 const ALLOWED_TRANSITIONS: Record<TicketStatus, TicketStatus[]> = {
   [TicketStatus.PENDING]: [TicketStatus.PARTIAL_DONE, TicketStatus.DONE],
   [TicketStatus.PARTIAL_DONE]: [TicketStatus.PARTIAL_DONE, TicketStatus.DONE],
@@ -42,10 +46,11 @@ function assertTicketAccess(ticket: ITicket, actor: JWTPayload): void {
     throw new AppError("You do not have access to this ticket", 403);
 }
 
-function actorType(actor: JWTPayload): ActorType {
+function resolveActorType(actor: JWTPayload): ActorType {
   return actor.role === "TECHNICIAN" ? ActorType.TECHNICIAN : ActorType.USER;
 }
 
+// ─── Notification helpers ─────────────────────────────────────────────────────
 async function getSuperAdminIds(): Promise<string[]> {
   const admins = await prisma.user.findMany({
     where: { role: Role.SUPER_ADMIN, isActive: true },
@@ -54,7 +59,7 @@ async function getSuperAdminIds(): Promise<string[]> {
   return admins.map((a) => a.id);
 }
 
-async function sendNotifications(
+async function sendAdminNotifications(
   recipientIds: string[],
   payload: {
     type: NotificationType;
@@ -65,13 +70,9 @@ async function sendNotifications(
   },
 ): Promise<void> {
   if (!recipientIds.length) return;
-  try {
-    await prisma.notification.createMany({
-      data: recipientIds.map((recipientId) => ({ ...payload, recipientId })),
-    });
-  } catch (err) {
-    console.error("[notify] sendNotifications failed:", err);
-  }
+  await prisma.notification.createMany({
+    data: recipientIds.map((recipientId) => ({ ...payload, recipientId })),
+  });
 }
 
 async function sendTechNotification(
@@ -84,16 +85,63 @@ async function sendTechNotification(
     entityId: string;
   },
 ): Promise<void> {
-  try {
-    await prisma.techNotification.create({
-      data: { ...payload, recipientId: technicianId },
-    });
-  } catch (err) {
-    console.error("[notify] sendTechNotification failed:", err);
-  }
+  await prisma.techNotification.create({
+    data: { ...payload, recipientId: technicianId },
+  });
 }
 
+// ─── Warranty auto-link ───────────────────────────────────────────────────────
+// Checks if a serial number maps to an active/expired warranty for this customer
+// + product category. Returns the warrantyId and correct WarrantyLinkStatus.
+// All resolved server-side so the frontend never needs to know warranty IDs.
+// ─── Warranty auto-link ───────────────────────────────────────────────────────
+async function resolveWarrantyLink(
+  customerId: string,
+  serialNumber?: string | null,
+): Promise<{
+  warrantyId: string | null;
+  warrantyLinkStatus: WarrantyLinkStatus;
+}> {
+  if (!serialNumber) {
+    return {
+      warrantyId: null,
+      warrantyLinkStatus: WarrantyLinkStatus.NOT_LINKED,
+    };
+  }
+
+  const warranty = await prisma.warranty.findUnique({
+    where: {
+      customerId_serialNumber: { customerId, serialNumber },
+    },
+    select: { id: true, status: true },
+  });
+
+  if (!warranty) {
+    return {
+      warrantyId: null,
+      warrantyLinkStatus: WarrantyLinkStatus.NOT_LINKED,
+    };
+  }
+
+  if (warranty.status === WarrantyStatus.VOID) {
+    return {
+      warrantyId: null,
+      warrantyLinkStatus: WarrantyLinkStatus.NOT_LINKED,
+    };
+  }
+
+  return {
+    warrantyId: warranty.id,
+    warrantyLinkStatus:
+      warranty.status === WarrantyStatus.ACTIVE
+        ? WarrantyLinkStatus.LINKED_IN_WARRANTY
+        : WarrantyLinkStatus.LINKED_EXPIRED,
+  };
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
 class TicketService {
+  // ─── Private: fetch + authorize ─────────────────────────────────────────────
   private async fetchAndAuthorize(
     id: string,
     actor: JWTPayload,
@@ -104,11 +152,13 @@ class TicketService {
     return ticket;
   }
 
+  // ─── Create ──────────────────────────────────────────────────────────────────
   async createTicket(
     dto: CreateTicketDtoType,
     actor: JWTPayload,
     ip?: string,
   ): Promise<ITicket> {
+    // ── 1. Validate customer ──────────────────────────────────────────────────
     const customer = await prisma.customer.findFirst({
       where: { id: dto.customerId, isActive: true },
       select: {
@@ -121,30 +171,83 @@ class TicketService {
     });
     if (!customer) throw new AppError("Customer not found or inactive", 404);
 
-    const category = await prisma.productCategory.findFirst({
-      where: { id: dto.productCategoryId, isActive: true },
-      select: { id: true, name: true },
+    // ── 2. Validate product category ──────────────────────────────────────────
+    const category = await prisma.productCategory.findUnique({
+      where: { id: dto.productCategoryId },
+      select: { id: true, name: true, isOther: true },
     });
-    if (!category)
-      throw new AppError("Product category not found or inactive", 404);
+    if (!category) throw new AppError("Product category not found", 404);
 
-    const isOther = category.name.toUpperCase() === "OTHER";
-    const otherProduct = dto.otherProduct?.trim() || undefined;
-    if (isOther && !otherProduct)
+    // otherProduct only when category.isOther
+    if (category.isOther && !dto.otherProduct?.trim()) {
       throw new AppError(
         'otherProduct is required when category is "Other"',
         422,
       );
-    if (!isOther && otherProduct)
+    }
+    if (!category.isOther && dto.otherProduct) {
       throw new AppError(
         'otherProduct is only allowed when category is "Other"',
         422,
       );
+    }
 
-    // Determine actor context
+    // ── 3. Validate issue type ────────────────────────────────────────────────
+    let issueIsOther = false;
+    if (dto.issueTypeId) {
+      const issue = await prisma.issueType.findFirst({
+        where: {
+          id: dto.issueTypeId,
+          productCategoryId: dto.productCategoryId,
+        },
+        select: { id: true, isOther: true },
+      });
+      if (!issue) {
+        throw new AppError(
+          "Issue type not found or does not belong to the selected product category",
+          404,
+        );
+      }
+      issueIsOther = issue.isOther;
+    }
+
+    if (issueIsOther && !dto.otherIssue?.trim()) {
+      throw new AppError(
+        'otherIssue is required when issue type is "Other"',
+        422,
+      );
+    }
+    if (!issueIsOther && dto.otherIssue && dto.issueTypeId) {
+      throw new AppError(
+        'otherIssue is only allowed when issue type is "Other"',
+        422,
+      );
+    }
+
+    // ── 4. Validate job type ──────────────────────────────────────────────────
+    const jobType = await prisma.jobType.findUnique({
+      where: { id: dto.jobTypeId },
+      select: { id: true, isOther: true }, // ← add isOther
+    });
+    if (!jobType) throw new AppError("Job type not found", 404);
+
+    // otherJobType required when jobType.isOther = true
+    if (jobType.isOther && !dto.otherJobType?.trim()) {
+      throw new AppError(
+        'otherJobType is required when job type is "Other"',
+        422,
+      );
+    }
+    if (!jobType.isOther && dto.otherJobType) {
+      throw new AppError(
+        'otherJobType is only allowed when job type is "Other"',
+        422,
+      );
+    }
+    // ── 5. Validate technician (if provided) ──────────────────────────────────
     const isTech = actor.role === Role.TECHNICIAN;
     const technicianId = isTech ? actor.id : (dto.technicianId ?? null);
-    const assignedById = technicianId ? (isTech ? null : actor.id) : null;
+    const assignedById = technicianId && !isTech ? actor.id : null;
 
     if (!isTech && dto.technicianId) {
       const tech = await prisma.technician.findFirst({
@@ -154,16 +257,35 @@ class TicketService {
       if (!tech) throw new AppError("Technician not found or inactive", 404);
     }
 
+    // ── 6. Auto-resolve warranty link from serial number ──────────────────────
+    const { warrantyId, warrantyLinkStatus } = await resolveWarrantyLink(
+      customer.id,
+      dto.serialNumber, // ← only 2 args now, no productCategoryId
+    );
+    // ── 7. Create ticket + initial status history in one transaction ──────────
     const ticket = await prisma.$transaction(
       async (tx) => {
         const ticketNo = await generateTicketNo(tx);
+
         const created = await tx.ticket.create({
           data: {
             ticketNo,
+            source: isTech ? "TECH_APP" : "ADMIN_PORTAL",
             customerId: customer.id,
             secondaryPhone: dto.secondaryPhone ?? null,
             productCategoryId: dto.productCategoryId,
-            otherProduct: isOther ? (otherProduct ?? null) : null,
+            otherProduct: category.isOther
+              ? (dto.otherProduct?.trim() ?? null)
+              : null,
+            issueTypeId: dto.issueTypeId ?? null,
+            otherIssue: dto.otherIssue ?? null,
+            jobTypeId: dto.jobTypeId,
+            otherJobType: jobType.isOther
+              ? (dto.otherJobType?.trim() ?? null)
+              : null,
+            serialNumber: dto.serialNumber ?? null,
+            warrantyId,
+            warrantyLinkStatus,
             priority: dto.priority,
             issueBrief: dto.issueBrief,
             description: dto.description ?? null,
@@ -183,7 +305,7 @@ class TicketService {
             toStatus: TicketStatus.PENDING,
             actorId: actor.id,
             actorName: actor.name,
-            actorType: actorType(actor),
+            actorType: resolveActorType(actor),
             note: "Ticket created",
           },
         });
@@ -193,15 +315,19 @@ class TicketService {
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
 
+    // ── 8. Fire-and-forget: audit + notifications ─────────────────────────────
     void AuditService.log({
       action: AuditAction.TICKET_CREATED,
       entityType: "Ticket",
       entityId: ticket.id,
-      performedById: actor.id,
+      actorName: actor.name,
+      actorType: resolveActorType(actor),
       ticketId: ticket.id,
       detail: {
         ticketNo: ticket.ticketNo,
         customerId: customer.id,
+        jobTypeId: dto.jobTypeId,
+        warrantyLinkStatus,
         priority: dto.priority,
       },
       ipAddress: ip,
@@ -209,7 +335,7 @@ class TicketService {
 
     void getSuperAdminIds()
       .then((ids) =>
-        sendNotifications(ids, {
+        sendAdminNotifications(ids, {
           type: NotificationType.TICKET_CREATED,
           title: "New Ticket Created",
           body: `Ticket ${ticket.ticketNo} — "${ticket.issueBrief}" raised for ${customer.companyName}.`,
@@ -217,7 +343,9 @@ class TicketService {
           entityId: ticket.id,
         }),
       )
-      .catch((err) => console.error("[notify] createTicket failed:", err));
+      .catch((err) =>
+        console.error("[notify] createTicket admin failed:", err),
+      );
 
     if (technicianId) {
       void sendTechNotification(technicianId, {
@@ -227,13 +355,14 @@ class TicketService {
         entityType: "Ticket",
         entityId: ticket.id,
       }).catch((err) =>
-        console.error("[notify] techAssign on create failed:", err),
+        console.error("[notify] createTicket tech failed:", err),
       );
     }
 
     return ticket as unknown as ITicket;
   }
 
+  // ─── Get all ─────────────────────────────────────────────────────────────────
   async getAllTickets(
     query: TicketListQueryDtoType,
     actor: JWTPayload,
@@ -243,17 +372,22 @@ class TicketService {
       limit: query.limit,
       status: query.status,
       priority: query.priority,
-      technicianId: actor.role === "TECHNICIAN" ? actor.id : undefined,
+      productCategoryId: query.productCategoryId,
+      jobTypeId: query.jobTypeId,
+      // TECHNICIAN always scoped to own tickets; admin can optionally filter by tech
+      technicianId: actor.role === "TECHNICIAN" ? actor.id : query.technicianId,
       search: query.search,
       fromDate: query.fromDate,
       toDate: query.toDate,
     });
   }
 
+  // ─── Get by id ───────────────────────────────────────────────────────────────
   async getTicketById(id: string, actor: JWTPayload): Promise<ITicket> {
     return this.fetchAndAuthorize(id, actor);
   }
 
+  // ─── Status history ──────────────────────────────────────────────────────────
   async getStatusHistory(
     id: string,
     actor: JWTPayload,
@@ -262,6 +396,7 @@ class TicketService {
     return ticketRepository.getStatusHistory(id);
   }
 
+  // ─── Update ticket fields (SUPER_ADMIN) ──────────────────────────────────────
   async updateTicket(
     id: string,
     dto: UpdateTicketDtoType,
@@ -273,30 +408,88 @@ class TicketService {
     if (ticket.status === TicketStatus.DONE)
       throw new AppError("Cannot edit a closed ticket", 422);
 
+    // Validate jobType if changing
+    if (dto.jobTypeId) {
+      const jt = await prisma.jobType.findUnique({
+        where: { id: dto.jobTypeId },
+        select: { id: true, isOther: true },
+      });
+      if (!jt) throw new AppError("Job type not found", 404);
+
+      if (jt.isOther && !dto.otherJobType?.trim()) {
+        throw new AppError(
+          'otherJobType is required when job type is "Other"',
+          422,
+        );
+      }
+      if (!jt.isOther && dto.otherJobType) {
+        throw new AppError(
+          'otherJobType is only allowed when job type is "Other"',
+          422,
+        );
+      }
+    }
+
+    // Validate issueType if changing (must belong to same product category)
+    // In updateTicket — replace the issueType validation block:
+    // In updateTicket — issueType validation block:
+    if (dto.issueTypeId) {
+      const it = await prisma.issueType.findFirst({
+        where: {
+          id: dto.issueTypeId,
+          productCategoryId: ticket.productCategoryId,
+        },
+        select: { id: true },
+      });
+      if (!it)
+        throw new AppError(
+          "Issue type not found or does not belong to this ticket's product category",
+          404,
+        );
+    }
+
+    // Track changes for audit
     const changes: Record<string, { from: unknown; to: unknown }> = {};
-    if (dto.priority !== undefined && dto.priority !== ticket.priority)
-      changes.priority = { from: ticket.priority, to: dto.priority };
-    if (dto.issueBrief !== undefined && dto.issueBrief !== ticket.issueBrief)
-      changes.issueBrief = { from: ticket.issueBrief, to: dto.issueBrief };
-    if (dto.description !== undefined && dto.description !== ticket.description)
-      changes.description = { from: ticket.description, to: dto.description };
-    if (
-      dto.serviceLocation !== undefined &&
-      dto.serviceLocation !== ticket.serviceLocation
-    )
-      changes.serviceLocation = {
-        from: ticket.serviceLocation,
-        to: dto.serviceLocation,
-      };
-    if (
-      dto.secondaryPhone !== undefined &&
-      dto.secondaryPhone !== ticket.secondaryPhone
-    )
-      changes.secondaryPhone = {
-        from: ticket.secondaryPhone,
-        to: dto.secondaryPhone,
-      };
+    const trackable: (keyof UpdateTicketDtoType)[] = [
+      "priority",
+      "issueBrief",
+      "description",
+      "serviceLocation",
+      "secondaryPhone",
+      "serialNumber",
+      "issueTypeId",
+      "otherIssue",
+      "jobTypeId",
+      "otherJobType",
+      "otherProduct",
+    ];
+    for (const key of trackable) {
+      if (dto[key] !== undefined && dto[key] !== (ticket as any)[key]) {
+        changes[key] = { from: (ticket as any)[key], to: dto[key] };
+      }
+    }
     if (!Object.keys(changes).length) return ticket;
+
+    // If serial number changed, re-resolve warranty link
+    let warrantyPatch: {
+      warrantyId?: string | null;
+      warrantyLinkStatus?: (typeof WarrantyLinkStatus)[keyof typeof WarrantyLinkStatus];
+    } = {};
+
+    if (
+      dto.serialNumber !== undefined &&
+      dto.serialNumber !== ticket.serialNumber
+    ) {
+      const resolved = await resolveWarrantyLink(
+        ticket.customerId,
+        dto.serialNumber,
+      );
+      warrantyPatch = resolved;
+      changes.warrantyLinkStatus = {
+        from: ticket.warrantyLinkStatus,
+        to: resolved.warrantyLinkStatus,
+      };
+    }
 
     const updated = await prisma.$transaction(async (tx) => {
       const result = await tx.ticket.update({
@@ -313,6 +506,21 @@ class TicketService {
           ...(dto.secondaryPhone !== undefined && {
             secondaryPhone: dto.secondaryPhone,
           }),
+          ...(dto.serialNumber !== undefined && {
+            serialNumber: dto.serialNumber,
+          }),
+          ...(dto.issueTypeId !== undefined && {
+            issueTypeId: dto.issueTypeId,
+          }),
+          ...(dto.otherIssue !== undefined && { otherIssue: dto.otherIssue }),
+          ...(dto.jobTypeId !== undefined && { jobTypeId: dto.jobTypeId }),
+          ...(dto.otherJobType !== undefined && {
+            otherJobType: dto.otherJobType,
+          }),
+          ...(dto.otherProduct !== undefined && {
+            otherProduct: dto.otherProduct,
+          }),
+          ...warrantyPatch,
         },
         include: ticketRepository.include,
       });
@@ -324,7 +532,7 @@ class TicketService {
           toStatus: ticket.status,
           actorId: actor.id,
           actorName: actor.name,
-          actorType: actorType(actor),
+          actorType: resolveActorType(actor),
           note: `Fields updated: ${Object.keys(changes).join(", ")}`,
         },
       });
@@ -336,7 +544,8 @@ class TicketService {
       action: AuditAction.TICKET_UPDATED,
       entityType: "Ticket",
       entityId: id,
-      performedById: actor.id,
+      actorName: actor.name,
+      actorType: resolveActorType(actor),
       ticketId: id,
       detail: { changes },
       ipAddress: ip,
@@ -345,6 +554,7 @@ class TicketService {
     return updated as unknown as ITicket;
   }
 
+  // ─── Assign technician ───────────────────────────────────────────────────────
   async assignTechnician(
     id: string,
     dto: AssignTechnicianDtoType,
@@ -379,7 +589,7 @@ class TicketService {
           toStatus: ticket.status,
           actorId: actor.id,
           actorName: actor.name,
-          actorType: ActorType.USER,
+          actorType: resolveActorType(actor),
           note: isReassignment
             ? `Technician reassigned to "${tech.fullName}"`
             : `Technician "${tech.fullName}" assigned`,
@@ -393,7 +603,8 @@ class TicketService {
       action: AuditAction.TECHNICIAN_ASSIGNED,
       entityType: "Ticket",
       entityId: id,
-      performedById: actor.id,
+      actorName: actor.name,
+      actorType: resolveActorType(actor),
       ticketId: id,
       detail: {
         technicianId: dto.technicianId,
@@ -416,6 +627,7 @@ class TicketService {
     return updated as unknown as ITicket;
   }
 
+  // ─── Update status ───────────────────────────────────────────────────────────
   async updateStatus(
     id: string,
     dto: UpdateStatusDtoType,
@@ -426,7 +638,7 @@ class TicketService {
     assertValidTransition(ticket.status, dto.status);
 
     const updated = await prisma.$transaction(async (tx) => {
-      const proofPhotoUrls = dto.proofPhotoUrls?.length
+      const merged = dto.proofPhotoUrls?.length
         ? Array.from(
             new Set([...(ticket.proofPhotoUrls ?? []), ...dto.proofPhotoUrls]),
           )
@@ -434,7 +646,7 @@ class TicketService {
 
       const result = await tx.ticket.update({
         where: { id },
-        data: { status: dto.status, proofPhotoUrls },
+        data: { status: dto.status, proofPhotoUrls: merged },
         include: ticketRepository.include,
       });
 
@@ -445,7 +657,7 @@ class TicketService {
           toStatus: dto.status,
           actorId: actor.id,
           actorName: actor.name,
-          actorType: actorType(actor),
+          actorType: resolveActorType(actor),
           note: dto.note ?? null,
         },
       });
@@ -457,7 +669,8 @@ class TicketService {
       action: AuditAction.TICKET_STATUS_CHANGED,
       entityType: "Ticket",
       entityId: id,
-      performedById: actor.id,
+      actorName: actor.name,
+      actorType: resolveActorType(actor),
       ticketId: id,
       detail: { from: ticket.status, to: dto.status, note: dto.note },
       ipAddress: ip,
@@ -466,6 +679,7 @@ class TicketService {
     return updated as unknown as ITicket;
   }
 
+  // ─── Close ticket ────────────────────────────────────────────────────────────
   async closeTicket(
     id: string,
     dto: CloseTicketDtoType,
@@ -476,6 +690,11 @@ class TicketService {
     if (ticket.status === TicketStatus.DONE)
       throw new AppError("Ticket is already closed", 422);
     assertValidTransition(ticket.status, TicketStatus.DONE);
+    const merged = dto.proofPhotoUrls?.length
+      ? Array.from(
+          new Set([...(ticket.proofPhotoUrls ?? []), ...dto.proofPhotoUrls]),
+        )
+      : ticket.proofPhotoUrls;
 
     const updated = await prisma.$transaction(async (tx) => {
       const result = await tx.ticket.update({
@@ -484,9 +703,9 @@ class TicketService {
           status: TicketStatus.DONE,
           callOutcome: dto.callOutcome,
           workNotes: dto.workNotes,
-          proofPhotoUrls: dto.proofPhotoUrls,
+          proofPhotoUrls: merged,
           closedByActorId: actor.id,
-          closedByActorType: actorType(actor),
+          closedByActorType: resolveActorType(actor),
           closedAt: new Date(),
         },
         include: ticketRepository.include,
@@ -499,7 +718,7 @@ class TicketService {
           toStatus: TicketStatus.DONE,
           actorId: actor.id,
           actorName: actor.name,
-          actorType: actorType(actor),
+          actorType: resolveActorType(actor),
           note: dto.note ?? "Ticket closed",
         },
       });
@@ -511,7 +730,8 @@ class TicketService {
       action: AuditAction.TICKET_CLOSED,
       entityType: "Ticket",
       entityId: id,
-      performedById: actor.id,
+      actorName: actor.name,
+      actorType: resolveActorType(actor),
       ticketId: id,
       detail: { callOutcome: dto.callOutcome, closedByRole: actor.role },
       ipAddress: ip,
@@ -519,7 +739,7 @@ class TicketService {
 
     void getSuperAdminIds()
       .then((ids) =>
-        sendNotifications(ids, {
+        sendAdminNotifications(ids, {
           type: NotificationType.TICKET_CLOSED,
           title: "Ticket Closed",
           body: `Ticket ${ticket.ticketNo} — "${ticket.issueBrief}" closed by ${actor.name}.`,
@@ -532,6 +752,7 @@ class TicketService {
     return updated as ITicket;
   }
 
+  // ─── Delete (system admin only) ──────────────────────────────────────────────
   async deleteTicket(
     id: string,
     actor: JWTPayload,
@@ -540,19 +761,21 @@ class TicketService {
     const ticket = await ticketRepository.findById(id);
     if (!ticket) throw new AppError("Ticket not found", 404);
 
-    if (ticket.status !== TicketStatus.DONE && ticket.technicianId)
+    if (ticket.status !== TicketStatus.DONE && ticket.technicianId) {
       throw new AppError(
         "Cannot delete a ticket with an active technician assignment. Close the ticket first.",
         400,
       );
+    }
 
-    await ticketRepository.softDelete(id);
+    await ticketRepository.delete(id);
 
     void AuditService.log({
       action: AuditAction.TICKET_DELETED,
       entityType: "Ticket",
       entityId: id,
-      performedById: actor.id,
+      actorName: actor.name,
+      actorType: resolveActorType(actor),
       ticketId: id,
       detail: { deleted: true, ticketNo: ticket.ticketNo },
       ipAddress: ip,

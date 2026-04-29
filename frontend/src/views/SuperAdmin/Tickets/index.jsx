@@ -10,6 +10,9 @@ import {
   DatePicker,
   Tooltip,
   Spin,
+  Select,
+  Dropdown,
+  Menu,
 } from "antd";
 import {
   SearchOutlined,
@@ -19,16 +22,24 @@ import {
   ClearOutlined,
   SyncOutlined,
   ClockCircleOutlined,
+  EditOutlined,
+  FilterFilled,
+  MoreOutlined,
+  EyeOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { useDebounce } from "use-debounce";
+import dayjs from "dayjs";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import DataTable from "@components/DataTable";
 import { useListTicketsQuery } from "@redux/api/ticketApi";
+import {
+  useGetProductCategoryOptionsQuery,
+  useGetJobTypeOptionsQuery,
+} from "@redux/api/serviceApi";
 import Helpers from "@helpers/common";
 
-// New modals
 const AssignTechnicianModal = React.lazy(
   () => import("./AssignTechnicianModal"),
 );
@@ -43,14 +54,6 @@ const { Text } = Typography;
 const { RangePicker } = DatePicker;
 const BRAND = "#701a40";
 
-const EllipsisText = ({ text, strong }) => (
-  <Tooltip title={text}>
-    <Text strong={strong} ellipsis style={{ display: "block" }}>
-      {text || "-"}
-    </Text>
-  </Tooltip>
-);
-
 const STATUS_MAP = {
   PENDING: { color: "orange", text: "Pending", icon: <ClockCircleOutlined /> },
   PARTIAL_DONE: {
@@ -61,30 +64,89 @@ const STATUS_MAP = {
   DONE: { color: "green", text: "Done", icon: <CheckCircleOutlined /> },
 };
 
+const PRIORITY_MAP = {
+  LOW: { color: "default" },
+  NORMAL: { color: "blue" },
+  HIGH: { color: "orange" },
+  URGENT: { color: "red" },
+};
+
+const WARRANTY_MAP = {
+  NOT_LINKED: { color: "default", text: "None" },
+  LINKED_IN_WARRANTY: { color: "green", text: "In Warranty" },
+  LINKED_EXPIRED: { color: "orange", text: "Expired" },
+  LINKED_MANUAL: { color: "purple", text: "Manual" },
+};
+
+const EllipsisText = ({ text, strong }) => (
+  <Tooltip title={text}>
+    <Text strong={strong} ellipsis style={{ display: "block", maxWidth: 160 }}>
+      {text || "—"}
+    </Text>
+  </Tooltip>
+);
+
 export default function AdminTicketList() {
   const navigate = useNavigate();
 
+  // Modal Targets
   const [assignTarget, setAssignTarget] = useState(null);
   const [closeTarget, setCloseTarget] = useState(null);
   const [partialTarget, setPartialTarget] = useState(null);
+
+  // Filter States
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebounce(search, 500);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
-  const [filters, setFilters] = useState({});
-  const [dateRange, setDateRange] = useState([]);
 
+  const [dateRange, setDateRange] = useState([]); // Array of Dayjs
+  const [statusFilter, setStatusFilter] = useState(undefined);
+  const [priorityFilter, setPriorityFilter] = useState(undefined);
+  const [categoryFilter, setCategoryFilter] = useState(undefined);
+  const [jobTypeFilter, setJobTypeFilter] = useState(undefined);
+
+  // Fetch Options
+  const { data: categoryRes } = useGetProductCategoryOptionsQuery();
+  const { data: jobTypeRes } = useGetJobTypeOptionsQuery();
+
+  const categoryOptions = useMemo(
+    () =>
+      (categoryRes?.data ?? []).map((c) => ({ label: c.name, value: c.id })),
+    [categoryRes],
+  );
+  const jobTypeOptions = useMemo(
+    () => (jobTypeRes?.data ?? []).map((j) => ({ label: j.name, value: j.id })),
+    [jobTypeRes],
+  );
+
+  // Transform states into DTO format
   const params = useMemo(
     () => ({
       page,
       limit,
       search: debouncedSearch || undefined,
-      status: filters.status?.[0],
-      priority: filters.priority?.[0],
-      fromDate: dateRange?.[0] || undefined,
-      toDate: dateRange?.[1] || undefined,
+      status: statusFilter,
+      priority: priorityFilter,
+      productCategoryId: categoryFilter,
+      jobTypeId: jobTypeFilter,
+      fromDate: dateRange?.[0]
+        ? dayjs(dateRange[0]).format("YYYY-MM-DD")
+        : undefined,
+      toDate: dateRange?.[1]
+        ? dayjs(dateRange[1]).format("YYYY-MM-DD")
+        : undefined,
     }),
-    [page, limit, debouncedSearch, filters, dateRange],
+    [
+      page,
+      limit,
+      debouncedSearch,
+      statusFilter,
+      priorityFilter,
+      categoryFilter,
+      jobTypeFilter,
+      dateRange,
+    ],
   );
 
   const { data: response, isFetching, refetch } = useListTicketsQuery(params);
@@ -92,8 +154,85 @@ export default function AdminTicketList() {
   const resetFilters = () => {
     setSearch("");
     setDateRange([]);
-    setFilters({});
+    setStatusFilter(undefined);
+    setPriorityFilter(undefined);
+    setCategoryFilter(undefined);
+    setJobTypeFilter(undefined);
     setPage(1);
+  };
+
+  const hasFilters =
+    search ||
+    dateRange.length > 0 ||
+    statusFilter ||
+    priorityFilter ||
+    categoryFilter ||
+    jobTypeFilter;
+
+  // ── Column Filter UI ──────────────────────────────────────────────────────
+  const getColumnFilterProps = (dataIndex, type, options = []) => ({
+    filterIcon: (filtered) => (
+      <FilterFilled style={{ color: filtered ? BRAND : "#bfbfbf" }} />
+    ),
+    filterDropdown: ({
+      setSelectedKeys,
+      selectedKeys,
+      confirm,
+      clearFilters,
+    }) => (
+      <Card
+        size="small"
+        bordered={false}
+        style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.15)", padding: 4 }}
+        onKeyDown={(e) => e.stopPropagation()}
+      >
+        <div style={{ marginBottom: 10 }}>
+          {type === "date" ? (
+            <RangePicker
+              value={selectedKeys[0]}
+              onChange={(val) => setSelectedKeys(val ? [val] : [])}
+              style={{ width: 250 }}
+            />
+          ) : (
+            <Select
+              showSearch
+              allowClear
+              placeholder={`Select ${dataIndex}`}
+              value={selectedKeys[0]}
+              onChange={(val) => setSelectedKeys(val ? [val] : [])}
+              style={{ width: 200 }}
+              options={options}
+            />
+          )}
+        </div>
+        <Flex justify="space-between">
+          <Button
+            type="link"
+            size="small"
+            danger
+            onClick={() => {
+              clearFilters();
+              confirm();
+            }}
+          >
+            Reset
+          </Button>
+          <Button
+            type="primary"
+            size="small"
+            style={{ background: BRAND, borderRadius: 4 }}
+            onClick={() => confirm()}
+          >
+            Apply
+          </Button>
+        </Flex>
+      </Card>
+    ),
+  });
+
+  const handleStop = (e, cb) => {
+    e.stopPropagation();
+    cb?.();
   };
 
   const columns = useMemo(
@@ -101,99 +240,205 @@ export default function AdminTicketList() {
       {
         title: "Ticket No",
         dataIndex: "ticketNo",
-        width: 140,
+        width: 160,
         render: (t) => (
-          <Text strong style={{ color: BRAND }}>
+          <Text strong style={{ color: BRAND, fontFamily: "monospace" }}>
             {t}
           </Text>
         ),
       },
+
       {
         title: "Date",
         dataIndex: "createdAt",
-        width: 110,
-        render: (d) => <Text>{Helpers.formatDate(d)}</Text>,
+        width: 140,
+        ...getColumnFilterProps("Date", "date"),
+        filteredValue: dateRange.length ? [dateRange] : null,
+        render: (d) => (
+          <Text type="secondary" style={{ fontSize: 12 }}>
+            {Helpers.formatDate(d)}
+          </Text>
+        ),
       },
+
       {
         title: "Customer",
+        width: 200,
         dataIndex: ["customer", "companyName"],
         render: (t) => <EllipsisText text={t} strong />,
       },
+
       {
-        title: "Issue",
-        dataIndex: "issueBrief",
-        render: (t) => <EllipsisText text={t} />,
+        title: "Category",
+        dataIndex: "productCategoryId",
+        width: 150,
+        ...getColumnFilterProps("Category", "select", categoryOptions),
+        filteredValue: categoryFilter ? [categoryFilter] : null,
+        render: (_, row) => (
+          <Tag color="purple" style={{ borderRadius: 12, padding: "2px 10px" }}>
+            {row.productCategory?.name || "—"}
+          </Tag>
+        ),
       },
+
       {
-        title: "Technician",
-        dataIndex: ["technician", "fullName"],
-        render: (t) => <EllipsisText text={t || "Unassigned"} />,
+        title: "Job Type",
+        dataIndex: "jobTypeId",
+        width: 150,
+        ...getColumnFilterProps("Job Type", "select", jobTypeOptions),
+        filteredValue: jobTypeFilter ? [jobTypeFilter] : null,
+        render: (_, row) => {
+          const jt = row.jobType?.name ?? "—";
+          const other =
+            row.jobType?.isOther && row.otherJobType
+              ? `: ${row.otherJobType}`
+              : "";
+          return (
+            <Tag
+              color="geekblue"
+              style={{ borderRadius: 12, padding: "2px 10px" }}
+            >
+              {jt + other}
+            </Tag>
+          );
+        },
       },
+
+      {
+        title: "Priority",
+        dataIndex: "priority",
+        width: 120,
+        ...getColumnFilterProps("Priority", "select", [
+          { label: "Low", value: "LOW" },
+          { label: "Normal", value: "NORMAL" },
+          { label: "High", value: "HIGH" },
+          { label: "Urgent", value: "URGENT" },
+        ]),
+        filteredValue: priorityFilter ? [priorityFilter] : null,
+        render: (p) => (
+          <Tag
+            color={PRIORITY_MAP[p]?.color ?? "default"}
+            style={{ borderRadius: 12, padding: "2px 10px" }}
+          >
+            {p}
+          </Tag>
+        ),
+      },
+
       {
         title: "Status",
         dataIndex: "status",
         width: 140,
+        ...getColumnFilterProps("Status", "select", [
+          { label: "Pending", value: "PENDING" },
+          { label: "Partial Done", value: "PARTIAL_DONE" },
+          { label: "Done", value: "DONE" },
+        ]),
+        filteredValue: statusFilter ? [statusFilter] : null,
         render: (s) => {
           const m = STATUS_MAP[s] ?? { color: "default", text: s };
           return (
             <Tag
               color={m.color}
               icon={m.icon}
-              style={{ borderRadius: 8, padding: "2px 8px" }}
+              style={{ borderRadius: 12, padding: "2px 10px" }}
             >
               {m.text}
             </Tag>
           );
         },
       },
+
       {
         title: "Actions",
         align: "center",
-        width: 130,
+        width: 120,
         render: (_, row) => {
-          if (row.status === "DONE") return null;
+          const menuItems = [
+            {
+              key: "view",
+              label: "View Ticket",
+              icon: <EyeOutlined />,
+              onClick: (e) =>
+                handleStop(e.domEvent, () =>
+                  navigate(`/super-admin/all-calls/${row.id}`),
+                ),
+            },
+
+            ...(row.status !== "DONE"
+              ? [
+                  {
+                    key: "edit",
+                    label: "Edit",
+                    icon: <EditOutlined />,
+                    onClick: (e) =>
+                      handleStop(e.domEvent, () =>
+                        navigate(`/super-admin/all-calls/${row.id}/edit`),
+                      ),
+                  },
+                  {
+                    key: "partial",
+                    label: "Mark Partial",
+                    icon: <SyncOutlined />,
+                    onClick: (e) =>
+                      handleStop(e.domEvent, () => setPartialTarget(row)),
+                  },
+                  {
+                    key: "assign",
+                    label: "Assign Technician",
+                    icon: <UserAddOutlined />,
+                    onClick: (e) =>
+                      handleStop(e.domEvent, () => setAssignTarget(row)),
+                  },
+                  {
+                    key: "close",
+                    label: "Force Close",
+                    danger: true,
+                    icon: <CheckCircleOutlined />,
+                    onClick: (e) =>
+                      handleStop(e.domEvent, () => setCloseTarget(row)),
+                  },
+                ]
+              : []),
+          ];
+
           return (
-            <Space onClick={(e) => e.stopPropagation()}>
-              <Tooltip title="Mark Partial Done">
-                <Button
-                  type="text"
-                  size="small"
-                  icon={<SyncOutlined style={{ color: "#0891b2" }} />}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setPartialTarget(row);
-                  }}
-                />
-              </Tooltip>
-              <Tooltip title="Assign Technician">
-                <Button
-                  type="text"
-                  size="small"
-                  icon={<UserAddOutlined style={{ color: "#52c41a" }} />}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setAssignTarget(row);
-                  }}
-                />
-              </Tooltip>
-              <Tooltip title="Force Close">
-                <Button
-                  type="text"
-                  size="small"
-                  icon={<CheckCircleOutlined style={{ color: "#cf1322" }} />}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setCloseTarget(row);
-                  }}
-                />
-              </Tooltip>
-            </Space>
+            <Dropdown menu={{ items: menuItems }} trigger={["click"]}>
+              <Button
+                type="text"
+                icon={<MoreOutlined />}
+                onClick={(e) => e.stopPropagation()}
+              />
+            </Dropdown>
           );
         },
       },
     ],
-    [],
+    [
+      navigate,
+      categoryOptions,
+      jobTypeOptions,
+      statusFilter,
+      priorityFilter,
+      categoryFilter,
+      jobTypeFilter,
+      dateRange,
+    ],
   );
+
+  const handleTableChange = (pagination, filters) => {
+    setPage(pagination.current);
+    setLimit(pagination.pageSize);
+
+    // Filter mapping - takes the first value from AntD's selection array
+    if (filters.createdAt) setDateRange(filters.createdAt[0] || []);
+    else setDateRange([]);
+
+    setStatusFilter(filters.status?.[0]);
+    setPriorityFilter(filters.priority?.[0]);
+    setCategoryFilter(filters.productCategoryId?.[0]);
+    setJobTypeFilter(filters.jobTypeId?.[0]);
+  };
 
   return (
     <AppLayout>
@@ -212,38 +457,29 @@ export default function AdminTicketList() {
           </Button>
         }
       >
-        <Card style={{ marginBottom: 16, borderRadius: 12 }}>
-          <Flex justify="space-between" wrap="wrap" gap={12}>
-            <Space wrap>
-              <Input
-                placeholder="Search ticket, issue, customer..."
-                prefix={<SearchOutlined />}
-                allowClear
-                style={{ width: 300, borderRadius: 8 }}
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(1);
-                }}
-              />
-              <RangePicker
-                style={{ borderRadius: 8 }}
-                onChange={(_, val) => {
-                  setDateRange(val);
-                  setPage(1);
-                }}
-              />
-              {(search || dateRange.length > 0) && (
-                <Button
-                  type="link"
-                  danger
-                  icon={<ClearOutlined />}
-                  onClick={resetFilters}
-                >
-                  Clear
-                </Button>
-              )}
-            </Space>
+        <Card style={{ marginBottom: 14, borderRadius: 12 }}>
+          <Flex justify="space-between" align="center">
+            <Input
+              placeholder="Search by ticket no, customer or serial..."
+              prefix={<SearchOutlined />}
+              allowClear
+              style={{ width: 320, borderRadius: 8 }}
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+            />
+            {hasFilters && (
+              <Button
+                type="link"
+                danger
+                icon={<ClearOutlined />}
+                onClick={resetFilters}
+              >
+                Clear All
+              </Button>
+            )}
           </Flex>
         </Card>
 
@@ -254,14 +490,12 @@ export default function AdminTicketList() {
           <DataTable
             rowKey="id"
             columns={columns}
-            dataSource={response?.data?.data || []}
+            dataSource={response?.data?.data ?? []}
             loading={isFetching}
             meta={response?.data?.meta}
-            onChange={(cp, ps, f) => {
-              setPage(cp);
-              setLimit(ps);
-              setFilters(f);
-            }}
+            onChange={(cp, ps, filters) =>
+              handleTableChange({ current: cp, pageSize: ps }, filters)
+            }
             onRow={(record) => ({
               onClick: () => navigate(`/super-admin/all-calls/${record.id}`),
               style: { cursor: "pointer" },
@@ -277,6 +511,7 @@ export default function AdminTicketList() {
                 setPartialTarget(null);
                 refetch();
               }}
+              role="SUPER_ADMIN"
             />
           )}
           {assignTarget && (
@@ -291,7 +526,7 @@ export default function AdminTicketList() {
           {closeTarget && (
             <CloseTicketModal
               ticket={closeTarget}
-              isAdmin={true}
+              isAdmin
               onClose={() => {
                 setCloseTarget(null);
                 refetch();

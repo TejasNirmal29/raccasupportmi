@@ -12,6 +12,7 @@ import {
   IdParamDto,
   CustomerSearchQueryDto,
 } from "./dto.mts";
+
 const router = Router();
 router.use(authMiddleware);
 
@@ -42,20 +43,16 @@ router.post(
   "/",
   gstUploadMiddleware(),
   requireRole("SUPER_ADMIN"),
-  validate(CreateCustomerDto),
-
+  validate(CreateCustomerDto), // 2. zod validates full body incl. gmapLink
   asyncHandler(customerController.createCustomer),
 );
 
-// src/modules/customer/router.mts
-
 router.patch(
   "/:id",
-  gstUploadMiddleware(), // 1. Multer runs first and populates req.body
+  gstUploadMiddleware(), // 1. multer (optional upload)
   requireRole("SUPER_ADMIN"),
   validate(IdParamDto, "params"),
-
-  validate(UpdateCustomerDto), // 2. Zod now has data to validate
+  validate(UpdateCustomerDto), // 2. zod validates (incl. gmapLink, portalEnabled)
   asyncHandler(customerController.updateCustomer),
 );
 
@@ -65,4 +62,5 @@ router.delete(
   validate(IdParamDto, "params"),
   asyncHandler(customerController.deleteCustomer),
 );
+
 export default router;

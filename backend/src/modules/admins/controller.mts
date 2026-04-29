@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import adminService from "./service.mts";
 import HttpResponse from "@/utils/response.mts";
-import type { AuthRequest } from "@/middlewares/authMiddleware.mts";import { AdminFilters } from "./interface.mts";
+import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
 import { AdminListQueryDtoType } from "./dto.mts";
 
 class AdminController {

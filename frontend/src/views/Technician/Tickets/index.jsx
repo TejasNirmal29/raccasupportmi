@@ -1,3 +1,4 @@
+// src/views/Technician/Tickets/TicketList.jsx
 import React, { useState, useMemo, Suspense } from "react";
 import {
   Input,
@@ -5,42 +6,45 @@ import {
   Card,
   Flex,
   Typography,
-  Space,
   Tag,
   DatePicker,
   Tooltip,
   Spin,
+  Select,
+  Dropdown,
 } from "antd";
 import {
   SearchOutlined,
-  SyncOutlined,
+  PlusOutlined,
   CheckCircleOutlined,
   ClearOutlined,
+  SyncOutlined,
   ClockCircleOutlined,
+  EditOutlined,
+  EnvironmentOutlined,
+  FilterFilled,
+  MoreOutlined,
+  EyeOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { useDebounce } from "use-debounce";
+import dayjs from "dayjs";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import DataTable from "@components/DataTable";
 import { useListTicketsQuery } from "@redux/api/ticketApi";
 import Helpers from "@helpers/common";
 
-// New modals
-const CloseTicketModal = React.lazy(() => import("@components/CloseTicketModal"));
-const PartialDoneModal = React.lazy(() => import("@components/PartialDoneModal"));
+const CloseTicketModal = React.lazy(
+  () => import("@components/CloseTicketModal"),
+);
+const PartialDoneModal = React.lazy(
+  () => import("@components/PartialDoneModal"),
+);
 
 const { Text } = Typography;
 const { RangePicker } = DatePicker;
 const BRAND = "#701a40";
-
-const EllipsisText = ({ text, strong }) => (
-  <Tooltip title={text}>
-    <Text strong={strong} ellipsis style={{ display: "block" }}>
-      {text || "-"}
-    </Text>
-  </Tooltip>
-);
 
 const STATUS_MAP = {
   PENDING: { color: "orange", text: "Pending", icon: <ClockCircleOutlined /> },
@@ -52,29 +56,50 @@ const STATUS_MAP = {
   DONE: { color: "green", text: "Done", icon: <CheckCircleOutlined /> },
 };
 
+const PRIORITY_MAP = {
+  LOW: { color: "default" },
+  NORMAL: { color: "blue" },
+  HIGH: { color: "orange" },
+  URGENT: { color: "red" },
+};
+
+const EllipsisText = ({ text, strong }) => (
+  <Tooltip title={text}>
+    <Text strong={strong} ellipsis style={{ display: "block", maxWidth: 160 }}>
+      {text || "—"}
+    </Text>
+  </Tooltip>
+);
+
 export default function TechnicianTicketList() {
   const navigate = useNavigate();
 
   const [closeTarget, setCloseTarget] = useState(null);
   const [partialTarget, setPartialTarget] = useState(null);
+
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebounce(search, 500);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
-  const [filters, setFilters] = useState({});
   const [dateRange, setDateRange] = useState([]);
+  const [statusFilter, setStatusFilter] = useState(undefined);
+  const [priorityFilter, setPriorityFilter] = useState(undefined);
 
   const params = useMemo(
     () => ({
       page,
       limit,
       search: debouncedSearch || undefined,
-      status: filters.status?.[0],
-      priority: filters.priority?.[0],
-      fromDate: dateRange?.[0] || undefined,
-      toDate: dateRange?.[1] || undefined,
+      status: statusFilter,
+      priority: priorityFilter,
+      fromDate: dateRange?.[0]
+        ? dayjs(dateRange[0]).format("YYYY-MM-DD")
+        : undefined,
+      toDate: dateRange?.[1]
+        ? dayjs(dateRange[1]).format("YYYY-MM-DD")
+        : undefined,
     }),
-    [page, limit, debouncedSearch, filters, dateRange],
+    [page, limit, debouncedSearch, statusFilter, priorityFilter, dateRange],
   );
 
   const { data: response, isFetching, refetch } = useListTicketsQuery(params);
@@ -82,8 +107,77 @@ export default function TechnicianTicketList() {
   const resetFilters = () => {
     setSearch("");
     setDateRange([]);
-    setFilters({});
+    setStatusFilter(undefined);
+    setPriorityFilter(undefined);
     setPage(1);
+  };
+
+  const hasFilters =
+    search || dateRange.length > 0 || statusFilter || priorityFilter;
+
+  const getColumnFilterProps = (dataIndex, type, options = []) => ({
+    filterIcon: (filtered) => (
+      <FilterFilled style={{ color: filtered ? BRAND : "#bfbfbf" }} />
+    ),
+    filterDropdown: ({
+      setSelectedKeys,
+      selectedKeys,
+      confirm,
+      clearFilters,
+    }) => (
+      <Card
+        size="small"
+        bordered={false}
+        style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.15)", padding: 4 }}
+        onKeyDown={(e) => e.stopPropagation()}
+      >
+        <div style={{ marginBottom: 10 }}>
+          {type === "date" ? (
+            <RangePicker
+              value={selectedKeys[0]}
+              onChange={(val) => setSelectedKeys(val ? [val] : [])}
+              style={{ width: 250 }}
+            />
+          ) : (
+            <Select
+              showSearch
+              allowClear
+              placeholder={`Select ${dataIndex}`}
+              value={selectedKeys[0]}
+              onChange={(val) => setSelectedKeys(val ? [val] : [])}
+              style={{ width: 200 }}
+              options={options}
+            />
+          )}
+        </div>
+        <Flex justify="space-between">
+          <Button
+            type="link"
+            size="small"
+            danger
+            onClick={() => {
+              clearFilters();
+              confirm();
+            }}
+          >
+            Reset
+          </Button>
+          <Button
+            type="primary"
+            size="small"
+            style={{ background: BRAND, borderRadius: 4 }}
+            onClick={() => confirm()}
+          >
+            Apply
+          </Button>
+        </Flex>
+      </Card>
+    ),
+  });
+
+  const handleStop = (e, cb) => {
+    e.stopPropagation();
+    cb?.();
   };
 
   const columns = useMemo(
@@ -91,9 +185,10 @@ export default function TechnicianTicketList() {
       {
         title: "Ticket No",
         dataIndex: "ticketNo",
-        width: 140,
+        width: 160,
+        fixed: "left",
         render: (t) => (
-          <Text strong style={{ color: BRAND }}>
+          <Text strong style={{ color: BRAND, fontFamily: "monospace" }}>
             {t}
           </Text>
         ),
@@ -101,30 +196,91 @@ export default function TechnicianTicketList() {
       {
         title: "Date",
         dataIndex: "createdAt",
-        width: 110,
-        render: (d) => <Text>{Helpers.formatDate(d)}</Text>,
+        width: 140,
+        ...getColumnFilterProps("Date", "date"),
+        filteredValue: dateRange.length ? [dateRange] : null,
+        render: (d) => (
+          <Text type="secondary" style={{ fontSize: 12 }}>
+            {Helpers.formatDate(d)}
+          </Text>
+        ),
       },
       {
         title: "Customer",
         dataIndex: ["customer", "companyName"],
+        width: 200,
         render: (t) => <EllipsisText text={t} strong />,
       },
       {
-        title: "Issue",
-        dataIndex: "issueBrief",
-        render: (t) => <EllipsisText text={t} />,
+        title: "Category",
+        dataIndex: "productCategoryId",
+        width: 160,
+        render: (_, row) => (
+          <Tag
+            color="purple"
+            style={{ borderRadius: 12, padding: "2px 10px", fontWeight: 500 }}
+          >
+            {row.productCategory?.name || "—"}
+          </Tag>
+        ),
+      },
+      {
+        title: "Job Type",
+        dataIndex: "jobTypeId",
+        width: 150,
+        render: (_, row) => {
+          const jt = row.jobType?.name ?? "—";
+          const other =
+            row.jobType?.isOther && row.otherJobType
+              ? `: ${row.otherJobType}`
+              : "";
+          return (
+            <Tag
+              color="geekblue"
+              style={{ borderRadius: 12, padding: "2px 10px" }}
+            >
+              {jt + other}
+            </Tag>
+          );
+        },
+      },
+      {
+        title: "Priority",
+        dataIndex: "priority",
+        width: 120,
+        ...getColumnFilterProps("Priority", "select", [
+          { label: "Low", value: "LOW" },
+          { label: "Normal", value: "NORMAL" },
+          { label: "High", value: "HIGH" },
+          { label: "Urgent", value: "URGENT" },
+        ]),
+        filteredValue: priorityFilter ? [priorityFilter] : null,
+        render: (p) => (
+          <Tag
+            color={PRIORITY_MAP[p]?.color ?? "default"}
+            style={{ borderRadius: 12, padding: "2px 10px" }}
+          >
+            {p}
+          </Tag>
+        ),
       },
       {
         title: "Status",
         dataIndex: "status",
         width: 140,
+        ...getColumnFilterProps("Status", "select", [
+          { label: "Pending", value: "PENDING" },
+          { label: "Partial Done", value: "PARTIAL_DONE" },
+          { label: "Done", value: "DONE" },
+        ]),
+        filteredValue: statusFilter ? [statusFilter] : null,
         render: (s) => {
           const m = STATUS_MAP[s] ?? { color: "default", text: s };
           return (
             <Tag
               color={m.color}
               icon={m.icon}
-              style={{ borderRadius: 8, padding: "2px 8px" }}
+              style={{ borderRadius: 12, padding: "2px 10px" }}
             >
               {m.text}
             </Tag>
@@ -134,83 +290,129 @@ export default function TechnicianTicketList() {
       {
         title: "Actions",
         align: "center",
-        width: 110,
+        width: 80,
+        fixed: "right",
         render: (_, row) => {
-          if (row.status === "DONE") return null;
+          const menuItems = [
+            {
+              key: "view",
+              label: "View Ticket",
+              icon: <EyeOutlined />,
+              onClick: (e) =>
+                handleStop(e.domEvent, () =>
+                  navigate(`/technician/all-calls/${row.id}`),
+                ),
+            },
+            ...(row.status !== "DONE"
+              ? [
+                  {
+                    key: "partial",
+                    label: "Mark Partial Done",
+                    icon: <SyncOutlined />,
+                    onClick: (e) =>
+                      handleStop(e.domEvent, () => setPartialTarget(row)),
+                  },
+                  {
+                    key: "close",
+                    label: "Close Ticket",
+                    danger: true,
+                    icon: <CheckCircleOutlined />,
+                    onClick: (e) =>
+                      handleStop(e.domEvent, () => setCloseTarget(row)),
+                  },
+                ]
+              : []),
+            ...(row.customer?.gmapLink
+              ? [
+                  {
+                    key: "navigate",
+                    label: (
+                      <a
+                        href={row.customer.gmapLink}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Navigate
+                      </a>
+                    ),
+                    icon: <EnvironmentOutlined />,
+                  },
+                ]
+              : []),
+          ];
+
           return (
-            <Space onClick={(e) => e.stopPropagation()}>
-              <Tooltip title="Mark Partial Done">
-                <Button
-                  type="text"
-                  size="small"
-                  icon={<SyncOutlined style={{ color: "#0891b2" }} />}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setPartialTarget(row);
-                  }}
-                />
-              </Tooltip>
-              <Tooltip title="Close Ticket">
-                <Button
-                  type="text"
-                  size="small"
-                  icon={<CheckCircleOutlined style={{ color: "#3B6D11" }} />}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setCloseTarget(row);
-                  }}
-                />
-              </Tooltip>
-            </Space>
+            <Dropdown menu={{ items: menuItems }} trigger={["click"]}>
+              <Button
+                type="text"
+                icon={<MoreOutlined />}
+                onClick={(e) => e.stopPropagation()}
+              />
+            </Dropdown>
           );
         },
       },
     ],
-    [],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [navigate, statusFilter, priorityFilter, dateRange],
   );
+
+  const handleTableChange = (pagination, filters) => {
+    setPage(pagination.current);
+    setLimit(pagination.pageSize);
+
+    if (filters.createdAt) setDateRange(filters.createdAt[0] || []);
+    else setDateRange([]);
+
+    setStatusFilter(filters.status?.[0]);
+    setPriorityFilter(filters.priority?.[0]);
+  };
 
   return (
     <AppLayout>
       <PageShell
-        title="My Assigned Tasks"
-        subtitle="Review and update your service tickets"
+        title="My Tickets"
+        subtitle="Review and update your assigned service tickets"
         backPath="/technician/home"
+        extra={
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            style={{ background: BRAND, borderRadius: 8 }}
+            onClick={() => navigate("/technician/all-calls/add-call")}
+          >
+            New Ticket
+          </Button>
+        }
       >
-        <Card style={{ marginBottom: 16, borderRadius: 12 }}>
-          <Flex justify="space-between" wrap="wrap" gap={12}>
-            <Space wrap>
-              <Input
-                placeholder="Search ticket, issue, or customer..."
-                prefix={<SearchOutlined style={{ color: "#bfbfbf" }} />}
-                allowClear
-                style={{ width: 300, borderRadius: 8 }}
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(1);
-                }}
-              />
-              <RangePicker
-                style={{ borderRadius: 8 }}
-                onChange={(_, val) => {
-                  setDateRange(val);
-                  setPage(1);
-                }}
-              />
-              {(search || dateRange.length > 0) && (
-                <Button
-                  type="link"
-                  danger
-                  onClick={resetFilters}
-                  icon={<ClearOutlined />}
-                >
-                  Reset
-                </Button>
-              )}
-            </Space>
+        {/* ── Filter Bar ────────────────────────────────────────────────────── */}
+        <Card style={{ marginBottom: 14, borderRadius: 12 }}>
+          <Flex justify="space-between" align="center">
+            <Input
+              placeholder="Search by ticket no, customer or serial..."
+              prefix={<SearchOutlined />}
+              allowClear
+              style={{ width: 320, borderRadius: 8 }}
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+            />
+            {hasFilters && (
+              <Button
+                type="link"
+                danger
+                icon={<ClearOutlined />}
+                onClick={resetFilters}
+              >
+                Clear All
+              </Button>
+            )}
           </Flex>
         </Card>
 
+        {/* ── Table ─────────────────────────────────────────────────────────── */}
         <Card
           styles={{ body: { padding: 0 } }}
           style={{ borderRadius: 12, overflow: "hidden" }}
@@ -218,14 +420,12 @@ export default function TechnicianTicketList() {
           <DataTable
             rowKey="id"
             columns={columns}
-            dataSource={response?.data?.data || []}
+            dataSource={response?.data?.data ?? []}
             loading={isFetching}
             meta={response?.data?.meta}
-            onChange={(cp, ps, f) => {
-              setPage(cp);
-              setLimit(ps);
-              setFilters(f);
-            }}
+            onChange={(cp, ps, filters) =>
+              handleTableChange({ current: cp, pageSize: ps }, filters)
+            }
             onRow={(record) => ({
               onClick: () => navigate(`/technician/all-calls/${record.id}`),
               style: { cursor: "pointer" },
@@ -241,6 +441,7 @@ export default function TechnicianTicketList() {
                 setPartialTarget(null);
                 refetch();
               }}
+              role="TECHNICIAN"
             />
           )}
           {closeTarget && (

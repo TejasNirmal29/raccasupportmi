@@ -12,6 +12,7 @@ import technicianPerformanceRoutes from "./Technician/performance";
 import superAdminReminderRoutes from "./SuperAdmin/reminder";
 import superAdminReportRoutes from "./SuperAdmin/report";
 import reminderRoutes from "./Technician/reminder";
+import warrantyRoutes from "./SuperAdmin/warranty.";
 
 const routes = [
   ...pagesRoutes,
@@ -28,6 +29,7 @@ const routes = [
   ...superAdminReminderRoutes,
   ...superAdminReportRoutes,
   ...reminderRoutes,
+  ...warrantyRoutes,
 ];
 
 export default routes;

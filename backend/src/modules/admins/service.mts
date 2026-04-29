@@ -2,13 +2,20 @@ import BcryptService from "@/lib/brcypt.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import AuditService from "@/utils/audit.service.mts";
 import adminRepository from "./repository.mts";
-import { Role, AuditAction } from "@prisma/client.ts";
-import type { CreateAdminDtoType, UpdateAdminDtoType, AdminListQueryDtoType } from "./dto.mts";
+import { Role, AuditAction, ActorType, Prisma } from "@prisma/client.ts";
+import type {
+  CreateAdminDtoType,
+  UpdateAdminDtoType,
+  AdminListQueryDtoType,
+} from "./dto.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 
 class AdminService {
   async createAdmin(dto: CreateAdminDtoType, actor: JWTPayload, ip?: string) {
-    const exists = await adminRepository.findByEmailOrPhone(dto.email, dto.phone);
+    const exists = await adminRepository.findByEmailOrPhone(
+      dto.email,
+      dto.phone,
+    );
     if (exists) throw new AppError("Email or phone already in use", 409);
 
     const passwordHash = await BcryptService.hashPassword(dto.password);
@@ -28,7 +35,9 @@ class AdminService {
       action: AuditAction.ADMIN_CREATED,
       entityType: "User",
       entityId: admin.id,
-      performedById: actor.id,
+      performedByUserId: actor.id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
       detail: { email: admin.email, superAdminLevel: admin.superAdminLevel },
       ipAddress: ip,
     }).catch(console.error);
@@ -46,15 +55,18 @@ class AdminService {
     return admin;
   }
 
-  async updateAdmin(id: string, dto: UpdateAdminDtoType, actor: JWTPayload, ip?: string) {
+  async updateAdmin(
+    id: string,
+    dto: UpdateAdminDtoType,
+    actor: JWTPayload,
+    ip?: string,
+  ) {
     const admin = await this.getAdminById(id);
 
-    // Guard: system admin cannot be modified by non-system-admin
     if (admin.isSystemAdmin && !actor.isSystemAdmin) {
       throw new AppError("Cannot modify a system admin account", 403);
     }
 
-    // Check uniqueness if email/phone is being changed
     if (dto.email || dto.phone) {
       const conflict = await adminRepository.findByEmailOrPhone(
         dto.email ?? admin.email,
@@ -64,13 +76,27 @@ class AdminService {
       if (conflict) throw new AppError("Email or phone already in use", 409);
     }
 
-    const updated = await adminRepository.update(id, dto);
+    const updateData: Prisma.UserUpdateInput = {
+      ...(dto.name !== undefined && { name: dto.name }),
+      ...(dto.email !== undefined && { email: dto.email }),
+      ...(dto.phone !== undefined && { phone: dto.phone }),
+      ...(dto.superAdminLevel !== undefined && {
+        superAdminLevel: dto.superAdminLevel,
+      }),
+      ...(dto.isSystemAdmin !== undefined && {
+        isSystemAdmin: dto.isSystemAdmin,
+      }),
+    };
+
+    const updated = await adminRepository.update(id, updateData);
 
     void AuditService.log({
       action: AuditAction.ADMIN_UPDATED,
       entityType: "User",
       entityId: id,
-      performedById: actor.id,
+      performedByUserId: actor.id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
       detail: dto,
       ipAddress: ip,
     }).catch(console.error);
@@ -88,14 +114,21 @@ class AdminService {
       throw new AppError("Cannot toggle your own account status", 400);
     }
 
-    const updated = await adminRepository.update(id, { isActive: !admin.isActive });
+    const updated = await adminRepository.update(id, {
+      isActive: !admin.isActive,
+    });
 
     void AuditService.log({
       action: AuditAction.ADMIN_UPDATED,
       entityType: "User",
       entityId: id,
-      performedById: actor.id,
-      detail: { isActive: updated.isActive },
+      performedByUserId: actor.id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
+      detail: {
+        isActive: updated.isActive,
+        action: updated.isActive ? "activated" : "deactivated",
+      },
       ipAddress: ip,
     }).catch(console.error);
 
@@ -118,7 +151,9 @@ class AdminService {
       action: AuditAction.ADMIN_DELETED,
       entityType: "User",
       entityId: id,
-      performedById: actor.id,
+      performedByUserId: actor.id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
       detail: { email: admin.email },
       ipAddress: ip,
     }).catch(console.error);

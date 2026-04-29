@@ -49,6 +49,7 @@ export const technicianApi = baseApi.injectEndpoints({
       invalidatesTags: (result, error, { id }) => [
         "Technicians",
         { type: "Technicians", id },
+        { type: "Technicians", id: "OPTIONS" },
       ],
     }),
 
@@ -65,7 +66,7 @@ export const technicianApi = baseApi.injectEndpoints({
 
 export const {
   useListTechniciansQuery,
-  useGetTechnicianOptionsQuery, 
+  useGetTechnicianOptionsQuery,
   useGetTechnicianQuery,
   useCreateTechnicianMutation,
   useUpdateTechnicianMutation,

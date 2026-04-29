@@ -12,11 +12,23 @@ import type {
   OverviewReportResponse,
   CustomerReportResponse,
 } from "./interface.mts";
+import { endOfDay } from "date-fns/endOfDay";
+import { startOfDay } from "date-fns/startOfDay";
 
-function resolvePeriod(query: { preset?: string; from?: Date; to?: Date }): {
+function resolvePeriod(query: {
+  preset?: string;
+  from?: Date;
+  to?: Date;
+  date?: string;
+}): {
   from: Date;
   to: Date;
 } {
+  // Single date picker — ?date=2025-06-15
+  if (query.date) {
+    const d = new Date(query.date);
+    return { from: startOfDay(d), to: endOfDay(d) };
+  }
   if (query.preset) return resolvePreset(query.preset);
   if (query.from && query.to) return { from: query.from, to: query.to };
   return resolvePreset("this_month");

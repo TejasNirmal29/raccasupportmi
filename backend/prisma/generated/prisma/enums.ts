@@ -45,8 +45,37 @@ export const TicketPriority = {
 export type TicketPriority = (typeof TicketPriority)[keyof typeof TicketPriority]
 
 
+export const TicketSource = {
+  ADMIN_PORTAL: 'ADMIN_PORTAL',
+  TECH_APP: 'TECH_APP',
+  CUSTOMER_PORTAL: 'CUSTOMER_PORTAL'
+} as const
+
+export type TicketSource = (typeof TicketSource)[keyof typeof TicketSource]
+
+
+export const WarrantyStatus = {
+  ACTIVE: 'ACTIVE',
+  EXPIRED: 'EXPIRED',
+  VOID: 'VOID'
+} as const
+
+export type WarrantyStatus = (typeof WarrantyStatus)[keyof typeof WarrantyStatus]
+
+
+export const WarrantyLinkStatus = {
+  NOT_LINKED: 'NOT_LINKED',
+  LINKED_IN_WARRANTY: 'LINKED_IN_WARRANTY',
+  LINKED_EXPIRED: 'LINKED_EXPIRED',
+  LINKED_MANUAL: 'LINKED_MANUAL'
+} as const
+
+export type WarrantyLinkStatus = (typeof WarrantyLinkStatus)[keyof typeof WarrantyLinkStatus]
+
+
 export const AuditAction = {
   TICKET_CREATED: 'TICKET_CREATED',
+  TICKET_CREATED_BY_CUSTOMER: 'TICKET_CREATED_BY_CUSTOMER',
   TICKET_UPDATED: 'TICKET_UPDATED',
   TICKET_CLOSED: 'TICKET_CLOSED',
   TICKET_DELETED: 'TICKET_DELETED',
@@ -64,11 +93,23 @@ export const AuditAction = {
   PRODUCT_CATEGORY_CREATED: 'PRODUCT_CATEGORY_CREATED',
   PRODUCT_CATEGORY_UPDATED: 'PRODUCT_CATEGORY_UPDATED',
   PRODUCT_CATEGORY_DELETED: 'PRODUCT_CATEGORY_DELETED',
+  ISSUE_TYPE_CREATED: 'ISSUE_TYPE_CREATED',
+  ISSUE_TYPE_UPDATED: 'ISSUE_TYPE_UPDATED',
+  ISSUE_TYPE_DELETED: 'ISSUE_TYPE_DELETED',
+  JOB_TYPE_CREATED: 'JOB_TYPE_CREATED',
+  JOB_TYPE_UPDATED: 'JOB_TYPE_UPDATED',
+  JOB_TYPE_DELETED: 'JOB_TYPE_DELETED',
+  WARRANTY_CREATED: 'WARRANTY_CREATED',
+  WARRANTY_UPDATED: 'WARRANTY_UPDATED',
+  WARRANTY_DELETED: 'WARRANTY_DELETED',
   ESCALATION_SENT: 'ESCALATION_SENT',
   NOTIFICATION_SENT: 'NOTIFICATION_SENT',
   LOGIN: 'LOGIN',
   CLOCK_IN: 'CLOCK_IN',
-  CLOCK_OUT: 'CLOCK_OUT'
+  CLOCK_OUT: 'CLOCK_OUT',
+  CUSTOMER_TYPE_CREATED: 'CUSTOMER_TYPE_CREATED',
+  CUSTOMER_TYPE_UPDATED: 'CUSTOMER_TYPE_UPDATED',
+  CUSTOMER_TYPE_DELETED: 'CUSTOMER_TYPE_DELETED'
 } as const
 
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction]
@@ -86,7 +127,8 @@ export type NotificationType = (typeof NotificationType)[keyof typeof Notificati
 
 export const ActorType = {
   USER: 'USER',
-  TECHNICIAN: 'TECHNICIAN'
+  TECHNICIAN: 'TECHNICIAN',
+  CUSTOMER: 'CUSTOMER'
 } as const
 
 export type ActorType = (typeof ActorType)[keyof typeof ActorType]

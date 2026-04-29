@@ -27,11 +27,8 @@ type Role = "SUPER_ADMIN" | "TECHNICIAN";
  * Technicians  → `tech_notifications` (TechNotification model)
  */
 function getDelegate(role: Role) {
-  if (role === "SUPER_ADMIN") return prisma.notification;
-  if (role === "TECHNICIAN") return prisma.techNotification;
-  return null;
+  return role === "SUPER_ADMIN" ? prisma.notification : prisma.techNotification;
 }
-
 const NOTIFICATION_SELECT = {
   id: true,
   type: true,

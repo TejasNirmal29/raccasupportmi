@@ -36,7 +36,8 @@ class AuthController {
   clockOutTechnician = async (req: Request, res: Response) => {
     const result = await authService.clockOutTechnician(
       (req as AuthRequest).user.id,
-      req.ip,
+      (req as AuthRequest).user,
+       req.ip,
     );
     HttpResponse.ok(res, result, "Clocked out successfully");
   };

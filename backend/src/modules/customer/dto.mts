@@ -1,6 +1,8 @@
 // src/modules/customer/dto.mts
 import { z } from "zod";
 
+// ─── Reusable field builders ──────────────────────────────────────────────────
+
 const nameField = (label: string) =>
   z
     .string({ error: `${label} is required` })
@@ -19,11 +21,24 @@ const gstNumberField = z
     "Invalid GST number",
   );
 
+// Works for both JSON booleans and query-string / multipart strings
 const booleanField = z.preprocess((val) => {
   if (["true", true, "1", 1].includes(val as never)) return true;
   if (["false", false, "0", 0].includes(val as never)) return false;
   return val;
 }, z.boolean());
+
+// Google Maps URL — accepts short links (maps.app.goo.gl) and full maps.google.com / goo.gl
+const gmapLinkField = z
+  .string()
+  .url("Must be a valid URL")
+  .refine(
+    (v) =>
+      /maps\.google\.|goo\.gl\/maps|maps\.app\.goo\.gl|google\.[a-z]+\/maps/i.test(
+        v,
+      ),
+    "Must be a Google Maps link",
+  );
 
 // ─── Create ──────────────────────────────────────────────────────────────────
 export const CreateCustomerDto = z.object({
@@ -33,9 +48,19 @@ export const CreateCustomerDto = z.object({
   pocEmail: z.email("Invalid email").toLowerCase().trim(),
   city: nameField("City"),
   address: z.string().min(2).max(300).trim().optional(),
+
+  gmapLink: gmapLinkField.optional(),
+
   gstNumber: gstNumberField.optional(),
   gstImageUrl: z.string().optional(),
-  categoryId: z.string().cuid("Invalid category ID"),
+
+  categoryId: z.cuid("Invalid category ID"),
+  customerTypeId: z.cuid("Invalid customer type ID"),
+
+  // Only meaningful when the resolved CustomerType.allowsProductCategory = true.
+  // The service enforces this — the DTO accepts the array and the service decides
+  // whether to persist it or ignore/clear it.
+  productCategoryIds: z.array(z.cuid("Invalid product category ID")).optional(),
 });
 
 export type CreateCustomerDtoType = z.infer<typeof CreateCustomerDto>;
@@ -50,10 +75,23 @@ export const UpdateCustomerDto = z
     pocEmail: z.email("Invalid email").toLowerCase().trim().optional(),
     city: nameField("City").optional(),
     address: z.string().min(2).max(300).trim().optional(),
+
+    gmapLink: gmapLinkField.optional(),
+    portalEnabled: booleanField.optional(),
+
     gstNumber: gstNumberField.optional(),
     gstImageUrl: z.string().optional(),
     isActive: booleanField.optional(),
     categoryId: z.cuid("Invalid category ID").optional(),
+    customerTypeId: z.cuid("Invalid customer type ID").optional(),
+
+    // Pass an array of CUIDs to replace all linked product categories (set semantics).
+    // Pass [] to clear all product categories.
+    // Ignored (and cleared) by the service when the resolved CustomerType has
+    // allowsProductCategory = false.
+    productCategoryIds: z
+      .array(z.cuid("Invalid product category ID")).max(20)
+      .optional(),
   })
   .refine((d) => Object.keys(d).length > 0, {
     message: "At least one field must be provided",
@@ -68,6 +106,7 @@ export const CustomerListQueryDto = z.object({
   search: z.string().trim().optional(),
   city: z.string().trim().optional(),
   categoryId: z.cuid().optional(),
+  customerTypeId: z.cuid().optional(),
   isActive: z
     .enum(["true", "false"])
     .transform((v) => v === "true")
@@ -80,6 +119,7 @@ export type CustomerListQueryDtoType = z.infer<typeof CustomerListQueryDto>;
 export const IdParamDto = z.object({ id: z.string().cuid("Invalid ID") });
 export type IdParamDtoType = z.infer<typeof IdParamDto>;
 
+// ─── Search ──────────────────────────────────────────────────────────────────
 export const CustomerSearchQueryDto = z.object({
   q: z
     .string()

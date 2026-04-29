@@ -388,9 +388,13 @@ export const ModelName = {
   User: 'User',
   Technician: 'Technician',
   ClockLog: 'ClockLog',
+  CustomerType: 'CustomerType',
   CustomerCategory: 'CustomerCategory',
   Customer: 'Customer',
   ProductCategory: 'ProductCategory',
+  IssueType: 'IssueType',
+  JobType: 'JobType',
+  Warranty: 'Warranty',
   Ticket: 'Ticket',
   TicketStatusHistory: 'TicketStatusHistory',
   TicketEscalation: 'TicketEscalation',
@@ -412,7 +416,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "idCounter" | "user" | "technician" | "clockLog" | "customerCategory" | "customer" | "productCategory" | "ticket" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification" | "techNotification"
+    modelProps: "idCounter" | "user" | "technician" | "clockLog" | "customerType" | "customerCategory" | "customer" | "productCategory" | "issueType" | "jobType" | "warranty" | "ticket" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification" | "techNotification"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -712,6 +716,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    CustomerType: {
+      payload: Prisma.$CustomerTypePayload<ExtArgs>
+      fields: Prisma.CustomerTypeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CustomerTypeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerTypePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CustomerTypeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerTypePayload>
+        }
+        findFirst: {
+          args: Prisma.CustomerTypeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerTypePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CustomerTypeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerTypePayload>
+        }
+        findMany: {
+          args: Prisma.CustomerTypeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerTypePayload>[]
+        }
+        create: {
+          args: Prisma.CustomerTypeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerTypePayload>
+        }
+        createMany: {
+          args: Prisma.CustomerTypeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CustomerTypeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerTypePayload>[]
+        }
+        delete: {
+          args: Prisma.CustomerTypeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerTypePayload>
+        }
+        update: {
+          args: Prisma.CustomerTypeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerTypePayload>
+        }
+        deleteMany: {
+          args: Prisma.CustomerTypeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CustomerTypeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CustomerTypeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerTypePayload>[]
+        }
+        upsert: {
+          args: Prisma.CustomerTypeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerTypePayload>
+        }
+        aggregate: {
+          args: Prisma.CustomerTypeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCustomerType>
+        }
+        groupBy: {
+          args: Prisma.CustomerTypeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CustomerTypeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CustomerTypeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CustomerTypeCountAggregateOutputType> | number
+        }
+      }
+    }
     CustomerCategory: {
       payload: Prisma.$CustomerCategoryPayload<ExtArgs>
       fields: Prisma.CustomerCategoryFieldRefs
@@ -931,6 +1009,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ProductCategoryCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ProductCategoryCountAggregateOutputType> | number
+        }
+      }
+    }
+    IssueType: {
+      payload: Prisma.$IssueTypePayload<ExtArgs>
+      fields: Prisma.IssueTypeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.IssueTypeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IssueTypePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.IssueTypeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IssueTypePayload>
+        }
+        findFirst: {
+          args: Prisma.IssueTypeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IssueTypePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.IssueTypeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IssueTypePayload>
+        }
+        findMany: {
+          args: Prisma.IssueTypeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IssueTypePayload>[]
+        }
+        create: {
+          args: Prisma.IssueTypeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IssueTypePayload>
+        }
+        createMany: {
+          args: Prisma.IssueTypeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.IssueTypeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IssueTypePayload>[]
+        }
+        delete: {
+          args: Prisma.IssueTypeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IssueTypePayload>
+        }
+        update: {
+          args: Prisma.IssueTypeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IssueTypePayload>
+        }
+        deleteMany: {
+          args: Prisma.IssueTypeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.IssueTypeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.IssueTypeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IssueTypePayload>[]
+        }
+        upsert: {
+          args: Prisma.IssueTypeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IssueTypePayload>
+        }
+        aggregate: {
+          args: Prisma.IssueTypeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateIssueType>
+        }
+        groupBy: {
+          args: Prisma.IssueTypeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.IssueTypeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.IssueTypeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.IssueTypeCountAggregateOutputType> | number
+        }
+      }
+    }
+    JobType: {
+      payload: Prisma.$JobTypePayload<ExtArgs>
+      fields: Prisma.JobTypeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.JobTypeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobTypePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.JobTypeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobTypePayload>
+        }
+        findFirst: {
+          args: Prisma.JobTypeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobTypePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.JobTypeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobTypePayload>
+        }
+        findMany: {
+          args: Prisma.JobTypeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobTypePayload>[]
+        }
+        create: {
+          args: Prisma.JobTypeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobTypePayload>
+        }
+        createMany: {
+          args: Prisma.JobTypeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.JobTypeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobTypePayload>[]
+        }
+        delete: {
+          args: Prisma.JobTypeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobTypePayload>
+        }
+        update: {
+          args: Prisma.JobTypeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobTypePayload>
+        }
+        deleteMany: {
+          args: Prisma.JobTypeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.JobTypeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.JobTypeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobTypePayload>[]
+        }
+        upsert: {
+          args: Prisma.JobTypeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobTypePayload>
+        }
+        aggregate: {
+          args: Prisma.JobTypeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateJobType>
+        }
+        groupBy: {
+          args: Prisma.JobTypeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.JobTypeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.JobTypeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.JobTypeCountAggregateOutputType> | number
+        }
+      }
+    }
+    Warranty: {
+      payload: Prisma.$WarrantyPayload<ExtArgs>
+      fields: Prisma.WarrantyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WarrantyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WarrantyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WarrantyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WarrantyPayload>
+        }
+        findFirst: {
+          args: Prisma.WarrantyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WarrantyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WarrantyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WarrantyPayload>
+        }
+        findMany: {
+          args: Prisma.WarrantyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WarrantyPayload>[]
+        }
+        create: {
+          args: Prisma.WarrantyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WarrantyPayload>
+        }
+        createMany: {
+          args: Prisma.WarrantyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WarrantyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WarrantyPayload>[]
+        }
+        delete: {
+          args: Prisma.WarrantyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WarrantyPayload>
+        }
+        update: {
+          args: Prisma.WarrantyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WarrantyPayload>
+        }
+        deleteMany: {
+          args: Prisma.WarrantyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WarrantyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WarrantyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WarrantyPayload>[]
+        }
+        upsert: {
+          args: Prisma.WarrantyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WarrantyPayload>
+        }
+        aggregate: {
+          args: Prisma.WarrantyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWarranty>
+        }
+        groupBy: {
+          args: Prisma.WarrantyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WarrantyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WarrantyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WarrantyCountAggregateOutputType> | number
         }
       }
     }
@@ -1454,6 +1754,7 @@ export const TechnicianScalarFieldEnum = {
   panNumber: 'panNumber',
   address: 'address',
   passwordHash: 'passwordHash',
+  dob: 'dob',
   isActive: 'isActive',
   tokenVersion: 'tokenVersion',
   joinDate: 'joinDate',
@@ -1468,6 +1769,7 @@ export const ClockLogScalarFieldEnum = {
   id: 'id',
   clockIn: 'clockIn',
   clockOut: 'clockOut',
+  isOpen: 'isOpen',
   date: 'date',
   technicianId: 'technicianId'
 } as const
@@ -1475,10 +1777,20 @@ export const ClockLogScalarFieldEnum = {
 export type ClockLogScalarFieldEnum = (typeof ClockLogScalarFieldEnum)[keyof typeof ClockLogScalarFieldEnum]
 
 
+export const CustomerTypeScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  allowsProductCategory: 'allowsProductCategory',
+  isSystem: 'isSystem',
+  isActive: 'isActive'
+} as const
+
+export type CustomerTypeScalarFieldEnum = (typeof CustomerTypeScalarFieldEnum)[keyof typeof CustomerTypeScalarFieldEnum]
+
+
 export const CustomerCategoryScalarFieldEnum = {
   id: 'id',
   name: 'name',
-  prefix: 'prefix',
   isDefault: 'isDefault',
   createdAt: 'createdAt'
 } as const
@@ -1495,12 +1807,16 @@ export const CustomerScalarFieldEnum = {
   pocEmail: 'pocEmail',
   city: 'city',
   address: 'address',
+  gmapLink: 'gmapLink',
   gstNumber: 'gstNumber',
   gstImageUrl: 'gstImageUrl',
   isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  categoryId: 'categoryId'
+  portalAccessToken: 'portalAccessToken',
+  portalEnabled: 'portalEnabled',
+  categoryId: 'categoryId',
+  customerTypeId: 'customerTypeId'
 } as const
 
 export type CustomerScalarFieldEnum = (typeof CustomerScalarFieldEnum)[keyof typeof CustomerScalarFieldEnum]
@@ -1509,14 +1825,59 @@ export type CustomerScalarFieldEnum = (typeof CustomerScalarFieldEnum)[keyof typ
 export const ProductCategoryScalarFieldEnum = {
   id: 'id',
   name: 'name',
-  isActive: 'isActive',
   isDefault: 'isDefault',
+  isOther: 'isOther',
+  sortOrder: 'sortOrder'
+} as const
+
+export type ProductCategoryScalarFieldEnum = (typeof ProductCategoryScalarFieldEnum)[keyof typeof ProductCategoryScalarFieldEnum]
+
+
+export const IssueTypeScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  isDefault: 'isDefault',
+  isOther: 'isOther',
   sortOrder: 'sortOrder',
+  productCategoryId: 'productCategoryId'
+} as const
+
+export type IssueTypeScalarFieldEnum = (typeof IssueTypeScalarFieldEnum)[keyof typeof IssueTypeScalarFieldEnum]
+
+
+export const JobTypeScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  isDefault: 'isDefault',
+  isOther: 'isOther',
+  sortOrder: 'sortOrder'
+} as const
+
+export type JobTypeScalarFieldEnum = (typeof JobTypeScalarFieldEnum)[keyof typeof JobTypeScalarFieldEnum]
+
+
+export const WarrantyScalarFieldEnum = {
+  id: 'id',
+  warrantyNo: 'warrantyNo',
+  status: 'status',
+  customerId: 'customerId',
+  productCategoryId: 'productCategoryId',
+  serialNumber: 'serialNumber',
+  description: 'description',
+  startDate: 'startDate',
+  periodYears: 'periodYears',
+  periodMonths: 'periodMonths',
+  expiresAt: 'expiresAt',
+  invoiceUrl: 'invoiceUrl',
+  createdByUserId: 'createdByUserId',
+  createdByTechId: 'createdByTechId',
+  createdByActorName: 'createdByActorName',
+  createdByActorType: 'createdByActorType',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
-export type ProductCategoryScalarFieldEnum = (typeof ProductCategoryScalarFieldEnum)[keyof typeof ProductCategoryScalarFieldEnum]
+export type WarrantyScalarFieldEnum = (typeof WarrantyScalarFieldEnum)[keyof typeof WarrantyScalarFieldEnum]
 
 
 export const TicketScalarFieldEnum = {
@@ -1524,10 +1885,18 @@ export const TicketScalarFieldEnum = {
   ticketNo: 'ticketNo',
   status: 'status',
   priority: 'priority',
+  source: 'source',
   customerId: 'customerId',
   secondaryPhone: 'secondaryPhone',
   productCategoryId: 'productCategoryId',
   otherProduct: 'otherProduct',
+  issueTypeId: 'issueTypeId',
+  otherIssue: 'otherIssue',
+  jobTypeId: 'jobTypeId',
+  otherJobType: 'otherJobType',
+  serialNumber: 'serialNumber',
+  warrantyId: 'warrantyId',
+  warrantyLinkStatus: 'warrantyLinkStatus',
   issueBrief: 'issueBrief',
   description: 'description',
   serviceLocation: 'serviceLocation',
@@ -1583,7 +1952,10 @@ export const AuditLogScalarFieldEnum = {
   detail: 'detail',
   ipAddress: 'ipAddress',
   createdAt: 'createdAt',
-  performedById: 'performedById',
+  performedByUserId: 'performedByUserId',
+  performedByTechId: 'performedByTechId',
+  actorName: 'actorName',
+  actorType: 'actorType',
   ticketId: 'ticketId'
 } as const
 
@@ -1745,6 +2117,34 @@ export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
 
 
 /**
+ * Reference to a field of type 'WarrantyStatus'
+ */
+export type EnumWarrantyStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WarrantyStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'WarrantyStatus[]'
+ */
+export type ListEnumWarrantyStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WarrantyStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ActorType'
+ */
+export type EnumActorTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ActorType'>
+    
+
+
+/**
+ * Reference to a field of type 'ActorType[]'
+ */
+export type ListEnumActorTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ActorType[]'>
+    
+
+
+/**
  * Reference to a field of type 'TicketStatus'
  */
 export type EnumTicketStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TicketStatus'>
@@ -1773,16 +2173,30 @@ export type ListEnumTicketPriorityFieldRefInput<$PrismaModel> = FieldRefInputTyp
 
 
 /**
- * Reference to a field of type 'ActorType'
+ * Reference to a field of type 'TicketSource'
  */
-export type EnumActorTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ActorType'>
+export type EnumTicketSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TicketSource'>
     
 
 
 /**
- * Reference to a field of type 'ActorType[]'
+ * Reference to a field of type 'TicketSource[]'
  */
-export type ListEnumActorTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ActorType[]'>
+export type ListEnumTicketSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TicketSource[]'>
+    
+
+
+/**
+ * Reference to a field of type 'WarrantyLinkStatus'
+ */
+export type EnumWarrantyLinkStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WarrantyLinkStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'WarrantyLinkStatus[]'
+ */
+export type ListEnumWarrantyLinkStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WarrantyLinkStatus[]'>
     
 
 
@@ -1940,9 +2354,13 @@ export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   technician?: Prisma.TechnicianOmit
   clockLog?: Prisma.ClockLogOmit
+  customerType?: Prisma.CustomerTypeOmit
   customerCategory?: Prisma.CustomerCategoryOmit
   customer?: Prisma.CustomerOmit
   productCategory?: Prisma.ProductCategoryOmit
+  issueType?: Prisma.IssueTypeOmit
+  jobType?: Prisma.JobTypeOmit
+  warranty?: Prisma.WarrantyOmit
   ticket?: Prisma.TicketOmit
   ticketStatusHistory?: Prisma.TicketStatusHistoryOmit
   ticketEscalation?: Prisma.TicketEscalationOmit

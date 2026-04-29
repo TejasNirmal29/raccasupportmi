@@ -4,6 +4,7 @@ export interface ITechnician {
   id: string;
   techId: string;
   fullName: string;
+  dob: Date | null;
   phone: string;
   email: string;
   city: string;

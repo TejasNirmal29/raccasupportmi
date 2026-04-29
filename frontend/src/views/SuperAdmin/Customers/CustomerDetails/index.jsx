@@ -15,6 +15,7 @@ import {
   Col,
   Avatar,
   Badge,
+  Divider,
 } from "antd";
 import {
   EditOutlined,
@@ -30,6 +31,9 @@ import {
   TagOutlined,
   CalendarOutlined,
   SyncOutlined,
+  GlobalOutlined,
+  TagsOutlined,
+  UserSwitchOutlined,
 } from "@ant-design/icons";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
@@ -37,18 +41,25 @@ import {
   useGetCustomerQuery,
   useDeleteCustomerMutation,
 } from "@redux/api/customerApi";
+import { useSelector } from "react-redux";
 import Services from "@services/index";
 
 const { Title, Text } = Typography;
 const BRAND = "#701a40";
 
-// ─── GST Download Button ─────────────────────────────────────────────────────
+// ─── GST Download Button ──────────────────────────────────────────────────────
 const GstDownloadButton = ({ storedPath }) => {
   const [loading, setLoading] = useState(false);
   const filename = storedPath?.replace(/\\/g, "/").split("/").pop() || null;
   const isPdf = filename?.toLowerCase().endsWith(".pdf");
 
-  if (!filename) return <Text type="secondary">—</Text>;
+  if (!filename) {
+    return (
+      <Text type="secondary" style={{ fontSize: 12 }}>
+        Not Uploaded
+      </Text>
+    );
+  }
 
   const handleClick = async (e) => {
     e.stopPropagation();
@@ -75,65 +86,71 @@ const GstDownloadButton = ({ storedPath }) => {
   };
 
   return (
-    <Tooltip title={isPdf ? "Download PDF" : "View Image"}>
-      <Button
-        size="small"
-        loading={loading}
-        onClick={handleClick}
-        icon={isPdf ? <FilePdfOutlined /> : <PictureOutlined />}
-        style={{ color: BRAND, borderColor: `${BRAND}50`, borderRadius: 6 }}
-      >
-        {isPdf ? "PDF" : "IMG"}
-      </Button>
-    </Tooltip>
+    <Button
+      size="small"
+      loading={loading}
+      onClick={handleClick}
+      icon={isPdf ? <FilePdfOutlined /> : <PictureOutlined />}
+      style={{
+        color: BRAND,
+        borderColor: `${BRAND}40`,
+        borderRadius: 6,
+        fontSize: 12,
+      }}
+    >
+      {isPdf ? "Download PDF" : "View Image"}
+    </Button>
   );
 };
 
 // ─── Info Row ─────────────────────────────────────────────────────────────────
-const InfoRow = ({ icon, label, value }) => (
-  <div
-    style={{
-      display: "flex",
-      alignItems: "flex-start",
-      gap: 10,
-      padding: "8px 0",
-      borderBottom: "1px solid #f0f0f0",
-    }}
+const InfoRow = ({ icon, label, value, isCopyable = false }) => (
+  <Flex
+    align="start"
+    gap={12}
+    style={{ padding: "10px 0", borderBottom: "1px solid #fafafa" }}
   >
-    <span style={{ color: BRAND, fontSize: 14, marginTop: 2 }}>{icon}</span>
-    <div style={{ flex: 1 }}>
+    <span style={{ color: BRAND, fontSize: 16, marginTop: 2 }}>{icon}</span>
+    <div style={{ flex: 1, minWidth: 0 }}>
       <Text
         type="secondary"
-        style={{ fontSize: 11, display: "block", lineHeight: 1.2 }}
+        style={{
+          fontSize: 11,
+          display: "block",
+          textTransform: "uppercase",
+          letterSpacing: "0.5px",
+        }}
       >
         {label}
       </Text>
-      <Text strong style={{ fontSize: 13 }}>
-        {value || <Text type="secondary">—</Text>}
-      </Text>
+      {value ? (
+        <Text
+          strong
+          style={{ fontSize: 14 }}
+          copyable={isCopyable ? { text: String(value) } : false}
+        >
+          {value}
+        </Text>
+      ) : (
+        <Text type="secondary" italic style={{ fontSize: 14 }}>
+          Not Provided
+        </Text>
+      )}
     </div>
-  </div>
+  </Flex>
 );
 
 // ─── Section Card ─────────────────────────────────────────────────────────────
-const SectionCard = ({ title, icon, children, style = {} }) => (
+const SectionCard = ({ title, icon, children }) => (
   <Card
     size="small"
     title={
-      <Space size={6}>
+      <Space>
         <span style={{ color: BRAND }}>{icon}</span>
-        <Text strong style={{ fontSize: 13 }}>
-          {title}
-        </Text>
+        <Text strong>{title}</Text>
       </Space>
     }
-    style={{ borderRadius: 12, border: "1px solid #f0f0f0", ...style }}
-    bodyStyle={{ padding: "4px 16px 12px" }}
-    headStyle={{
-      borderBottom: "1px solid #f5f5f5",
-      padding: "0 16px",
-      minHeight: 40,
-    }}
+    style={{ borderRadius: 12, boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}
   >
     {children}
   </Card>
@@ -143,6 +160,10 @@ const SectionCard = ({ title, icon, children, style = {} }) => (
 const CustomerView = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+
+  const user = useSelector((s) => s.auth?.user);
+  const isAdmin = user?.role === "SUPER_ADMIN";
+
   const { data: response, isLoading, error } = useGetCustomerQuery(id);
   const [deleteCustomer, { isLoading: isDeleting }] =
     useDeleteCustomerMutation();
@@ -152,272 +173,328 @@ const CustomerView = () => {
   const handleDelete = async () => {
     try {
       await deleteCustomer(id).unwrap();
-      notification.success({ message: "Customer deleted successfully" });
+      notification.success({ message: "Customer deleted" });
       navigate("/super-admin/customers");
-    } catch {
-      notification.error({ message: "Deletion failed" });
+    } catch (err) {
+      notification.error({
+        message: "Deletion failed",
+        description: err?.data?.message || "Unknown error",
+      });
     }
   };
 
-  if (error)
+  if (error) {
     return (
       <AppLayout>
         <PageShell title="Error" backPath="/super-admin/customers">
-          <Card>Error loading customer details.</Card>
+          <Card>
+            <Text type="danger">
+              Failed to fetch customer data. Please try again.
+            </Text>
+          </Card>
         </PageShell>
       </AppLayout>
     );
+  }
 
   return (
     <AppLayout>
       <PageShell
-        title="Customer Profile"
-        subtitle={c ? `#${c.customerId} · ${c.companyName}` : "Loading..."}
+        title="Customer Details"
+        subtitle={c ? `Record ID: ${c.customerId}` : "Fetching…"}
         backPath="/super-admin/customers"
-        extra={[
-          <Flex>
-          <Popconfirm
-            key="delete"
-            title="Delete Customer"
-            description="This action cannot be undone."
-            onConfirm={handleDelete}
-            okButtonProps={{ loading: isDeleting, danger: true }}
-          >
-            <Button danger icon={<DeleteOutlined />}>
-              Delete
-            </Button>
-          </Popconfirm>,
-          <Button
-            key="edit"
-            type="primary"
-            icon={<EditOutlined />}
-            style={{ background: BRAND, border: "none" }}
-            onClick={() => navigate(`/super-admin/customers/edit/${id}`)}
-          >
-            Edit
-          </Button>,
-          </Flex>
-        ]}
+        extra={
+          isAdmin && (
+            <Space key="actions">
+              <Popconfirm
+                title="Delete this customer?"
+                description="This action cannot be undone."
+                onConfirm={handleDelete}
+                okButtonProps={{ loading: isDeleting, danger: true }}
+              >
+                <Button danger icon={<DeleteOutlined />}>
+                  Delete
+                </Button>
+              </Popconfirm>
+              <Button
+                type="primary"
+                icon={<EditOutlined />}
+                style={{ background: BRAND }}
+                onClick={() => navigate(`/super-admin/customers/edit/${id}`)}
+              >
+                Edit Profile
+              </Button>
+            </Space>
+          )
+        }
       >
         {isLoading ? (
-          <Skeleton active avatar paragraph={{ rows: 10 }} />
+          <Skeleton active paragraph={{ rows: 14 }} />
         ) : (
           <Row gutter={[20, 20]}>
-            {/* ── Left ─────────────────────────────────────────── */}
+            {/* ── Left: Main Content ──────────────────────────────────── */}
             <Col xs={24} lg={16}>
-              <Space direction="vertical" size={16} style={{ width: "100%" }}>
-                {/* Header Card */}
+              <Flex vertical gap={20}>
+                {/* Profile Header */}
                 <Card
-                  style={{
-                    borderRadius: 12,
-                    borderLeft: `5px solid ${BRAND}`,
-                    border: "1px solid #f0f0f0",
-                  }}
+                  style={{ borderRadius: 12, borderLeft: `6px solid ${BRAND}` }}
                 >
-                  <Row justify="space-between" align="middle">
+                  <Row align="middle" gutter={24}>
                     <Col>
-                      <Space size={14}>
-                        <Avatar
-                          size={56}
-                          icon={<ShopOutlined />}
-                          style={{
-                            background: `${BRAND}15`,
-                            color: BRAND,
-                            fontSize: 22,
-                          }}
-                        />
-                        <div>
-                          <Title
-                            level={4}
-                            style={{ margin: 0, color: "#1a1a2e" }}
-                          >
-                            {c.companyName}
-                          </Title>
-                          <Space size={12}>
-                            <Text type="secondary" style={{ fontSize: 12 }}>
-                              <IdcardOutlined style={{ marginRight: 4 }} />
-                              {c.customerId}
-                            </Text>
-                            <Text type="secondary" style={{ fontSize: 12 }}>
-                              <EnvironmentOutlined style={{ marginRight: 4 }} />
-                              {c.city}
-                            </Text>
-                          </Space>
-                        </div>
-                      </Space>
+                      <Avatar
+                        size={80}
+                        icon={<ShopOutlined />}
+                        style={{
+                          backgroundColor: `${BRAND}10`,
+                          color: BRAND,
+                          fontSize: 32,
+                        }}
+                      />
                     </Col>
-                    <Col>
-                      <Space direction="vertical" align="end" size={4}>
-                        <Tag
-                          color={c.isActive ? "green" : "red"}
-                          style={{ borderRadius: 6, margin: 0 }}
-                        >
+                    <Col flex={1}>
+                      <Title level={3} style={{ margin: 0 }}>
+                        {c.companyName}
+                      </Title>
+                      <Space
+                        wrap
+                        style={{ marginTop: 6 }}
+                        split={<Text type="secondary">|</Text>}
+                      >
+                        <Text type="secondary">
+                          <IdcardOutlined /> {c.customerId}
+                        </Text>
+                        <Tag color={c.isActive ? "green" : "red"}>
                           {c.isActive ? "ACTIVE" : "INACTIVE"}
                         </Tag>
-                        <Tag
-                          icon={<TagOutlined />}
-                          style={{
-                            borderRadius: 6,
-                            margin: 0,
-                            borderColor: `${BRAND}40`,
-                            color: BRAND,
-                            background: `${BRAND}08`,
-                          }}
-                        >
-                          {c.category?.name}
+                        <Tag icon={<TagOutlined />} color="blue">
+                          {c.category?.name || "Uncategorized"}
                         </Tag>
+                        <Tag color="purple">{c.customerType?.name || "—"}</Tag>
+                        {c.portalEnabled && (
+                          <Tag icon={<GlobalOutlined />} color="cyan">
+                            Portal On
+                          </Tag>
+                        )}
                       </Space>
                     </Col>
                   </Row>
                 </Card>
 
-                {/* Contact Info */}
+                {/* Contact & Personnel */}
                 <SectionCard
-                  title="Contact Information"
+                  title="Contact & Personnel"
                   icon={<PhoneOutlined />}
                 >
-                  <Row gutter={16}>
+                  <Row gutter={40}>
                     <Col xs={24} sm={12}>
                       <InfoRow
-                        icon={<PhoneOutlined />}
-                        label="Phone"
-                        value={c.pocPhone}
-                      />
-                      <InfoRow
-                        icon={<MailOutlined />}
-                        label="Email"
-                        value={c.pocEmail}
-                      />
-                    </Col>
-                    <Col xs={24} sm={12}>
-                      <InfoRow
-                        icon={<ShopOutlined />}
+                        icon={<IdcardOutlined />}
                         label="POC Name"
                         value={c.pocName}
                       />
                       <InfoRow
-                        icon={<EnvironmentOutlined />}
-                        label="Address"
-                        value={c.address}
+                        icon={<PhoneOutlined />}
+                        label="Phone Number"
+                        value={c.pocPhone}
+                        isCopyable
+                      />
+                    </Col>
+                    <Col xs={24} sm={12}>
+                      <InfoRow
+                        icon={<MailOutlined />}
+                        label="Email Address"
+                        value={c.pocEmail}
+                        isCopyable
+                      />
+                      <InfoRow
+                        icon={<GlobalOutlined />}
+                        label="Portal Access"
+                        value={c.portalEnabled ? "Enabled" : "Disabled"}
                       />
                     </Col>
                   </Row>
                 </SectionCard>
 
-                {/* Category & Tickets */}
-                <SectionCard title="Classification" icon={<TagOutlined />}>
-                  <Row gutter={16}>
-                    <Col xs={24} sm={8}>
-                      <div style={{ textAlign: "center", padding: "12px 0" }}>
-                        <Text
-                          type="secondary"
-                          style={{ fontSize: 11, display: "block" }}
-                        >
-                          Category
-                        </Text>
-                        <Text strong style={{ fontSize: 14 }}>
-                          {c.category?.name}
-                        </Text>
-                        <br />
-                        <Text type="secondary" style={{ fontSize: 11 }}>
-                          Prefix: {c.category?.prefix}
-                        </Text>
-                      </div>
-                    </Col>
-                    <Col xs={24} sm={8}>
-                      <div style={{ textAlign: "center", padding: "12px 0" }}>
-                        <Text
-                          type="secondary"
-                          style={{ fontSize: 11, display: "block" }}
-                        >
-                          Total Tickets
-                        </Text>
-                        <Text strong style={{ fontSize: 22, color: BRAND }}>
-                          {c.totalTickets}
-                        </Text>
-                      </div>
-                    </Col>
-                    <Col xs={24} sm={8}>
-                      <div style={{ textAlign: "center", padding: "12px 0" }}>
-                        <Text
-                          type="secondary"
-                          style={{ fontSize: 11, display: "block" }}
-                        >
-                          Status
-                        </Text>
-                        <Badge
-                          status={c.isActive ? "success" : "error"}
-                          text={
-                            <Text strong>
-                              {c.isActive ? "Active" : "Inactive"}
-                            </Text>
-                          }
-                        />
-                      </div>
-                    </Col>
-                  </Row>
+                {/* Address */}
+                <SectionCard
+                  title="Primary Address"
+                  icon={<EnvironmentOutlined />}
+                >
+                  <Text style={{ fontSize: 15 }}>
+                    {c.address || (
+                      <Text type="secondary" italic>
+                        No address on record
+                      </Text>
+                    )}
+                  </Text>
+                  {c.city && (
+                    <div style={{ marginTop: 8 }}>
+                      <Tag icon={<EnvironmentOutlined />}>{c.city}</Tag>
+                    </div>
+                  )}
+                  {c.gmapLink && (
+                    <div style={{ marginTop: 12 }}>
+                      <Button
+                        type="link"
+                        href={c.gmapLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        icon={<EnvironmentOutlined />}
+                        style={{ padding: 0 }}
+                      >
+                        View on Google Maps
+                      </Button>
+                    </div>
+                  )}
                 </SectionCard>
-              </Space>
+
+                {/* Product Categories — shown only when customerType allows them */}
+                {c.customerType?.allowsProductCategory && (
+                  <SectionCard
+                    title="Product Categories"
+                    icon={<TagsOutlined />}
+                  >
+                    {c.productCategories?.length > 0 ? (
+                      <Flex wrap="wrap" gap={8} style={{ paddingTop: 4 }}>
+                        {c.productCategories.map((pc) => (
+                          <Tag
+                            key={pc.id}
+                            icon={<TagsOutlined />}
+                            color="geekblue"
+                          >
+                            {pc.name}
+                          </Tag>
+                        ))}
+                      </Flex>
+                    ) : (
+                      <Text type="secondary" italic>
+                        No product categories assigned
+                      </Text>
+                    )}
+                  </SectionCard>
+                )}
+              </Flex>
             </Col>
 
-            {/* ── Right ────────────────────────────────────────── */}
+            {/* ── Right: Sidebar ──────────────────────────────────────── */}
             <Col xs={24} lg={8}>
-              <Space direction="vertical" size={16} style={{ width: "100%" }}>
-                {/* GST / Tax */}
+              <Flex vertical gap={20}>
+                {/* Tickets Metric */}
+                <Card
+                  style={{
+                    borderRadius: 12,
+                    textAlign: "center",
+                    background: BRAND,
+                  }}
+                >
+                  <Flex vertical align="center">
+                    <Text
+                      style={{ color: "rgba(255,255,255,0.7)", fontSize: 12 }}
+                    >
+                      TOTAL TICKETS
+                    </Text>
+                    <Title
+                      level={1}
+                      style={{ color: "white", margin: "4px 0" }}
+                    >
+                      {c.totalTickets ?? 0}
+                    </Title>
+                    <Badge
+                      status="processing"
+                      color="white"
+                      text={
+                        <span style={{ color: "white" }}>System Tracked</span>
+                      }
+                    />
+                  </Flex>
+                </Card>
+
+                {/* Classification */}
                 <SectionCard
-                  title="Tax Information"
+                  title="Classification"
+                  icon={<UserSwitchOutlined />}
+                >
+                  <InfoRow
+                    icon={<TagOutlined />}
+                    label="Customer Category"
+                    value={c.category?.name}
+                  />
+                  <InfoRow
+                    icon={<UserSwitchOutlined />}
+                    label="Customer Type"
+                    value={c.customerType?.name}
+                  />
+                  <div style={{ paddingTop: 8 }}>
+                    <Text
+                      type="secondary"
+                      style={{
+                        fontSize: 11,
+                        textTransform: "uppercase",
+                        letterSpacing: "0.5px",
+                      }}
+                    >
+                      Product Categories Allowed
+                    </Text>
+                    <div style={{ marginTop: 4 }}>
+                      <Tag
+                        color={
+                          c.customerType?.allowsProductCategory
+                            ? "green"
+                            : "orange"
+                        }
+                      >
+                        {c.customerType?.allowsProductCategory ? "Yes" : "No"}
+                      </Tag>
+                    </div>
+                  </div>
+                </SectionCard>
+
+                {/* Tax & Compliance */}
+                <SectionCard
+                  title="Tax & Compliance"
                   icon={<SafetyCertificateOutlined />}
                 >
                   <InfoRow
                     icon={<SafetyCertificateOutlined />}
-                    label="GST Number"
-                    value={
-                      c.gstNumber ? (
-                        <Text code style={{ fontSize: 12 }}>
-                          {c.gstNumber}
-                        </Text>
-                      ) : null
-                    }
+                    label="GSTIN"
+                    value={c.gstNumber}
+                    isCopyable
                   />
-                  <div style={{ padding: "8px 0" }}>
+                  <div style={{ marginTop: 15 }}>
                     <Text
                       type="secondary"
                       style={{
                         fontSize: 11,
                         display: "block",
-                        marginBottom: 6,
+                        marginBottom: 8,
+                        textTransform: "uppercase",
                       }}
                     >
-                      GST Document
+                      Attached Document
                     </Text>
                     <GstDownloadButton storedPath={c.gstImageUrl} />
                   </div>
                 </SectionCard>
 
-                {/* Audit */}
-                <SectionCard title="Audit Details" icon={<CalendarOutlined />}>
+                {/* Audit Trail */}
+                <SectionCard title="Audit Trail" icon={<CalendarOutlined />}>
                   <InfoRow
                     icon={<CalendarOutlined />}
-                    label="Created On"
+                    label="Created Date"
                     value={new Date(c.createdAt).toLocaleDateString("en-IN", {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
+                      dateStyle: "medium",
                     })}
                   />
                   <InfoRow
                     icon={<SyncOutlined />}
-                    label="Last Updated"
+                    label="Last Modified"
                     value={new Date(c.updatedAt).toLocaleString("en-IN", {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
+                      dateStyle: "medium",
+                      timeStyle: "short",
                     })}
                   />
                 </SectionCard>
-              </Space>
+              </Flex>
             </Col>
           </Row>
         )}

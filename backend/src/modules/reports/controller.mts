@@ -7,6 +7,7 @@ import type {
   OverviewQueryDtoType,
   CustomerReportQueryDtoType,
 } from "./dto.mts";
+import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
 
 function parsedQuery<T>(req: Request): T {
   return (
@@ -41,11 +42,11 @@ class ReportsController {
     HttpResponse.ok(res, result, message);
   };
   getMyReport = async (req: Request, res: Response): Promise<void> => {
-  const query = parsedQuery<OverviewQueryDtoType>(req);
-  const technicianId = (req as any).user?.id; // from JWT
-  const result = await reportsService.getMyTechReport(query, technicianId);
-  HttpResponse.ok(res, result, "My report fetched");
-};
+    const query = parsedQuery<OverviewQueryDtoType>(req);
+    const technicianId = (req as AuthRequest).user.id;
+    const result = await reportsService.getMyTechReport(query, technicianId);
+    HttpResponse.ok(res, result, "My report fetched");
+  };
 }
 
 export default new ReportsController();

@@ -3,23 +3,43 @@ import { prisma } from "@/lib/prisma.mts";
 import { Prisma } from "@prisma/client.ts";
 import { eachDayOfInterval, format } from "date-fns";
 import type {
-  TicketSummary, LeaderboardEntry, SiteOverviewRow, SiteOverviewReport,
-  TechnicianDetailReport, TechnicianSummaryRow, ClockLogEntry,
-  OverviewReport, OverviewKpis, CategoryBreakdown, CityBreakdown,
-  DailyTrend, CustomerDetailReport, RecentTicketRow,
+  TicketSummary,
+  LeaderboardEntry,
+  SiteOverviewRow,
+  SiteOverviewReport,
+  TechnicianDetailReport,
+  TechnicianSummaryRow,
+  ClockLogEntry,
+  OverviewReport,
+  OverviewKpis,
+  CategoryBreakdown,
+  CityBreakdown,
+  DailyTrend,
+  CustomerDetailReport,
+  RecentTicketRow,
 } from "./interface.mts";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function initials(name: string): string {
-  return name.split(" ").slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("");
+  return name
+    .split(" ")
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("");
 }
 
-function ticketWhere(from: Date, to: Date, extra: Prisma.TicketWhereInput = {}): Prisma.TicketWhereInput {
+function ticketWhere(
+  from: Date,
+  to: Date,
+  extra: Prisma.TicketWhereInput = {},
+): Prisma.TicketWhereInput {
   return { createdAt: { gte: from, lte: to }, ...extra };
 }
 
-function buildSummary(rows: { status: string; _count: number }[]): TicketSummary {
+function buildSummary(
+  rows: { status: string; _count: number }[],
+): TicketSummary {
   const get = (s: string) => rows.find((r) => r.status === s)?._count ?? 0;
   const total = rows.reduce((a, r) => a + r._count, 0);
   const done = get("DONE");
@@ -52,7 +72,6 @@ async function groupTicketsByStatus(
 // ─── Repository ───────────────────────────────────────────────────────────────
 
 class ReportsRepository {
-
   // ═══════════════════════════════════════════════════════════════════════════
   //  OVERVIEW  — cross-entity KPIs for super-admin dashboard
   // ═══════════════════════════════════════════════════════════════════════════
@@ -60,53 +79,61 @@ class ReportsRepository {
   async getOverviewReport(from: Date, to: Date): Promise<OverviewReport> {
     const tWhere = ticketWhere(from, to);
 
+    // src/modules/reports/reports.repository.mts  — getOverviewReport(), Promise.all
+
     const [
       allTicketStatuses,
       activeTechCount,
-      totalTechCount,
+      totalTechCount, // was: prisma.technician.count() — no filter → total, correct
       activeCustomerCount,
       totalCustomerCount,
-      productCategories,
-      technicianCities,
+      productCategories, // ← THIS was the broken slot
       dailyRaw,
       topCustomerRows,
     ] = await Promise.all([
-      // All ticket status counts in period
-      prisma.ticket.groupBy({ by: ["status"], where: tWhere, _count: { _all: true } }),
+      // 1. All ticket status counts in period
+      prisma.ticket.groupBy({
+        by: ["status"],
+        where: tWhere,
+        _count: { _all: true },
+      }),
 
-      // Technician counts
+      // 2. Active technician count
       prisma.technician.count({ where: { isActive: true } }),
+
+      // 3. Total technician count  (was swapped with slot 4)
       prisma.technician.count(),
 
-      // Customer counts (active = at least one ticket in period)
-      prisma.ticket.findMany({ where: tWhere, select: { customerId: true }, distinct: ["customerId"] })
+      // 4. Active customers = distinct customers with a ticket in the period
+      prisma.ticket
+        .findMany({
+          where: tWhere,
+          select: { customerId: true },
+          distinct: ["customerId"],
+        })
         .then((rows) => rows.length),
+
+      // 5. Total active customers  (was swapped with slot 3)
       prisma.customer.count({ where: { isActive: true } }),
 
-      // Tickets grouped by productCategory + status
+      // 6. FIX: was a duplicate groupBy("status") — must group by productCategoryId + status
       prisma.ticket.groupBy({
         by: ["productCategoryId", "status"] as any,
         where: tWhere,
         _count: { _all: true },
+        orderBy: [],
       }),
 
-      // Technician cities for city breakdown (include ticket counts)
-      prisma.ticket.groupBy({
-        by: ["status"] as any,
-        where: tWhere,
-        _count: { _all: true },
-      }),
-
-      // Daily trend: tickets per day
+      // 7. Daily trend raw query
       prisma.$queryRaw<{ day: Date; status: string; cnt: bigint }[]>`
-        SELECT DATE_TRUNC('day', "createdAt") AS day, status, COUNT(*)::int AS cnt
-        FROM tickets
-        WHERE "createdAt" >= ${from} AND "createdAt" <= ${to}
-        GROUP BY 1, 2
-        ORDER BY 1
-      `,
+    SELECT DATE_TRUNC('day', "createdAt") AS day, status, COUNT(*)::int AS cnt
+    FROM tickets
+    WHERE "createdAt" >= ${from} AND "createdAt" <= ${to}
+    GROUP BY 1, 2
+    ORDER BY 1
+  `,
 
-      // Top customers by ticket volume
+      // 8. Top customers by ticket volume
       prisma.ticket.groupBy({
         by: ["customerId", "status"] as any,
         where: tWhere,
@@ -116,23 +143,35 @@ class ReportsRepository {
     ]);
 
     // ── KPIs ────────────────────────────────────────────────────────────────
-    const statusMap = new Map(allTicketStatuses.map((r: any) => [r.status as string, r._count._all as number]));
+    const statusMap = new Map(
+      allTicketStatuses.map((r: any) => [
+        r.status as string,
+        r._count._all as number,
+      ]),
+    );
     const totalTickets = [...statusMap.values()].reduce((a, v) => a + v, 0);
     const done = statusMap.get("DONE") ?? 0;
     const pending = statusMap.get("PENDING") ?? 0;
     const partialDone = statusMap.get("PARTIAL_DONE") ?? 0;
 
     const kpis: OverviewKpis = {
-      totalTickets, pending, partialDone, done,
-      completionRate: totalTickets > 0 ? Math.round((done / totalTickets) * 100) : 0,
+      totalTickets,
+      pending,
+      partialDone,
+      done,
+      completionRate:
+        totalTickets > 0 ? Math.round((done / totalTickets) * 100) : 0,
       activeTechnicians: activeTechCount,
       totalTechnicians: totalTechCount,
       activeCustomers: activeCustomerCount,
-      totalCustomers: activeCustomerCount, // active customers with tickets
+      totalCustomers: totalCustomerCount, // active customers with tickets
     };
 
     // ── Daily Trend ─────────────────────────────────────────────────────────
-    const dayMap = new Map<string, { total: number; done: number; pending: number }>();
+    const dayMap = new Map<
+      string,
+      { total: number; done: number; pending: number }
+    >();
     for (const r of dailyRaw) {
       const key = format(new Date(r.day), "yyyy-MM-dd");
       if (!dayMap.has(key)) dayMap.set(key, { total: 0, done: 0, pending: 0 });
@@ -142,17 +181,35 @@ class ReportsRepository {
       if (r.status === "DONE") entry.done += cnt;
       if (r.status === "PENDING") entry.pending += cnt;
     }
-    const dailyTrend: DailyTrend[] = eachDayOfInterval({ start: from, end: to }).map((day) => {
+    const dailyTrend: DailyTrend[] = eachDayOfInterval({
+      start: from,
+      end: to,
+    }).map((day) => {
       const key = format(day, "yyyy-MM-dd");
-      return { date: key, ...(dayMap.get(key) ?? { total: 0, done: 0, pending: 0 }) };
+      return {
+        date: key,
+        ...(dayMap.get(key) ?? { total: 0, done: 0, pending: 0 }),
+      };
     });
 
     // ── By Category ─────────────────────────────────────────────────────────
-    const catIds = [...new Set((productCategories as any[]).map((r: any) => r.productCategoryId as string))];
-    const cats = await prisma.productCategory.findMany({ where: { id: { in: catIds } }, select: { id: true, name: true } });
+    const catIds = [
+      ...new Set(
+        (productCategories as any[]).map(
+          (r: any) => r.productCategoryId as string,
+        ),
+      ),
+    ];
+    const cats = await prisma.productCategory.findMany({
+      where: { id: { in: catIds } },
+      select: { id: true, name: true },
+    });
     const catNameMap = new Map(cats.map((c) => [c.id, c.name]));
 
-    const catAgg = new Map<string, { total: number; done: number; pending: number }>();
+    const catAgg = new Map<
+      string,
+      { total: number; done: number; pending: number }
+    >();
     for (const r of productCategories as any[]) {
       const id = r.productCategoryId as string;
       if (!catAgg.has(id)) catAgg.set(id, { total: 0, done: 0, pending: 0 });
@@ -167,17 +224,23 @@ class ReportsRepository {
       .map(([id, v]) => ({
         categoryId: id,
         categoryName: catNameMap.get(id) ?? id,
-        total: v.total, done: v.done, pending: v.pending,
+        total: v.total,
+        done: v.done,
+        pending: v.pending,
         completionRate: v.total > 0 ? Math.round((v.done / v.total) * 100) : 0,
       }))
       .sort((a, b) => b.total - a.total);
 
     // ── By City ─────────────────────────────────────────────────────────────
     const techsByCity = await prisma.technician.groupBy({
-      by: ["city"] as any, where: { isActive: true }, _count: { _all: true },
+      by: ["city"] as any,
+      where: { isActive: true },
+      _count: { _all: true },
     });
 
-    const cityTickets = await prisma.$queryRaw<{ city: string; status: string; cnt: bigint }[]>`
+    const cityTickets = await prisma.$queryRaw<
+      { city: string; status: string; cnt: bigint }[]
+    >`
       SELECT t2.city, t.status, COUNT(*)::int AS cnt
       FROM tickets t
       JOIN technicians t2 ON t."technicianId" = t2.id
@@ -186,14 +249,22 @@ class ReportsRepository {
       GROUP BY 1, 2
     `;
 
-    const cityMap = new Map<string, { techCount: number; total: number; done: number }>();
+    const cityMap = new Map<
+      string,
+      { techCount: number; total: number; done: number }
+    >();
     for (const r of techsByCity as any[]) {
       const city = r.city as string;
-      cityMap.set(city, { techCount: r._count._all as number, total: 0, done: 0 });
+      cityMap.set(city, {
+        techCount: r._count._all as number,
+        total: 0,
+        done: 0,
+      });
     }
     for (const r of cityTickets) {
       const city = r.city;
-      if (!cityMap.has(city)) cityMap.set(city, { techCount: 0, total: 0, done: 0 });
+      if (!cityMap.has(city))
+        cityMap.set(city, { techCount: 0, total: 0, done: 0 });
       const entry = cityMap.get(city)!;
       const cnt = Number(r.cnt);
       entry.total += cnt;
@@ -219,26 +290,28 @@ class ReportsRepository {
     for (const r of topCustomerRows as any[]) {
       const id = r.customerId as string;
       if (!custAgg.has(id)) custAgg.set(id, []);
-      custAgg.get(id)!.push({ status: r.status as string, _count: r._count._all as number });
+      custAgg
+        .get(id)!
+        .push({ status: r.status as string, _count: r._count._all as number });
     }
     const topCustIds = [...custAgg.entries()]
-      .map(([id, rows]) => ({ id, total: rows.reduce((a, r) => a + r._count, 0) }))
+      .map(([id, rows]) => ({
+        id,
+        total: rows.reduce((a, r) => a + r._count, 0),
+      }))
       .sort((a, b) => b.total - a.total)
       .slice(0, 5)
       .map((e) => e.id);
 
     const topCusts = await prisma.customer.findMany({
       where: { id: { in: topCustIds } },
-      select: { id: true, companyName: true, city: true, category: { select: { name: true } } },
+      select: {
+        id: true,
+        companyName: true,
+        city: true,
+        category: { select: { name: true } },
+      },
     });
-
-    const topCustomers: SiteOverviewRow[] = topCusts.map((c) => ({
-      customerId: c.id,
-      companyName: c.companyName,
-      city: c.city,
-      category: c.category.name,
-      tickets: buildSummary(custAgg.get(c.id) ?? []),
-    }));
 
     return {
       period: { from, to },
@@ -247,7 +320,13 @@ class ReportsRepository {
       byCategory,
       byCity,
       topTechnicians: topTechnicians.slice(0, 5),
-      topCustomers,
+      topCustomers: topCusts.map((c) => ({
+        id: c.id,
+        companyName: c.companyName,
+        city: c.city,
+        category: c.category.name,
+        totalTickets: custAgg.get(c.id)?.reduce((a, r) => a + r._count, 0) ?? 0,
+      })),
     };
   }
 
@@ -255,9 +334,16 @@ class ReportsRepository {
   //  LEADERBOARD
   // ═══════════════════════════════════════════════════════════════════════════
 
-  async getLeaderboard(from: Date, to: Date, city?: string): Promise<LeaderboardEntry[]> {
+  async getLeaderboard(
+    from: Date,
+    to: Date,
+    city?: string,
+  ): Promise<LeaderboardEntry[]> {
     const technicians = await prisma.technician.findMany({
-      where: { isActive: true, ...(city && { city: { contains: city, mode: "insensitive" } }) },
+      where: {
+        isActive: true,
+        ...(city && { city: { contains: city, mode: "insensitive" } }),
+      },
       select: { id: true, techId: true, fullName: true, city: true },
       orderBy: { fullName: "asc" },
     });
@@ -265,7 +351,10 @@ class ReportsRepository {
 
     const ids = technicians.map((t) => t.id);
     const [ticketRows, clockLogs] = await Promise.all([
-      groupTicketsByStatus(ticketWhere(from, to, { technicianId: { in: ids } }), "technicianId"),
+      groupTicketsByStatus(
+        ticketWhere(from, to, { technicianId: { in: ids } }),
+        "technicianId",
+      ),
       prisma.clockLog.findMany({
         where: { technicianId: { in: ids }, date: { gte: from, lte: to } },
         select: { technicianId: true, clockIn: true, clockOut: true },
@@ -275,7 +364,8 @@ class ReportsRepository {
     // hours per technician
     const hoursMap = new Map<string, { total: number; days: number }>();
     for (const cl of clockLogs) {
-      if (!hoursMap.has(cl.technicianId)) hoursMap.set(cl.technicianId, { total: 0, days: 0 });
+      if (!hoursMap.has(cl.technicianId))
+        hoursMap.set(cl.technicianId, { total: 0, days: 0 });
       const entry = hoursMap.get(cl.technicianId)!;
       entry.days += 1;
       if (cl.clockIn && cl.clockOut) {
@@ -283,21 +373,32 @@ class ReportsRepository {
       }
     }
 
-    return technicians.map((t) => {
+    return technicians
+      .map((t) => {
         const rows = ticketRows.filter((r) => r.key === t.id);
         const total = rows.reduce((a, r) => a + r._count, 0);
         const done = rows.find((r) => r.status === "DONE")?._count ?? 0;
         const pending = rows.find((r) => r.status === "PENDING")?._count ?? 0;
-        const partialDone = rows.find((r) => r.status === "PARTIAL_DONE")?._count ?? 0;
+        const partialDone =
+          rows.find((r) => r.status === "PARTIAL_DONE")?._count ?? 0;
         const hrs = hoursMap.get(t.id);
         return {
           rank: 0,
-          technicianId: t.id, techId: t.techId, fullName: t.fullName,
-          city: t.city, initials: initials(t.fullName),
-          totalCalls: total, done, pending, partialDone,
+          technicianId: t.id,
+          techId: t.techId,
+          fullName: t.fullName,
+          city: t.city,
+          initials: initials(t.fullName),
+          totalCalls: total,
+          done,
+          pending,
+          partialDone,
           completionRate: total > 0 ? Math.round((done / total) * 100) : 0,
           daysWorked: hrs?.days ?? 0,
-          avgHoursWorked: hrs && hrs.days > 0 ? Math.round((hrs.total / hrs.days) * 10) / 10 : null,
+          avgHoursWorked:
+            hrs && hrs.days > 0
+              ? Math.round((hrs.total / hrs.days) * 10) / 10
+              : null,
         };
       })
       .sort((a, b) => b.done - a.done || b.completionRate - a.completionRate)
@@ -309,23 +410,32 @@ class ReportsRepository {
   // ═══════════════════════════════════════════════════════════════════════════
 
   async getTechnicianSummaryList(
-    from: Date, to: Date,
+    from: Date,
+    to: Date,
     opts: { city?: string; search?: string; page: number; limit: number },
   ): Promise<{ data: TechnicianSummaryRow[]; total: number }> {
     const where: Prisma.TechnicianWhereInput = {
       isActive: true,
-      ...(opts.city   && { city:     { contains: opts.city,   mode: "insensitive" } }),
-      ...(opts.search && { OR: [
-        { fullName: { contains: opts.search, mode: "insensitive" } },
-        { city:     { contains: opts.search, mode: "insensitive" } },
-        { techId:   { contains: opts.search, mode: "insensitive" } },
-      ]}),
+      ...(opts.city && { city: { contains: opts.city, mode: "insensitive" } }),
+      ...(opts.search && {
+        OR: [
+          { fullName: { contains: opts.search, mode: "insensitive" } },
+          { city: { contains: opts.search, mode: "insensitive" } },
+          { techId: { contains: opts.search, mode: "insensitive" } },
+        ],
+      }),
     };
 
     const [technicians, total] = await prisma.$transaction([
       prisma.technician.findMany({
         where,
-        select: { id: true, techId: true, fullName: true, city: true, isActive: true },
+        select: {
+          id: true,
+          techId: true,
+          fullName: true,
+          city: true,
+          isActive: true,
+        },
         orderBy: { fullName: "asc" },
         skip: (opts.page - 1) * opts.limit,
         take: opts.limit,
@@ -337,7 +447,10 @@ class ReportsRepository {
 
     const ids = technicians.map((t) => t.id);
     const [ticketRows, clockLogs] = await Promise.all([
-      groupTicketsByStatus(ticketWhere(from, to, { technicianId: { in: ids } }), "technicianId"),
+      groupTicketsByStatus(
+        ticketWhere(from, to, { technicianId: { in: ids } }),
+        "technicianId",
+      ),
       prisma.clockLog.findMany({
         where: { technicianId: { in: ids }, date: { gte: from, lte: to } },
         select: { technicianId: true },
@@ -345,12 +458,21 @@ class ReportsRepository {
     ]);
 
     const daysMap = new Map<string, number>();
-    for (const cl of clockLogs) daysMap.set(cl.technicianId, (daysMap.get(cl.technicianId) ?? 0) + 1);
+    for (const cl of clockLogs)
+      daysMap.set(cl.technicianId, (daysMap.get(cl.technicianId) ?? 0) + 1);
 
     const data: TechnicianSummaryRow[] = technicians.map((t) => ({
-      technicianId: t.id, techId: t.techId, fullName: t.fullName,
-      city: t.city, initials: initials(t.fullName), isActive: t.isActive,
-      tickets: buildSummary(ticketRows.filter((r) => r.key === t.id).map((r) => ({ status: r.status, _count: r._count }))),
+      technicianId: t.id,
+      techId: t.techId,
+      fullName: t.fullName,
+      city: t.city,
+      initials: initials(t.fullName),
+      isActive: t.isActive,
+      tickets: buildSummary(
+        ticketRows
+          .filter((r) => r.key === t.id)
+          .map((r) => ({ status: r.status, _count: r._count })),
+      ),
       daysWorked: daysMap.get(t.id) ?? 0,
     }));
 
@@ -362,7 +484,8 @@ class ReportsRepository {
   // ═══════════════════════════════════════════════════════════════════════════
 
   async getSiteOverview(
-    from: Date, to: Date,
+    from: Date,
+    to: Date,
     opts: { city?: string; technicianId?: string },
   ): Promise<SiteOverviewReport> {
     const tWhere = ticketWhere(from, to, {
@@ -375,9 +498,16 @@ class ReportsRepository {
     const customers = await prisma.customer.findMany({
       where: {
         id: { in: customerIds },
-        ...(opts.city && { city: { contains: opts.city, mode: "insensitive" } }),
+        ...(opts.city && {
+          city: { contains: opts.city, mode: "insensitive" },
+        }),
       },
-      select: { id: true, companyName: true, city: true, category: { select: { name: true } } },
+      select: {
+        id: true,
+        companyName: true,
+        city: true,
+        category: { select: { name: true } },
+      },
     });
 
     const customerMap = new Map(customers.map((c) => [c.id, c]));
@@ -388,14 +518,24 @@ class ReportsRepository {
         companyName: c.companyName,
         city: c.city,
         category: c.category.name,
-        tickets: buildSummary(rows.filter((r) => r.key === c.id).map((r) => ({ status: r.status, _count: r._count }))),
+        tickets: buildSummary(
+          rows
+            .filter((r) => r.key === c.id)
+            .map((r) => ({ status: r.status, _count: r._count })),
+        ),
       }))
       .sort((a, b) => b.tickets.total - a.tickets.total);
 
-    const allRows = rows.filter((r) => customerMap.has(r.key)).map((r) => ({ status: r.status, _count: r._count }));
+    const allRows = rows
+      .filter((r) => customerMap.has(r.key))
+      .map((r) => ({ status: r.status, _count: r._count }));
     const totMap = new Map<string, number>();
-    for (const r of allRows) totMap.set(r.status, (totMap.get(r.status) ?? 0) + r._count);
-    const totalsRows = [...totMap.entries()].map(([status, _count]) => ({ status, _count }));
+    for (const r of allRows)
+      totMap.set(r.status, (totMap.get(r.status) ?? 0) + r._count);
+    const totalsRows = [...totMap.entries()].map(([status, _count]) => ({
+      status,
+      _count,
+    }));
 
     return {
       period: { from, to },
@@ -409,64 +549,101 @@ class ReportsRepository {
   //  TECHNICIAN DETAIL
   // ═══════════════════════════════════════════════════════════════════════════
 
-  async getTechnicianDetail(technicianId: string, from: Date, to: Date): Promise<TechnicianDetailReport | null> {
+  async getTechnicianDetail(
+    technicianId: string,
+    from: Date,
+    to: Date,
+  ): Promise<TechnicianDetailReport | null> {
     const tech = await prisma.technician.findUnique({
       where: { id: technicianId },
-      select: { id: true, techId: true, fullName: true, city: true, isActive: true },
+      select: {
+        id: true,
+        techId: true,
+        fullName: true,
+        city: true,
+        isActive: true,
+      },
     });
     if (!tech) return null;
 
     const tWhere = ticketWhere(from, to, { technicianId });
 
-    const [statusRows, recentTickets, clockLogs, leaderboard, catRows] = await Promise.all([
-      groupTicketsByStatus(tWhere, "technicianId"),
-      prisma.ticket.findMany({
-        where: tWhere,
-        orderBy: { createdAt: "desc" },
-        take: 25,
-        select: {
-          id: true, ticketNo: true, issueBrief: true, status: true, priority: true,
-          createdAt: true, closedAt: true,
-          customer: { select: { companyName: true } },
-          productCategory: { select: { name: true } },
-        },
-      }),
-      prisma.clockLog.findMany({
-        where: { technicianId, date: { gte: from, lte: to } },
-        select: { date: true, clockIn: true, clockOut: true },
-        orderBy: { date: "asc" },
-      }),
-      this.getLeaderboard(from, to),
-      // tickets by category
-      prisma.ticket.groupBy({
-        by: ["productCategoryId", "status"] as any,
-        where: tWhere,
-        _count: { _all: true },
-        orderBy: [],
-      }),
-    ]);
+    const [statusRows, recentTickets, clockLogs, leaderboard, catRows] =
+      await Promise.all([
+        groupTicketsByStatus(tWhere, "technicianId"),
+        prisma.ticket.findMany({
+          where: tWhere,
+          orderBy: { createdAt: "desc" },
+          take: 25,
+          select: {
+            id: true,
+            ticketNo: true,
+            issueBrief: true,
+            status: true,
+            priority: true,
+            createdAt: true,
+            closedAt: true,
+            customer: { select: { companyName: true } },
+            productCategory: { select: { name: true } },
+          },
+        }),
+        prisma.clockLog.findMany({
+          where: { technicianId, date: { gte: from, lte: to } },
+          select: { date: true, clockIn: true, clockOut: true },
+          orderBy: { date: "asc" },
+        }),
+        this.getLeaderboard(from, to),
+        // tickets by category
+        prisma.ticket.groupBy({
+          by: ["productCategoryId", "status"] as any,
+          where: tWhere,
+          _count: { _all: true },
+          orderBy: [],
+        }),
+      ]);
 
     // Timesheet
-    const clockMap = new Map(clockLogs.map((cl) => [format(cl.date, "yyyy-MM-dd"), cl]));
-    const timesheet: ClockLogEntry[] = eachDayOfInterval({ start: from, end: to }).map((day) => {
+    const clockMap = new Map(
+      clockLogs.map((cl) => [format(cl.date, "yyyy-MM-dd"), cl]),
+    );
+    const timesheet: ClockLogEntry[] = eachDayOfInterval({
+      start: from,
+      end: to,
+    }).map((day) => {
       const key = format(day, "yyyy-MM-dd");
       const log = clockMap.get(key);
       let hoursWorked: number | null = null;
       if (log?.clockIn && log.clockOut) {
-        hoursWorked = Math.round(((log.clockOut.getTime() - log.clockIn.getTime()) / 36e5) * 10) / 10;
+        hoursWorked =
+          Math.round(
+            ((log.clockOut.getTime() - log.clockIn.getTime()) / 36e5) * 10,
+          ) / 10;
       }
-      return { date: key, clockIn: log?.clockIn ?? null, clockOut: log?.clockOut ?? null, hoursWorked };
+      return {
+        date: key,
+        clockIn: log?.clockIn ?? null,
+        clockOut: log?.clockOut ?? null,
+        hoursWorked,
+      };
     });
 
     const daysPresent = clockLogs.length;
     const totalHours = clockLogs.reduce((acc, cl) => {
-      if (cl.clockIn && cl.clockOut) return acc + (cl.clockOut.getTime() - cl.clockIn.getTime()) / 36e5;
+      if (cl.clockIn && cl.clockOut)
+        return acc + (cl.clockOut.getTime() - cl.clockIn.getTime()) / 36e5;
       return acc;
     }, 0);
 
     // Category breakdown
-    const catIds = [...new Set((catRows as any[]).map((r: any) => r.productCategoryId as string))];
-    const catNames = await prisma.productCategory.findMany({ where: { id: { in: catIds } }, select: { id: true, name: true } });
+    const catIds = [
+      ...new Set(
+        (catRows as any[]).map((r: any) => r.productCategoryId as string),
+      ),
+    ];
+    const catNames = await prisma.productCategory.findMany({
+      where: { id: { in: catIds } },
+      select: { id: true, name: true },
+    });
     const catNameMap = new Map(catNames.map((c) => [c.id, c.name]));
     const catAgg = new Map<string, { total: number; done: number }>();
     for (const r of catRows as any[]) {
@@ -477,22 +654,36 @@ class ReportsRepository {
       if (r.status === "DONE") e.done += r._count._all as number;
     }
     const ticketsByCategory = [...catAgg.entries()]
-      .map(([id, v]) => ({ category: catNameMap.get(id) ?? id, total: v.total, done: v.done }))
+      .map(([id, v]) => ({
+        category: catNameMap.get(id) ?? id,
+        total: v.total,
+        done: v.done,
+      }))
       .sort((a, b) => b.total - a.total);
 
-    const myRows = statusRows.filter((r) => r.key === technicianId).map((r) => ({ status: r.status, _count: r._count }));
+    const myRows = statusRows
+      .filter((r) => r.key === technicianId)
+      .map((r) => ({ status: r.status, _count: r._count }));
 
     const recentMapped: RecentTicketRow[] = recentTickets.map((t) => ({
-      id: t.id, ticketNo: t.ticketNo, issueBrief: t.issueBrief,
-      status: t.status, priority: t.priority,
+      id: t.id,
+      ticketNo: t.ticketNo,
+      issueBrief: t.issueBrief,
+      status: t.status,
+      priority: t.priority,
       customerName: t.customer.companyName,
       productCategory: t.productCategory.name,
-      createdAt: t.createdAt, closedAt: t.closedAt,
+      createdAt: t.createdAt,
+      closedAt: t.closedAt,
     }));
 
     return {
-      technicianId: tech.id, techId: tech.techId, fullName: tech.fullName,
-      city: tech.city, isActive: tech.isActive, initials: initials(tech.fullName),
+      technicianId: tech.id,
+      techId: tech.techId,
+      fullName: tech.fullName,
+      city: tech.city,
+      isActive: tech.isActive,
+      initials: initials(tech.fullName),
       period: { from, to },
       tickets: { ...buildSummary(myRows), recentTickets: recentMapped },
       ticketsByCategory,
@@ -500,7 +691,10 @@ class ReportsRepository {
       timesheetSummary: {
         daysPresent,
         totalHours: Math.round(totalHours * 10) / 10,
-        avgHoursPerDay: daysPresent > 0 ? Math.round((totalHours / daysPresent) * 10) / 10 : null,
+        avgHoursPerDay:
+          daysPresent > 0
+            ? Math.round((totalHours / daysPresent) * 10) / 10
+            : null,
       },
       leaderboard,
     };
@@ -511,23 +705,41 @@ class ReportsRepository {
   // ═══════════════════════════════════════════════════════════════════════════
 
   async getCustomerList(
-    from: Date, to: Date,
-    opts: { city?: string; search?: string; categoryId?: string; page: number; limit: number },
-  ): Promise<{ data: SiteOverviewRow[]; totals: TicketSummary; total: number }> {
+    from: Date,
+    to: Date,
+    opts: {
+      city?: string;
+      search?: string;
+      categoryId?: string;
+      page: number;
+      limit: number;
+    },
+  ): Promise<{
+    data: SiteOverviewRow[];
+    totals: TicketSummary;
+    total: number;
+  }> {
     const where: Prisma.CustomerWhereInput = {
       isActive: true,
-      ...(opts.city       && { city:       { contains: opts.city,   mode: "insensitive" } }),
+      ...(opts.city && { city: { contains: opts.city, mode: "insensitive" } }),
       ...(opts.categoryId && { categoryId: opts.categoryId }),
-      ...(opts.search     && { OR: [
-        { companyName: { contains: opts.search, mode: "insensitive" } },
-        { city:        { contains: opts.search, mode: "insensitive" } },
-      ]}),
+      ...(opts.search && {
+        OR: [
+          { companyName: { contains: opts.search, mode: "insensitive" } },
+          { city: { contains: opts.search, mode: "insensitive" } },
+        ],
+      }),
     };
 
     const [customers, total] = await prisma.$transaction([
       prisma.customer.findMany({
         where,
-        select: { id: true, companyName: true, city: true, category: { select: { name: true } } },
+        select: {
+          id: true,
+          companyName: true,
+          city: true,
+          category: { select: { name: true } },
+        },
         orderBy: { companyName: "asc" },
         skip: (opts.page - 1) * opts.limit,
         take: opts.limit,
@@ -535,7 +747,8 @@ class ReportsRepository {
       prisma.customer.count({ where }),
     ]);
 
-    if (customers.length === 0) return { data: [], totals: buildSummary([]), total };
+    if (customers.length === 0)
+      return { data: [], totals: buildSummary([]), total };
 
     const rows = await groupTicketsByStatus(
       ticketWhere(from, to, { customerId: { in: customers.map((c) => c.id) } }),
@@ -547,13 +760,20 @@ class ReportsRepository {
       companyName: c.companyName,
       city: c.city,
       category: c.category.name,
-      tickets: buildSummary(rows.filter((r) => r.key === c.id).map((r) => ({ status: r.status, _count: r._count }))),
+      tickets: buildSummary(
+        rows
+          .filter((r) => r.key === c.id)
+          .map((r) => ({ status: r.status, _count: r._count })),
+      ),
     }));
 
     const allRows = rows.map((r) => ({ status: r.status, _count: r._count }));
     const totMap = new Map<string, number>();
-    for (const r of allRows) totMap.set(r.status, (totMap.get(r.status) ?? 0) + r._count);
-    const totals = buildSummary([...totMap.entries()].map(([status, _count]) => ({ status, _count })));
+    for (const r of allRows)
+      totMap.set(r.status, (totMap.get(r.status) ?? 0) + r._count);
+    const totals = buildSummary(
+      [...totMap.entries()].map(([status, _count]) => ({ status, _count })),
+    );
 
     return { data, totals, total };
   }
@@ -562,10 +782,20 @@ class ReportsRepository {
   //  CUSTOMER DETAIL
   // ═══════════════════════════════════════════════════════════════════════════
 
-  async getCustomerDetail(customerId: string, from: Date, to: Date): Promise<CustomerDetailReport | null> {
+  async getCustomerDetail(
+    customerId: string,
+    from: Date,
+    to: Date,
+  ): Promise<CustomerDetailReport | null> {
     const customer = await prisma.customer.findUnique({
       where: { id: customerId },
-      select: { id: true, companyName: true, city: true, isActive: true, category: { select: { name: true } } },
+      select: {
+        id: true,
+        companyName: true,
+        city: true,
+        isActive: true,
+        category: { select: { name: true } },
+      },
     });
     if (!customer) return null;
 
@@ -578,8 +808,13 @@ class ReportsRepository {
         orderBy: { createdAt: "desc" },
         take: 25,
         select: {
-          id: true, ticketNo: true, issueBrief: true, status: true, priority: true,
-          createdAt: true, closedAt: true,
+          id: true,
+          ticketNo: true,
+          issueBrief: true,
+          status: true,
+          priority: true,
+          createdAt: true,
+          closedAt: true,
           customer: { select: { companyName: true } },
           productCategory: { select: { name: true } },
         },
@@ -599,8 +834,15 @@ class ReportsRepository {
     ]);
 
     // Category breakdown
-    const catIds = [...new Set((catRows as any[]).map((r: any) => r.productCategoryId as string))];
-    const catNames = await prisma.productCategory.findMany({ where: { id: { in: catIds } }, select: { id: true, name: true } });
+    const catIds = [
+      ...new Set(
+        (catRows as any[]).map((r: any) => r.productCategoryId as string),
+      ),
+    ];
+    const catNames = await prisma.productCategory.findMany({
+      where: { id: { in: catIds } },
+      select: { id: true, name: true },
+    });
     const catNameMap = new Map(catNames.map((c) => [c.id, c.name]));
     const catAgg = new Map<string, { total: number; done: number }>();
     for (const r of catRows as any[]) {
@@ -611,12 +853,25 @@ class ReportsRepository {
       if (r.status === "DONE") e.done += r._count._all as number;
     }
     const ticketsByCategory = [...catAgg.entries()]
-      .map(([id, v]) => ({ category: catNameMap.get(id) ?? id, total: v.total, done: v.done }))
+      .map(([id, v]) => ({
+        category: catNameMap.get(id) ?? id,
+        total: v.total,
+        done: v.done,
+      }))
       .sort((a, b) => b.total - a.total);
 
     // Technician breakdown
-    const techIds = [...new Set((techRows as any[]).map((r: any) => r.technicianId as string).filter(Boolean))];
-    const techNames = await prisma.technician.findMany({ where: { id: { in: techIds } }, select: { id: true, fullName: true, techId: true } });
+    const techIds = [
+      ...new Set(
+        (techRows as any[])
+          .map((r: any) => r.technicianId as string)
+          .filter(Boolean),
+      ),
+    ];
+    const techNames = await prisma.technician.findMany({
+      where: { id: { in: techIds } },
+      select: { id: true, fullName: true, techId: true },
+    });
     const techNameMap = new Map(techNames.map((t) => [t.id, t]));
     const techAgg = new Map<string, { total: number; done: number }>();
     for (const r of techRows as any[]) {
@@ -634,19 +889,27 @@ class ReportsRepository {
           technicianId: id,
           fullName: t?.fullName ?? "Unknown",
           techId: t?.techId ?? "",
-          total: v.total, done: v.done,
-          completionRate: v.total > 0 ? Math.round((v.done / v.total) * 100) : 0,
+          total: v.total,
+          done: v.done,
+          completionRate:
+            v.total > 0 ? Math.round((v.done / v.total) * 100) : 0,
         };
       })
       .sort((a, b) => b.total - a.total);
 
-    const myRows = statusRows.filter((r) => r.key === customerId).map((r) => ({ status: r.status, _count: r._count }));
+    const myRows = statusRows
+      .filter((r) => r.key === customerId)
+      .map((r) => ({ status: r.status, _count: r._count }));
     const recentMapped: RecentTicketRow[] = recentTickets.map((t) => ({
-      id: t.id, ticketNo: t.ticketNo, issueBrief: t.issueBrief,
-      status: t.status, priority: t.priority,
+      id: t.id,
+      ticketNo: t.ticketNo,
+      issueBrief: t.issueBrief,
+      status: t.status,
+      priority: t.priority,
       customerName: t.customer.companyName,
       productCategory: t.productCategory.name,
-      createdAt: t.createdAt, closedAt: t.closedAt,
+      createdAt: t.createdAt,
+      closedAt: t.closedAt,
     }));
 
     return {

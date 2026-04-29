@@ -4,7 +4,11 @@ import reportsController from "./controller.mts";
 import authMiddleware from "@/middlewares/authMiddleware.mts";
 import { validate } from "@/lib/validator.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
-import { TechReportQueryDto, OverviewQueryDto, CustomerReportQueryDto } from "./dto.mts";
+import {
+  TechReportQueryDto,
+  OverviewQueryDto,
+  CustomerReportQueryDto,
+} from "./dto.mts";
 
 const router = Router();
 router.use(authMiddleware);
@@ -47,7 +51,6 @@ router.get(
 // Add after existing routes
 router.get(
   "/my-report",
-  authMiddleware, // technician token
   validate(OverviewQueryDto, "query"),
   asyncHandler(reportsController.getMyReport),
 );

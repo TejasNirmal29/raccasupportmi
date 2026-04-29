@@ -3,73 +3,71 @@ import { z } from "zod";
 import { $Enums } from "@prisma/client.ts";
 
 const { TicketStatus, TicketPriority } = $Enums;
-const cuidField = (label: string) => z.cuid(`Invalid ${label} format`);
+const cuidField = (label: string) => z.string().cuid(`Invalid ${label} format`);
 
 // ─── Create ───────────────────────────────────────────────────────────────────
-export const CreateTicketDto = z.object({
-  customerId: cuidField("customerId"),
+export const CreateTicketDto = z
+  .object({
+    customerId: cuidField("customerId"),
+    productCategoryId: cuidField("productCategoryId"),
+    jobTypeId: cuidField("jobTypeId"),
 
-  // Optional override for secondary/on-site contact
-  secondaryPhone: z
-    .string()
-    .regex(
-      /^[6-9]\d{9}$/,
-      "Secondary phone must be a valid 10-digit Indian mobile number",
-    )
-    .optional(),
+    issueTypeId: cuidField("issueTypeId").optional(),
+    otherIssue: z.string().min(2).max(200).trim().optional(),
+    otherProduct: z.string().min(2).max(100).trim().optional(),
 
-  productCategoryId: cuidField("productCategoryId"),
-  otherProduct: z
-    .string()
-    .min(2, "otherProduct must be at least 2 characters")
-    .max(100, "otherProduct must not exceed 100 characters")
-    .trim()
-    .optional(),
+    serialNumber: z.string().min(1).max(100).trim().optional(),
+    secondaryPhone: z
+      .string()
+      .regex(/^[6-9]\d{9}$/, "Must be a valid 10-digit Indian mobile number")
+      .optional(),
+    otherJobType: z.string().min(2).max(200).trim().optional(),
+    priority: z.enum(TicketPriority).default(TicketPriority.NORMAL),
+    issueBrief: z
+      .string({ error: "Issue brief is required" })
+      .min(5)
+      .max(100)
+      .trim(),
+    description: z.string().min(10).max(500).trim().optional(),
+    serviceLocation: z.string().max(200).trim().optional(),
 
-  priority: z.enum(TicketPriority).default(TicketPriority.NORMAL),
-
-  issueBrief: z
-    .string({ error: "Issue brief is required" })
-    .min(5, "Issue brief must be at least 5 characters")
-    .max(100, "Issue brief must not exceed 100 characters")
-    .trim(),
-
-  description: z
-    .string()
-    .min(10, "Description must be at least 10 characters")
-    .max(500, "Description must not exceed 500 characters")
-    .trim()
-    .optional(),
-
-  serviceLocation: z.string().max(200).trim().optional(),
-
-  // Technician assignment at creation time (optional)
-  technicianId: cuidField("technicianId").optional(),
-});
+    technicianId: cuidField("technicianId").optional(),
+  })
+  .superRefine((d, ctx) => {
+    // otherIssue required when issueTypeId is not supplied (or is "Other")
+    if (!d.issueTypeId && !d.otherIssue) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["otherIssue"],
+        message: "otherIssue is required when issueTypeId is not provided",
+      });
+    }
+  });
 
 export type CreateTicketDtoType = z.infer<typeof CreateTicketDto>;
 
-// ─── Update ticket fields (SUPER_ADMIN) ──────────────────────────────────────
+// ─── Update (SUPER_ADMIN) ─────────────────────────────────────────────────────
 export const UpdateTicketDto = z
   .object({
     priority: z.enum(TicketPriority).optional(),
     issueBrief: z.string().min(5).max(100).trim().optional(),
     description: z.string().min(10).max(500).trim().optional(),
     serviceLocation: z.string().max(200).trim().optional(),
+    serialNumber: z.string().min(1).max(100).trim().nullable().optional(),
     secondaryPhone: z
       .string()
       .regex(/^[6-9]\d{9}$/, "Must be a valid 10-digit Indian mobile number")
       .nullable()
       .optional(),
+    issueTypeId: cuidField("issueTypeId").nullable().optional(),
+    otherIssue: z.string().min(2).max(200).trim().nullable().optional(),
+    jobTypeId: cuidField("jobTypeId").optional(),
+    otherProduct: z.string().min(2).max(100).trim().nullable().optional(),
+    otherJobType: z.string().min(2).max(200).trim().nullable().optional(),
   })
   .superRefine((d, ctx) => {
-    if (
-      d.priority === undefined &&
-      d.issueBrief === undefined &&
-      d.description === undefined &&
-      d.serviceLocation === undefined &&
-      d.secondaryPhone === undefined
-    ) {
+    const hasField = Object.values(d).some((v) => v !== undefined);
+    if (!hasField) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: "At least one field must be provided",
@@ -83,30 +81,20 @@ export type UpdateTicketDtoType = z.infer<typeof UpdateTicketDto>;
 export const AssignTechnicianDto = z.object({
   technicianId: cuidField("technicianId"),
 });
-
 export type AssignTechnicianDtoType = z.infer<typeof AssignTechnicianDto>;
 
-// ─── Update status ────────────────────────────────────────────────────────────
-// DONE is excluded — use the close endpoint (technician must supply outcome)
-
+// ─── Update status (PENDING / PARTIAL_DONE only — DONE via close endpoint) ───
 export const UpdateStatusDto = z.object({
   status: z.enum([TicketStatus.PENDING, TicketStatus.PARTIAL_DONE] as const, {
     error:
-      "Status must be PENDING or PARTIAL_DONE. Use the close endpoint to mark DONE.",
+      "Status must be PENDING or PARTIAL_DONE. Use the close endpoint for DONE.",
   }),
   note: z.string().max(500).trim().optional(),
-  // CHANGE THIS:
-  proofPhotoUrls: z
-    .array(z.string().min(1, "Proof photo path is required"))
-    .optional(),
+  proofPhotoUrls: z.array(z.string().min(1)).optional(),
 });
-
 export type UpdateStatusDtoType = z.infer<typeof UpdateStatusDto>;
 
-// ─── Close ticket (TECHNICIAN — assigned only; SUPER_ADMIN — any) ─────────────
-// Technician must supply callOutcome + workNotes; proofPhotoUrls required for
-// PARTIAL_DONE as well as DONE.
-
+// ─── Close ticket ─────────────────────────────────────────────────────────────
 export const CloseTicketDto = z.object({
   callOutcome: z
     .string({ error: "Call outcome is required" })
@@ -118,12 +106,9 @@ export const CloseTicketDto = z.object({
     .min(5)
     .max(500)
     .trim(),
-  proofPhotoUrls: z
-    .array(z.string().min(1, "Proof photo path is required"))
-    .default([]),
+  proofPhotoUrls: z.array(z.string().min(1)).default([]),
   note: z.string().max(500).trim().optional(),
 });
-
 export type CloseTicketDtoType = z.infer<typeof CloseTicketDto>;
 
 // ─── List query ───────────────────────────────────────────────────────────────
@@ -134,6 +119,9 @@ export const TicketListQueryDto = z
     status: z.enum(TicketStatus).optional(),
     priority: z.enum(TicketPriority).optional(),
     search: z.string().trim().optional(),
+    productCategoryId: z.string().optional(),
+    jobTypeId: z.string().optional(),
+    technicianId: z.string().optional(),
     fromDate: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, "fromDate must be YYYY-MM-DD")
@@ -150,7 +138,6 @@ export const TicketListQueryDto = z
       ? new Date(new Date(raw.toDate).setHours(23, 59, 59, 999))
       : undefined,
   }));
-
 export type TicketListQueryDtoType = z.infer<typeof TicketListQueryDto>;
 
 // ─── Param ────────────────────────────────────────────────────────────────────

@@ -1,7 +1,6 @@
 import React from "react";
 import {
   Card,
-  Row,
   Col,
   Typography,
   Tag,
@@ -12,8 +11,14 @@ import {
   Avatar,
   Divider,
   Flex,
+  Space,
 } from "antd";
-import { EditOutlined, UserOutlined } from "@ant-design/icons";
+import {
+  EditOutlined,
+  PhoneOutlined,
+  MailOutlined,
+  HomeOutlined,
+} from "@ant-design/icons";
 import { useParams, useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 
@@ -22,18 +27,26 @@ import PageShell from "@layouts/PageShell";
 import { useGetTechnicianQuery } from "@redux/api/technicianApi";
 
 const { Title, Text } = Typography;
-const PRIMARY_COLOR = "#1e88e5";
+
+const THEME = {
+  primary: "#701a40",
+  borderRadius: 16,
+};
+
 export default function TechnicianDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { data: technician, isFetching } = useGetTechnicianQuery(id);
+
+  // Destructure data correctly - backend returns { success, message, data: { ... } }
+  const { data: response, isFetching } = useGetTechnicianQuery(id);
+  const tech = response;
 
   if (isFetching) {
     return (
       <AppLayout>
-        <div style={{ padding: "100px 0", textAlign: "center" }}>
-          <Spin size="large" tip="Fetching technician records..." />
-        </div>
+        <Flex align="center" justify="center" style={{ minHeight: "60vh" }}>
+          <Spin size="large" tip="Fetching technician profile..." />
+        </Flex>
       </AppLayout>
     );
   }
@@ -42,61 +55,84 @@ export default function TechnicianDetails() {
     {
       key: "1",
       label: "Full Name",
-      children: technician?.fullName,
-      span: { xs: 3, sm: 1.5, md: 1 },
+      children: <Text strong>{tech?.fullName}</Text>,
     },
     {
       key: "2",
       label: "Technician ID",
-      children: <Text copyable>{technician?.techId}</Text>,
-      span: { xs: 3, sm: 1.5, md: 1 },
+      children: (
+        <Tag color="default" style={{ fontWeight: "bold" }}>
+          {tech?.techId}
+        </Tag>
+      ),
     },
     {
       key: "3",
       label: "Status",
       children: (
         <Badge
-          status={technician?.isActive ? "success" : "error"}
-          text={technician?.isActive ? "Active Account" : "Inactive"}
+          status={tech?.isActive ? "success" : "error"}
+          text={tech?.isActive ? "Active Account" : "Inactive"}
         />
       ),
-      span: { xs: 3, sm: 1.5, md: 1 },
     },
     {
       key: "4",
       label: "Phone Number",
-      children: technician?.phone,
-      span: { xs: 3, sm: 1.5, md: 1 },
+      children: (
+        <Space>
+          <PhoneOutlined style={{ color: "#8c8c8c" }} />
+          <Text copyable>{tech?.phone}</Text>
+        </Space>
+      ),
     },
     {
       key: "5",
       label: "Email Address",
-      children: technician?.email,
-      span: { xs: 3, sm: 1.5, md: 2 },
+      children: (
+        <Space>
+          <MailOutlined style={{ color: "#8c8c8c" }} />
+          <Text copyable>{tech?.email}</Text>
+        </Space>
+      ),
     },
     {
       key: "6",
       label: "PAN Number",
       children: (
-        <Tag color="blue">{technician?.panNumber || "Not Provided"}</Tag>
+        <Tag color="blue" style={{ textTransform: "uppercase" }}>
+          <Text copyable textTransform>
+            {tech?.panNumber || "Not Provided"}
+          </Text>
+        </Tag>
       ),
     },
     {
       key: "7",
       label: "City / Region",
-      children: technician?.city,
+      children: tech?.city,
     },
     {
       key: "8",
       label: "Joined Date",
-      children: technician?.joinDate
-        ? dayjs(technician.joinDate).format("DD MMMM YYYY")
+      children: tech?.joinDate
+        ? dayjs(tech.joinDate).format("DD MMMM YYYY")
         : "—",
     },
     {
       key: "9",
+      label: "Date of Birth",
+      children: tech?.dob ? dayjs(tech.dob).format("DD MMMM YYYY") : "—",
+    },
+    {
+      key: "10",
       label: "Current Address",
-      children: technician?.address || "No address on file",
+      children: (
+        <Flex gap={8}>
+          <HomeOutlined style={{ color: "#8c8c8c", marginTop: 4 }} />
+          <Text>{tech?.address || "No address on file"}</Text>
+        </Flex>
+      ),
       span: 3,
     },
   ];
@@ -105,7 +141,7 @@ export default function TechnicianDetails() {
     <AppLayout>
       <PageShell
         title="Technician Profile"
-        subtitle="View comprehensive details and history"
+        subtitle="Comprehensive view of service staff details"
         backPath="/super-admin/technicians"
         extra={[
           <Button
@@ -113,7 +149,11 @@ export default function TechnicianDetails() {
             type="primary"
             icon={<EditOutlined />}
             onClick={() => navigate(`/super-admin/technicians/edit/${id}`)}
-            style={{ background: "#701a40", borderRadius: 8 }}
+            style={{
+              background: THEME.primary,
+              borderRadius: 8,
+              border: "none",
+            }}
           >
             Edit Profile
           </Button>,
@@ -123,39 +163,49 @@ export default function TechnicianDetails() {
           <Card
             bordered={false}
             style={{
-              borderRadius: 16,
-              boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
+              borderRadius: THEME.borderRadius,
+              boxShadow: "0 4px 12px rgba(0,0,0,0.03)",
             }}
           >
+            {/* Profile Header */}
             <Flex align="center" gap={20} style={{ marginBottom: 24 }}>
               <Avatar
                 style={{
-                  backgroundColor: technician?.isActive
-                    ? "#1677ff" // AntD primary blue
-                    : "#f0f0f0",
-                  color: technician?.isActive ? "#fff" : "#8c8c8c",
-                  verticalAlign: "middle",
+                  backgroundColor: tech?.isActive ? THEME.primary : "#f5f5f5",
+                  color: tech?.isActive ? "#fff" : "#bfbfbf",
+                  fontSize: 24,
+                  fontWeight: "bold",
                 }}
-                size={48}
+                size={80}
               >
-                {technician?.fullName?.charAt(0).toUpperCase()}
+                {tech?.fullName?.charAt(0).toUpperCase()}
               </Avatar>
               <div>
-                <Title level={3} style={{ margin: 0 }}>
-                  {technician?.fullName}
+                <Title level={2} style={{ margin: 0 }}>
+                  {tech?.fullName}
                 </Title>
-                <Text type="secondary">
-                  {technician?.techId} • Registered Technician
-                </Text>
+                <Flex gap={8} align="center">
+                  <Text type="secondary" style={{ fontSize: 16 }}>
+                    {tech?.techId}
+                  </Text>
+                  <Divider type="vertical" />
+                  <Tag color={tech?.isActive ? "green" : "red"}>
+                    {tech?.isActive ? "Verified" : "Pending"}
+                  </Tag>
+                </Flex>
               </div>
             </Flex>
 
             <Divider />
 
             <Descriptions
-              title="Professional Information"
+              title={
+                <Text strong style={{ fontSize: 18 }}>
+                  System Information
+                </Text>
+              }
               bordered
-              column={{ xxl: 3, xl: 3, lg: 3, md: 3, sm: 2, xs: 1 }}
+              column={{ xxl: 3, xl: 3, lg: 2, md: 2, sm: 1, xs: 1 }}
               items={items}
             />
           </Card>

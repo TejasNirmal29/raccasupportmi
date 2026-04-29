@@ -116,7 +116,7 @@ class AuthRepository {
     const log = await prisma.clockLog.upsert({
       where: { technicianId_date: { technicianId, date: today } },
       update: {},
-      create: { technicianId, date: today, clockIn: new Date() },
+      create: { technicianId, date: today, clockIn: new Date(), isOpen: true },
       select: { id: true, clockIn: true, date: true },
     });
     return log;
@@ -124,11 +124,11 @@ class AuthRepository {
 
   async findOpenClockLogForToday(
     technicianId: string,
-  ): Promise<{ id: string; clockIn: Date } | null> {
+  ): Promise<{ id: string; clockIn: Date, date: Date } | null> {
     const today = new Date(new Date().toISOString().slice(0, 10));
     return prisma.clockLog.findFirst({
       where: { technicianId, date: today, clockOut: null },
-      select: { id: true, clockIn: true },
+      select: { id: true, clockIn: true, date: true },
     });
   }
 
@@ -137,7 +137,7 @@ class AuthRepository {
   ): Promise<{ clockIn: Date; clockOut: Date }> {
     return prisma.clockLog.update({
       where: { id: clockLogId },
-      data: { clockOut: new Date() },
+      data: { clockOut: new Date(), isOpen: false },
       select: { clockIn: true, clockOut: true },
     }) as Promise<{ clockIn: Date; clockOut: Date }>;
   }

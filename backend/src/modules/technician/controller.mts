@@ -3,6 +3,7 @@ import technicianService from "./service.mts";
 import HttpResponse from "@/utils/response.mts";
 import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
 import { TechnicianFilters } from "./interface.mts";
+import { AppError } from "@/middlewares/error.middleware.mjs";
 
 class TechnicianController {
   getOptions = async (req: Request, res: Response) => {
@@ -17,7 +18,15 @@ class TechnicianController {
   };
 
   getById = async (req: Request, res: Response) => {
-    const data = await technicianService.getById(req.parsedParams.id as string);
+    const user = (req as AuthRequest).user;
+    const id = req.parsedParams.id as string;
+
+    // Technicians can only fetch their own profile
+    if (user.role === "TECHNICIAN" && user.id !== id) {
+      throw new AppError("Forbidden", 403);
+    }
+
+    const data = await technicianService.getById(id);
     HttpResponse.ok(res, data, "Technician fetched");
   };
 
@@ -47,6 +56,14 @@ class TechnicianController {
       req.ip,
     );
     HttpResponse.ok(res, null, "Technician deleted");
+  };
+  bulkCreate = async (req: Request, res: Response) => {
+    const data = await technicianService.bulkCreate(
+      req.body,
+      (req as AuthRequest).user,
+      req.ip,
+    );
+    HttpResponse.created(res, data, `${data.created} technician(s) created`);
   };
 }
 

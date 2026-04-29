@@ -1,9 +1,13 @@
 // src/modules/reports/reports.dto.mts
 import { z } from "zod";
 import {
-  startOfDay, endOfDay, subDays,
-  startOfWeek, endOfWeek,
-  startOfMonth, endOfMonth,
+  startOfDay,
+  endOfDay,
+  subDays,
+  startOfWeek,
+  endOfWeek,
+  startOfMonth,
+  endOfMonth,
 } from "date-fns";
 
 // ─── Preset resolver ──────────────────────────────────────────────────────────
@@ -11,64 +15,135 @@ import {
 export function resolvePreset(preset: string): { from: Date; to: Date } {
   const now = new Date();
   switch (preset) {
-    case "today":        return { from: startOfDay(now), to: endOfDay(now) };
-    case "yesterday":    { const d = subDays(now, 1); return { from: startOfDay(d), to: endOfDay(d) }; }
-    case "this_week":    return { from: startOfWeek(now, { weekStartsOn: 1 }), to: endOfWeek(now, { weekStartsOn: 1 }) };
-    case "last_week":    { const d = subDays(now, 7); return { from: startOfWeek(d, { weekStartsOn: 1 }), to: endOfWeek(d, { weekStartsOn: 1 }) }; }
-    case "this_month":   return { from: startOfMonth(now), to: endOfMonth(now) };
-    case "last_month":   { const d = subDays(startOfMonth(now), 1); return { from: startOfMonth(d), to: endOfMonth(d) }; }
-    default:             return { from: startOfDay(now), to: endOfDay(now) };
+    case "today":
+      return { from: startOfDay(now), to: endOfDay(now) };
+    case "yesterday": {
+      const d = subDays(now, 1);
+      return { from: startOfDay(d), to: endOfDay(d) };
+    }
+    case "this_week":
+      return {
+        from: startOfWeek(now, { weekStartsOn: 1 }),
+        to: endOfWeek(now, { weekStartsOn: 1 }),
+      };
+    case "last_week": {
+      const d = subDays(now, 7);
+      return {
+        from: startOfWeek(d, { weekStartsOn: 1 }),
+        to: endOfWeek(d, { weekStartsOn: 1 }),
+      };
+    }
+    case "this_month":
+      return { from: startOfMonth(now), to: endOfMonth(now) };
+    case "last_month": {
+      const d = subDays(startOfMonth(now), 1);
+      return { from: startOfMonth(d), to: endOfMonth(d) };
+    }
+    default:
+      // FIX: throw instead of silently falling back to "today" — an unknown
+      // preset reaching here means validation failed to catch it, which is a
+      // programming error that should surface loudly rather than hiding.
+      throw new Error(`Unknown preset: "${preset}"`);
   }
 }
 
 // ─── Shared Zod helpers ───────────────────────────────────────────────────────
 
-const isoDate = z.string().datetime({ offset: true }).transform((v) => new Date(v)).optional();
+const isoDate = z
+  .string()
+  .datetime({ offset: true })
+  .transform((v) => new Date(v))
+  .optional();
 
+// FIX: guard against NaN — parseInt("abc") === NaN which passes z.string()
+// transform but then fails z.number() with an unhelpful "Expected number" error.
+// Validate that the raw string looks like a positive integer first.
 const positiveInt = (def: number, max = 100) =>
-  z.string().optional()
-    .transform((v) => (v !== undefined ? parseInt(v, 10) : def))
-    .pipe(z.number().int().positive().max(max));
+  z
+    .string()
+    .optional()
+    .transform((v) => {
+      if (v === undefined) return def;
+      const n = parseInt(v, 10);
+      // Return NaN through so the subsequent .pipe validation can produce a
+      // clear, field-level error message instead of a type crash.
+      return Number.isNaN(n) ? NaN : n;
+    })
+    .pipe(
+      z
+        .number()
+        .int("Must be an integer")
+        .positive("Must be positive")
+        .max(max, `Cannot exceed ${max}`),
+    );
 
-export const PresetEnum = z.enum(["today","yesterday","this_week","last_week","this_month","last_month"]).optional();
+export const PresetEnum = z
+  .enum([
+    "today",
+    "yesterday",
+    "this_week",
+    "last_week",
+    "this_month",
+    "last_month",
+  ])
+  .optional();
 
 // ─── Tech Report Query ────────────────────────────────────────────────────────
 
-export const TechReportQueryDto = z.object({
-  preset:       PresetEnum,
-  from:         isoDate,
-  to:           isoDate,
-  technicianId: z.string().cuid().optional(),
-  city:         z.string().min(1).max(100).optional(),
-  search:       z.string().min(1).max(100).optional(),
-  page:         positiveInt(1),
-  limit:        positiveInt(20),
-}).refine((d) => !(d.from && d.to && d.from > d.to), { message: "'from' must be before 'to'", path: ["from"] });
+export const TechReportQueryDto = z
+  .object({
+    preset: PresetEnum,
+    from: isoDate,
+    to: isoDate,
+    technicianId: z.string().cuid().optional(),
+    city: z.string().min(1).max(100).optional(),
+    search: z.string().min(1).max(100).optional(),
+    page: positiveInt(1),
+    limit: positiveInt(20),
+  })
+  .refine((d) => !(d.from && d.to && d.from > d.to), {
+    message: "'from' must be before 'to'",
+    path: ["from"],
+  });
 
 export type TechReportQueryDtoType = z.infer<typeof TechReportQueryDto>;
 
 // ─── Overview Query ───────────────────────────────────────────────────────────
 
-export const OverviewQueryDto = z.object({
-  preset: PresetEnum,
-  from:   isoDate,
-  to:     isoDate,
-}).refine((d) => !(d.from && d.to && d.from > d.to), { message: "'from' must be before 'to'", path: ["from"] });
+export const OverviewQueryDto = z
+  .object({
+    preset: PresetEnum,
+    from: isoDate,
+    to: isoDate,
+    date: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD")
+      .optional(),
+  })
+  .refine((d) => !(d.from && d.to && d.from > d.to), {
+    message: "'from' must be before 'to'",
+    path: ["from"],
+  });
 
 export type OverviewQueryDtoType = z.infer<typeof OverviewQueryDto>;
 
 // ─── Customer Report Query ────────────────────────────────────────────────────
 
-export const CustomerReportQueryDto = z.object({
-  preset:      PresetEnum,
-  from:        isoDate,
-  to:          isoDate,
-  customerId:  z.string().cuid().optional(),
-  city:        z.string().min(1).max(100).optional(),
-  search:      z.string().min(1).max(100).optional(),
-  categoryId:  z.string().cuid().optional(),
-  page:        positiveInt(1),
-  limit:       positiveInt(20),
-}).refine((d) => !(d.from && d.to && d.from > d.to), { message: "'from' must be before 'to'", path: ["from"] });
+export const CustomerReportQueryDto = z
+  .object({
+    preset: PresetEnum,
+    from: isoDate,
+    to: isoDate,
+    customerId: z.string().cuid().optional(),
+    city: z.string().min(1).max(100).optional(),
+    search: z.string().min(1).max(100).optional(),
+    categoryId: z.string().cuid().optional(),
+    page: positiveInt(1),
+    limit: positiveInt(20),
+  })
+  .refine((d) => !(d.from && d.to && d.from > d.to), {
+    message: "'from' must be before 'to'",
+    path: ["from"],
+  });
 
 export type CustomerReportQueryDtoType = z.infer<typeof CustomerReportQueryDto>;

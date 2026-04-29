@@ -1,5 +1,4 @@
 // src/modules/customer/service.mts
-import { AuditAction } from "@prisma/client.ts";
 import { prisma } from "@/lib/prisma.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import AuditService from "@/utils/audit.service.mts";
@@ -17,9 +16,10 @@ import type {
   CustomerListQueryDtoType,
 } from "./dto.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
-import { log } from "console";
+import { AuditAction, ActorType } from "@prisma/client.ts";
 
 class CustomerService {
+  // ─── Search ───────────────────────────────────────────────────────────────
   async searchCustomers(
     q: string,
     limit: number,
@@ -28,7 +28,6 @@ class CustomerService {
   }
 
   // ─── Helpers ──────────────────────────────────────────────────────────────
-
   private async ensureExists(id: string): Promise<ICustomer> {
     const customer = await customerRepository.findById(id);
     if (!customer) throw new AppError("Customer not found", 404);
@@ -38,14 +37,25 @@ class CustomerService {
   private async ensureCategoryExists(categoryId: string): Promise<string> {
     const cat = await prisma.customerCategory.findUnique({
       where: { id: categoryId },
-      select: { id: true, prefix: true },
+      select: { id: true },
     });
     if (!cat) throw new AppError("Company category not found", 404);
-    return cat.prefix;
+    return cat.id;
+  }
+
+  // Resolves a CustomerType and returns it with the allowsProductCategory flag.
+  private async resolveCustomerType(
+    customerTypeId: string,
+  ): Promise<{ id: string; allowsProductCategory: boolean }> {
+    const type = await prisma.customerType.findUnique({
+      where: { id: customerTypeId },
+      select: { id: true, allowsProductCategory: true },
+    });
+    if (!type) throw new AppError("Customer type not found", 404);
+    return type;
   }
 
   private async generateCustomerId(): Promise<string> {
-    // Atomic increment via upsert on IdCounter
     const counter = await prisma.idCounter.upsert({
       where: { prefix: "CUS" },
       update: { lastValue: { increment: 1 } },
@@ -54,7 +64,7 @@ class CustomerService {
     return `CUS-${String(counter.lastValue).padStart(4, "0")}`;
   }
 
-  // ─── List ────────────────────────────────────────────────────────────────
+  // ─── List ─────────────────────────────────────────────────────────────────
   async getAllCustomers(
     query: CustomerListQueryDtoType,
   ): Promise<PaginatedCustomers> {
@@ -64,6 +74,7 @@ class CustomerService {
       search: query.search,
       city: query.city,
       categoryId: query.categoryId,
+      customerTypeId: query.customerTypeId,
       isActive: query.isActive,
     });
   }
@@ -82,15 +93,16 @@ class CustomerService {
     actor: JWTPayload,
     ip?: string,
   ): Promise<ICustomer> {
-    // Validate category & generate ID
-
     const customerId = await this.generateCustomerId();
+
+    // Resolve the customer type — determines whether product categories are allowed
+    const customerType = await this.resolveCustomerType(dto.customerTypeId);
 
     // GST uniqueness check
     if (dto.gstNumber) {
       const existing = await prisma.customer.findUnique({
         where: { gstNumber: dto.gstNumber },
-        select: { id: true, isActive: true },
+        select: { id: true },
       });
       if (existing) {
         throw new AppError(
@@ -99,7 +111,12 @@ class CustomerService {
         );
       }
     }
-log("Creating customer with categoryId:", dto.categoryId);
+
+    // Guard: only pass productCategoryIds when the type allows it
+    const productCategoryIds = customerType.allowsProductCategory
+      ? (dto.productCategoryIds ?? [])
+      : [];
+
     const customer = await customerRepository.create({
       customerId,
       companyName: dto.companyName,
@@ -108,19 +125,25 @@ log("Creating customer with categoryId:", dto.categoryId);
       pocEmail: dto.pocEmail,
       city: dto.city,
       address: dto.address,
+      gmapLink: dto.gmapLink,
       gstNumber: dto.gstNumber,
       gstImageUrl: dto.gstImageUrl,
       categoryId: dto.categoryId,
+      customerTypeId: dto.customerTypeId,
+      productCategoryIds,
     });
 
     void AuditService.log({
       action: AuditAction.CUSTOMER_CREATED,
       entityType: "Customer",
       entityId: customer.id,
-      performedById: actor.id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
+      performedByUserId: actor.id,
       detail: {
         companyName: customer.companyName,
         customerId: customer.customerId,
+        customerTypeId: customer.customerTypeId,
       },
       ipAddress: ip,
     }).catch((err) => console.error("[audit] CUSTOMER_CREATED failed:", err));
@@ -136,7 +159,7 @@ log("Creating customer with categoryId:", dto.categoryId);
     ip?: string,
   ): Promise<ICustomer> {
     const existing = await this.ensureExists(id);
-    console.log("Creating customer with categoryId:", dto);
+
     if (dto.categoryId) await this.ensureCategoryExists(dto.categoryId);
 
     // GST uniqueness check on change
@@ -153,14 +176,51 @@ log("Creating customer with categoryId:", dto.categoryId);
       }
     }
 
+    // ── Product category M2M guard ──────────────────────────────────────────
+    // Determine the effective CustomerType AFTER this update so we can decide
+    // whether to allow, preserve, or clear productCategories.
+    let productCategoryIds: string[] | undefined;
+
+    const effectiveTypeId = dto.customerTypeId ?? existing.customerTypeId;
+
+    if (dto.customerTypeId || dto.productCategoryIds !== undefined) {
+      // Need to resolve the effective type to check allowsProductCategory
+      const effectiveType = dto.customerTypeId
+        ? await this.resolveCustomerType(dto.customerTypeId)
+        : existing.customerType;
+
+      if (effectiveType.allowsProductCategory) {
+        // If productCategoryIds is supplied, use it; otherwise leave M2M untouched
+        productCategoryIds = dto.productCategoryIds;
+      } else {
+        // Type does not allow product categories — clear all existing links
+        productCategoryIds = [];
+      }
+    } else {
+      // No type change and no explicit productCategoryIds → leave M2M alone
+      productCategoryIds = undefined;
+    }
+
     const gstFileWillChange =
       !!dto.gstImageUrl &&
       !!existing.gstImageUrl &&
       dto.gstImageUrl !== existing.gstImageUrl;
 
     const updated = await customerRepository.update(id, {
-      ...dto,
-      ...(dto.gstImageUrl && { gstImageUrl: dto.gstImageUrl }),
+      companyName: dto.companyName,
+      pocName: dto.pocName,
+      pocPhone: dto.pocPhone,
+      pocEmail: dto.pocEmail,
+      city: dto.city,
+      address: dto.address,
+      gmapLink: dto.gmapLink,
+      portalEnabled: dto.portalEnabled,
+      gstNumber: dto.gstNumber,
+      gstImageUrl: dto.gstImageUrl,
+      isActive: dto.isActive,
+      categoryId: dto.categoryId,
+      customerTypeId: dto.customerTypeId,
+      productCategoryIds,
     });
 
     if (gstFileWillChange) deleteGstFile(existing.gstImageUrl!);
@@ -169,7 +229,9 @@ log("Creating customer with categoryId:", dto.categoryId);
       action: AuditAction.CUSTOMER_UPDATED,
       entityType: "Customer",
       entityId: id,
-      performedById: actor.id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
+      performedByUserId: actor.id,
       detail: { changes: dto },
       ipAddress: ip,
     }).catch((err) => console.error("[audit] CUSTOMER_UPDATED failed:", err));
@@ -178,8 +240,6 @@ log("Creating customer with categoryId:", dto.categoryId);
   }
 
   // ─── Delete ───────────────────────────────────────────────────────────────
-  // Hard-delete guard: only isSystemAdmin actors may delete.
-  // Enforced here AND at router level via requireSystemAdmin.
   async deleteCustomer(
     id: string,
     actor: JWTPayload,
@@ -204,7 +264,7 @@ log("Creating customer with categoryId:", dto.categoryId);
       );
     }
 
-    await customerRepository.softDelete(id);
+    await customerRepository.hardDelete(id);
 
     if (existing.gstImageUrl) deleteGstFile(existing.gstImageUrl);
 
@@ -212,7 +272,9 @@ log("Creating customer with categoryId:", dto.categoryId);
       action: AuditAction.CUSTOMER_DELETED,
       entityType: "Customer",
       entityId: id,
-      performedById: actor.id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
+      performedByUserId: actor.id,
       detail: { companyName: existing.companyName },
       ipAddress: ip,
     }).catch((err) => console.error("[audit] CUSTOMER_DELETED failed:", err));

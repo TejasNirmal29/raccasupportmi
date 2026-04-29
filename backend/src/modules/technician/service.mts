@@ -2,14 +2,16 @@ import { prisma } from "@/lib/prisma.mts";
 import BcryptService from "@/lib/brcypt.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import AuditService from "@/utils/audit.service.mts";
-import { AuditAction } from "@prisma/client.ts";
+import { AuditAction, ActorType } from "@prisma/client.ts";
 import technicianRepository from "./repository.mts";
 import type {
   CreateTechnicianDtoType,
   UpdateTechnicianDtoType,
   TechnicianListQueryDtoType,
+  BulkCreateTechnicianDtoType
 } from "./dto.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
+import { Prisma } from "@prisma/client.ts";
 
 class TechnicianService {
   async getOptions() {
@@ -31,36 +33,39 @@ class TechnicianService {
       dto.phone,
     );
     if (exists) throw new AppError("Email or phone already in use", 409);
+    const passwordHash = await BcryptService.hashPassword(dto.password);
 
-    // Generate techId inside a transaction to prevent race conditions
-    const techId = await prisma.$transaction(async (tx) => {
+    const tech = await prisma.$transaction(async (tx) => {
       const counter = await tx.idCounter.upsert({
         where: { prefix: "TECH" },
         update: { lastValue: { increment: 1 } },
         create: { prefix: "TECH", lastValue: 1 },
         select: { lastValue: true },
       });
-      return `TECH-${String(counter.lastValue).padStart(4, "0")}`;
-    });
+      const techId = `TECH-${String(counter.lastValue).padStart(4, "0")}`;
 
-    const passwordHash = await BcryptService.hashPassword(dto.password);
-
-    const tech = await technicianRepository.create({
-      techId,
-      fullName: dto.fullName,
-      phone: dto.phone,
-      email: dto.email,
-      city: dto.city,
-      panNumber: dto.panNumber,
-      address: dto.address,
-      passwordHash,
+      return tx.technician.create({
+        data: {
+          techId,
+          fullName: dto.fullName,
+          phone: dto.phone,
+          email: dto.email,
+          city: dto.city,
+          panNumber: dto.panNumber,
+          address: dto.address,
+          passwordHash,
+          joinDate: dto.joinDate,
+          dob: dto.dob, // ← add this
+        },
+      });
     });
 
     void AuditService.log({
       action: AuditAction.TECHNICIAN_CREATED,
       entityType: "Technician",
       entityId: tech.id,
-      performedById: actor.id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
       detail: { techId: tech.techId, email: tech.email },
       ipAddress: ip,
     }).catch(console.error);
@@ -74,7 +79,7 @@ class TechnicianService {
     actor: JWTPayload,
     ip?: string,
   ) {
-    await this.getById(id); 
+    await this.getById(id);
 
     if (dto.email || dto.phone) {
       const conflict = await technicianRepository.findByEmailOrPhone(
@@ -85,13 +90,15 @@ class TechnicianService {
       if (conflict) throw new AppError("Email or phone already in use", 409);
     }
 
-    const updateData: Record<string, unknown> = {
-      ...(dto.fullName && { fullName: dto.fullName }),
-      ...(dto.phone && { phone: dto.phone }),
-      ...(dto.email && { email: dto.email }),
-      ...(dto.city && { city: dto.city }),
-      ...(dto.panNumber !== undefined && { panNumber: dto.panNumber }),
-      ...(dto.address !== undefined && { address: dto.address }),
+    const updateData: Prisma.TechnicianUpdateInput = {
+      ...(dto.fullName !== undefined && { fullName: dto.fullName }),
+      ...(dto.phone !== undefined && { phone: dto.phone }),
+      ...(dto.email !== undefined && { email: dto.email }),
+      ...(dto.city !== undefined && { city: dto.city }),
+      ...(dto.panNumber !== undefined && { panNumber: dto.panNumber ?? null }),
+      ...(dto.address !== undefined && { address: dto.address ?? null }),
+      ...(dto.joinDate !== undefined && { joinDate: dto.joinDate }),
+      ...(dto.dob !== undefined && { dob: dto.dob ?? null }),
     };
 
     if (dto.password) {
@@ -106,7 +113,8 @@ class TechnicianService {
       action: AuditAction.TECHNICIAN_UPDATED,
       entityType: "Technician",
       entityId: id,
-      performedById: actor.id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
       detail: { fields: Object.keys(dto) },
       ipAddress: ip,
     }).catch(console.error);
@@ -131,9 +139,103 @@ class TechnicianService {
       action: AuditAction.TECHNICIAN_DELETED,
       entityType: "Technician",
       entityId: id,
-      performedById: actor.id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
       ipAddress: ip,
     }).catch(console.error);
+  }
+  async bulkCreate(
+    dto: BulkCreateTechnicianDtoType,
+    actor: JWTPayload,
+    ip?: string,
+  ) {
+    const emails = dto.technicians.map((t) => t.email);
+    const phones = dto.technicians.map((t) => t.phone);
+
+    // 1. Check for duplicates within the payload itself
+    const uniqueEmails = new Set(emails);
+    const uniquePhones = new Set(phones);
+    if (uniqueEmails.size !== emails.length) {
+      throw new AppError(
+        "Duplicate emails found within the upload payload",
+        422,
+      );
+    }
+    if (uniquePhones.size !== phones.length) {
+      throw new AppError(
+        "Duplicate phones found within the upload payload",
+        422,
+      );
+    }
+
+    // 2. Check for conflicts against existing DB records
+    const conflicts = await technicianRepository.findAllByEmailsOrPhones(
+      emails,
+      phones,
+    );
+    if (conflicts.length > 0) {
+      const conflictingEmails = conflicts
+        .filter((c) => emails.includes(c.email))
+        .map((c) => c.email);
+      const conflictingPhones = conflicts
+        .filter((c) => phones.includes(c.phone))
+        .map((c) => c.phone);
+      throw new AppError(
+        `Conflicts with existing records — emails: [${conflictingEmails.join(", ")}], phones: [${conflictingPhones.join(", ")}]`,
+        409,
+      );
+    }
+
+    // 3. Hash all passwords + generate IDs inside a single transaction
+    const records = await prisma.$transaction(async (tx) => {
+      const counter = await tx.idCounter.upsert({
+        where: { prefix: "TECH" },
+        update: { lastValue: { increment: dto.technicians.length } },
+        create: { prefix: "TECH", lastValue: dto.technicians.length },
+        select: { lastValue: true },
+      });
+
+      // IDs are assigned in reverse so the first item in the array
+      // gets the lowest sequential ID
+      const lastValue = counter.lastValue;
+      const firstValue = lastValue - dto.technicians.length + 1;
+
+      return Promise.all(
+        dto.technicians.map(async (t, i) => {
+          const passwordHash = await BcryptService.hashPassword(t.password);
+          const techId = `TECH-${String(firstValue + i).padStart(4, "0")}`;
+          return {
+            techId,
+            fullName: t.fullName,
+            phone: t.phone,
+            email: t.email,
+            city: t.city,
+            panNumber: t.panNumber,
+            address: t.address,
+            passwordHash,
+            joinDate: t.joinDate ?? new Date(),
+            dob: t.dob,
+          };
+        }),
+      );
+    });
+
+    const result = await technicianRepository.bulkCreate(records);
+
+    void AuditService.log({
+      action: AuditAction.TECHNICIAN_CREATED,
+      entityType: "Technician",
+      entityId: "BULK",
+      actorName: actor.name,
+      actorType: ActorType.USER,
+      detail: {
+        count: result.count,
+        emails,
+      },
+      ipAddress: ip,
+    }).catch(console.error);
+
+    return { created: result.count };
   }
 }
 

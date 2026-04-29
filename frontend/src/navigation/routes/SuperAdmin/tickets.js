@@ -26,12 +26,7 @@ const superAdminTicketsRoutes = [
     protected: true,
     role: Constants.Role.SUPER_ADMIN,
   },
-  {
-    path: "/super-admin/all-calls/:id/status",
-    component: lazy(() => import("@views/SuperAdmin/Tickets/UpdateTicketStatus")),
-    protected: true,
-    role: Constants.Role.SUPER_ADMIN,
-  },
+  
 ];
 
 export default superAdminTicketsRoutes;

@@ -55,9 +55,13 @@ export const ModelName = {
   User: 'User',
   Technician: 'Technician',
   ClockLog: 'ClockLog',
+  CustomerType: 'CustomerType',
   CustomerCategory: 'CustomerCategory',
   Customer: 'Customer',
   ProductCategory: 'ProductCategory',
+  IssueType: 'IssueType',
+  JobType: 'JobType',
+  Warranty: 'Warranty',
   Ticket: 'Ticket',
   TicketStatusHistory: 'TicketStatusHistory',
   TicketEscalation: 'TicketEscalation',
@@ -119,6 +123,7 @@ export const TechnicianScalarFieldEnum = {
   panNumber: 'panNumber',
   address: 'address',
   passwordHash: 'passwordHash',
+  dob: 'dob',
   isActive: 'isActive',
   tokenVersion: 'tokenVersion',
   joinDate: 'joinDate',
@@ -133,6 +138,7 @@ export const ClockLogScalarFieldEnum = {
   id: 'id',
   clockIn: 'clockIn',
   clockOut: 'clockOut',
+  isOpen: 'isOpen',
   date: 'date',
   technicianId: 'technicianId'
 } as const
@@ -140,10 +146,20 @@ export const ClockLogScalarFieldEnum = {
 export type ClockLogScalarFieldEnum = (typeof ClockLogScalarFieldEnum)[keyof typeof ClockLogScalarFieldEnum]
 
 
+export const CustomerTypeScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  allowsProductCategory: 'allowsProductCategory',
+  isSystem: 'isSystem',
+  isActive: 'isActive'
+} as const
+
+export type CustomerTypeScalarFieldEnum = (typeof CustomerTypeScalarFieldEnum)[keyof typeof CustomerTypeScalarFieldEnum]
+
+
 export const CustomerCategoryScalarFieldEnum = {
   id: 'id',
   name: 'name',
-  prefix: 'prefix',
   isDefault: 'isDefault',
   createdAt: 'createdAt'
 } as const
@@ -160,12 +176,16 @@ export const CustomerScalarFieldEnum = {
   pocEmail: 'pocEmail',
   city: 'city',
   address: 'address',
+  gmapLink: 'gmapLink',
   gstNumber: 'gstNumber',
   gstImageUrl: 'gstImageUrl',
   isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  categoryId: 'categoryId'
+  portalAccessToken: 'portalAccessToken',
+  portalEnabled: 'portalEnabled',
+  categoryId: 'categoryId',
+  customerTypeId: 'customerTypeId'
 } as const
 
 export type CustomerScalarFieldEnum = (typeof CustomerScalarFieldEnum)[keyof typeof CustomerScalarFieldEnum]
@@ -174,14 +194,59 @@ export type CustomerScalarFieldEnum = (typeof CustomerScalarFieldEnum)[keyof typ
 export const ProductCategoryScalarFieldEnum = {
   id: 'id',
   name: 'name',
-  isActive: 'isActive',
   isDefault: 'isDefault',
+  isOther: 'isOther',
+  sortOrder: 'sortOrder'
+} as const
+
+export type ProductCategoryScalarFieldEnum = (typeof ProductCategoryScalarFieldEnum)[keyof typeof ProductCategoryScalarFieldEnum]
+
+
+export const IssueTypeScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  isDefault: 'isDefault',
+  isOther: 'isOther',
   sortOrder: 'sortOrder',
+  productCategoryId: 'productCategoryId'
+} as const
+
+export type IssueTypeScalarFieldEnum = (typeof IssueTypeScalarFieldEnum)[keyof typeof IssueTypeScalarFieldEnum]
+
+
+export const JobTypeScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  isDefault: 'isDefault',
+  isOther: 'isOther',
+  sortOrder: 'sortOrder'
+} as const
+
+export type JobTypeScalarFieldEnum = (typeof JobTypeScalarFieldEnum)[keyof typeof JobTypeScalarFieldEnum]
+
+
+export const WarrantyScalarFieldEnum = {
+  id: 'id',
+  warrantyNo: 'warrantyNo',
+  status: 'status',
+  customerId: 'customerId',
+  productCategoryId: 'productCategoryId',
+  serialNumber: 'serialNumber',
+  description: 'description',
+  startDate: 'startDate',
+  periodYears: 'periodYears',
+  periodMonths: 'periodMonths',
+  expiresAt: 'expiresAt',
+  invoiceUrl: 'invoiceUrl',
+  createdByUserId: 'createdByUserId',
+  createdByTechId: 'createdByTechId',
+  createdByActorName: 'createdByActorName',
+  createdByActorType: 'createdByActorType',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
-export type ProductCategoryScalarFieldEnum = (typeof ProductCategoryScalarFieldEnum)[keyof typeof ProductCategoryScalarFieldEnum]
+export type WarrantyScalarFieldEnum = (typeof WarrantyScalarFieldEnum)[keyof typeof WarrantyScalarFieldEnum]
 
 
 export const TicketScalarFieldEnum = {
@@ -189,10 +254,18 @@ export const TicketScalarFieldEnum = {
   ticketNo: 'ticketNo',
   status: 'status',
   priority: 'priority',
+  source: 'source',
   customerId: 'customerId',
   secondaryPhone: 'secondaryPhone',
   productCategoryId: 'productCategoryId',
   otherProduct: 'otherProduct',
+  issueTypeId: 'issueTypeId',
+  otherIssue: 'otherIssue',
+  jobTypeId: 'jobTypeId',
+  otherJobType: 'otherJobType',
+  serialNumber: 'serialNumber',
+  warrantyId: 'warrantyId',
+  warrantyLinkStatus: 'warrantyLinkStatus',
   issueBrief: 'issueBrief',
   description: 'description',
   serviceLocation: 'serviceLocation',
@@ -248,7 +321,10 @@ export const AuditLogScalarFieldEnum = {
   detail: 'detail',
   ipAddress: 'ipAddress',
   createdAt: 'createdAt',
-  performedById: 'performedById',
+  performedByUserId: 'performedByUserId',
+  performedByTechId: 'performedByTechId',
+  actorName: 'actorName',
+  actorType: 'actorType',
   ticketId: 'ticketId'
 } as const
 

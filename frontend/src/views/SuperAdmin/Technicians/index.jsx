@@ -28,9 +28,9 @@ import {
 } from "@redux/api/technicianApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helper from "@helpers/common.js";
+
 const { Text } = Typography;
 
-// Configuration
 const THEME = {
   primary: "#701a40",
   danger: "#ff4d4f",
@@ -44,32 +44,31 @@ const TechnicianList = () => {
 
   // State
   const [search, setSearch] = useState("");
-  const [debouncedSearch] = useDebounce(search, 600); // 600ms is usually the sweet spot for UX
+  const [debouncedSearch] = useDebounce(search, 600);
   const [pagination, setPagination] = useState({ page: 1, limit: 10 });
 
-  // API Hooks
+  // API Hooks - Mapping to the search/pagination DTOs
   const { data: response, isFetching } = useListTechniciansQuery({
-    search: debouncedSearch,
+    search: debouncedSearch || undefined,
     page: pagination.page,
     limit: pagination.limit,
   });
 
-  const [deleteTechnician, { isLoading: isDeleting }] =
-    useDeleteTechnicianMutation();
+  const [deleteTechnician] = useDeleteTechnicianMutation();
 
   // Handlers
   const handleDelete = useCallback(
     async (id) => {
       try {
         await deleteTechnician(id).unwrap();
-        notify.success("success", {
-          message: "Technician deleted successfully",
-          description: "The technician has been removed from the system.",
+        notify("success", {
+          message: "Technician Deleted",
+          description: "The technician record has been removed successfully.",
         });
       } catch (error) {
-        notify.error("error", {
-          message: "Failed to delete technician",
-          description: Helper.getErrorMessage(error),
+        notify("error", {
+          message: "Delete Failed",
+          description: Helper.errorHandler(error),
         });
       }
     },
@@ -89,8 +88,8 @@ const TechnicianList = () => {
         dataIndex: "techId",
         key: "techId",
         fixed: "left",
-        width: 90,
-        render: (id) => <Text>{id}</Text>,
+        width: 100,
+        render: (id) => <Text strong>{id}</Text>,
       },
       {
         title: "Full Name",
@@ -103,14 +102,9 @@ const TechnicianList = () => {
         title: "Phone",
         dataIndex: "phone",
         key: "phone",
-        width: 100,
-        // Responsive: Only show on screens medium and larger
+        width: 120,
         responsive: ["md"],
-        render: (phone) => (
-          <Text style={{ fontSize: "13px" }} copyable>
-            {phone}
-          </Text>
-        ),
+        render: (phone) => <Text style={{ fontSize: "13px" }}>{phone}</Text>,
       },
       {
         title: "Email",
@@ -119,7 +113,7 @@ const TechnicianList = () => {
         width: 200,
         responsive: ["lg"],
         render: (email) => (
-          <Text style={{ fontSize: "13px" }} copyable>
+          <Text style={{ fontSize: "13px" }} type="secondary">
             {email}
           </Text>
         ),
@@ -128,29 +122,14 @@ const TechnicianList = () => {
         title: "City",
         dataIndex: "city",
         key: "city",
-        width: 120,
+        width: 150,
         render: (city) => <Text type="secondary">{city}</Text>,
-      },
-      {
-        title: "PAN Number",
-        dataIndex: "panNumber",
-        key: "panNumber",
-        width: 90,
-        responsive: ["xl"],
-        render: (pan) =>
-          pan ? (
-            <Text style={{ fontSize: "13px" }} copyable>
-              {pan}
-            </Text>
-          ) : (
-            <Text type="disabled">—</Text>
-          ),
       },
       {
         title: "Join Date",
         dataIndex: "joinDate",
         key: "joinDate",
-        width: 80,
+        width: 120,
         responsive: ["lg"],
         render: (date) => (
           <Text style={{ fontSize: "13px" }}>
@@ -158,14 +137,15 @@ const TechnicianList = () => {
           </Text>
         ),
       },
+
       {
         title: "Status",
         dataIndex: "isActive",
         key: "status",
-        width: 60,
+        width: 100,
         align: "center",
         render: (active) => (
-          <Tag color={active ? "success" : "error"}>
+          <Tag color={active ? "green" : "red"} style={{ borderRadius: 4 }}>
             {active ? "ACTIVE" : "INACTIVE"}
           </Tag>
         ),
@@ -174,34 +154,51 @@ const TechnicianList = () => {
         title: "Actions",
         key: "actions",
         fixed: "right",
-        width: 90,
+        width: 100,
         align: "center",
         render: (_, row) => (
-          <Flex gap={14} justify="center">
-            <EditOutlined
-              style={{ color: THEME.primary, cursor: "pointer" }}
-              onClick={(e) => {
-                e.stopPropagation(); // Stops row navigation
-                navigate(`/super-admin/technicians/edit/${row.id}`);
-              }}
-            />
+          <Flex gap={16} justify="center">
+            <Tooltip title="Edit">
+              <EditOutlined
+                style={{
+                  color: THEME.primary,
+                  cursor: "pointer",
+                  fontSize: 16,
+                }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(`/super-admin/technicians/edit/${row.id}`);
+                }}
+              />
+            </Tooltip>
 
             <Popconfirm
-              title="Are you sure you want to delete permanently this technician?"
+              title="Delete Technician"
+              description="Are you sure you want to delete this technician permanently?"
               onConfirm={() => handleDelete(row.id)}
               onCancel={(e) => e.stopPropagation()}
+              okText="Yes, Delete"
+              cancelText="No"
+              okButtonProps={{ danger: true }}
             >
-              <DeleteOutlined
-                style={{ color: "#ff4d4f", cursor: "pointer" }}
-                onClick={(e) => e.stopPropagation()}
-              />
+              <Tooltip title="Delete">
+                <DeleteOutlined
+                  style={{
+                    color: THEME.danger,
+                    cursor: "pointer",
+                    fontSize: 16,
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                />
+              </Tooltip>
             </Popconfirm>
           </Flex>
         ),
       },
     ],
-    [navigate, THEME.primary],
+    [navigate, handleDelete],
   );
+
   return (
     <AppLayout>
       <PageShell
@@ -209,14 +206,13 @@ const TechnicianList = () => {
         subtitle="Manage and directory of service staff"
         backPath="/super-admin/home"
       >
-        {/* Search and Filter Header */}
         <Card
           style={{ marginBottom: 16, borderRadius: THEME.borderRadius }}
           styles={{ body: { padding: "12px 24px" } }}
         >
           <Flex justify="space-between" align="center" gap={16} wrap="wrap">
             <Input
-              placeholder="Search by name, ID or phone..."
+              placeholder="Search by name, email, phone, tech ID or city"
               prefix={<SearchOutlined style={{ color: "#bfbfbf" }} />}
               style={{ maxWidth: 350, borderRadius: THEME.innerRadius }}
               onChange={handleSearchChange}
@@ -232,6 +228,7 @@ const TechnicianList = () => {
                 borderRadius: THEME.innerRadius,
                 height: 40,
                 paddingInline: 24,
+                border: "none",
               }}
             >
               Add New Technician
@@ -239,14 +236,15 @@ const TechnicianList = () => {
           </Flex>
         </Card>
 
-        {/* Data Table */}
         <Card
           style={{ borderRadius: THEME.borderRadius, overflow: "hidden" }}
           styles={{ body: { padding: 0 } }}
         >
           <DataTable
+            // Based on your JSON: response.data.data contains the array
             dataSource={response?.data?.data || []}
             columns={columns}
+            // Based on your JSON: response.data.meta contains total, page, etc.
             meta={response?.data?.meta}
             loading={isFetching}
             rowKey="id"
@@ -254,7 +252,7 @@ const TechnicianList = () => {
             onChange={(p, l) => setPagination({ page: p, limit: l })}
             onRow={(record) => ({
               onClick: (e) => {
-                // If the click is on an action (button/popconfirm), don't navigate
+                // If a child (like Popconfirm or Edit icon) was clicked, don't trigger row click
                 if (e.defaultPrevented) return;
                 navigate(`/super-admin/technicians/${record.id}`);
               },

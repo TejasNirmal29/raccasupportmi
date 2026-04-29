@@ -1,32 +1,44 @@
 import { z } from "zod";
 
-const nameField = z.string().min(2).max(100).trim();
+const nameField = z.string().trim().min(2).max(100);
+
 const phoneField = z
   .string()
+  .trim()
   .regex(/^[6-9]\d{9}$/, "Invalid Indian mobile number");
-const emailField = z.string().email("Invalid email").toLowerCase().trim();
+
+const emailField = z.string().trim().toLowerCase().email("Invalid email");
+
 const panField = z
   .string()
+  .trim()
   .toUpperCase()
   .regex(/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/, "Invalid PAN number");
+
+const optionalString = z
+  .string()
+  .trim()
+  .optional()
+  .nullable()
+  .transform((v) => (v ? v : undefined));
 
 export const CreateTechnicianDto = z.object({
   fullName: nameField,
   phone: phoneField,
   email: emailField,
-  city: z.string().min(2).max(100).trim(),
-  password: z.string().min(8, "Password must be at least 8 characters").max(72),
+  city: nameField,
+  password: z.string().min(8).max(72),
+
   panNumber: panField
     .optional()
     .nullable()
     .transform((v) => v ?? undefined),
-  address: z
-    .string()
-    .trim()
-    .optional()
-    .nullable()
-    .transform((v) => v ?? undefined),
+  address: optionalString,
+
+  joinDate: z.coerce.date().default(() => new Date()),
+  dob: z.coerce.date().optional().nullable().transform((v) => v ?? undefined),
 });
+
 export type CreateTechnicianDtoType = z.infer<typeof CreateTechnicianDto>;
 
 export const UpdateTechnicianDto = z
@@ -34,22 +46,18 @@ export const UpdateTechnicianDto = z
     fullName: nameField.optional(),
     phone: phoneField.optional(),
     email: emailField.optional(),
-    city: z.string().min(2).max(100).trim().optional(),
+    city: nameField.optional(),
     password: z.string().min(8).max(72).optional(),
-    panNumber: panField
-      .optional()
-      .nullable()
-      .transform((v) => v ?? undefined),
-    address: z
-      .string()
-      .trim()
-      .optional()
-      .nullable()
-      .transform((v) => v ?? undefined),
+
+    panNumber: panField.optional().nullable(),
+    address: optionalString,
+    joinDate: z.coerce.date().optional(),
+    dob: z.coerce.date().optional().nullable(),
   })
   .refine((d) => Object.values(d).some((v) => v !== undefined), {
     message: "At least one field must be provided",
   });
+
 export type UpdateTechnicianDtoType = z.infer<typeof UpdateTechnicianDto>;
 
 export const TechnicianListQueryDto = z.object({
@@ -63,3 +71,12 @@ export type TechnicianListQueryDtoType = z.infer<typeof TechnicianListQueryDto>;
 
 export const IdParamDto = z.object({ id: z.string().cuid("Invalid ID") });
 export type IdParamDtoType = z.infer<typeof IdParamDto>;
+
+export const BulkCreateTechnicianDto = z.object({
+  technicians: z
+    .array(CreateTechnicianDto)
+    .min(1, "At least one technician required")
+    .max(100, "Cannot bulk upload more than 100 technicians at once"),
+});
+
+export type BulkCreateTechnicianDtoType = z.infer<typeof BulkCreateTechnicianDto>;

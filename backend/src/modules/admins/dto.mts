@@ -2,7 +2,9 @@ import { z } from "zod";
 
 const nameField = z.string().min(2).max(100).trim();
 const emailField = z.string().email("Invalid email").toLowerCase().trim();
-const phoneField = z.string().regex(/^[6-9]\d{9}$/, "Invalid Indian phone number");
+const phoneField = z
+  .string()
+  .regex(/^[6-9]\d{9}$/, "Invalid Indian phone number");
 const passwordField = z
   .string()
   .min(8)
@@ -30,9 +32,15 @@ export const UpdateAdminDto = z
     superAdminLevel: z.enum(["LEVEL_1", "LEVEL_2", "LEVEL_3"]).optional(),
     isSystemAdmin: z.boolean().optional(),
   })
-  .refine((d) => Object.values(d).some((v) => v !== undefined), {
-    message: "At least one field required",
-  });
+  .refine(
+    (d) =>
+      d.name !== undefined ||
+      d.email !== undefined ||
+      d.phone !== undefined ||
+      d.superAdminLevel !== undefined ||
+      d.isSystemAdmin !== undefined,
+    { message: "At least one field required" },
+  );
 export type UpdateAdminDtoType = z.infer<typeof UpdateAdminDto>;
 
 export const AdminListQueryDto = z.object({

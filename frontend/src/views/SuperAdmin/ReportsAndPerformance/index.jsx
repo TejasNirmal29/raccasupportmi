@@ -1,5 +1,6 @@
 // src/pages/super-admin/Reports/SuperAdminReports.jsx
 import React, { useState, useMemo } from "react";
+import dayjs from "dayjs";
 import {
   Row,
   Col,
@@ -17,6 +18,9 @@ import {
   Tabs,
   Table,
   Progress,
+  Checkbox,
+  DatePicker,
+  message,
 } from "antd";
 import {
   UserOutlined,
@@ -32,6 +36,7 @@ import {
   ShopOutlined,
   RiseOutlined,
   BarChartOutlined,
+  TeamOutlined,
 } from "@ant-design/icons";
 import {
   BarChart,
@@ -52,7 +57,9 @@ import DataTable from "@components/DataTable";
 import {
   useGetOverviewQuery,
   useGetTechReportQuery,
+  useGetCustomerReportQuery,
 } from "@redux/api/reportApi.js";
+// FIX: import from "./Shared" (capital S) — matches the actual filename on disk
 import {
   C,
   CARD_STYLE,
@@ -78,7 +85,7 @@ function OvKpiCard({ icon, label, value, sub, color = C.brand, suffix = "" }) {
       size="small"
       style={{
         borderRadius: 14,
-        border: `1px solid ${C.border ?? "#e2e8f0"}`,
+        border: `1px solid ${C.border}`,
         height: "100%",
         overflow: "hidden",
       }}
@@ -128,9 +135,21 @@ function OvKpiCard({ icon, label, value, sub, color = C.brand, suffix = "" }) {
   );
 }
 
+// ─── Helper: Compute 10th date for a given preset ───────────────────────────
+function compute10thDate(preset) {
+  let base = dayjs();
+
+  if (preset === "last_month") {
+    base = base.subtract(1, "month");
+  }
+
+  return base.date(10).format("YYYY-MM-DD");
+}
+
 // ─── Overview Panel ───────────────────────────────────────────────────────────
-function OverviewPanel({ preset }) {
-  const { data: res, isLoading, isFetching } = useGetOverviewQuery({ preset });
+function OverviewPanel({ preset, from, to }) {
+  const params = from && to ? { from, to } : { preset };
+  const { data: res, isLoading, isFetching } = useGetOverviewQuery(params);
   const report = res?.data?.data;
   const kpis = report?.kpis;
   const trend = report?.dailyTrend ?? [];
@@ -353,7 +372,7 @@ function OverviewPanel({ preset }) {
             label: "Active Technicians",
             value: kpis?.activeTechnicians,
             color: C.sky,
-            sub: `of ${kpis?.totalTechnicians} total`,
+            sub: `of ${kpis?.totalTechnicians ?? 0} total`,
           },
           {
             icon: <ShopOutlined />,
@@ -607,7 +626,7 @@ function OverviewPanel({ preset }) {
   );
 }
 
-// ─── Technician list cols ─────────────────────────────────────────────────────
+// ─── Column definitions (defined once, outside render) ────────────────────────
 function techListCols(onDrill) {
   return [
     {
@@ -772,53 +791,6 @@ const leaderCols = [
   },
 ];
 
-const siteCols = [
-  {
-    title: "Customer",
-    dataIndex: "companyName",
-    ellipsis: true,
-    render: (v, r) => (
-      <div>
-        <Text strong style={{ fontSize: 13 }}>
-          {v}
-        </Text>
-        <Text type="secondary" style={{ display: "block", fontSize: 11 }}>
-          {r.city} · {r.category}
-        </Text>
-      </div>
-    ),
-  },
-  {
-    title: "Total",
-    dataIndex: ["tickets", "total"],
-    width: 60,
-    align: "center",
-    render: fmt,
-  },
-  {
-    title: "Pending",
-    dataIndex: ["tickets", "pending"],
-    width: 72,
-    align: "center",
-    render: (v) =>
-      v > 0 ? <Tag color="orange">{v}</Tag> : <Text type="secondary">—</Text>,
-  },
-  {
-    title: "Done",
-    dataIndex: ["tickets", "done"],
-    width: 60,
-    align: "center",
-    render: (v) =>
-      v > 0 ? <Tag color="green">{v}</Tag> : <Text type="secondary">—</Text>,
-  },
-  {
-    title: "Rate",
-    dataIndex: ["tickets", "completionRate"],
-    width: 110,
-    render: (v) => <CompletionBar rate={v} />,
-  },
-];
-
 const timesheetCols = [
   { title: "Date", dataIndex: "date", width: 110 },
   {
@@ -827,12 +799,7 @@ const timesheetCols = [
     width: 100,
     render: (v) =>
       v ? (
-        <Text style={{ fontSize: 12 }}>
-          {new Date(v).toLocaleTimeString("en-IN", {
-            hour: "2-digit",
-            minute: "2-digit",
-          })}
-        </Text>
+        <Text style={{ fontSize: 12 }}>{dayjs(v).format("hh:mm A")}</Text>
       ) : (
         <Text type="secondary">—</Text>
       ),
@@ -843,12 +810,7 @@ const timesheetCols = [
     width: 100,
     render: (v) =>
       v ? (
-        <Text style={{ fontSize: 12 }}>
-          {new Date(v).toLocaleTimeString("en-IN", {
-            hour: "2-digit",
-            minute: "2-digit",
-          })}
-        </Text>
+        <Text style={{ fontSize: 12 }}>{dayjs(v).format("hh:mm A")}</Text>
       ) : (
         <Text type="secondary">—</Text>
       ),
@@ -903,9 +865,7 @@ const recentTicketCols = [
     dataIndex: "createdAt",
     width: 100,
     render: (v) => (
-      <Text style={{ fontSize: 11 }}>
-        {new Date(v).toLocaleDateString("en-IN")}
-      </Text>
+      <Text style={{ fontSize: 11 }}>{dayjs(v).format("DD-MM-YYYY")}</Text>
     ),
   },
   {
@@ -915,11 +875,126 @@ const recentTicketCols = [
     render: (v) =>
       v ? (
         <Text style={{ fontSize: 11 }}>
-          {new Date(v).toLocaleDateString("en-IN")}
+          {" "}
+          {v ? dayjs(v).format("DD-MM-YYYY") : "—"}
         </Text>
       ) : (
         <Text type="secondary">—</Text>
       ),
+  },
+];
+
+// ─── Customer list columns ────────────────────────────────────────────────────
+function customerListCols(onDrill) {
+  return [
+    {
+      title: "Customer",
+      key: "customer",
+      fixed: "left",
+      render: (_, r) => (
+        <div>
+          <Text strong style={{ fontSize: 13 }}>
+            {r.companyName}
+          </Text>
+          <Text type="secondary" style={{ display: "block", fontSize: 11 }}>
+            {r.city} · {r.category}
+          </Text>
+        </div>
+      ),
+    },
+    {
+      title: "Total",
+      dataIndex: ["tickets", "total"],
+      width: 62,
+      align: "center",
+      render: fmt,
+    },
+    {
+      title: "Pending",
+      dataIndex: ["tickets", "pending"],
+      width: 72,
+      align: "center",
+      render: (v) =>
+        v > 0 ? <Tag color="orange">{v}</Tag> : <Text type="secondary">—</Text>,
+    },
+    {
+      title: "Partial",
+      dataIndex: ["tickets", "partialDone"],
+      width: 72,
+      align: "center",
+      render: (v) =>
+        v > 0 ? <Tag color="purple">{v}</Tag> : <Text type="secondary">—</Text>,
+    },
+    {
+      title: "Done",
+      dataIndex: ["tickets", "done"],
+      width: 62,
+      align: "center",
+      render: (v) =>
+        v > 0 ? <Tag color="green">{v}</Tag> : <Text type="secondary">—</Text>,
+    },
+    {
+      title: "Rate",
+      dataIndex: ["tickets", "completionRate"],
+      width: 120,
+      render: (v) => <CompletionBar rate={v} />,
+    },
+    {
+      title: "",
+      key: "action",
+      width: 80,
+      fixed: "right",
+      render: (_, r) => (
+        <Button
+          type="link"
+          size="small"
+          onClick={(e) => {
+            e.stopPropagation();
+            onDrill(r.customerId);
+          }}
+        >
+          Detail
+        </Button>
+      ),
+    },
+  ];
+}
+
+// Customer detail — technician breakdown columns
+const techBreakdownCols = [
+  {
+    title: "Technician",
+    dataIndex: "fullName",
+    render: (v, r) => (
+      <div>
+        <Text strong style={{ fontSize: 13 }}>
+          {v}
+        </Text>
+        <Text type="secondary" style={{ display: "block", fontSize: 11 }}>
+          {r.techId}
+        </Text>
+      </div>
+    ),
+  },
+  {
+    title: "Total",
+    dataIndex: "total",
+    width: 65,
+    align: "center",
+    render: fmt,
+  },
+  {
+    title: "Done",
+    dataIndex: "done",
+    width: 60,
+    align: "center",
+    render: (v) => <Tag color="green">{v}</Tag>,
+  },
+  {
+    title: "Rate",
+    dataIndex: "completionRate",
+    width: 110,
+    render: (v) => <CompletionBar rate={v} />,
   },
 ];
 
@@ -1060,13 +1135,9 @@ function TechnicianDetailPanel({ data, isFetching }) {
           </Space>
         }
       >
-        <DataTable
-          dataSource={data.timesheet ?? []}
-          columns={timesheetCols}
-          rowKey="date"
-          loading={isFetching}
-          scroll={{ x: 400 }}
-          pagination={{ pageSize: 15, showTotal: (n) => `${n} days` }}
+        <TimesheetPaginatedTable
+          timesheet={data.timesheet ?? []}
+          isFetching={isFetching}
         />
       </Card>
 
@@ -1117,22 +1188,212 @@ function TechnicianDetailPanel({ data, isFetching }) {
   );
 }
 
+function TimesheetPaginatedTable({ timesheet, isFetching }) {
+  const [page, setPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(15);
+  const total = timesheet.length;
+
+  const pagedData = React.useMemo(
+    () => timesheet.slice((page - 1) * pageSize, page * pageSize),
+    [timesheet, page, pageSize],
+  );
+
+  return (
+    <DataTable
+      dataSource={pagedData}
+      columns={timesheetCols}
+      rowKey="date"
+      loading={isFetching}
+      scroll={{ x: 400 }}
+      pagination={{
+        current: page,
+        pageSize,
+        total,
+        showTotal: (n, range) => `${range[0]}-${range[1]} of ${n} days`,
+        onChange: (p, ps) => {
+          setPage(p);
+          setPageSize(ps);
+        },
+        pageSizeOptions: ["10", "15", "20", "50", "100"],
+        showSizeChanger: true,
+      }}
+    />
+  );
+}
+// ─── Customer Detail Panel ────────────────────────────────────────────────────
+function CustomerDetailPanel({ data, isFetching }) {
+  if (!data) return <Empty />;
+  const t = data.tickets;
+
+  const catChartData = (data.ticketsByCategory ?? []).slice(0, 8).map((c) => ({
+    name: c.category.length > 12 ? c.category.slice(0, 12) + "…" : c.category,
+    Total: c.total,
+    Done: c.done,
+  }));
+
+  return (
+    <Space direction="vertical" size={16} style={{ width: "100%" }}>
+      <Card
+        size="small"
+        style={{ ...CARD_STYLE, borderLeft: `5px solid ${C.sky}` }}
+      >
+        <Flex gap={14} align="center" wrap="wrap">
+          <div
+            style={{
+              width: 52,
+              height: 52,
+              borderRadius: 12,
+              background: `${C.sky}18`,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontWeight: 800,
+              fontSize: 18,
+              color: C.sky,
+              flexShrink: 0,
+            }}
+          >
+            <ShopOutlined />
+          </div>
+          <div>
+            <Flex gap={8} align="center">
+              <Text strong style={{ fontSize: 18 }}>
+                {data.companyName}
+              </Text>
+              <Tag
+                color={data.isActive ? "success" : "error"}
+                style={{ fontWeight: 700 }}
+              >
+                {data.isActive ? "Active" : "Inactive"}
+              </Tag>
+            </Flex>
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              {data.city} · {data.category}
+            </Text>
+          </div>
+        </Flex>
+      </Card>
+
+      <Row gutter={[12, 12]}>
+        {[
+          {
+            icon: <FileTextOutlined />,
+            label: "Total Tickets",
+            value: fmt(t.total),
+            color: C.brand,
+          },
+          {
+            icon: <ClockCircleOutlined />,
+            label: "Pending",
+            value: fmt(t.pending),
+            color: C.warn,
+          },
+          {
+            icon: <SyncOutlined />,
+            label: "Partial",
+            value: fmt(t.partialDone),
+            color: C.purple,
+          },
+          {
+            icon: <CheckCircleOutlined />,
+            label: "Done",
+            value: fmt(t.done),
+            color: C.success,
+            sub: `${t.completionRate}% rate`,
+          },
+        ].map((k) => (
+          <Col xs={12} sm={6} key={k.label}>
+            <KpiCard {...k} />
+          </Col>
+        ))}
+      </Row>
+
+      {catChartData.length > 0 && (
+        <Card
+          size="small"
+          style={CARD_STYLE}
+          title={<Text strong>Tickets by Category</Text>}
+        >
+          <ResponsiveContainer width="100%" height={180}>
+            <BarChart data={catChartData} barSize={14} barGap={2}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+              <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+              <YAxis tick={{ fontSize: 10 }} />
+              <Tooltip />
+              <Legend wrapperStyle={{ fontSize: 11 }} />
+              <Bar
+                dataKey="Total"
+                fill={`${C.brand}80`}
+                radius={[3, 3, 0, 0]}
+              />
+              <Bar dataKey="Done" fill={C.success} radius={[3, 3, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </Card>
+      )}
+
+      <Card
+        size="small"
+        style={CARD_STYLE}
+        title={
+          <Space>
+            <UserOutlined style={{ color: C.brand }} />
+            <Text strong>Technician Breakdown</Text>
+          </Space>
+        }
+      >
+        <DataTable
+          dataSource={data.technicianBreakdown ?? []}
+          columns={techBreakdownCols}
+          rowKey="technicianId"
+          loading={isFetching}
+          scroll={{ x: 420 }}
+          pagination={{ pageSize: 10 }}
+        />
+      </Card>
+
+      <Card
+        size="small"
+        style={CARD_STYLE}
+        title={
+          <Space>
+            <FileTextOutlined style={{ color: C.brand }} />
+            <Text strong>Recent Tickets</Text>
+            <Tag>{t.recentTickets?.length ?? 0}</Tag>
+          </Space>
+        }
+      >
+        <DataTable
+          dataSource={t.recentTickets ?? []}
+          columns={recentTicketCols}
+          rowKey="id"
+          loading={isFetching}
+          scroll={{ x: 900 }}
+          pagination={{ pageSize: 10, showTotal: (n) => `${n} tickets` }}
+        />
+      </Card>
+    </Space>
+  );
+}
+
 // ─── Technician Report Panel ──────────────────────────────────────────────────
-function TechReportPanel({ preset }) {
+function TechReportPanel({ preset, from, to }) {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [drillId, setDrillId] = useState(null);
+  const [showDay10, setShowDay10] = useState(false);
 
-  const params = useMemo(
-    () => ({
-      preset,
+  const params = useMemo(() => {
+    const base = from && to ? { from, to } : { preset };
+    return {
+      ...base,
       ...(search && { search }),
       page,
       limit: 20,
       ...(drillId && { technicianId: drillId }),
-    }),
-    [preset, search, page, drillId],
-  );
+      ...(showDay10 && { date: compute10thDate(preset) }),
+    };
+  }, [preset, from, to, search, page, drillId, showDay10]);
 
   const { data: res, isLoading, isFetching } = useGetTechReportQuery(params);
   const result = res?.data;
@@ -1144,7 +1405,6 @@ function TechReportPanel({ preset }) {
 
   return (
     <Space direction="vertical" size={16} style={{ width: "100%" }}>
-      {/* Sub-filter bar */}
       <Flex align="center" gap={12} wrap="wrap">
         {!drillId && (
           <Input
@@ -1159,6 +1419,13 @@ function TechReportPanel({ preset }) {
             style={{ width: 220 }}
           />
         )}
+        <Checkbox
+          checked={showDay10}
+          onChange={(e) => setShowDay10(e.target.checked)}
+          style={{ marginLeft: 8 }}
+        >
+          Show only 10th
+        </Checkbox>
         {drillId && (
           <Button icon={<ArrowLeftOutlined />} onClick={handleBack}>
             Back to List
@@ -1200,7 +1467,9 @@ function TechReportPanel({ preset }) {
                   scroll={{ x: 900 }}
                   bordered
                   meta={result.summary?.meta}
-                  onChange={(p) => setPage(p)}
+                  // FIX: Ant Design Table onChange passes (pagination, filters, sorter)
+                  // — extract .current for the actual page number
+                  onChange={(pagination) => setPage(pagination.current ?? 1)}
                   onRow={(r) => ({
                     onClick: () => setDrillId(r.technicianId),
                     style: { cursor: "pointer" },
@@ -1243,71 +1512,135 @@ function TechReportPanel({ preset }) {
                 />
               ),
             },
-            {
-              key: "sites",
-              label: (
-                <Space>
-                  <FileTextOutlined />
-                  Site Overview
-                </Space>
-              ),
-              children: (
-                <>
-                  <Row gutter={[12, 12]} style={{ marginBottom: 12 }}>
-                    {[
-                      {
-                        label: "Total",
-                        value: fmt(result.siteOverview?.totals?.total),
-                        color: C.brand,
-                      },
-                      {
-                        label: "Pending",
-                        value: fmt(result.siteOverview?.totals?.pending),
-                        color: C.warn,
-                      },
-                      {
-                        label: "Done",
-                        value: fmt(result.siteOverview?.totals?.done),
-                        color: C.success,
-                      },
-                      {
-                        label: "Rate",
-                        value: `${result.siteOverview?.totals?.completionRate ?? 0}%`,
-                        color: C.purple,
-                      },
-                    ].map((k) => (
-                      <Col xs={12} sm={6} key={k.label}>
-                        <Card size="small" style={CARD_STYLE}>
-                          <Text
-                            type="secondary"
-                            style={{ fontSize: 11, display: "block" }}
-                          >
-                            {k.label}
-                          </Text>
-                          <Text strong style={{ fontSize: 18, color: k.color }}>
-                            {k.value}
-                          </Text>
-                        </Card>
-                      </Col>
-                    ))}
-                  </Row>
-                  <DataTable
-                    dataSource={result.siteOverview?.sites ?? []}
-                    columns={siteCols}
-                    rowKey="customerId"
-                    loading={isFetching}
-                    scroll={{ x: 700 }}
-                    pagination={{
-                      pageSize: 15,
-                      showTotal: (n) => `${n} customers`,
-                    }}
-                    bordered
-                  />
-                </>
-              ),
-            },
           ]}
         />
+      ) : (
+        <Empty description="No data" />
+      )}
+    </Space>
+  );
+}
+
+// ─── Customer Report Panel ────────────────────────────────────────────────────
+function CustomerReportPanel({ preset, from, to }) {
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [drillId, setDrillId] = useState(null);
+
+  const params = useMemo(() => {
+    const base = from && to ? { from, to } : { preset };
+    return {
+      ...base,
+      ...(search && { search }),
+      page,
+      limit: 20,
+      ...(drillId && { customerId: drillId }),
+    };
+  }, [preset, from, to, search, page, drillId]);
+
+  const {
+    data: res,
+    isLoading,
+    isFetching,
+  } = useGetCustomerReportQuery(params);
+  const result = res?.data;
+
+  const handleBack = () => {
+    setDrillId(null);
+    setPage(1);
+  };
+
+  return (
+    <Space direction="vertical" size={16} style={{ width: "100%" }}>
+      <Flex align="center" gap={12} wrap="wrap">
+        {!drillId && (
+          <Input
+            prefix={<SearchOutlined style={{ color: "#cbd5e1" }} />}
+            placeholder="Company name / city"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            allowClear
+            style={{ width: 240 }}
+          />
+        )}
+        {drillId && (
+          <Button icon={<ArrowLeftOutlined />} onClick={handleBack}>
+            Back to List
+          </Button>
+        )}
+        {isFetching && !isLoading && <Spin size="small" />}
+      </Flex>
+
+      {isLoading ? (
+        <Flex justify="center" style={{ padding: 60 }}>
+          <Spin size="large" />
+        </Flex>
+      ) : result?.type === "detail" ? (
+        <CustomerDetailPanel data={result.data} isFetching={isFetching} />
+      ) : result?.type === "list" ? (
+        <>
+          {/* Totals row */}
+          <Row gutter={[12, 12]}>
+            {[
+              {
+                label: "Total",
+                value: fmt(result.totals?.total),
+                color: C.brand,
+              },
+              {
+                label: "Pending",
+                value: fmt(result.totals?.pending),
+                color: C.warn,
+              },
+              {
+                label: "Partial",
+                value: fmt(result.totals?.partialDone),
+                color: C.purple,
+              },
+              {
+                label: "Done",
+                value: fmt(result.totals?.done),
+                color: C.success,
+              },
+              {
+                label: "Rate",
+                value: `${result.totals?.completionRate ?? 0}%`,
+                color: "#e11d48",
+              },
+            ].map((k) => (
+              <Col xs={12} sm={8} md={4} key={k.label}>
+                <Card size="small" style={CARD_STYLE}>
+                  <Text
+                    type="secondary"
+                    style={{ fontSize: 11, display: "block" }}
+                  >
+                    {k.label}
+                  </Text>
+                  <Text strong style={{ fontSize: 20, color: k.color }}>
+                    {k.value}
+                  </Text>
+                </Card>
+              </Col>
+            ))}
+          </Row>
+          <DataTable
+            dataSource={result.data ?? []}
+            columns={customerListCols((id) => setDrillId(id))}
+            rowKey="customerId"
+            loading={isFetching}
+            scroll={{ x: 900 }}
+            bordered
+            meta={result.meta}
+            onChange={(pagination) => setPage(pagination.current ?? 1)}
+            onRow={(r) => ({
+              onClick: () => setDrillId(r.customerId),
+              style: { cursor: "pointer" },
+            })}
+          />
+        </>
       ) : (
         <Empty description="No data" />
       )}
@@ -1320,6 +1653,26 @@ export default function SuperAdminReports() {
   const [preset, setPreset] = useState("this_month");
   const [activeTab, setActiveTab] = useState("overview");
 
+  const [dateRange, setDateRange] = useState(null); // [dayjs, dayjs]
+
+  // Convert dayjs range to ISO string for API
+  const from = dateRange?.[0]?.startOf("day").toISOString();
+  const to = dateRange?.[1]?.endOf("day").toISOString();
+  // If preset changes, clear date range
+  const handlePresetChange = (val) => {
+    setPreset(val);
+    setDateRange(null);
+  };
+
+  // If user picks a range, clear preset (or keep both, but range takes priority)
+  const handleRangeChange = (range) => {
+    if (range && range[0] && range[1]) {
+      setDateRange(range);
+    } else {
+      setDateRange(null);
+    }
+  };
+
   const tabItems = [
     {
       key: "overview",
@@ -1329,7 +1682,7 @@ export default function SuperAdminReports() {
           Overview
         </Space>
       ),
-      children: <OverviewPanel preset={preset} />,
+      children: <OverviewPanel preset={preset} from={from} to={to} />,
     },
     {
       key: "technicians",
@@ -1339,7 +1692,17 @@ export default function SuperAdminReports() {
           Technician Report
         </Space>
       ),
-      children: <TechReportPanel preset={preset} />,
+      children: <TechReportPanel preset={preset} from={from} to={to} />,
+    },
+    {
+      key: "customers",
+      label: (
+        <Space>
+          <ShopOutlined />
+          Customer Report
+        </Space>
+      ),
+      children: <CustomerReportPanel preset={preset} from={from} to={to} />,
     },
   ];
 
@@ -1353,9 +1716,18 @@ export default function SuperAdminReports() {
           <Flex align="center" gap={10}>
             <Select
               value={preset}
-              onChange={setPreset}
+              onChange={handlePresetChange}
               options={PRESET_OPTIONS}
               style={{ width: 155 }}
+            />
+            <DatePicker.RangePicker
+              value={dateRange}
+              onChange={handleRangeChange}
+              allowClear
+              style={{ width: 260 }}
+              format="YYYY-MM-DD"
+              disabledDate={(current) => current && current > dayjs()}
+              placeholder={["From date", "To date"]}
             />
           </Flex>
         }

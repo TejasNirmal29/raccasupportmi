@@ -8,27 +8,38 @@ datasource db {
   provider = "postgresql"
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// ENUMS
-// ─────────────────────────────────────────────────────────────────────────────
+// ─── ENUMS ────────────────────────────────────────────────────────────────────
 
+// Who can log into the system
+// SUPER_ADMIN = admin portal users (web)
+// TECHNICIAN  = field staff (mobile app)
 enum Role {
   SUPER_ADMIN
   TECHNICIAN
 }
 
+// Access tier for Super Admins
+// LEVEL_1 = highest (receives escalations first)
+// LEVEL_3 = lowest
+// Used to decide who gets escalation notifications on aged tickets
 enum SuperAdminLevel {
   LEVEL_1
   LEVEL_2
   LEVEL_3
 }
 
+// Lifecycle states of a support ticket
+// PENDING      = just created, not yet worked on
+// PARTIAL_DONE = technician has done some work but ticket not closed
+// DONE         = ticket fully resolved and closed
 enum TicketStatus {
   PENDING
   PARTIAL_DONE
   DONE
 }
 
+// How urgent is this ticket
+// Drives sorting and escalation logic
 enum TicketPriority {
   LOW
   NORMAL
@@ -36,8 +47,43 @@ enum TicketPriority {
   URGENT
 }
 
+// Where did the ticket originate from
+// ADMIN_PORTAL    = created by admin/user from web dashboard
+// TECH_APP        = created by technician from mobile app
+// CUSTOMER_PORTAL = created by customer via their self-service portal
+enum TicketSource {
+  ADMIN_PORTAL
+  TECH_APP
+  CUSTOMER_PORTAL
+}
+
+// Current state of a warranty record
+// ACTIVE  = warranty is valid and in date
+// EXPIRED = warranty period has ended naturally
+// VOID    = manually voided by admin
+enum WarrantyStatus {
+  ACTIVE
+  EXPIRED
+  VOID
+}
+
+// How a ticket is linked (or not) to a warranty
+// NOT_LINKED       = no warranty associated
+// LINKED_IN_WARRANTY = linked and warranty is currently active
+// LINKED_EXPIRED   = linked but warranty has since expired
+// LINKED_MANUAL    = admin manually linked it outside normal flow
+enum WarrantyLinkStatus {
+  NOT_LINKED
+  LINKED_IN_WARRANTY
+  LINKED_EXPIRED
+  LINKED_MANUAL
+}
+
+// Every significant action in the system gets logged
+// These values are the allowed action types for AuditLog
 enum AuditAction {
   TICKET_CREATED
+  TICKET_CREATED_BY_CUSTOMER
   TICKET_UPDATED
   TICKET_CLOSED
   TICKET_DELETED
@@ -55,13 +101,27 @@ enum AuditAction {
   PRODUCT_CATEGORY_CREATED
   PRODUCT_CATEGORY_UPDATED
   PRODUCT_CATEGORY_DELETED
+  ISSUE_TYPE_CREATED
+  ISSUE_TYPE_UPDATED
+  ISSUE_TYPE_DELETED
+  JOB_TYPE_CREATED
+  JOB_TYPE_UPDATED
+  JOB_TYPE_DELETED
+  WARRANTY_CREATED
+  WARRANTY_UPDATED
+  WARRANTY_DELETED
   ESCALATION_SENT
   NOTIFICATION_SENT
   LOGIN
   CLOCK_IN
   CLOCK_OUT
+  CUSTOMER_TYPE_CREATED
+  CUSTOMER_TYPE_UPDATED
+  CUSTOMER_TYPE_DELETED
 }
 
+// What kind of in-app notification this is
+// Used in both Notification (admin) and TechNotification (technician) models
 enum NotificationType {
   TICKET_CREATED
   TICKET_CLOSED
@@ -69,26 +129,33 @@ enum NotificationType {
   TECHNICIAN_ASSIGNED
 }
 
+// Who performed an action — used in audit logs, status history, and ticket close tracking
+// USER       = admin/super admin (User model)
+// TECHNICIAN = field technician (Technician model)
+// CUSTOMER   = customer via self-service portal (Customer model)
 enum ActorType {
   USER
   TECHNICIAN
+  CUSTOMER
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// COUNTER
-// ─────────────────────────────────────────────────────────────────────────────
-
+// ─── ID Counter ───────────────────────────────────────────────────────────────
+// Generates human-readable sequential IDs for tickets, customers, technicians etc.
+// e.g. prefix "TKT" → TKT-0001, TKT-0002
+// Always use SELECT ... FOR UPDATE inside a transaction when reading + incrementing
+// to prevent duplicate IDs under concurrent requests
 model IdCounter {
-  prefix    String @id
+  prefix    String @id // e.g. "TKT", "CUST", "TECH"
   lastValue Int    @default(0)
 
   @@map("id_counters")
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// USER (Super Admins)
-// ─────────────────────────────────────────────────────────────────────────────
-
+// ─── User (Admin) ─────────────────────────────────────────────────────────────
+// Represents admin portal users (Super Admins)
+// isActive = soft deactivation — blocks login but DOES NOT delete the record
+// Hard delete is only allowed when user has no tickets, audit logs, or warranties attached
+// tokenVersion = increment this to instantly invalidate all active JWT sessions for this user
 model User {
   id              String           @id @default(cuid())
   name            String
@@ -96,17 +163,20 @@ model User {
   phone           String           @unique
   passwordHash    String
   role            Role             @default(SUPER_ADMIN)
-  superAdminLevel SuperAdminLevel?
-  isSystemAdmin   Boolean          @default(false)
-  isActive        Boolean          @default(true)
-  tokenVersion    Int              @default(0)
+  superAdminLevel SuperAdminLevel? // only set when role = SUPER_ADMIN; null for other roles
+  isSystemAdmin   Boolean          @default(false) // protects root admin from being deleted/deactivated via UI
+  isActive        Boolean          @default(true) // false = login blocked; record still exists
+  tokenVersion    Int              @default(0) // bump to invalidate JWTs without a blocklist
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 
-  createdTickets  Ticket[]       @relation("TicketCreatedByUser")
-  assignedTickets Ticket[]       @relation("TicketAssignedBy")
-  auditLogs       AuditLog[]     @relation("AuditPerformedBy")
-  notifications   Notification[] @relation("NotificationRecipient")
+  // Tickets this admin created
+  createdTickets    Ticket[]       @relation("TicketCreatedByUser")
+  // Tickets this admin assigned to a technician
+  assignedTickets   Ticket[]       @relation("TicketAssignedBy")
+  auditLogs         AuditLog[]     @relation("AuditPerformedByUser")
+  notifications     Notification[] @relation("NotificationRecipient")
+  createdWarranties Warranty[]     @relation("WarrantyCreatedByUser")
 
   @@index([email])
   @@index([phone])
@@ -114,30 +184,35 @@ model User {
   @@map("users")
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// TECHNICIAN
-// ─────────────────────────────────────────────────────────────────────────────
-
+// ─── Technician ───────────────────────────────────────────────────────────────
+// Represents field technicians who use the mobile app
+// isActive = soft deactivation — blocks app login but DOES NOT delete the record
+// tokenVersion = same JWT invalidation mechanism as User
+// dob is stored as DATE (no time) — optional so existing records are unaffected by migrations
 model Technician {
-  id              String             @id @default(cuid())
-  techId          String             @unique
-  fullName        String
-  role            Role               @default(TECHNICIAN)
-  phone           String             @unique
-  email           String             @unique
-  city            String
-  panNumber       String?            @unique
-  address         String?
-  passwordHash    String
-  isActive        Boolean            @default(true)
-  tokenVersion    Int                @default(0)
-  joinDate        DateTime           @default(now())
-  createdAt       DateTime           @default(now())
-  updatedAt       DateTime           @updatedAt
-  assignedTickets Ticket[]           @relation("TicketTechnician")
-  createdTickets  Ticket[]           @relation("TicketCreatedByTech")
-  clockLogs       ClockLog[]
-  notifications   TechNotification[] @relation("TechNotificationRecipient")
+  id           String    @id @default(cuid())
+  techId       String    @unique // human-readable ID e.g. "TECH-0001"
+  fullName     String
+  role         Role      @default(TECHNICIAN)
+  phone        String    @unique
+  email        String    @unique
+  city         String
+  panNumber    String?   @unique // Indian tax ID; optional
+  address      String?
+  passwordHash String
+  dob          DateTime? @db.Date // date of birth stored as DATE only, no timestamp
+  isActive     Boolean   @default(true)
+  tokenVersion Int       @default(0)
+  joinDate     DateTime  @default(now())
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  assignedTickets   Ticket[]           @relation("TicketTechnician") // tickets assigned to this tech
+  createdTickets    Ticket[]           @relation("TicketCreatedByTech") // tickets this tech raised
+  createdWarranties Warranty[]         @relation("WarrantyCreatedByTech")
+  clockLogs         ClockLog[]
+  auditLogs         AuditLog[]         @relation("AuditPerformedByTech")
+  notifications     TechNotification[] @relation("TechNotificationRecipient")
 
   @@index([email])
   @@index([phone])
@@ -145,32 +220,66 @@ model Technician {
   @@map("technicians")
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// CLOCK LOG
-// ─────────────────────────────────────────────────────────────────────────────
-
+// ─── Clock Log ────────────────────────────────────────────────────────────────
+// Tracks daily clock-in / clock-out for each technician
+// One record per technician per calendar day — enforced by unique([technicianId, date])
+// date must always be inserted as UTC midnight to avoid timezone-driven duplicate key errors
+// Cascades on technician hard delete — attendance history deleted with the technician
 model ClockLog {
   id       String    @id @default(cuid())
   clockIn  DateTime  @default(now())
-  clockOut DateTime?
-  date     DateTime  @db.Date
+  clockOut DateTime? // null = technician is still clocked in
+  isOpen   Boolean   @default(true) // true = active session; false = clocked out
+  date     DateTime  @db.Date // calendar date of the shift (UTC midnight)
 
   technician   Technician @relation(fields: [technicianId], references: [id], onDelete: Cascade)
   technicianId String
 
-  @@unique([technicianId, date])
+  @@unique([technicianId, date]) // one clock session per technician per day
   @@index([technicianId])
+  @@index([technicianId, isOpen]) // fast lookup for "is this tech currently clocked in?"
   @@map("clock_logs")
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// CUSTOMER
-// ─────────────────────────────────────────────────────────────────────────────
+// ─── Customer Type ────────────────────────────────────────────────────────────
+// Fully dynamic — no hardcoded enum values
+// Seed initial types via a DB seed script (e.g. C-AMC, NC-AMC, FMS, NOF)
+// Admins can create, rename, and delete types freely from the UI
+//
+// allowsProductCategory:
+//   true  → customers of this type can be linked to multiple ProductCategories (M2M)
+//            The UI shows a multi-select product category picker for these customers
+//   false → product category selection is hidden/disabled for these customers
+//            App must clear all CustomerProductCategory rows when a customer
+//            is switched to a type where this is false
+//
+// isDefault: pre-selects this type on the "New Customer" form
+//   Uniqueness of the default is enforced at application layer, not DB level
+//
+// isSystem: marks types seeded by the application (e.g. C-AMC, NC-AMC)
+//   Used to protect them in the UI (hide the delete button)
+//   NOT enforced at DB level — protection is purely application-side
+//
+// Cannot be deleted while any Customer references it (Restrict on Customer FK)
+model CustomerType {
+  id                    String     @id @default(cuid())
+  name                  String     @unique
+  allowsProductCategory Boolean    @default(false) // controls whether M2M product categories are enabled
+  isSystem              Boolean    @default(false) // true = seeded by app; protect in UI
+  isActive              Boolean    @default(true)
+  customers             Customer[]
 
+  @@index([isActive])
+  @@map("customer_types")
+}
+
+// ─── Customer Category ────────────────────────────────────────────────────────
+// Broad grouping for customers (e.g. Enterprise, SMB, Individual)
+// isDefault = pre-selected on the New Customer form
+// Cannot be deleted while any Customer references it (Restrict via Customer FK)
 model CustomerCategory {
   id        String   @id @default(cuid())
   name      String   @unique
-  prefix    String   @unique
   isDefault Boolean  @default(false)
   createdAt DateTime @default(now())
 
@@ -179,121 +288,321 @@ model CustomerCategory {
   @@map("customer_categories")
 }
 
+// ─── Customer ─────────────────────────────────────────────────────────────────
+// Represents a client/company that raises support tickets
+// isActive = soft deactivation — blocks portal access but DOES NOT delete the record
+// Cannot be hard deleted while tickets or warranties exist (Restrict)
+//
+// portalAccessToken = unique token for the customer self-service portal link
+//   Regenerating this token immediately invalidates the old link
+// portalEnabled = false means the customer cannot use the self-service portal
+//   even if they have the token link
+//
+// productCategories (M2M via implicit Prisma join table):
+//   Only populated when customerType.allowsProductCategory = true
+//   App must guard all writes — never insert when the linked CustomerType
+//   has allowsProductCategory = false
+//   App must also clear these rows when a customer's type changes to one
+//   where allowsProductCategory = false
 model Customer {
   id          String   @id @default(cuid())
-  customerId  String   @unique
+  customerId  String   @unique // human-readable ID e.g. "CUST-0001"
   companyName String
-  pocName     String
+  pocName     String // Point of Contact name
   pocPhone    String
   pocEmail    String
   city        String
   address     String?
-  gstNumber   String?  @unique
-  gstImageUrl String?
+  gmapLink    String? // Google Maps link to customer location
+  gstNumber   String?  @unique // Indian GST tax number; optional
+  gstImageUrl String? // uploaded GST certificate image URL
   isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  category   CustomerCategory @relation(fields: [categoryId], references: [id])
+  portalAccessToken String  @unique @default(cuid()) // token-based portal auth; regenerate to revoke
+  portalEnabled     Boolean @default(true) // master switch for portal access
+
+  category   CustomerCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   categoryId String
 
-  tickets Ticket[]
+  customerType   CustomerType @relation(fields: [customerTypeId], references: [id], onDelete: Restrict)
+  customerTypeId String
+
+  // M2M product categories
+  // Prisma creates an implicit join table "_CustomerToProductCategory" automatically
+  // Only valid when customerType.allowsProductCategory = true — app must enforce this
+  productCategories ProductCategory[]
+
+  tickets    Ticket[]
+  warranties Warranty[]
 
   @@index([isActive, companyName])
   @@index([pocPhone])
   @@index([pocEmail])
   @@index([categoryId])
+  @@index([customerTypeId])
+  @@index([portalAccessToken])
   @@map("customers")
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// PRODUCT CATEGORY  (was ServiceCatalog)
-// ─────────────────────────────────────────────────────────────────────────────
-
+// ─── Product Category ─────────────────────────────────────────────────────────
+// Top-level classification for the type of product a ticket or warranty is about
+// e.g. "Air Conditioner", "Refrigerator", "Washing Machine"
+//
+// isDefault = pre-selected on New Ticket / New Warranty forms
+// isOther   = marks the catch-all "Other" category; drives otherProduct field on Ticket
+// sortOrder = controls display order in dropdowns
+//
+// Hard delete only — no isActive flag
+// Cannot be deleted while tickets, warranties, or customer links reference it (Restrict)
+//
+// customers (M2M back-relation):
+//   Prisma requires both sides of an implicit M2M to be declared
+//   This closes the relation defined on Customer.productCategories
+//   Prisma auto-manages the join table "_CustomerToProductCategory"
+//   Do NOT manually insert into this join table; use Prisma's connect/disconnect API
 model ProductCategory {
-  id        String   @id @default(cuid())
-  name      String   @unique
-  isActive  Boolean  @default(true)
-  isDefault Boolean  @default(false)
-  sortOrder Int      @default(0)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id        String  @id @default(cuid())
+  name      String  @unique
+  isDefault Boolean @default(false)
+  isOther   Boolean @default(false)
+  sortOrder Int     @default(0)
 
-  tickets Ticket[]
+  tickets    Ticket[]
+  issueTypes IssueType[]
+  warranties Warranty[]
+  customers  Customer[] // back-relation for M2M with Customer; Prisma manages the join table
 
   @@map("product_categories")
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// TICKET
-// ─────────────────────────────────────────────────────────────────────────────
+// ─── Issue Type ───────────────────────────────────────────────────────────────
+// Specific problem types under a ProductCategory
+// e.g. ProductCategory "Air Conditioner" → IssueTypes: "Not Cooling", "Leaking", "Noisy"
+//
+// isDefault = pre-selected for its category on New Ticket form
+// isOther   = catch-all; drives otherIssue field on Ticket
+// sortOrder = controls display order in dropdowns
+//
+// Hard delete only — no isActive flag
+// Cascades when its parent ProductCategory is deleted
+// Name is unique per ProductCategory (not globally unique)
+model IssueType {
+  id                String          @id @default(cuid())
+  name              String
+  isDefault         Boolean         @default(false)
+  isOther           Boolean         @default(false)
+  sortOrder         Int             @default(0)
+  productCategory   ProductCategory @relation(fields: [productCategoryId], references: [id], onDelete: Cascade)
+  productCategoryId String
 
+  tickets Ticket[]
+
+  @@unique([name, productCategoryId]) // same name can exist under different categories
+  @@index([productCategoryId])
+  @@map("issue_types")
+}
+
+// ─── Job Type ─────────────────────────────────────────────────────────────────
+// What kind of work is being done on the ticket
+// e.g. "Installation", "Repair", "Preventive Maintenance", "Other"
+//
+// isDefault = pre-selected on New Ticket form
+// isOther   = marks the catch-all; when true, Ticket.otherJobType must be filled by app
+// sortOrder = controls display order in dropdowns
+//
+// Hard delete only — no isActive flag
+// MANDATORY on every ticket — jobTypeId on Ticket is non-nullable with no default
+// Cannot be deleted while tickets reference it (Restrict)
+model JobType {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  isDefault Boolean  @default(false)
+  isOther   Boolean  @default(false) // when true, Ticket.otherJobType must be provided
+  sortOrder Int      @default(0)
+  tickets   Ticket[]
+
+  @@map("job_types")
+}
+
+// ─── Warranty ─────────────────────────────────────────────────────────────────
+// Tracks product warranties for customers
+// A warranty belongs to one customer and one product category
+// serialNumber is unique per customer (same serial can't have two warranties for same customer)
+//
+// Created by either a User (admin) OR a Technician — never both at the same time
+// createdByActorName and createdByActorType are denormalized (copied at creation time)
+// so the warranty record still shows who created it even after the creator is hard deleted
+//
+// expiresAt is computed at app layer: startDate + periodYears + periodMonths
+// A cron job uses the expiresAt index to find and mark expired warranties automatically
+//
+// Cannot be deleted while tickets reference it (Restrict via Ticket.warrantyId)
+model Warranty {
+  id         String         @id @default(cuid())
+  warrantyNo String         @unique // human-readable e.g. "WRN-0001"
+  status     WarrantyStatus @default(ACTIVE)
+
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  customerId String
+
+  productCategory   ProductCategory @relation(fields: [productCategoryId], references: [id], onDelete: Restrict)
+  productCategoryId String
+
+  serialNumber String
+  description  String?
+
+  startDate    DateTime @db.Date // warranty start date (DATE only, no time)
+  periodYears  Int      @default(0)
+  periodMonths Int      @default(0)
+  expiresAt    DateTime @db.Date // computed by app: startDate + period; indexed for expiry cron job
+
+  invoiceUrl String? // optional uploaded invoice image URL
+
+  // Exactly one of these two will be set; the other will always be null
+  // If the creator is hard deleted, FK goes null but actorName/Type fields still preserve the info
+  createdByUserId String?
+  createdByUser   User?       @relation("WarrantyCreatedByUser", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  createdByTechId String?
+  createdByTech   Technician? @relation("WarrantyCreatedByTech", fields: [createdByTechId], references: [id], onDelete: SetNull)
+
+  // Denormalized — always preserved even if creator record is hard deleted
+  createdByActorName String
+  createdByActorType ActorType
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tickets Ticket[] // tickets linked to this warranty
+
+  @@unique([customerId, serialNumber]) // same serial number can't have two warranties per customer
+  @@index([customerId])
+  @@index([productCategoryId])
+  @@index([serialNumber])
+  @@index([status])
+  @@index([expiresAt])
+  @@index([status, expiresAt]) // for cron: find ACTIVE warranties past expiresAt
+  @@index([createdByTechId])
+  @@map("warranties")
+}
+
+// ─── Ticket ───────────────────────────────────────────────────────────────────
+// Core entity — represents a customer support request / field service job
+//
+// jobTypeId is MANDATORY — non-nullable, no default — must be supplied on creation
+// customer and productCategory use Restrict — ticket history must never be orphaned
+// All optional actor/lookup FKs use SetNull so hard deletes don't break ticket records
+//
+// Warranty linking:
+//   serialNumber = entered on the ticket form; used to look up matching warranties
+//   warrantyId   = set when a warranty match is found and confirmed
+//   warrantyLinkStatus = tracks the state of that link (see WarrantyLinkStatus enum)
+//
+// Creator tracking:
+//   Exactly one of createdByUserId or createdByTechId will be set
+//   Both go SetNull on hard delete — ticket still exists, just loses the creator FK
+//
+// closedByActorId / closedByActorType:
+//   Records who closed the ticket (no FK — just stores the ID string + actor type)
+//   This way it survives hard deletes without needing SetNull complexity
 model Ticket {
   id       String         @id @default(cuid())
-  ticketNo String         @unique
+  ticketNo String         @unique // human-readable e.g. "TKT-0001"
   status   TicketStatus   @default(PENDING)
   priority TicketPriority @default(NORMAL)
+  source   TicketSource   @default(ADMIN_PORTAL)
 
-  customer       Customer @relation(fields: [customerId], references: [id])
+  customer       Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
   customerId     String
-  secondaryPhone String?
+  secondaryPhone String? // alternate contact number for this ticket
 
-  productCategory   ProductCategory @relation(fields: [productCategoryId], references: [id])
+  productCategory   ProductCategory @relation(fields: [productCategoryId], references: [id], onDelete: Restrict)
   productCategoryId String
-  otherProduct      String?
+  otherProduct      String? // filled when productCategory.isOther = true
 
-  issueBrief      String
-  description     String?
-  serviceLocation String?
+  issueType   IssueType? @relation(fields: [issueTypeId], references: [id], onDelete: SetNull)
+  issueTypeId String? // optional; goes null if issue type is deleted
+  otherIssue  String? // filled when issueType.isOther = true
 
-  technician   Technician? @relation("TicketTechnician", fields: [technicianId], references: [id])
+  // MANDATORY — every ticket must have a job type; cannot be null
+  jobType      JobType @relation(fields: [jobTypeId], references: [id], onDelete: Restrict)
+  jobTypeId    String
+  otherJobType String? // required at app layer when jobType.isOther = true
+
+  // Warranty linking fields
+  serialNumber       String? // product serial number entered on the ticket
+  warranty           Warranty?          @relation(fields: [warrantyId], references: [id], onDelete: SetNull)
+  warrantyId         String? // linked warranty; goes null if warranty is deleted
+  warrantyLinkStatus WarrantyLinkStatus @default(NOT_LINKED)
+
+  issueBrief      String // short summary of the problem (required)
+  description     String? // detailed description (optional)
+  serviceLocation String? // where the technician needs to go
+
+  // Assigned technician; goes null if technician is hard deleted
+  technician   Technician? @relation("TicketTechnician", fields: [technicianId], references: [id], onDelete: SetNull)
   technicianId String?
 
+  // Work outcome fields — filled by technician after completing the job
   callOutcome    String?
   workNotes      String?
-  proofPhotoUrls String[] @default([])
+  proofPhotoUrls String[] @default([]) // array of uploaded photo URLs as proof of work
 
-  // Who created
+  // Who created the ticket — exactly one of these will be set
   createdByUserId String?
-  createdByUser   User?       @relation("TicketCreatedByUser", fields: [createdByUserId], references: [id])
+  createdByUser   User?       @relation("TicketCreatedByUser", fields: [createdByUserId], references: [id], onDelete: SetNull)
   createdByTechId String?
-  createdByTech   Technician? @relation("TicketCreatedByTech", fields: [createdByTechId], references: [id])
+  createdByTech   Technician? @relation("TicketCreatedByTech", fields: [createdByTechId], references: [id], onDelete: SetNull)
 
-  // Who assigned technician
+  // Which admin assigned the technician to this ticket
   assignedById String?
-  assignedBy   User?   @relation("TicketAssignedBy", fields: [assignedById], references: [id])
+  assignedBy   User?   @relation("TicketAssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
 
-  // Who closed — single unified pattern
+  // Who closed the ticket — stored as plain strings, not FKs, so it survives hard deletes
   closedByActorId   String?
   closedByActorType ActorType?
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
-  closedAt  DateTime?
+  closedAt  DateTime? // null = ticket is still open
 
   statusHistory TicketStatusHistory[]
   escalations   TicketEscalation[]
   auditLogs     AuditLog[]
 
+  @@index([closedAt])
+  @@index([source])
+  @@index([issueTypeId])
+  @@index([jobTypeId])
+  @@index([warrantyId])
+  @@index([serialNumber])
+  @@index([warrantyLinkStatus])
   @@index([status])
   @@index([customerId])
   @@index([technicianId])
   @@index([productCategoryId])
   @@index([priority])
   @@index([createdAt])
-  @@index([status, createdAt(sort: Desc)])
-  @@index([technicianId, status, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)]) // dashboard: tickets by status, newest first
+  @@index([technicianId, status, createdAt(sort: Desc)]) // tech workload view
+  @@index([customerId, source, createdAt(sort: Desc)]) // customer ticket history
   @@map("tickets")
 }
 
+// ─── Ticket Status History ────────────────────────────────────────────────────
+// Immutable log of every status change on a ticket
+// fromStatus is null on the very first entry (ticket creation)
+// actorName is stored as a string so history is preserved even if actor is hard deleted
+// Cascades on ticket hard delete — history is meaningless without the ticket
 model TicketStatusHistory {
   id         String        @id @default(cuid())
-  fromStatus TicketStatus?
+  fromStatus TicketStatus? // null = this is the initial status entry at ticket creation
   toStatus   TicketStatus
-  actorId    String
-  actorName  String
+  actorId    String // ID of who made the change (not a FK — survives hard deletes)
+  actorName  String // denormalized name — survives hard deletes
   actorType  ActorType
-  note       String?
+  note       String? // optional reason or comment for the status change
   changedAt  DateTime      @default(now())
 
   ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
@@ -303,93 +612,114 @@ model TicketStatusHistory {
   @@map("ticket_status_history")
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// TICKET ESCALATION
-// ─────────────────────────────────────────────────────────────────────────────
-
+// ─── Ticket Escalation ────────────────────────────────────────────────────────
+// Records when a ticket was escalated to a Super Admin level due to inactivity
+// Each ticket can only be escalated once per level (unique constraint)
+// hoursElapsed = how many hours the ticket had been open when escalation was triggered
+//
+// Each escalation is always paired with exactly one Notification (1-to-1)
+// notificationId is unique — one notification per escalation record
+// Notification uses Restrict — the notification must be deleted before the escalation can be deleted
+// Cascades on ticket hard delete
 model TicketEscalation {
   id           String          @id @default(cuid())
-  level        SuperAdminLevel
-  hoursElapsed Int
+  level        SuperAdminLevel // which admin level this escalation was sent to
+  hoursElapsed Int // ticket age in hours when escalation fired
   sentAt       DateTime        @default(now())
 
   ticket         Ticket       @relation(fields: [ticketId], references: [id], onDelete: Cascade)
   ticketId       String
-  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
-  notificationId String       @unique
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Restrict)
+  notificationId String       @unique // one notification per escalation
 
-  @@unique([ticketId, level])
+  @@unique([ticketId, level]) // a ticket can only be escalated once per level
   @@index([ticketId])
   @@map("ticket_escalations")
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// AUDIT LOG
-// ─────────────────────────────────────────────────────────────────────────────
-
+// ─── Audit Log ────────────────────────────────────────────────────────────────
+// Permanent record of every significant action in the system — never deleted
+// performedBy FKs go null on hard delete but actorName is always preserved
+// ticketId goes null if the ticket is hard deleted — log entry still exists
+// detail is a JSON field for any extra context specific to the action
 model AuditLog {
   id         String      @id @default(cuid())
   action     AuditAction
-  entityType String
-  entityId   String
-  detail     Json?
-  ipAddress  String?
+  entityType String // e.g. "Ticket", "Customer", "Technician"
+  entityId   String // the ID of the entity that was acted on
+  detail     Json? // flexible extra context e.g. changed field values
+  ipAddress  String? // IP of the actor at the time of the action
   createdAt  DateTime    @default(now())
 
-  performedBy   User    @relation("AuditPerformedBy", fields: [performedById], references: [id])
-  performedById String
-  ticket        Ticket? @relation(fields: [ticketId], references: [id], onDelete: SetNull)
-  ticketId      String?
+  // Actor FK — goes null on hard delete; actorName below always survives
+  performedByUserId String?
+  performedByUser   User?       @relation("AuditPerformedByUser", fields: [performedByUserId], references: [id], onDelete: SetNull)
+  performedByTechId String?
+  performedByTech   Technician? @relation("AuditPerformedByTech", fields: [performedByTechId], references: [id], onDelete: SetNull)
 
+  // Denormalized — always preserved even if actor is hard deleted
+  actorName String
+  actorType ActorType
+
+  // Optional ticket link — goes null if ticket is hard deleted
+  ticket   Ticket? @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+  ticketId String?
+
+  @@index([actorType, createdAt(sort: Desc)])
   @@index([entityType, entityId])
-  @@index([entityType, entityId, createdAt(sort: Desc)])
-  @@index([performedById])
+  @@index([entityType, entityId, createdAt(sort: Desc)]) // full history of a specific entity
+  @@index([performedByUserId])
+  @@index([performedByTechId])
   @@index([createdAt])
   @@map("audit_logs")
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// NOTIFICATIONS
-// ─────────────────────────────────────────────────────────────────────────────
-
+// ─── Notification (Admin/User) ────────────────────────────────────────────────
+// In-app notifications delivered to admin portal users (User model)
+// entityType + entityId = what the notification is about (e.g. Ticket TKT-0042)
+// isRead = false until the admin opens/acknowledges the notification
+// Cascades on user hard delete — notifications have no value without a recipient
+// ticketEscalation back-relation = this notification may be linked to an escalation record
 model Notification {
   id         String           @id @default(cuid())
   type       NotificationType
   title      String
   body       String
   isRead     Boolean          @default(false)
-  entityType String?
-  entityId   String?
+  entityType String? // e.g. "Ticket"
+  entityId   String? // e.g. the ticket's cuid
   createdAt  DateTime         @default(now())
 
   recipient   User   @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
   recipientId String
 
-  ticketEscalation TicketEscalation?
+  ticketEscalation TicketEscalation? // set if this notification was created by an escalation
 
-  @@index([recipientId, isRead])
+  @@index([recipientId, isRead]) // fast lookup for unread notifications per user
   @@index([createdAt])
   @@map("notifications")
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// TECH NOTIFICATIONS
-// ─────────────────────────────────────────────────────────────────────────────
-
+// ─── Tech Notification ────────────────────────────────────────────────────────
+// In-app notifications delivered to technicians via the mobile app (Technician model)
+// Separate model from Notification because technicians and admins are different entities
+// entityType + entityId = what the notification is about (e.g. Ticket TKT-0042)
+// isRead = false until the technician opens/acknowledges it
+// Cascades on technician hard delete
 model TechNotification {
   id         String           @id @default(cuid())
   type       NotificationType
   title      String
   body       String
   isRead     Boolean          @default(false)
-  entityType String?
-  entityId   String?
+  entityType String? // e.g. "Ticket"
+  entityId   String? // e.g. the ticket's cuid
   createdAt  DateTime         @default(now())
 
   recipient   Technician @relation("TechNotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
   recipientId String
 
-  @@index([recipientId, isRead])
+  @@index([recipientId, isRead]) // fast lookup for unread notifications per technician
   @@index([createdAt])
   @@map("tech_notifications")
 }

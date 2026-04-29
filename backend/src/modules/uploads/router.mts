@@ -13,6 +13,7 @@ const router = Router();
 const TYPE_PATH_MAP: Record<string, string> = {
   gst: path.join("customers", "gst"),
   proof: path.join("tickets", "proofs"),
+  invoice: path.join("warranties", "invoices"), // ← add this
 } as const;
 
 router.get("/:type/:filename", authMiddleware, (req, res, next) => {

@@ -11,6 +11,7 @@ import {
   Space,
   Spin,
   Flex,
+  DatePicker,
 } from "antd";
 import { SaveOutlined } from "@ant-design/icons";
 import { useParams, useNavigate } from "react-router-dom";
@@ -22,6 +23,7 @@ import {
 } from "@redux/api/technicianApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
+import dayjs from "dayjs";
 
 const { Title } = Typography;
 
@@ -45,16 +47,35 @@ export default function EditTechnician() {
         email: technician.email,
         panNumber: technician.panNumber,
         address: technician.address,
+        joinDate: technician.joinDate ? dayjs(technician.joinDate) : undefined,
+        dob: technician.dob ? dayjs(technician.dob) : undefined,
       });
     }
   }, [technician, form]);
 
   const onFinish = async (values) => {
-    // Clean values: if password is empty, don't send it
-    const payload = { ...values };
-    if (!payload.password) delete payload.password;
-
     try {
+      // Data transformation to align with UpdateTechnicianDto
+      const payload = {
+        fullName: values.fullName?.trim(),
+        city: values.city?.trim(),
+        phone: values.phone?.trim(),
+        email: values.email?.trim().toLowerCase(),
+        // panNumber & address use the 'optionalString' logic (empty -> undefined)
+        panNumber: values.panNumber?.trim().toUpperCase() || undefined,
+        address: values.address?.trim() || undefined,
+        // Only send password if it has a value
+        password: values.password?.trim() || undefined,
+        // Coerce date for backend
+        joinDate: values.joinDate ? dayjs(values.joinDate) : undefined,
+        dob: values.dob ? dayjs(values.dob) : undefined,
+      };
+
+      // Remove undefined keys so we don't send empty fields to the partial update DTO
+      Object.keys(payload).forEach(
+        (key) => payload[key] === undefined && delete payload[key],
+      );
+
       await updateTechnician({ id, ...payload }).unwrap();
       notify("success", { message: "Technician Updated Successfully" });
       navigate("/super-admin/technicians");
@@ -82,7 +103,7 @@ export default function EditTechnician() {
         subtitle="Update profile details and account access"
         backPath="/super-admin/technicians"
       >
-        <Card style={{ maxWidth: 850, margin: "0 auto", borderRadius: 16 }}>
+        <Card>
           <Form
             form={form}
             layout="vertical"
@@ -93,23 +114,53 @@ export default function EditTechnician() {
             <Title level={5}>Personal Profile</Title>
             <Row gutter={16}>
               <Col span={12}>
-                <Form.Item name="fullName" label="Full Name">
-                  <Input />
+                <Form.Item
+                  name="fullName"
+                  label="Full Name"
+                  rules={[
+                    { min: 2, message: "Minimum 2 characters" },
+                    { max: 100, message: "Maximum 100 characters" },
+                  ]}
+                >
+                  <Input placeholder="John Doe" />
                 </Form.Item>
               </Col>
               <Col span={12}>
                 <Form.Item name="city" label="City">
-                  <Input />
+                  <Input placeholder="Pune" />
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item name="phone" label="Phone">
-                  <Input addonBefore="+91" />
+                <Form.Item
+                  name="phone"
+                  label="Phone"
+                  rules={[
+                    {
+                      pattern: /^[6-9]\d{9}$/,
+                      message: "Invalid Indian number",
+                    },
+                  ]}
+                >
+                  <Input addonBefore="+91" maxLength={10} />
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item name="email" label="Email Address">
-                  <Input />
+                <Form.Item
+                  name="email"
+                  label="Email Address"
+                  rules={[{ type: "email", message: "Invalid email format" }]}
+                >
+                  <Input placeholder="john@example.com" />
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item name="joinDate" label="Joining Date">
+                  <DatePicker style={{ width: "100%" }} format="DD-MM-YYYY" />
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item name="dob" label="Date of Birth">
+                  <DatePicker style={{ width: "100%" }} format="DD-MM-YYYY" />
                 </Form.Item>
               </Col>
             </Row>
@@ -118,18 +169,41 @@ export default function EditTechnician() {
             <Title level={5}>Access & Security</Title>
             <Row gutter={16}>
               <Col span={12}>
-                <Form.Item name="panNumber" label="PAN Number">
-                  <Input style={{ textTransform: "uppercase" }} />
+                <Form.Item
+                  name="panNumber"
+                  label="PAN Number"
+                  rules={[
+                    {
+                      pattern: /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/i,
+                      message: "Invalid PAN format",
+                    },
+                  ]}
+                >
+                  <Input
+                    placeholder="ABCDE1234F"
+                    style={{ textTransform: "uppercase" }}
+                    maxLength={10}
+                  />
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item name="password" label="Reset Password">
+                <Form.Item
+                  name="password"
+                  label="Reset Password"
+                  rules={[
+                    { min: 8, message: "Minimum 8 characters" },
+                    { max: 72, message: "Maximum 72 characters" },
+                  ]}
+                >
                   <Input.Password placeholder="Leave blank to keep current" />
                 </Form.Item>
               </Col>
               <Col span={24}>
                 <Form.Item name="address" label="Full Address">
-                  <Input.TextArea rows={2} />
+                  <Input.TextArea
+                    rows={2}
+                    placeholder="Building, Street, Area..."
+                  />
                 </Form.Item>
               </Col>
             </Row>
@@ -149,7 +223,7 @@ export default function EditTechnician() {
                 htmlType="submit"
                 loading={isUpdating}
                 icon={<SaveOutlined />}
-                style={{ background: PRIMARY_COLOR }}
+                style={{ background: PRIMARY_COLOR, border: "none" }}
               >
                 Update Profile
               </Button>

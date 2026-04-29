@@ -1,24 +1,43 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
-  Form, Input, Button, Card, Row, Col, Typography, 
-  Select, Upload, Divider, Space, Flex 
+  Form,
+  Input,
+  Button,
+  Card,
+  Row,
+  Col,
+  Typography,
+  Select,
+  Upload,
+  Divider,
+  Space,
+  Flex,
+  Alert,
 } from "antd";
 import {
-  InboxOutlined, PlusOutlined, InfoCircleOutlined,
-  UserOutlined, FileProtectOutlined, AppstoreOutlined
+  InboxOutlined,
+  PlusOutlined,
+  InfoCircleOutlined,
+  UserOutlined,
+  FileProtectOutlined,
+  AppstoreOutlined,
+  EnvironmentOutlined,
+  TagsOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
-import { 
-  useCreateCustomerMutation, 
-  useGetCustomerCategoryOptionsQuery 
-} from "@redux/api/customerApi"; 
+import {
+  useCreateCustomerMutation,
+  useGetCustomerCategoryOptionsQuery,
+  useGetCustomerTypeOptionsQuery,
+  useGetProductCategoryOptionsQuery,
+} from "@redux/api/customerApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 
 const { Text } = Typography;
-const MAX_FILE_SIZE = 2 * 1024 * 1024;
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 const PRIMARY_COLOR = "#701a40";
 
 export default function CreateCustomer() {
@@ -26,40 +45,76 @@ export default function CreateCustomer() {
   const notify = useNotifier();
   const [form] = Form.useForm();
 
-  const { data: categoryOptions, isLoading: isOptionsLoading } = useGetCustomerCategoryOptionsQuery();
-  const [createCustomer, { isLoading: isCreating }] = useCreateCustomerMutation();
+  // Track selected CustomerType to conditionally show product categories
+  const [selectedTypeId, setSelectedTypeId] = useState(null);
+  const [allowsProductCategory, setAllowsProductCategory] = useState(false);
 
+  // ─── API hooks ────────────────────────────────────────────────────────────
+  const { data: categoryOptions, isLoading: isCatLoading } =
+    useGetCustomerCategoryOptionsQuery();
+  const { data: typeOptions, isLoading: isTypeLoading } =
+    useGetCustomerTypeOptionsQuery();
+  const { data: productCatOptions, isLoading: isProdCatLoading } =
+    useGetProductCategoryOptionsQuery(undefined, {
+      skip: !allowsProductCategory,
+    });
+  const [createCustomer, { isLoading: isCreating }] =
+    useCreateCustomerMutation();
+
+  // Derive allowsProductCategory from selected type option
+  useEffect(() => {
+    if (!selectedTypeId || !typeOptions?.data) {
+      setAllowsProductCategory(false);
+      return;
+    }
+    const type = typeOptions.data.find((t) => t.id === selectedTypeId);
+    setAllowsProductCategory(!!type?.allowsProductCategory);
+    // Clear product categories if type no longer allows them
+    if (!type?.allowsProductCategory) {
+      form.setFieldValue("productCategoryIds", undefined);
+    }
+  }, [selectedTypeId, typeOptions, form]);
+
+  // ─── Submit ───────────────────────────────────────────────────────────────
   const onFinish = async (values) => {
     const formData = new FormData();
 
-    // Mapping required DTO fields
+    // Required text fields
     formData.append("companyName", values.companyName);
     formData.append("pocName", values.pocName);
     formData.append("pocPhone", values.pocPhone);
-    formData.append("pocEmail", values.pocEmail);
+    formData.append("pocEmail", values.pocEmail.toLowerCase().trim());
     formData.append("city", values.city);
     formData.append("categoryId", values.categoryId);
-    
-    // Optional Text Fields
+    formData.append("customerTypeId", values.customerTypeId);
+
+    // Optional text fields
     if (values.address) formData.append("address", values.address);
     if (values.gstNumber) formData.append("gstNumber", values.gstNumber);
+    if (values.gmapLink) formData.append("gmapLink", values.gmapLink);
 
-    // Optional File Upload Handling
-    const file = values.gstDocument?.file?.originFileObj || values.gstDocument?.file;
-    if (file) {
-      formData.append("gstDocument", file);
+    // Product categories (multi-value)
+    if (allowsProductCategory && values.productCategoryIds?.length) {
+      values.productCategoryIds.forEach((id) =>
+        formData.append("productCategoryIds[]", id),
+      );
     }
 
+    // GST file
+    const file =
+      values.gstDocument?.file?.originFileObj || values.gstDocument?.file;
+    if (file) formData.append("gstDocument", file);
+
     try {
-      const res = await createCustomer(formData).unwrap();
+      await createCustomer(formData).unwrap();
       notify("success", {
-        message: "Customer Created",
-        description: res.message || "Customer onboarded successfully.",
+        message: "Onboarding Successful",
+        description: `${values.companyName} has been added to the system.`,
       });
       navigate("/super-admin/customers");
     } catch (err) {
       notify("error", {
-        message: "Creation Failed",
+        message: "Onboarding Failed",
         description: Helpers.errorHandler(err),
       });
     }
@@ -68,60 +123,100 @@ export default function CreateCustomer() {
   return (
     <AppLayout>
       <PageShell
-        title="Add New Customer"
-        subtitle="Onboard a new client organization"
+        title="Onboard Customer"
+        subtitle="Register a new organization and primary contact"
         backPath="/super-admin/customers"
       >
         <Form form={form} layout="vertical" onFinish={onFinish} size="large">
           <Row gutter={[24, 24]}>
+            {/* ── Left: Main Content ──────────────────────────────────── */}
             <Col xs={24} lg={16}>
               <Flex vertical gap={24}>
-                {/* General Info */}
-                <Card title={<Space><InfoCircleOutlined />General Details</Space>} bordered={false} style={{ borderRadius: 12 }}>
+                {/* Organization Details */}
+                <Card
+                  title={
+                    <Space>
+                      <InfoCircleOutlined /> Organization Details
+                    </Space>
+                  }
+                  bordered={false}
+                  style={{ borderRadius: 12 }}
+                >
                   <Row gutter={16}>
                     <Col span={12}>
                       <Form.Item
                         name="companyName"
                         label="Company Name"
-                        rules={[{ required: true, message: "Required" }]}
+                        rules={[
+                          { required: true, message: "Enter company name" },
+                        ]}
                       >
-                        <Input placeholder="Client Name" />
+                        <Input placeholder="e.g. Acme Corp" />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
                       <Form.Item
                         name="city"
                         label="City"
-                        rules={[{ required: true, message: "Required" }]}
+                        rules={[{ required: true, message: "Enter city" }]}
                       >
                         <Input placeholder="e.g. Pune" />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item name="address" label="Address">
-                        <Input.TextArea placeholder="Full office address" rows={2} />
+                      <Form.Item name="address" label="Office Address">
+                        <Input.TextArea
+                          placeholder="Full physical address"
+                          rows={2}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col span={24}>
+                      <Form.Item
+                        name="gmapLink"
+                        label="Google Maps Link"
+                        rules={[{ type: "url", message: "Enter a valid URL" }]}
+                      >
+                        <Input
+                          prefix={<EnvironmentOutlined />}
+                          placeholder="https://goo.gl/maps/..."
+                        />
                       </Form.Item>
                     </Col>
                   </Row>
                 </Card>
 
                 {/* Point of Contact */}
-                <Card title={<Space><UserOutlined />Contact Person</Space>} bordered={false} style={{ borderRadius: 12 }}>
+                <Card
+                  title={
+                    <Space>
+                      <UserOutlined /> Primary Point of Contact
+                    </Space>
+                  }
+                  bordered={false}
+                  style={{ borderRadius: 12 }}
+                >
                   <Row gutter={16}>
                     <Col span={24}>
                       <Form.Item
                         name="pocName"
-                        label="POC Name"
-                        rules={[{ required: true, message: "Required" }]}
+                        label="Contact Person Name"
+                        rules={[{ required: true, message: "Enter POC name" }]}
                       >
-                        <Input placeholder="Full Name" />
+                        <Input placeholder="e.g. John Doe" />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
                       <Form.Item
                         name="pocPhone"
-                        label="Phone Number"
-                        rules={[{ required: true, pattern: /^[6-9]\d{9}$/, message: "Valid 10-digit mobile required" }]}
+                        label="Mobile Number"
+                        rules={[
+                          { required: true, message: "Required" },
+                          {
+                            pattern: /^[6-9]\d{9}$/,
+                            message: "Invalid Indian mobile number",
+                          },
+                        ]}
                       >
                         <Input addonBefore="+91" placeholder="9876543210" />
                       </Form.Item>
@@ -130,9 +225,12 @@ export default function CreateCustomer() {
                       <Form.Item
                         name="pocEmail"
                         label="Email Address"
-                        rules={[{ required: true, type: "email", message: "Valid email required" }]}
+                        rules={[
+                          { required: true, message: "Required" },
+                          { type: "email", message: "Invalid email" },
+                        ]}
                       >
-                        <Input placeholder="email@company.com" />
+                        <Input placeholder="poc@company.com" />
                       </Form.Item>
                     </Col>
                   </Row>
@@ -140,49 +238,135 @@ export default function CreateCustomer() {
               </Flex>
             </Col>
 
-            {/* Sidebar */}
+            {/* ── Right: Sidebar ──────────────────────────────────────── */}
             <Col xs={24} lg={8}>
               <Flex vertical gap={24}>
-                <Card title={<Space><AppstoreOutlined />Classification</Space>} bordered={false} style={{ borderRadius: 12 }}>
+                {/* Classification */}
+                <Card
+                  title={
+                    <Space>
+                      <AppstoreOutlined /> Classification
+                    </Space>
+                  }
+                  bordered={false}
+                  style={{ borderRadius: 12 }}
+                >
                   <Form.Item
                     name="categoryId"
-                    label="Category"
-                    rules={[{ required: true, message: "Select a category" }]}
+                    label="Customer Category"
+                    rules={[
+                      { required: true, message: "Please select a category" },
+                    ]}
                   >
-                    <Select 
-                      placeholder="Select Category"
-                      loading={isOptionsLoading}
-                      options={categoryOptions?.data?.map(c => ({ label: c.name, value: c.id }))}
+                    <Select
+                      placeholder="Choose Category"
+                      loading={isCatLoading}
+                      options={categoryOptions?.data?.map((c) => ({
+                        label: c.name,
+                        value: c.id,
+                      }))}
                     />
                   </Form.Item>
-                </Card>
 
-                <Card title={<Space><FileProtectOutlined />Compliance</Space>} bordered={false} style={{ borderRadius: 12 }}>
-                  <Form.Item 
-                    name="gstNumber" 
-                    label="GST Number"
-                    rules={[{ pattern: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/, message: "Invalid GST format" }]}
+                  <Form.Item
+                    name="customerTypeId"
+                    label="Customer Type"
+                    rules={[
+                      {
+                        required: true,
+                        message: "Please select a customer type",
+                      },
+                    ]}
+                    extra="Determines whether product categories apply"
                   >
-                    <Input placeholder="27AAPFU..." />
+                    <Select
+                      placeholder="Choose Customer Type"
+                      loading={isTypeLoading}
+                      onChange={(v) => setSelectedTypeId(v)}
+                      options={typeOptions?.data?.map((t) => ({
+                        label: t.name,
+                        value: t.id,
+                      }))}
+                    />
                   </Form.Item>
 
-                  {/* Optional GST Document Upload */}
+                  {/* Conditional: Product Categories */}
+                  {allowsProductCategory && (
+                    <>
+                      <Form.Item
+                        name="productCategoryIds"
+                        label={
+                          <Space>
+                            <TagsOutlined /> Product Categories
+                          </Space>
+                        }
+                        extra="Select one or more product categories"
+                      >
+                        <Select
+                          mode="multiple"
+                          placeholder="Select product categories"
+                          loading={isProdCatLoading}
+                          options={productCatOptions?.data?.map((p) => ({
+                            label: p.name,
+                            value: p.id,
+                          }))}
+                          allowClear
+                        />
+                      </Form.Item>
+                      <Alert
+                        type="info"
+                        showIcon
+                        message="This customer type supports product categories."
+                        style={{ fontSize: 12, marginTop: -8, marginBottom: 8 }}
+                      />
+                    </>
+                  )}
+                </Card>
+
+                {/* Compliance */}
+                <Card
+                  title={
+                    <Space>
+                      <FileProtectOutlined /> Compliance (Optional)
+                    </Space>
+                  }
+                  bordered={false}
+                  style={{ borderRadius: 12 }}
+                >
                   <Form.Item
-                    name="gstDocument"
-                    label="GST Certificate (Optional)"
+                    name="gstNumber"
+                    label="GSTIN"
+                    rules={[
+                      {
+                        pattern:
+                          /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/,
+                        message: "Invalid GST format",
+                      },
+                    ]}
                   >
+                    <Input placeholder="27AAPFU0000A1Z5" />
+                  </Form.Item>
+
+                  <Form.Item name="gstDocument" label="GST Certificate">
                     <Upload.Dragger
                       maxCount={1}
+                      accept=".pdf,.jpg,.jpeg,.png"
                       beforeUpload={(file) => {
-                        if (file.size > MAX_FILE_SIZE) {
-                          notify("error", { message: "File too large (Max 2MB)" });
+                        if (file.size >= MAX_FILE_SIZE) {
+                          notify("error", {
+                            message: "File must be smaller than 5MB",
+                          });
                           return Upload.LIST_IGNORE;
                         }
-                        return false;
+                        return false; // Prevent auto-upload
                       }}
                     >
-                      <p className="ant-upload-drag-icon"><InboxOutlined style={{ color: PRIMARY_COLOR }} /></p>
-                      <Text type="secondary">Upload PDF/JPG</Text>
+                      <p className="ant-upload-drag-icon">
+                        <InboxOutlined style={{ color: PRIMARY_COLOR }} />
+                      </p>
+                      <Text type="secondary" style={{ fontSize: 12 }}>
+                        Click or drag to upload (PDF/Image, max 5 MB)
+                      </Text>
                     </Upload.Dragger>
                   </Form.Item>
                 </Card>
@@ -191,17 +375,26 @@ export default function CreateCustomer() {
           </Row>
 
           <Divider />
+
           <Flex justify="flex-end" gap="middle">
-            <Button size="large" onClick={() => navigate("/super-admin/customers")}>Cancel</Button>
+            <Button
+              size="large"
+              onClick={() => navigate("/super-admin/customers")}
+            >
+              Cancel
+            </Button>
             <Button
               type="primary"
               htmlType="submit"
               size="large"
               loading={isCreating}
               icon={<PlusOutlined />}
-              style={{ background: PRIMARY_COLOR }}
+              style={{
+                backgroundColor: PRIMARY_COLOR,
+                borderColor: PRIMARY_COLOR,
+              }}
             >
-              Create Customer
+              Confirm & Create
             </Button>
           </Flex>
         </Form>

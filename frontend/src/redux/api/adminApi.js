@@ -1,20 +1,30 @@
 import { baseApi } from "@redux/api/baseApi";
 
-const adminApi = baseApi.injectEndpoints({
+export const adminApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     listAdmins: builder.query({
       query: (params) => ({
         url: "/admins",
         method: "GET",
-        params: params, // AdminListQueryDto handles the filtering
+        params,
       }),
-      providesTags: ["Admins"],
+      providesTags: (result) => {
+        const list = result?.data?.data;
+        return list
+          ? [
+              ...list.map((item) => ({
+                type: "Admins",
+                id: item.id,
+              })),
+              { type: "Admins", id: "LIST" },
+            ]
+          : [{ type: "Admins", id: "LIST" }];
+      },
     }),
 
     getAdmin: builder.query({
       query: (id) => ({
         url: `/admins/${id}`,
-        method: "GET",
       }),
       providesTags: (result, error, id) => [{ type: "Admins", id }],
     }),
@@ -23,26 +33,37 @@ const adminApi = baseApi.injectEndpoints({
       query: (body) => ({
         url: "/admins",
         method: "POST",
-        body, // Use 'body' for standard RTK Query (or 'data' if using axios baseQuery)
+        body,
       }),
-      invalidatesTags: ["Admins"],
+      invalidatesTags: [{ type: "Admins", id: "LIST" }],
     }),
 
     updateAdmin: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/admins/${id}`,
-        method: "PATCH", // Changed to PATCH to match Express Router
+        method: "PATCH",
         body,
       }),
-      invalidatesTags: (result, error, { id }) => ["Admins", { type: "Admins", id }],
+      invalidatesTags: (result, error, { id }) => [
+        { type: "Admins", id },
+        { type: "Admins", id: "LIST" },
+      ],
     }),
 
     toggleAdminStatus: builder.mutation({
       query: (id) => ({
-        url: `/admins/${id}/toggle`, // Changed from /status to /toggle to match backend
+        url: `/admins/${id}/toggle`,
         method: "PATCH",
       }),
-      invalidatesTags: ["Admins"],
+      invalidatesTags: [{ type: "Admins", id: "LIST" }],
+    }),
+
+    deleteAdmin: builder.mutation({
+      query: (id) => ({
+        url: `/admins/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: [{ type: "Admins", id: "LIST" }],
     }),
   }),
 });
@@ -53,4 +74,5 @@ export const {
   useCreateAdminMutation,
   useUpdateAdminMutation,
   useToggleAdminStatusMutation,
+  useDeleteAdminMutation,
 } = adminApi;

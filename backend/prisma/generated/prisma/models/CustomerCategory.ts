@@ -27,7 +27,6 @@ export type AggregateCustomerCategory = {
 export type CustomerCategoryMinAggregateOutputType = {
   id: string | null
   name: string | null
-  prefix: string | null
   isDefault: boolean | null
   createdAt: Date | null
 }
@@ -35,7 +34,6 @@ export type CustomerCategoryMinAggregateOutputType = {
 export type CustomerCategoryMaxAggregateOutputType = {
   id: string | null
   name: string | null
-  prefix: string | null
   isDefault: boolean | null
   createdAt: Date | null
 }
@@ -43,7 +41,6 @@ export type CustomerCategoryMaxAggregateOutputType = {
 export type CustomerCategoryCountAggregateOutputType = {
   id: number
   name: number
-  prefix: number
   isDefault: number
   createdAt: number
   _all: number
@@ -53,7 +50,6 @@ export type CustomerCategoryCountAggregateOutputType = {
 export type CustomerCategoryMinAggregateInputType = {
   id?: true
   name?: true
-  prefix?: true
   isDefault?: true
   createdAt?: true
 }
@@ -61,7 +57,6 @@ export type CustomerCategoryMinAggregateInputType = {
 export type CustomerCategoryMaxAggregateInputType = {
   id?: true
   name?: true
-  prefix?: true
   isDefault?: true
   createdAt?: true
 }
@@ -69,7 +64,6 @@ export type CustomerCategoryMaxAggregateInputType = {
 export type CustomerCategoryCountAggregateInputType = {
   id?: true
   name?: true
-  prefix?: true
   isDefault?: true
   createdAt?: true
   _all?: true
@@ -150,7 +144,6 @@ export type CustomerCategoryGroupByArgs<ExtArgs extends runtime.Types.Extensions
 export type CustomerCategoryGroupByOutputType = {
   id: string
   name: string
-  prefix: string
   isDefault: boolean
   createdAt: Date
   _count: CustomerCategoryCountAggregateOutputType | null
@@ -179,7 +172,6 @@ export type CustomerCategoryWhereInput = {
   NOT?: Prisma.CustomerCategoryWhereInput | Prisma.CustomerCategoryWhereInput[]
   id?: Prisma.StringFilter<"CustomerCategory"> | string
   name?: Prisma.StringFilter<"CustomerCategory"> | string
-  prefix?: Prisma.StringFilter<"CustomerCategory"> | string
   isDefault?: Prisma.BoolFilter<"CustomerCategory"> | boolean
   createdAt?: Prisma.DateTimeFilter<"CustomerCategory"> | Date | string
   customers?: Prisma.CustomerListRelationFilter
@@ -188,7 +180,6 @@ export type CustomerCategoryWhereInput = {
 export type CustomerCategoryOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
-  prefix?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   customers?: Prisma.CustomerOrderByRelationAggregateInput
@@ -197,19 +188,17 @@ export type CustomerCategoryOrderByWithRelationInput = {
 export type CustomerCategoryWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   name?: string
-  prefix?: string
   AND?: Prisma.CustomerCategoryWhereInput | Prisma.CustomerCategoryWhereInput[]
   OR?: Prisma.CustomerCategoryWhereInput[]
   NOT?: Prisma.CustomerCategoryWhereInput | Prisma.CustomerCategoryWhereInput[]
   isDefault?: Prisma.BoolFilter<"CustomerCategory"> | boolean
   createdAt?: Prisma.DateTimeFilter<"CustomerCategory"> | Date | string
   customers?: Prisma.CustomerListRelationFilter
-}, "id" | "name" | "prefix">
+}, "id" | "name">
 
 export type CustomerCategoryOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
-  prefix?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.CustomerCategoryCountOrderByAggregateInput
@@ -223,7 +212,6 @@ export type CustomerCategoryScalarWhereWithAggregatesInput = {
   NOT?: Prisma.CustomerCategoryScalarWhereWithAggregatesInput | Prisma.CustomerCategoryScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"CustomerCategory"> | string
   name?: Prisma.StringWithAggregatesFilter<"CustomerCategory"> | string
-  prefix?: Prisma.StringWithAggregatesFilter<"CustomerCategory"> | string
   isDefault?: Prisma.BoolWithAggregatesFilter<"CustomerCategory"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CustomerCategory"> | Date | string
 }
@@ -231,7 +219,6 @@ export type CustomerCategoryScalarWhereWithAggregatesInput = {
 export type CustomerCategoryCreateInput = {
   id?: string
   name: string
-  prefix: string
   isDefault?: boolean
   createdAt?: Date | string
   customers?: Prisma.CustomerCreateNestedManyWithoutCategoryInput
@@ -240,7 +227,6 @@ export type CustomerCategoryCreateInput = {
 export type CustomerCategoryUncheckedCreateInput = {
   id?: string
   name: string
-  prefix: string
   isDefault?: boolean
   createdAt?: Date | string
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutCategoryInput
@@ -249,7 +235,6 @@ export type CustomerCategoryUncheckedCreateInput = {
 export type CustomerCategoryUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  prefix?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customers?: Prisma.CustomerUpdateManyWithoutCategoryNestedInput
@@ -258,7 +243,6 @@ export type CustomerCategoryUpdateInput = {
 export type CustomerCategoryUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  prefix?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutCategoryNestedInput
@@ -267,7 +251,6 @@ export type CustomerCategoryUncheckedUpdateInput = {
 export type CustomerCategoryCreateManyInput = {
   id?: string
   name: string
-  prefix: string
   isDefault?: boolean
   createdAt?: Date | string
 }
@@ -275,7 +258,6 @@ export type CustomerCategoryCreateManyInput = {
 export type CustomerCategoryUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  prefix?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -283,7 +265,6 @@ export type CustomerCategoryUpdateManyMutationInput = {
 export type CustomerCategoryUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  prefix?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -291,7 +272,6 @@ export type CustomerCategoryUncheckedUpdateManyInput = {
 export type CustomerCategoryCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
-  prefix?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -299,7 +279,6 @@ export type CustomerCategoryCountOrderByAggregateInput = {
 export type CustomerCategoryMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
-  prefix?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -307,7 +286,6 @@ export type CustomerCategoryMaxOrderByAggregateInput = {
 export type CustomerCategoryMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
-  prefix?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -334,7 +312,6 @@ export type CustomerCategoryUpdateOneRequiredWithoutCustomersNestedInput = {
 export type CustomerCategoryCreateWithoutCustomersInput = {
   id?: string
   name: string
-  prefix: string
   isDefault?: boolean
   createdAt?: Date | string
 }
@@ -342,7 +319,6 @@ export type CustomerCategoryCreateWithoutCustomersInput = {
 export type CustomerCategoryUncheckedCreateWithoutCustomersInput = {
   id?: string
   name: string
-  prefix: string
   isDefault?: boolean
   createdAt?: Date | string
 }
@@ -366,7 +342,6 @@ export type CustomerCategoryUpdateToOneWithWhereWithoutCustomersInput = {
 export type CustomerCategoryUpdateWithoutCustomersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  prefix?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -374,7 +349,6 @@ export type CustomerCategoryUpdateWithoutCustomersInput = {
 export type CustomerCategoryUncheckedUpdateWithoutCustomersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  prefix?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -413,7 +387,6 @@ export type CustomerCategoryCountOutputTypeCountCustomersArgs<ExtArgs extends ru
 export type CustomerCategorySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
-  prefix?: boolean
   isDefault?: boolean
   createdAt?: boolean
   customers?: boolean | Prisma.CustomerCategory$customersArgs<ExtArgs>
@@ -423,7 +396,6 @@ export type CustomerCategorySelect<ExtArgs extends runtime.Types.Extensions.Inte
 export type CustomerCategorySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
-  prefix?: boolean
   isDefault?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["customerCategory"]>
@@ -431,7 +403,6 @@ export type CustomerCategorySelectCreateManyAndReturn<ExtArgs extends runtime.Ty
 export type CustomerCategorySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
-  prefix?: boolean
   isDefault?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["customerCategory"]>
@@ -439,12 +410,11 @@ export type CustomerCategorySelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
 export type CustomerCategorySelectScalar = {
   id?: boolean
   name?: boolean
-  prefix?: boolean
   isDefault?: boolean
   createdAt?: boolean
 }
 
-export type CustomerCategoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "prefix" | "isDefault" | "createdAt", ExtArgs["result"]["customerCategory"]>
+export type CustomerCategoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "isDefault" | "createdAt", ExtArgs["result"]["customerCategory"]>
 export type CustomerCategoryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customers?: boolean | Prisma.CustomerCategory$customersArgs<ExtArgs>
   _count?: boolean | Prisma.CustomerCategoryCountOutputTypeDefaultArgs<ExtArgs>
@@ -460,7 +430,6 @@ export type $CustomerCategoryPayload<ExtArgs extends runtime.Types.Extensions.In
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     name: string
-    prefix: string
     isDefault: boolean
     createdAt: Date
   }, ExtArgs["result"]["customerCategory"]>
@@ -889,7 +858,6 @@ export interface Prisma__CustomerCategoryClient<T, Null = never, ExtArgs extends
 export interface CustomerCategoryFieldRefs {
   readonly id: Prisma.FieldRef<"CustomerCategory", 'String'>
   readonly name: Prisma.FieldRef<"CustomerCategory", 'String'>
-  readonly prefix: Prisma.FieldRef<"CustomerCategory", 'String'>
   readonly isDefault: Prisma.FieldRef<"CustomerCategory", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"CustomerCategory", 'DateTime'>
 }

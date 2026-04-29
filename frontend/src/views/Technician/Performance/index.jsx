@@ -1,5 +1,5 @@
 // src/pages/technician/MyReport.jsx
-import React, { useState, useMemo } from "react";
+import React, { useState } from "react";
 import {
   Row,
   Col,
@@ -13,9 +13,8 @@ import {
   Tag,
   Table,
   Progress,
-  Statistic,
-  Divider,
 } from "antd";
+// NOTE: Divider and Statistic removed — they were imported but never used (dead imports)
 import {
   ClockCircleOutlined,
   CheckCircleOutlined,
@@ -41,20 +40,12 @@ import {
   PRESET_OPTIONS,
   StatusTag,
   PriorityTag,
+  C,        
 } from "@views/SuperAdmin/ReportsAndPerformance/Shared";
 
 const { Text, Title } = Typography;
 
-const C = {
-  brand: "#701a40",
-  success: "#15803d",
-  warn: "#d97706",
-  danger: "#dc2626",
-  purple: "#7c3aed",
-  sky: "#0284c7",
-  border: "#e2e8f0",
-};
-
+// ─── Stat card (technician-view variant) ─────────────────────────────────────
 function StatCard({ icon, label, value, color = C.brand, suffix = "", sub }) {
   return (
     <Card
@@ -114,6 +105,7 @@ function StatCard({ icon, label, value, color = C.brand, suffix = "", sub }) {
   );
 }
 
+// ─── Column definitions ───────────────────────────────────────────────────────
 const recentCols = [
   {
     title: "Ticket #",
@@ -125,8 +117,8 @@ const recentCols = [
       </Text>
     ),
   },
-  { title: "Issue", dataIndex: "issueBrief", ellipsis: true },
-  { title: "Customer", dataIndex: "customerName", width: 140, ellipsis: true },
+  { title: "Issue",    dataIndex: "issueBrief",      ellipsis: true },
+  { title: "Customer", dataIndex: "customerName",    width: 140, ellipsis: true },
   {
     title: "Category",
     dataIndex: "productCategory",
@@ -218,12 +210,13 @@ const timesheetCols = [
   },
 ];
 
+// ─── Page ─────────────────────────────────────────────────────────────────────
 export default function TechMyReport() {
   const [preset, setPreset] = useState("this_month");
   const { data: res, isLoading, isFetching } = useGetMyReportQuery({ preset });
 
-  const d = res?.data?.type === "detail" ? res.data.data : null;
-  const t = d?.tickets;
+  const d  = res?.data?.type === "detail" ? res.data.data : null;
+  const t  = d?.tickets;
   const ts = d?.timesheetSummary;
 
   const catChartData = (d?.ticketsByCategory ?? []).slice(0, 8).map((c) => ({
@@ -239,14 +232,10 @@ export default function TechMyReport() {
         subtitle="Your ticket handling performance and timesheet summary"
         backPath="/technician/home"
       >
-        {/* Filter */}
+        {/* Filter bar */}
         <Card
           size="small"
-          style={{
-            borderRadius: 12,
-            marginBottom: 16,
-            border: `1px solid ${C.border}`,
-          }}
+          style={{ borderRadius: 12, marginBottom: 16, border: `1px solid ${C.border}` }}
         >
           <Flex align="center" gap={12} wrap="wrap" justify="space-between">
             <Flex align="center" gap={10}>
@@ -270,7 +259,7 @@ export default function TechMyReport() {
           <Empty description="No report data" />
         ) : (
           <Space direction="vertical" size={16} style={{ width: "100%" }}>
-            {/* Header identity card */}
+            {/* Identity card */}
             <Card
               style={{
                 borderRadius: 14,
@@ -319,47 +308,14 @@ export default function TechMyReport() {
             {/* KPIs */}
             <Row gutter={[12, 12]}>
               {[
-                {
-                  icon: <FileTextOutlined />,
-                  label: "Total Tickets",
-                  value: t?.total,
-                  color: C.brand,
-                },
-                {
-                  icon: <ClockCircleOutlined />,
-                  label: "Pending",
-                  value: t?.pending,
-                  color: C.warn,
-                },
-                {
-                  icon: <SyncOutlined />,
-                  label: "In Progress",
-                  value: t?.partialDone,
-                  color: C.purple,
-                },
-                {
-                  icon: <CheckCircleOutlined />,
-                  label: "Completed",
-                  value: t?.done,
-                  color: C.success,
-                  sub: `${t?.completionRate ?? 0}% completion rate`,
-                },
-                {
-                  icon: <CalendarOutlined />,
-                  label: "Days Present",
-                  value: ts?.daysPresent,
-                  color: C.sky,
-                },
-                {
-                  icon: <FireOutlined />,
-                  label: "Total Hours",
-                  value: ts?.totalHours,
-                  color: "#e11d48",
-                  suffix: "h",
-                  sub: ts?.avgHoursPerDay
-                    ? `${ts.avgHoursPerDay}h avg/day`
-                    : "",
-                },
+                { icon: <FileTextOutlined />,    label: "Total Tickets", value: t?.total,       color: C.brand   },
+                { icon: <ClockCircleOutlined />,  label: "Pending",      value: t?.pending,      color: C.warn    },
+                { icon: <SyncOutlined />,          label: "In Progress",  value: t?.partialDone, color: C.purple  },
+                { icon: <CheckCircleOutlined />,   label: "Completed",    value: t?.done,        color: C.success,
+                  sub: `${t?.completionRate ?? 0}% completion rate` },
+                { icon: <CalendarOutlined />,      label: "Days Present", value: ts?.daysPresent, color: C.sky    },
+                { icon: <FireOutlined />,          label: "Total Hours",  value: ts?.totalHours,  color: "#e11d48",
+                  suffix: "h", sub: ts?.avgHoursPerDay ? `${ts.avgHoursPerDay}h avg/day` : "" },
               ].map((k) => (
                 <Col xs={12} sm={8} md={4} key={k.label}>
                   <StatCard {...k} />
@@ -367,7 +323,7 @@ export default function TechMyReport() {
               ))}
             </Row>
 
-            {/* Completion progress */}
+            {/* Completion rate progress bar */}
             <Card
               size="small"
               style={{ borderRadius: 14, border: `1px solid ${C.border}` }}
@@ -409,16 +365,8 @@ export default function TechMyReport() {
                     <YAxis tick={{ fontSize: 10 }} />
                     <Tooltip />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
-                    <Bar
-                      dataKey="Total"
-                      fill={`${C.brand}80`}
-                      radius={[4, 4, 0, 0]}
-                    />
-                    <Bar
-                      dataKey="Done"
-                      fill={C.success}
-                      radius={[4, 4, 0, 0]}
-                    />
+                    <Bar dataKey="Total" fill={`${C.brand}80`} radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Done"  fill={C.success}      radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </Card>

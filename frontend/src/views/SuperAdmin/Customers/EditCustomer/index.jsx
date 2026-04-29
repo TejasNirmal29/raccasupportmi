@@ -14,6 +14,7 @@ import {
   Switch,
   Spin,
   Flex,
+  Alert,
 } from "antd";
 import {
   InboxOutlined,
@@ -24,7 +25,9 @@ import {
   FileProtectOutlined,
   DownloadOutlined,
   EyeOutlined,
-  EnvironmentOutlined,
+  GlobalOutlined,
+  AppstoreOutlined,
+  TagsOutlined,
 } from "@ant-design/icons";
 import { useNavigate, useParams } from "react-router-dom";
 import AppLayout from "@layouts/index";
@@ -33,6 +36,8 @@ import {
   useGetCustomerQuery,
   useUpdateCustomerMutation,
   useGetCustomerCategoryOptionsQuery,
+  useGetCustomerTypeOptionsQuery,
+  useGetProductCategoryOptionsQuery,
 } from "@redux/api/customerApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
@@ -40,7 +45,7 @@ import Services from "@services/index";
 
 const { Text } = Typography;
 const PRIMARY_COLOR = "#701a40";
-const MAX_FILE_SIZE = 2 * 1024 * 1024;
+const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2 MB
 
 export default function EditCustomer() {
   const { id } = useParams();
@@ -49,28 +54,67 @@ export default function EditCustomer() {
   const [form] = Form.useForm();
   const [isDownloading, setIsDownloading] = useState(false);
 
-  // --- API Hooks ---
+  // Track CustomerType selection for conditional product categories
+  const [selectedTypeId, setSelectedTypeId] = useState(null);
+  const [allowsProductCategory, setAllowsProductCategory] = useState(false);
+  const [initializedType, setInitializedType] = useState(false);
+
+  // ─── API hooks ─────────────────────────────────────────────────────────────
   const { data: customerRes, isLoading: isFetching } = useGetCustomerQuery(id);
   const { data: categoryOptions } = useGetCustomerCategoryOptionsQuery();
+  const { data: typeOptions } = useGetCustomerTypeOptionsQuery();
+  const { data: productCatOptions, isLoading: isProdCatLoading } =
+    useGetProductCategoryOptionsQuery(undefined, {
+      skip: !allowsProductCategory,
+    });
   const [updateCustomer, { isLoading: isUpdating }] =
     useUpdateCustomerMutation();
 
   const customerData = customerRes?.data;
   const currentFilePath = customerData?.gstImageUrl;
-  const fileName = currentFilePath?.split(/[\\/]/).pop();
+  const fileName =
+    currentFilePath?.replace(/\\/g, "/").split("/").pop() || null;
   const isPdf = fileName?.toLowerCase().endsWith(".pdf");
 
-  // --- Sync Form with Backend Data ---
+  // ─── Seed form when data arrives ──────────────────────────────────────────
   useEffect(() => {
-    if (customerData) {
-      form.setFieldsValue({
-        ...customerData,
-        // Ensure isActive is treated as a boolean for the Switch component
-        isActive: !!customerData.isActive,
-      });
-    }
+    if (!customerData) return;
+
+    // Set allowsProductCategory from the existing customerType
+    const existingAllows = !!customerData.customerType?.allowsProductCategory;
+    setAllowsProductCategory(existingAllows);
+    setSelectedTypeId(customerData.customerTypeId);
+    setInitializedType(true);
+
+    form.setFieldsValue({
+      companyName: customerData.companyName,
+      pocName: customerData.pocName,
+      pocPhone: customerData.pocPhone,
+      pocEmail: customerData.pocEmail,
+      city: customerData.city,
+      address: customerData.address,
+      gmapLink: customerData.gmapLink,
+      gstNumber: customerData.gstNumber,
+      categoryId: customerData.categoryId,
+      customerTypeId: customerData.customerTypeId,
+      isActive: !!customerData.isActive,
+      portalEnabled: !!customerData.portalEnabled,
+      productCategoryIds:
+        customerData.productCategories?.map((p) => p.id) ?? [],
+    });
   }, [customerData, form]);
 
+  // ─── React to CustomerType change ─────────────────────────────────────────
+  useEffect(() => {
+    if (!initializedType || !selectedTypeId || !typeOptions?.data) return;
+    const type = typeOptions.data.find((t) => t.id === selectedTypeId);
+    const allows = !!type?.allowsProductCategory;
+    setAllowsProductCategory(allows);
+    // If switching away from a type that allowed, clear product categories
+    if (!allows) form.setFieldValue("productCategoryIds", []);
+  }, [selectedTypeId, typeOptions, initializedType, form]);
+
+  // ─── Download existing GST file ────────────────────────────────────────────
   const handleDownload = async () => {
     if (!fileName) return;
     setIsDownloading(true);
@@ -80,14 +124,18 @@ export default function EditCustomer() {
         filename: fileName,
       });
       const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = fileName;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      if (isPdf) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } else {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
       setTimeout(() => URL.revokeObjectURL(url), 5000);
-    } catch (err) {
+    } catch {
       notify("error", {
         message: "Download Failed",
         description: "Could not fetch document.",
@@ -97,12 +145,12 @@ export default function EditCustomer() {
     }
   };
 
+  // ─── Submit ───────────────────────────────────────────────────────────────
   const onFinish = async (values) => {
     const formData = new FormData();
 
-    // 1. Append Text Fields
-    // We explicitly check for values to avoid appending "undefined" as a string
-    const fields = [
+    // Scalar text fields (only append if present — PATCH semantics)
+    const textFields = [
       "companyName",
       "pocName",
       "pocPhone",
@@ -111,23 +159,34 @@ export default function EditCustomer() {
       "address",
       "gstNumber",
       "categoryId",
+      "customerTypeId",
+      "gmapLink",
     ];
-
-    fields.forEach((field) => {
-      if (values[field]) {
+    textFields.forEach((field) => {
+      if (values[field] !== undefined && values[field] !== null) {
         formData.append(field, values[field]);
       }
     });
 
-    // 2. Handle Boolean (Backends often need "true"/"false" strings from FormData)
+    // Booleans — must send as strings for multipart
     formData.append("isActive", values.isActive ? "true" : "false");
+    formData.append("portalEnabled", values.portalEnabled ? "true" : "false");
 
-    // 3. Handle File Upload
-    const file = values.gstImageUrl?.fileList?.[0]?.originFileObj;
-
-    if (file) {
-      formData.append("gstDocument", file);
+    // Product categories — always send the current value (set semantics on server)
+    // If type doesn't allow, send empty array to clear
+    if (allowsProductCategory && values.productCategoryIds?.length) {
+      values.productCategoryIds.forEach((pcId) =>
+        formData.append("productCategoryIds[]", pcId),
+      );
+    } else {
+      // Sending an empty indicator; server interprets empty array as clear
+      formData.append("productCategoryIds[]", "");
     }
+
+    // New GST file (if user uploaded one)
+    const file = values.gstImageUrl?.fileList?.[0]?.originFileObj;
+    if (file) formData.append("gstDocument", file);
+
     try {
       await updateCustomer({ id, formData }).unwrap();
       notify("success", {
@@ -143,7 +202,7 @@ export default function EditCustomer() {
     }
   };
 
-  if (isFetching)
+  if (isFetching) {
     return (
       <AppLayout>
         <Flex align="center" justify="center" style={{ minHeight: "60vh" }}>
@@ -151,24 +210,25 @@ export default function EditCustomer() {
         </Flex>
       </AppLayout>
     );
+  }
 
   return (
     <AppLayout>
       <PageShell
         title="Edit Customer"
-        subtitle={`Updating: ${customerData?.companyName || "..."}`}
+        subtitle={`Updating: ${customerData?.companyName || "…"}`}
         backPath="/super-admin/customers"
       >
         <Form form={form} layout="vertical" onFinish={onFinish} size="large">
           <Row gutter={[24, 24]}>
-            {/* Left Column: Core Info */}
+            {/* ── Left: Core Info ─────────────────────────────────────── */}
             <Col xs={24} lg={16}>
               <Flex vertical gap={24}>
+                {/* Company Details */}
                 <Card
                   title={
                     <Space>
-                      <InfoCircleOutlined />
-                      Company Details
+                      <InfoCircleOutlined /> Company Details
                     </Space>
                   }
                   bordered={false}
@@ -198,14 +258,22 @@ export default function EditCustomer() {
                         <Input.TextArea rows={2} />
                       </Form.Item>
                     </Col>
+                    <Col span={24}>
+                      <Form.Item name="gmapLink" label="Google Maps Link">
+                        <Input
+                          prefix={<GlobalOutlined />}
+                          placeholder="https://maps.google.com/…"
+                        />
+                      </Form.Item>
+                    </Col>
                   </Row>
                 </Card>
 
+                {/* Contact Person */}
                 <Card
                   title={
                     <Space>
-                      <UserOutlined />
-                      Contact Person
+                      <UserOutlined /> Contact Person
                     </Space>
                   }
                   bordered={false}
@@ -244,14 +312,14 @@ export default function EditCustomer() {
               </Flex>
             </Col>
 
-            {/* Right Column: Status & Compliance */}
+            {/* ── Right: Status & Compliance ────────────────────────── */}
             <Col xs={24} lg={8}>
               <Flex vertical gap={24}>
+                {/* Settings */}
                 <Card
                   title={
                     <Space>
-                      <SettingOutlined />
-                      Settings
+                      <SettingOutlined /> Settings
                     </Space>
                   }
                   bordered={false}
@@ -270,28 +338,63 @@ export default function EditCustomer() {
                     />
                   </Form.Item>
 
-                  <Divider />
-
                   <Form.Item
-                    label="Account Status"
-                    name="isActive"
-                    valuePropName="checked"
+                    name="customerTypeId"
+                    label="Customer Type"
+                    rules={[{ required: true }]}
+                    extra="Changing this may clear product categories"
                   >
-                    <Switch
-                      checkedChildren="Active"
-                      unCheckedChildren="Inactive"
+                    <Select
+                      options={typeOptions?.data?.map((t) => ({
+                        label: t.name,
+                        value: t.id,
+                      }))}
+                      onChange={(v) => setSelectedTypeId(v)}
                     />
                   </Form.Item>
+
+                  {/* Conditional: Product Categories */}
+                  {allowsProductCategory && (
+                    <Form.Item
+                      name="productCategoryIds"
+                      label={
+                        <Space>
+                          <TagsOutlined /> Product Categories
+                        </Space>
+                      }
+                    >
+                      <Select
+                        mode="multiple"
+                        placeholder="Select product categories"
+                        loading={isProdCatLoading}
+                        options={productCatOptions?.data?.map((p) => ({
+                          label: p.name,
+                          value: p.id,
+                        }))}
+                        allowClear
+                      />
+                    </Form.Item>
+                  )}
+
+                  {!allowsProductCategory && selectedTypeId && (
+                    <Alert
+                      type="warning"
+                      showIcon
+                      message="This type does not support product categories. Existing links will be cleared on save."
+                      style={{ fontSize: 12, marginBottom: 16 }}
+                    />
+                  )}
+
+                  <Divider />
                 </Card>
 
+                {/* Compliance */}
                 <Card
                   title={
                     <Space>
-                      <FileProtectOutlined />
-                      Compliance
+                      <FileProtectOutlined /> Compliance
                     </Space>
                   }
-                  bordered={false}
                   style={{ borderRadius: 12 }}
                 >
                   <Form.Item name="gstNumber" label="GST Number">
@@ -301,9 +404,12 @@ export default function EditCustomer() {
                   <Form.Item name="gstImageUrl" label="Update GST Certificate">
                     <Upload.Dragger
                       maxCount={1}
+                      accept=".pdf,.jpg,.jpeg,.png"
                       beforeUpload={(file) => {
                         if (file.size > MAX_FILE_SIZE) {
-                          notify("error", { message: "File too large" });
+                          notify("error", {
+                            message: "File too large (max 2 MB)",
+                          });
                           return Upload.LIST_IGNORE;
                         }
                         return false;
@@ -312,29 +418,34 @@ export default function EditCustomer() {
                       <p className="ant-upload-drag-icon">
                         <InboxOutlined style={{ color: PRIMARY_COLOR }} />
                       </p>
-                      <Text type="secondary">
+                      <Text type="secondary" style={{ fontSize: 12 }}>
                         Replace current file (Optional)
                       </Text>
                     </Upload.Dragger>
                   </Form.Item>
 
+                  {/* Current file preview */}
                   {fileName && (
                     <Flex
                       vertical
                       gap={8}
                       style={{
-                        marginTop: 16,
+                        marginTop: 12,
                         padding: 12,
                         background: "#fafafa",
                         borderRadius: 8,
+                        border: "1px solid #f0f0f0",
                       }}
                     >
-                      <Text strong size="small">
+                      <Text strong style={{ fontSize: 12 }}>
                         Current File:
                       </Text>
                       <Flex align="center" gap={8}>
                         <FileProtectOutlined
-                          style={{ color: isPdf ? "#ff4d4f" : "#1677ff" }}
+                          style={{
+                            color: isPdf ? "#ff4d4f" : "#1677ff",
+                            fontSize: 16,
+                          }}
                         />
                         <Text ellipsis style={{ flex: 1, fontSize: 12 }}>
                           {fileName}
@@ -356,17 +467,21 @@ export default function EditCustomer() {
 
           <Divider />
           <Flex justify="flex-end" gap="middle" style={{ paddingBottom: 40 }}>
-            <Button onClick={() => navigate("/super-admin/customers")}>
+            <Button
+              size="large"
+              onClick={() => navigate("/super-admin/customers")}
+            >
               Cancel
             </Button>
             <Button
               type="primary"
               htmlType="submit"
+              size="large"
               loading={isUpdating}
               icon={<SaveOutlined />}
-              style={{ background: PRIMARY_COLOR }}
+              style={{ background: PRIMARY_COLOR, borderColor: PRIMARY_COLOR }}
             >
-              Save
+              Save Changes
             </Button>
           </Flex>
         </Form>

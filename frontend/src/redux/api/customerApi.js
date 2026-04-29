@@ -1,39 +1,56 @@
+// src/redux/api/customerApi.js
 import { baseApi } from "@redux/api/baseApi";
 
 export const customerApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    // ── List / Search ─────────────────────────────────────────────────────────
     listCustomers: builder.query({
       query: (params) => ({ url: "/customers", method: "GET", params }),
       providesTags: ["Customers"],
     }),
 
+    searchCustomers: builder.query({
+      query: (params) => ({ url: "/customers/search", method: "GET", params }),
+      providesTags: ["Customers"],
+    }),
+
+    getCustomerOptions: builder.query({
+      query: () => ({ url: "/customers/options", method: "GET" }),
+      providesTags: ["Customers"],
+    }),
+
+    // ── Single record ─────────────────────────────────────────────────────────
     getCustomer: builder.query({
       query: (id) => `/customers/${id}`,
       providesTags: (result, error, id) => [{ type: "Customers", id }],
     }),
 
-    searchCustomers: builder.query({
-      query: (params) => ({
-        url: "/customers/search",
-        method: "GET",
-        params,
-      }),
-      providesTags: ["Customers"],
-    }),
-
-    
-    // FIXED: URL changed from "/services/..." to "/customers/options" 
-    // to match your Express router
+    // ── Catalog options consumed by customer forms ────────────────────────────
+    // CustomerCategory model
     getCustomerCategoryOptions: builder.query({
-      query: () => "/services/customer-category-options", // Updated endpoint
-      providesTags: ["Customers"],
+      query: () => ({ url: "/customerCategories/options", method: "GET" }),
+      providesTags: ["CustomerCategories"],
     }),
 
+    // CustomerType model — carries allowsProductCategory flag
+    getCustomerTypeOptions: builder.query({
+      query: () => ({ url: "/customerTypes/options", method: "GET" }),
+      providesTags: ["CustomerTypes"],
+    }),
+
+    // ProductCategory model — used in conditional multi-select
+    getProductCategoryOptions: builder.query({
+      query: () => ({ url: "/productCategories/options", method: "GET" }),
+      providesTags: ["ProductCategories"],
+    }),
+
+    // ── Write ─────────────────────────────────────────────────────────────────
+    // FormData body — RTK Query skips Content-Type so browser sets multipart boundary
     createCustomer: builder.mutation({
       query: (formData) => ({
         url: "/customers",
         method: "POST",
-        body: formData, // Browser automatically sets Content-Type to multipart/form-data
+        body: formData,
       }),
       invalidatesTags: ["Customers"],
     }),
@@ -54,15 +71,25 @@ export const customerApi = baseApi.injectEndpoints({
       query: (id) => ({ url: `/customers/${id}`, method: "DELETE" }),
       invalidatesTags: ["Customers"],
     }),
+
+    // ── Bulk import ───────────────────────────────────────────────────────────
+    bulkCreateCustomers: builder.mutation({
+      query: (body) => ({ url: "/customers/bulk", method: "POST", body }),
+      invalidatesTags: ["Customers"],
+    }),
   }),
 });
 
 export const {
   useListCustomersQuery,
-  useGetCustomerQuery,
   useSearchCustomersQuery,
+  useGetCustomerOptionsQuery,
+  useGetCustomerQuery,
   useGetCustomerCategoryOptionsQuery,
+  useGetCustomerTypeOptionsQuery,
+  useGetProductCategoryOptionsQuery,
   useCreateCustomerMutation,
   useUpdateCustomerMutation,
   useDeleteCustomerMutation,
+  useBulkCreateCustomersMutation,
 } = customerApi;

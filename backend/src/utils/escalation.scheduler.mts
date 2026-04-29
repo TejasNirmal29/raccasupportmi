@@ -1,20 +1,14 @@
-// src/cron/escalation.cron.mts
-
 import cron from "node-cron";
 import { prisma } from "@/lib/prisma.mts";
 import { NotificationType } from "@prisma/client.ts";
 
-const TECH_HOURS = 4; // notify technician after 4h
-const ADMIN_HOURS = 24; // notify super-admins after 24h
+const TECH_HOURS = 4;
+const ADMIN_HOURS = 24;
 const LOCK_KEY = 111_222_333n;
-
-// ─── helpers ──────────────────────────────────────────────────────────────────
 
 function hoursElapsed(from: Date): number {
   return (Date.now() - from.getTime()) / 3_600_000;
 }
-
-// ─── main ─────────────────────────────────────────────────────────────────────
 
 async function run(): Promise<void> {
   const [{ acquired }] = await prisma.$queryRaw<[{ acquired: boolean }]>`
@@ -23,7 +17,6 @@ async function run(): Promise<void> {
   if (!acquired) return;
 
   try {
-    // Open tickets only (PENDING or PARTIAL_DONE), not DONE
     const tickets = await prisma.ticket.findMany({
       where: { status: { not: "DONE" } },
       select: {
@@ -32,29 +25,24 @@ async function run(): Promise<void> {
         issueBrief: true,
         createdAt: true,
         technicianId: true,
-        // which notifications already sent for this ticket
-        // We track via Notification/TechNotification entityId = ticket.id
       },
     });
 
     if (!tickets.length) return;
 
-    // Fetch already-sent notification entityIds to avoid duplicates
     const ticketIds = tickets.map((t) => t.id);
 
     const [sentTechIds, sentAdminIds, adminIds] = await Promise.all([
-      // Tech notifications already sent (type=TICKET_CREATED used as "4h alert")
       prisma.techNotification
         .findMany({
           where: {
             entityId: { in: ticketIds },
-            type: NotificationType.TICKET_CREATED, // reused as 4h escalation signal
+            type: NotificationType.TICKET_CREATED,
           },
           select: { entityId: true },
         })
         .then((r) => new Set(r.map((x) => x.entityId))),
 
-      // Admin escalation notifications already sent
       prisma.notification
         .findMany({
           where: {
@@ -65,7 +53,6 @@ async function run(): Promise<void> {
         })
         .then((r) => new Set(r.map((x) => x.entityId))),
 
-      // All active super-admins
       prisma.user
         .findMany({
           where: { role: "SUPER_ADMIN", isActive: true },
@@ -88,14 +75,13 @@ async function run(): Promise<void> {
     for (const ticket of tickets) {
       const age = hoursElapsed(ticket.createdAt);
 
-      // 4h — notify assigned technician (once)
       if (
         age >= TECH_HOURS &&
         ticket.technicianId &&
         !sentTechIds.has(ticket.id)
       ) {
         techNotifData.push({
-          type: NotificationType.TICKET_CREATED, // sentinel for "4h alert"
+          type: NotificationType.TICKET_CREATED,
           title: `Open Ticket Reminder — ${ticket.ticketNo}`,
           body: `Ticket ${ticket.ticketNo} (${ticket.issueBrief}) has been open for ${Math.floor(age)}h. Please update the status.`,
           recipientId: ticket.technicianId,
@@ -104,7 +90,6 @@ async function run(): Promise<void> {
         });
       }
 
-      // 24h — notify all super-admins (once)
       if (age >= ADMIN_HOURS && !sentAdminIds.has(ticket.id)) {
         for (const adminId of adminIds) {
           adminNotifData.push({
@@ -147,8 +132,6 @@ async function run(): Promise<void> {
     await prisma.$queryRaw`SELECT pg_advisory_unlock(${LOCK_KEY}::bigint)`;
   }
 }
-
-// ─── scheduler ────────────────────────────────────────────────────────────────
 
 let task: cron.ScheduledTask | null = null;
 

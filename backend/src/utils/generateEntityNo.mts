@@ -31,21 +31,4 @@ export async function generateTicketNo(
   return `TKT-${today}-${String(seq).padStart(3, "0")}`;
 }
 
-// ── Enquiry number ────────────────────────────────────────────────────────────
 
-export async function generateEnquiryNo(
-  tx: Prisma.TransactionClient,
-): Promise<string> {
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(1002)`;
-
-  const result = await tx.$queryRaw<[{ next_val: bigint }]>`
-    SELECT COALESCE(MAX(
-      CAST(REGEXP_REPLACE("enquiryNo", '^ENQ-\\d{8}-(\\d+)$', '\\1') AS BIGINT)
-    ), 0) + 1 AS next_val
-    FROM enquiries
-    WHERE "enquiryNo" ~ '^ENQ-\\d{8}-\\d+$'
-  `;
-
-  const seq = Number(result[0].next_val);
-  return `ENQ-${todayPrefix()}-${String(seq).padStart(6, "0")}`;
-}
