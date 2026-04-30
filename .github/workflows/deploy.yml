@@ -158,7 +158,7 @@ jobs:
             sudo chown -R $USER:$USER /opt/racca/scripts
             sudo chmod 777 /opt/racca/backups/database
             sudo chmod 777 /opt/racca/backups/uploads
-            
+
       # ── Write .env.production on the runner ───────────────────────────────
       - name: Write .env.production
         run: |
@@ -206,12 +206,12 @@ jobs:
 
           GITHUB_REPOSITORY_OWNER="$OWNER_LOWER"
 
-          SA_L1_EMAIL="${SA_L1_EMAIL:-}"
-          SA_L2_EMAIL="${SA_L2_EMAIL:-}"
-          SA_L1_PHONE="${SA_L1_PHONE:-}"
-          SA_L2_PHONE="${SA_L2_PHONE:-}"
-          SA_L1_PASSWORD="${SA_L1_PASSWORD:-}"
-          SA_L2_PASSWORD="${SA_L2_PASSWORD:-}"
+          SA_L1_EMAIL="$SA_L1_EMAIL"
+          SA_L2_EMAIL="$SA_L2_EMAIL"
+          SA_L1_PHONE="$SA_L1_PHONE"
+          SA_L2_PHONE="$SA_L2_PHONE"
+          SA_L1_PASSWORD="$SA_L1_PASSWORD"
+          SA_L2_PASSWORD="$SA_L2_PASSWORD"
           ENVEOF
           chmod 644 .deploy/.env.production
         env:
@@ -234,6 +234,12 @@ jobs:
           BACKUP_RETENTION_DAYS: ${{ secrets.BACKUP_RETENTION_DAYS }}
           BACKUP_TZ: ${{ secrets.BACKUP_TZ }}
           ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+          SA_L1_EMAIL: ${{ secrets.SA_L1_EMAIL }}
+          SA_L2_EMAIL: ${{ secrets.SA_L2_EMAIL }}
+          SA_L1_PHONE: ${{ secrets.SA_L1_PHONE }}
+          SA_L2_PHONE: ${{ secrets.SA_L2_PHONE }}
+          SA_L1_PASSWORD: ${{ secrets.SA_L1_PASSWORD }}
+          SA_L2_PASSWORD: ${{ secrets.SA_L2_PASSWORD }}
 
       # ── SCP 1: .env.production ────────────────────────────────────────────
       - name: Copy .env.production to server
@@ -248,7 +254,6 @@ jobs:
           strip_components: 1
 
       # ── SCP 2: docker-compose.yml ─────────────────────────────────────────
-      # strip_components:1 strips "infra/" → /opt/racca/docker-compose.yml
       - name: Copy docker-compose.yml to server
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -261,7 +266,6 @@ jobs:
           strip_components: 1
 
       # ── SCP 3: storage/nginx.conf ─────────────────────────────────────────
-      # strip_components:1 strips "infra/" → /opt/racca/storage/nginx.conf
       - name: Copy storage/nginx.conf to server
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -274,7 +278,6 @@ jobs:
           strip_components: 1
 
       # ── SCP 4: backup scripts ─────────────────────────────────────────────
-      # strip_components:1 strips "infra/" → /opt/racca/scripts/racca-*.sh
       - name: Copy scripts to server
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -303,12 +306,12 @@ jobs:
             find /opt/racca -maxdepth 3 -not -path '*/backups/*' | sort
             echo ""
             FAIL=0
-            test -f /opt/racca/docker-compose.yml                  && echo "  ✅ docker-compose.yml"                 || { echo "  ❌ docker-compose.yml MISSING";                 FAIL=1; }
-            test -f /opt/racca/storage/nginx.conf                  && echo "  ✅ storage/nginx.conf"                  || { echo "  ❌ storage/nginx.conf MISSING";                  FAIL=1; }
-            test -f /opt/racca/scripts/racca-run-backup.sh         && echo "  ✅ scripts/racca-run-backup.sh"         || { echo "  ❌ scripts/racca-run-backup.sh MISSING";          FAIL=1; }
-            test -f /opt/racca/scripts/racca-backup-scheduler.sh   && echo "  ✅ scripts/racca-backup-scheduler.sh"   || { echo "  ❌ scripts/racca-backup-scheduler.sh MISSING";    FAIL=1; }
-            test -f /opt/racca/scripts/racca-restore-backup.sh     && echo "  ✅ scripts/racca-restore-backup.sh"     || { echo "  ❌ scripts/racca-restore-backup.sh MISSING";      FAIL=1; }
-            test -f /opt/racca/.env.production                     && echo "  ✅ .env.production"                     || { echo "  ❌ .env.production MISSING";                      FAIL=1; }
+            test -f /opt/racca/docker-compose.yml                && echo "  ✅ docker-compose.yml"               || { echo "  ❌ docker-compose.yml MISSING";               FAIL=1; }
+            test -f /opt/racca/storage/nginx.conf                && echo "  ✅ storage/nginx.conf"                || { echo "  ❌ storage/nginx.conf MISSING";                FAIL=1; }
+            test -f /opt/racca/scripts/racca-run-backup.sh       && echo "  ✅ scripts/racca-run-backup.sh"       || { echo "  ❌ scripts/racca-run-backup.sh MISSING";       FAIL=1; }
+            test -f /opt/racca/scripts/racca-backup-scheduler.sh && echo "  ✅ scripts/racca-backup-scheduler.sh" || { echo "  ❌ scripts/racca-backup-scheduler.sh MISSING"; FAIL=1; }
+            test -f /opt/racca/scripts/racca-restore-backup.sh   && echo "  ✅ scripts/racca-restore-backup.sh"   || { echo "  ❌ scripts/racca-restore-backup.sh MISSING";   FAIL=1; }
+            test -f /opt/racca/.env.production                   && echo "  ✅ .env.production"                   || { echo "  ❌ .env.production MISSING";                   FAIL=1; }
             [ "$FAIL" -eq 0 ] || exit 1
 
       # ── Deploy ────────────────────────────────────────────────────────────
@@ -351,7 +354,7 @@ jobs:
             test -f storage/nginx.conf || { echo "❌ Missing storage/nginx.conf"; exit 1; }
 
             # ── Tear down old stack ───────────────────────────────────────
-            echo "🚀 Starting stack ..."
+            echo "🛑 Tearing down old stack ..."
             docker compose --env-file .env.production down --remove-orphans || true
 
             for legacy in racca_frontend racca_backend racca_storage racca_database racca_migrate racca_backup racca_uploads_init; do
@@ -381,10 +384,31 @@ jobs:
             check_port_free 5002
 
             # ── Start new stack ───────────────────────────────────────────
+            echo "🚀 Starting stack ..."
             docker compose --env-file .env.production up -d --no-build
 
+            # ── Wait for backup container to be ready ─────────────────────
+            # racca_backup runs apk add before touching /tmp/deps-ready;
+            # the healthcheck gates on that sentinel file.
+            echo "⏳ Waiting for backup container to finish installing deps ..."
+            BACKUP_READY=false
+            for i in $(seq 1 24); do
+              STATUS=$(docker inspect --format='{{.State.Health.Status}}' racca_backup 2>/dev/null || echo "missing")
+              if [ "$STATUS" = "healthy" ]; then
+                echo "✅ Backup container ready"
+                BACKUP_READY=true
+                break
+              fi
+              echo "  backup container: attempt ${i}/24 (status=${STATUS}) ..."
+              sleep 5
+            done
+            if [ "$BACKUP_READY" != "true" ]; then
+              echo "❌ Backup container never became healthy — aborting"
+              docker logs racca_backup --tail 30 2>/dev/null || true
+              exit 1
+            fi
+
             # ── Pre-migration backup check ────────────────────────────────
-            # Safe for first deploy: skips check if no backups exist yet
             LATEST_BACKUP=$(ls -t ./backups/database/racca-db-*.sql.gz.enc 2>/dev/null | head -1 || true)
             if [ "${FIRST_DEPLOY}" = "true" ] || [ -z "${LATEST_BACKUP}" ]; then
               echo "ℹ️  No existing backup or first deploy — skipping pre-migration backup check"
@@ -397,8 +421,6 @@ jobs:
             fi
 
             # ── Pre-deployment backup snapshot ────────────────────────────
-            # The script is mounted at /run-backup.sh inside the container
-            # (see docker-compose volumes: ./scripts/racca-run-backup.sh:/run-backup.sh)
             echo "💾 Creating pre-deployment backup snapshot ..."
             docker compose --env-file .env.production exec -T racca_backup sh /run-backup.sh
             echo "✅ Backup snapshot created"
