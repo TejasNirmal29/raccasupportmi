@@ -15,7 +15,9 @@ class BulkCustomerController {
   //
   bulkCreate = async (req: AuthRequest, res: Response): Promise<void> => {
     // parsedBody is set by validate(BulkCreateCustomerDto) middleware
-    const { customers } = (req as any).parsedBody as { customers: unknown[] };
+    const { customers } = ((req as any).parsedBody ?? req.body) as {
+      customers: unknown[];
+    };
 
     const result = await bulkCustomerService.bulkCreate(
       customers,
