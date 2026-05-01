@@ -72,7 +72,11 @@ export default function CustomerList() {
     useDeleteCustomerMutation();
 
   const handleReset = () => {
-    setFilters({ search: "", categoryId: undefined, customerTypeId: undefined });
+    setFilters({
+      search: "",
+      categoryId: undefined,
+      customerTypeId: undefined,
+    });
     setPage(1);
   };
 
@@ -80,15 +84,22 @@ export default function CustomerList() {
     async (id) => {
       try {
         await deleteCustomer(id).unwrap();
-        notify("success", { message: "Deleted", description: "Customer removed." });
+        notify("success", {
+          message: "Deleted",
+          description: "Customer removed.",
+        });
       } catch (err) {
-        notify("error", { message: "Error", description: Helpers.errorHandler(err) });
+        notify("error", {
+          message: "Error",
+          description: Helpers.errorHandler(err),
+        });
       }
     },
     [deleteCustomer, notify],
   );
 
-  const hasFilters = filters.search || filters.categoryId || filters.customerTypeId;
+  const hasFilters =
+    filters.search || filters.categoryId || filters.customerTypeId;
 
   const columns = useMemo(
     () => [
@@ -121,12 +132,18 @@ export default function CustomerList() {
             </Text>
             <Space size={3} wrap>
               {row.category && (
-                <Tag color="pink" style={{ borderRadius: 10, fontSize: 10, margin: 0 }}>
+                <Tag
+                  color="pink"
+                  style={{ borderRadius: 10, fontSize: 10, margin: 0 }}
+                >
                   {row.category.name}
                 </Tag>
               )}
               {row.customerType && (
-                <Tag color="blue" style={{ borderRadius: 10, fontSize: 10, margin: 0 }}>
+                <Tag
+                  color="blue"
+                  style={{ borderRadius: 10, fontSize: 10, margin: 0 }}
+                >
                   {row.customerType.name}
                 </Tag>
               )}
@@ -162,7 +179,9 @@ export default function CustomerList() {
         render: (_, row) => (
           <Flex vertical gap={2}>
             <Flex align="center" gap={4}>
-              <EnvironmentOutlined style={{ color: PRIMARY_COLOR, fontSize: 11 }} />
+              <EnvironmentOutlined
+                style={{ color: PRIMARY_COLOR, fontSize: 11 }}
+              />
               <Text strong style={{ fontSize: 12 }}>
                 {row.city || "—"}
               </Text>
@@ -185,18 +204,30 @@ export default function CustomerList() {
         render: (_, row) => {
           const cats = row.productCategories ?? [];
           if (!cats.length)
-            return <Text type="secondary" style={{ fontSize: 11 }}>—</Text>;
+            return (
+              <Text type="secondary" style={{ fontSize: 11 }}>
+                —
+              </Text>
+            );
           const show = cats.slice(0, 2);
           const extra = cats.length - 2;
           return (
             <Space size={3} wrap>
               {show.map((c) => (
-                <Tag key={c.id} style={{ borderRadius: 6, fontSize: 10, margin: 0 }}>
+                <Tag
+                  key={c.id}
+                  style={{ borderRadius: 6, fontSize: 10, margin: 0 }}
+                >
                   {c.name}
                 </Tag>
               ))}
               {extra > 0 && (
-                <Tooltip title={cats.slice(2).map((c) => c.name).join(", ")}>
+                <Tooltip
+                  title={cats
+                    .slice(2)
+                    .map((c) => c.name)
+                    .join(", ")}
+                >
                   <Tag
                     style={{
                       borderRadius: 6,
@@ -224,7 +255,11 @@ export default function CustomerList() {
             {row.gstNumber ? (
               <Text
                 copyable={{ tooltips: ["Copy GST", "Copied!"] }}
-                style={{ fontFamily: "monospace", fontSize: 10, whiteSpace: "nowrap" }}
+                style={{
+                  fontFamily: "monospace",
+                  fontSize: 10,
+                  whiteSpace: "nowrap",
+                }}
               >
                 {row.gstNumber}
               </Text>
@@ -326,7 +361,10 @@ export default function CustomerList() {
                   setFilters((p) => ({ ...p, categoryId: v }));
                   setPage(1);
                 }}
-                options={(catRes?.data ?? []).map((c) => ({ label: c.name, value: c.id }))}
+                options={(catRes?.data ?? []).map((c) => ({
+                  label: c.name,
+                  value: c.id,
+                }))}
               />
               <Select
                 placeholder="Filter by Type"
@@ -337,10 +375,17 @@ export default function CustomerList() {
                   setFilters((p) => ({ ...p, customerTypeId: v }));
                   setPage(1);
                 }}
-                options={(typeRes?.data ?? []).map((t) => ({ label: t.name, value: t.id }))}
+                options={(typeRes?.data ?? []).map((t) => ({
+                  label: t.name,
+                  value: t.id,
+                }))}
               />
               {hasFilters && (
-                <Button icon={<ClearOutlined />} onClick={handleReset} type="link">
+                <Button
+                  icon={<ClearOutlined />}
+                  onClick={handleReset}
+                  type="link"
+                >
                   Reset
                 </Button>
               )}
