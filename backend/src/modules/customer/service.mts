@@ -94,25 +94,10 @@ class CustomerService {
     ip?: string,
   ): Promise<ICustomer> {
     const customerId = await this.generateCustomerId();
-
-    // Resolve the customer type — determines whether product categories are allowed
     const customerType = await this.resolveCustomerType(dto.customerTypeId);
 
-    // GST uniqueness check
-    if (dto.gstNumber) {
-      const existing = await prisma.customer.findUnique({
-        where: { gstNumber: dto.gstNumber },
-        select: { id: true },
-      });
-      if (existing) {
-        throw new AppError(
-          `A customer with GST number ${dto.gstNumber} already exists`,
-          409,
-        );
-      }
-    }
+    // ← DELETE the gstNumber uniqueness block entirely (lines ~56–63)
 
-    // Guard: only pass productCategoryIds when the type allows it
     const productCategoryIds = customerType.allowsProductCategory
       ? (dto.productCategoryIds ?? [])
       : [];
@@ -162,23 +147,8 @@ class CustomerService {
 
     if (dto.categoryId) await this.ensureCategoryExists(dto.categoryId);
 
-    // GST uniqueness check on change
-    if (dto.gstNumber && dto.gstNumber !== existing.gstNumber) {
-      const conflict = await prisma.customer.findUnique({
-        where: { gstNumber: dto.gstNumber },
-        select: { id: true },
-      });
-      if (conflict && conflict.id !== id) {
-        throw new AppError(
-          `A customer with GST number ${dto.gstNumber} already exists`,
-          409,
-        );
-      }
-    }
+    // ← DELETE the gst uniqueness check block entirely (lines ~98–107)
 
-    // ── Product category M2M guard ──────────────────────────────────────────
-    // Determine the effective CustomerType AFTER this update so we can decide
-    // whether to allow, preserve, or clear productCategories.
     let productCategoryIds: string[] | undefined;
 
     const effectiveTypeId = dto.customerTypeId ?? existing.customerTypeId;

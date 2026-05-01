@@ -314,7 +314,7 @@ model Customer {
   city        String
   address     String?
   gmapLink    String? // Google Maps link to customer location
-  gstNumber   String?  @unique // Indian GST tax number; optional
+  gstNumber   String? // Indian GST tax number; optional
   gstImageUrl String? // uploaded GST certificate image URL
   isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
@@ -609,6 +609,7 @@ model TicketStatusHistory {
   ticketId String
 
   @@index([ticketId])
+  @@index([ticketId, changedAt(sort: Asc)])
   @@map("ticket_status_history")
 }
 
@@ -670,6 +671,7 @@ model AuditLog {
   @@index([entityType, entityId, createdAt(sort: Desc)]) // full history of a specific entity
   @@index([performedByUserId])
   @@index([performedByTechId])
+  @@index([ticketId])
   @@index([createdAt])
   @@map("audit_logs")
 }

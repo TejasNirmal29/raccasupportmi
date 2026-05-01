@@ -171,7 +171,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 512m
+          memory: 1g
     logging: *default-logging
     user: "1001:1001"
     read_only: true

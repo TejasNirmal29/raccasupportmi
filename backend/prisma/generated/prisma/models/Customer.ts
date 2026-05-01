@@ -322,7 +322,6 @@ export type CustomerOrderByWithRelationInput = {
 export type CustomerWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   customerId?: string
-  gstNumber?: string
   portalAccessToken?: string
   AND?: Prisma.CustomerWhereInput | Prisma.CustomerWhereInput[]
   OR?: Prisma.CustomerWhereInput[]
@@ -334,6 +333,7 @@ export type CustomerWhereUniqueInput = Prisma.AtLeast<{
   city?: Prisma.StringFilter<"Customer"> | string
   address?: Prisma.StringNullableFilter<"Customer"> | string | null
   gmapLink?: Prisma.StringNullableFilter<"Customer"> | string | null
+  gstNumber?: Prisma.StringNullableFilter<"Customer"> | string | null
   gstImageUrl?: Prisma.StringNullableFilter<"Customer"> | string | null
   isActive?: Prisma.BoolFilter<"Customer"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Customer"> | Date | string
@@ -346,7 +346,7 @@ export type CustomerWhereUniqueInput = Prisma.AtLeast<{
   productCategories?: Prisma.ProductCategoryListRelationFilter
   tickets?: Prisma.TicketListRelationFilter
   warranties?: Prisma.WarrantyListRelationFilter
-}, "id" | "customerId" | "gstNumber" | "portalAccessToken">
+}, "id" | "customerId" | "portalAccessToken">
 
 export type CustomerOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
