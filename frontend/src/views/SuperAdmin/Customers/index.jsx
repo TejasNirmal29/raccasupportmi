@@ -9,10 +9,8 @@ import {
   Popconfirm,
   Tag,
   Typography,
-  Badge,
   Tooltip,
   Select,
-  Avatar,
 } from "antd";
 import {
   PlusOutlined,
@@ -21,6 +19,7 @@ import {
   DeleteOutlined,
   EnvironmentOutlined,
   ClearOutlined,
+  PhoneOutlined,
   UserOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
@@ -49,7 +48,6 @@ export default function CustomerList() {
   const { user } = useSelector((state) => state.auth);
   const isSystemAdmin = user?.isSystemAdmin;
 
-  // ── Filters ────────────────────────────────────────────────────────────────
   const [filters, setFilters] = useState({
     search: "",
     categoryId: undefined,
@@ -59,7 +57,6 @@ export default function CustomerList() {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
 
-  // ── API ────────────────────────────────────────────────────────────────────
   const { data: catRes } = useGetCustomerCategoryOptionsQuery();
   const { data: typeRes } = useGetCustomerTypeOptionsQuery();
 
@@ -74,13 +71,8 @@ export default function CustomerList() {
   const [deleteCustomer, { isLoading: isDeleting }] =
     useDeleteCustomerMutation();
 
-  // ── Handlers ───────────────────────────────────────────────────────────────
   const handleReset = () => {
-    setFilters({
-      search: "",
-      categoryId: undefined,
-      customerTypeId: undefined,
-    });
+    setFilters({ search: "", categoryId: undefined, customerTypeId: undefined });
     setPage(1);
   };
 
@@ -88,32 +80,28 @@ export default function CustomerList() {
     async (id) => {
       try {
         await deleteCustomer(id).unwrap();
-        notify("success", {
-          message: "Deleted",
-          description: "Customer removed.",
-        });
+        notify("success", { message: "Deleted", description: "Customer removed." });
       } catch (err) {
-        notify("error", {
-          message: "Error",
-          description: Helpers.errorHandler(err),
-        });
+        notify("error", { message: "Error", description: Helpers.errorHandler(err) });
       }
     },
     [deleteCustomer, notify],
   );
 
-  const hasFilters =
-    filters.search || filters.categoryId || filters.customerTypeId;
+  const hasFilters = filters.search || filters.categoryId || filters.customerTypeId;
 
   const columns = useMemo(
     () => [
       {
         title: "ID",
         dataIndex: "customerId",
-        width: 90,
-
+        width: 110,
         render: (val) => (
-          <Text code style={{ fontSize: 11 }}>
+          <Text
+            code
+            copyable={{ tooltips: false }}
+            style={{ fontSize: 10, whiteSpace: "nowrap" }}
+          >
             {val}
           </Text>
         ),
@@ -121,31 +109,24 @@ export default function CustomerList() {
       {
         title: "Organization",
         dataIndex: "companyName",
-
-        width: 200,
+        width: 220,
         render: (name, row) => (
-          <Flex vertical gap={5}>
+          <Flex vertical gap={4}>
             <Text
               strong
               ellipsis={{ tooltip: name }}
-              style={{ color: PRIMARY_COLOR, fontSize: 13 }}
+              style={{ color: PRIMARY_COLOR, fontSize: 13, maxWidth: 200 }}
             >
               {name}
             </Text>
             <Space size={3} wrap>
               {row.category && (
-                <Tag
-                  color="pink"
-                  style={{ borderRadius: 10, fontSize: 10, margin: 0 }}
-                >
+                <Tag color="pink" style={{ borderRadius: 10, fontSize: 10, margin: 0 }}>
                   {row.category.name}
                 </Tag>
               )}
               {row.customerType && (
-                <Tag
-                  color="blue"
-                  style={{ borderRadius: 10, fontSize: 10, margin: 0 }}
-                >
+                <Tag color="blue" style={{ borderRadius: 10, fontSize: 10, margin: 0 }}>
                   {row.customerType.name}
                 </Tag>
               )}
@@ -154,39 +135,43 @@ export default function CustomerList() {
         ),
       },
       {
-        title: "Point of contact",
-        width: 155,
+        title: "Point of Contact",
+        width: 170,
         render: (_, row) => (
-          <Flex align="flex-start" gap={8}>
-            <Flex vertical style={{ minWidth: 0 }}>
-              <Text strong ellipsis style={{ fontSize: 13 }}>
-                {row.pocName}
-              </Text>
-              <Text type="secondary" style={{ fontSize: 11 }}>
-                {row.pocPhone}
+          <Flex vertical gap={2}>
+            <Flex align="center" gap={5}>
+              <UserOutlined style={{ color: PRIMARY_COLOR, fontSize: 11 }} />
+              <Text strong ellipsis style={{ fontSize: 12, maxWidth: 140 }}>
+                {row.pocName || "—"}
               </Text>
             </Flex>
+            {row.pocPhone && (
+              <Flex align="center" gap={5}>
+                <PhoneOutlined style={{ color: "#888", fontSize: 11 }} />
+                <Text type="secondary" style={{ fontSize: 11 }}>
+                  {row.pocPhone}
+                </Text>
+              </Flex>
+            )}
           </Flex>
         ),
       },
       {
         title: "Location",
-        width: 110,
+        width: 160,
         render: (_, row) => (
           <Flex vertical gap={2}>
-            <Space size={4}>
-              <EnvironmentOutlined
-                style={{ color: PRIMARY_COLOR, fontSize: 12 }}
-              />
-              <Text strong ellipsis style={{ fontSize: 12 }}>
-                {row.city}
+            <Flex align="center" gap={4}>
+              <EnvironmentOutlined style={{ color: PRIMARY_COLOR, fontSize: 11 }} />
+              <Text strong style={{ fontSize: 12 }}>
+                {row.city || "—"}
               </Text>
-            </Space>
+            </Flex>
             <Tooltip title={row.address}>
               <Text
                 type="secondary"
                 ellipsis
-                style={{ fontSize: 11, cursor: "default" }}
+                style={{ fontSize: 11, maxWidth: 145, cursor: "default" }}
               >
                 {row.address || "—"}
               </Text>
@@ -195,35 +180,23 @@ export default function CustomerList() {
         ),
       },
       {
-        title: "Product categories",
-        width: 160,
+        title: "Product Categories",
+        width: 170,
         render: (_, row) => {
           const cats = row.productCategories ?? [];
           if (!cats.length)
-            return (
-              <Text type="secondary" style={{ fontSize: 11 }}>
-                —
-              </Text>
-            );
-          const show = cats.slice(0, 3);
-          const extra = cats.length - 3;
+            return <Text type="secondary" style={{ fontSize: 11 }}>—</Text>;
+          const show = cats.slice(0, 2);
+          const extra = cats.length - 2;
           return (
             <Space size={3} wrap>
               {show.map((c) => (
-                <Tag
-                  key={c.id}
-                  style={{ borderRadius: 6, fontSize: 10, margin: 0 }}
-                >
+                <Tag key={c.id} style={{ borderRadius: 6, fontSize: 10, margin: 0 }}>
                   {c.name}
                 </Tag>
               ))}
               {extra > 0 && (
-                <Tooltip
-                  title={cats
-                    .slice(3)
-                    .map((c) => c.name)
-                    .join(", ")}
-                >
+                <Tooltip title={cats.slice(2).map((c) => c.name).join(", ")}>
                   <Tag
                     style={{
                       borderRadius: 6,
@@ -245,11 +218,14 @@ export default function CustomerList() {
       },
       {
         title: "GST",
-        width: 115,
+        width: 140,
         render: (_, row) => (
-          <Flex vertical gap={4}>
+          <Flex vertical gap={3}>
             {row.gstNumber ? (
-              <Text copyable style={{ fontFamily: "monospace", fontSize: 10 }}>
+              <Text
+                copyable={{ tooltips: ["Copy GST", "Copied!"] }}
+                style={{ fontFamily: "monospace", fontSize: 10, whiteSpace: "nowrap" }}
+              >
                 {row.gstNumber}
               </Text>
             ) : (
@@ -261,26 +237,26 @@ export default function CustomerList() {
           </Flex>
         ),
       },
-
       {
         title: "Status",
         dataIndex: "isActive",
-        width: 80,
+        width: 85,
+        align: "center",
         render: (active) => (
           <Tag
             color={active ? "success" : "default"}
-            style={{ borderRadius: 10, fontSize: 11 }}
+            style={{ borderRadius: 10, fontSize: 11, margin: 0 }}
           >
             {active ? "Active" : "Disabled"}
           </Tag>
         ),
       },
       {
-        title: "Actions",
+        title: "",
         align: "right",
-        width: 80,
+        width: 70,
         render: (_, row) => (
-          <Space size={4}>
+          <Space size={2}>
             <Tooltip title="Edit">
               <Button
                 type="text"
@@ -292,7 +268,6 @@ export default function CustomerList() {
                 }}
               />
             </Tooltip>
-
             {isSystemAdmin && (
               <Popconfirm
                 title="Delete customer?"
@@ -320,7 +295,6 @@ export default function CustomerList() {
     [navigate, handleDelete, isDeleting, isSystemAdmin, notify],
   );
 
-  // ── Render ─────────────────────────────────────────────────────────────────
   return (
     <AppLayout>
       <PageShell
@@ -335,7 +309,7 @@ export default function CustomerList() {
               <Input
                 placeholder="Search by company or POC..."
                 prefix={<SearchOutlined />}
-                style={{ width: 280 }}
+                style={{ width: 260 }}
                 value={filters.search}
                 onChange={(e) => {
                   setFilters((p) => ({ ...p, search: e.target.value }));
@@ -345,39 +319,29 @@ export default function CustomerList() {
               />
               <Select
                 placeholder="Filter by Category"
-                style={{ width: 180 }}
+                style={{ width: 170 }}
                 allowClear
                 value={filters.categoryId}
                 onChange={(v) => {
                   setFilters((p) => ({ ...p, categoryId: v }));
                   setPage(1);
                 }}
-                options={(catRes?.data ?? []).map((c) => ({
-                  label: c.name,
-                  value: c.id,
-                }))}
+                options={(catRes?.data ?? []).map((c) => ({ label: c.name, value: c.id }))}
               />
               <Select
                 placeholder="Filter by Type"
-                style={{ width: 180 }}
+                style={{ width: 170 }}
                 allowClear
                 value={filters.customerTypeId}
                 onChange={(v) => {
                   setFilters((p) => ({ ...p, customerTypeId: v }));
                   setPage(1);
                 }}
-                options={(typeRes?.data ?? []).map((t) => ({
-                  label: t.name,
-                  value: t.id,
-                }))}
+                options={(typeRes?.data ?? []).map((t) => ({ label: t.name, value: t.id }))}
               />
               {hasFilters && (
-                <Button
-                  icon={<ClearOutlined />}
-                  onClick={handleReset}
-                  type="link"
-                >
-                  Reset Filters
+                <Button icon={<ClearOutlined />} onClick={handleReset} type="link">
+                  Reset
                 </Button>
               )}
               <Button
@@ -402,6 +366,7 @@ export default function CustomerList() {
               meta={response?.data?.meta}
               loading={isFetching}
               rowKey="id"
+              scroll={{ x: 1100 }}
               onChange={(p, l) => {
                 setPage(p);
                 setLimit(l);
