@@ -343,6 +343,7 @@ model Customer {
   @@index([categoryId])
   @@index([customerTypeId])
   @@index([portalAccessToken])
+  @@index([gstNumber])
   @@map("customers")
 }
 

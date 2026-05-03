@@ -90,7 +90,8 @@ export const UpdateCustomerDto = z
     // Ignored (and cleared) by the service when the resolved CustomerType has
     // allowsProductCategory = false.
     productCategoryIds: z
-      .array(z.cuid("Invalid product category ID")).max(20)
+      .array(z.cuid("Invalid product category ID"))
+      .max(20)
       .optional(),
   })
   .refine((d) => Object.keys(d).length > 0, {
@@ -111,6 +112,10 @@ export const CustomerListQueryDto = z.object({
     .enum(["true", "false"])
     .transform((v) => v === "true")
     .optional(),
+  // ADD:
+  pocPhone: z.string().trim().optional(),
+  pocEmail: z.string().trim().toLowerCase().optional(),
+  gstNumber: z.string().trim().optional(),
 });
 
 export type CustomerListQueryDtoType = z.infer<typeof CustomerListQueryDto>;

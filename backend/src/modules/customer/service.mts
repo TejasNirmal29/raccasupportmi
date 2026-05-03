@@ -76,6 +76,10 @@ class CustomerService {
       categoryId: query.categoryId,
       customerTypeId: query.customerTypeId,
       isActive: query.isActive,
+      // ADD:
+      pocPhone: query.pocPhone,
+      pocEmail: query.pocEmail,
+      gstNumber: query.gstNumber,
     });
   }
 

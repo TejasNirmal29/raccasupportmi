@@ -1,39 +1,39 @@
 // src/modules/customer/interface.mts
 
 export interface ICustomer {
-  id:             string;
-  customerId:     string;
-  companyName:    string;
-  pocName:        string;
-  pocPhone:       string;
-  pocEmail:       string;
-  city:           string;
-  address:        string | null;
-  gmapLink:       string | null;
-  gstNumber:      string | null;
-  gstImageUrl:    string | null;
-  isActive:       boolean;
-  portalEnabled:  boolean;
-  categoryId:     string;
-  category:       { id: string; name: string };
+  id: string;
+  customerId: string;
+  companyName: string;
+  pocName: string;
+  pocPhone: string;
+  pocEmail: string;
+  city: string;
+  address: string | null;
+  gmapLink: string | null;
+  gstNumber: string | null;
+  gstImageUrl: string | null;
+  isActive: boolean;
+  portalEnabled: boolean;
+  categoryId: string;
+  category: { id: string; name: string };
   customerTypeId: string;
-  customerType:   { id: string; name: string; allowsProductCategory: boolean };
+  customerType: { id: string; name: string; allowsProductCategory: boolean };
   productCategories: Array<{ id: string; name: string }>;
-  totalTickets:   number;
-  createdAt:      Date;
-  updatedAt:      Date;
+  totalTickets: number;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface CustomerOption {
-  id:          string;
-  customerId:  string;
+  id: string;
+  customerId: string;
   companyName: string;
-  pocName:     string;
-  pocPhone:    string;
-  city:        string;
-  category:    { id: string; name: string };
+  pocName: string;
+  pocPhone: string;
+  city: string;
+  category: { id: string; name: string };
   customerType: { id: string; name: string };
-  productCategories: Array<{ id: string; name: string }>; 
+  productCategories: Array<{ id: string; name: string }>;
 }
 
 export interface ICustomerRepository {
@@ -46,49 +46,53 @@ export interface ICustomerRepository {
 }
 
 export interface CreateCustomerData {
-  customerId:         string;
-  companyName:        string;
-  pocName:            string;
-  pocPhone:           string;
-  pocEmail:           string;
-  city:               string;
-  address?:           string;
-  gmapLink?:          string;
-  gstNumber?:         string;
-  gstImageUrl?:       string;
-  categoryId:         string;
-  customerTypeId:     string;
+  customerId: string;
+  companyName: string;
+  pocName: string;
+  pocPhone: string;
+  pocEmail: string;
+  city: string;
+  address?: string;
+  gmapLink?: string;
+  gstNumber?: string;
+  gstImageUrl?: string;
+  categoryId: string;
+  customerTypeId: string;
   // Only populated when customerType.allowsProductCategory = true
   productCategoryIds?: string[];
 }
 
 export interface UpdateCustomerData {
-  companyName?:        string;
-  pocName?:            string;
-  pocPhone?:           string;
-  pocEmail?:           string;
-  city?:               string;
-  address?:            string;
-  gmapLink?:           string;
-  gstNumber?:          string;
-  gstImageUrl?:        string;
-  isActive?:           boolean;
-  portalEnabled?:      boolean;
-  categoryId?:         string;
-  customerTypeId?:     string;
+  companyName?: string;
+  pocName?: string;
+  pocPhone?: string;
+  pocEmail?: string;
+  city?: string;
+  address?: string;
+  gmapLink?: string;
+  gstNumber?: string;
+  gstImageUrl?: string;
+  isActive?: boolean;
+  portalEnabled?: boolean;
+  categoryId?: string;
+  customerTypeId?: string;
   // When provided, replaces the full set of linked product categories (set semantics)
   // Pass [] to clear all. Only valid when customerType.allowsProductCategory = true.
   productCategoryIds?: string[];
 }
 
 export interface CustomerFilters {
-  page:            number;
-  limit:           number;
-  search?:         string;
-  city?:           string;
-  categoryId?:     string;
+  page: number;
+  limit: number;
+  search?: string;
+  city?: string;
+  categoryId?: string;
   customerTypeId?: string;
-  isActive?:       boolean;
+  isActive?: boolean;
+  // ADD:
+  pocPhone?: string;
+  pocEmail?: string;
+  gstNumber?: string;
 }
 
 export interface PaginatedCustomers {
@@ -97,14 +101,14 @@ export interface PaginatedCustomers {
 }
 
 export interface ICustomerSearchResult {
-  id:          string;
-  customerId:  string;
+  id: string;
+  customerId: string;
   companyName: string;
-  pocName:     string;
-  pocPhone:    string;
-  pocEmail:    string;
-  city:        string;
-  category:    { id: string; name: string };
+  pocName: string;
+  pocPhone: string;
+  pocEmail: string;
+  city: string;
+  category: { id: string; name: string };
   customerType: { id: string; name: string };
   productCategories: Array<{ id: string; name: string }>;
 }

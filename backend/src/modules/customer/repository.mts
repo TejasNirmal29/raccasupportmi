@@ -55,12 +55,22 @@ function buildWhere(filters: CustomerFilters): Prisma.CustomerWhereInput {
     }),
     ...(filters.categoryId && { categoryId: filters.categoryId }),
     ...(filters.customerTypeId && { customerTypeId: filters.customerTypeId }),
+    // ADD these three:
+    ...(filters.pocPhone && { pocPhone: { contains: filters.pocPhone } }),
+    ...(filters.pocEmail && {
+      pocEmail: { contains: filters.pocEmail, mode: "insensitive" },
+    }),
+    ...(filters.gstNumber && {
+      gstNumber: { contains: filters.gstNumber, mode: "insensitive" },
+    }),
     ...(filters.search && {
       OR: [
         { companyName: { contains: filters.search, mode: "insensitive" } },
         { pocName: { contains: filters.search, mode: "insensitive" } },
         { city: { contains: filters.search, mode: "insensitive" } },
         { pocEmail: { contains: filters.search, mode: "insensitive" } },
+        { pocPhone: { contains: filters.search } }, // ← ADD
+        { gstNumber: { contains: filters.search, mode: "insensitive" } }, // ← ADD
       ],
     }),
   };
@@ -86,6 +96,7 @@ class CustomerRepository implements ICustomerRepository {
           { pocName: { contains: q, mode: "insensitive" } },
           { pocPhone: { contains: q } },
           { pocEmail: { contains: q, mode: "insensitive" } },
+          { gstNumber: { contains: q, mode: "insensitive" } },
         ],
       },
       select: {
@@ -96,6 +107,7 @@ class CustomerRepository implements ICustomerRepository {
         pocPhone: true,
         pocEmail: true,
         city: true,
+        gstNumber: true,
         category: { select: { id: true, name: true } },
         customerType: { select: { id: true, name: true } },
         productCategories: { select: { id: true, name: true } },
