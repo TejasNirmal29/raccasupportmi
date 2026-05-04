@@ -172,16 +172,15 @@ export default function EditCustomer() {
     formData.append("isActive", values.isActive ? "true" : "false");
     formData.append("portalEnabled", values.portalEnabled ? "true" : "false");
 
-    // Product categories — always send the current value (set semantics on server)
-    // If type doesn't allow, send empty array to clear
+    // Product categories — only append if there are items to send
+    // This handles set semantics: existing items are replaced, or cleared if array is empty
     if (allowsProductCategory && values.productCategoryIds?.length) {
       values.productCategoryIds.forEach((pcId) =>
         formData.append("productCategoryIds[]", pcId),
       );
-    } else {
-      // Sending an empty indicator; server interprets empty array as clear
-      formData.append("productCategoryIds[]", "");
     }
+    // If allowsProductCategory is false or array is empty, don't append anything
+    // The server will interpret missing field as "no changes to product categories"
 
     // New GST file (if user uploaded one)
     const file = values.gstImageUrl?.fileList?.[0]?.originFileObj;
