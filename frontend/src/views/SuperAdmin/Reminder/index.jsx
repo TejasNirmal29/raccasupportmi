@@ -20,10 +20,12 @@ export default function AdminReminders() {
   const { data, isFetching } = useGetRemindersQuery(params);
 
   const reminders = data?.data?.data || [];
+ 
+  
   const meta = data?.data?.meta;
 
   const handleClick = (record) => {
-    navigate(`/super-admin/all-calls/${record.entityId}`);
+    navigate(`/super-admin/all-calls/${record.id}`);
   };
 
   return (

@@ -304,12 +304,22 @@ const NotificationRow = memo(({ item, onRead, onOpen, isMobile }) => {
 NotificationRow.displayName = "NotificationRow";
 
 // ─── Panel ────────────────────────────────────────────────────────────────────
-const NotificationPanel = memo(({ unreadCount, role, onNavigate }) => {
+// CHANGE: All state (page, filter, items) removed from here and received via props
+// so state is never lost when the panel hides/shows between navigations.
+const NotificationPanel = memo(({
+  unreadCount,
+  role,
+  onNavigate,
+  // lifted state props
+  page,
+  setPage,
+  filter,
+  setFilter,
+  items,
+  setItems,
+}) => {
   const screens = useBreakpoint();
   const isMobile = !screens.md;
-  const [page, setPage] = useState(1);
-  const [filter, setFilter] = useState("all");
-  const [items, setItems] = useState([]);
 
   const { data, isLoading, isFetching } = useGetNotificationsQuery({
     page,
@@ -334,10 +344,11 @@ const NotificationPanel = memo(({ unreadCount, role, onNavigate }) => {
     });
   }, [data, page]);
 
+  // CHANGE: setFilter now also resets page to 1 — both setters come from props
   const handleFilterChange = useCallback((v) => {
     setFilter(v);
     setPage(1);
-  }, []);
+  }, [setFilter, setPage]);
 
   const visibleItems = useMemo(() => {
     const safe = Array.isArray(items) ? items : [];
@@ -526,13 +537,19 @@ const NotificationPanel = memo(({ unreadCount, role, onNavigate }) => {
 NotificationPanel.displayName = "NotificationPanel";
 
 // ─── Bell ────────────────────────────────────────────────────────────────────
-export default function NotificationBell() {
+const NotificationBell = () => {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const navigate = useNavigate();
   const screens = useBreakpoint();
   const isMobile = !screens.md;
   const role = useSelector((state) => state.auth?.user?.role ?? "SUPER_ADMIN");
+
+  // CHANGE: page, filter, items lifted up from NotificationPanel into here.
+  // This means navigating away (which closes the panel) no longer wipes these values.
+  const [page, setPage] = useState(1);
+  const [filter, setFilter] = useState("all");
+  const [items, setItems] = useState([]);
 
   const { data: countData } = useUnreadCount();
   const unreadCount = countData?.count ?? 0;
@@ -596,25 +613,44 @@ export default function NotificationBell() {
         </Badge>
       </Tooltip>
 
-      {open && (
-        <div
-          role="dialog"
-          aria-label="Notifications"
-          style={{
-            position: isMobile ? "fixed" : "absolute",
-            top: isMobile ? 60 : 48,
-            right: isMobile ? 8 : 0,
-            zIndex: 1050,
-            animation: "nb-pop .18s cubic-bezier(.34,1.56,.64,1) both",
-          }}
-        >
-          <NotificationPanel
-            unreadCount={unreadCount}
-            role={role}
-            onNavigate={handleNavigate}
-          />
-        </div>
-      )}
+      {/*
+        CHANGE: Panel is now ALWAYS in the DOM — never conditionally mounted.
+        Instead of {open && <Panel/>} which destroys state on close, we use
+        visibility + pointerEvents + opacity to show/hide it visually.
+        The panel component stays mounted and holds scroll position and loaded data.
+      */}
+      <div
+        role="dialog"
+        aria-label="Notifications"
+        aria-hidden={!open}
+        style={{
+          position: isMobile ? "fixed" : "absolute",
+          top: isMobile ? 60 : 48,
+          right: isMobile ? 8 : 0,
+          zIndex: 1050,
+          // CHANGE: visibility/opacity/pointerEvents instead of conditional render
+          visibility: open ? "visible" : "hidden",
+          opacity: open ? 1 : 0,
+          pointerEvents: open ? "auto" : "none",
+          animation: open ? "nb-pop .18s cubic-bezier(.34,1.56,.64,1) both" : "none",
+          transition: "opacity .15s, visibility .15s",
+        }}
+      >
+        <NotificationPanel
+          unreadCount={unreadCount}
+          role={role}
+          onNavigate={handleNavigate}
+          // CHANGE: pass all lifted state down as props
+          page={page}
+          setPage={setPage}
+          filter={filter}
+          setFilter={setFilter}
+          items={items}
+          setItems={setItems}
+        />
+      </div>
     </div>
   );
-}
+};
+
+export default memo(NotificationBell);
