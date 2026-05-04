@@ -416,7 +416,7 @@ export default function AdminCreateTicket() {
       <PageShell
         title="Create Ticket"
         subtitle="Fill in the details to raise a new service ticket"
-        backPath="/super-admin/all-calls"
+        backPath="/super-admin/home"
       >
         <Form
           form={form}

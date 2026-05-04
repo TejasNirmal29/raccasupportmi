@@ -23,7 +23,7 @@ export default function TechnicianReminders() {
   const meta = data?.data?.meta;
 
   const handleClick = (record) => {
-    navigate(`/technician/tickets/${record.entityId}`);
+    navigate(`/technician/tickets/${record.id}`);
   };
 
   return (

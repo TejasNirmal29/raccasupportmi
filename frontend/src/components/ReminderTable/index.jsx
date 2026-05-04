@@ -3,9 +3,6 @@ import { Tag, Space, Typography, Button, Badge, Empty, Flex } from "antd";
 import {
   ArrowRightOutlined,
   ClockCircleOutlined,
-  CheckCircleOutlined,
-  PlusCircleOutlined,
-  ExclamationCircleOutlined,
 } from "@ant-design/icons";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
@@ -15,23 +12,7 @@ import DataTable from "@components/DataTable";
 
 const { Text } = Typography;
 
-const REMINDER_TYPE_CONFIG = {
-  TICKET_CREATED: {
-    color: "blue",
-    icon: <PlusCircleOutlined />,
-    label: "New Ticket",
-  },
-  TICKET_CLOSED: {
-    color: "green",
-    icon: <CheckCircleOutlined />,
-    label: "Ticket Closed",
-  },
-  DEFAULT: {
-    color: "orange",
-    icon: <ExclamationCircleOutlined />,
-    label: "Reminder",
-  },
-};
+
 
 export default function ReminderTable({
   data = [],
@@ -43,40 +24,47 @@ export default function ReminderTable({
 }) {
   const columns = [
     {
-      title: "Category",
-      dataIndex: "type",
-      width: 150,
-      render: (type, record) => {
-        const config =
-          REMINDER_TYPE_CONFIG[type] || REMINDER_TYPE_CONFIG.DEFAULT;
-
-        return (
-          <Space>
-            {!record.isRead && <Badge dot />}
-            <Tag color={config.color} icon={config.icon}>
-              {config.label}
-            </Tag>
-          </Space>
-        );
-      },
-    },
-    {
-      title: "Details",
-      render: (_, record) => (
-        <Flex vertical>
-          <Text strong={!record.isRead}>{record.title}</Text>
-          <Text type="secondary">{record.body}</Text>
-        </Flex>
+      title: "Ticket No",
+      dataIndex: "ticketNo",
+      width: 180,
+      render: (text, record) => (
+        <Space>
+          <Text strong>{text}</Text>
+          {record.priority === "HIGH" && <Tag color="red">High</Tag>}
+        </Space>
       ),
     },
     {
-      title: "Time",
-      dataIndex: "createdAt",
-      width: 160,
-      render: (date) => (
-        <Text type="secondary">
-          <ClockCircleOutlined /> {dayjs(date).fromNow()}
+      title: "Issue Brief",
+      dataIndex: "issueBrief",
+      render: (text) => (
+        <Text ellipsis={{ tooltip: text }} style={{ maxWidth: 300 }}>
+          {text}
         </Text>
+      ),
+    },
+    {
+      title: "Company",
+      dataIndex: "companyName",
+      render: (text) => <Text type="secondary">{text}</Text>,
+    },
+    {
+      title: "Status",
+      dataIndex: "status",
+      width: 120,
+      render: (status) => (
+        <Tag color={status === "PENDING" ? "orange" : "green"}>{status}</Tag>
+      ),
+    },
+    {
+      title: "Time Open",
+      dataIndex: "hoursOpen",
+      width: 130,
+      render: (hours) => (
+        <Space>
+          <ClockCircleOutlined />
+          <Text>{hours}h</Text>
+        </Space>
       ),
     },
     {

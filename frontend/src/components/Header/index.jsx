@@ -21,12 +21,17 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { NAV_CONFIG } from "@components/NavigationConfig";
 import Logo from "@components/Logo";
-const NotificationBell = React.lazy(() => import("@views/Notifications"));
+
+// CHANGE: was React.lazy(() => import("@views/Notifications"))
+// React.lazy causes the bell to suspend and fully remount on every navigation,
+// which destroyed the unread count each time the route changed.
+// A normal import keeps the component alive for the lifetime of AppHeader.
+import NotificationBell from "@views/Notifications";
+
 const { Header } = Layout;
 const { Text, Title } = Typography;
 const { useBreakpoint } = Grid;
 
-// Your specific color palette
 const BRAND = "#701a40";
 const GOLD = "#f5b041";
 
@@ -94,7 +99,10 @@ const AppHeader = () => {
 
         {/* Right Section */}
         <Flex align="center" gap={isMobile ? 10 : 16}>
+          {/* CHANGE: NotificationBell is now a plain import — no Suspense needed,
+              no remount on navigation, unread count stays intact */}
           <NotificationBell />
+
           {screens.md && (
             <Flex vertical align="flex-end" style={{ marginRight: 8 }}>
               <Text
