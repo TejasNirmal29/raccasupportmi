@@ -213,6 +213,25 @@ export default function TechnicianLogin() {
             </Text>
           </Flex>
         </Form>
+        <Flex justify="center" gap={4} style={{ marginTop: 8 }}>
+          <a
+            href="/privacy-policy.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ fontSize: 11, color: "#bfbfbf" }}
+          >
+            Privacy Policy
+          </a>
+          <span style={{ fontSize: 11, color: "#bfbfbf" }}>·</span>
+          <a
+            href="/terms.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ fontSize: 11, color: "#bfbfbf" }}
+          >
+            Terms of Service
+          </a>
+        </Flex>
       </Card>
     </Flex>
   );

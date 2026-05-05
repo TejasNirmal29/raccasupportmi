@@ -16,13 +16,13 @@ import { cleanupUploadOnError } from "@/middlewares/upload.mts";
 import { log } from "console";
 
 const env = process.env.NODE_ENV ?? "development";
-const isRuntimeSecureEnv = env === "staging" || env === "production";
+const isRuntimeSecureEnv = env === "production";
 log(` process.env.NODE_ENV: ${env}`);
 
 if (isRuntimeSecureEnv && !process.env.CORS_ORIGIN) {
   throw new Error(
-    "[server] CORS_ORIGIN must be set in staging/production. " +
-      "Refusing to start with a wildcard origin.",
+    "[server] CORS_ORIGIN must be set in production. " +
+      "Refusing to start without explicit CORS configuration.",
   );
 }
 

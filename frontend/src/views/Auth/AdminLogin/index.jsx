@@ -102,12 +102,33 @@ export default function SuperAdminLogin() {
             </Button>
           </Flex>
           <Flex justify="center" style={{ marginTop: 8 }}>
-          <Text style={{ fontSize: 11, color: "#bfbfbf" }}>
-            Powered by{" "}
-            <span style={{ fontWeight: 600, color: GOLD }}>Racca Infotech</span>
-          </Text>
+            <Text style={{ fontSize: 11, color: "#bfbfbf" }}>
+              Powered by{" "}
+              <span style={{ fontWeight: 600, color: GOLD }}>
+                Racca Infotech
+              </span>
+            </Text>
           </Flex>
         </Form>
+        <Flex justify="center" gap={4} style={{ marginTop: 8 }}>
+          <a
+            href="/privacy-policy.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ fontSize: 11, color: "#bfbfbf" }}
+          >
+            Privacy Policy
+          </a>
+          <span style={{ fontSize: 11, color: "#bfbfbf" }}>·</span>
+          <a
+            href="/terms.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ fontSize: 11, color: "#bfbfbf" }}
+          >
+            Terms of Service
+          </a>
+        </Flex>
       </Card>
     </Flex>
   );

@@ -16,6 +16,10 @@ volumes:
     driver: local
   staging_uploads_data:
     driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./storage/uploads
 
 x-logging: &default-logging
   driver: json-file
