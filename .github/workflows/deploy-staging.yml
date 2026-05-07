@@ -168,7 +168,7 @@ jobs:
             set +a
 
             docker compose -f docker-compose.staging.yml pull
-            docker compose -f docker-compose.staging.yml down --remove-orphans || true
+            docker compose -f docker-compose.staging.yml down || true
             docker compose -f docker-compose.staging.yml up -d --no-build
 
             # Wait for backend
