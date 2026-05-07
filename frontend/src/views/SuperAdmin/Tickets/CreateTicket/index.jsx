@@ -83,6 +83,7 @@ const SectionLabel = ({ children }) => (
   </p>
 );
 
+
 const InfoChip = ({ icon, label, value }) => (
   <div
     style={{
