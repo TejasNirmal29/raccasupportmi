@@ -1,0 +1,194 @@
+name: Racca Supportmi — Build & Deploy to Staging
+
+on:
+  push:
+    branches: [staging]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: racca-supportmi
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build & Push Staging Images
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      owner_lower: ${{ steps.owner.outputs.value }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Normalise owner to lowercase
+        id: owner
+        run: echo "value=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@f7ce87c1d6bead3e36075b2ce75da1f6cc28aaca
+
+      - uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Build & push — frontend (staging)
+        uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ steps.owner.outputs.value }}/${{ env.IMAGE_NAME }}-frontend:staging
+          cache-from: type=gha,scope=racca-supportmi-frontend-staging
+          cache-to: type=gha,mode=max,scope=racca-supportmi-frontend-staging
+          build-args: |
+            VITE_BASE_URL=${{ secrets.VITE_BASE_URL_STAGING }}
+
+      - name: Build & push — backend (staging)
+        uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ steps.owner.outputs.value }}/${{ env.IMAGE_NAME }}-backend:staging
+          cache-from: type=gha,scope=racca-supportmi-backend-staging
+          cache-to: type=gha,mode=max,scope=racca-supportmi-backend-staging
+
+  deploy:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: build
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Write .env.staging
+        run: |
+          mkdir -p .deploy
+          cat > .deploy/.env.staging << ENVEOF
+          NODE_ENV=staging
+          PORT=8000
+          APP_VERSION=staging
+
+          DB_NAME="$DB_NAME"
+          DB_USER="$DB_USER"
+          DB_PASSWORD="$DB_PASSWORD"
+
+          JWT_SECRET="$JWT_SECRET"
+          JWT_EXPIRATION=1d
+          PASSWORD_RESET_EXPIRATION=15m
+
+          CORS_ORIGIN="$CORS_ORIGIN"
+          FRONTEND_RESET_PASSWORD_URL="$FRONTEND_RESET_PASSWORD_URL"
+          VITE_BASE_URL="$VITE_BASE_URL_STAGING"
+
+          UPLOAD_BASE_DIR=/app/data/uploads
+
+          SMTP_HOST="$SMTP_HOST"
+          SMTP_PORT="$SMTP_PORT"
+          SMTP_SECURE="$SMTP_SECURE"
+          SMTP_USER="$SMTP_USER"
+          SMTP_PASS="$SMTP_PASS"
+
+          RATE_LIMIT_MAX=500
+          AUTH_RATE_LIMIT_MAX=250
+
+          GITHUB_REPOSITORY_OWNER="$OWNER_LOWER"
+          ENVEOF
+          chmod 644 .deploy/.env.staging
+        env:
+          OWNER_LOWER: ${{ needs.build.outputs.owner_lower }}
+          DB_NAME: ${{ secrets.STAGING_DB_NAME }}
+          DB_USER: ${{ secrets.STAGING_DB_USER }}
+          DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+          JWT_SECRET: ${{ secrets.STAGING_JWT_SECRET }}
+          CORS_ORIGIN: https://iravya.tejasnirmal.dev
+          FRONTEND_RESET_PASSWORD_URL: https://iravya.tejasnirmal.dev/reset-password
+          VITE_BASE_URL_STAGING: ${{ secrets.VITE_BASE_URL_STAGING }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_SECURE: ${{ secrets.SMTP_SECURE }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+
+      - name: Copy .env.staging to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          source: ".deploy/.env.staging"
+          target: "/opt/racca"
+          strip_components: 1
+
+      - name: Copy docker-compose.staging.yml to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          source: "infra/docker-compose.staging.yml"
+          target: "/opt/racca"
+          strip_components: 1
+
+      - name: Cleanup local deploy files
+        if: always()
+        run: rm -rf .deploy
+
+      - name: Deploy staging via SSH
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
+        env:
+          GHCR_PAT: ${{ secrets.GHCR_PAT }}
+          GHCR_USERNAME: ${{ secrets.GHCR_USERNAME }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          envs: GHCR_PAT,GHCR_USERNAME
+          script: |
+            set -euo pipefail
+            cd /opt/racca
+
+            echo "${GHCR_PAT}" | docker login ghcr.io -u "${GHCR_USERNAME}" --password-stdin
+
+            set -a
+            source <(tr -d '\r' < .env.staging | grep -v '^#' | grep -v '^$')
+            set +a
+
+            docker compose -f docker-compose.staging.yml pull
+            docker compose -f docker-compose.staging.yml down --remove-orphans || true
+            docker compose -f docker-compose.staging.yml up -d --no-build
+
+            # Wait for backend
+            for i in $(seq 1 24); do
+              if wget -q --timeout=3 -O- http://127.0.0.1:8002/api/v1/health >/dev/null 2>&1; then
+                echo "✅ Staging backend healthy"
+                break
+              fi
+              echo "  waiting... attempt ${i}/24"
+              sleep 5
+            done
+
+            # Wait for frontend
+            for i in $(seq 1 12); do
+              if wget -q --timeout=3 -O- http://127.0.0.1:3002/health >/dev/null 2>&1; then
+                echo "✅ Staging frontend healthy"
+                break
+              fi
+              sleep 5
+            done
+
+            echo "✅ Staging deployed — https://iravya.tejasnirmal.dev"
+            docker image prune -f

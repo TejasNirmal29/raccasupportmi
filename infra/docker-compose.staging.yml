@@ -16,10 +16,6 @@ volumes:
     driver: local
   staging_uploads_data:
     driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: ./storage/uploads
 
 x-logging: &default-logging
   driver: json-file
@@ -122,6 +118,38 @@ services:
       - staging_backend_net
     ports:
       - "127.0.0.1:5003:80"
+    healthcheck:
+      <<: *hc-defaults
+      test: [ "CMD-SHELL", "wget -q --spider http://127.0.0.1/health || exit 1" ]
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+    logging: *default-logging
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=32m
+      - /var/run:rw,noexec,nosuid,nodev,mode=1777,size=16m
+      - /var/cache/nginx:rw,noexec,nosuid,nodev,mode=1777,size=64m
+      - /var/log/nginx:rw,noexec,nosuid,nodev,mode=1777,size=32m
+    <<: *security-defaults
+
+  staging_frontend:
+    container_name: staging_frontend
+    image: "ghcr.io/${GITHUB_REPOSITORY_OWNER:?GITHUB_REPOSITORY_OWNER is required}/racca-supportmi-frontend:${APP_VERSION:?APP_VERSION is required}"
+    restart: unless-stopped
+    user: "101:101"
+    networks:
+      - staging_backend_net
+    ports:
+      - "127.0.0.1:3002:80"
+    depends_on:
+      staging_backend:
+        condition: service_healthy
     healthcheck:
       <<: *hc-defaults
       test: [ "CMD-SHELL", "wget -q --spider http://127.0.0.1/health || exit 1" ]
