@@ -353,13 +353,10 @@ jobs:
             test -f docker-compose.yml || { echo "❌ Missing docker-compose.yml"; exit 1; }
             test -f storage/nginx.conf || { echo "❌ Missing storage/nginx.conf"; exit 1; }
 
-            # ── Tear down old stack ───────────────────────────────────────
+            # ── Tear down old stack ──────────────────────────────────────
+            # Note: we do this before starting the new stack to free up ports and
             echo "🛑 Tearing down old stack ..."
-            docker compose --env-file .env.production down --remove-orphans || true
-
-            for legacy in racca_frontend racca_backend racca_storage racca_database racca_migrate racca_backup racca_uploads_init; do
-              docker rm -f "$legacy" >/dev/null 2>&1 || true
-            done
+             docker compose -f docker-compose.yml --env-file .env.production down || true
 
             # ── Port sanity check ─────────────────────────────────────────
             check_port_free() {
@@ -488,7 +485,7 @@ jobs:
 
               docker tag "${BACKEND_IMG}:rollback"  "${BACKEND_IMG}:latest"  2>/dev/null || true
               docker tag "${FRONTEND_IMG}:rollback" "${FRONTEND_IMG}:latest" 2>/dev/null || true
-              docker compose --env-file .env.production down --remove-orphans || true
+             docker compose -f docker-compose.yml --env-file .env.production down || true
               docker compose --env-file .env.production up -d --no-build
 
               if poll_health "Rollback backend" "http://127.0.0.1:8001/api/v1/health" 24 5; then
