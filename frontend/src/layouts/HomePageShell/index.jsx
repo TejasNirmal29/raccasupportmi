@@ -131,7 +131,6 @@ export function HomePageShell({
         style={{
           display: "grid",
           gridTemplateColumns: `repeat(${cols}, ${isMobile ? "1fr" : "minmax(170px, 200px)"})`,
-          gap: isMobile ? 10 : 18,
           gap: isMobile ? 12 : screens.md ? 32 : 20,
           justifyContent: "center",
           alignContent: "center",
