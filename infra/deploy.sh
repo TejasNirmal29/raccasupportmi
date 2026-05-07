@@ -56,8 +56,8 @@ deploy_staging() {
   
   # Start staging
   ssh -i "$SSH_KEY" "$SSH_HOST" "cd /opt/racca && \
-    APP_VERSION='$VERSION' docker compose -f docker-compose.yml -f docker-compose.staging.yml --env-file .env.staging pull && \
-    APP_VERSION='$VERSION' docker compose -f docker-compose.yml -f docker-compose.staging.yml --env-file .env.staging up -d --no-build"
+    APP_VERSION='$VERSION' docker compose -f docker-compose.staging.yml --env-file .env.staging pull && \
+    APP_VERSION='$VERSION' docker compose -f docker-compose.staging.yml --env-file .env.staging up -d --no-build"
   
   echo "✅ Staging deployed"
 }

@@ -33,6 +33,19 @@ A **fully isolated staging environment** has been deployed alongside production 
 - ✅ **Independent secrets** — Separate `.env.staging` configuration
 - ✅ **Health monitoring** — Both environments independently monitored
 
+### Routing Note
+
+The staging URL briefly showed the frontend 404 page because the active nginx config on the server was missing the `/staging/` reverse-proxy blocks. That caused `/staging/api/v1/health` to fall through to the frontend `NoMatch` route instead of the backend.
+
+This was fixed by adding explicit nginx locations for:
+
+- `/staging/` → staging frontend
+- `/staging/api/v1/` → staging backend
+- `/staging-uploads/` → staging storage
+- `/staging/health` → staging health check
+
+After the fix, the public staging URL returned backend JSON correctly again.
+
 ---
 
 ## Architecture

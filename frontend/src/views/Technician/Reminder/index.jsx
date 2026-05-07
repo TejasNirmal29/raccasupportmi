@@ -23,7 +23,7 @@ export default function TechnicianReminders() {
   const meta = data?.data?.meta;
 
   const handleClick = (record) => {
-    navigate(`/technician/tickets/${record.id}`);
+    navigate(`/technician/all-calls/${record.id}`);
   };
 
   return (
@@ -36,7 +36,6 @@ export default function TechnicianReminders() {
         <Flex vertical gap={16}>
           <Card>
             <Flex justify="space-between">
-             
               <Input
                 prefix={<SearchOutlined />}
                 placeholder="Search your tickets..."

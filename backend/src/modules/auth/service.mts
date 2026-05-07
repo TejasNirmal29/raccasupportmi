@@ -17,6 +17,8 @@ import type {
   ChangePasswordResult,
   ClockOutResult,
   IAdminAuthUser,
+  IAuthUserWithPassword,
+  ITechnicianAuthUserWithPassword,
 } from "./interface.mts";
 import type {
   LoginDtoType,
@@ -266,26 +268,36 @@ class AuthService {
   async forgotPassword(
     dto: ForgotPasswordDtoType,
   ): Promise<ForgotPasswordResult> {
+    const SAFE_MSG = "If that email exists, a reset link has been sent.";
+
+    // Try User first, then Technician
     const user = await authRepository.findUserByIdentity(dto.email);
+    const tech = !user
+      ? await authRepository.findTechnicianByEmailForReset(dto.email)
+      : null;
 
-    // Always return the same message — prevents email enumeration
-    if (!user || !user.isActive) {
-      return { message: "If that email exists, a reset link has been sent." };
-    }
+    const actor = user ?? tech;
+    if (!actor || !actor.isActive) return { message: SAFE_MSG };
 
+    const isUser = !!user;
     const token = JWTService.signPasswordResetToken({
-      userId: user.id as string,
-      email: user.email,
+      userId: actor.id,
+      email: actor.email,
+      actorType: isUser ? "USER" : "TECHNICIAN",
     });
+
     const link = `${getResetBaseUrl()}?token=${token}`;
+    const name = isUser
+      ? (actor as IAuthUserWithPassword).name
+      : (actor as ITechnicianAuthUserWithPassword).fullName;
     const transporter = await MailerService.createTransporter();
 
     void transporter
       .sendMail({
-        to: user.email,
+        to: actor.email,
         subject: "Password Reset Request",
         text:
-          `Hello ${user.name},\n\n` +
+          `Hello ${name},\n\n` +
           `You can reset your password using the following link:\n${link}\n\n` +
           `If you did not request this, please ignore this email.\n\n` +
           `Best regards,\nSupport Team`,
@@ -294,15 +306,20 @@ class AuthService {
         console.error("Failed to send password reset email:", err),
       );
 
-    return { message: "If that email exists, a reset link has been sent." };
+    return { message: SAFE_MSG };
   }
 
-  // ── Reset password ──────────────────────────────────────────────────────────
-
   async resetPassword(dto: ResetPasswordDtoType): Promise<ResetPasswordResult> {
-    let payload: { sub: string; email: string; type: "password_reset" };
+    let payload: {
+      sub: string;
+      email: string;
+      type: "password_reset";
+      actorType: "USER" | "TECHNICIAN";
+    };
     try {
-      payload = JWTService.verifyPasswordResetToken(dto.token);
+      payload = JWTService.verifyPasswordResetToken(
+        dto.token,
+      ) as typeof payload;
     } catch (err) {
       if (
         err instanceof TokenExpiredAuthError ||
@@ -313,36 +330,87 @@ class AuthService {
       throw err;
     }
 
-    // ✅ Fixed: was incorrectly passing payload.email to findUserById
-    const user = await authRepository.findUserById(payload.sub);
-    if (!user || user.id !== payload.sub) {
-      throw new AppError("Invalid reset request", 400);
-    }
+    const actorType = payload.actorType ?? "USER"; // fallback for old tokens
 
-    const sameAsOld = await BcryptService.comparePassword(
-      dto.password,
-      user.passwordHash,
-    );
-    if (sameAsOld) {
-      throw new AppError(
-        "New password must be different from current password",
-        400,
+    if (actorType === "TECHNICIAN") {
+      const tech = await authRepository.findTechnicianById(payload.sub);
+      if (!tech || tech.id !== payload.sub)
+        throw new AppError("Invalid reset request", 400);
+
+      const sameAsOld = await BcryptService.comparePassword(
+        dto.password,
+        tech.passwordHash,
       );
-    }
+      if (sameAsOld)
+        throw new AppError(
+          "New password must be different from current password",
+          400,
+        );
 
-    const newHash = await BcryptService.hashPassword(dto.password);
-    await authRepository.updateUserPasswordAndRotateToken(user.id, newHash);
+      const newHash = await BcryptService.hashPassword(dto.password);
+      await authRepository.updateTechnicianPasswordAndRotateToken(
+        tech.id,
+        newHash,
+      );
+    } else {
+      const user = await authRepository.findUserById(payload.sub);
+      if (!user || user.id !== payload.sub)
+        throw new AppError("Invalid reset request", 400);
+
+      const sameAsOld = await BcryptService.comparePassword(
+        dto.password,
+        user.passwordHash,
+      );
+      if (sameAsOld)
+        throw new AppError(
+          "New password must be different from current password",
+          400,
+        );
+
+      const newHash = await BcryptService.hashPassword(dto.password);
+      await authRepository.updateUserPasswordAndRotateToken(user.id, newHash);
+    }
 
     return { message: "Password reset successful" };
   }
 
   // ── Change password ─────────────────────────────────────────────────────────
 
-  async changePassword(
-    dto: ChangePasswordDtoType,
-    actor: JWTPayload,
-    ip?: string,
-  ): Promise<ChangePasswordResult> {
+ async changePassword(
+  dto: ChangePasswordDtoType,
+  actor: JWTPayload,
+  ip?: string,
+): Promise<ChangePasswordResult> {
+  const isTechnician = actor.role === "TECHNICIAN";
+  console.log("Changing password for", actor.name, "as", isTechnician ? "TECHNICIAN" : "USER");
+
+  if (isTechnician) {
+    const tech = await authRepository.findTechnicianById(actor.id);
+    if (!tech) throw new AppError("Technician not found", 404);
+
+    const valid = await BcryptService.comparePassword(
+      dto.currentPassword,
+      tech.passwordHash,
+    );
+    if (!valid) throw new AppError("Current password is incorrect", 400);
+
+    if (dto.currentPassword === dto.password)
+      throw new AppError("New password must differ from current password", 400);
+
+    const passwordHash = await BcryptService.hashPassword(dto.password);
+    await authRepository.updateTechnicianPasswordAndRotateToken(tech.id, passwordHash);
+
+    void AuditService.log({
+      action: AuditAction.TECHNICIAN_UPDATED,
+      entityType: "Technician",
+      entityId: tech.id,
+      actorName: tech.fullName,
+      actorType: ActorType.TECHNICIAN,
+      performedByTechId: tech.id,
+      detail: { action: "PASSWORD_CHANGED" },
+      ipAddress: ip,
+    }).catch(console.error);
+  } else {
     const user = await authRepository.findUserById(actor.id);
     if (!user) throw new AppError("User not found", 404);
 
@@ -352,17 +420,12 @@ class AuthService {
     );
     if (!valid) throw new AppError("Current password is incorrect", 400);
 
-    if (dto.currentPassword === dto.password) {
+    if (dto.currentPassword === dto.password)
       throw new AppError("New password must differ from current password", 400);
-    }
 
     const passwordHash = await BcryptService.hashPassword(dto.password);
-    await authRepository.updateUserPasswordAndRotateToken(
-      user.id,
-      passwordHash,
-    );
+    await authRepository.updateUserPasswordAndRotateToken(user.id, passwordHash);
 
-    // ✅ Fixed: was incorrectly using AuditAction.LOGIN for a password change
     void AuditService.log({
       action: AuditAction.ADMIN_UPDATED,
       entityType: "User",
@@ -373,9 +436,10 @@ class AuthService {
       detail: { action: "PASSWORD_CHANGED" },
       ipAddress: ip,
     }).catch(console.error);
-
-    return { message: "Password changed successfully. Please log in again." };
   }
+
+  return { message: "Password changed successfully. Please log in again." };
+}
 }
 
 export default new AuthService();

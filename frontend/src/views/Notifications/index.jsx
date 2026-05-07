@@ -47,7 +47,7 @@ const ENTITY_PATHS = {
     Ticket: (id) => `/super-admin/all-calls/${id}`,
     Enquiry: (id) => `/super-admin/enquiry/${id}`,
   },
-  TECHNICIAN: { Ticket: (id) => `/technician/tickets/${id}` },
+  TECHNICIAN: { Ticket: (id) => `/technician/all-calls/${id}` },
 };
 function getEntityPath(role, entityType, entityId) {
   if (!entityId || !entityType) return null;
@@ -306,234 +306,242 @@ NotificationRow.displayName = "NotificationRow";
 // ─── Panel ────────────────────────────────────────────────────────────────────
 // CHANGE: All state (page, filter, items) removed from here and received via props
 // so state is never lost when the panel hides/shows between navigations.
-const NotificationPanel = memo(({
-  unreadCount,
-  role,
-  onNavigate,
-  // lifted state props
-  page,
-  setPage,
-  filter,
-  setFilter,
-  items,
-  setItems,
-}) => {
-  const screens = useBreakpoint();
-  const isMobile = !screens.md;
-
-  const { data, isLoading, isFetching } = useGetNotificationsQuery({
+const NotificationPanel = memo(
+  ({
+    unreadCount,
+    role,
+    onNavigate,
+    // lifted state props
     page,
-    limit: 15,
-  });
-  const [markAsRead] = useMarkAsReadMutation();
-  const [markAll] = useMarkAllAsReadMutation();
+    setPage,
+    filter,
+    setFilter,
+    items,
+    setItems,
+  }) => {
+    const screens = useBreakpoint();
+    const isMobile = !screens.md;
 
-  const incoming = Array.isArray(data?.data) ? data.data : [];
-  const meta = data?.meta;
-  const hasMore = meta?.hasMore ?? false;
-
-  useEffect(() => {
-    if (page === 1) {
-      setItems(incoming);
-      return;
-    }
-    setItems((prev) => {
-      const safe = Array.isArray(prev) ? prev : [];
-      const seen = new Set(safe.map((n) => n.id));
-      return [...safe, ...incoming.filter((n) => !seen.has(n.id))];
+    const { data, isLoading, isFetching } = useGetNotificationsQuery({
+      page,
+      limit: 15,
     });
-  }, [data, page]);
+    const [markAsRead] = useMarkAsReadMutation();
+    const [markAll] = useMarkAllAsReadMutation();
 
-  // CHANGE: setFilter now also resets page to 1 — both setters come from props
-  const handleFilterChange = useCallback((v) => {
-    setFilter(v);
-    setPage(1);
-  }, [setFilter, setPage]);
+    const incoming = Array.isArray(data?.data) ? data.data : [];
+    const meta = data?.meta;
+    const hasMore = meta?.hasMore ?? false;
 
-  const visibleItems = useMemo(() => {
-    const safe = Array.isArray(items) ? items : [];
-    if (filter === "unread") return safe.filter((n) => !n.isRead);
-    if (filter === "read") return safe.filter((n) => n.isRead);
-    return safe;
-  }, [items, filter]);
-
-  const handleMarkAsRead = useCallback(
-    async (id) => {
-      try {
-        await markAsRead([id]).unwrap();
-        setItems((prev) =>
-          (Array.isArray(prev) ? prev : []).map((n) =>
-            n.id === id ? { ...n, isRead: true } : n,
-          ),
-        );
-      } catch {
-        message.error("Failed to mark notification as read");
+    useEffect(() => {
+      if (page === 1) {
+        setItems(incoming);
+        return;
       }
-    },
-    [markAsRead],
-  );
+      setItems((prev) => {
+        const safe = Array.isArray(prev) ? prev : [];
+        const seen = new Set(safe.map((n) => n.id));
+        return [...safe, ...incoming.filter((n) => !seen.has(n.id))];
+      });
+    }, [data, page]);
 
-  const handleMarkAll = useCallback(async () => {
-    try {
-      await markAll().unwrap();
-      setItems((prev) =>
-        (Array.isArray(prev) ? prev : []).map((n) => ({ ...n, isRead: true })),
-      );
-      message.success("All notifications marked as read");
-    } catch {
-      message.error("Could not mark all as read");
-    }
-  }, [markAll]);
+    // CHANGE: setFilter now also resets page to 1 — both setters come from props
+    const handleFilterChange = useCallback(
+      (v) => {
+        setFilter(v);
+        setPage(1);
+      },
+      [setFilter, setPage],
+    );
 
-  const handleOpen = useCallback(
-    (item) => {
-      if (!item.isRead) handleMarkAsRead(item.id);
-      const path = getEntityPath(role, item.entityType, item.entityId);
-      if (path) onNavigate(path);
-    },
-    [handleMarkAsRead, onNavigate, role],
-  );
+    const visibleItems = useMemo(() => {
+      const safe = Array.isArray(items) ? items : [];
+      if (filter === "unread") return safe.filter((n) => !n.isRead);
+      if (filter === "read") return safe.filter((n) => n.isRead);
+      return safe;
+    }, [items, filter]);
 
-  return (
-    <div
-      style={{
-        width: isMobile ? "min(95vw, 380px)" : 380,
-        background: "#ffff",
-        borderRadius: "var(--border-radius-lg)",
-        border: "0.5px solid var(--color-border-tertiary)",
-        overflow: "hidden",
-        display: "flex",
-        flexDirection: "column",
-        maxHeight: isMobile ? "72vh" : 520,
-      }}
-    >
-      {/* Header */}
+    const handleMarkAsRead = useCallback(
+      async (id) => {
+        try {
+          await markAsRead([id]).unwrap();
+          setItems((prev) =>
+            (Array.isArray(prev) ? prev : []).map((n) =>
+              n.id === id ? { ...n, isRead: true } : n,
+            ),
+          );
+        } catch {
+          message.error("Failed to mark notification as read");
+        }
+      },
+      [markAsRead],
+    );
+
+    const handleMarkAll = useCallback(async () => {
+      try {
+        await markAll().unwrap();
+        setItems((prev) =>
+          (Array.isArray(prev) ? prev : []).map((n) => ({
+            ...n,
+            isRead: true,
+          })),
+        );
+        message.success("All notifications marked as read");
+      } catch {
+        message.error("Could not mark all as read");
+      }
+    }, [markAll]);
+
+    const handleOpen = useCallback(
+      (item) => {
+        if (!item.isRead) handleMarkAsRead(item.id);
+        const path = getEntityPath(role, item.entityType, item.entityId);
+        if (path) onNavigate(path);
+      },
+      [handleMarkAsRead, onNavigate, role],
+    );
+
+    return (
       <div
         style={{
-          padding: isMobile ? "14px 14px 10px" : "16px 18px 12px",
-          borderBottom: "0.5px solid var(--color-border-tertiary)",
-          flexShrink: 0,
+          width: isMobile ? "min(95vw, 380px)" : 380,
+          background: "#ffff",
+          borderRadius: "var(--border-radius-lg)",
+          border: "0.5px solid var(--color-border-tertiary)",
+          overflow: "hidden",
+          display: "flex",
+          flexDirection: "column",
+          maxHeight: isMobile ? "72vh" : 520,
         }}
       >
-        <Flex
-          justify="space-between"
-          align="center"
-          style={{ marginBottom: 12 }}
+        {/* Header */}
+        <div
+          style={{
+            padding: isMobile ? "14px 14px 10px" : "16px 18px 12px",
+            borderBottom: "0.5px solid var(--color-border-tertiary)",
+            flexShrink: 0,
+          }}
         >
-          <Flex align="center" gap={8}>
-            <Text
-              style={{
-                fontSize: 15,
-                fontWeight: 500,
-                color: "var(--color-text-primary)",
-              }}
-            >
-              Notifications
-            </Text>
-            {unreadCount > 0 && (
-              <span
-                style={{
-                  fontSize: 10,
-                  fontWeight: 500,
-                  padding: "2px 7px",
-                  borderRadius: 99,
-                  background: "var(--color-background-info)",
-                  color: "var(--color-text-info)",
-                }}
-              >
-                {unreadCount} unread
-              </span>
-            )}
-          </Flex>
-          {unreadCount > 0 && (
-            <Button
-              type="link"
-              size="small"
-              onClick={handleMarkAll}
-              style={{ padding: 0, fontSize: 12 }}
-            >
-              Mark all read
-            </Button>
-          )}
-        </Flex>
-
-        <Flex justify="space-between" align="center">
-          <Segmented
-            size="small"
-            value={filter}
-            onChange={handleFilterChange}
-            options={[
-              { label: "All", value: "all" },
-              { label: "Unread", value: "unread" },
-              { label: "Read", value: "read" },
-            ]}
-          />
-          <Text style={{ fontSize: 11, color: "var(--color-text-tertiary)" }}>
-            {meta?.total ?? items.length} total
-          </Text>
-        </Flex>
-      </div>
-
-      {/* Body */}
-      <div
-        className="nb-scroll"
-        style={{ flex: 1, overflowY: "auto", minHeight: 0 }}
-      >
-        {isLoading ? (
-          <Flex justify="center" align="center" style={{ padding: 48 }}>
-            <Spin indicator={<LoadingOutlined style={{ fontSize: 20 }} />} />
-          </Flex>
-        ) : visibleItems.length === 0 ? (
-          <Empty
-            image={Empty.PRESENTED_IMAGE_SIMPLE}
-            description={
+          <Flex
+            justify="space-between"
+            align="center"
+            style={{ marginBottom: 12 }}
+          >
+            <Flex align="center" gap={8}>
               <Text
-                style={{ fontSize: 13, color: "var(--color-text-tertiary)" }}
-              >
-                {filter === "unread" ? "All caught up" : "No notifications"}
-              </Text>
-            }
-            style={{ padding: "40px 20px" }}
-          />
-        ) : (
-          <>
-            {visibleItems.map((item) => (
-              <NotificationRow
-                key={item.id}
-                item={item}
-                onRead={handleMarkAsRead}
-                onOpen={handleOpen}
-                isMobile={isMobile}
-              />
-            ))}
-            {hasMore && (
-              <div
                 style={{
-                  padding: "12px",
-                  textAlign: "center",
-                  borderTop: "0.5px solid var(--color-border-tertiary)",
+                  fontSize: 15,
+                  fontWeight: 500,
+                  color: "var(--color-text-primary)",
                 }}
               >
-                <Button
-                  size="small"
-                  loading={isFetching}
-                  onClick={() => setPage((p) => p + 1)}
+                Notifications
+              </Text>
+              {unreadCount > 0 && (
+                <span
                   style={{
+                    fontSize: 10,
+                    fontWeight: 500,
+                    padding: "2px 7px",
                     borderRadius: 99,
-                    fontSize: 12,
-                    padding: "4px 16px",
+                    background: "var(--color-background-info)",
+                    color: "var(--color-text-info)",
                   }}
                 >
-                  Load more
-                </Button>
-              </div>
+                  {unreadCount} unread
+                </span>
+              )}
+            </Flex>
+            {unreadCount > 0 && (
+              <Button
+                type="link"
+                size="small"
+                onClick={handleMarkAll}
+                style={{ padding: 0, fontSize: 12 }}
+              >
+                Mark all read
+              </Button>
             )}
-          </>
-        )}
+          </Flex>
+
+          <Flex justify="space-between" align="center">
+            <Segmented
+              size="small"
+              value={filter}
+              onChange={handleFilterChange}
+              options={[
+                { label: "All", value: "all" },
+                { label: "Unread", value: "unread" },
+                { label: "Read", value: "read" },
+              ]}
+            />
+            <Text style={{ fontSize: 11, color: "var(--color-text-tertiary)" }}>
+              {meta?.total ?? items.length} total
+            </Text>
+          </Flex>
+        </div>
+
+        {/* Body */}
+        <div
+          className="nb-scroll"
+          style={{ flex: 1, overflowY: "auto", minHeight: 0 }}
+        >
+          {isLoading ? (
+            <Flex justify="center" align="center" style={{ padding: 48 }}>
+              <Spin indicator={<LoadingOutlined style={{ fontSize: 20 }} />} />
+            </Flex>
+          ) : visibleItems.length === 0 ? (
+            <Empty
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+              description={
+                <Text
+                  style={{ fontSize: 13, color: "var(--color-text-tertiary)" }}
+                >
+                  {filter === "unread" ? "All caught up" : "No notifications"}
+                </Text>
+              }
+              style={{ padding: "40px 20px" }}
+            />
+          ) : (
+            <>
+              {visibleItems.map((item) => (
+                <NotificationRow
+                  key={item.id}
+                  item={item}
+                  onRead={handleMarkAsRead}
+                  onOpen={handleOpen}
+                  isMobile={isMobile}
+                />
+              ))}
+              {hasMore && (
+                <div
+                  style={{
+                    padding: "12px",
+                    textAlign: "center",
+                    borderTop: "0.5px solid var(--color-border-tertiary)",
+                  }}
+                >
+                  <Button
+                    size="small"
+                    loading={isFetching}
+                    onClick={() => setPage((p) => p + 1)}
+                    style={{
+                      borderRadius: 99,
+                      fontSize: 12,
+                      padding: "4px 16px",
+                    }}
+                  >
+                    Load more
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
       </div>
-    </div>
-  );
-});
+    );
+  },
+);
 NotificationPanel.displayName = "NotificationPanel";
 
 // ─── Bell ────────────────────────────────────────────────────────────────────
@@ -632,7 +640,9 @@ const NotificationBell = () => {
           visibility: open ? "visible" : "hidden",
           opacity: open ? 1 : 0,
           pointerEvents: open ? "auto" : "none",
-          animation: open ? "nb-pop .18s cubic-bezier(.34,1.56,.64,1) both" : "none",
+          animation: open
+            ? "nb-pop .18s cubic-bezier(.34,1.56,.64,1) both"
+            : "none",
           transition: "opacity .15s, visibility .15s",
         }}
       >

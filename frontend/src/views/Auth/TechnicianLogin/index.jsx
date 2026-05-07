@@ -149,6 +149,16 @@ export default function TechnicianLogin() {
             />
           </Form.Item>
 
+          <Flex justify="end" style={{ marginTop: -8, marginBottom: 8 }}>
+            <Button
+              type="link"
+              style={{ padding: 0 }}
+              onClick={() => navigate("/auth/forgot-password")}
+            >
+              Forgot Password?
+            </Button>
+          </Flex>
+
           <Flex vertical gap={12} style={{ marginTop: 24 }}>
             <Button
               type="primary"

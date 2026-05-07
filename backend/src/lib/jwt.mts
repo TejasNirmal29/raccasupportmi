@@ -25,7 +25,7 @@ export interface JWTPayload {
   name: string;
   role: Role;
   isSystemAdmin: boolean;
-  superAdminLevel: SuperAdminLevel | null;  
+  superAdminLevel: SuperAdminLevel | null;
   tokenVersion: number;
 }
 
@@ -33,6 +33,7 @@ export interface PasswordResetTokenPayload {
   sub: string;
   email: string;
   type: "password_reset";
+  actorType: "USER" | "TECHNICIAN"; // ← add this
 }
 
 // ─── Config (resolved once at module load) ────────────────────────────────────
@@ -96,12 +97,14 @@ class JWTService {
   public static signPasswordResetToken(payload: {
     userId: string;
     email: string;
+    actorType: "USER" | "TECHNICIAN"; // ← add this
   }): string {
     return jwt.sign(
       {
         sub: payload.userId,
         email: payload.email,
         type: "password_reset",
+        actorType: payload.actorType, // ← embed it
       } satisfies PasswordResetTokenPayload,
       passwordResetConfig.secret,
       { expiresIn: passwordResetConfig.expiresIn as SignOptions["expiresIn"] },

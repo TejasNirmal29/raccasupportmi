@@ -1,5 +1,16 @@
 import React from "react";
-import { Form, Input, Button, Select, Card, Row, Col, Switch,Space } from "antd";
+import {
+  Form,
+  Input,
+  Button,
+  Select,
+  Card,
+  Row,
+  Col,
+  Switch,
+  Space,
+  Typography,
+} from "antd";
 import { useNavigate } from "react-router-dom";
 import PageShell from "@layouts/PageShell";
 import { useCreateAdminMutation } from "@redux/api/adminApi";
@@ -12,6 +23,7 @@ export default function CreateAdmin() {
   const [form] = Form.useForm();
   const [createAdmin, { isLoading }] = useCreateAdminMutation();
   const notify = useNotifier();
+  const { Text } = Typography;
 
   const onFinish = async (values) => {
     try {
@@ -106,6 +118,15 @@ export default function CreateAdmin() {
                     <Select.Option value="LEVEL_3">Level 3</Select.Option>
                   </Select>
                 </Form.Item>
+                <div style={{ marginTop: -12, marginBottom: 16 }}>
+                  <Text type="secondary" style={{ fontSize: "12px" }} italic>
+                    <Text strong italic>
+                      Level 1:
+                    </Text >{" "}
+                    Full access to all expense approvals and visibility across
+                    all modules.
+                  </Text>
+                </div>
               </Col>
 
               <Col span={12}>
@@ -145,6 +166,16 @@ export default function CreateAdmin() {
                 >
                   <Switch checkedChildren="Yes" unCheckedChildren="No" />
                 </Form.Item>
+                {/* System Admin Description */}
+                <div style={{ marginTop: -12, marginBottom: 16 }}>
+                  <Text type="secondary" style={{ fontSize: "12px" }} italic>
+                    <Text strong italic>
+                      System Admin:
+                    </Text>{" "}
+                    Can create/view other admins and has the authority to delete
+                    customers.
+                  </Text>
+                </div>
               </Col>
             </Row>
 

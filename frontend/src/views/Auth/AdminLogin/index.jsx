@@ -36,7 +36,7 @@ export default function SuperAdminLogin() {
       const res = await dispatch(loginAsAdmin(values)).unwrap();
       notify("success", {
         message: "Access Granted",
-        description: "Welcome to Control Center",
+        description: res.data?.greeting || "Welcome to the Super Admin Portal",
       });
       navigate("/super-admin/home");
     } catch (err) {
@@ -84,6 +84,15 @@ export default function SuperAdminLogin() {
               style={{ borderRadius: 8 }}
             />
           </Form.Item>
+          <Flex justify="end" style={{ marginTop: -8, marginBottom: 8 }}>
+            <Button
+              type="link"
+              style={{ padding: 0 }}
+              onClick={() => navigate("/auth/forgot-password")}
+            >
+              Forgot Password?
+            </Button>
+          </Flex>
           <Button
             type="primary"
             htmlType="submit"

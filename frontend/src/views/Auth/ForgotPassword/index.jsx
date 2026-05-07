@@ -9,7 +9,7 @@ import Helpers from "@helpers/common";
 
 const { Text, Title } = Typography;
 
-const BRAND = "#701a40";
+const BRAND = "#1E88E5";
 const DARK = "#1a1c2d";
 const GOLD = "#f5b041";
 
