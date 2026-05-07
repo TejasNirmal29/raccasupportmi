@@ -291,9 +291,7 @@ export default function TechnicianTicketView() {
               {ticket.customer?.gmapLink && (
                 <Button
                   icon={<EnvironmentOutlined />}
-                  href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
-                    ticket.customer.gmapLink,
-                  )}`}
+                  href={ticket.customer.gmapLink}
                   target="_blank"
                   style={{ borderRadius: 8 }}
                 >

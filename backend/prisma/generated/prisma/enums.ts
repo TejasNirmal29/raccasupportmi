@@ -73,6 +73,27 @@ export const WarrantyLinkStatus = {
 export type WarrantyLinkStatus = (typeof WarrantyLinkStatus)[keyof typeof WarrantyLinkStatus]
 
 
+export const ExpenseCategory = {
+  LOGISTICS: 'LOGISTICS',
+  STATIONARY: 'STATIONARY',
+  TRAVEL: 'TRAVEL',
+  FOOD: 'FOOD',
+  STAY: 'STAY',
+  OTHER: 'OTHER'
+} as const
+
+export type ExpenseCategory = (typeof ExpenseCategory)[keyof typeof ExpenseCategory]
+
+
+export const ExpenseStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type ExpenseStatus = (typeof ExpenseStatus)[keyof typeof ExpenseStatus]
+
+
 export const AuditAction = {
   TICKET_CREATED: 'TICKET_CREATED',
   TICKET_CREATED_BY_CUSTOMER: 'TICKET_CREATED_BY_CUSTOMER',
@@ -109,7 +130,11 @@ export const AuditAction = {
   CLOCK_OUT: 'CLOCK_OUT',
   CUSTOMER_TYPE_CREATED: 'CUSTOMER_TYPE_CREATED',
   CUSTOMER_TYPE_UPDATED: 'CUSTOMER_TYPE_UPDATED',
-  CUSTOMER_TYPE_DELETED: 'CUSTOMER_TYPE_DELETED'
+  CUSTOMER_TYPE_DELETED: 'CUSTOMER_TYPE_DELETED',
+  EXPENSE_CREATED: 'EXPENSE_CREATED',
+  EXPENSE_UPDATED: 'EXPENSE_UPDATED',
+  EXPENSE_APPROVED: 'EXPENSE_APPROVED',
+  EXPENSE_REJECTED: 'EXPENSE_REJECTED'
 } as const
 
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction]
@@ -132,3 +157,11 @@ export const ActorType = {
 } as const
 
 export type ActorType = (typeof ActorType)[keyof typeof ActorType]
+
+
+export const ApprovalTakenFromType = {
+  ADMIN: 'ADMIN',
+  OTHER: 'OTHER'
+} as const
+
+export type ApprovalTakenFromType = (typeof ApprovalTakenFromType)[keyof typeof ApprovalTakenFromType]

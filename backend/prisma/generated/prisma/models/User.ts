@@ -277,6 +277,9 @@ export type UserWhereInput = {
   auditLogs?: Prisma.AuditLogListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
   createdWarranties?: Prisma.WarrantyListRelationFilter
+  submittedExpenses?: Prisma.ExpenseReportListRelationFilter
+  approvedExpenses?: Prisma.ExpenseReportListRelationFilter
+  approvalGivenExpenses?: Prisma.ExpenseReportListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -297,6 +300,9 @@ export type UserOrderByWithRelationInput = {
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
   createdWarranties?: Prisma.WarrantyOrderByRelationAggregateInput
+  submittedExpenses?: Prisma.ExpenseReportOrderByRelationAggregateInput
+  approvedExpenses?: Prisma.ExpenseReportOrderByRelationAggregateInput
+  approvalGivenExpenses?: Prisma.ExpenseReportOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -320,6 +326,9 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   auditLogs?: Prisma.AuditLogListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
   createdWarranties?: Prisma.WarrantyListRelationFilter
+  submittedExpenses?: Prisma.ExpenseReportListRelationFilter
+  approvedExpenses?: Prisma.ExpenseReportListRelationFilter
+  approvalGivenExpenses?: Prisma.ExpenseReportListRelationFilter
 }, "id" | "email" | "phone">
 
 export type UserOrderByWithAggregationInput = {
@@ -378,6 +387,9 @@ export type UserCreateInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -398,6 +410,9 @@ export type UserUncheckedCreateInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
 }
 
 export type UserUpdateInput = {
@@ -418,6 +433,9 @@ export type UserUpdateInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -438,6 +456,9 @@ export type UserUncheckedUpdateInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -642,6 +663,54 @@ export type UserUpdateOneRequiredWithoutNotificationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutNotificationsInput, Prisma.UserUpdateWithoutNotificationsInput>, Prisma.UserUncheckedUpdateWithoutNotificationsInput>
 }
 
+export type UserCreateNestedOneWithoutApprovalGivenExpensesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutApprovalGivenExpensesInput, Prisma.UserUncheckedCreateWithoutApprovalGivenExpensesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutApprovalGivenExpensesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutApprovedExpensesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutApprovedExpensesInput, Prisma.UserUncheckedCreateWithoutApprovedExpensesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutApprovedExpensesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutSubmittedExpensesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSubmittedExpensesInput, Prisma.UserUncheckedCreateWithoutSubmittedExpensesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSubmittedExpensesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutApprovalGivenExpensesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutApprovalGivenExpensesInput, Prisma.UserUncheckedCreateWithoutApprovalGivenExpensesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutApprovalGivenExpensesInput
+  upsert?: Prisma.UserUpsertWithoutApprovalGivenExpensesInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutApprovalGivenExpensesInput, Prisma.UserUpdateWithoutApprovalGivenExpensesInput>, Prisma.UserUncheckedUpdateWithoutApprovalGivenExpensesInput>
+}
+
+export type UserUpdateOneWithoutApprovedExpensesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutApprovedExpensesInput, Prisma.UserUncheckedCreateWithoutApprovedExpensesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutApprovedExpensesInput
+  upsert?: Prisma.UserUpsertWithoutApprovedExpensesInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutApprovedExpensesInput, Prisma.UserUpdateWithoutApprovedExpensesInput>, Prisma.UserUncheckedUpdateWithoutApprovedExpensesInput>
+}
+
+export type UserUpdateOneWithoutSubmittedExpensesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSubmittedExpensesInput, Prisma.UserUncheckedCreateWithoutSubmittedExpensesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSubmittedExpensesInput
+  upsert?: Prisma.UserUpsertWithoutSubmittedExpensesInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSubmittedExpensesInput, Prisma.UserUpdateWithoutSubmittedExpensesInput>, Prisma.UserUncheckedUpdateWithoutSubmittedExpensesInput>
+}
+
 export type UserCreateWithoutCreatedWarrantiesInput = {
   id?: string
   name: string
@@ -659,6 +728,9 @@ export type UserCreateWithoutCreatedWarrantiesInput = {
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
 }
 
 export type UserUncheckedCreateWithoutCreatedWarrantiesInput = {
@@ -678,6 +750,9 @@ export type UserUncheckedCreateWithoutCreatedWarrantiesInput = {
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
 }
 
 export type UserCreateOrConnectWithoutCreatedWarrantiesInput = {
@@ -713,6 +788,9 @@ export type UserUpdateWithoutCreatedWarrantiesInput = {
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedWarrantiesInput = {
@@ -732,6 +810,9 @@ export type UserUncheckedUpdateWithoutCreatedWarrantiesInput = {
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
 }
 
 export type UserCreateWithoutCreatedTicketsInput = {
@@ -751,6 +832,9 @@ export type UserCreateWithoutCreatedTicketsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
 }
 
 export type UserUncheckedCreateWithoutCreatedTicketsInput = {
@@ -770,6 +854,9 @@ export type UserUncheckedCreateWithoutCreatedTicketsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
 }
 
 export type UserCreateOrConnectWithoutCreatedTicketsInput = {
@@ -794,6 +881,9 @@ export type UserCreateWithoutAssignedTicketsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
 }
 
 export type UserUncheckedCreateWithoutAssignedTicketsInput = {
@@ -813,6 +903,9 @@ export type UserUncheckedCreateWithoutAssignedTicketsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
 }
 
 export type UserCreateOrConnectWithoutAssignedTicketsInput = {
@@ -848,6 +941,9 @@ export type UserUpdateWithoutCreatedTicketsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedTicketsInput = {
@@ -867,6 +963,9 @@ export type UserUncheckedUpdateWithoutCreatedTicketsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
 }
 
 export type UserUpsertWithoutAssignedTicketsInput = {
@@ -897,6 +996,9 @@ export type UserUpdateWithoutAssignedTicketsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedTicketsInput = {
@@ -916,6 +1018,9 @@ export type UserUncheckedUpdateWithoutAssignedTicketsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
 }
 
 export type UserCreateWithoutAuditLogsInput = {
@@ -935,6 +1040,9 @@ export type UserCreateWithoutAuditLogsInput = {
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
 }
 
 export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -954,6 +1062,9 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
 }
 
 export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -989,6 +1100,9 @@ export type UserUpdateWithoutAuditLogsInput = {
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -1008,6 +1122,9 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -1027,6 +1144,9 @@ export type UserCreateWithoutNotificationsInput = {
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -1046,6 +1166,9 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -1081,6 +1204,9 @@ export type UserUpdateWithoutNotificationsInput = {
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -1100,6 +1226,321 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+}
+
+export type UserCreateWithoutApprovalGivenExpensesInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
+}
+
+export type UserUncheckedCreateWithoutApprovalGivenExpensesInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
+}
+
+export type UserCreateOrConnectWithoutApprovalGivenExpensesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutApprovalGivenExpensesInput, Prisma.UserUncheckedCreateWithoutApprovalGivenExpensesInput>
+}
+
+export type UserCreateWithoutApprovedExpensesInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
+  approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+}
+
+export type UserUncheckedCreateWithoutApprovedExpensesInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+}
+
+export type UserCreateOrConnectWithoutApprovedExpensesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutApprovedExpensesInput, Prisma.UserUncheckedCreateWithoutApprovedExpensesInput>
+}
+
+export type UserCreateWithoutSubmittedExpensesInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+}
+
+export type UserUncheckedCreateWithoutSubmittedExpensesInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+}
+
+export type UserCreateOrConnectWithoutSubmittedExpensesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSubmittedExpensesInput, Prisma.UserUncheckedCreateWithoutSubmittedExpensesInput>
+}
+
+export type UserUpsertWithoutApprovalGivenExpensesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutApprovalGivenExpensesInput, Prisma.UserUncheckedUpdateWithoutApprovalGivenExpensesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutApprovalGivenExpensesInput, Prisma.UserUncheckedCreateWithoutApprovalGivenExpensesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutApprovalGivenExpensesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutApprovalGivenExpensesInput, Prisma.UserUncheckedUpdateWithoutApprovalGivenExpensesInput>
+}
+
+export type UserUpdateWithoutApprovalGivenExpensesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutApprovalGivenExpensesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
+}
+
+export type UserUpsertWithoutApprovedExpensesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutApprovedExpensesInput, Prisma.UserUncheckedUpdateWithoutApprovedExpensesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutApprovedExpensesInput, Prisma.UserUncheckedCreateWithoutApprovedExpensesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutApprovedExpensesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutApprovedExpensesInput, Prisma.UserUncheckedUpdateWithoutApprovedExpensesInput>
+}
+
+export type UserUpdateWithoutApprovedExpensesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+}
+
+export type UserUncheckedUpdateWithoutApprovedExpensesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+}
+
+export type UserUpsertWithoutSubmittedExpensesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSubmittedExpensesInput, Prisma.UserUncheckedUpdateWithoutSubmittedExpensesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSubmittedExpensesInput, Prisma.UserUncheckedCreateWithoutSubmittedExpensesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSubmittedExpensesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSubmittedExpensesInput, Prisma.UserUncheckedUpdateWithoutSubmittedExpensesInput>
+}
+
+export type UserUpdateWithoutSubmittedExpensesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSubmittedExpensesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
 }
 
 
@@ -1113,6 +1554,9 @@ export type UserCountOutputType = {
   auditLogs: number
   notifications: number
   createdWarranties: number
+  submittedExpenses: number
+  approvedExpenses: number
+  approvalGivenExpenses: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1121,6 +1565,9 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   auditLogs?: boolean | UserCountOutputTypeCountAuditLogsArgs
   notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
   createdWarranties?: boolean | UserCountOutputTypeCountCreatedWarrantiesArgs
+  submittedExpenses?: boolean | UserCountOutputTypeCountSubmittedExpensesArgs
+  approvedExpenses?: boolean | UserCountOutputTypeCountApprovedExpensesArgs
+  approvalGivenExpenses?: boolean | UserCountOutputTypeCountApprovalGivenExpensesArgs
 }
 
 /**
@@ -1168,6 +1615,27 @@ export type UserCountOutputTypeCountCreatedWarrantiesArgs<ExtArgs extends runtim
   where?: Prisma.WarrantyWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSubmittedExpensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExpenseReportWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountApprovedExpensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExpenseReportWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountApprovalGivenExpensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExpenseReportWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1187,6 +1655,9 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
   notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
   createdWarranties?: boolean | Prisma.User$createdWarrantiesArgs<ExtArgs>
+  submittedExpenses?: boolean | Prisma.User$submittedExpensesArgs<ExtArgs>
+  approvedExpenses?: boolean | Prisma.User$approvedExpensesArgs<ExtArgs>
+  approvalGivenExpenses?: boolean | Prisma.User$approvalGivenExpensesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1242,6 +1713,9 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
   notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
   createdWarranties?: boolean | Prisma.User$createdWarrantiesArgs<ExtArgs>
+  submittedExpenses?: boolean | Prisma.User$submittedExpensesArgs<ExtArgs>
+  approvedExpenses?: boolean | Prisma.User$approvedExpensesArgs<ExtArgs>
+  approvalGivenExpenses?: boolean | Prisma.User$approvalGivenExpensesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1255,6 +1729,9 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
     createdWarranties: Prisma.$WarrantyPayload<ExtArgs>[]
+    submittedExpenses: Prisma.$ExpenseReportPayload<ExtArgs>[]
+    approvedExpenses: Prisma.$ExpenseReportPayload<ExtArgs>[]
+    approvalGivenExpenses: Prisma.$ExpenseReportPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1668,6 +2145,9 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   auditLogs<T extends Prisma.User$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifications<T extends Prisma.User$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdWarranties<T extends Prisma.User$createdWarrantiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdWarrantiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WarrantyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  submittedExpenses<T extends Prisma.User$submittedExpensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$submittedExpensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  approvedExpenses<T extends Prisma.User$approvedExpensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$approvedExpensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  approvalGivenExpenses<T extends Prisma.User$approvalGivenExpensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$approvalGivenExpensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2219,6 +2699,78 @@ export type User$createdWarrantiesArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.WarrantyScalarFieldEnum | Prisma.WarrantyScalarFieldEnum[]
+}
+
+/**
+ * User.submittedExpenses
+ */
+export type User$submittedExpensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExpenseReport
+   */
+  select?: Prisma.ExpenseReportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExpenseReport
+   */
+  omit?: Prisma.ExpenseReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseReportInclude<ExtArgs> | null
+  where?: Prisma.ExpenseReportWhereInput
+  orderBy?: Prisma.ExpenseReportOrderByWithRelationInput | Prisma.ExpenseReportOrderByWithRelationInput[]
+  cursor?: Prisma.ExpenseReportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExpenseReportScalarFieldEnum | Prisma.ExpenseReportScalarFieldEnum[]
+}
+
+/**
+ * User.approvedExpenses
+ */
+export type User$approvedExpensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExpenseReport
+   */
+  select?: Prisma.ExpenseReportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExpenseReport
+   */
+  omit?: Prisma.ExpenseReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseReportInclude<ExtArgs> | null
+  where?: Prisma.ExpenseReportWhereInput
+  orderBy?: Prisma.ExpenseReportOrderByWithRelationInput | Prisma.ExpenseReportOrderByWithRelationInput[]
+  cursor?: Prisma.ExpenseReportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExpenseReportScalarFieldEnum | Prisma.ExpenseReportScalarFieldEnum[]
+}
+
+/**
+ * User.approvalGivenExpenses
+ */
+export type User$approvalGivenExpensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExpenseReport
+   */
+  select?: Prisma.ExpenseReportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExpenseReport
+   */
+  omit?: Prisma.ExpenseReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseReportInclude<ExtArgs> | null
+  where?: Prisma.ExpenseReportWhereInput
+  orderBy?: Prisma.ExpenseReportOrderByWithRelationInput | Prisma.ExpenseReportOrderByWithRelationInput[]
+  cursor?: Prisma.ExpenseReportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExpenseReportScalarFieldEnum | Prisma.ExpenseReportScalarFieldEnum[]
 }
 
 /**

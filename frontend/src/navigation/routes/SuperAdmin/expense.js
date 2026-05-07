@@ -1,0 +1,31 @@
+import { lazy } from "react";
+import Constants from "@constants";
+
+const expenseRoutes = [
+  {
+    path: "/super-admin/expenses",
+    component: lazy(() => import("@views/SuperAdmin/Expense")),
+    protected: true,
+    role: Constants.Role.SUPER_ADMIN,
+  },
+  {
+    path: "/super-admin/expenses/create",
+    component: lazy(() => import("@views/SuperAdmin/Expense/CreateExpense")),
+    protected: true,
+    role: Constants.Role.SUPER_ADMIN,
+  },
+  {
+    path: "/super-admin/expenses/add",
+    component: lazy(() => import("@views/SuperAdmin/Expense/CreateExpense")),
+    protected: true,
+    role: Constants.Role.SUPER_ADMIN,
+  },
+  {
+    path: "/super-admin/expenses/:id",
+    component: lazy(() => import("@views/SuperAdmin/Expense/ExpenseDetail")),
+    protected: true,
+    role: Constants.Role.SUPER_ADMIN,
+  },
+];
+
+export default expenseRoutes;

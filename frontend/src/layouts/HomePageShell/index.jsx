@@ -7,7 +7,6 @@ import {
   ExclamationCircleOutlined,
 } from "@ant-design/icons";
 
-
 const { Text } = Typography;
 const { useBreakpoint } = Grid;
 
@@ -85,51 +84,54 @@ export function HomePageShell({
             position: "absolute",
             top: isMobile ? 28 : 24,
             right: isMobile ? 12 : 24,
-          display: "flex",
-          alignItems: "center",
-          gap: 10,
-        }}
-      >
-        <Tooltip title={clockedIn ? "Currently clocked in" : "Not clocked in"}>
-          <Flex
-            align="center"
-            gap={6}
-            style={{
-              background: clockedIn ? "#d1fae5" : "#fee2e2",
-              border: `1px solid ${clockedIn ? "#6ee7b7" : "#fca5a5"}`,
-              borderRadius: 20,
-              padding: isMobile ? "3px 8px" : "4px 10px",
-              cursor: "default",
-            }}
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+          }}
+        >
+          <Tooltip
+            title={clockedIn ? "Currently clocked in" : "Not clocked in"}
           >
-            <span
+            <Flex
+              align="center"
+              gap={6}
               style={{
-                width: isMobile ? 7 : 8,
-                height: isMobile ? 7 : 8,
-                borderRadius: "50%",
-                background: clockedIn ? STATUS_GREEN : STATUS_RED,
-                display: "inline-block",
-                boxShadow: `0 0 0 2px ${clockedIn ? "#a7f3d0" : "#fecaca"}`,
-              }}
-            />
-            <Text
-              style={{
-                fontSize: isMobile ? 11 : 12,
-                fontWeight: 600,
-                color: clockedIn ? "#065f46" : "#991b1b",
+                background: clockedIn ? "#d1fae5" : "#fee2e2",
+                border: `1px solid ${clockedIn ? "#6ee7b7" : "#fca5a5"}`,
+                borderRadius: 20,
+                padding: isMobile ? "3px 8px" : "4px 10px",
+                cursor: "default",
               }}
             >
-              {clockedIn ? "Clocked In" : "Clocked Out"}
-            </Text>
-          </Flex>
-        </Tooltip>
-      </div>
+              <span
+                style={{
+                  width: isMobile ? 7 : 8,
+                  height: isMobile ? 7 : 8,
+                  borderRadius: "50%",
+                  background: clockedIn ? STATUS_GREEN : STATUS_RED,
+                  display: "inline-block",
+                  boxShadow: `0 0 0 2px ${clockedIn ? "#a7f3d0" : "#fecaca"}`,
+                }}
+              />
+              <Text
+                style={{
+                  fontSize: isMobile ? 11 : 12,
+                  fontWeight: 600,
+                  color: clockedIn ? "#065f46" : "#991b1b",
+                }}
+              >
+                {clockedIn ? "Clocked In" : "Clocked Out"}
+              </Text>
+            </Flex>
+          </Tooltip>
+        </div>
       )}
       {/* Card grid */}
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: `repeat(${cols}, ${isMobile ? "1fr" : "minmax(200px, 240px)"})`,
+          gridTemplateColumns: `repeat(${cols}, ${isMobile ? "1fr" : "minmax(170px, 200px)"})`,
+          gap: isMobile ? 10 : 18,
           gap: isMobile ? 12 : screens.md ? 32 : 20,
           justifyContent: "center",
           alignContent: "center",
@@ -170,7 +172,7 @@ function MenuCard({ item, onClick, clockedIn, clockOutLoading }) {
   const isMobile = !screens.md;
 
   // Smaller icon on mobile to fit 2-col layout
-  const iconSize = isMobile ? 40 : screens.md ? 60 : 60;
+  const iconSize = isMobile ? 44 : 58;
 
   const isEndOfDay = item.key === "end-of-day";
   const dotColor = clockedIn ? STATUS_GREEN : STATUS_RED;
@@ -199,10 +201,10 @@ function MenuCard({ item, onClick, clockedIn, clockOutLoading }) {
       styles={{
         body: {
           padding: isMobile
-            ? "16px 10px"
+            ? "12px 8px"
             : screens.md
-              ? "32px 24px"
-              : "24px 16px",
+              ? "20px 16px"
+              : "16px 12px",
           height: "100%",
           boxSizing: "border-box",
         },

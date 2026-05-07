@@ -37,7 +37,6 @@ export default function Logo({
           width="160"
           height="80"
           loading="eager"
-          fetchPriority="high"
           decoding="async"
           style={{
             height: config.height,
@@ -68,7 +67,6 @@ export default function Logo({
         width="160"
         height="80"
         loading="eager"
-        fetchPriority="high"
         decoding="async"
         style={{
           height: config.height,

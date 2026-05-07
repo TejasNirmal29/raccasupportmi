@@ -3,6 +3,7 @@ import pagesRoutes from "./pages";
 import superAdminHomeRoutes from "./SuperAdmin/home";
 import technicianHomeRoutes from "./Technician/home";
 import superAdminAdminRoutes from "./SuperAdmin/admin";
+import superAdminExpenseRoutes from "./SuperAdmin/expense";
 import superAdminServiceRoutes from "./SuperAdmin/service";
 import superAdminBranchRoutes from "./SuperAdmin/technician";
 import superAdminCustomerRoutes from "./SuperAdmin/customer";
@@ -13,6 +14,7 @@ import superAdminReminderRoutes from "./SuperAdmin/reminder";
 import superAdminReportRoutes from "./SuperAdmin/report";
 import reminderRoutes from "./Technician/reminder";
 import warrantyRoutes from "./SuperAdmin/warranty.";
+import technicianExpenseRoutes from "./Technician/expense";
 
 const routes = [
   ...pagesRoutes,
@@ -30,6 +32,8 @@ const routes = [
   ...superAdminReportRoutes,
   ...reminderRoutes,
   ...warrantyRoutes,
+  ...technicianExpenseRoutes,
+  ...superAdminExpenseRoutes,
 ];
 
 export default routes;

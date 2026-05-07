@@ -11,6 +11,7 @@ import {
 } from "@prisma/client.ts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import AuditService from "@/utils/audit.service.mts";
+import MailService from "@/utils/mailer.mts";
 import { prisma } from "@/lib/prisma.mts";
 import { generateTicketNo } from "@/utils/generateEntityNo.mts";
 import ticketRepository from "./repository.mts";
@@ -91,10 +92,9 @@ async function sendTechNotification(
 }
 
 // ─── Warranty auto-link ───────────────────────────────────────────────────────
-// Checks if a serial number maps to an active/expired warranty for this customer
-// + product category. Returns the warrantyId and correct WarrantyLinkStatus.
-// All resolved server-side so the frontend never needs to know warranty IDs.
-// ─── Warranty auto-link ───────────────────────────────────────────────────────
+// Checks if a serial number maps to an active/expired warranty for this customer.
+// Returns the warrantyId and correct WarrantyLinkStatus.
+// VOID warranties are treated the same as no warranty found.
 async function resolveWarrantyLink(
   customerId: string,
   serialNumber?: string | null,
@@ -110,20 +110,11 @@ async function resolveWarrantyLink(
   }
 
   const warranty = await prisma.warranty.findUnique({
-    where: {
-      customerId_serialNumber: { customerId, serialNumber },
-    },
+    where: { customerId_serialNumber: { customerId, serialNumber } },
     select: { id: true, status: true },
   });
 
-  if (!warranty) {
-    return {
-      warrantyId: null,
-      warrantyLinkStatus: WarrantyLinkStatus.NOT_LINKED,
-    };
-  }
-
-  if (warranty.status === WarrantyStatus.VOID) {
+  if (!warranty || warranty.status === WarrantyStatus.VOID) {
     return {
       warrantyId: null,
       warrantyLinkStatus: WarrantyLinkStatus.NOT_LINKED,
@@ -178,7 +169,6 @@ class TicketService {
     });
     if (!category) throw new AppError("Product category not found", 404);
 
-    // otherProduct only when category.isOther
     if (category.isOther && !dto.otherProduct?.trim()) {
       throw new AppError(
         'otherProduct is required when category is "Other"',
@@ -227,11 +217,10 @@ class TicketService {
     // ── 4. Validate job type ──────────────────────────────────────────────────
     const jobType = await prisma.jobType.findUnique({
       where: { id: dto.jobTypeId },
-      select: { id: true, isOther: true }, // ← add isOther
+      select: { id: true, isOther: true },
     });
     if (!jobType) throw new AppError("Job type not found", 404);
 
-    // otherJobType required when jobType.isOther = true
     if (jobType.isOther && !dto.otherJobType?.trim()) {
       throw new AppError(
         'otherJobType is required when job type is "Other"',
@@ -244,6 +233,7 @@ class TicketService {
         422,
       );
     }
+
     // ── 5. Validate technician (if provided) ──────────────────────────────────
     const isTech = actor.role === Role.TECHNICIAN;
     const technicianId = isTech ? actor.id : (dto.technicianId ?? null);
@@ -260,8 +250,9 @@ class TicketService {
     // ── 6. Auto-resolve warranty link from serial number ──────────────────────
     const { warrantyId, warrantyLinkStatus } = await resolveWarrantyLink(
       customer.id,
-      dto.serialNumber, // ← only 2 args now, no productCategoryId
+      dto.serialNumber,
     );
+
     // ── 7. Create ticket + initial status history in one transaction ──────────
     const ticket = await prisma.$transaction(
       async (tx) => {
@@ -315,7 +306,7 @@ class TicketService {
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
 
-    // ── 8. Fire-and-forget: audit + notifications ─────────────────────────────
+    // ── 8. Fire-and-forget: audit + notifications + customer email ────────────
     void AuditService.log({
       action: AuditAction.TICKET_CREATED,
       entityType: "Ticket",
@@ -358,6 +349,21 @@ class TicketService {
         console.error("[notify] createTicket tech failed:", err),
       );
     }
+
+    // ── Customer email — ticket created ───────────────────────────────────────
+    void MailService.sendTicketCreated([customer.pocEmail], {
+      ticketNo: ticket.ticketNo,
+      issueBrief: ticket.issueBrief,
+      priority: dto.priority,
+      companyName: customer.companyName,
+      serviceName: category.name,
+      createdBy: actor.name,
+      pocName: customer.pocName,
+      pocEmail: customer.pocEmail,
+      pocPhone: customer.pocPhone,
+    }).catch((err) =>
+      console.error("[mail] createTicket customer failed:", err),
+    );
 
     return ticket as unknown as ITicket;
   }
@@ -431,8 +437,6 @@ class TicketService {
     }
 
     // Validate issueType if changing (must belong to same product category)
-    // In updateTicket — replace the issueType validation block:
-    // In updateTicket — issueType validation block:
     if (dto.issueTypeId) {
       const it = await prisma.issueType.findFirst({
         where: {
@@ -470,7 +474,7 @@ class TicketService {
     }
     if (!Object.keys(changes).length) return ticket;
 
-    // If serial number changed, re-resolve warranty link
+    // Re-resolve warranty link if serial number changed
     let warrantyPatch: {
       warrantyId?: string | null;
       warrantyLinkStatus?: (typeof WarrantyLinkStatus)[keyof typeof WarrantyLinkStatus];
@@ -622,7 +626,22 @@ class TicketService {
       body: `Ticket ${updated.ticketNo} — "${updated.issueBrief}" has been assigned to you.`,
       entityType: "Ticket",
       entityId: id,
-    }).catch((err) => console.error("[notify] assignTechnician failed:", err));
+    }).catch((err) =>
+      console.error("[notify] assignTechnician tech failed:", err),
+    );
+
+    // ── Customer email — technician assigned ──────────────────────────────────
+    // ticket.customer is always populated via ticketInclude
+    void MailService.sendTechnicianAssigned([ticket.customer.pocEmail], {
+      ticketNo: ticket.ticketNo,
+      issueBrief: ticket.issueBrief,
+      companyName: ticket.customer.companyName,
+      serviceName: ticket.productCategory.name,
+      technicianName: tech.fullName,
+      isReassignment,
+    }).catch((err) =>
+      console.error("[mail] assignTechnician customer failed:", err),
+    );
 
     return updated as unknown as ITicket;
   }
@@ -690,6 +709,7 @@ class TicketService {
     if (ticket.status === TicketStatus.DONE)
       throw new AppError("Ticket is already closed", 422);
     assertValidTransition(ticket.status, TicketStatus.DONE);
+
     const merged = dto.proofPhotoUrls?.length
       ? Array.from(
           new Set([...(ticket.proofPhotoUrls ?? []), ...dto.proofPhotoUrls]),
@@ -747,7 +767,19 @@ class TicketService {
           entityId: id,
         }),
       )
-      .catch((err) => console.error("[notify] closeTicket failed:", err));
+      .catch((err) => console.error("[notify] closeTicket admin failed:", err));
+
+    // ── Customer email — ticket closed ────────────────────────────────────────
+    void MailService.sendTicketClosed([ticket.customer.pocEmail], {
+      ticketNo: ticket.ticketNo,
+      issueBrief: ticket.issueBrief,
+      companyName: ticket.customer.companyName,
+      closedBy: actor.name,
+      // callOutcome from dto — shown in email only if provided
+      ...(dto.callOutcome ? { callOutcome: dto.callOutcome } : {}),
+    }).catch((err) =>
+      console.error("[mail] closeTicket customer failed:", err),
+    );
 
     return updated as ITicket;
   }

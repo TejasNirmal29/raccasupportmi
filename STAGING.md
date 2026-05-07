@@ -337,13 +337,13 @@ EOF
 
 ### Update Staging (After Code Changes)
 
-**Option 1: Redeploy Latest Image**
+**Option 1: Redeploy Pinned Image**
 
 ```bash
 ssh -i ~/.ssh/deploy_key deploy@113.30.219.182 << 'EOF'
   cd /opt/racca
-  docker compose -f docker-compose.staging.yml --env-file .env.staging pull
-  docker compose -f docker-compose.staging.yml --env-file .env.staging up -d
+  APP_VERSION=<commit-sha-or-release-tag> docker compose -f docker-compose.staging.yml --env-file .env.staging pull
+  APP_VERSION=<commit-sha-or-release-tag> docker compose -f docker-compose.staging.yml --env-file .env.staging up -d
   sleep 30
   docker compose -f docker-compose.staging.yml --env-file .env.staging logs --tail 50 staging_backend
 EOF

@@ -54,6 +54,13 @@ export const NAV_CONFIG = {
         color: "#16a34a",
       },
       {
+        key: "expenses",
+        label: "Expenses",
+        icon: <ShopOutlined />,
+        path: "/super-admin/expenses",
+        color: "#db2777",
+      },
+      {
         key: "reminders",
         label: "Reminders",
         icon: <BellOutlined />,
@@ -67,6 +74,7 @@ export const NAV_CONFIG = {
         path: "/super-admin/categories",
         color: "#312e81",
       },
+
       // {
       //   key: "enquiry",
       //   label: "Sale Enquiry",
@@ -124,6 +132,13 @@ export const NAV_CONFIG = {
         icon: <BarChartOutlined />,
         path: "/technician/performance",
         color: "#059669",
+      },
+      {
+        path: "/technician/expenses",
+        key: "expenses",
+        label: "Expenses",
+        icon: <ShopOutlined />,
+        color: "#db2777",
       },
       {
         key: "end-of-day",

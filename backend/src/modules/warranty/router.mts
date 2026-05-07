@@ -7,7 +7,10 @@ import authMiddleware, {
 } from "@/middlewares/authMiddleware.mts";
 import { validate } from "@/lib/validator.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
-import { warrantyInvoiceUploadMiddleware } from "@/middlewares/upload.mts";
+import {
+  warrantyInvoiceUploadMiddleware,
+  uploadRateLimiter,
+} from "@/middlewares/upload.mts";
 import {
   CreateWarrantyDto,
   UpdateWarrantyDto,
@@ -44,6 +47,7 @@ router.get(
 router.post(
   "/",
   requireRole("SUPER_ADMIN"),
+  uploadRateLimiter,
   warrantyInvoiceUploadMiddleware(),
   validate(CreateWarrantyDto),
   asyncHandler(controller.create),
@@ -52,6 +56,7 @@ router.post(
 router.patch(
   "/:id",
   requireRole("SUPER_ADMIN"),
+  uploadRateLimiter,
   warrantyInvoiceUploadMiddleware(),
   validate(IdParamDto, "params"),
   validate(UpdateWarrantyDto),

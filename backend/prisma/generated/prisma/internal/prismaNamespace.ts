@@ -400,7 +400,8 @@ export const ModelName = {
   TicketEscalation: 'TicketEscalation',
   AuditLog: 'AuditLog',
   Notification: 'Notification',
-  TechNotification: 'TechNotification'
+  TechNotification: 'TechNotification',
+  ExpenseReport: 'ExpenseReport'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -416,7 +417,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "idCounter" | "user" | "technician" | "clockLog" | "customerType" | "customerCategory" | "customer" | "productCategory" | "issueType" | "jobType" | "warranty" | "ticket" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification" | "techNotification"
+    modelProps: "idCounter" | "user" | "technician" | "clockLog" | "customerType" | "customerCategory" | "customer" | "productCategory" | "issueType" | "jobType" | "warranty" | "ticket" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification" | "techNotification" | "expenseReport"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1678,6 +1679,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ExpenseReport: {
+      payload: Prisma.$ExpenseReportPayload<ExtArgs>
+      fields: Prisma.ExpenseReportFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ExpenseReportFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseReportPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ExpenseReportFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseReportPayload>
+        }
+        findFirst: {
+          args: Prisma.ExpenseReportFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseReportPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ExpenseReportFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseReportPayload>
+        }
+        findMany: {
+          args: Prisma.ExpenseReportFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseReportPayload>[]
+        }
+        create: {
+          args: Prisma.ExpenseReportCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseReportPayload>
+        }
+        createMany: {
+          args: Prisma.ExpenseReportCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ExpenseReportCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseReportPayload>[]
+        }
+        delete: {
+          args: Prisma.ExpenseReportDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseReportPayload>
+        }
+        update: {
+          args: Prisma.ExpenseReportUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseReportPayload>
+        }
+        deleteMany: {
+          args: Prisma.ExpenseReportDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ExpenseReportUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ExpenseReportUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseReportPayload>[]
+        }
+        upsert: {
+          args: Prisma.ExpenseReportUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseReportPayload>
+        }
+        aggregate: {
+          args: Prisma.ExpenseReportAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateExpenseReport>
+        }
+        groupBy: {
+          args: Prisma.ExpenseReportGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExpenseReportGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ExpenseReportCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExpenseReportCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1992,6 +2067,35 @@ export const TechNotificationScalarFieldEnum = {
 export type TechNotificationScalarFieldEnum = (typeof TechNotificationScalarFieldEnum)[keyof typeof TechNotificationScalarFieldEnum]
 
 
+export const ExpenseReportScalarFieldEnum = {
+  id: 'id',
+  category: 'category',
+  otherCategory: 'otherCategory',
+  spentAt: 'spentAt',
+  amount: 'amount',
+  description: 'description',
+  customerName: 'customerName',
+  poNumber: 'poNumber',
+  receiptUrl: 'receiptUrl',
+  approvalTakenFromType: 'approvalTakenFromType',
+  approvalTakenFromId: 'approvalTakenFromId',
+  approvalTakenFromName: 'approvalTakenFromName',
+  status: 'status',
+  rejectionReason: 'rejectionReason',
+  approvedById: 'approvedById',
+  approvedByName: 'approvedByName',
+  approvedAt: 'approvedAt',
+  submittedByUserId: 'submittedByUserId',
+  submittedByTechId: 'submittedByTechId',
+  submittedByActorName: 'submittedByActorName',
+  submittedByActorType: 'submittedByActorType',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExpenseReportScalarFieldEnum = (typeof ExpenseReportScalarFieldEnum)[keyof typeof ExpenseReportScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2243,6 +2347,62 @@ export type ListEnumNotificationTypeFieldRefInput<$PrismaModel> = FieldRefInputT
 
 
 /**
+ * Reference to a field of type 'ExpenseCategory'
+ */
+export type EnumExpenseCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ExpenseCategory'>
+    
+
+
+/**
+ * Reference to a field of type 'ExpenseCategory[]'
+ */
+export type ListEnumExpenseCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ExpenseCategory[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Decimal'
+ */
+export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal'>
+    
+
+
+/**
+ * Reference to a field of type 'Decimal[]'
+ */
+export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ApprovalTakenFromType'
+ */
+export type EnumApprovalTakenFromTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ApprovalTakenFromType'>
+    
+
+
+/**
+ * Reference to a field of type 'ApprovalTakenFromType[]'
+ */
+export type ListEnumApprovalTakenFromTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ApprovalTakenFromType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ExpenseStatus'
+ */
+export type EnumExpenseStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ExpenseStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ExpenseStatus[]'
+ */
+export type ListEnumExpenseStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ExpenseStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -2367,6 +2527,7 @@ export type GlobalOmitConfig = {
   auditLog?: Prisma.AuditLogOmit
   notification?: Prisma.NotificationOmit
   techNotification?: Prisma.TechNotificationOmit
+  expenseReport?: Prisma.ExpenseReportOmit
 }
 
 /* Types for Logging */

@@ -15,7 +15,6 @@ import {
 import {
   UploadOutlined,
   SaveOutlined,
-  SearchOutlined,
   UserOutlined,
   PhoneOutlined,
   MailOutlined,
@@ -24,13 +23,12 @@ import {
   CalendarOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
-import { useDebounce } from "use-debounce";
 
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import { useNotifier } from "@components/NotificationProvider";
+import CustomerSearchSelect from "@components/CustomerSearchSelect";
 import { useCreateWarrantyMutation } from "@redux/api/warrantyApi";
-import { useSearchCustomersQuery } from "@redux/api/customerApi";
 import { useGetProductCategoryOptionsQuery } from "@redux/api/serviceApi";
 
 const { Text } = Typography;
@@ -108,42 +106,20 @@ export default function WarrantyCreate() {
   const [form] = Form.useForm();
   const notify = useNotifier();
 
-  const [searchTerm, setSearchTerm] = useState("");
-  const [debouncedSearch] = useDebounce(searchTerm, 400);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
 
   // ── API ──────────────────────────────────────────────────────────────────────
   const { data: categoryRes, isLoading: loadingCategories } =
     useGetProductCategoryOptionsQuery();
 
-  const { data: customerRes, isFetching: isSearching } =
-    useSearchCustomersQuery(
-      { q: debouncedSearch, limit: 10 },
-      { skip: debouncedSearch.length < 2 },
-    );
-
   const [createWarranty, { isLoading: isCreating }] =
     useCreateWarrantyMutation();
-
-  // ── Derived ──────────────────────────────────────────────────────────────────
-  const customers = useMemo(
-    () => customerRes?.data?.data || customerRes?.data || [],
-    [customerRes],
-  );
 
   const categoryOptions = useMemo(
     () =>
       (categoryRes?.data ?? []).map((c) => ({ label: c.name, value: c.id })),
     [categoryRes],
   );
-
-  // ── Handlers ─────────────────────────────────────────────────────────────────
-  const handleCustomerSelect = (id) => {
-    const c = customers.find((x) => x.id === id);
-    if (c) setSelectedCustomer(c);
-  };
-
-  const handleCustomerClear = () => setSelectedCustomer(null);
 
   // ── Submit ────────────────────────────────────────────────────────────────────
   const onFinish = async (values) => {
@@ -205,45 +181,9 @@ export default function WarrantyCreate() {
               label="Select Customer"
               rules={[{ required: true, message: "Please select a customer" }]}
             >
-              <Select
-                showSearch
-                size="large"
-                filterOption={false}
-                placeholder="Search by company, POC name or phone…"
-                suffixIcon={<SearchOutlined />}
-                onSearch={setSearchTerm}
-                onChange={handleCustomerSelect}
-                onClear={handleCustomerClear}
-                allowClear
-                loading={isSearching}
-                optionLabelProp="label"
-                notFoundContent={
-                  isSearching ? (
-                    <Spin size="small" />
-                  ) : debouncedSearch.length < 2 ? (
-                    "Type at least 2 characters to search…"
-                  ) : (
-                    "No customers found"
-                  )
-                }
-              >
-                {customers.map((c) => (
-                  <Select.Option
-                    key={c.id}
-                    value={c.id}
-                    label={c.companyName || c.fullName}
-                  >
-                    <div style={{ padding: "4px 0" }}>
-                      <Text strong style={{ color: "#111827" }}>
-                        {c.companyName || c.fullName}
-                      </Text>
-                      <div style={{ fontSize: 12, color: "#6b7280" }}>
-                        {c.pocName} • {c.pocPhone || c.phone} • {c.city}
-                      </div>
-                    </div>
-                  </Select.Option>
-                ))}
-              </Select>
+              <CustomerSearchSelect
+                onSelect={(id, customer) => setSelectedCustomer(customer)}
+              />
             </Form.Item>
 
             {/* Customer detail chips — shown after selection */}

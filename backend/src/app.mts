@@ -16,7 +16,8 @@ import { cleanupUploadOnError } from "@/middlewares/upload.mts";
 import { log } from "console";
 
 const env = process.env.NODE_ENV ?? "development";
-const isRuntimeSecureEnv = env === "production";
+const isRuntimeSecureEnv = env !== "development";
+const usePrettyLogging = env === "development";
 log(` process.env.NODE_ENV: ${env}`);
 
 if (isRuntimeSecureEnv && !process.env.CORS_ORIGIN) {
@@ -28,6 +29,7 @@ if (isRuntimeSecureEnv && !process.env.CORS_ORIGIN) {
 
 const app = express();
 const { PORT } = Appconfig;
+console.log(`{server} Starting with CORS_ORIGIN: ${process.env.CORS_ORIGIN ?? "*"},${process.env.SMTP_PASS},${process.env.SMTP_USER}`);
 
 app.use(helmet());
 app.use(cors({ origin: process.env.CORS_ORIGIN ?? "*" }));
@@ -36,7 +38,7 @@ app.use(express.json({ limit: "1mb" }));
 app.use(
   (pinoHttp as any)({
     level: process.env.LOG_LEVEL ?? (isRuntimeSecureEnv ? "info" : "debug"),
-    transport: !isRuntimeSecureEnv
+    transport: usePrettyLogging
       ? { target: "pino-pretty", options: { colorize: true } }
       : undefined,
 

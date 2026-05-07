@@ -65,6 +65,18 @@ class TechnicianController {
     );
     HttpResponse.created(res, data, `${data.created} technician(s) created`);
   };
+  bulkSendCredentials = async (req: Request, res: Response) => {
+    const data = await technicianService.bulkSendCredentials(
+      req.body,
+      (req as AuthRequest).user,
+      req.ip,
+    );
+    HttpResponse.ok(
+      res,
+      data,
+      `Credentials sent to ${data.sent} technician(s)${data.failed.length ? `, ${data.failed.length} failed` : ""}`,
+    );
+  };
 }
 
 export default new TechnicianController();

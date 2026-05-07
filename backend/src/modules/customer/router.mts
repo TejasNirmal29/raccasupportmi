@@ -4,7 +4,7 @@ import customerController from "./controller.mts";
 import authMiddleware, { requireRole } from "@/middlewares/authMiddleware.mts";
 import { validate } from "@/lib/validator.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
-import { gstUploadMiddleware } from "@/middlewares/upload.mts";
+import { gstUploadMiddleware, uploadRateLimiter } from "@/middlewares/upload.mts";
 import {
   CreateCustomerDto,
   UpdateCustomerDto,
@@ -41,6 +41,7 @@ router.get(
 // ── Write (SUPER_ADMIN) ──────────────────────────────────────────
 router.post(
   "/",
+  uploadRateLimiter,
   gstUploadMiddleware(),
   requireRole("SUPER_ADMIN"),
   validate(CreateCustomerDto), // 2. zod validates full body incl. gmapLink
@@ -49,6 +50,7 @@ router.post(
 
 router.patch(
   "/:id",
+  uploadRateLimiter,
   gstUploadMiddleware(), // 1. multer (optional upload)
   requireRole("SUPER_ADMIN"),
   validate(IdParamDto, "params"),

@@ -68,15 +68,41 @@ enum WarrantyStatus {
 }
 
 // How a ticket is linked (or not) to a warranty
-// NOT_LINKED       = no warranty associated
+// NOT_LINKED         = no warranty associated
 // LINKED_IN_WARRANTY = linked and warranty is currently active
-// LINKED_EXPIRED   = linked but warranty has since expired
-// LINKED_MANUAL    = admin manually linked it outside normal flow
+// LINKED_EXPIRED     = linked but warranty has since expired
+// LINKED_MANUAL      = admin manually linked it outside normal flow
 enum WarrantyLinkStatus {
   NOT_LINKED
   LINKED_IN_WARRANTY
   LINKED_EXPIRED
   LINKED_MANUAL
+}
+
+// Expense category — matches the radio buttons on the expense submission form
+// LOGISTICS  = delivery / transport costs (requires customerName + poNumber)
+// STATIONARY = office supplies
+// TRAVEL     = travel costs incurred by technician/admin
+// FOOD       = meals & refreshments
+// STAY       = accommodation
+// OTHER      = catch-all; requires otherCategory text at app layer
+enum ExpenseCategory {
+  LOGISTICS
+  STATIONARY
+  TRAVEL
+  FOOD
+  STAY
+  OTHER
+}
+
+// Approval workflow lifecycle for expense reports
+// PENDING  = submitted, awaiting Level 2 admin review
+// APPROVED = Level 2 admin confirmed the expense
+// REJECTED = Level 2 admin declined; rejectionReason must be populated at app layer
+enum ExpenseStatus {
+  PENDING
+  APPROVED
+  REJECTED
 }
 
 // Every significant action in the system gets logged
@@ -118,6 +144,11 @@ enum AuditAction {
   CUSTOMER_TYPE_CREATED
   CUSTOMER_TYPE_UPDATED
   CUSTOMER_TYPE_DELETED
+  // Expense audit trail
+  EXPENSE_CREATED
+  EXPENSE_UPDATED
+  EXPENSE_APPROVED
+  EXPENSE_REJECTED
 }
 
 // What kind of in-app notification this is
@@ -139,13 +170,22 @@ enum ActorType {
   CUSTOMER
 }
 
+// ─── Approval Taken From Type ────────────────────────────────────────────────
+// Defines how the "Approval Taken From" field is filled
+// ADMIN = selected from Level 1 Super Admin users
+// OTHER = manually entered name (external person / verbal approval / unknown)
+enum ApprovalTakenFromType {
+  ADMIN
+  OTHER
+}
+
 // ─── ID Counter ───────────────────────────────────────────────────────────────
-// Generates human-readable sequential IDs for tickets, customers, technicians etc.
-// e.g. prefix "TKT" → TKT-0001, TKT-0002
+// Generates human-readable sequential IDs for tickets, customers, technicians, expenses etc.
+// e.g. prefix "TKT" → TKT-0001, TKT-0002; prefix "EXP" → EXP-0001, EXP-0002
 // Always use SELECT ... FOR UPDATE inside a transaction when reading + incrementing
 // to prevent duplicate IDs under concurrent requests
 model IdCounter {
-  prefix    String @id // e.g. "TKT", "CUST", "TECH"
+  prefix    String @id // e.g. "TKT", "CUST", "TECH", "EXP"
   lastValue Int    @default(0)
 
   @@map("id_counters")
@@ -163,20 +203,23 @@ model User {
   phone           String           @unique
   passwordHash    String
   role            Role             @default(SUPER_ADMIN)
-  superAdminLevel SuperAdminLevel? // only set when role = SUPER_ADMIN; null for other roles
-  isSystemAdmin   Boolean          @default(false) // protects root admin from being deleted/deactivated via UI
-  isActive        Boolean          @default(true) // false = login blocked; record still exists
-  tokenVersion    Int              @default(0) // bump to invalidate JWTs without a blocklist
+  superAdminLevel SuperAdminLevel?
+  isSystemAdmin   Boolean          @default(false)
+  isActive        Boolean          @default(true)
+  tokenVersion    Int              @default(0)
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 
-  // Tickets this admin created
   createdTickets    Ticket[]       @relation("TicketCreatedByUser")
-  // Tickets this admin assigned to a technician
   assignedTickets   Ticket[]       @relation("TicketAssignedBy")
   auditLogs         AuditLog[]     @relation("AuditPerformedByUser")
   notifications     Notification[] @relation("NotificationRecipient")
   createdWarranties Warranty[]     @relation("WarrantyCreatedByUser")
+
+  // Expense relations
+  submittedExpenses     ExpenseReport[] @relation("ExpenseSubmittedByUser")
+  approvedExpenses      ExpenseReport[] @relation("ExpenseApprovedBy")
+  approvalGivenExpenses ExpenseReport[] @relation("ExpenseApprovalTakenFrom")
 
   @@index([email])
   @@index([phone])
@@ -202,7 +245,7 @@ model Technician {
   passwordHash String
   dob          DateTime? @db.Date // date of birth stored as DATE only, no timestamp
   isActive     Boolean   @default(true)
-  tokenVersion Int       @default(0)
+  tokenVersion Int       @default(0) // bump to invalidate JWTs without a blocklist
   joinDate     DateTime  @default(now())
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
@@ -213,6 +256,9 @@ model Technician {
   clockLogs         ClockLog[]
   auditLogs         AuditLog[]         @relation("AuditPerformedByTech")
   notifications     TechNotification[] @relation("TechNotificationRecipient")
+
+  // Expense relation — technicians can submit expenses for their own account
+  submittedExpenses ExpenseReport[] @relation("ExpenseSubmittedByTech")
 
   @@index([email])
   @@index([phone])
@@ -244,28 +290,18 @@ model ClockLog {
 // ─── Customer Type ────────────────────────────────────────────────────────────
 // Fully dynamic — no hardcoded enum values
 // Seed initial types via a DB seed script (e.g. C-AMC, NC-AMC, FMS, NOF)
-// Admins can create, rename, and delete types freely from the UI
 //
 // allowsProductCategory:
 //   true  → customers of this type can be linked to multiple ProductCategories (M2M)
-//            The UI shows a multi-select product category picker for these customers
 //   false → product category selection is hidden/disabled for these customers
-//            App must clear all CustomerProductCategory rows when a customer
-//            is switched to a type where this is false
 //
-// isDefault: pre-selects this type on the "New Customer" form
-//   Uniqueness of the default is enforced at application layer, not DB level
-//
-// isSystem: marks types seeded by the application (e.g. C-AMC, NC-AMC)
-//   Used to protect them in the UI (hide the delete button)
-//   NOT enforced at DB level — protection is purely application-side
-//
+// isSystem: marks types seeded by the application — protect in UI (hide delete button)
 // Cannot be deleted while any Customer references it (Restrict on Customer FK)
 model CustomerType {
   id                    String     @id @default(cuid())
   name                  String     @unique
-  allowsProductCategory Boolean    @default(false) // controls whether M2M product categories are enabled
-  isSystem              Boolean    @default(false) // true = seeded by app; protect in UI
+  allowsProductCategory Boolean    @default(false)
+  isSystem              Boolean    @default(false)
   isActive              Boolean    @default(true)
   customers             Customer[]
 
@@ -296,14 +332,6 @@ model CustomerCategory {
 // portalAccessToken = unique token for the customer self-service portal link
 //   Regenerating this token immediately invalidates the old link
 // portalEnabled = false means the customer cannot use the self-service portal
-//   even if they have the token link
-//
-// productCategories (M2M via implicit Prisma join table):
-//   Only populated when customerType.allowsProductCategory = true
-//   App must guard all writes — never insert when the linked CustomerType
-//   has allowsProductCategory = false
-//   App must also clear these rows when a customer's type changes to one
-//   where allowsProductCategory = false
 model Customer {
   id          String   @id @default(cuid())
   customerId  String   @unique // human-readable ID e.g. "CUST-0001"
@@ -330,7 +358,6 @@ model Customer {
   customerTypeId String
 
   // M2M product categories
-  // Prisma creates an implicit join table "_CustomerToProductCategory" automatically
   // Only valid when customerType.allowsProductCategory = true — app must enforce this
   productCategories ProductCategory[]
 
@@ -357,12 +384,6 @@ model Customer {
 //
 // Hard delete only — no isActive flag
 // Cannot be deleted while tickets, warranties, or customer links reference it (Restrict)
-//
-// customers (M2M back-relation):
-//   Prisma requires both sides of an implicit M2M to be declared
-//   This closes the relation defined on Customer.productCategories
-//   Prisma auto-manages the join table "_CustomerToProductCategory"
-//   Do NOT manually insert into this join table; use Prisma's connect/disconnect API
 model ProductCategory {
   id        String  @id @default(cuid())
   name      String  @unique
@@ -433,8 +454,8 @@ model JobType {
 // serialNumber is unique per customer (same serial can't have two warranties for same customer)
 //
 // Created by either a User (admin) OR a Technician — never both at the same time
-// createdByActorName and createdByActorType are denormalized (copied at creation time)
-// so the warranty record still shows who created it even after the creator is hard deleted
+// createdByActorName and createdByActorType are denormalized so the warranty record
+// still shows who created it even after the creator is hard deleted
 //
 // expiresAt is computed at app layer: startDate + periodYears + periodMonths
 // A cron job uses the expiresAt index to find and mark expired warranties automatically
@@ -647,7 +668,7 @@ model TicketEscalation {
 model AuditLog {
   id         String      @id @default(cuid())
   action     AuditAction
-  entityType String // e.g. "Ticket", "Customer", "Technician"
+  entityType String // e.g. "Ticket", "Customer", "Technician", "ExpenseReport"
   entityId   String // the ID of the entity that was acted on
   detail     Json? // flexible extra context e.g. changed field values
   ipAddress  String? // IP of the actor at the time of the action
@@ -682,7 +703,6 @@ model AuditLog {
 // entityType + entityId = what the notification is about (e.g. Ticket TKT-0042)
 // isRead = false until the admin opens/acknowledges the notification
 // Cascades on user hard delete — notifications have no value without a recipient
-// ticketEscalation back-relation = this notification may be linked to an escalation record
 model Notification {
   id         String           @id @default(cuid())
   type       NotificationType
@@ -725,4 +745,69 @@ model TechNotification {
   @@index([recipientId, isRead]) // fast lookup for unread notifications per technician
   @@index([createdAt])
   @@map("tech_notifications")
+}
+
+// ─── Expense Report ─────────────────────────────────────────────────────────── // Stores every expense submitted via the Expense Form // // 🔹 APPROVAL TAKEN FROM (IMPORTANT LOGIC) // // This captures WHO gave initial approval BEFORE submission. // This is NOT the system approver. // // There are 2 modes: // 1. ADMIN → selected from Level 1 admins // 2. OTHER → manually entered name // // Rules (MUST enforce in backend): // // 👉 If approvalTakenFromType = ADMIN: // - approvalTakenFromId MUST be filled // - approvalTakenFromName MUST be null // // 👉 If approvalTakenFromType = OTHER: // - approvalTakenFromName MUST be filled // - approvalTakenFromId MUST be null // // NOTE: // Prisma does NOT enforce this → handle in backend validation (Zod / middleware) // Optional: Add DB CHECK constraint later for strict safety //
+
+model ExpenseReport {
+  id String @id @default(cuid())
+
+  // Core Fields
+  category      ExpenseCategory
+  otherCategory String?
+  spentAt       DateTime        @db.Date
+  amount        Decimal         @db.Decimal(10, 2)
+  description   String?
+
+  // Logistics-only Fields
+  customerName String?
+  poNumber     String?
+
+  // Receipts
+  receiptUrl String[] @default([])
+
+  // Approval Taken From (Pre-Approval)
+  approvalTakenFromType ApprovalTakenFromType
+
+  approvalTakenFromId String?
+  approvalTakenFrom   User?   @relation("ExpenseApprovalTakenFrom", fields: [approvalTakenFromId], references: [id], onDelete: SetNull)
+
+  approvalTakenFromName String?
+
+  // Final Approval (System)
+  status          ExpenseStatus @default(PENDING)
+  rejectionReason String?
+
+  approvedById String?
+  approvedBy   User?   @relation("ExpenseApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+
+  approvedByName String?
+  approvedAt     DateTime?
+
+  // Submitter
+  submittedByUserId String?
+  submittedByUser   User?   @relation("ExpenseSubmittedByUser", fields: [submittedByUserId], references: [id], onDelete: SetNull)
+
+  submittedByTechId String?
+  submittedByTech   Technician? @relation("ExpenseSubmittedByTech", fields: [submittedByTechId], references: [id], onDelete: SetNull)
+
+  submittedByActorName String
+  submittedByActorType ActorType
+
+  // Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Indexes
+  @@index([status])
+  @@index([category])
+  @@index([spentAt])
+  @@index([approvedById])
+  @@index([approvalTakenFromId])
+  @@index([submittedByUserId])
+  @@index([submittedByTechId])
+  @@index([status, createdAt(sort: Desc)])
+  @@index([submittedByTechId, status])
+  @@index([submittedByUserId, status])
+  @@map("expense_reports")
 }

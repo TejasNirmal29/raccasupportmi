@@ -126,3 +126,8 @@ export type Notification = Prisma.NotificationModel
  * 
  */
 export type TechNotification = Prisma.TechNotificationModel
+/**
+ * Model ExpenseReport
+ * 
+ */
+export type ExpenseReport = Prisma.ExpenseReportModel

@@ -9,6 +9,7 @@ import {
   TechnicianListQueryDto,
   IdParamDto,
   BulkCreateTechnicianDto,
+  BulkSendCredentialsDto,
 } from "./dto.mts";
 
 const router = Router();
@@ -63,6 +64,12 @@ router.post(
   requireRole("SUPER_ADMIN"),
   validate(BulkCreateTechnicianDto),
   asyncHandler(controller.bulkCreate),
+);
+router.post(
+  "/bulk-send-credentials",
+  requireRole("SUPER_ADMIN"),
+  validate(BulkSendCredentialsDto),
+  asyncHandler(controller.bulkSendCredentials),
 );
 
 export default router;

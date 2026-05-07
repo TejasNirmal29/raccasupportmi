@@ -51,9 +51,10 @@ export default function PartialDoneModal({ ticket, onClose, role }) {
       );
 
       await updateStatus({ id: ticket.id, body: formData }).unwrap();
-      notify("success", { message: "Status updated to Partial Done",
-        description: `${ticket.ticketNo} is now marked as Partial Done.`
-       });
+      notify("success", {
+        message: "Status updated to Partial Done",
+        description: `${ticket.ticketNo} is now marked as Partial Done.`,
+      });
       onClose();
     } catch (err) {
       notify("error", {
@@ -160,28 +161,30 @@ export default function PartialDoneModal({ ticket, onClose, role }) {
     >
       <Divider style={{ margin: "12px 0 20px" }} />
 
-      <Form
-        form={form}
-        layout="vertical"
-        onFinish={onFinish}
-        requiredMark={false}
-      >
+      <Form form={form} layout="vertical" onFinish={onFinish}>
         <Form.Item
           name="note"
           label={
             <Flex align="center" gap={6}>
               <Text strong style={{ fontSize: 13 }}>
-                Progress Note
-              </Text>
-              <Text type="secondary" style={{ fontSize: 11 }}>
-                (optional)
+                What work was completed and what is pending?
               </Text>
             </Flex>
+          }
+          required
+          rules={[
+            { required: true, message: "Please describe the work completed and what is pending" },
+          ]}
+          extra={
+            <Text type="secondary" style={{ fontSize: 11 }}>
+              Example: Hardware issue fixed temporarily. Replacement part
+              installation is pending.
+            </Text>
           }
         >
           <Input.TextArea
             rows={3}
-            placeholder="What was done partially? What's pending?"
+            placeholder="Describe completed work and pending tasks..."
             showCount
             maxLength={500}
             style={{ borderRadius: 8 }}
@@ -191,7 +194,9 @@ export default function PartialDoneModal({ ticket, onClose, role }) {
         <Form.Item
           label={
             <Flex align="center" gap={8}>
-              <FileImageOutlined style={{ color: isTechnician ? "#ef4444" : BRAND }} />
+              <FileImageOutlined
+                style={{ color: isTechnician ? "#ef4444" : BRAND }}
+              />
               <Text strong style={{ fontSize: 13 }}>
                 Progress Photos
               </Text>
@@ -221,7 +226,9 @@ export default function PartialDoneModal({ ticket, onClose, role }) {
             </Flex>
           }
           // Custom validation message shown below the upload area when technician has no photos
-          validateStatus={isTechnician && fileList.length === 0 ? undefined : undefined}
+          validateStatus={
+            isTechnician && fileList.length === 0 ? undefined : undefined
+          }
           help={
             isTechnician && fileList.length === 0 ? (
               <Text style={{ fontSize: 11, color: "#9ca3af" }}>
@@ -235,17 +242,18 @@ export default function PartialDoneModal({ ticket, onClose, role }) {
               {...uploadProps}
               style={{
                 borderRadius: 10,
-                borderColor: isTechnician && fileList.length === 0
-                  ? "#fca5a5"
-                  : `${CYAN}55`,
-                background: isTechnician && fileList.length === 0
-                  ? "#fff5f5"
-                  : undefined,
+                borderColor:
+                  isTechnician && fileList.length === 0
+                    ? "#fca5a5"
+                    : `${CYAN}55`,
+                background:
+                  isTechnician && fileList.length === 0 ? "#fff5f5" : undefined,
               }}
             >
               <InboxOutlined
                 style={{
-                  color: isTechnician && fileList.length === 0 ? "#ef4444" : CYAN,
+                  color:
+                    isTechnician && fileList.length === 0 ? "#ef4444" : CYAN,
                   fontSize: 26,
                 }}
               />

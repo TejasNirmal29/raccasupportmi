@@ -1,5 +1,14 @@
 import { Request, Response, NextFunction } from "express";
 import { ZodError } from "zod";
+import fs from "fs";
+import path from "path";
+
+const rawBaseDir =
+  process.env.UPLOAD_BASE_DIR ?? path.join(process.cwd(), "../data/uploads");
+
+const BASE_DIR = path.isAbsolute(rawBaseDir)
+  ? rawBaseDir
+  : path.resolve(process.cwd(), rawBaseDir);
 
 // ─── AppError ─────────────────────────────────────────────────────────────────
 export class AppError extends Error {
@@ -23,6 +32,7 @@ export const globalErrorHandler = (
   _next: NextFunction,
 ): void => {
   const log = (req as any).log ?? console;
+  deleteUploadedPathsFromBody(req);
 
   // 1. Zod validation errors
   if (err instanceof ZodError) {
@@ -71,6 +81,35 @@ export const globalErrorHandler = (
     message: "An unexpected error occurred. Please try again.",
   });
 };
+
+function deleteUploadedPath(storedPath: unknown): void {
+  if (typeof storedPath !== "string" || !storedPath) return;
+
+  const absolutePath = path.join(BASE_DIR, storedPath.replace(/\//g, path.sep));
+  fs.unlink(absolutePath, (e) => {
+    if (e && e.code !== "ENOENT") {
+      console.error(
+        `[upload] Failed to delete uploaded file during error cleanup: ${absolutePath} — ${e.message}`,
+      );
+    }
+  });
+}
+
+function deleteUploadedPathsFromBody(req: Request): void {
+  const body = req.body as Record<string, unknown> | undefined;
+  if (!body) return;
+
+  deleteUploadedPath(body.gstImageUrl);
+  deleteUploadedPath(body.invoiceUrl);
+
+  if (Array.isArray(body.proofPhotoUrls)) {
+    body.proofPhotoUrls.forEach(deleteUploadedPath);
+  }
+
+  if (Array.isArray(body.receiptUrl)) {
+    body.receiptUrl.forEach(deleteUploadedPath);
+  }
+}
 
 // ─── Prisma type guards ───────────────────────────────────────────────────────
 

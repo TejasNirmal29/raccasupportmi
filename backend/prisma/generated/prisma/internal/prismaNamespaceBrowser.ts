@@ -67,7 +67,8 @@ export const ModelName = {
   TicketEscalation: 'TicketEscalation',
   AuditLog: 'AuditLog',
   Notification: 'Notification',
-  TechNotification: 'TechNotification'
+  TechNotification: 'TechNotification',
+  ExpenseReport: 'ExpenseReport'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -359,6 +360,35 @@ export const TechNotificationScalarFieldEnum = {
 } as const
 
 export type TechNotificationScalarFieldEnum = (typeof TechNotificationScalarFieldEnum)[keyof typeof TechNotificationScalarFieldEnum]
+
+
+export const ExpenseReportScalarFieldEnum = {
+  id: 'id',
+  category: 'category',
+  otherCategory: 'otherCategory',
+  spentAt: 'spentAt',
+  amount: 'amount',
+  description: 'description',
+  customerName: 'customerName',
+  poNumber: 'poNumber',
+  receiptUrl: 'receiptUrl',
+  approvalTakenFromType: 'approvalTakenFromType',
+  approvalTakenFromId: 'approvalTakenFromId',
+  approvalTakenFromName: 'approvalTakenFromName',
+  status: 'status',
+  rejectionReason: 'rejectionReason',
+  approvedById: 'approvedById',
+  approvedByName: 'approvedByName',
+  approvedAt: 'approvedAt',
+  submittedByUserId: 'submittedByUserId',
+  submittedByTechId: 'submittedByTechId',
+  submittedByActorName: 'submittedByActorName',
+  submittedByActorType: 'submittedByActorType',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExpenseReportScalarFieldEnum = (typeof ExpenseReportScalarFieldEnum)[keyof typeof ExpenseReportScalarFieldEnum]
 
 
 export const SortOrder = {

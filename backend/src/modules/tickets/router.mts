@@ -16,7 +16,10 @@ import {
   TicketListQueryDto,
   IdParamDto,
 } from "./dto.mts";
-import { ticketProofUploadMiddleware } from "@/middlewares/upload.mjs";
+import {
+  ticketProofUploadMiddleware,
+  uploadRateLimiter,
+} from "@/middlewares/upload.mts";
 
 const router = Router();
 router.use(authMiddleware);
@@ -50,6 +53,7 @@ router.get(
 router.patch(
   "/:id/status",
   requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  uploadRateLimiter,
   ticketProofUploadMiddleware(),
   validate(IdParamDto, "params"),
   validate(UpdateStatusDto),
@@ -59,6 +63,7 @@ router.patch(
 router.patch(
   "/:id/close",
   requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  uploadRateLimiter,
   ticketProofUploadMiddleware(),
   validate(IdParamDto, "params"),
   validate(CloseTicketDto),

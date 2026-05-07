@@ -147,17 +147,12 @@ export default function CloseTicketModal({ ticket, onClose, isAdmin = false }) {
     >
       <Divider style={{ margin: "12px 0 20px" }} />
 
-      <Form
-        form={form}
-        layout="vertical"
-        onFinish={onFinish}
-        requiredMark={false}
-      >
+      <Form form={form} layout="vertical" onFinish={onFinish}>
         <Form.Item
           name="callOutcome"
           label={
             <Text strong style={{ fontSize: 13 }}>
-              Call Outcome
+              Visit Outcome
             </Text>
           }
           rules={[
@@ -168,7 +163,7 @@ export default function CloseTicketModal({ ticket, onClose, isAdmin = false }) {
         >
           <Input
             prefix={<SolutionOutlined style={{ color: "#bfbfbf" }} />}
-            placeholder="Brief summary of resolution"
+            placeholder="e.g. Issue resolved, Part replaced, Need follow-up visit"
             showCount
             maxLength={100}
             style={{ borderRadius: 8 }}
@@ -179,7 +174,7 @@ export default function CloseTicketModal({ ticket, onClose, isAdmin = false }) {
           name="workNotes"
           label={
             <Text strong style={{ fontSize: 13 }}>
-              Work Notes
+              Work Performed
             </Text>
           }
           rules={[
@@ -190,7 +185,7 @@ export default function CloseTicketModal({ ticket, onClose, isAdmin = false }) {
         >
           <Input.TextArea
             rows={3}
-            placeholder="Detailed steps taken to resolve..."
+            placeholder="Describe the work completed by the technician..."
             showCount
             maxLength={500}
             style={{ borderRadius: 8 }}
@@ -201,7 +196,7 @@ export default function CloseTicketModal({ ticket, onClose, isAdmin = false }) {
           name="note"
           label={
             <Text strong style={{ fontSize: 13 }}>
-              Closing Note{" "}
+              Final Closing Note{" "}
               <Text type="secondary" style={{ fontWeight: 400, fontSize: 12 }}>
                 (optional)
               </Text>
@@ -209,7 +204,7 @@ export default function CloseTicketModal({ ticket, onClose, isAdmin = false }) {
           }
         >
           <Input
-            placeholder="Any extra remarks..."
+            placeholder="Optional final note before closing the ticket"
             style={{ borderRadius: 8 }}
           />
         </Form.Item>

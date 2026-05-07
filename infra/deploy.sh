@@ -11,7 +11,7 @@
 set -euo pipefail
 
 ENVIRONMENT="${1:-all}"
-VERSION="${2:-latest}"
+VERSION="${2:-$(git rev-parse --short HEAD)}"
 REGISTRY="ghcr.io"
 SSH_HOST="deploy@113.30.219.182"
 SSH_KEY="$HOME/.ssh/deploy_key"
@@ -56,8 +56,8 @@ deploy_staging() {
   
   # Start staging
   ssh -i "$SSH_KEY" "$SSH_HOST" "cd /opt/racca && \
-    docker compose -f docker-compose.yml -f docker-compose.staging.yml --env-file .env.staging pull && \
-    docker compose -f docker-compose.yml -f docker-compose.staging.yml --env-file .env.staging up -d --no-build"
+    APP_VERSION='$VERSION' docker compose -f docker-compose.yml -f docker-compose.staging.yml --env-file .env.staging pull && \
+    APP_VERSION='$VERSION' docker compose -f docker-compose.yml -f docker-compose.staging.yml --env-file .env.staging up -d --no-build"
   
   echo "✅ Staging deployed"
 }

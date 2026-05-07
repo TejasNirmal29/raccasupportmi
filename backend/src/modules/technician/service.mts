@@ -8,10 +8,12 @@ import type {
   CreateTechnicianDtoType,
   UpdateTechnicianDtoType,
   TechnicianListQueryDtoType,
-  BulkCreateTechnicianDtoType
+  BulkCreateTechnicianDtoType,
+  BulkSendCredentialsDtoType,
 } from "./dto.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 import { Prisma } from "@prisma/client.ts";
+import MailService from "@/utils/mailer.mts";
 
 class TechnicianService {
   async getOptions() {
@@ -236,6 +238,63 @@ class TechnicianService {
     }).catch(console.error);
 
     return { created: result.count };
+  }
+  async bulkSendCredentials(
+    dto: BulkSendCredentialsDtoType,
+    actor: JWTPayload,
+    ip?: string,
+  ) {
+    // Verify all technician IDs exist
+    const technicians = await Promise.all(
+      dto.entries.map(async ({ technicianId, password }) => {
+        const tech = await technicianRepository.findById(technicianId);
+        if (!tech)
+          throw new AppError(`Technician ${technicianId} not found`, 404);
+        return { tech, password };
+      }),
+    );
+
+    // Fire emails — collect failures instead of throwing so one bad address
+    // doesn't abort the whole batch
+    const results = await Promise.allSettled(
+      technicians.map(({ tech, password }) =>
+        MailService.sendTechnicianCredentials(tech.email, {
+          technicianName: tech.fullName,
+          email: tech.email,
+          password,
+          loginUrl: "https://supportmi.raccainfotech.com/",
+        }),
+      ),
+    );
+
+    const failed: string[] = [];
+    results.forEach((r, i) => {
+      if (r.status === "rejected") {
+        failed.push(technicians[i].tech.email);
+        console.error(
+          `Failed to send credentials to ${technicians[i].tech.email}:`,
+          r.reason,
+        );
+      }
+    });
+
+    void AuditService.log({
+      action: AuditAction.TECHNICIAN_UPDATED, // reuse closest action — no CREDENTIALS_SENT enum
+      entityType: "Technician",
+      entityId: "BULK_EMAIL",
+      actorName: actor.name,
+      actorType: ActorType.USER,
+      detail: {
+        sent: technicians.length - failed.length,
+        failed,
+      },
+      ipAddress: ip,
+    }).catch(console.error);
+
+    return {
+      sent: technicians.length - failed.length,
+      failed,
+    };
   }
 }
 

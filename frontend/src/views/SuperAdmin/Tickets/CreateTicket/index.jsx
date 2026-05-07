@@ -13,7 +13,6 @@ import {
 } from "antd";
 import { useNavigate } from "react-router-dom";
 import {
-  SearchOutlined,
   PhoneOutlined,
   MailOutlined,
   UserOutlined,
@@ -27,6 +26,7 @@ import {
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import { useNotifier } from "@components/NotificationProvider";
+import CustomerSearchSelect from "@components/CustomerSearchSelect";
 import { useCreateTicketMutation } from "@redux/api/ticketApi";
 import { useLazyLookupWarrantyQuery } from "@redux/api/warrantyApi";
 import {
@@ -35,7 +35,6 @@ import {
   useGetJobTypeOptionsQuery,
 } from "@redux/api/serviceApi";
 import { useGetTechnicianOptionsQuery } from "@redux/api/technicianApi";
-import { useSearchCustomersQuery } from "@redux/api/customerApi";
 import Helpers from "@helpers/common";
 import { useDebounce } from "use-debounce";
 
@@ -236,8 +235,6 @@ export default function AdminCreateTicket() {
   const notify = useNotifier();
   const [form] = Form.useForm();
 
-  const [searchTerm, setSearchTerm] = useState("");
-  const [debouncedSearch] = useDebounce(searchTerm, 400);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [selectedCategoryId, setSelectedCategoryId] = useState(null);
   const [isOtherCategory, setIsOtherCategory] = useState(false);
@@ -261,11 +258,7 @@ export default function AdminCreateTicket() {
     { productCategoryId: selectedCategoryId },
     { skip: !selectedCategoryId },
   );
-  const { data: customerRes, isFetching: isSearching } =
-    useSearchCustomersQuery(
-      { q: debouncedSearch, limit: 10 },
-      { skip: debouncedSearch.length < 2 },
-    );
+
   const [createTicket, { isLoading: isSubmitting }] = useCreateTicketMutation();
   const [lookupWarranty, { isFetching: isLookingUp }] =
     useLazyLookupWarrantyQuery();
@@ -336,20 +329,6 @@ export default function AdminCreateTicket() {
   );
 
   // ── Handlers ─────────────────────────────────────────────────────────────────
-  const handleCustomerSelect = (id) => {
-    const c = customerRes?.data?.find((x) => x.id === id);
-    if (c) {
-      setSelectedCustomer(c);
-      form.setFieldValue("serviceLocation", c.city || "");
-    }
-    // Re-trigger warranty lookup if serial already typed
-    if (serial) setWarrantyResult(null);
-  };
-
-  const handleCustomerClear = () => {
-    setSelectedCustomer(null);
-    setWarrantyResult(null);
-  };
 
   const handleCategoryChange = (val, opt) => {
     setSelectedCategoryId(val);
@@ -439,32 +418,13 @@ export default function AdminCreateTicket() {
               label="Search Customer"
               rules={[{ required: true, message: "Required" }]}
             >
-              <Select
-                showSearch
-                size="large"
-                filterOption={false}
-                placeholder="Search by company, POC name or phone…"
-                suffixIcon={<SearchOutlined />}
-                onSearch={setSearchTerm}
-                onChange={handleCustomerSelect}
-                onClear={handleCustomerClear}
-                allowClear
-                loading={isSearching}
-                optionLabelProp="label"
-              >
-                {(customerRes?.data ?? []).map((c) => (
-                  <Select.Option key={c.id} value={c.id} label={c.companyName}>
-                    <div style={{ padding: "4px 0" }}>
-                      <Text strong style={{ color: "#111827" }}>
-                        {c.companyName}
-                      </Text>
-                      <div style={{ fontSize: 12, color: "#6b7280" }}>
-                        {c.pocName} • {c.pocPhone} • {c.city}
-                      </div>
-                    </div>
-                  </Select.Option>
-                ))}
-              </Select>
+              <CustomerSearchSelect
+                onSelect={(id, customer) => {
+                  setSelectedCustomer(customer);
+                  form.setFieldValue("serviceLocation", customer?.city || "");
+                  if (serial) setWarrantyResult(null);
+                }}
+              />
             </Form.Item>
 
             {selectedCustomer && (
@@ -744,7 +704,14 @@ export default function AdminCreateTicket() {
                 </Form.Item>
               </Col>
               <Col span={24}>
-                <Form.Item name="description" label="Detailed Description">
+                <Form.Item
+                  name="description"
+                  label="Detailed Description"
+                  rules={[
+                    { min: 15, message: "Min 15 characters required" },
+                    { max: 500, message: "Max 500 characters allowed" },
+                  ]}
+                >
                   <TextArea
                     rows={4}
                     placeholder="Additional notes for the technician…"

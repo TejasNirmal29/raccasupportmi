@@ -36,7 +36,11 @@ export const CreateTechnicianDto = z.object({
   address: optionalString,
 
   joinDate: z.coerce.date().default(() => new Date()),
-  dob: z.coerce.date().optional().nullable().transform((v) => v ?? undefined),
+  dob: z.coerce
+    .date()
+    .optional()
+    .nullable()
+    .transform((v) => v ?? undefined),
 });
 
 export type CreateTechnicianDtoType = z.infer<typeof CreateTechnicianDto>;
@@ -79,4 +83,20 @@ export const BulkCreateTechnicianDto = z.object({
     .max(100, "Cannot bulk upload more than 100 technicians at once"),
 });
 
-export type BulkCreateTechnicianDtoType = z.infer<typeof BulkCreateTechnicianDto>;
+export type BulkCreateTechnicianDtoType = z.infer<
+  typeof BulkCreateTechnicianDto
+>;
+
+export const BulkSendCredentialsDto = z.object({
+  entries: z
+    .array(
+      z.object({
+        technicianId: z.string().cuid("Invalid technician ID"),
+        password: z.string().min(1, "Password is required"),
+      }),
+    )
+    .min(1, "At least one entry required")
+    .max(100, "Cannot send more than 100 emails at once"),
+});
+
+export type BulkSendCredentialsDtoType = z.infer<typeof BulkSendCredentialsDto>;
