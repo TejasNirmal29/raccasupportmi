@@ -168,6 +168,24 @@ jobs:
             set +a
 
             docker compose -f docker-compose.staging.yml pull
+
+            # ── Database migrations ───────────────────────────────────────
+            echo "🔄 Running database migrations ..."
+            docker compose -f docker-compose.staging.yml --profile migrate up staging_migrate --no-build
+
+            MIGRATE_ID=$(docker ps -a --filter "name=staging_migrate" --filter "status=exited" -q | head -1 || true)
+            if [ -n "${MIGRATE_ID}" ]; then
+              MIGRATE_EXIT=$(docker inspect -f '{{.State.ExitCode}}' "${MIGRATE_ID}" 2>/dev/null || echo "unknown")
+              if [ "${MIGRATE_EXIT}" != "0" ]; then
+                echo "❌ Migrations failed (exit: ${MIGRATE_EXIT})"
+                docker compose -f docker-compose.staging.yml logs staging_migrate
+                exit 1
+              fi
+              echo "✅ Migrations completed successfully"
+            else
+              echo "⚠️  Could not find migrate container — assuming success"
+            fi
+
             docker compose -f docker-compose.staging.yml down || true
             docker compose -f docker-compose.staging.yml up -d --no-build
 
