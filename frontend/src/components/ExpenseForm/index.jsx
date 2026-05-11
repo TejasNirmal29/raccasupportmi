@@ -367,7 +367,7 @@ export default function ExpenseForm({
             <Card
               title={
                 <Space>
-                  <span>🧾</span> Receipt Upload
+                  <span style={{ color: "red" }}>*</span> Receipt Upload
                 </Space>
               }
               bordered={false}
@@ -380,15 +380,15 @@ export default function ExpenseForm({
                 extra="JPG, PNG, or WEBP · up to 10 files"
                 rules={[
                   {
+                    required: true,
+                    message: "At least one receipt is required",
+                  },
+                  {
                     validator: async (_, fileList) => {
                       if (Array.isArray(fileList) && fileList.length > 0)
                         return;
                       throw new Error("Upload at least one receipt");
                     },
-                  },
-                  {
-                    required: true,
-                    message: "At least one receipt is required",
                   },
                 ]}
               >

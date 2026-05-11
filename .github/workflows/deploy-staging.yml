@@ -114,6 +114,9 @@ jobs:
           CORS_ORIGIN: https://iravya.tejasnirmal.dev
           FRONTEND_RESET_PASSWORD_URL: https://iravya.tejasnirmal.dev/reset-password
           VITE_BASE_URL_STAGING: ${{ secrets.VITE_BASE_URL_STAGING }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_SECURE: ${{ secrets.SMTP_SECURE }}
           STAGING_SMTP_USER: ${{ secrets.STAGING_SMTP_USER }}
           STAGING_SMTP_PASS: ${{ secrets.STAGING_SMTP_PASS }}
 
