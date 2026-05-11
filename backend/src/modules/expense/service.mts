@@ -106,6 +106,7 @@ class ExpenseService {
       category: query.category,
       dateFrom: query.dateFrom,
       dateTo: query.dateTo,
+      search: (query as any).search,
     });
   }
 

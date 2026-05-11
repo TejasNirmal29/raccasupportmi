@@ -309,6 +309,7 @@ export const MyExpenseListQueryDto = z.object({
     .string()
     .transform((v) => new Date(v))
     .optional(),
+  search: z.string().trim().optional(),
 });
 
 export type MyExpenseListQueryDtoType = z.infer<typeof MyExpenseListQueryDto>;

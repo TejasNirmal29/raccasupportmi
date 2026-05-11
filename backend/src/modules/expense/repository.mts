@@ -226,6 +226,26 @@ class ExpenseRepository implements IExpenseRepository {
       ...baseWhere,
       ...(filters.status && { status: filters.status }),
       ...(filters.category && { category: filters.category }),
+      ...(filters.search && {
+        OR: [
+          {
+            submittedByActorName: {
+              contains: filters.search,
+              mode: "insensitive",
+            },
+          },
+          { customerName: { contains: filters.search, mode: "insensitive" } },
+          { poNumber: { contains: filters.search, mode: "insensitive" } },
+          { description: { contains: filters.search, mode: "insensitive" } },
+          { otherCategory: { contains: filters.search, mode: "insensitive" } },
+          {
+            approvalTakenFromName: {
+              contains: filters.search,
+              mode: "insensitive",
+            },
+          },
+        ],
+      }),
       ...(filters.dateFrom || filters.dateTo
         ? {
             spentAt: {
