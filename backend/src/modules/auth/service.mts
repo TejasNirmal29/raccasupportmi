@@ -295,6 +295,7 @@ class AuthService {
 
     void transporter
       .sendMail({
+        from: `"Racca SupportMI" <${process.env.SMTP_USER}>`,
         to: actor.email,
         subject: "Password Reset Request",
         text:
