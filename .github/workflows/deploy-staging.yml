@@ -96,8 +96,8 @@ jobs:
           SMTP_HOST="$SMTP_HOST"
           SMTP_PORT="$SMTP_PORT"
           SMTP_SECURE="$SMTP_SECURE"
-          SMTP_USER="$SMTP_USER"
-          SMTP_PASS="$SMTP_PASS"
+          SMTP_USER="$STAGING_SMTP_USER"
+          SMTP_PASS="$STAGING_SMTP_PASS"
 
           RATE_LIMIT_MAX=500
           AUTH_RATE_LIMIT_MAX=250
@@ -114,11 +114,6 @@ jobs:
           CORS_ORIGIN: https://iravya.tejasnirmal.dev
           FRONTEND_RESET_PASSWORD_URL: https://iravya.tejasnirmal.dev/reset-password
           VITE_BASE_URL_STAGING: ${{ secrets.VITE_BASE_URL_STAGING }}
-          SMTP_HOST: ${{ secrets.SMTP_HOST }}
-          SMTP_PORT: ${{ secrets.SMTP_PORT }}
-          SMTP_SECURE: ${{ secrets.SMTP_SECURE }}
-          SMTP_USER: ${{ secrets.SMTP_USER }}
-          SMTP_PASS: ${{ secrets.SMTP_PASS }}
 
       - name: Copy .env.staging to server
         uses: appleboy/scp-action@v0.1.7
@@ -173,11 +168,9 @@ jobs:
             echo "🔄 Running database migrations ..."
             docker compose -f docker-compose.staging.yml --profile migrate up staging_migrate --no-build
 
-            MIGRATE_ID=$(docker ps -a --filter "name=staging_migrate" --filter "status=exited" -q | head -1 || true)
-            if [ -n "${MIGRATE_ID}" ]; then
-              MIGRATE_EXIT=$(docker inspect -f '{{.State.ExitCode}}' "${MIGRATE_ID}" 2>/dev/null || echo "unknown")
-              if [ "${MIGRATE_EXIT}" != "0" ]; then
-                echo "❌ Migrations failed (exit: ${MIGRATE_EXIT})"
+              # Staging SMTP: host/port/secure are fixed; credentials come from secrets
+              STAGING_SMTP_USER: ${{ secrets.STAGING_SMTP_USER }}
+              STAGING_SMTP_PASS: ${{ secrets.STAGING_SMTP_PASS }}
                 docker compose -f docker-compose.staging.yml logs staging_migrate
                 exit 1
               fi
