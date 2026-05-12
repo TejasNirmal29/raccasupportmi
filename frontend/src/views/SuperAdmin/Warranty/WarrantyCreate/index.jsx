@@ -363,7 +363,33 @@ export default function WarrantyCreate() {
               </Col>
 
               <Col xs={24} md={12}>
-                <Form.Item name="invoiceFile" label="Invoice Document">
+                <Form.Item
+                  name="invoiceFile"
+                  label="Invoice Document"
+                  rules={[
+                    {
+                      validator: (_, value) => {
+                        if (
+                          value?.fileList?.length > 0 &&
+                          ![
+                            "application/pdf",
+                            "image/jpeg",
+                            "image/png",
+                          ].includes(value.fileList[0].type)
+                        ) {
+                          return Promise.reject(
+                            new Error("Only PDF or image files are allowed"),
+                          );
+                        }
+                        return Promise.resolve();
+                      },
+                    },
+                    {
+                      required: true,
+                      message: "Please upload the invoice document",
+                    },
+                  ]}
+                >
                   <Upload
                     beforeUpload={() => false}
                     maxCount={1}

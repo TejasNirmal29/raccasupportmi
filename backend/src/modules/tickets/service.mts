@@ -407,6 +407,42 @@ class TicketService {
       console.error("[mail] createTicket customer failed:", err),
     );
 
+    const technicianIds = Array.from(techsToAssign);
+
+    for (const techId of technicianIds) {
+      try {
+        const technician = await prisma.technician.findUnique({
+          where: { id: techId },
+          select: {
+            email: true,
+            fullName: true,
+          },
+        });
+
+        if (!technician?.email) {
+          console.error(`[mail] technician ${techId} has no email`);
+          continue;
+        }
+
+        void MailService.sendTechnicianAssigned([technician.email], {
+          ticketNo: ticket.ticketNo,
+          issueBrief: ticket.issueBrief,
+          companyName: customer.companyName,
+          serviceName: category.name,
+          technicianName: technician.fullName,
+        }).catch((err) =>
+          console.error(
+            `[mail] createTicket sendTechnicianAssigned failed for ${technician.email}:`,
+            err,
+          ),
+        );
+
+        console.log(`[mail] sent to ${technician.email}`);
+      } catch (err) {
+        console.error(`[mail] technician ${techId} failed:`, err);
+      }
+    }
+
     return ticket as unknown as ITicket;
   }
 
@@ -637,7 +673,7 @@ class TicketService {
     // Validate all NEW technicians exist
     const newTechs = await prisma.technician.findMany({
       where: { id: { in: newTechIds }, isActive: true },
-      select: { id: true, fullName: true },
+      select: { id: true, fullName: true, email: true },
     });
     if (newTechs.length !== newTechIds.length) {
       throw new AppError("One or more technicians not found or inactive", 404);
@@ -704,6 +740,8 @@ class TicketService {
           console.error("[notify] assignTechnician tech failed:", err),
         ),
       ),
+    ).catch((err) =>
+      console.error("[notify] assignTechnician tech batch failed:", err),
     );
 
     // Customer email — technician added
@@ -718,6 +756,21 @@ class TicketService {
     }).catch((err) =>
       console.error("[mail] assignTechnician customer failed:", err),
     );
+
+    // Technician email — ticket assigned to them
+    const techEmails = newTechs.map((t) => t.email).filter(Boolean);
+    if (techEmails.length > 0) {
+      void MailService.sendTechnicianAssigned(techEmails, {
+        ticketNo: ticket.ticketNo,
+        issueBrief: ticket.issueBrief,
+        companyName: ticket.customer.companyName,
+        serviceName: ticket.productCategory.name,
+        technicianName: "You",
+        isReassignment: false,
+      }).catch((err) =>
+        console.error("[mail] assignTechnician technician failed:", err),
+      );
+    }
 
     return updated as unknown as ITicket;
   }
@@ -765,7 +818,7 @@ class TicketService {
 
     const removedTechs = await prisma.technician.findMany({
       where: { id: { in: techIdsToRemove } },
-      select: { id: true, fullName: true },
+      select: { id: true, fullName: true, email: true },
     });
 
     const updated = await prisma.$transaction(async (tx) => {
@@ -824,6 +877,8 @@ class TicketService {
           console.error("[notify] removeTechnician tech failed:", err),
         ),
       ),
+    ).catch((err) =>
+      console.error("[notify] removeTechnician tech batch failed:", err),
     );
 
     // Customer email — technician removed
@@ -838,6 +893,21 @@ class TicketService {
     }).catch((err) =>
       console.error("[mail] removeTechnician customer failed:", err),
     );
+
+    // Technician email — removed from ticket
+    const techEmails = removedTechs.map((t) => t.email).filter(Boolean);
+    if (techEmails.length > 0) {
+      void MailService.sendTechnicianAssigned(techEmails, {
+        ticketNo: ticket.ticketNo,
+        issueBrief: ticket.issueBrief,
+        companyName: ticket.customer.companyName,
+        serviceName: ticket.productCategory.name,
+        technicianName: "You have been removed",
+        isReassignment: false,
+      }).catch((err) =>
+        console.error("[mail] removeTechnician technician failed:", err),
+      );
+    }
 
     return updated as unknown as ITicket;
   }
