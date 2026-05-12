@@ -25,9 +25,20 @@ const toDateObject = (value) => {
   if (!value) return null;
   if (dayjs.isDayjs(value)) return value;
 
+  // Handle ISO strings and various date formats
   const parsed = dayjs(value);
-
   return parsed.isValid() ? parsed : null;
+};
+
+// Helper to convert dayjs to ISO string for API submission (preserve date, avoid timezone shift)
+const toISOString = (dayjsValue) => {
+  if (!dayjsValue) return undefined;
+  if (dayjs.isDayjs(dayjsValue)) {
+    // Format as YYYY-MM-DD then append UTC time to avoid timezone shifts
+    const dateStr = dayjsValue.format("YYYY-MM-DD");
+    return `${dateStr}T00:00:00.000Z`;
+  }
+  return dayjsValue;
 };
 
 export default function TechnicianProfileUpdate() {
@@ -73,8 +84,17 @@ export default function TechnicianProfileUpdate() {
         payload.address = values.address;
       if (values.panNumber && values.panNumber !== user?.panNumber)
         payload.panNumber = values.panNumber;
-      if (values.dob) payload.dob = values.dob.toISOString();
-      if (values.joinDate) payload.joinDate = values.joinDate.toISOString();
+
+      // Properly convert dayjs dates to ISO strings
+      if (values.dob) {
+        const dobIso = toISOString(values.dob);
+        if (dobIso && dobIso !== user?.dob) payload.dob = dobIso;
+      }
+      if (values.joinDate) {
+        const joinDateIso = toISOString(values.joinDate);
+        if (joinDateIso && joinDateIso !== user?.joinDate)
+          payload.joinDate = joinDateIso;
+      }
       // password updates are not allowed from this page
 
       // Check if any changes were made
