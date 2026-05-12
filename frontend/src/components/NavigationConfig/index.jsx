@@ -10,6 +10,7 @@ import {
   BellOutlined,
   CheckCircleOutlined,
   AppstoreOutlined,
+  UserOutlined,
 } from "@ant-design/icons";
 
 export const NAV_CONFIG = {

@@ -6,6 +6,7 @@ import asyncHandler from "@/lib/asyncHandler.mts";
 import {
   CreateTechnicianDto,
   UpdateTechnicianDto,
+  UpdateTechnicianProfileDto,
   TechnicianListQueryDto,
   IdParamDto,
   BulkCreateTechnicianDto,
@@ -14,6 +15,21 @@ import {
 
 const router = Router();
 router.use(authMiddleware);
+
+// TECHNICIAN only — update own profile
+router.patch(
+  "/profile",
+  requireRole("TECHNICIAN"),
+  validate(UpdateTechnicianProfileDto),
+  asyncHandler(controller.updateProfile),
+);
+
+// TECHNICIAN only — get own profile
+router.get(
+  "/profile",
+  requireRole("TECHNICIAN"),
+  asyncHandler(controller.getProfile),
+);
 
 // Technician options for dropdown/select
 router.get(

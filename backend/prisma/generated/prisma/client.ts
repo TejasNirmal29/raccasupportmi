@@ -102,6 +102,11 @@ export type Warranty = Prisma.WarrantyModel
  */
 export type Ticket = Prisma.TicketModel
 /**
+ * Model TicketAssignment
+ * 
+ */
+export type TicketAssignment = Prisma.TicketAssignmentModel
+/**
  * Model TicketStatusHistory
  * 
  */

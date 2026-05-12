@@ -26,7 +26,7 @@ FROM deps AS builder
 
 COPY . .
 
-RUN npm run build
+RUN npm run build:production
 
 
 # =============================================================================

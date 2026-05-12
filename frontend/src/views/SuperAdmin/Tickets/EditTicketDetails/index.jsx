@@ -175,7 +175,6 @@ export default function AdminEditTicket() {
 
   // "Other" state for category, issue type, and job type
   const [isOtherCategory, setIsOtherCategory] = useState(false);
-  const [isOtherIssue, setIsOtherIssue] = useState(false);
   const [isOtherJobType, setIsOtherJobType] = useState(false);
   const [selectedCategoryId, setSelectedCategoryId] = useState(null);
 
@@ -240,7 +239,6 @@ export default function AdminEditTicket() {
         serialNumber: ticket.serialNumber,
         productCategoryId: ticket.productCategoryId,
         issueTypeId: ticket.issueTypeId,
-        otherIssue: ticket.otherIssue,
         jobTypeId: ticket.jobTypeId,
         otherProduct: ticket.otherProduct,
         otherJobType: ticket.otherJobType,
@@ -249,7 +247,6 @@ export default function AdminEditTicket() {
       // Seed local state so dropdowns show conditionally
       setSelectedCategoryId(ticket.productCategoryId);
       setIsOtherCategory(!!ticket.productCategory?.isOther);
-      setIsOtherIssue(!!ticket.issueType?.isOther);
       setIsOtherJobType(!!ticket.jobType?.isOther);
 
       // Seed serial for initial warranty lookup
@@ -331,15 +328,8 @@ export default function AdminEditTicket() {
     // Reset dependent fields when category changes
     form.setFieldsValue({
       issueTypeId: undefined,
-      otherIssue: undefined,
       otherProduct: undefined,
     });
-    setIsOtherIssue(false);
-  };
-
-  const handleIssueTypeChange = (_, opt) => {
-    setIsOtherIssue(!!opt?.isOther);
-    if (!opt?.isOther) form.setFieldValue("otherIssue", undefined);
   };
 
   // ── Submit ────────────────────────────────────────────────────────────────────
@@ -352,8 +342,6 @@ export default function AdminEditTicket() {
         ),
       );
 
-      // Optional: handle "other" logic properly
-      if (!isOtherIssue) delete cleaned.otherIssue;
       if (!isOtherCategory) delete cleaned.otherProduct;
       if (!isOtherJobType) delete cleaned.otherJobType;
 
@@ -484,23 +472,9 @@ export default function AdminEditTicket() {
                     }
                     options={issueTypeOptions}
                     disabled={!selectedCategoryId && !ticket?.productCategoryId}
-                    onChange={handleIssueTypeChange}
                   />
                 </Form.Item>
               </Col>
-
-              {/* Other Issue — shown only when issueType isOther */}
-              {isOtherIssue && (
-                <Col xs={24} md={12}>
-                  <Form.Item
-                    name="otherIssue"
-                    label={<Text strong>Specify Issue</Text>}
-                    rules={[{ required: true, message: "Required" }]}
-                  >
-                    <Input placeholder="Describe the issue…" />
-                  </Form.Item>
-                </Col>
-              )}
 
               {/* Issue Brief */}
               <Col span={24}>

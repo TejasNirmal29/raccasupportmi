@@ -396,6 +396,7 @@ export const ModelName = {
   JobType: 'JobType',
   Warranty: 'Warranty',
   Ticket: 'Ticket',
+  TicketAssignment: 'TicketAssignment',
   TicketStatusHistory: 'TicketStatusHistory',
   TicketEscalation: 'TicketEscalation',
   AuditLog: 'AuditLog',
@@ -417,7 +418,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "idCounter" | "user" | "technician" | "clockLog" | "customerType" | "customerCategory" | "customer" | "productCategory" | "issueType" | "jobType" | "warranty" | "ticket" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification" | "techNotification" | "expenseReport"
+    modelProps: "idCounter" | "user" | "technician" | "clockLog" | "customerType" | "customerCategory" | "customer" | "productCategory" | "issueType" | "jobType" | "warranty" | "ticket" | "ticketAssignment" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification" | "techNotification" | "expenseReport"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1309,6 +1310,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    TicketAssignment: {
+      payload: Prisma.$TicketAssignmentPayload<ExtArgs>
+      fields: Prisma.TicketAssignmentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TicketAssignmentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketAssignmentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TicketAssignmentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketAssignmentPayload>
+        }
+        findFirst: {
+          args: Prisma.TicketAssignmentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketAssignmentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TicketAssignmentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketAssignmentPayload>
+        }
+        findMany: {
+          args: Prisma.TicketAssignmentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketAssignmentPayload>[]
+        }
+        create: {
+          args: Prisma.TicketAssignmentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketAssignmentPayload>
+        }
+        createMany: {
+          args: Prisma.TicketAssignmentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TicketAssignmentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketAssignmentPayload>[]
+        }
+        delete: {
+          args: Prisma.TicketAssignmentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketAssignmentPayload>
+        }
+        update: {
+          args: Prisma.TicketAssignmentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketAssignmentPayload>
+        }
+        deleteMany: {
+          args: Prisma.TicketAssignmentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TicketAssignmentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TicketAssignmentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketAssignmentPayload>[]
+        }
+        upsert: {
+          args: Prisma.TicketAssignmentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketAssignmentPayload>
+        }
+        aggregate: {
+          args: Prisma.TicketAssignmentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTicketAssignment>
+        }
+        groupBy: {
+          args: Prisma.TicketAssignmentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TicketAssignmentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TicketAssignmentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TicketAssignmentCountAggregateOutputType> | number
+        }
+      }
+    }
     TicketStatusHistory: {
       payload: Prisma.$TicketStatusHistoryPayload<ExtArgs>
       fields: Prisma.TicketStatusHistoryFieldRefs
@@ -1966,7 +2041,6 @@ export const TicketScalarFieldEnum = {
   productCategoryId: 'productCategoryId',
   otherProduct: 'otherProduct',
   issueTypeId: 'issueTypeId',
-  otherIssue: 'otherIssue',
   jobTypeId: 'jobTypeId',
   otherJobType: 'otherJobType',
   serialNumber: 'serialNumber',
@@ -1990,6 +2064,17 @@ export const TicketScalarFieldEnum = {
 } as const
 
 export type TicketScalarFieldEnum = (typeof TicketScalarFieldEnum)[keyof typeof TicketScalarFieldEnum]
+
+
+export const TicketAssignmentScalarFieldEnum = {
+  id: 'id',
+  ticketId: 'ticketId',
+  technicianId: 'technicianId',
+  assignedById: 'assignedById',
+  assignedAt: 'assignedAt'
+} as const
+
+export type TicketAssignmentScalarFieldEnum = (typeof TicketAssignmentScalarFieldEnum)[keyof typeof TicketAssignmentScalarFieldEnum]
 
 
 export const TicketStatusHistoryScalarFieldEnum = {
@@ -2522,6 +2607,7 @@ export type GlobalOmitConfig = {
   jobType?: Prisma.JobTypeOmit
   warranty?: Prisma.WarrantyOmit
   ticket?: Prisma.TicketOmit
+  ticketAssignment?: Prisma.TicketAssignmentOmit
   ticketStatusHistory?: Prisma.TicketStatusHistoryOmit
   ticketEscalation?: Prisma.TicketEscalationOmit
   auditLog?: Prisma.AuditLogOmit

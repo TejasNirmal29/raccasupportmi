@@ -31,8 +31,9 @@ import { AuditAction, ActorType } from "@prisma/client.ts";
 
 function getResetBaseUrl(): string {
   return (
-    process.env.FRONTEND_RESET_PASSWORD_URL ??
-    "https://app.example.com/reset-password"
+    process.env.FRONTEND_RESET_PASSWORD_URL ||
+    `${process.env.FRONTEND_BASE_URL}/reset-password` ||
+    "https://supportmi.raccasupport.com/reset-password"
   );
 }
 
@@ -228,6 +229,7 @@ class AuthService {
         techId: tech.techId,
         name: tech.fullName,
         role: tech.role,
+
       },
       clockedIn,
     };
@@ -294,6 +296,7 @@ class AuthService {
 
     void transporter
       .sendMail({
+        from: `"Racca SupportMI" <${process.env.SMTP_USER}>`,
         to: actor.email,
         subject: "Password Reset Request",
         text:
@@ -376,70 +379,87 @@ class AuthService {
 
   // ── Change password ─────────────────────────────────────────────────────────
 
- async changePassword(
-  dto: ChangePasswordDtoType,
-  actor: JWTPayload,
-  ip?: string,
-): Promise<ChangePasswordResult> {
-  const isTechnician = actor.role === "TECHNICIAN";
-  console.log("Changing password for", actor.name, "as", isTechnician ? "TECHNICIAN" : "USER");
-
-  if (isTechnician) {
-    const tech = await authRepository.findTechnicianById(actor.id);
-    if (!tech) throw new AppError("Technician not found", 404);
-
-    const valid = await BcryptService.comparePassword(
-      dto.currentPassword,
-      tech.passwordHash,
+  async changePassword(
+    dto: ChangePasswordDtoType,
+    actor: JWTPayload,
+    ip?: string,
+  ): Promise<ChangePasswordResult> {
+    const isTechnician = actor.role === "TECHNICIAN";
+    console.log(
+      "Changing password for",
+      actor.name,
+      "as",
+      isTechnician ? "TECHNICIAN" : "USER",
     );
-    if (!valid) throw new AppError("Current password is incorrect", 400);
 
-    if (dto.currentPassword === dto.password)
-      throw new AppError("New password must differ from current password", 400);
+    if (isTechnician) {
+      const tech = await authRepository.findTechnicianById(actor.id);
+      if (!tech) throw new AppError("Technician not found", 404);
 
-    const passwordHash = await BcryptService.hashPassword(dto.password);
-    await authRepository.updateTechnicianPasswordAndRotateToken(tech.id, passwordHash);
+      const valid = await BcryptService.comparePassword(
+        dto.currentPassword,
+        tech.passwordHash,
+      );
+      if (!valid) throw new AppError("Current password is incorrect", 400);
 
-    void AuditService.log({
-      action: AuditAction.TECHNICIAN_UPDATED,
-      entityType: "Technician",
-      entityId: tech.id,
-      actorName: tech.fullName,
-      actorType: ActorType.TECHNICIAN,
-      performedByTechId: tech.id,
-      detail: { action: "PASSWORD_CHANGED" },
-      ipAddress: ip,
-    }).catch(console.error);
-  } else {
-    const user = await authRepository.findUserById(actor.id);
-    if (!user) throw new AppError("User not found", 404);
+      if (dto.currentPassword === dto.password)
+        throw new AppError(
+          "New password must differ from current password",
+          400,
+        );
 
-    const valid = await BcryptService.comparePassword(
-      dto.currentPassword,
-      user.passwordHash,
-    );
-    if (!valid) throw new AppError("Current password is incorrect", 400);
+      const passwordHash = await BcryptService.hashPassword(dto.password);
+      await authRepository.updateTechnicianPasswordAndRotateToken(
+        tech.id,
+        passwordHash,
+      );
 
-    if (dto.currentPassword === dto.password)
-      throw new AppError("New password must differ from current password", 400);
+      void AuditService.log({
+        action: AuditAction.TECHNICIAN_UPDATED,
+        entityType: "Technician",
+        entityId: tech.id,
+        actorName: tech.fullName,
+        actorType: ActorType.TECHNICIAN,
+        performedByTechId: tech.id,
+        detail: { action: "PASSWORD_CHANGED" },
+        ipAddress: ip,
+      }).catch(console.error);
+    } else {
+      const user = await authRepository.findUserById(actor.id);
+      if (!user) throw new AppError("User not found", 404);
 
-    const passwordHash = await BcryptService.hashPassword(dto.password);
-    await authRepository.updateUserPasswordAndRotateToken(user.id, passwordHash);
+      const valid = await BcryptService.comparePassword(
+        dto.currentPassword,
+        user.passwordHash,
+      );
+      if (!valid) throw new AppError("Current password is incorrect", 400);
 
-    void AuditService.log({
-      action: AuditAction.ADMIN_UPDATED,
-      entityType: "User",
-      entityId: user.id,
-      actorName: user.name,
-      actorType: ActorType.USER,
-      performedByUserId: user.id,
-      detail: { action: "PASSWORD_CHANGED" },
-      ipAddress: ip,
-    }).catch(console.error);
+      if (dto.currentPassword === dto.password)
+        throw new AppError(
+          "New password must differ from current password",
+          400,
+        );
+
+      const passwordHash = await BcryptService.hashPassword(dto.password);
+      await authRepository.updateUserPasswordAndRotateToken(
+        user.id,
+        passwordHash,
+      );
+
+      void AuditService.log({
+        action: AuditAction.ADMIN_UPDATED,
+        entityType: "User",
+        entityId: user.id,
+        actorName: user.name,
+        actorType: ActorType.USER,
+        performedByUserId: user.id,
+        detail: { action: "PASSWORD_CHANGED" },
+        ipAddress: ip,
+      }).catch(console.error);
+    }
+
+    return { message: "Password changed successfully. Please log in again." };
   }
-
-  return { message: "Password changed successfully. Please log in again." };
-}
 }
 
 export default new AuthService();

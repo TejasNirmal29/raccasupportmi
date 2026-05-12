@@ -7,6 +7,7 @@ import type {
   CreateTicketDtoType,
   UpdateTicketDtoType,
   AssignTechnicianDtoType,
+  RemoveTechnicianDtoType,
   UpdateStatusDtoType,
   CloseTicketDtoType,
   TicketListQueryDtoType,
@@ -14,14 +15,15 @@ import type {
 } from "./dto.mts";
 
 function getParsedParams<T>(req: Request): T {
-  return (((req as AuthRequest).parsedParams ?? req.parsedParams) as unknown) as T;
+  return ((req as AuthRequest).parsedParams ??
+    req.parsedParams) as unknown as T;
 }
 function getParsedQuery<T>(req: Request): T {
-  return (((req as AuthRequest).parsedQuery ?? req.parsedQuery) as unknown) as T;
+  return ((req as AuthRequest).parsedQuery ?? req.parsedQuery) as unknown as T;
 }
 function getParsedBody<T>(req: Request): T {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return ((((req as any).parsedBody as T | undefined) ?? req.body) as T);
+  return (((req as any).parsedBody as T | undefined) ?? req.body) as T;
 }
 
 class TicketController {
@@ -84,6 +86,17 @@ class TicketController {
       req.ip,
     );
     HttpResponse.ok(res, ticket, "Technician assigned successfully");
+  };
+
+  // PATCH /tickets/:id/remove-technician — SUPER_ADMIN only
+  removeTechnician = async (req: Request, res: Response): Promise<void> => {
+    const ticket = await ticketService.removeTechnician(
+      getParsedParams<IdParamDtoType>(req).id,
+      getParsedBody<RemoveTechnicianDtoType>(req),
+      (req as AuthRequest).user,
+      req.ip,
+    );
+    HttpResponse.ok(res, ticket, "Technician removed successfully");
   };
 
   // PATCH /tickets/:id/status — SUPER_ADMIN + TECHNICIAN (assigned only)

@@ -29,6 +29,13 @@ export const technicianApi = baseApi.injectEndpoints({
       providesTags: (result, error, id) => [{ type: "Technicians", id }],
     }),
 
+    // GET /technicians/profile (current authenticated user)
+    getProfile: builder.query({
+      query: () => ({ url: "/technicians/profile", method: "GET" }),
+      transformResponse: (response) => response.data,
+      providesTags: ["AUTH"],
+    }),
+
     // POST /technicians
     createTechnician: builder.mutation({
       query: (body) => ({
@@ -61,6 +68,16 @@ export const technicianApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["Technicians"],
     }),
+
+    // PATCH /technicians/profile (for logged-in technician)
+    updateProfile: builder.mutation({
+      query: (body) => ({
+        url: "/technicians/profile",
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: ["AUTH"],
+    }),
   }),
 });
 
@@ -68,7 +85,9 @@ export const {
   useListTechniciansQuery,
   useGetTechnicianOptionsQuery,
   useGetTechnicianQuery,
+  useGetProfileQuery,
   useCreateTechnicianMutation,
   useUpdateTechnicianMutation,
   useDeleteTechnicianMutation,
+  useUpdateProfileMutation,
 } = technicianApi;

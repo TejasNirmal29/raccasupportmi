@@ -1,22 +1,40 @@
 import cron from "node-cron";
 import { prisma } from "@/lib/prisma.mts";
-import { NotificationType } from "@prisma/client.ts";
+import { NotificationType, Prisma } from "@prisma/client.ts";
+import mailService from "@/utils/mailer.mts";
 
+// ─── Constants ────────────────────────────────────────────────────────────────
 const TECH_HOURS = 4;
 const ADMIN_HOURS = 24;
 const LOCK_KEY = 111_222_333n;
+const HELPDESK_EMAIL = process.env.HELPDESK_EMAIL ?? "";
+const REMINDER_SENTINEL = "[REMINDER_EMAIL_SENT]";
 
+// ─── Types ────────────────────────────────────────────────────────────────────
+type NotifRow = {
+  type: NotificationType;
+  title: string;
+  body: string;
+  recipientId: string;
+  entityType: string;
+  entityId: string;
+};
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
 function hoursElapsed(from: Date): number {
-  return (Date.now() - from.getTime()) / 3_600_000;
+  return Number(((Date.now() - from.getTime()) / 3_600_000).toFixed(2));
 }
 
+// ─── Core ─────────────────────────────────────────────────────────────────────
 async function run(): Promise<void> {
+  // Advisory lock — only one pod/process runs this at a time
   const [{ acquired }] = await prisma.$queryRaw<[{ acquired: boolean }]>`
     SELECT pg_try_advisory_lock(${LOCK_KEY}::bigint) AS acquired
   `;
   if (!acquired) return;
 
   try {
+    // ── 1. Fetch all open tickets ──────────────────────────────────────────
     const tickets = await prisma.ticket.findMany({
       where: { status: { not: "DONE" } },
       select: {
@@ -25,6 +43,20 @@ async function run(): Promise<void> {
         issueBrief: true,
         createdAt: true,
         technicianId: true,
+        technician: {
+          select: { id: true, fullName: true, email: true },
+        },
+        ticketAssignments: {
+          select: {
+            technicianId: true,
+            technician: {
+              select: { id: true, fullName: true, email: true },
+            },
+          },
+        },
+        customer: {
+          select: { companyName: true },
+        },
       },
     });
 
@@ -32,70 +64,129 @@ async function run(): Promise<void> {
 
     const ticketIds = tickets.map((t) => t.id);
 
-    const [sentTechIds, sentAdminIds, adminIds] = await Promise.all([
-      prisma.techNotification
-        .findMany({
-          where: {
-            entityId: { in: ticketIds },
-            type: NotificationType.TICKET_CREATED,
-          },
-          select: { entityId: true },
-        })
-        .then((r) => new Set(r.map((x) => x.entityId))),
+    // ── 2. Load all dedup guards in parallel ──────────────────────────────
+    const [sentTechNotifKeys, sentReminderEmailIds, sentAdminIds, adminUsers] =
+      await Promise.all([
+        // Guard: in-app notification already sent to technician
+        prisma.techNotification
+          .findMany({
+            where: {
+              entityId: { in: ticketIds },
+              type: NotificationType.TICKET_CREATED,
+              title: { not: { startsWith: REMINDER_SENTINEL } },
+            },
+            select: { entityId: true, recipientId: true },
+          })
+          .then((r) => new Set(r.map((x) => `${x.entityId}|${x.recipientId}`))),
 
-      prisma.notification
-        .findMany({
-          where: {
-            entityId: { in: ticketIds },
-            type: NotificationType.TICKET_ESCALATION,
-          },
-          select: { entityId: true },
-        })
-        .then((r) => new Set(r.map((x) => x.entityId))),
+        // Guard: reminder email already sent (sentinel row exists)
+        prisma.techNotification
+          .findMany({
+            where: {
+              entityId: { in: ticketIds },
+              type: NotificationType.TICKET_CREATED,
+              title: { startsWith: REMINDER_SENTINEL },
+            },
+            select: { entityId: true },
+          })
+          .then((r) => new Set(r.map((x) => x.entityId))),
 
-      prisma.user
-        .findMany({
+        // Guard: admin escalation notification already sent
+        prisma.notification
+          .findMany({
+            where: {
+              entityId: { in: ticketIds },
+              type: NotificationType.TICKET_ESCALATION,
+            },
+            select: { entityId: true },
+          })
+          .then((r) => new Set(r.map((x) => x.entityId))),
+
+        // Active super-admins
+        prisma.user.findMany({
           where: { role: "SUPER_ADMIN", isActive: true },
           select: { id: true },
-        })
-        .then((r) => r.map((u) => u.id)),
-    ]);
+        }),
+      ]);
 
-    const techNotifData: {
-      type: NotificationType;
-      title: string;
-      body: string;
-      recipientId: string;
-      entityType: string;
-      entityId: string;
-    }[] = [];
+    const adminIds = adminUsers.map((u) => u.id);
 
-    const adminNotifData: typeof techNotifData = [];
+    // ── 3. Build notification rows + email task list ───────────────────────
+    const techNotifData: NotifRow[] = [];
+    const adminNotifData: NotifRow[] = [];
+    const emailSentinelRows: NotifRow[] = [];
+    const emailTasks: Promise<void>[] = [];
 
     for (const ticket of tickets) {
       const age = hoursElapsed(ticket.createdAt);
+      const assignedTechnicians = ticket.ticketAssignments.length
+        ? ticket.ticketAssignments.map((assignment) => assignment.technician)
+        : ticket.technician
+          ? [ticket.technician]
+          : [];
 
+      // 4h: in-app notification to technician
+      if (age >= TECH_HOURS && assignedTechnicians.length) {
+        for (const technician of assignedTechnicians) {
+          const key = `${ticket.id}|${technician.id}`;
+          if (sentTechNotifKeys.has(key)) continue;
+
+          techNotifData.push({
+            type: NotificationType.TICKET_CREATED,
+            title: `Open Ticket Reminder — ${ticket.ticketNo}`,
+            body: `Ticket ${ticket.ticketNo} (${ticket.issueBrief}) has been open for ${age}h. Please update the status.`,
+            recipientId: technician.id,
+            entityType: "Ticket",
+            entityId: ticket.id,
+          });
+        }
+      }
+
+      // 4h: reminder email to technician + helpdesk
       if (
         age >= TECH_HOURS &&
-        ticket.technicianId &&
-        !sentTechIds.has(ticket.id)
+        assignedTechnicians.length &&
+        !sentReminderEmailIds.has(ticket.id)
       ) {
-        techNotifData.push({
+        const recipients = Array.from(
+          new Set([
+            ...assignedTechnicians.map((technician) => technician.email),
+            HELPDESK_EMAIL,
+          ]),
+        );
+
+        // Raw promise — NO .catch() so Promise.allSettled sees real failures
+        emailTasks.push(
+          mailService.sendTechnicianReminder(recipients, {
+            ticketNo: ticket.ticketNo,
+            issueBrief: ticket.issueBrief,
+            companyName: ticket.customer?.companyName ?? "—",
+            technicianName: assignedTechnicians
+              .map((technician) => technician.fullName)
+              .join(", "),
+            hoursElapsed: age,
+          }),
+        );
+
+        // Sentinel committed to DB before email fires —
+        // if process crashes after commit, duplicate send is prevented on next tick
+        emailSentinelRows.push({
           type: NotificationType.TICKET_CREATED,
-          title: `Open Ticket Reminder — ${ticket.ticketNo}`,
-          body: `Ticket ${ticket.ticketNo} (${ticket.issueBrief}) has been open for ${Math.floor(age)}h. Please update the status.`,
-          recipientId: ticket.technicianId,
+          title: `${REMINDER_SENTINEL} ${ticket.ticketNo}`,
+          body: `Ticket ${ticket.ticketNo} (${ticket.issueBrief}) has been open for ${age} hours.`,
+          recipientId: assignedTechnicians[0]?.id ?? "",
           entityType: "Ticket",
           entityId: ticket.id,
         });
       }
 
+      // 24h: escalation in-app notification to all admins
       if (age >= ADMIN_HOURS && !sentAdminIds.has(ticket.id)) {
         for (const adminId of adminIds) {
           adminNotifData.push({
             type: NotificationType.TICKET_ESCALATION,
             title: `Escalation — ${ticket.ticketNo}`,
-            body: `Ticket ${ticket.ticketNo} (${ticket.issueBrief}) has been open for ${Math.floor(age)}h and needs attention.`,
+            body: `Ticket ${ticket.ticketNo} (${ticket.issueBrief}) has been open for ${age}h and needs attention.`,
             recipientId: adminId,
             entityType: "Ticket",
             entityId: ticket.id,
@@ -104,28 +195,60 @@ async function run(): Promise<void> {
       }
     }
 
-    await prisma.$transaction([
-      ...(techNotifData.length
-        ? [
-            prisma.techNotification.createMany({
-              data: techNotifData,
-              skipDuplicates: true,
-            }),
-          ]
-        : []),
-      ...(adminNotifData.length
-        ? [
-            prisma.notification.createMany({
-              data: adminNotifData,
-              skipDuplicates: true,
-            }),
-          ]
-        : []),
-    ]);
+    // ── 4. Atomic DB write (sentinels committed before emails fire) ────────
+    const dbOps = [
+      techNotifData.length &&
+        prisma.techNotification.createMany({
+          data: techNotifData,
+          skipDuplicates: true,
+        }),
+      emailSentinelRows.length &&
+        prisma.techNotification.createMany({
+          data: emailSentinelRows,
+          skipDuplicates: true,
+        }),
+      adminNotifData.length &&
+        prisma.notification.createMany({
+          data: adminNotifData,
+          skipDuplicates: true,
+        }),
+    ].filter(Boolean);
 
-    if (techNotifData.length || adminNotifData.length) {
+    if (dbOps.length) {
+      await prisma.$transaction(dbOps as Prisma.PrismaPromise<unknown>[]);
       console.log(
-        `[Escalation] Sent ${techNotifData.length} tech + ${adminNotifData.length} admin notifications.`,
+        `[Escalation] DB — tech_notifs=${techNotifData.length}` +
+          ` email_sentinels=${emailSentinelRows.length}` +
+          ` admin_notifs=${adminNotifData.length}`,
+      );
+    }
+
+    // ── 5. Fire emails AFTER DB commit ─────────────────────────────────────
+    if (emailTasks.length) {
+      const results = await Promise.allSettled(emailTasks);
+
+      let succeeded = 0;
+      let failed = 0;
+
+      results.forEach((result, i) => {
+        const ticketNo = emailSentinelRows[i]?.title
+          .replace(REMINDER_SENTINEL, "")
+          .trim();
+
+        if (result.status === "fulfilled") {
+          succeeded++;
+          console.log(`[Escalation] ✅ Reminder email sent — ${ticketNo}`);
+        } else {
+          failed++;
+          console.error(
+            `[Escalation] ❌ Reminder email FAILED — ${ticketNo} |`,
+            result.reason?.message ?? result.reason,
+          );
+        }
+      });
+
+      console.log(
+        `[Escalation] Email summary — ✅ sent: ${succeeded}  ❌ failed: ${failed}`,
       );
     }
   } finally {
@@ -133,6 +256,7 @@ async function run(): Promise<void> {
   }
 }
 
+// ─── Scheduler lifecycle ──────────────────────────────────────────────────────
 let task: cron.ScheduledTask | null = null;
 
 export function startEscalationScheduler(): void {
@@ -141,13 +265,16 @@ export function startEscalationScheduler(): void {
     try {
       await run();
     } catch (err: any) {
-      console.error("[Escalation] Error:", err.message);
+      console.error("[Escalation] ❌ Unhandled error:", err.message);
     }
   });
-  console.log("[Escalation] Scheduler started.");
+  console.log(
+    "[Escalation] Scheduler started — runs at :05 and :35 every hour.",
+  );
 }
 
 export function stopEscalationScheduler(): void {
   task?.stop();
   task = null;
+  console.log("[Escalation] Scheduler stopped.");
 }

@@ -342,7 +342,6 @@ export default function TechnicianTicketView() {
                         style={{ borderRadius: 20, fontSize: 11 }}
                       >
                         {ticket.issueType.name}
-                        {ticket.otherIssue ? ` — ${ticket.otherIssue}` : ""}
                       </Tag>
                     )}
                   </Flex>
@@ -688,12 +687,7 @@ export default function TechnicianTicketView() {
                   )}
                   <KV
                     label="Issue Type"
-                    value={
-                      ticket.issueType?.name ??
-                      (ticket.otherIssue
-                        ? `Other — ${ticket.otherIssue}`
-                        : null)
-                    }
+                    value={ticket.issueType?.name ?? "N/A"}
                   />
                   <KV
                     label="Job Type"
@@ -815,9 +809,38 @@ export default function TechnicianTicketView() {
               <SCard icon={<ApartmentOutlined />} title="Staff Attribution">
                 <div style={{ paddingTop: 4 }}>
                   <KV
-                    label="Assigned Tech"
+                    label="Assigned Techs"
                     value={
-                      ticket.technician ? (
+                      ticket.ticketAssignments &&
+                      ticket.ticketAssignments.length > 0 ? (
+                        <Flex
+                          align="center"
+                          gap={8}
+                          justify="flex-end"
+                          wrap="wrap"
+                        >
+                          {ticket.ticketAssignments.map((assignment, i) => (
+                            <Flex
+                              key={assignment.id || i}
+                              align="center"
+                              gap={4}
+                            >
+                              <Avatar
+                                size={18}
+                                style={{ background: BRAND, fontSize: 10 }}
+                              >
+                                {assignment.technician?.fullName?.[0]?.toUpperCase()}
+                              </Avatar>
+                              <span style={{ fontSize: 12 }}>
+                                {assignment.technician?.fullName}
+                              </span>
+                              {i < ticket.ticketAssignments.length - 1 && (
+                                <span style={{ color: "#d1d5db" }}>•</span>
+                              )}
+                            </Flex>
+                          ))}
+                        </Flex>
+                      ) : ticket.technician ? (
                         <Flex align="center" gap={6} justify="flex-end">
                           <Avatar
                             size={18}

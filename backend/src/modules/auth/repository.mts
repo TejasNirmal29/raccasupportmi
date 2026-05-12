@@ -41,7 +41,9 @@ const technicianAuthSelect = {
 class AuthRepository {
   // ── User ────────────────────────────────────────────────────────────────────
 
-  async findUserByIdentity(identity: string): Promise<IAuthUserWithPassword | null> {
+  async findUserByIdentity(
+    identity: string,
+  ): Promise<IAuthUserWithPassword | null> {
     const isEmail = identity.includes("@");
     return prisma.user.findFirst({
       where: isEmail ? { email: identity } : { phone: identity },
@@ -65,7 +67,10 @@ class AuthRepository {
     return tokenVersion;
   }
 
-  async updateUserPasswordAndRotateToken(userId: string, passwordHash: string): Promise<void> {
+  async updateUserPasswordAndRotateToken(
+    userId: string,
+    passwordHash: string,
+  ): Promise<void> {
     await prisma.user.update({
       where: { id: userId },
       data: { passwordHash, tokenVersion: { increment: 1 } },
@@ -75,7 +80,9 @@ class AuthRepository {
   // ── Technician ──────────────────────────────────────────────────────────────
 
   // Used for login + clock-in — only active technicians can log in
-  async findTechnicianByEmail(email: string): Promise<ITechnicianAuthUserWithPassword | null> {
+  async findTechnicianByEmail(
+    email: string,
+  ): Promise<ITechnicianAuthUserWithPassword | null> {
     return prisma.technician.findFirst({
       where: { email, isActive: true },
       select: technicianAuthSelect,
@@ -84,7 +91,9 @@ class AuthRepository {
 
   // Used for forgot-password — must check inactive too so we don't leak info
   // (we return the same safe message regardless, so no enumeration risk)
-  async findTechnicianByEmailForReset(email: string): Promise<ITechnicianAuthUserWithPassword | null> {
+  async findTechnicianByEmailForReset(
+    email: string,
+  ): Promise<ITechnicianAuthUserWithPassword | null> {
     return prisma.technician.findFirst({
       where: { email },
       select: technicianAuthSelect,
@@ -92,7 +101,9 @@ class AuthRepository {
   }
 
   // Used for reset-password + change-password — look up by ID from JWT/token
-  async findTechnicianById(id: string): Promise<ITechnicianAuthUserWithPassword | null> {
+  async findTechnicianById(
+    id: string,
+  ): Promise<ITechnicianAuthUserWithPassword | null> {
     return prisma.technician.findUnique({
       where: { id },
       select: technicianAuthSelect,
@@ -108,7 +119,10 @@ class AuthRepository {
     return tokenVersion;
   }
 
-  async updateTechnicianPasswordAndRotateToken(id: string, passwordHash: string): Promise<void> {
+  async updateTechnicianPasswordAndRotateToken(
+    id: string,
+    passwordHash: string,
+  ): Promise<void> {
     await prisma.technician.update({
       where: { id },
       data: { passwordHash, tokenVersion: { increment: 1 } },
@@ -117,7 +131,9 @@ class AuthRepository {
 
   // ── Clock logs ──────────────────────────────────────────────────────────────
 
-  async upsertTodayClockLog(technicianId: string): Promise<TechnicianClockLogResult> {
+  async upsertTodayClockLog(
+    technicianId: string,
+  ): Promise<TechnicianClockLogResult> {
     const today = new Date(new Date().toISOString().slice(0, 10));
     return prisma.clockLog.upsert({
       where: { technicianId_date: { technicianId, date: today } },
@@ -127,7 +143,9 @@ class AuthRepository {
     });
   }
 
-  async findOpenClockLogForToday(technicianId: string): Promise<{ id: string; clockIn: Date; date: Date } | null> {
+  async findOpenClockLogForToday(
+    technicianId: string,
+  ): Promise<{ id: string; clockIn: Date; date: Date } | null> {
     const today = new Date(new Date().toISOString().slice(0, 10));
     return prisma.clockLog.findFirst({
       where: { technicianId, date: today, clockOut: null },
@@ -135,7 +153,9 @@ class AuthRepository {
     });
   }
 
-  async setClockOut(clockLogId: string): Promise<{ clockIn: Date; clockOut: Date }> {
+  async setClockOut(
+    clockLogId: string,
+  ): Promise<{ clockIn: Date; clockOut: Date }> {
     return prisma.clockLog.update({
       where: { id: clockLogId },
       data: { clockOut: new Date(), isOpen: false },

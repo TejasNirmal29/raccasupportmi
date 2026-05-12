@@ -34,7 +34,6 @@ export interface ITicket {
   // ── Issue type ────────────────────────────────────────────────────────────
   issueTypeId: string | null;
   issueType: { id: string; name: string } | null;
-  otherIssue: string | null;
 
   // ── Job type (mandatory) ──────────────────────────────────────────────────
   jobTypeId: string;
@@ -62,6 +61,7 @@ export interface ITicket {
   // ── Actors ────────────────────────────────────────────────────────────────
   technicianId: string | null;
   technician: { id: string; techId: string; fullName: string } | null;
+  ticketAssignments: ITicketAssignment[];
 
   createdByUserId: string | null;
   createdByUser: { id: string; name: string } | null;
@@ -78,6 +78,16 @@ export interface ITicket {
   createdAt: Date;
   updatedAt: Date;
   closedAt: Date | null;
+}
+
+export interface ITicketAssignment {
+  id: string;
+  ticketId: string;
+  technicianId: string;
+  technician: { id: string; techId: string; fullName: string; email: string };
+  assignedById: string | null;
+  assignedBy: { id: string; name: string } | null;
+  assignedAt: Date;
 }
 
 export interface ITicketStatusHistory {
@@ -111,7 +121,6 @@ export interface CreateTicketData {
   productCategoryId: string;
   otherProduct?: string | null;
   issueTypeId?: string | null;
-  otherIssue?: string | null;
   jobTypeId: string;
   serialNumber?: string | null;
   warrantyId?: string | null;
@@ -137,7 +146,6 @@ export interface UpdateTicketData {
   secondaryPhone?: string | null;
   serialNumber?: string | null;
   issueTypeId?: string | null;
-  otherIssue?: string | null;
   jobTypeId?: string;
   otherProduct?: string | null;
   technicianId?: string | null;

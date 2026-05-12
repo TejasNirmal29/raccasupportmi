@@ -38,7 +38,7 @@ export const ticketApi = baseApi.injectEndpoints({
     // ── Update fields (SUPER_ADMIN only) ───────────────────────────────────────
     // PATCH /tickets/:id  — JSON body: priority, issueBrief, description,
     //   serviceLocation, secondaryPhone, serialNumber, issueTypeId,
-    //   otherIssue, jobTypeId, otherProduct
+    //   jobTypeId, otherProduct
     updateTicket: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/tickets/${id}`,
@@ -52,10 +52,22 @@ export const ticketApi = baseApi.injectEndpoints({
     }),
 
     // ── Assign technician (SUPER_ADMIN only) ───────────────────────────────────
-    // PATCH /tickets/:id/assign  — body: { technicianId }
+    // PATCH /tickets/:id/assign  — body: { technicianIds: [...] } or { technicianId }
     assignTechnician: builder.mutation({
-      query: ({ id, technicianId }) => ({
+      query: ({ id, technicianId, technicianIds }) => ({
         url: `/tickets/${id}/assign`,
+        method: "PATCH",
+        body: technicianIds ? { technicianIds } : { technicianId },
+      }),
+      invalidatesTags: (result, error, { id }) => [
+        "Tickets",
+        { type: "Tickets", id },
+      ],
+    }),
+
+    removeTechnician: builder.mutation({
+      query: ({ id, technicianId }) => ({
+        url: `/tickets/${id}/remove-technician`,
         method: "PATCH",
         body: { technicianId },
       }),
@@ -110,6 +122,7 @@ export const {
   useGetTicketHistoryQuery,
   useUpdateTicketMutation,
   useAssignTechnicianMutation,
+  useRemoveTechnicianMutation,
   useUpdateTicketStatusMutation,
   useCloseTicketMutation,
   useDeleteTicketMutation,

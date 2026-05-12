@@ -50,7 +50,9 @@ const BRAND = "#701a40";
 // ─── GST Download Button ──────────────────────────────────────────────────────
 const GstDownloadButton = ({ storedPath }) => {
   const [loading, setLoading] = useState(false);
+
   const filename = storedPath?.replace(/\\/g, "/").split("/").pop() || null;
+
   const isPdf = filename?.toLowerCase().endsWith(".pdf");
 
   if (!filename) {
@@ -64,22 +66,28 @@ const GstDownloadButton = ({ storedPath }) => {
   const handleClick = async (e) => {
     e.stopPropagation();
     setLoading(true);
+
     try {
-      const blob = await Services.downloadFile({ type: "gst", filename });
+      const blob = await Services.downloadFile({
+        type: "gst",
+        filename,
+      });
+
       const url = URL.createObjectURL(blob);
-      if (isPdf) {
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-      } else {
-        window.open(url, "_blank", "noopener,noreferrer");
-      }
+
+      // Download for BOTH pdf and image
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
       setTimeout(() => URL.revokeObjectURL(url), 10000);
     } catch {
-      notification.error({ message: "Document Access Failed" });
+      notification.error({
+        message: "Document Access Failed",
+      });
     } finally {
       setLoading(false);
     }
@@ -98,7 +106,7 @@ const GstDownloadButton = ({ storedPath }) => {
         fontSize: 12,
       }}
     >
-      {isPdf ? "Download PDF" : "View Image"}
+      {isPdf ? "Download PDF" : "Download Image"}
     </Button>
   );
 };

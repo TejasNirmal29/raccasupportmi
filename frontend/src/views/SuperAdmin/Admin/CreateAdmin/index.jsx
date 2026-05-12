@@ -122,7 +122,7 @@ export default function CreateAdmin() {
                   <Text type="secondary" style={{ fontSize: "12px" }} italic>
                     <Text strong italic>
                       Level 1:
-                    </Text >{" "}
+                    </Text>{" "}
                     Full access to all expense approvals and visibility across
                     all modules.
                   </Text>

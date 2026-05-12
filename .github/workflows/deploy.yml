@@ -197,6 +197,8 @@ jobs:
           RATE_LIMIT_MAX=500
           AUTH_RATE_LIMIT_MAX=250
 
+          HELPDESK_EMAIL="$HELPDESK_EMAIL"
+
           BACKUP_ENCRYPTION_KEY="$BACKUP_ENCRYPTION_KEY"
           BACKUP_SCHEDULE="${BACKUP_SCHEDULE:-0 3 * * *}"
           BACKUP_RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-7}"
@@ -229,6 +231,7 @@ jobs:
           SMTP_SECURE: ${{ secrets.SMTP_SECURE }}
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          HELPDESK_EMAIL: ${{ secrets.HELPDESK_EMAIL }}
           BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
           BACKUP_SCHEDULE: ${{ secrets.BACKUP_SCHEDULE }}
           BACKUP_RETENTION_DAYS: ${{ secrets.BACKUP_RETENTION_DAYS }}

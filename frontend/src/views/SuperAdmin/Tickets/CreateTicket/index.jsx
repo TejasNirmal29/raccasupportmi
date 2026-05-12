@@ -83,7 +83,6 @@ const SectionLabel = ({ children }) => (
   </p>
 );
 
-
 const InfoChip = ({ icon, label, value }) => (
   <div
     style={{
@@ -239,7 +238,6 @@ export default function AdminCreateTicket() {
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [selectedCategoryId, setSelectedCategoryId] = useState(null);
   const [isOtherCategory, setIsOtherCategory] = useState(false);
-  const [isOtherIssue, setIsOtherIssue] = useState(false);
   const [isOtherJobType, setIsOtherJobType] = useState(false);
 
   // Serial number state with debounce
@@ -336,20 +334,13 @@ export default function AdminCreateTicket() {
     setIsOtherCategory(!!opt?.isOther);
     form.setFieldsValue({
       issueTypeId: undefined,
-      otherIssue: undefined,
       otherProduct: undefined,
     });
-    setIsOtherIssue(false);
   };
 
   const handleJobTypeChange = (_, opt) => {
     setIsOtherJobType(!!opt?.isOther);
     form.setFieldValue("otherJobType", undefined);
-  };
-
-  const handleIssueTypeChange = (_, opt) => {
-    setIsOtherIssue(!!opt?.isOther);
-    form.setFieldValue("otherIssue", undefined);
   };
 
   const handleSerialChange = (e) => {
@@ -366,7 +357,6 @@ export default function AdminCreateTicket() {
         productCategoryId: values.productCategoryId,
         jobTypeId: values.jobTypeId,
         issueTypeId: values.issueTypeId || undefined,
-        otherIssue: values.otherIssue || undefined,
         otherProduct: values.otherProduct || undefined,
         otherJobType: values.otherJobType || undefined,
         serialNumber: values.serialNumber || undefined,
@@ -375,7 +365,10 @@ export default function AdminCreateTicket() {
         priority: values.priority,
         serviceLocation: values.serviceLocation || undefined,
         secondaryPhone: values.secondaryPhone || undefined,
-        technicianId: values.technicianId || undefined,
+        technicianIds:
+          values.technicianIds && values.technicianIds.length > 0
+            ? values.technicianIds
+            : undefined,
       }).unwrap();
       notify("success", {
         message: "Ticket created successfully",
@@ -543,29 +536,31 @@ export default function AdminCreateTicket() {
                         : "Select category first"
                     }
                     options={issueTypeOptions}
-                    onChange={handleIssueTypeChange}
                     disabled={!selectedCategoryId}
                     allowClear
                   />
                 </Form.Item>
               </Col>
 
-              {/* Other Issue — shown only when issueType isOther */}
-              {isOtherIssue && (
-                <Col xs={24} md={12}>
-                  <Form.Item
-                    name="otherIssue"
-                    label="Specify Issue"
-                    rules={[{ required: true, message: "Required" }]}
-                  >
-                    <Input
-                      size="large"
-                      placeholder="Describe the issue…"
-                      style={{ borderRadius: 10 }}
-                    />
-                  </Form.Item>
-                </Col>
-              )}
+              <Col span={24}>
+                <Form.Item
+                  name="issueBrief"
+                  label="Issue Summary"
+                  rules={[
+                    { required: true, message: "Required" },
+                    { min: 5 },
+                    { max: 100 },
+                  ]}
+                >
+                  <Input
+                    size="large"
+                    placeholder="Short summary of the issue…"
+                    maxLength={100}
+                    showCount
+                    style={{ borderRadius: 10 }}
+                  />
+                </Form.Item>
+              </Col>
 
               {/* Serial Number + inline warranty result */}
               <Col xs={24} md={12}>
@@ -655,25 +650,6 @@ export default function AdminCreateTicket() {
             {/* 3 ── Issue Details ────────────────────────────────────────────── */}
             <SectionLabel>Issue Details</SectionLabel>
             <Row gutter={16}>
-              <Col span={24}>
-                <Form.Item
-                  name="issueBrief"
-                  label="Issue Summary"
-                  rules={[
-                    { required: true, message: "Required" },
-                    { min: 5 },
-                    { max: 100 },
-                  ]}
-                >
-                  <Input
-                    size="large"
-                    placeholder="Short summary of the issue…"
-                    maxLength={100}
-                    showCount
-                    style={{ borderRadius: 10 }}
-                  />
-                </Form.Item>
-              </Col>
               <Col xs={24} md={12}>
                 <Form.Item name="priority" label="Priority">
                   <Select size="large">
@@ -730,12 +706,13 @@ export default function AdminCreateTicket() {
             <SectionLabel>Assignment & Contact</SectionLabel>
             <Row gutter={16}>
               <Col xs={24} md={12}>
-                <Form.Item name="technicianId" label="Assign Technician">
+                <Form.Item name="technicianIds" label="Assign Technician(s)">
                   <Select
                     size="large"
                     showSearch
                     allowClear
-                    placeholder="Optional — assign later"
+                    mode="multiple"
+                    placeholder="Select one or more technicians (optional)"
                     options={techOptions}
                   />
                 </Form.Item>
@@ -764,14 +741,7 @@ export default function AdminCreateTicket() {
 
             {/* Actions */}
             <div
-              style={{
-                display: "flex",
-                justifyContent: "flex-end",
-                gap: 12,
-                marginTop: 32,
-                borderTop: "1px solid #f3f4f6",
-                paddingTop: 24,
-              }}
+              style={{ display: "flex", gap: 12, justifyContent: "flex-end" }}
             >
               <Button
                 size="large"

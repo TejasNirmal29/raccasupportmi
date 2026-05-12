@@ -11,6 +11,7 @@ import {
   CreateTicketDto,
   UpdateTicketDto,
   AssignTechnicianDto,
+  RemoveTechnicianDto,
   UpdateStatusDto,
   CloseTicketDto,
   TicketListQueryDto,
@@ -94,6 +95,14 @@ router.patch(
   validate(IdParamDto, "params"),
   validate(AssignTechnicianDto),
   asyncHandler(ticketController.assignTechnician),
+);
+
+router.patch(
+  "/:id/remove-technician",
+  requireRole("SUPER_ADMIN"),
+  validate(IdParamDto, "params"),
+  validate(RemoveTechnicianDto),
+  asyncHandler(ticketController.removeTechnician),
 );
 
 // DELETE — SUPER_ADMIN + must be system admin (isSystemAdmin: true)

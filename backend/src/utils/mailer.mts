@@ -253,6 +253,14 @@ export interface TechnicianCredentialsPayload {
   password: string;
   loginUrl: string;
 }
+
+export interface TechnicianReminderPayload {
+  ticketNo: string;
+  issueBrief: string;
+  companyName: string;
+  technicianName: string;
+  hoursElapsed: number;
+}
 // ══════════════════════════════════════════════════════════════════════════════
 // ─── MailService ──────────────────────────────────────────────────────────────
 // ══════════════════════════════════════════════════════════════════════════════
@@ -447,6 +455,33 @@ class MailService {
       recipient,
       `Your Racca SupportMI Login Credentials`,
       layout("Welcome to Racca SupportMI", body),
+    );
+  }
+  async sendTechnicianReminder(
+    recipients: string[],
+    payload: TechnicianReminderPayload,
+  ): Promise<void> {
+    const body = `
+    <p style="font-size:15px;line-height:1.75;margin:0 0 4px;color:${BRAND.textMuted};">
+      The following ticket assigned to <strong>${escape(payload.technicianName)}</strong>
+      has been open for <strong>${payload.hoursElapsed} hours</strong> without resolution.
+      Please update the status or escalate if needed.
+    </p>
+    ${divider()}
+    ${infoTable({
+      "Ticket No": payload.ticketNo,
+      Issue: payload.issueBrief,
+      Company: payload.companyName,
+      Technician: payload.technicianName,
+      "Hours Open": `${payload.hoursElapsed}h`,
+    })}
+    ${ctaButton("View Ticket", "https://support.raccainfotech.com")}
+  `;
+
+    await sendMail(
+      recipients,
+      `Reminder: Open Ticket ${payload.ticketNo} (${payload.hoursElapsed}h) | Racca SupportMI`,
+      layout("Open Ticket Reminder", body, BRAND.warningOrange),
     );
   }
 }
