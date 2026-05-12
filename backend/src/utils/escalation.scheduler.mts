@@ -22,7 +22,7 @@ type NotifRow = {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function hoursElapsed(from: Date): number {
-  return (Date.now() - from.getTime()) / 3_600_000;
+  return Number(((Date.now() - from.getTime()) / 3_600_000).toFixed(2));
 }
 
 // ─── Core ─────────────────────────────────────────────────────────────────────
@@ -173,7 +173,7 @@ async function run(): Promise<void> {
         emailSentinelRows.push({
           type: NotificationType.TICKET_CREATED,
           title: `${REMINDER_SENTINEL} ${ticket.ticketNo}`,
-          body: `Reminder email dispatched at ${age}h to ${recipients.join(", ")}.`,
+          body: `Ticket ${ticket.ticketNo} (${ticket.issueBrief}) has been open for ${age} hours.`,
           recipientId: assignedTechnicians[0]?.id ?? "",
           entityType: "Ticket",
           entityId: ticket.id,

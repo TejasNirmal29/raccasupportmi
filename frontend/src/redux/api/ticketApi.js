@@ -65,6 +65,18 @@ export const ticketApi = baseApi.injectEndpoints({
       ],
     }),
 
+    removeTechnician: builder.mutation({
+      query: ({ id, technicianId }) => ({
+        url: `/tickets/${id}/remove-technician`,
+        method: "PATCH",
+        body: { technicianId },
+      }),
+      invalidatesTags: (result, error, { id }) => [
+        "Tickets",
+        { type: "Tickets", id },
+      ],
+    }),
+
     // ── Update status (SUPER_ADMIN + TECHNICIAN) ───────────────────────────────
     // PATCH /tickets/:id/status  — FormData: status, note?, proofPhotos[]
     // Only PENDING or PARTIAL_DONE allowed — use closeTicket for DONE
@@ -110,6 +122,7 @@ export const {
   useGetTicketHistoryQuery,
   useUpdateTicketMutation,
   useAssignTechnicianMutation,
+  useRemoveTechnicianMutation,
   useUpdateTicketStatusMutation,
   useCloseTicketMutation,
   useDeleteTicketMutation,

@@ -32,10 +32,10 @@
     "db:setup:production": "dotenv -e .env.production -- prisma migrate deploy && dotenv -e .env.production -- prisma generate && dotenv -e .env.production -- prisma db seed",
     "start:docker": "prisma migrate deploy && node dist/index.mjs",
     "seed": "node dist/seed.mjs",
-    "backfill:ticket-assignments:dev": "dotenv -e .env.development -- tsx prisma/backfill-ticket-assignments.mts",
-    "backfill:ticket-assignments:dev:dry": "dotenv -e .env.development -- tsx prisma/backfill-ticket-assignments.mts --dry-run",
-    "backfill:ticket-assignments:staging": "dotenv -e .env.staging -- tsx prisma/backfill-ticket-assignments.mts",
-    "backfill:ticket-assignments:production": "dotenv -e .env.production -- tsx prisma/backfill-ticket-assignments.mts"
+    "backfill:ticket-assignments:dev": "dotenv -e .env.development -- node dist/backfill-ticket-assignments.mjs",
+    "backfill:ticket-assignments:dev:dry": "dotenv -e .env.development -- node dist/backfill-ticket-assignments.mjs --dry-run",
+    "backfill:ticket-assignments:staging": "dotenv -e .env.staging -- node dist/backfill-ticket-assignments.mjs",
+    "backfill:ticket-assignments:production": "dotenv -e .env.production -- node dist/backfill-ticket-assignments.mjs"
   },
   "author": "",
   "license": "ISC",

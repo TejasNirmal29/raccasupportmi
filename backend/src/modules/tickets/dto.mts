@@ -141,6 +141,24 @@ export const TicketListQueryDto = z
   }));
 export type TicketListQueryDtoType = z.infer<typeof TicketListQueryDto>;
 
+// ─── Remove technician (SUPER_ADMIN) ────────────────────────────────────────
+// Remove one or more technicians from ticket
+export const RemoveTechnicianDto = z
+  .object({
+    technicianId: cuidField("technicianId").optional(),
+    technicianIds: z.array(cuidField("technicianId")).optional(),
+  })
+  .refine(
+    (data) =>
+      data.technicianId ||
+      (data.technicianIds && data.technicianIds.length > 0),
+    {
+      message:
+        "Must provide either technicianId or non-empty technicianIds array to remove",
+    },
+  );
+export type RemoveTechnicianDtoType = z.infer<typeof RemoveTechnicianDto>;
+
 // ─── Param ────────────────────────────────────────────────────────────────────
 export const IdParamDto = z.object({ id: cuidField("id") });
 export type IdParamDtoType = z.infer<typeof IdParamDto>;

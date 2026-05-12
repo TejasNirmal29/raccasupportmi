@@ -14,7 +14,10 @@ import {
   Typography,
 } from "antd";
 import { UserAddOutlined, DeleteOutlined } from "@ant-design/icons";
-import { useAssignTechnicianMutation } from "@redux/api/ticketApi";
+import {
+  useAssignTechnicianMutation,
+  useRemoveTechnicianMutation,
+} from "@redux/api/ticketApi";
 import { useGetTechnicianOptionsQuery } from "@redux/api/technicianApi";
 import { useNotifier } from "@components/NotificationProvider";
 
@@ -42,6 +45,8 @@ export default function AssignTechnicianModal({ ticket, onClose }) {
   }, [technicians, currentAssignments]);
 
   const [assignTechnician, { isLoading }] = useAssignTechnicianMutation();
+  const [removeTechnician, { isLoading: isRemoving }] =
+    useRemoveTechnicianMutation();
 
   const columns = [
     {
@@ -102,23 +107,22 @@ export default function AssignTechnicianModal({ ticket, onClose }) {
           icon={<DeleteOutlined />}
           size="small"
           onClick={() => handleRemoveTechnician(record.id)}
-          loading={isLoading}
+          loading={isRemoving}
         />
       ),
     },
   ];
 
   const handleRemoveTechnician = async (assignmentId) => {
-    // Get remaining technician IDs after removing this one
-    const remainingIds = currentAssignments
-      .filter((a) => a.id !== assignmentId)
-      .map((a) => a.technicianId);
+    // Find the technician ID to remove
+    const techToRemove = currentAssignments.find((a) => a.id === assignmentId);
+    if (!techToRemove) return;
 
     try {
-      // Send remaining technicians (or empty array if last one)
-      await assignTechnician({
+      // Call remove endpoint instead of reassign
+      await removeTechnician({
         id: ticket.id,
-        technicianIds: remainingIds.length > 0 ? remainingIds : [],
+        technicianId: techToRemove.technicianId,
       }).unwrap();
 
       notify("success", { message: "Technician removed successfully" });
@@ -145,10 +149,7 @@ export default function AssignTechnicianModal({ ticket, onClose }) {
       }).unwrap();
 
       notify("success", { message: "Technicians assigned successfully" });
-      setSelectedTechIds([]);
-      form.resetFields();
-      // Wait for RTK Query to refetch ticket data before closing
-      setTimeout(() => onClose(), 1200);
+      onClose();
     } catch (err) {
       notify("error", {
         message: "Failed to assign technician(s)",
@@ -176,7 +177,6 @@ export default function AssignTechnicianModal({ ticket, onClose }) {
             <Form.Item label="Add Technician">
               <Select
                 size="large"
-                showSearch
                 allowClear
                 mode="multiple"
                 placeholder="Select one or more technicians"

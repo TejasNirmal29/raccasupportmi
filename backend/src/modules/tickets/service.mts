@@ -622,40 +622,45 @@ class TicketService {
       throw new AppError("At least one technician must be assigned", 422);
     }
 
-    // Validate all technicians exist
-    const techs = await prisma.technician.findMany({
-      where: { id: { in: techIds }, isActive: true },
+    // Get existing technician IDs to avoid duplicates
+    const existingTechIds = new Set(
+      ticket.ticketAssignments.map((a) => a.technicianId),
+    );
+
+    // Filter to only NEW technicians (not already assigned)
+    const newTechIds = techIds.filter((id) => !existingTechIds.has(id));
+
+    if (newTechIds.length === 0) {
+      throw new AppError("All provided technicians are already assigned", 422);
+    }
+
+    // Validate all NEW technicians exist
+    const newTechs = await prisma.technician.findMany({
+      where: { id: { in: newTechIds }, isActive: true },
       select: { id: true, fullName: true },
     });
-    if (techs.length !== techIds.length) {
+    if (newTechs.length !== newTechIds.length) {
       throw new AppError("One or more technicians not found or inactive", 404);
     }
 
-    const isReassignment = ticket.ticketAssignments.length > 0;
-
     const updated = await prisma.$transaction(async (tx) => {
-      // Remove all existing assignments for this ticket
-      await tx.ticketAssignment.deleteMany({
-        where: { ticketId: id },
-      });
-
-      // Create new assignments for all provided technicians
+      // Create assignments ONLY for new technicians (keep existing ones)
       await tx.ticketAssignment.createMany({
-        data: techIds.map((techId) => ({
+        data: newTechIds.map((techId) => ({
           ticketId: id,
           technicianId: techId,
           assignedById: actor.id,
         })),
       });
 
-      // Update legacy ticket field to first tech (for backwards compatibility)
+      // Update legacy ticket field (for backwards compatibility)
       const result = await tx.ticket.update({
         where: { id },
         data: { assignedById: actor.id },
         include: ticketRepository.include,
       });
 
-      const techNames = techs.map((t) => t.fullName).join(", ");
+      const newTechNames = newTechs.map((t) => t.fullName).join(", ");
       await tx.ticketStatusHistory.create({
         data: {
           ticketId: id,
@@ -664,9 +669,7 @@ class TicketService {
           actorId: actor.id,
           actorName: actor.name,
           actorType: resolveActorType(actor),
-          note: isReassignment
-            ? `Technicians reassigned to "${techNames}"`
-            : `Technicians "${techNames}" assigned`,
+          note: `New technician(s) "${newTechNames}" added to ticket`,
         },
       });
 
@@ -681,21 +684,19 @@ class TicketService {
       actorType: resolveActorType(actor),
       ticketId: id,
       detail: {
-        technicianIds: techIds,
-        techNames: techs.map((t) => t.fullName),
-        isReassignment,
+        newTechnicianIds: newTechIds,
+        newTechnicianNames: newTechs.map((t) => t.fullName),
+        existingTechnicianCount: ticket.ticketAssignments.length,
       },
       ipAddress: ip,
     }).catch((err) => console.error("[audit] assignTechnician failed:", err));
 
-    // Send notifications to ALL assigned technicians
+    // Send notifications to newly assigned technicians
     void Promise.all(
-      techIds.map((techId) =>
+      newTechIds.map((techId) =>
         sendTechNotification(techId, {
           type: NotificationType.TECHNICIAN_ASSIGNED,
-          title: isReassignment
-            ? "Ticket Reassigned to You"
-            : "New Ticket Assigned",
+          title: "New Ticket Assigned",
           body: `Ticket ${updated.ticketNo} — "${updated.issueBrief}" has been assigned to you.`,
           entityType: "Ticket",
           entityId: id,
@@ -705,17 +706,137 @@ class TicketService {
       ),
     );
 
-    // Customer email — technician assigned
-    const techNames = techs.map((t) => t.fullName).join(", ");
+    // Customer email — technician added
+    const techNames = newTechs.map((t) => t.fullName).join(", ");
     void MailService.sendTechnicianAssigned([ticket.customer.pocEmail], {
       ticketNo: ticket.ticketNo,
       issueBrief: ticket.issueBrief,
       companyName: ticket.customer.companyName,
       serviceName: ticket.productCategory.name,
       technicianName: techNames,
-      isReassignment,
+      isReassignment: false,
     }).catch((err) =>
       console.error("[mail] assignTechnician customer failed:", err),
+    );
+
+    return updated as unknown as ITicket;
+  }
+
+  // ─── Remove technician ───────────────────────────────────────────────────────
+  async removeTechnician(
+    id: string,
+    dto: AssignTechnicianDtoType,
+    actor: JWTPayload,
+    ip?: string,
+  ): Promise<ITicket> {
+    const ticket = await ticketRepository.findById(id);
+    if (!ticket) throw new AppError("Ticket not found", 404);
+    if (ticket.status === TicketStatus.DONE)
+      throw new AppError("Cannot remove technician from a closed ticket", 422);
+
+    // Determine which technician IDs to remove
+    const techIdsToRemove =
+      dto.technicianIds && dto.technicianIds.length > 0
+        ? dto.technicianIds
+        : dto.technicianId
+          ? [dto.technicianId]
+          : [];
+
+    if (techIdsToRemove.length === 0) {
+      throw new AppError("At least one technician must be specified", 422);
+    }
+
+    // Validate all technicians being removed are actually assigned
+    const assignmentIds = ticket.ticketAssignments
+      .filter((a) => techIdsToRemove.includes(a.technicianId))
+      .map((a) => a.id);
+
+    if (assignmentIds.length === 0) {
+      throw new AppError("None of the specified technicians are assigned", 404);
+    }
+
+    // Prevent removing all technicians — keep at least one
+    if (assignmentIds.length >= ticket.ticketAssignments.length) {
+      throw new AppError(
+        "Cannot remove all technicians from a ticket. Keep at least one assigned.",
+        422,
+      );
+    }
+
+    const removedTechs = await prisma.technician.findMany({
+      where: { id: { in: techIdsToRemove } },
+      select: { id: true, fullName: true },
+    });
+
+    const updated = await prisma.$transaction(async (tx) => {
+      // Delete only the specified assignments
+      await tx.ticketAssignment.deleteMany({
+        where: { id: { in: assignmentIds } },
+      });
+
+      // Re-fetch and return
+      const result = await tx.ticket.update({
+        where: { id },
+        data: { assignedById: actor.id },
+        include: ticketRepository.include,
+      });
+
+      const removedTechNames = removedTechs.map((t) => t.fullName).join(", ");
+      await tx.ticketStatusHistory.create({
+        data: {
+          ticketId: id,
+          fromStatus: ticket.status,
+          toStatus: ticket.status,
+          actorId: actor.id,
+          actorName: actor.name,
+          actorType: resolveActorType(actor),
+          note: `Technician(s) "${removedTechNames}" removed from ticket`,
+        },
+      });
+
+      return result;
+    });
+
+    void AuditService.log({
+      action: AuditAction.TECHNICIAN_ASSIGNED,
+      entityType: "Ticket",
+      entityId: id,
+      actorName: actor.name,
+      actorType: resolveActorType(actor),
+      ticketId: id,
+      detail: {
+        removedTechnicianIds: techIdsToRemove,
+        removedTechnicianNames: removedTechs.map((t) => t.fullName),
+      },
+      ipAddress: ip,
+    }).catch((err) => console.error("[audit] removeTechnician failed:", err));
+
+    // Send notification to removed technicians
+    void Promise.all(
+      techIdsToRemove.map((techId) =>
+        sendTechNotification(techId, {
+          type: NotificationType.TECHNICIAN_ASSIGNED,
+          title: "Removed from Ticket",
+          body: `You have been removed from Ticket ${updated.ticketNo} — "${updated.issueBrief}".`,
+          entityType: "Ticket",
+          entityId: id,
+        }).catch((err) =>
+          console.error("[notify] removeTechnician tech failed:", err),
+        ),
+      ),
+    );
+
+    // Customer email — technician removed
+    const techNames = removedTechs.map((t) => t.fullName).join(", ");
+    void MailService.sendTechnicianAssigned([ticket.customer.pocEmail], {
+      ticketNo: ticket.ticketNo,
+      issueBrief: ticket.issueBrief,
+      companyName: ticket.customer.companyName,
+      serviceName: ticket.productCategory.name,
+      technicianName: techNames,
+      isReassignment: false,
+    }).catch((err) =>
+      console.error("[mail] removeTechnician customer failed:", err),
     );
 
     return updated as unknown as ITicket;
