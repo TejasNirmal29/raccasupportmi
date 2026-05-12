@@ -38,7 +38,7 @@ export const ticketApi = baseApi.injectEndpoints({
     // ── Update fields (SUPER_ADMIN only) ───────────────────────────────────────
     // PATCH /tickets/:id  — JSON body: priority, issueBrief, description,
     //   serviceLocation, secondaryPhone, serialNumber, issueTypeId,
-    //   otherIssue, jobTypeId, otherProduct
+    //   jobTypeId, otherProduct
     updateTicket: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/tickets/${id}`,

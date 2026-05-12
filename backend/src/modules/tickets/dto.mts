@@ -6,43 +6,31 @@ const { TicketStatus, TicketPriority } = $Enums;
 const cuidField = (label: string) => z.string().cuid(`Invalid ${label} format`);
 
 // ─── Create ───────────────────────────────────────────────────────────────────
-export const CreateTicketDto = z
-  .object({
-    customerId: cuidField("customerId"),
-    productCategoryId: cuidField("productCategoryId"),
-    jobTypeId: cuidField("jobTypeId"),
+export const CreateTicketDto = z.object({
+  customerId: cuidField("customerId"),
+  productCategoryId: cuidField("productCategoryId"),
+  jobTypeId: cuidField("jobTypeId"),
 
-    issueTypeId: cuidField("issueTypeId").optional(),
-    otherIssue: z.string().min(2).max(200).trim().optional(),
-    otherProduct: z.string().min(2).max(100).trim().optional(),
+  issueTypeId: cuidField("issueTypeId").optional(),
+  otherProduct: z.string().min(2).max(100).trim().optional(),
 
-    serialNumber: z.string().min(1).max(100).trim().optional(),
-    secondaryPhone: z
-      .string()
-      .regex(/^[6-9]\d{9}$/, "Must be a valid 10-digit Indian mobile number")
-      .optional(),
-    otherJobType: z.string().min(2).max(200).trim().optional(),
-    priority: z.enum(TicketPriority).default(TicketPriority.NORMAL),
-    issueBrief: z
-      .string({ error: "Issue brief is required" })
-      .min(5)
-      .max(100)
-      .trim(),
-    description: z.string().min(10).max(500).trim().optional(),
-    serviceLocation: z.string().max(200).trim().optional(),
+  serialNumber: z.string().min(1).max(100).trim().optional(),
+  secondaryPhone: z
+    .string()
+    .regex(/^[6-9]\d{9}$/, "Must be a valid 10-digit Indian mobile number")
+    .optional(),
+  otherJobType: z.string().min(2).max(200).trim().optional(),
+  priority: z.enum(TicketPriority).default(TicketPriority.NORMAL),
+  issueBrief: z
+    .string({ error: "Issue brief is required" })
+    .min(5)
+    .max(100)
+    .trim(),
+  description: z.string().min(10).max(500).trim().optional(),
+  serviceLocation: z.string().max(200).trim().optional(),
 
-    technicianId: cuidField("technicianId").optional(),
-  })
-  .superRefine((d, ctx) => {
-    // otherIssue required when issueTypeId is not supplied (or is "Other")
-    if (!d.issueTypeId && !d.otherIssue) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["otherIssue"],
-        message: "otherIssue is required when issueTypeId is not provided",
-      });
-    }
-  });
+  technicianId: cuidField("technicianId").optional(),
+});
 
 export type CreateTicketDtoType = z.infer<typeof CreateTicketDto>;
 
@@ -60,7 +48,6 @@ export const UpdateTicketDto = z
       .nullable()
       .optional(),
     issueTypeId: cuidField("issueTypeId").nullable().optional(),
-    otherIssue: z.string().min(2).max(200).trim().nullable().optional(),
     jobTypeId: cuidField("jobTypeId").optional(),
     otherProduct: z.string().min(2).max(100).trim().nullable().optional(),
     otherJobType: z.string().min(2).max(200).trim().nullable().optional(),

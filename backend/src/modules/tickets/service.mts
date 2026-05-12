@@ -201,17 +201,8 @@ class TicketService {
       issueIsOther = issue.isOther;
     }
 
-    if (issueIsOther && !dto.otherIssue?.trim()) {
-      throw new AppError(
-        'otherIssue is required when issue type is "Other"',
-        422,
-      );
-    }
-    if (!issueIsOther && dto.otherIssue && dto.issueTypeId) {
-      throw new AppError(
-        'otherIssue is only allowed when issue type is "Other"',
-        422,
-      );
+    if (!dto.issueBrief?.trim()) {
+      throw new AppError("issueBrief is required", 422);
     }
 
     // ── 4. Validate job type ──────────────────────────────────────────────────
@@ -269,7 +260,6 @@ class TicketService {
               ? (dto.otherProduct?.trim() ?? null)
               : null,
             issueTypeId: dto.issueTypeId ?? null,
-            otherIssue: dto.otherIssue ?? null,
             jobTypeId: dto.jobTypeId,
             otherJobType: jobType.isOther
               ? (dto.otherJobType?.trim() ?? null)
@@ -462,7 +452,6 @@ class TicketService {
       "secondaryPhone",
       "serialNumber",
       "issueTypeId",
-      "otherIssue",
       "jobTypeId",
       "otherJobType",
       "otherProduct",
@@ -516,7 +505,6 @@ class TicketService {
           ...(dto.issueTypeId !== undefined && {
             issueTypeId: dto.issueTypeId,
           }),
-          ...(dto.otherIssue !== undefined && { otherIssue: dto.otherIssue }),
           ...(dto.jobTypeId !== undefined && { jobTypeId: dto.jobTypeId }),
           ...(dto.otherJobType !== undefined && {
             otherJobType: dto.otherJobType,

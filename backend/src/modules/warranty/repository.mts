@@ -179,7 +179,6 @@ class WarrantyRepository {
           serialNumber: true,
           warrantyLinkStatus: true,
           otherProduct: true,
-          otherIssue: true,
           otherJobType: true,
           secondaryPhone: true,
           callOutcome: true,

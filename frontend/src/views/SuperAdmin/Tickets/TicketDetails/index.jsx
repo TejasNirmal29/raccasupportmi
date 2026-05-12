@@ -378,7 +378,6 @@ export default function AdminTicketView() {
                         style={{ borderRadius: 20, fontSize: 11 }}
                       >
                         {ticket.issueType.name}
-                        {ticket.otherIssue ? ` — ${ticket.otherIssue}` : ""}
                       </Tag>
                     )}
                   </Flex>
@@ -724,12 +723,7 @@ export default function AdminTicketView() {
                   )}
                   <KV
                     label="Issue Type"
-                    value={
-                      ticket.issueType?.name ??
-                      (ticket.otherIssue
-                        ? `Other — ${ticket.otherIssue}`
-                        : null)
-                    }
+                    value={ticket.issueType?.name ?? "N/A"}
                   />
                   <KV
                     label="Job Type"

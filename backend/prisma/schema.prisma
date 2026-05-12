@@ -545,7 +545,6 @@ model Ticket {
 
   issueType   IssueType? @relation(fields: [issueTypeId], references: [id], onDelete: SetNull)
   issueTypeId String? // optional; goes null if issue type is deleted
-  otherIssue  String? // filled when issueType.isOther = true
 
   // MANDATORY — every ticket must have a job type; cannot be null
   jobType      JobType @relation(fields: [jobTypeId], references: [id], onDelete: Restrict)

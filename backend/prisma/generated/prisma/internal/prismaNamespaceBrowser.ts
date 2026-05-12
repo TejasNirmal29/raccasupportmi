@@ -261,7 +261,6 @@ export const TicketScalarFieldEnum = {
   productCategoryId: 'productCategoryId',
   otherProduct: 'otherProduct',
   issueTypeId: 'issueTypeId',
-  otherIssue: 'otherIssue',
   jobTypeId: 'jobTypeId',
   otherJobType: 'otherJobType',
   serialNumber: 'serialNumber',

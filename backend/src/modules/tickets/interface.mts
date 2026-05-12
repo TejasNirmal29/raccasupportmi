@@ -34,7 +34,6 @@ export interface ITicket {
   // ── Issue type ────────────────────────────────────────────────────────────
   issueTypeId: string | null;
   issueType: { id: string; name: string } | null;
-  otherIssue: string | null;
 
   // ── Job type (mandatory) ──────────────────────────────────────────────────
   jobTypeId: string;
@@ -111,7 +110,6 @@ export interface CreateTicketData {
   productCategoryId: string;
   otherProduct?: string | null;
   issueTypeId?: string | null;
-  otherIssue?: string | null;
   jobTypeId: string;
   serialNumber?: string | null;
   warrantyId?: string | null;
@@ -137,7 +135,6 @@ export interface UpdateTicketData {
   secondaryPhone?: string | null;
   serialNumber?: string | null;
   issueTypeId?: string | null;
-  otherIssue?: string | null;
   jobTypeId?: string;
   otherProduct?: string | null;
   technicianId?: string | null;

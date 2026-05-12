@@ -238,7 +238,6 @@ export default function TechnicianCreateTicket() {
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [selectedCategoryId, setSelectedCategoryId] = useState(null);
   const [isOtherCategory, setIsOtherCategory] = useState(false);
-  const [isOtherIssue, setIsOtherIssue] = useState(false);
   const [isOtherJobType, setIsOtherJobType] = useState(false);
   const [serial, setSerial] = useState("");
   const [debouncedSerial] = useDebounce(serial, 600);
@@ -317,15 +316,8 @@ export default function TechnicianCreateTicket() {
     setIsOtherCategory(!!opt?.isOther);
     form.setFieldsValue({
       issueTypeId: undefined,
-      otherIssue: undefined,
       otherProduct: undefined,
     });
-    setIsOtherIssue(false);
-  };
-
-  const handleIssueTypeChange = (_, opt) => {
-    setIsOtherIssue(!!opt?.isOther);
-    form.setFieldValue("otherIssue", undefined);
   };
 
   const handleSerialChange = (e) => {
@@ -342,7 +334,6 @@ export default function TechnicianCreateTicket() {
         productCategoryId: values.productCategoryId,
         jobTypeId: values.jobTypeId,
         issueTypeId: values.issueTypeId || undefined,
-        otherIssue: values.otherIssue || undefined,
         otherProduct: values.otherProduct || undefined,
         otherJobType: values.otherJobType || undefined,
         serialNumber: values.serialNumber || undefined,
@@ -526,28 +517,26 @@ export default function TechnicianCreateTicket() {
                         : "Select category first"
                     }
                     options={issueTypeOptions}
-                    onChange={handleIssueTypeChange}
                     disabled={!selectedCategoryId}
                   />
                 </Form.Item>
               </Col>
 
-              {/* Other Issue — shown only when issueType isOther */}
-              {isOtherIssue && (
-                <Col xs={24} md={12}>
-                  <Form.Item
-                    name="otherIssue"
-                    label="Specify Issue"
-                    rules={[{ required: true, message: "Required" }]}
-                  >
-                    <Input
-                      size="large"
-                      placeholder="Describe the specific issue..."
-                      style={{ borderRadius: 8 }}
-                    />
-                  </Form.Item>
-                </Col>
-              )}
+              <Col span={24}>
+                <Form.Item
+                  name="issueBrief"
+                  label="Issue Summary"
+                  rules={[{ required: true }, { min: 5 }, { max: 100 }]}
+                >
+                  <Input
+                    size="large"
+                    placeholder="e.g., AC not cooling"
+                    maxLength={100}
+                    showCount
+                    style={{ borderRadius: 8 }}
+                  />
+                </Form.Item>
+              </Col>
 
               {/* Serial Number + inline warranty result */}
               <Col xs={24} md={12}>
@@ -633,21 +622,6 @@ export default function TechnicianCreateTicket() {
             {/* 3 ── Issue Details ────────────────────────────────────────────── */}
             <SectionLabel>Issue Details</SectionLabel>
             <Row gutter={16}>
-              <Col span={24}>
-                <Form.Item
-                  name="issueBrief"
-                  label="Issue Summary"
-                  rules={[{ required: true }, { min: 5 }, { max: 100 }]}
-                >
-                  <Input
-                    size="large"
-                    placeholder="e.g., AC not cooling"
-                    maxLength={100}
-                    showCount
-                    style={{ borderRadius: 8 }}
-                  />
-                </Form.Item>
-              </Col>
               <Col xs={24} md={12}>
                 <Form.Item name="priority" label="Priority">
                   <Select size="large">
