@@ -14,14 +14,15 @@ import type {
 } from "./dto.mts";
 
 function getParsedParams<T>(req: Request): T {
-  return (((req as AuthRequest).parsedParams ?? req.parsedParams) as unknown) as T;
+  return ((req as AuthRequest).parsedParams ??
+    req.parsedParams) as unknown as T;
 }
 function getParsedQuery<T>(req: Request): T {
-  return (((req as AuthRequest).parsedQuery ?? req.parsedQuery) as unknown) as T;
+  return ((req as AuthRequest).parsedQuery ?? req.parsedQuery) as unknown as T;
 }
 function getParsedBody<T>(req: Request): T {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return ((((req as any).parsedBody as T | undefined) ?? req.body) as T);
+  return (((req as any).parsedBody as T | undefined) ?? req.body) as T;
 }
 
 class TicketController {

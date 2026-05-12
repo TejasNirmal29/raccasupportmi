@@ -210,11 +210,12 @@ model User {
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 
-  createdTickets    Ticket[]       @relation("TicketCreatedByUser")
-  assignedTickets   Ticket[]       @relation("TicketAssignedBy")
-  auditLogs         AuditLog[]     @relation("AuditPerformedByUser")
-  notifications     Notification[] @relation("NotificationRecipient")
-  createdWarranties Warranty[]     @relation("WarrantyCreatedByUser")
+  createdTickets    Ticket[]           @relation("TicketCreatedByUser")
+  assignedTickets   Ticket[]           @relation("TicketAssignedBy")
+  ticketAssignments TicketAssignment[] @relation("TicketAssignmentAssignedBy")
+  auditLogs         AuditLog[]         @relation("AuditPerformedByUser")
+  notifications     Notification[]     @relation("NotificationRecipient")
+  createdWarranties Warranty[]         @relation("WarrantyCreatedByUser")
 
   // Expense relations
   submittedExpenses     ExpenseReport[] @relation("ExpenseSubmittedByUser")
@@ -251,6 +252,7 @@ model Technician {
   updatedAt    DateTime  @updatedAt
 
   assignedTickets   Ticket[]           @relation("TicketTechnician") // tickets assigned to this tech
+  ticketAssignments TicketAssignment[]
   createdTickets    Ticket[]           @relation("TicketCreatedByTech") // tickets this tech raised
   createdWarranties Warranty[]         @relation("WarrantyCreatedByTech")
   clockLogs         ClockLog[]
@@ -588,9 +590,10 @@ model Ticket {
   updatedAt DateTime  @updatedAt
   closedAt  DateTime? // null = ticket is still open
 
-  statusHistory TicketStatusHistory[]
-  escalations   TicketEscalation[]
-  auditLogs     AuditLog[]
+  ticketAssignments TicketAssignment[]
+  statusHistory     TicketStatusHistory[]
+  escalations       TicketEscalation[]
+  auditLogs         AuditLog[]
 
   @@index([closedAt])
   @@index([source])
@@ -609,6 +612,26 @@ model Ticket {
   @@index([technicianId, status, createdAt(sort: Desc)]) // tech workload view
   @@index([customerId, source, createdAt(sort: Desc)]) // customer ticket history
   @@map("tickets")
+}
+
+// ─── Ticket Assignment ───────────────────────────────────────────────────────
+// Join table for assigning multiple technicians to the same ticket.
+// The legacy Ticket.technicianId stays in place for compatibility and primary-tech views.
+model TicketAssignment {
+  id           String     @id @default(cuid())
+  ticket       Ticket     @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  ticketId     String
+  technician   Technician @relation(fields: [technicianId], references: [id], onDelete: Cascade)
+  technicianId String
+  assignedById String?
+  assignedBy   User?      @relation("TicketAssignmentAssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
+  assignedAt   DateTime   @default(now())
+
+  @@unique([ticketId, technicianId])
+  @@index([ticketId])
+  @@index([technicianId])
+  @@index([assignedAt(sort: Desc)])
+  @@map("ticket_assignments")
 }
 
 // ─── Ticket Status History ────────────────────────────────────────────────────

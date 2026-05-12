@@ -229,6 +229,7 @@ class AuthService {
         techId: tech.techId,
         name: tech.fullName,
         role: tech.role,
+
       },
       clockedIn,
     };

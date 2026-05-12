@@ -102,6 +102,8 @@ jobs:
           RATE_LIMIT_MAX=500
           AUTH_RATE_LIMIT_MAX=250
 
+          HELPDESK_EMAIL=tejasnirmal252@gmail.com
+
           GITHUB_REPOSITORY_OWNER="$OWNER_LOWER"
           ENVEOF
           chmod 644 .deploy/.env.staging

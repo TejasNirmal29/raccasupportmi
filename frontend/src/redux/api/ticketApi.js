@@ -52,12 +52,12 @@ export const ticketApi = baseApi.injectEndpoints({
     }),
 
     // ── Assign technician (SUPER_ADMIN only) ───────────────────────────────────
-    // PATCH /tickets/:id/assign  — body: { technicianId }
+    // PATCH /tickets/:id/assign  — body: { technicianIds: [...] } or { technicianId }
     assignTechnician: builder.mutation({
-      query: ({ id, technicianId }) => ({
+      query: ({ id, technicianId, technicianIds }) => ({
         url: `/tickets/${id}/assign`,
         method: "PATCH",
-        body: { technicianId },
+        body: technicianIds ? { technicianIds } : { technicianId },
       }),
       invalidatesTags: (result, error, { id }) => [
         "Tickets",

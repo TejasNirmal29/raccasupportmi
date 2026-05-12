@@ -4,6 +4,7 @@ import HttpResponse from "@/utils/response.mts";
 import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
 import { TechnicianFilters } from "./interface.mts";
 import { AppError } from "@/middlewares/error.middleware.mjs";
+import type { UpdateTechnicianProfileDtoType } from "./dto.mts";
 
 class TechnicianController {
   getOptions = async (req: Request, res: Response) => {
@@ -47,6 +48,23 @@ class TechnicianController {
       req.ip,
     );
     HttpResponse.ok(res, data, "Technician updated");
+  };
+
+  updateProfile = async (req: Request, res: Response) => {
+    const user = (req as AuthRequest).user;
+    const data = await technicianService.updateProfile(
+      user.id,
+      req.body as UpdateTechnicianProfileDtoType,
+      user,
+      req.ip,
+    );
+    HttpResponse.ok(res, data, "Profile updated successfully");
+  };
+
+  getProfile = async (req: Request, res: Response) => {
+    const user = (req as AuthRequest).user;
+    const data = await technicianService.getById(user.id);
+    HttpResponse.ok(res, data, "Profile fetched");
   };
 
   delete = async (req: Request, res: Response) => {

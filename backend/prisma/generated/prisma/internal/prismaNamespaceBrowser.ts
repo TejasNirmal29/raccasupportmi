@@ -63,6 +63,7 @@ export const ModelName = {
   JobType: 'JobType',
   Warranty: 'Warranty',
   Ticket: 'Ticket',
+  TicketAssignment: 'TicketAssignment',
   TicketStatusHistory: 'TicketStatusHistory',
   TicketEscalation: 'TicketEscalation',
   AuditLog: 'AuditLog',
@@ -284,6 +285,17 @@ export const TicketScalarFieldEnum = {
 } as const
 
 export type TicketScalarFieldEnum = (typeof TicketScalarFieldEnum)[keyof typeof TicketScalarFieldEnum]
+
+
+export const TicketAssignmentScalarFieldEnum = {
+  id: 'id',
+  ticketId: 'ticketId',
+  technicianId: 'technicianId',
+  assignedById: 'assignedById',
+  assignedAt: 'assignedAt'
+} as const
+
+export type TicketAssignmentScalarFieldEnum = (typeof TicketAssignmentScalarFieldEnum)[keyof typeof TicketAssignmentScalarFieldEnum]
 
 
 export const TicketStatusHistoryScalarFieldEnum = {

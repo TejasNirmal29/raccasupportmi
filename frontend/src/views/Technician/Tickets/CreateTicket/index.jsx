@@ -1,5 +1,6 @@
 // src/views/Technician/Tickets/CreateTicket.jsx
 import React, { useMemo, useState, useEffect } from "react";
+import { useSelector } from "react-redux";
 import {
   Form,
   Input,
@@ -327,6 +328,8 @@ export default function TechnicianCreateTicket() {
     if (!val) setWarrantyResult(null);
   };
 
+  const user = useSelector((state) => state.AUTH?.user);
+
   const onFinish = async (values) => {
     try {
       await createTicket({
@@ -342,9 +345,12 @@ export default function TechnicianCreateTicket() {
         priority: values.priority,
         serviceLocation: values.serviceLocation || undefined,
         secondaryPhone: values.secondaryPhone || undefined,
-        // technicianId omitted — backend sets actor.id as technician for TECHNICIAN role
+        technicianIds: user?.id ? [user.id] : undefined,
       }).unwrap();
-      notify("success", { message: "Ticket raised successfully" });
+      notify("success", {
+        message: "Ticket raised successfully",
+        description: "Redirecting to My Calls...",
+      });
       navigate("/technician/all-calls");
     } catch (err) {
       notify("error", {

@@ -30,6 +30,8 @@ export const CreateTicketDto = z.object({
   serviceLocation: z.string().max(200).trim().optional(),
 
   technicianId: cuidField("technicianId").optional(),
+  // Multiple technicians assignment on creation
+  technicianIds: z.array(cuidField("technicianId")).optional(),
 });
 
 export type CreateTicketDtoType = z.infer<typeof CreateTicketDto>;
@@ -65,9 +67,21 @@ export const UpdateTicketDto = z
 export type UpdateTicketDtoType = z.infer<typeof UpdateTicketDto>;
 
 // ─── Assign technician (SUPER_ADMIN) ─────────────────────────────────────────
-export const AssignTechnicianDto = z.object({
-  technicianId: cuidField("technicianId"),
-});
+// Accepts either single technicianId (backwards compat) or array technicianIds
+export const AssignTechnicianDto = z
+  .object({
+    technicianId: cuidField("technicianId").optional(),
+    technicianIds: z.array(cuidField("technicianId")).optional(),
+  })
+  .refine(
+    (data) =>
+      data.technicianId ||
+      (data.technicianIds && data.technicianIds.length > 0),
+    {
+      message:
+        "Must provide either technicianId or non-empty technicianIds array",
+    },
+  );
 export type AssignTechnicianDtoType = z.infer<typeof AssignTechnicianDto>;
 
 // ─── Update status (PENDING / PARTIAL_DONE only — DONE via close endpoint) ───

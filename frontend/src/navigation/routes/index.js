@@ -15,6 +15,7 @@ import superAdminReportRoutes from "./SuperAdmin/report";
 import reminderRoutes from "./Technician/reminder";
 import warrantyRoutes from "./SuperAdmin/warranty.";
 import technicianExpenseRoutes from "./Technician/expense";
+import technicianProfileRoutes from "./Technician/profile";
 
 const routes = [
   ...pagesRoutes,
@@ -33,6 +34,7 @@ const routes = [
   ...reminderRoutes,
   ...warrantyRoutes,
   ...technicianExpenseRoutes,
+  ...technicianProfileRoutes,
   ...superAdminExpenseRoutes,
 ];
 

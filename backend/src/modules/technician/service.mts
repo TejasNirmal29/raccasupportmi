@@ -7,6 +7,7 @@ import technicianRepository from "./repository.mts";
 import type {
   CreateTechnicianDtoType,
   UpdateTechnicianDtoType,
+  UpdateTechnicianProfileDtoType,
   TechnicianListQueryDtoType,
   BulkCreateTechnicianDtoType,
   BulkSendCredentialsDtoType,
@@ -118,6 +119,56 @@ class TechnicianService {
       actorName: actor.name,
       actorType: ActorType.USER,
       detail: { fields: Object.keys(dto) },
+      ipAddress: ip,
+    }).catch(console.error);
+
+    return updated;
+  }
+
+  async updateProfile(
+    id: string,
+    dto: UpdateTechnicianProfileDtoType,
+    actor: JWTPayload,
+    ip?: string,
+  ) {
+    // Only allow technicians to update their own profile
+    if (actor.role === "TECHNICIAN" && actor.id !== id) {
+      throw new AppError("You can only update your own profile", 403);
+    }
+
+    const tech = await this.getById(id);
+
+    // Check for email/phone conflicts (excluding self)
+    if (dto.email || dto.phone) {
+      const conflict = await technicianRepository.findByEmailOrPhone(
+        dto.email ?? tech.email,
+        dto.phone ?? tech.phone,
+        id,
+      );
+      if (conflict) throw new AppError("Email or phone already in use", 409);
+    }
+
+    const updateData: Prisma.TechnicianUpdateInput = {
+      ...(dto.fullName !== undefined && { fullName: dto.fullName }),
+      ...(dto.phone !== undefined && { phone: dto.phone }),
+      ...(dto.email !== undefined && { email: dto.email }),
+      ...(dto.city !== undefined && { city: dto.city }),
+      ...(dto.address !== undefined && { address: dto.address ?? null }),
+      ...(dto.dob !== undefined && { dob: dto.dob ?? null }),
+      ...(dto.panNumber !== undefined && { panNumber: dto.panNumber ?? null }),
+      ...(dto.joinDate !== undefined && { joinDate: dto.joinDate }),
+    };
+
+    const updated = await technicianRepository.update(id, updateData);
+
+    void AuditService.log({
+      action: AuditAction.TECHNICIAN_UPDATED,
+      entityType: "Technician",
+      entityId: id,
+      actorName: actor.name,
+      actorType:
+        actor.role === "TECHNICIAN" ? ActorType.TECHNICIAN : ActorType.USER,
+      detail: { fields: Object.keys(dto), selfUpdate: actor.id === id },
       ipAddress: ip,
     }).catch(console.error);
 

@@ -56,8 +56,20 @@ const AppHeader = () => {
     navigate("/auth/logout");
   }, [navigate]);
 
+  const isSuperAdmin = role === "superadmin";
+
   const userDropdown = {
     items: [
+      ...(!isSuperAdmin
+        ? [
+            {
+              key: "profile",
+              icon: <UserOutlined />,
+              label: "My Profile",
+              onClick: () => navigate("/technician/profile"),
+            },
+          ]
+        : []),
       {
         key: "settings",
         icon: <SettingOutlined />,

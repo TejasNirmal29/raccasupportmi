@@ -100,3 +100,24 @@ export const BulkSendCredentialsDto = z.object({
 });
 
 export type BulkSendCredentialsDtoType = z.infer<typeof BulkSendCredentialsDto>;
+
+// ─── Technician self-profile update (TECHNICIAN only) ──────────────────────
+export const UpdateTechnicianProfileDto = z
+  .object({
+    fullName: nameField.optional(),
+    phone: phoneField.optional(),
+    email: emailField.optional(),
+    city: nameField.optional(),
+
+    panNumber: panField.optional().nullable(),
+    address: optionalString,
+    joinDate: z.coerce.date().optional(),
+    dob: z.coerce.date().optional().nullable(),
+  })
+  .refine((d) => Object.values(d).some((v) => v !== undefined), {
+    message: "At least one field must be provided",
+  });
+
+export type UpdateTechnicianProfileDtoType = z.infer<
+  typeof UpdateTechnicianProfileDto
+>;

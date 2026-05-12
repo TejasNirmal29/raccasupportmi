@@ -7,7 +7,7 @@ import mailService from "@/utils/mailer.mts";
 const TECH_HOURS = 4;
 const ADMIN_HOURS = 24;
 const LOCK_KEY = 111_222_333n;
-const HELPDESK_EMAIL = "tejasnirmal252@gmail.com";
+const HELPDESK_EMAIL = process.env.HELPDESK_EMAIL ?? "";
 const REMINDER_SENTINEL = "[REMINDER_EMAIL_SENT]";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -44,7 +44,15 @@ async function run(): Promise<void> {
         createdAt: true,
         technicianId: true,
         technician: {
-          select: { fullName: true, email: true },
+          select: { id: true, fullName: true, email: true },
+        },
+        ticketAssignments: {
+          select: {
+            technicianId: true,
+            technician: {
+              select: { id: true, fullName: true, email: true },
+            },
+          },
         },
         customer: {
           select: { companyName: true },
@@ -57,7 +65,7 @@ async function run(): Promise<void> {
     const ticketIds = tickets.map((t) => t.id);
 
     // ── 2. Load all dedup guards in parallel ──────────────────────────────
-    const [sentTechNotifIds, sentReminderEmailIds, sentAdminIds, adminUsers] =
+    const [sentTechNotifKeys, sentReminderEmailIds, sentAdminIds, adminUsers] =
       await Promise.all([
         // Guard: in-app notification already sent to technician
         prisma.techNotification
@@ -67,9 +75,9 @@ async function run(): Promise<void> {
               type: NotificationType.TICKET_CREATED,
               title: { not: { startsWith: REMINDER_SENTINEL } },
             },
-            select: { entityId: true },
+            select: { entityId: true, recipientId: true },
           })
-          .then((r) => new Set(r.map((x) => x.entityId))),
+          .then((r) => new Set(r.map((x) => `${x.entityId}|${x.recipientId}`))),
 
         // Guard: reminder email already sent (sentinel row exists)
         prisma.techNotification
@@ -110,32 +118,42 @@ async function run(): Promise<void> {
     const emailTasks: Promise<void>[] = [];
 
     for (const ticket of tickets) {
-      const age = Math.floor(hoursElapsed(ticket.createdAt));
+      const age = hoursElapsed(ticket.createdAt);
+      const assignedTechnicians = ticket.ticketAssignments.length
+        ? ticket.ticketAssignments.map((assignment) => assignment.technician)
+        : ticket.technician
+          ? [ticket.technician]
+          : [];
 
       // 4h: in-app notification to technician
-      if (
-        age >= TECH_HOURS &&
-        ticket.technicianId &&
-        !sentTechNotifIds.has(ticket.id)
-      ) {
-        techNotifData.push({
-          type: NotificationType.TICKET_CREATED,
-          title: `Open Ticket Reminder — ${ticket.ticketNo}`,
-          body: `Ticket ${ticket.ticketNo} (${ticket.issueBrief}) has been open for ${age}h. Please update the status.`,
-          recipientId: ticket.technicianId,
-          entityType: "Ticket",
-          entityId: ticket.id,
-        });
+      if (age >= TECH_HOURS && assignedTechnicians.length) {
+        for (const technician of assignedTechnicians) {
+          const key = `${ticket.id}|${technician.id}`;
+          if (sentTechNotifKeys.has(key)) continue;
+
+          techNotifData.push({
+            type: NotificationType.TICKET_CREATED,
+            title: `Open Ticket Reminder — ${ticket.ticketNo}`,
+            body: `Ticket ${ticket.ticketNo} (${ticket.issueBrief}) has been open for ${age}h. Please update the status.`,
+            recipientId: technician.id,
+            entityType: "Ticket",
+            entityId: ticket.id,
+          });
+        }
       }
 
       // 4h: reminder email to technician + helpdesk
       if (
         age >= TECH_HOURS &&
-        ticket.technicianId &&
-        ticket.technician?.email &&
+        assignedTechnicians.length &&
         !sentReminderEmailIds.has(ticket.id)
       ) {
-        const recipients = [ticket.technician.email, HELPDESK_EMAIL];
+        const recipients = Array.from(
+          new Set([
+            ...assignedTechnicians.map((technician) => technician.email),
+            HELPDESK_EMAIL,
+          ]),
+        );
 
         // Raw promise — NO .catch() so Promise.allSettled sees real failures
         emailTasks.push(
@@ -143,7 +161,9 @@ async function run(): Promise<void> {
             ticketNo: ticket.ticketNo,
             issueBrief: ticket.issueBrief,
             companyName: ticket.customer?.companyName ?? "—",
-            technicianName: ticket.technician.fullName,
+            technicianName: assignedTechnicians
+              .map((technician) => technician.fullName)
+              .join(", "),
             hoursElapsed: age,
           }),
         );
@@ -154,7 +174,7 @@ async function run(): Promise<void> {
           type: NotificationType.TICKET_CREATED,
           title: `${REMINDER_SENTINEL} ${ticket.ticketNo}`,
           body: `Reminder email dispatched at ${age}h to ${recipients.join(", ")}.`,
-          recipientId: ticket.technicianId,
+          recipientId: assignedTechnicians[0]?.id ?? "",
           entityType: "Ticket",
           entityId: ticket.id,
         });

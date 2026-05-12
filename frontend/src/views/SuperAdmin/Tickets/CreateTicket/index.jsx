@@ -83,7 +83,6 @@ const SectionLabel = ({ children }) => (
   </p>
 );
 
-
 const InfoChip = ({ icon, label, value }) => (
   <div
     style={{
@@ -366,7 +365,10 @@ export default function AdminCreateTicket() {
         priority: values.priority,
         serviceLocation: values.serviceLocation || undefined,
         secondaryPhone: values.secondaryPhone || undefined,
-        technicianId: values.technicianId || undefined,
+        technicianIds:
+          values.technicianIds && values.technicianIds.length > 0
+            ? values.technicianIds
+            : undefined,
       }).unwrap();
       notify("success", {
         message: "Ticket created successfully",
@@ -704,12 +706,13 @@ export default function AdminCreateTicket() {
             <SectionLabel>Assignment & Contact</SectionLabel>
             <Row gutter={16}>
               <Col xs={24} md={12}>
-                <Form.Item name="technicianId" label="Assign Technician">
+                <Form.Item name="technicianIds" label="Assign Technician(s)">
                   <Select
                     size="large"
                     showSearch
                     allowClear
-                    placeholder="Optional — assign later"
+                    mode="multiple"
+                    placeholder="Select one or more technicians (optional)"
                     options={techOptions}
                   />
                 </Form.Item>
@@ -738,14 +741,7 @@ export default function AdminCreateTicket() {
 
             {/* Actions */}
             <div
-              style={{
-                display: "flex",
-                justifyContent: "flex-end",
-                gap: 12,
-                marginTop: 32,
-                borderTop: "1px solid #f3f4f6",
-                paddingTop: 24,
-              }}
+              style={{ display: "flex", gap: 12, justifyContent: "flex-end" }}
             >
               <Button
                 size="large"

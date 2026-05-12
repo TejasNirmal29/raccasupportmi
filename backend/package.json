@@ -5,7 +5,8 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "build": "esbuild src/index.mts --bundle --platform=node --format=esm --target=node20 --packages=external --sourcemap --outfile=dist/index.mjs && esbuild prisma/seed.mts --bundle --platform=node --format=esm --target=node20 --packages=external --outfile=dist/seed.mjs",
+    "build": "esbuild src/index.mts --bundle --platform=node --format=esm --target=node20 --packages=external --sourcemap --outfile=dist/index.mjs && esbuild prisma/seed.mts --bundle --platform=node --format=esm --target=node20 --packages=external --outfile=dist/seed.mjs && esbuild prisma/backfill-ticket-assignments.mts --bundle --platform=node --format=esm --target=node20 --packages=external --outfile=dist/backfill-ticket-assignments.mjs",
+    "build:production": "esbuild src/index.mts --bundle --platform=node --format=esm --target=node20 --packages=external --minify --outfile=dist/index.mjs && esbuild prisma/seed.mts --bundle --platform=node --format=esm --target=node20 --packages=external --minify --outfile=dist/seed.mjs && esbuild prisma/backfill-ticket-assignments.mts --bundle --platform=node --format=esm --target=node20 --packages=external --minify --outfile=dist/backfill-ticket-assignments.mjs",
     "typecheck": "tsc --noEmit",
     "dev": "nodemon",
     "start": "node dist/index.mjs",
@@ -30,7 +31,11 @@
     "generate:production": "dotenv -e .env.production -- prisma generate",
     "db:setup:production": "dotenv -e .env.production -- prisma migrate deploy && dotenv -e .env.production -- prisma generate && dotenv -e .env.production -- prisma db seed",
     "start:docker": "prisma migrate deploy && node dist/index.mjs",
-    "seed": "node dist/seed.mjs"
+    "seed": "node dist/seed.mjs",
+    "backfill:ticket-assignments:dev": "dotenv -e .env.development -- tsx prisma/backfill-ticket-assignments.mts",
+    "backfill:ticket-assignments:dev:dry": "dotenv -e .env.development -- tsx prisma/backfill-ticket-assignments.mts --dry-run",
+    "backfill:ticket-assignments:staging": "dotenv -e .env.staging -- tsx prisma/backfill-ticket-assignments.mts",
+    "backfill:ticket-assignments:production": "dotenv -e .env.production -- tsx prisma/backfill-ticket-assignments.mts"
   },
   "author": "",
   "license": "ISC",
