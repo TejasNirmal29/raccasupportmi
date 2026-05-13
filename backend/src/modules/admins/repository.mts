@@ -10,6 +10,7 @@ export const adminSelect = {
   role: true,
   superAdminLevel: true,
   isSystemAdmin: true,
+  dob: true,
   isActive: true,
   createdAt: true,
   updatedAt: true,

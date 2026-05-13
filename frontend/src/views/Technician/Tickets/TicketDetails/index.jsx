@@ -209,7 +209,6 @@ export default function TechnicianTicketView() {
       ),
       icon: <EnvironmentOutlined />,
     },
-
     {
       key: "partial",
       label: "Mark Partial Done",
@@ -367,18 +366,6 @@ export default function TechnicianTicketView() {
                   <Text type="secondary" italic>
                     No description provided.
                   </Text>
-                )}
-                {ticket.secondaryPhone && (
-                  <>
-                    <Divider style={{ margin: "12px 0" }} />
-                    <Flex align="center" gap={8}>
-                      <PhoneOutlined style={{ color: BRAND }} />
-                      <Text style={{ fontSize: 13 }}>
-                        On-site Contact:{" "}
-                        <Text strong>{ticket.secondaryPhone}</Text>
-                      </Text>
-                    </Flex>
-                  </>
                 )}
               </SCard>
 
@@ -612,54 +599,15 @@ export default function TechnicianTicketView() {
                       fontSize: 16,
                     }}
                   >
-                    {ticket.customer?.pocName?.[0]?.toUpperCase()}
+                    {ticket.customer?.companyName?.[0]?.toUpperCase()}
                   </Avatar>
                   <div>
                     <Text strong style={{ display: "block", fontSize: 14 }}>
-                      {ticket.customer?.pocName}
-                    </Text>
-                    <Text type="secondary" style={{ fontSize: 12 }}>
                       {ticket.customer?.companyName}
                     </Text>
-                    {ticket.customer?.category && (
-                      <Tag
-                        color="blue"
-                        style={{ borderRadius: 20, fontSize: 10, marginTop: 4 }}
-                      >
-                        {ticket.customer.category.name}
-                      </Tag>
-                    )}
                   </div>
                 </Flex>
-                <Space direction="vertical" size={6} style={{ width: "100%" }}>
-                  <Flex align="center" gap={8}>
-                    <PhoneOutlined style={{ color: BRAND, fontSize: 12 }} />
-                    <Text style={{ fontSize: 13 }}>
-                      {ticket.customer?.pocPhone}
-                    </Text>
-                  </Flex>
-                  <Flex align="center" gap={8}>
-                    <MailOutlined style={{ color: BRAND, fontSize: 12 }} />
-                    <Text style={{ fontSize: 13 }}>
-                      {ticket.customer?.pocEmail}
-                    </Text>
-                  </Flex>
-                  {ticket.customer?.gmapLink && (
-                    <Flex align="center" gap={8}>
-                      <EnvironmentOutlined
-                        style={{ color: BRAND, fontSize: 12 }}
-                      />
-                      <a
-                        href={ticket.customer.gmapLink}
-                        target="_blank"
-                        rel="noreferrer"
-                        style={{ fontSize: 13, color: BRAND }}
-                      >
-                        View on Map
-                      </a>
-                    </Flex>
-                  )}
-                </Space>
+                {/* Technician view intentionally hides POC phone, email and map links */}
               </SCard>
 
               {/* Ticket Info */}

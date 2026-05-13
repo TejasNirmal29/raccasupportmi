@@ -1,9 +1,17 @@
 import { Router } from "express";
 import controller from "./controller.mts";
-import authMiddleware, { requireRole, requireSystemAdmin } from "@/middlewares/authMiddleware.mts";
+import authMiddleware, {
+  requireRole,
+  requireSystemAdmin,
+} from "@/middlewares/authMiddleware.mts";
 import { validate } from "@/lib/validator.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
-import { CreateAdminDto, UpdateAdminDto, AdminListQueryDto, IdParamDto } from "./dto.mts";
+import {
+  CreateAdminDto,
+  UpdateAdminDto,
+  AdminListQueryDto,
+  IdParamDto,
+} from "./dto.mts";
 
 const router = Router();
 router.use(authMiddleware);
@@ -30,7 +38,6 @@ router.get(
 
 router.patch(
   "/:id",
-  requireSystemAdmin,
   validate(IdParamDto, "params"),
   validate(UpdateAdminDto),
   asyncHandler(controller.update),

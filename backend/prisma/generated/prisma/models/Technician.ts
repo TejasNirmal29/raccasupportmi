@@ -661,10 +661,6 @@ export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type TechnicianCreateNestedOneWithoutClockLogsInput = {
   create?: Prisma.XOR<Prisma.TechnicianCreateWithoutClockLogsInput, Prisma.TechnicianUncheckedCreateWithoutClockLogsInput>
   connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutClockLogsInput

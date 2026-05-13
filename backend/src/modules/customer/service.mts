@@ -27,6 +27,14 @@ class CustomerService {
     return customerRepository.searchCustomers(q, limit);
   }
 
+  // Lightweight search for technicians: only id + companyName
+  async searchCustomersLite(
+    q: string,
+    limit: number,
+  ): Promise<{ id: string; companyName: string }[]> {
+    return customerRepository.searchCustomersLite(q, limit);
+  }
+
   // ─── Helpers ──────────────────────────────────────────────────────────────
   private async ensureExists(id: string): Promise<ICustomer> {
     const customer = await customerRepository.findById(id);

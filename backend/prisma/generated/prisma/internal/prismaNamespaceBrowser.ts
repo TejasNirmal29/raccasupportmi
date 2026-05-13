@@ -105,6 +105,7 @@ export const UserScalarFieldEnum = {
   role: 'role',
   superAdminLevel: 'superAdminLevel',
   isSystemAdmin: 'isSystemAdmin',
+  dob: 'dob',
   isActive: 'isActive',
   tokenVersion: 'tokenVersion',
   createdAt: 'createdAt',

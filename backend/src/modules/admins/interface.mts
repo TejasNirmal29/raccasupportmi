@@ -8,6 +8,7 @@ export interface IAdmin {
   role: Role;
   superAdminLevel: SuperAdminLevel | null;
   isSystemAdmin: boolean;
+  dob: Date | null;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;

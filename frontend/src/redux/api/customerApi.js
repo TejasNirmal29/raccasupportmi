@@ -14,6 +14,15 @@ export const customerApi = baseApi.injectEndpoints({
       providesTags: ["Customers"],
     }),
 
+    searchCustomersLite: builder.query({
+      query: (params) => ({
+        url: "/customers/search-lite",
+        method: "GET",
+        params,
+      }),
+      providesTags: ["Customers"],
+    }),
+
     getCustomerOptions: builder.query({
       query: () => ({ url: "/customers/options", method: "GET" }),
       providesTags: ["Customers"],
@@ -83,6 +92,7 @@ export const customerApi = baseApi.injectEndpoints({
 export const {
   useListCustomersQuery,
   useSearchCustomersQuery,
+  useSearchCustomersLiteQuery,
   useGetCustomerOptionsQuery,
   useGetCustomerQuery,
   useGetCustomerCategoryOptionsQuery,

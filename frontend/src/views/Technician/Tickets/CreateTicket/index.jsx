@@ -328,7 +328,7 @@ export default function TechnicianCreateTicket() {
     if (!val) setWarrantyResult(null);
   };
 
-  const user = useSelector((state) => state.AUTH?.user);
+  const user = useSelector((state) => state.auth?.user ?? state.AUTH?.user);
 
   const onFinish = async (values) => {
     try {
@@ -392,79 +392,10 @@ export default function TechnicianCreateTicket() {
               <CustomerSearchSelect
                 onSelect={(id, customer) => {
                   setSelectedCustomer(customer);
-                  form.setFieldValue("serviceLocation", customer?.city || "");
                   if (serial) setWarrantyResult(null);
                 }}
               />
             </Form.Item>
-
-            {selectedCustomer && (
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-                  gap: 10,
-                  marginBottom: 8,
-                }}
-              >
-                <InfoChip
-                  icon={<UserOutlined />}
-                  label="POC Name"
-                  value={selectedCustomer.pocName}
-                />
-                <InfoChip
-                  icon={<PhoneOutlined />}
-                  label="Phone"
-                  value={selectedCustomer.pocPhone}
-                />
-                <InfoChip
-                  icon={<MailOutlined />}
-                  label="Email"
-                  value={selectedCustomer.pocEmail}
-                />
-                <InfoChip
-                  icon={<BarcodeOutlined />}
-                  label="Customer ID"
-                  value={selectedCustomer.customerId}
-                />
-                <InfoChip
-                  icon={<EnvironmentOutlined />}
-                  label="City"
-                  value={selectedCustomer.city}
-                />
-                <InfoChip
-                  icon={<span style={{ fontWeight: 600 }}>🏷️</span>}
-                  label="Company Name"
-                  value={selectedCustomer.companyName}
-                />
-                <InfoChip
-                  label="Customer Category"
-                  value={selectedCustomer.category?.name}
-                />
-                <InfoChip
-                  label="Customer Type"
-                  value={selectedCustomer.customerType?.name}
-                />
-                <div
-                  title={
-                    selectedCustomer.productCategories
-                      ?.map((pc) => pc.name)
-                      .join(", ") || "—"
-                  }
-                >
-                  <InfoChip
-                    label="Product Categories"
-                    value={
-                      selectedCustomer.productCategories
-                        ?.map((pc) => pc.name)
-                        .join(", ") || "—"
-                    }
-                  />
-                </div>
-              </div>
-            )}
-
-            <HR />
 
             {/* 2 ── Product & Issue ─────────────────────────────────────────── */}
             <SectionLabel>Product & Issue</SectionLabel>

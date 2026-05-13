@@ -205,6 +205,7 @@ model User {
   role            Role             @default(SUPER_ADMIN)
   superAdminLevel SuperAdminLevel?
   isSystemAdmin   Boolean          @default(false)
+  dob             DateTime?        @db.Date // date of birth stored as DATE only, optional
   isActive        Boolean          @default(true)
   tokenVersion    Int              @default(0)
   createdAt       DateTime         @default(now())

@@ -43,6 +43,7 @@ export type UserMinAggregateOutputType = {
   role: $Enums.Role | null
   superAdminLevel: $Enums.SuperAdminLevel | null
   isSystemAdmin: boolean | null
+  dob: Date | null
   isActive: boolean | null
   tokenVersion: number | null
   createdAt: Date | null
@@ -58,6 +59,7 @@ export type UserMaxAggregateOutputType = {
   role: $Enums.Role | null
   superAdminLevel: $Enums.SuperAdminLevel | null
   isSystemAdmin: boolean | null
+  dob: Date | null
   isActive: boolean | null
   tokenVersion: number | null
   createdAt: Date | null
@@ -73,6 +75,7 @@ export type UserCountAggregateOutputType = {
   role: number
   superAdminLevel: number
   isSystemAdmin: number
+  dob: number
   isActive: number
   tokenVersion: number
   createdAt: number
@@ -98,6 +101,7 @@ export type UserMinAggregateInputType = {
   role?: true
   superAdminLevel?: true
   isSystemAdmin?: true
+  dob?: true
   isActive?: true
   tokenVersion?: true
   createdAt?: true
@@ -113,6 +117,7 @@ export type UserMaxAggregateInputType = {
   role?: true
   superAdminLevel?: true
   isSystemAdmin?: true
+  dob?: true
   isActive?: true
   tokenVersion?: true
   createdAt?: true
@@ -128,6 +133,7 @@ export type UserCountAggregateInputType = {
   role?: true
   superAdminLevel?: true
   isSystemAdmin?: true
+  dob?: true
   isActive?: true
   tokenVersion?: true
   createdAt?: true
@@ -230,6 +236,7 @@ export type UserGroupByOutputType = {
   role: $Enums.Role
   superAdminLevel: $Enums.SuperAdminLevel | null
   isSystemAdmin: boolean
+  dob: Date | null
   isActive: boolean
   tokenVersion: number
   createdAt: Date
@@ -268,6 +275,7 @@ export type UserWhereInput = {
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   superAdminLevel?: Prisma.EnumSuperAdminLevelNullableFilter<"User"> | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFilter<"User"> | boolean
+  dob?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   isActive?: Prisma.BoolFilter<"User"> | boolean
   tokenVersion?: Prisma.IntFilter<"User"> | number
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -292,6 +300,7 @@ export type UserOrderByWithRelationInput = {
   role?: Prisma.SortOrder
   superAdminLevel?: Prisma.SortOrderInput | Prisma.SortOrder
   isSystemAdmin?: Prisma.SortOrder
+  dob?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   tokenVersion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -319,6 +328,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   superAdminLevel?: Prisma.EnumSuperAdminLevelNullableFilter<"User"> | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFilter<"User"> | boolean
+  dob?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   isActive?: Prisma.BoolFilter<"User"> | boolean
   tokenVersion?: Prisma.IntFilter<"User"> | number
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -343,6 +353,7 @@ export type UserOrderByWithAggregationInput = {
   role?: Prisma.SortOrder
   superAdminLevel?: Prisma.SortOrderInput | Prisma.SortOrder
   isSystemAdmin?: Prisma.SortOrder
+  dob?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   tokenVersion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -366,6 +377,7 @@ export type UserScalarWhereWithAggregatesInput = {
   role?: Prisma.EnumRoleWithAggregatesFilter<"User"> | $Enums.Role
   superAdminLevel?: Prisma.EnumSuperAdminLevelNullableWithAggregatesFilter<"User"> | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  dob?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   tokenVersion?: Prisma.IntWithAggregatesFilter<"User"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -381,6 +393,7 @@ export type UserCreateInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
   createdAt?: Date | string
@@ -405,6 +418,7 @@ export type UserUncheckedCreateInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
   createdAt?: Date | string
@@ -429,6 +443,7 @@ export type UserUpdateInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -453,6 +468,7 @@ export type UserUncheckedUpdateInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -477,6 +493,7 @@ export type UserCreateManyInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
   createdAt?: Date | string
@@ -492,6 +509,7 @@ export type UserUpdateManyMutationInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -507,6 +525,7 @@ export type UserUncheckedUpdateManyInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -522,6 +541,7 @@ export type UserCountOrderByAggregateInput = {
   role?: Prisma.SortOrder
   superAdminLevel?: Prisma.SortOrder
   isSystemAdmin?: Prisma.SortOrder
+  dob?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   tokenVersion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -541,6 +561,7 @@ export type UserMaxOrderByAggregateInput = {
   role?: Prisma.SortOrder
   superAdminLevel?: Prisma.SortOrder
   isSystemAdmin?: Prisma.SortOrder
+  dob?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   tokenVersion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -556,6 +577,7 @@ export type UserMinOrderByAggregateInput = {
   role?: Prisma.SortOrder
   superAdminLevel?: Prisma.SortOrder
   isSystemAdmin?: Prisma.SortOrder
+  dob?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   tokenVersion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -586,6 +608,10 @@ export type NullableEnumSuperAdminLevelFieldUpdateOperationsInput = {
 
 export type BoolFieldUpdateOperationsInput = {
   set?: boolean
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -743,6 +769,7 @@ export type UserCreateWithoutCreatedWarrantiesInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
   createdAt?: Date | string
@@ -766,6 +793,7 @@ export type UserUncheckedCreateWithoutCreatedWarrantiesInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
   createdAt?: Date | string
@@ -805,6 +833,7 @@ export type UserUpdateWithoutCreatedWarrantiesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -828,6 +857,7 @@ export type UserUncheckedUpdateWithoutCreatedWarrantiesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -851,6 +881,7 @@ export type UserCreateWithoutCreatedTicketsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
   createdAt?: Date | string
@@ -874,6 +905,7 @@ export type UserUncheckedCreateWithoutCreatedTicketsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
   createdAt?: Date | string
@@ -902,6 +934,7 @@ export type UserCreateWithoutAssignedTicketsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
   createdAt?: Date | string
@@ -925,6 +958,7 @@ export type UserUncheckedCreateWithoutAssignedTicketsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
   createdAt?: Date | string
@@ -964,6 +998,7 @@ export type UserUpdateWithoutCreatedTicketsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -987,6 +1022,7 @@ export type UserUncheckedUpdateWithoutCreatedTicketsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1021,6 +1057,7 @@ export type UserUpdateWithoutAssignedTicketsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1044,6 +1081,7 @@ export type UserUncheckedUpdateWithoutAssignedTicketsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1067,6 +1105,7 @@ export type UserCreateWithoutTicketAssignmentsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
   createdAt?: Date | string
@@ -1090,6 +1129,7 @@ export type UserUncheckedCreateWithoutTicketAssignmentsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
   createdAt?: Date | string
@@ -1129,6 +1169,7 @@ export type UserUpdateWithoutTicketAssignmentsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1152,6 +1193,7 @@ export type UserUncheckedUpdateWithoutTicketAssignmentsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1175,6 +1217,7 @@ export type UserCreateWithoutAuditLogsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
   createdAt?: Date | string
@@ -1198,6 +1241,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
   createdAt?: Date | string
@@ -1237,6 +1281,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1260,6 +1305,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1283,6 +1329,7 @@ export type UserCreateWithoutNotificationsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
   createdAt?: Date | string
@@ -1306,6 +1353,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
   createdAt?: Date | string
@@ -1345,6 +1393,7 @@ export type UserUpdateWithoutNotificationsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1368,6 +1417,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1391,6 +1441,7 @@ export type UserCreateWithoutApprovalGivenExpensesInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
   createdAt?: Date | string
@@ -1414,6 +1465,7 @@ export type UserUncheckedCreateWithoutApprovalGivenExpensesInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
   createdAt?: Date | string
@@ -1442,6 +1494,7 @@ export type UserCreateWithoutApprovedExpensesInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
   createdAt?: Date | string
@@ -1465,6 +1518,7 @@ export type UserUncheckedCreateWithoutApprovedExpensesInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
   createdAt?: Date | string
@@ -1493,6 +1547,7 @@ export type UserCreateWithoutSubmittedExpensesInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
   createdAt?: Date | string
@@ -1516,6 +1571,7 @@ export type UserUncheckedCreateWithoutSubmittedExpensesInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
   createdAt?: Date | string
@@ -1555,6 +1611,7 @@ export type UserUpdateWithoutApprovalGivenExpensesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1578,6 +1635,7 @@ export type UserUncheckedUpdateWithoutApprovalGivenExpensesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1612,6 +1670,7 @@ export type UserUpdateWithoutApprovedExpensesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1635,6 +1694,7 @@ export type UserUncheckedUpdateWithoutApprovedExpensesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1669,6 +1729,7 @@ export type UserUpdateWithoutSubmittedExpensesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1692,6 +1753,7 @@ export type UserUncheckedUpdateWithoutSubmittedExpensesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1818,6 +1880,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   role?: boolean
   superAdminLevel?: boolean
   isSystemAdmin?: boolean
+  dob?: boolean
   isActive?: boolean
   tokenVersion?: boolean
   createdAt?: boolean
@@ -1843,6 +1906,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   role?: boolean
   superAdminLevel?: boolean
   isSystemAdmin?: boolean
+  dob?: boolean
   isActive?: boolean
   tokenVersion?: boolean
   createdAt?: boolean
@@ -1858,6 +1922,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   role?: boolean
   superAdminLevel?: boolean
   isSystemAdmin?: boolean
+  dob?: boolean
   isActive?: boolean
   tokenVersion?: boolean
   createdAt?: boolean
@@ -1873,13 +1938,14 @@ export type UserSelectScalar = {
   role?: boolean
   superAdminLevel?: boolean
   isSystemAdmin?: boolean
+  dob?: boolean
   isActive?: boolean
   tokenVersion?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "phone" | "passwordHash" | "role" | "superAdminLevel" | "isSystemAdmin" | "isActive" | "tokenVersion" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "phone" | "passwordHash" | "role" | "superAdminLevel" | "isSystemAdmin" | "dob" | "isActive" | "tokenVersion" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   createdTickets?: boolean | Prisma.User$createdTicketsArgs<ExtArgs>
   assignedTickets?: boolean | Prisma.User$assignedTicketsArgs<ExtArgs>
@@ -1917,6 +1983,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     role: $Enums.Role
     superAdminLevel: $Enums.SuperAdminLevel | null
     isSystemAdmin: boolean
+    dob: Date | null
     isActive: boolean
     tokenVersion: number
     createdAt: Date
@@ -2361,6 +2428,7 @@ export interface UserFieldRefs {
   readonly role: Prisma.FieldRef<"User", 'Role'>
   readonly superAdminLevel: Prisma.FieldRef<"User", 'SuperAdminLevel'>
   readonly isSystemAdmin: Prisma.FieldRef<"User", 'Boolean'>
+  readonly dob: Prisma.FieldRef<"User", 'DateTime'>
   readonly isActive: Prisma.FieldRef<"User", 'Boolean'>
   readonly tokenVersion: Prisma.FieldRef<"User", 'Int'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>

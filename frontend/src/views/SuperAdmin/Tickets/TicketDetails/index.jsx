@@ -17,6 +17,7 @@ import {
   Tooltip,
   Dropdown,
   Grid,
+  Modal,
 } from "antd";
 import {
   CheckCircleOutlined,
@@ -41,8 +42,10 @@ import {
   SyncOutlined,
   CrownOutlined,
   MoreOutlined,
+  DeleteOutlined,
 } from "@ant-design/icons";
 import { useParams, useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import { App } from "antd";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
@@ -50,11 +53,13 @@ import GstDownloadButton from "@components/GstDownloadButton";
 import {
   useGetTicketQuery,
   useGetTicketHistoryQuery,
+  useDeleteTicketMutation,
 } from "@redux/api/ticketApi";
 import CloseTicketModal from "@components/CloseTicketModal";
 import PartialDoneModal from "@components/PartialDoneModal";
 import AssignTechnicianModal from "@components/AssignTechnicianModal";
-
+import { useNotifier } from "@components/NotificationProvider";
+import Helper from "@helpers/common";
 const { Text, Paragraph, Title } = Typography;
 
 const BRAND = "#701a40";
@@ -163,20 +168,45 @@ function getClosedBy(ticket, history) {
 export default function AdminTicketView() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { notification } = App.useApp();
+  const notify = useNotifier();
+
   const { useBreakpoint } = Grid;
   const screens = useBreakpoint();
   const isMobile = !screens.md;
+  const { user } = useSelector((state) => state.auth);
 
   const [closeModal, setCloseModal] = useState(false);
   const [partialModal, setPartialModal] = useState(false);
   const [assignModal, setAssignModal] = useState(false);
+  const [deleteModal, setDeleteModal] = useState(false);
 
   const { data: res, isLoading, isError, refetch } = useGetTicketQuery(id);
   const { data: histRes, isLoading: loadHist } = useGetTicketHistoryQuery(id);
+  const [deleteTicket, { isLoading: isDeleting }] = useDeleteTicketMutation();
 
-  const ticket = res; // getTicket uses transformResponse: (r) => r.data
+  const ticket = res;
   const history = histRes ?? [];
+  const isSystemAdmin = user?.isSystemAdmin ?? false;
+
+  const handleDelete = async () => {
+    try {
+      await deleteTicket(id).unwrap();
+      setDeleteModal(false);
+      notify("success", {
+        message: "Ticket Deleted",
+        description: `Ticket ${ticket.ticketNo} has been deleted successfully.`,
+      });
+      navigate("/super-admin/all-calls");
+    } catch (err) {
+      setDeleteModal(false);
+      notify("error", {
+        message: "Delete Failed",
+        description:
+          Helper.errorHandler(err) ||
+          "An error occurred while deleting the ticket.",
+      });
+    }
+  };
 
   if (isLoading) return <Spin fullscreen tip="Loading ticket..." />;
   if (isError || !ticket) {
@@ -233,6 +263,13 @@ export default function AdminTicketView() {
       label: "Close",
       icon: <CheckCircleOutlined />,
       onClick: () => setCloseModal(true),
+    },
+    isSystemAdmin && {
+      key: "delete",
+      label: "Delete",
+      icon: <DeleteOutlined />,
+      onClick: () => setDeleteModal(true),
+      danger: true,
     },
   ].filter(Boolean);
 
@@ -351,6 +388,17 @@ export default function AdminTicketView() {
               >
                 Close
               </Button>
+
+              {isSystemAdmin && (
+                <Button
+                  danger
+                  icon={<DeleteOutlined />}
+                  onClick={() => setDeleteModal(true)}
+                  style={{ borderRadius: 8 }}
+                >
+                  Delete
+                </Button>
+              )}
             </Flex>
           ))
         }
@@ -1009,6 +1057,34 @@ export default function AdminTicketView() {
           }}
         />
       )}
+
+      <Modal
+        title="Delete Ticket"
+        open={deleteModal}
+        onCancel={() => setDeleteModal(false)}
+        footer={[
+          <Button key="cancel" onClick={() => setDeleteModal(false)}>
+            Cancel
+          </Button>,
+          <Button
+            key="delete"
+            danger
+            type="primary"
+            loading={isDeleting}
+            onClick={handleDelete}
+          >
+            Delete Ticket
+          </Button>,
+        ]}
+      >
+        <p>
+          Are you sure you want to delete ticket{" "}
+          <strong>{ticket?.ticketNo}</strong>?
+        </p>
+        <p style={{ color: "#ef4444", fontSize: 12 }}>
+          ⚠️ This action cannot be undone.
+        </p>
+      </Modal>
     </AppLayout>
   );
 }

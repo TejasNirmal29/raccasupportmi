@@ -10,6 +10,7 @@ import {
   ActorType,
 } from "@prisma/client.ts";
 import { AppError } from "@/middlewares/error.middleware.mts";
+import { deleteProofFiles } from "@/middlewares/upload.mts";
 import AuditService from "@/utils/audit.service.mts";
 import MailService from "@/utils/mailer.mts";
 import { prisma } from "@/lib/prisma.mts";
@@ -60,6 +61,31 @@ function assertTicketAccess(ticket: ITicket, actor: JWTPayload): void {
 
 function resolveActorType(actor: JWTPayload): ActorType {
   return actor.role === "TECHNICIAN" ? ActorType.TECHNICIAN : ActorType.USER;
+}
+
+function sanitizeTicketForRole(ticket: ITicket, actor: JWTPayload): ITicket {
+  if (actor.role !== "TECHNICIAN") return ticket;
+
+  return {
+    ...ticket,
+    customer: {
+      id: ticket.customer.id,
+      companyName: ticket.customer.companyName,
+      gmapLink: ticket.customer.gmapLink,
+    } as ITicket["customer"],
+  };
+}
+
+function sanitizePaginatedTicketsForRole(
+  result: PaginatedTickets,
+  actor: JWTPayload,
+): PaginatedTickets {
+  if (actor.role !== "TECHNICIAN") return result;
+
+  return {
+    ...result,
+    data: result.data.map((ticket) => sanitizeTicketForRole(ticket, actor)),
+  };
 }
 
 // ─── Notification helpers ─────────────────────────────────────────────────────
@@ -443,7 +469,7 @@ class TicketService {
       }
     }
 
-    return ticket as unknown as ITicket;
+    return sanitizeTicketForRole(ticket as unknown as ITicket, actor);
   }
 
   // ─── Get all ─────────────────────────────────────────────────────────────────
@@ -451,7 +477,7 @@ class TicketService {
     query: TicketListQueryDtoType,
     actor: JWTPayload,
   ): Promise<PaginatedTickets> {
-    return ticketRepository.findAll({
+    const result = await ticketRepository.findAll({
       page: query.page,
       limit: query.limit,
       status: query.status,
@@ -464,11 +490,14 @@ class TicketService {
       fromDate: query.fromDate,
       toDate: query.toDate,
     });
+
+    return sanitizePaginatedTicketsForRole(result, actor);
   }
 
   // ─── Get by id ───────────────────────────────────────────────────────────────
   async getTicketById(id: string, actor: JWTPayload): Promise<ITicket> {
-    return this.fetchAndAuthorize(id, actor);
+    const ticket = await this.fetchAndAuthorize(id, actor);
+    return sanitizeTicketForRole(ticket, actor);
   }
 
   // ─── Status history ──────────────────────────────────────────────────────────
@@ -631,7 +660,7 @@ class TicketService {
       ipAddress: ip,
     }).catch((err) => console.error("[audit] updateTicket failed:", err));
 
-    return updated as unknown as ITicket;
+    return sanitizeTicketForRole(updated as unknown as ITicket, actor);
   }
 
   // ─── Assign technician ───────────────────────────────────────────────────────
@@ -772,7 +801,7 @@ class TicketService {
       );
     }
 
-    return updated as unknown as ITicket;
+    return sanitizeTicketForRole(updated as unknown as ITicket, actor);
   }
 
   // ─── Remove technician ───────────────────────────────────────────────────────
@@ -909,7 +938,7 @@ class TicketService {
       );
     }
 
-    return updated as unknown as ITicket;
+    return sanitizeTicketForRole(updated as unknown as ITicket, actor);
   }
 
   // ─── Update status ───────────────────────────────────────────────────────────
@@ -1047,7 +1076,7 @@ class TicketService {
       console.error("[mail] closeTicket customer failed:", err),
     );
 
-    return updated as ITicket;
+    return sanitizeTicketForRole(updated as ITicket, actor);
   }
 
   // ─── Delete (system admin only) ──────────────────────────────────────────────
@@ -1056,17 +1085,16 @@ class TicketService {
     actor: JWTPayload,
     ip?: string,
   ): Promise<void> {
+    if (!actor.isSystemAdmin) {
+      throw new AppError("Only system admin can delete tickets", 403);
+    }
+
     const ticket = await ticketRepository.findById(id);
     if (!ticket) throw new AppError("Ticket not found", 404);
 
-    if (
-      ticket.status !== TicketStatus.DONE &&
-      ticket.ticketAssignments.length > 0
-    ) {
-      throw new AppError(
-        "Cannot delete a ticket with an active technician assignment. Close the ticket first.",
-        400,
-      );
+    // Delete proof photo files from disk before deleting the ticket record
+    if (ticket.proofPhotoUrls?.length > 0) {
+      deleteProofFiles(ticket.proofPhotoUrls);
     }
 
     await ticketRepository.delete(id);

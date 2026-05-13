@@ -10,6 +10,7 @@
 
 import React, { useState, useMemo } from "react";
 import { Select, Tag, Typography, Flex, Avatar, Spin } from "antd";
+import { useSelector } from "react-redux";
 import {
   SearchOutlined,
   PhoneOutlined,
@@ -19,7 +20,10 @@ import {
   BuildOutlined,
 } from "@ant-design/icons";
 import { useDebounce } from "use-debounce";
-import { useSearchCustomersQuery } from "@redux/api/customerApi";
+import {
+  useSearchCustomersQuery,
+  useSearchCustomersLiteQuery,
+} from "@redux/api/customerApi";
 
 const { Text } = Typography;
 
@@ -163,15 +167,24 @@ export default function CustomerSearchSelect({
 
   const shouldQuery = debouncedQ.length >= 2;
 
-  const { data: results, isFetching } = useSearchCustomersQuery(
-    { q: debouncedQ, limit: 10 },
-    { skip: !shouldQuery },
-  );
+  const user = useSelector((state) => state.auth?.user ?? state.AUTH?.user);
+  const isTechnician = user?.role === "TECHNICIAN";
 
-  const customers = useMemo(
-    () => (Array.isArray(results?.data) ? results.data : []),
-    [results],
-  );
+  // call both hooks but skip appropriately so hooks are unconditional
+  const params = { q: debouncedQ, limit: 10 };
+  const fullRes = useSearchCustomersQuery(params, {
+    skip: !shouldQuery || isTechnician,
+  });
+  const liteRes = useSearchCustomersLiteQuery(params, {
+    skip: !shouldQuery || !isTechnician,
+  });
+
+  const isFetching = fullRes.isFetching || liteRes.isFetching;
+
+  const customers = useMemo(() => {
+    const data = isTechnician ? liteRes.data?.data : fullRes.data?.data;
+    return Array.isArray(data) ? data : [];
+  }, [fullRes.data, liteRes.data, isTechnician]);
 
   // Build Select options from the result list
   const options = useMemo(
@@ -227,7 +240,7 @@ export default function CustomerSearchSelect({
       }
       options={options}
       optionRender={(opt) => (
-        <CustomerOption customer={opt.data.customer} query={searchTerm} />
+        <CustomerOption customer={opt.data?.customer} query={searchTerm} />
       )}
       optionLabelProp="label"
       onSearch={setSearchTerm}

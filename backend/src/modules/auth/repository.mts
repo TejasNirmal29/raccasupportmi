@@ -12,6 +12,7 @@ const authUserSelect = {
   phone: true,
   role: true,
   superAdminLevel: true,
+  dob: true,
   isActive: true,
   isSystemAdmin: true,
   tokenVersion: true,
@@ -36,6 +37,7 @@ const technicianAuthSelect = {
   updatedAt: true,
   tokenVersion: true,
   passwordHash: true,
+  dob: true,
 };
 
 class AuthRepository {

@@ -229,7 +229,6 @@ class AuthService {
         techId: tech.techId,
         name: tech.fullName,
         role: tech.role,
-
       },
       clockedIn,
     };
@@ -271,6 +270,7 @@ class AuthService {
     dto: ForgotPasswordDtoType,
   ): Promise<ForgotPasswordResult> {
     const SAFE_MSG = "If that email exists, a reset link has been sent.";
+    const transporter = await MailerService.createTransporter();
 
     // Try User first, then Technician
     const user = await authRepository.findUserByIdentity(dto.email);
@@ -279,35 +279,78 @@ class AuthService {
       : null;
 
     const actor = user ?? tech;
-    if (!actor || !actor.isActive) return { message: SAFE_MSG };
+    const isAccountActive = !!actor && actor.isActive;
 
-    const isUser = !!user;
-    const token = JWTService.signPasswordResetToken({
-      userId: actor.id,
-      email: actor.email,
-      actorType: isUser ? "USER" : "TECHNICIAN",
-    });
+    if (isAccountActive) {
+      // ✅ Account exists and is active — send reset link
+      const isUser = !!user;
+      const token = JWTService.signPasswordResetToken({
+        userId: actor.id,
+        email: actor.email,
+        actorType: isUser ? "USER" : "TECHNICIAN",
+      });
 
-    const link = `${getResetBaseUrl()}?token=${token}`;
-    const name = isUser
-      ? (actor as IAuthUserWithPassword).name
-      : (actor as ITechnicianAuthUserWithPassword).fullName;
-    const transporter = await MailerService.createTransporter();
+      const link = `${getResetBaseUrl()}?token=${token}`;
+      const name = isUser
+        ? (actor as IAuthUserWithPassword).name
+        : (actor as ITechnicianAuthUserWithPassword).fullName;
 
-    void transporter
-      .sendMail({
-        from: `"Racca SupportMI" <${process.env.SMTP_USER}>`,
-        to: actor.email,
-        subject: "Password Reset Request",
-        text:
-          `Hello ${name},\n\n` +
-          `You can reset your password using the following link:\n${link}\n\n` +
-          `If you did not request this, please ignore this email.\n\n` +
-          `Best regards,\nSupport Team`,
-      })
-      .catch((err) =>
-        console.error("Failed to send password reset email:", err),
-      );
+      void transporter
+        .sendMail({
+          from: `"Racca SupportMI" <${process.env.SMTP_USER}>`,
+          to: actor.email,
+          subject: "Password Reset Request — Racca SupportMI",
+          html: `<p>Hello <strong>${name}</strong>,</p>
+<p>You requested a password reset. Click the link below to proceed:</p>
+<p><a href="${link}">${link}</a></p>
+<p>This link expires in 15 minutes. If you did not request this, please ignore this email.</p>
+<p>Best regards,<br/>Racca SupportMI Support Team</p>`,
+          text:
+            `Hello ${name},\n\n` +
+            `You can reset your password using the following link:\n${link}\n\n` +
+            `This link expires in 15 minutes. If you did not request this, please ignore this email.\n\n` +
+            `Best regards,\nRacca SupportMI Support Team`,
+        })
+        .then(() => {
+          console.log(`[MAIL]  Password reset email sent to ${actor.email}`);
+        })
+        .catch((err) =>
+          console.error(
+            `[MAIL]  Failed to send password reset email to ${actor.email}:`,
+            err.message,
+          ),
+        );
+    } else {
+      // ❌ Account not found or inactive — send generic message (prevents enumeration)
+      void transporter
+        .sendMail({
+          from: `"Racca SupportMI" <${process.env.SMTP_USER}>`,
+          to: dto.email,
+          subject: "Password Reset Request — Racca SupportMI",
+          html: `<p>Hello,</p>
+<p>We received a password reset request for this email address.</p>
+<p>If this email is associated with an account, you will receive a reset link shortly.</p>
+<p>If you did not request this, you can safely ignore this email.</p>
+<p>Best regards,<br/>Racca SupportMI Support Team</p>`,
+          text:
+            `Hello,\n\n` +
+            `We received a password reset request for this email address.\n\n` +
+            `If this email is associated with an account, you will receive a reset link shortly.\n\n` +
+            `If you did not request this, you can safely ignore this email.\n\n` +
+            `Best regards,\nRacca SupportMI Support Team`,
+        })
+        .then(() => {
+          console.log(
+            `[MAIL] ℹ️  Password reset confirmation email sent to ${dto.email}`,
+          );
+        })
+        .catch((err) =>
+          console.error(
+            `[MAIL] ❌ Failed to send password reset confirmation to ${dto.email}:`,
+            err.message,
+          ),
+        );
+    }
 
     return { message: SAFE_MSG };
   }

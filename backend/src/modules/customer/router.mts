@@ -4,7 +4,10 @@ import customerController from "./controller.mts";
 import authMiddleware, { requireRole } from "@/middlewares/authMiddleware.mts";
 import { validate } from "@/lib/validator.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
-import { gstUploadMiddleware, uploadRateLimiter } from "@/middlewares/upload.mts";
+import {
+  gstUploadMiddleware,
+  uploadRateLimiter,
+} from "@/middlewares/upload.mts";
 import {
   CreateCustomerDto,
   UpdateCustomerDto,
@@ -21,6 +24,13 @@ router.get(
   "/search",
   validate(CustomerSearchQueryDto, "query"),
   asyncHandler(customerController.search),
+);
+
+// Lightweight search for technicians (id + companyName only)
+router.get(
+  "/search-lite",
+  validate(CustomerSearchQueryDto, "query"),
+  asyncHandler(customerController.searchLite),
 );
 
 router.get("/options", asyncHandler(customerController.getCustomerOptions));

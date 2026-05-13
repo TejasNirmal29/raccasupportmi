@@ -3,6 +3,7 @@ import pagesRoutes from "./pages";
 import superAdminHomeRoutes from "./SuperAdmin/home";
 import technicianHomeRoutes from "./Technician/home";
 import superAdminAdminRoutes from "./SuperAdmin/admin";
+import superAdminProfileRoutes from "./SuperAdmin/profile";
 import superAdminExpenseRoutes from "./SuperAdmin/expense";
 import superAdminServiceRoutes from "./SuperAdmin/service";
 import superAdminBranchRoutes from "./SuperAdmin/technician";
@@ -23,6 +24,7 @@ const routes = [
   ...superAdminHomeRoutes,
   ...technicianHomeRoutes,
   ...superAdminAdminRoutes,
+  ...superAdminProfileRoutes,
   ...superAdminServiceRoutes,
   ...superAdminBranchRoutes,
   ...superAdminCustomerRoutes,

@@ -43,7 +43,7 @@ const AppHeader = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const isMobile = !screens.md;
-  const headerHeight = isMobile ? 56 : 64;
+  const headerHeight = isMobile ? 72 : 64;
 
   const role = location.pathname.startsWith("/super-admin")
     ? "superadmin"
@@ -57,19 +57,18 @@ const AppHeader = () => {
   }, [navigate]);
 
   const isSuperAdmin = role === "superadmin";
+  const profilePath = isSuperAdmin
+    ? "/super-admin/profile"
+    : "/technician/profile";
 
   const userDropdown = {
     items: [
-      ...(!isSuperAdmin
-        ? [
-            {
-              key: "profile",
-              icon: <UserOutlined />,
-              label: "My Profile",
-              onClick: () => navigate("/technician/profile"),
-            },
-          ]
-        : []),
+      {
+        key: "profile",
+        icon: <UserOutlined />,
+        label: "My Profile",
+        onClick: () => navigate(profilePath),
+      },
       {
         key: "settings",
         icon: <SettingOutlined />,
@@ -95,6 +94,8 @@ const AppHeader = () => {
           backgroundColor: "#ffffff",
           boxShadow: "0 2px 8px rgba(0, 0, 0, 0.08)",
           padding: "0 24px",
+          height: headerHeight,
+          lineHeight: `${headerHeight}px`,
         }}
       >
         <Flex
@@ -104,7 +105,7 @@ const AppHeader = () => {
           onClick={() => navigate(config?.homePath || "/")}
         >
           <Logo
-            size={isMobile ? "medium" : "large"}
+            size={isMobile ? "large" : "large"}
             variant={isMobile ? "icon" : "full"}
           />
         </Flex>

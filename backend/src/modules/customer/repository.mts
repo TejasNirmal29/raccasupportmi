@@ -132,6 +132,26 @@ class CustomerRepository implements ICustomerRepository {
     return out;
   }
 
+  // Lightweight search for technicians: only return id + companyName
+  async searchCustomersLite(
+    q: string,
+    limit: number,
+  ): Promise<{ id: string; companyName: string }[]> {
+    const rows = await prisma.customer.findMany({
+      where: {
+        isActive: true,
+        OR: [
+          { companyName: { contains: q, mode: "insensitive" } },
+          { pocName: { contains: q, mode: "insensitive" } },
+        ],
+      },
+      select: { id: true, companyName: true },
+      orderBy: { companyName: "asc" },
+      take: limit,
+    });
+    return rows;
+  }
+
   // ─── List ─────────────────────────────────────────────────────────────────
   async findAll(filters: CustomerFilters): Promise<PaginatedCustomers> {
     const page = Math.max(filters.page, 1);

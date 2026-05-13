@@ -29,6 +29,8 @@ export const UpdateAdminDto = z
     name: nameField.optional(),
     email: emailField.optional(),
     phone: phoneField.optional(),
+    // Accept YYYY-MM-DD (preferred) and full ISO datetime (backward compatible)
+    dob: z.union([z.iso.date(), z.iso.datetime()]).optional(),
     superAdminLevel: z.enum(["LEVEL_1", "LEVEL_2", "LEVEL_3"]).optional(),
     isSystemAdmin: z.boolean().optional(),
   })
@@ -37,6 +39,7 @@ export const UpdateAdminDto = z
       d.name !== undefined ||
       d.email !== undefined ||
       d.phone !== undefined ||
+      d.dob !== undefined ||
       d.superAdminLevel !== undefined ||
       d.isSystemAdmin !== undefined,
     { message: "At least one field required" },

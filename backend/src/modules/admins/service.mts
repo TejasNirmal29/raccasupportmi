@@ -10,6 +10,15 @@ import type {
 } from "./dto.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 
+const parseDobToDate = (dob: string): Date => {
+  // For YYYY-MM-DD, construct UTC midnight explicitly to prevent timezone drift.
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dob)) {
+    const [y, m, d] = dob.split("-").map(Number);
+    return new Date(Date.UTC(y, m - 1, d));
+  }
+  return new Date(dob);
+};
+
 class AdminService {
   async createAdmin(dto: CreateAdminDtoType, actor: JWTPayload, ip?: string) {
     const exists = await adminRepository.findByEmailOrPhone(
@@ -67,6 +76,23 @@ class AdminService {
       throw new AppError("Cannot modify a system admin account", 403);
     }
 
+    // Allow users to update their own profile, but prevent non-system admins
+    // from modifying other admin accounts.
+    if (actor.id !== id && !actor.isSystemAdmin) {
+      throw new AppError("Forbidden", 403);
+    }
+
+    // Only system admins can change privilege-related fields.
+    if (
+      !actor.isSystemAdmin &&
+      (dto.superAdminLevel !== undefined || dto.isSystemAdmin !== undefined)
+    ) {
+      throw new AppError(
+        "Only system admins can update level or system admin",
+        403,
+      );
+    }
+
     if (dto.email || dto.phone) {
       const conflict = await adminRepository.findByEmailOrPhone(
         dto.email ?? admin.email,
@@ -80,6 +106,9 @@ class AdminService {
       ...(dto.name !== undefined && { name: dto.name }),
       ...(dto.email !== undefined && { email: dto.email }),
       ...(dto.phone !== undefined && { phone: dto.phone }),
+      ...(dto.dob !== undefined && {
+        dob: dto.dob ? parseDobToDate(dto.dob) : null,
+      }),
       ...(dto.superAdminLevel !== undefined && {
         superAdminLevel: dto.superAdminLevel,
       }),
