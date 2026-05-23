@@ -27,6 +27,37 @@ export const reportsApi = baseApi.injectEndpoints({
       query: (params = {}) => ({ url: "/reports/my-report", params }),
       providesTags: ["MyReport"],
     }),
+
+    // ── Export ────────────────────────────────────────────────────────────────
+    // GET /reports/export/leaderboard/{excel|csv|pdf}
+    exportLeaderboard: builder.query({
+      query: ({ format, ...params }) => ({
+        url: `/reports/export/leaderboard/${format}`,
+        method: "GET",
+        params,
+        responseType: "blob",
+      }),
+    }),
+
+    // GET /reports/export/site-overview/{excel|csv|pdf}
+    exportSiteOverview: builder.query({
+      query: ({ format, ...params }) => ({
+        url: `/reports/export/site-overview/${format}`,
+        method: "GET",
+        params,
+        responseType: "blob",
+      }),
+    }),
+
+    // GET /reports/export/technician-detail/{excel|csv|pdf}
+    exportTechnicianDetail: builder.query({
+      query: ({ format, ...params }) => ({
+        url: `/reports/export/technician-detail/${format}`,
+        method: "GET",
+        params,
+        responseType: "blob",
+      }),
+    }),
   }),
 });
 
@@ -35,4 +66,7 @@ export const {
   useGetTechReportQuery,
   useGetCustomerReportQuery,
   useGetMyReportQuery,
+  useExportLeaderboardQuery,
+  useExportSiteOverviewQuery,
+  useExportTechnicianDetailQuery,
 } = reportsApi;

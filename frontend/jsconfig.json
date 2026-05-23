@@ -7,6 +7,7 @@
       "@constants/*": ["src/constants/*"],
       "@db/*": ["src/db/*"],
       "@helpers/*": ["src/helpers/*"],
+      "@hooks/*": ["src/hooks/*"],
       "@layouts/*": ["src/layouts/*"],
       "@navigation/*": ["src/navigation/*"],
       "@redux/*": ["src/redux/*"],
@@ -16,5 +17,9 @@
       "@views/*": ["src/views/*"]
     }
   },
-  "include": ["src/**/*", "src/components/NavigationConfig/index.jsx", "src/redux/api/customerApi.js"]
+  "include": [
+    "src/**/*",
+    "src/components/NavigationConfig/index.jsx",
+    "src/redux/api/customerApi.js"
+  ]
 }

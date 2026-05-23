@@ -27,6 +27,28 @@ router.get(
   asyncHandler(controller.getApprovalAdminOptions),
 );
 
+// ── Export routes ────────────────────────────────────────────────
+router.get(
+  "/export/excel",
+  requireRole("SUPER_ADMIN"),
+  validate(ExpenseListQueryDto, "query"),
+  asyncHandler(controller.exportExpensesExcel),
+);
+
+router.get(
+  "/export/csv",
+  requireRole("SUPER_ADMIN"),
+  validate(ExpenseListQueryDto, "query"),
+  asyncHandler(controller.exportExpensesCsv),
+);
+
+router.get(
+  "/export/pdf",
+  requireRole("SUPER_ADMIN"),
+  validate(ExpenseListQueryDto, "query"),
+  asyncHandler(controller.exportExpensesPdf),
+);
+
 router.get(
   "/my",
   requireRole("SUPER_ADMIN", "TECHNICIAN"),

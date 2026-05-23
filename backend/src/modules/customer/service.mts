@@ -9,6 +9,7 @@ import type {
   PaginatedCustomers,
   CustomerOption,
   ICustomerSearchResult,
+  CustomerFilters,
 } from "./interface.mts";
 import type {
   CreateCustomerInputType,
@@ -260,6 +261,19 @@ class CustomerService {
       detail: { companyName: existing.companyName },
       ipAddress: ip,
     }).catch((err) => console.error("[audit] CUSTOMER_DELETED failed:", err));
+  }
+
+  // ─── Export all customers ────────────────────────────────────────────────────
+  async exportAllCustomers(
+    filters?: Omit<CustomerFilters, "page" | "limit">,
+  ): Promise<ICustomer[]> {
+    return customerRepository
+      .findAll({
+        page: 1,
+        limit: 999999,
+        ...filters,
+      })
+      .then((result) => result.data);
   }
 }
 

@@ -38,6 +38,28 @@ router.get(
   asyncHandler(controller.getOptions),
 );
 
+// ── Export routes ────────────────────────────────────────────────
+router.get(
+  "/export/excel",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  validate(TechnicianListQueryDto, "query"),
+  asyncHandler(controller.exportTechniciansExcel),
+);
+
+router.get(
+  "/export/csv",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  validate(TechnicianListQueryDto, "query"),
+  asyncHandler(controller.exportTechniciansCsv),
+);
+
+router.get(
+  "/export/pdf",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  validate(TechnicianListQueryDto, "query"),
+  asyncHandler(controller.exportTechniciansPdf),
+);
+
 // SUPER_ADMIN + TECHNICIAN (read)
 router.get(
   "/",

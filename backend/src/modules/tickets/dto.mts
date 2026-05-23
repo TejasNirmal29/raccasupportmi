@@ -113,6 +113,7 @@ export const CloseTicketDto = z.object({
 export type CloseTicketDtoType = z.infer<typeof CloseTicketDto>;
 
 // ─── List query ───────────────────────────────────────────────────────────────
+// In dto.mts — replace TicketListQueryDto
 export const TicketListQueryDto = z
   .object({
     page: z.coerce.number().int().min(1).default(1),
@@ -125,12 +126,17 @@ export const TicketListQueryDto = z
     technicianId: z.string().optional(),
     fromDate: z
       .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/, "fromDate must be YYYY-MM-DD")
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
       .optional(),
     toDate: z
       .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/, "toDate must be YYYY-MM-DD")
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
       .optional(),
+    // ↓ export-only params — pass through without validation
+    from: z.string().optional(),
+    to: z.string().optional(),
+    preset: z.string().optional(),
+    _t: z.coerce.number().optional(),
   })
   .transform((raw) => ({
     ...raw,

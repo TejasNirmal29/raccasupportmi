@@ -29,6 +29,7 @@ import { useSelector } from "react-redux";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import DataTable from "@components/DataTable";
+import ExportButton from "./ExportButton";
 import {
   useListCustomersQuery,
   useDeleteCustomerMutation,
@@ -389,6 +390,14 @@ export default function CustomerList() {
                   Reset
                 </Button>
               )}
+
+              <ExportButton
+                filters={{
+                  search: debouncedSearch || undefined,
+                  categoryId: filters.categoryId,
+                  customerTypeId: filters.customerTypeId,
+                }}
+              />
               <Button
                 type="primary"
                 icon={<PlusOutlined />}

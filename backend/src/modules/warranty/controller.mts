@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import warrantyService from "./service.mts";
+import warrantyExportService from "./export.service.mts";
 import HttpResponse from "@/utils/response.mts";
 import { ActorType } from "@prisma/client.ts";
 import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
@@ -74,6 +75,60 @@ class WarrantyController {
       req.ip,
     );
     HttpResponse.ok(res, null, "Warranty deleted");
+  };
+
+  exportWarrantiesExcel = async (
+    req: Request,
+    res: Response,
+  ): Promise<void> => {
+    const warranties = await warrantyService.exportAllWarranties(
+      req.parsedQuery as any,
+    );
+    const buffer = await warrantyExportService.exportToExcel(warranties);
+
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="Warranties_${timestamp}.xlsx"`,
+    );
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader("Content-Length", buffer.length);
+    res.send(buffer);
+  };
+
+  exportWarrantiesCsv = async (req: Request, res: Response): Promise<void> => {
+    const warranties = await warrantyService.exportAllWarranties(
+      req.parsedQuery as any,
+    );
+    const csv = warrantyExportService.exportToCsv(warranties);
+
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="warranties_${timestamp}.csv"`,
+    );
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Length", csv.length);
+    res.send(csv);
+  };
+
+  exportWarrantiesPdf = async (req: Request, res: Response): Promise<void> => {
+    const warranties = await warrantyService.exportAllWarranties(
+      req.parsedQuery as any,
+    );
+    const buffer = await warrantyExportService.exportToPdf(warranties);
+
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="Warranties_${timestamp}.pdf"`,
+    );
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Length", buffer.length);
+    res.send(buffer);
   };
 }
 

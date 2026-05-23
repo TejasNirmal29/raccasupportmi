@@ -41,6 +41,11 @@ function parseError(messages) {
  * parse response
  */
 function parseBody(response) {
+  // Must be first — blob responses must bypass all parsing
+  if (response.config?.responseType === "blob") {
+    return response.data; // return raw blob, no processing
+  }
+
   if (response.status >= 200 && response.status < 300) {
     return response.data;
   } else if (response.status >= 500) {
@@ -51,7 +56,6 @@ function parseBody(response) {
     );
   }
 }
-
 /**
  * axios instance
  */

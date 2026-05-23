@@ -13,6 +13,7 @@ export default defineConfig({
       "@constants": path.resolve(__dirname, "src/constants"),
       "@db": path.resolve(__dirname, "src/db"),
       "@helpers": path.resolve(__dirname, "src/helpers"),
+      "@hooks": path.resolve(__dirname, "src/hooks"),
       "@layouts": path.resolve(__dirname, "src/layouts"),
       "@navigation": path.resolve(__dirname, "src/navigation"),
       "@redux": path.resolve(__dirname, "src/redux"),

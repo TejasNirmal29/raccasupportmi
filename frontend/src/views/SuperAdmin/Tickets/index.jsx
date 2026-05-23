@@ -33,6 +33,7 @@ import dayjs from "dayjs";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import DataTable from "@components/DataTable";
+import TicketsExportButton from "./ExportButton";
 import { useListTicketsQuery } from "@redux/api/ticketApi";
 import {
   useGetProductCategoryOptionsQuery,
@@ -447,14 +448,17 @@ export default function AdminTicketList() {
         subtitle="Manage and track all service requests"
         backPath="/super-admin/home"
         extra={
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            style={{ background: BRAND, borderRadius: 8 }}
-            onClick={() => navigate("/super-admin/all-calls/add-call")}
-          >
-            New Ticket
-          </Button>
+          <Space>
+            <TicketsExportButton filters={params} />
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              style={{ background: BRAND, borderRadius: 8 }}
+              onClick={() => navigate("/super-admin/all-calls/add-call")}
+            >
+              New Ticket
+            </Button>
+          </Space>
         }
       >
         <Card style={{ marginBottom: 14, borderRadius: 12 }}>

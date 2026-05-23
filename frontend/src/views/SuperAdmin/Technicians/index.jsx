@@ -22,6 +22,7 @@ import dayjs from "dayjs";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import DataTable from "@components/DataTable";
+import TechniciansExportButton from "./ExportButton";
 import {
   useListTechniciansQuery,
   useDeleteTechnicianMutation,
@@ -47,7 +48,7 @@ const TechnicianList = () => {
   const [debouncedSearch] = useDebounce(search, 600);
   const [pagination, setPagination] = useState({ page: 1, limit: 10 });
 
-  // API Hooks - Mapping to the search/pagination DTOs
+  // API Hooks
   const { data: response, isFetching } = useListTechniciansQuery({
     search: debouncedSearch || undefined,
     page: pagination.page,
@@ -137,7 +138,6 @@ const TechnicianList = () => {
           </Text>
         ),
       },
-
       {
         title: "Status",
         dataIndex: "isActive",
@@ -210,7 +210,8 @@ const TechnicianList = () => {
           style={{ marginBottom: 16, borderRadius: THEME.borderRadius }}
           styles={{ body: { padding: "12px 24px" } }}
         >
-          <Flex justify="space-between" align="center" gap={16} wrap="wrap">
+          <Flex justify="space-between" align="center" gap={12} wrap="wrap">
+            {/* Search */}
             <Input
               placeholder="Search by name, email, phone, tech ID or city"
               prefix={<SearchOutlined style={{ color: "#bfbfbf" }} />}
@@ -219,20 +220,25 @@ const TechnicianList = () => {
               value={search}
               allowClear
             />
-            <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              onClick={() => navigate("/super-admin/technicians/create")}
-              style={{
-                background: THEME.primary,
-                borderRadius: THEME.innerRadius,
-                height: 40,
-                paddingInline: 24,
-                border: "none",
-              }}
-            >
-              Add New Technician
-            </Button>
+
+            {/* Right-side actions */}
+            <Flex gap={8} align="center">
+              <TechniciansExportButton />
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                onClick={() => navigate("/super-admin/technicians/create")}
+                style={{
+                  background: THEME.primary,
+                  borderRadius: THEME.innerRadius,
+                  height: 34,
+                  paddingInline: 20,
+                  border: "none",
+                }}
+              >
+                Add New
+              </Button>
+            </Flex>
           </Flex>
         </Card>
 
@@ -241,10 +247,8 @@ const TechnicianList = () => {
           styles={{ body: { padding: 0 } }}
         >
           <DataTable
-            // Based on your JSON: response.data.data contains the array
             dataSource={response?.data?.data || []}
             columns={columns}
-            // Based on your JSON: response.data.meta contains total, page, etc.
             meta={response?.data?.meta}
             loading={isFetching}
             rowKey="id"
@@ -252,7 +256,6 @@ const TechnicianList = () => {
             onChange={(p, l) => setPagination({ page: p, limit: l })}
             onRow={(record) => ({
               onClick: (e) => {
-                // If a child (like Popconfirm or Edit icon) was clicked, don't trigger row click
                 if (e.defaultPrevented) return;
                 navigate(`/super-admin/technicians/${record.id}`);
               },

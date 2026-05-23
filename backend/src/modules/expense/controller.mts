@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import expenseService from "./service.mts";
+import expenseExportService from "./export.service.mts";
 import HttpResponse from "@/utils/response.mts";
 import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
 import type {
@@ -88,6 +89,57 @@ class ExpenseController {
       req.ip,
     );
     HttpResponse.ok(res, null, "Expense deleted successfully");
+  };
+
+  exportExpensesExcel = async (req: Request, res: Response): Promise<void> => {
+    const expenses = await expenseService.exportAllExpenses(
+      getParsedQuery<ExpenseListQueryDtoType>(req) as any,
+    );
+    const buffer = await expenseExportService.exportToExcel(expenses);
+
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="Expenses_${timestamp}.xlsx"`,
+    );
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader("Content-Length", buffer.length);
+    res.send(buffer);
+  };
+
+  exportExpensesCsv = async (req: Request, res: Response): Promise<void> => {
+    const expenses = await expenseService.exportAllExpenses(
+      getParsedQuery<ExpenseListQueryDtoType>(req) as any,
+    );
+    const csv = expenseExportService.exportToCsv(expenses);
+
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="expenses_${timestamp}.csv"`,
+    );
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Length", csv.length);
+    res.send(csv);
+  };
+
+  exportExpensesPdf = async (req: Request, res: Response): Promise<void> => {
+    const expenses = await expenseService.exportAllExpenses(
+      getParsedQuery<ExpenseListQueryDtoType>(req) as any,
+    );
+    const buffer = await expenseExportService.exportToPdf(expenses);
+
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="Expenses_${timestamp}.pdf"`,
+    );
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Length", buffer.length);
+    res.send(buffer);
   };
 }
 

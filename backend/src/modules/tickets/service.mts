@@ -1110,6 +1110,108 @@ class TicketService {
       ipAddress: ip,
     }).catch((err) => console.error("[audit] deleteTicket failed:", err));
   }
+
+  // ─── Export tickets ──────────────────────────────────────────────────────────
+  async exportAllTickets(
+    query: Omit<TicketListQueryDtoType, "page" | "limit">,
+    actor: JWTPayload,
+  ): Promise<ITicket[]> {
+    const q = query as any;
+
+    console.log("exportAllTickets query:", {
+      fromDate: q.fromDate,
+      toDate: q.toDate,
+      preset: q.preset,
+    });
+
+    const result = await prisma.ticket.findMany({
+      where: {
+        ...(actor.role === "TECHNICIAN" && {
+          ticketAssignments: { some: { technicianId: actor.id } },
+        }),
+        ...(actor.role !== "TECHNICIAN" &&
+          q.technicianId && {
+            ticketAssignments: { some: { technicianId: q.technicianId } },
+          }),
+        ...(q.status && { status: q.status }),
+        ...(q.priority && { priority: q.priority }),
+        ...(q.productCategoryId && { productCategoryId: q.productCategoryId }),
+        ...(q.jobTypeId && { jobTypeId: q.jobTypeId }),
+        ...(q.search && {
+          OR: [
+            { ticketNo: { contains: q.search, mode: "insensitive" } },
+            {
+              customer: {
+                companyName: { contains: q.search, mode: "insensitive" },
+              },
+            },
+            {
+              customer: {
+                pocEmail: { contains: q.search, mode: "insensitive" },
+              },
+            },
+            { issueBrief: { contains: q.search, mode: "insensitive" } },
+          ],
+        }),
+        ...((q.fromDate || q.toDate) && {
+          createdAt: {
+            ...(q.fromDate && { gte: q.fromDate }),
+            ...(q.toDate && { lte: q.toDate }),
+          },
+        }),
+      },
+      include: {
+        customer: {
+          select: {
+            id: true,
+            companyName: true,
+            pocName: true,
+            pocPhone: true,
+            pocEmail: true,
+            gmapLink: true,
+            category: true,
+          },
+        },
+        productCategory: { select: { id: true, name: true } },
+        issueType: { select: { id: true, name: true } },
+        jobType: { select: { id: true, name: true, isOther: true } },
+        warranty: {
+          select: { id: true, warrantyNo: true, status: true, expiresAt: true },
+        },
+        technician: { select: { id: true, techId: true, fullName: true } },
+        ticketAssignments: {
+          select: {
+            id: true,
+            ticketId: true,
+            technicianId: true,
+            technician: {
+              select: { id: true, techId: true, fullName: true, email: true },
+            },
+            assignedById: true,
+            assignedBy: { select: { id: true, name: true } },
+            assignedAt: true,
+          },
+        },
+        createdByUser: { select: { id: true, name: true } },
+        createdByTech: { select: { id: true, techId: true, fullName: true } },
+        assignedBy: { select: { id: true, name: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    return sanitizePaginatedTicketsForRole(
+      {
+        data: result as ITicket[],
+        meta: {
+          total: result.length,
+          page: 1,
+          limit: result.length,
+          totalPages: 1,
+        },
+      },
+      actor,
+    ).data;
+  }
 }
 
 export default new TicketService();

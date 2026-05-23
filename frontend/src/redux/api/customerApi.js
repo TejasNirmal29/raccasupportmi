@@ -86,6 +86,17 @@ export const customerApi = baseApi.injectEndpoints({
       query: (body) => ({ url: "/customers/bulk", method: "POST", body }),
       invalidatesTags: ["Customers"],
     }),
+
+    // ── Export ────────────────────────────────────────────────────────────────
+    // GET /customers/export/excel | csv | pdf
+    exportCustomers: builder.query({
+      query: ({ format, ...params }) => ({
+        url: `/customers/export/${format}`,
+        method: "GET",
+        params,
+        responseType: "blob",
+      }),
+    }),
   }),
 });
 

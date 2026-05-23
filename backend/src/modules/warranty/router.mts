@@ -30,6 +30,28 @@ router.get(
   asyncHandler(controller.lookup),
 );
 
+// ── Export routes ────────────────────────────────────────────────
+router.get(
+  "/export/excel",
+  requireRole("SUPER_ADMIN"),
+  validate(WarrantyListQueryDto, "query"),
+  asyncHandler(controller.exportWarrantiesExcel),
+);
+
+router.get(
+  "/export/csv",
+  requireRole("SUPER_ADMIN"),
+  validate(WarrantyListQueryDto, "query"),
+  asyncHandler(controller.exportWarrantiesCsv),
+);
+
+router.get(
+  "/export/pdf",
+  requireRole("SUPER_ADMIN"),
+  validate(WarrantyListQueryDto, "query"),
+  asyncHandler(controller.exportWarrantiesPdf),
+);
+
 router.get(
   "/",
   requireRole("SUPER_ADMIN"), // list is admin-only
