@@ -150,14 +150,15 @@ jobs:
           script: |
             sudo mkdir -p /opt/racca/storage
             sudo mkdir -p /opt/racca/scripts
-            sudo mkdir -p /opt/racca/backups/database
-            sudo mkdir -p /opt/racca/backups/uploads
+            sudo mkdir -p /mnt/racca-data/racca-supportmi/backups/database
+            sudo mkdir -p /mnt/racca-data/racca-supportmi/backups/uploads
             sudo chown $USER:$USER /opt/racca
-            sudo chown $USER:$USER /opt/racca/backups
+            sudo chown $USER:$USER /mnt/racca-data/racca-supportmi
+            sudo chown $USER:$USER /mnt/racca-data/racca-supportmi/backups
             sudo chown -R $USER:$USER /opt/racca/storage
             sudo chown -R $USER:$USER /opt/racca/scripts
-            sudo chmod 777 /opt/racca/backups/database
-            sudo chmod 777 /opt/racca/backups/uploads
+            sudo chmod 777 /mnt/racca-data/racca-supportmi/backups/database
+            sudo chmod 777 /mnt/racca-data/racca-supportmi/backups/uploads
 
       # ── Write .env.production on the runner ───────────────────────────────
       - name: Write .env.production

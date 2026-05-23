@@ -18,7 +18,7 @@
 set -e
 
 BACKUP_SCHEDULE="${BACKUP_SCHEDULE:-0 3 * * *}"
-BACKUP_STATUS_DIR="${BACKUP_STATUS_DIR:-/opt/racca/backups}"        # ← racca path
+BACKUP_STATUS_DIR="${BACKUP_STATUS_DIR:-/backups}"
 BACKUP_STATUS_FILE="${BACKUP_STATUS_FILE:-${BACKUP_STATUS_DIR}/scheduler-status.txt}"
 
 # Disable glob expansion before word-splitting the schedule string

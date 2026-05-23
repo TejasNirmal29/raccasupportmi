@@ -11,12 +11,6 @@ networks:
   staging_backend_net:
     driver: bridge
 
-volumes:
-  staging_postgres_data:
-    driver: local
-  staging_uploads_data:
-    driver: local
-
 x-logging: &default-logging
   driver: json-file
   options:
@@ -41,7 +35,7 @@ services:
     restart: "no"
     command: sh -c "mkdir -p /uploads/customers/gst /uploads/tickets/proofs && chown -R 1001:1001 /uploads"
     volumes:
-      - staging_uploads_data:/uploads
+      - ${DATA_ROOT}/uploads:/uploads
     networks:
       - staging_backend_net
     logging: *default-logging
@@ -57,7 +51,7 @@ services:
       POSTGRES_USER: "${DB_USER}"
       POSTGRES_PASSWORD: "${DB_PASSWORD}"
     volumes:
-      - staging_postgres_data:/var/lib/postgresql/data
+      - ${DATA_ROOT}/database:/var/lib/postgresql/data
     networks:
       - staging_backend_net
     healthcheck:
@@ -112,7 +106,7 @@ services:
     restart: unless-stopped
     user: "101:101"
     volumes:
-      - staging_uploads_data:/usr/share/nginx/html/uploads:ro
+      - ${DATA_ROOT}/uploads:/usr/share/nginx/html/uploads:ro
       - ./storage/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     networks:
       - staging_backend_net
@@ -182,7 +176,7 @@ services:
       DATABASE_URL: "postgresql://${DB_USER}:${DB_PASSWORD}@staging_database:5432/${DB_NAME}"
       UPLOAD_BASE_DIR: /app/data/uploads
     volumes:
-      - staging_uploads_data:/app/data/uploads
+      - ${DATA_ROOT}/uploads:/app/data/uploads
     networks:
       - staging_backend_net
     ports:

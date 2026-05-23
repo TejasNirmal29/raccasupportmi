@@ -2,7 +2,7 @@
 
 set -eu
 
-BACKUP_DIR="${BACKUP_DIR:-/opt/racca/backups}"                      # ← racca path
+BACKUP_DIR="${BACKUP_DIR:-/backups}"
 RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-7}"
 BACKUP_OFFSITE_REMOTE="${BACKUP_OFFSITE_REMOTE:-}"
 RCLONE_CONFIG_B64="${RCLONE_CONFIG_B64:-}"

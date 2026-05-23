@@ -228,14 +228,14 @@ services:
       DB_HOST: racca_database
       DB_USER: "${DB_USER}"
       DB_NAME: "${DB_NAME}"
-      BACKUP_DIR: /opt/racca/backups
+      BACKUP_DIR: /backups
       BACKUP_ENCRYPTION_KEY: "${BACKUP_ENCRYPTION_KEY}"
       BACKUP_PROTECT_MODE: "${BACKUP_PROTECT_MODE:-immutable}"
       BACKUP_SCHEDULE: "${BACKUP_SCHEDULE:-0 3 * * *}"
       BACKUP_RETENTION_DAYS: "${BACKUP_RETENTION_DAYS:-7}"
       TZ: "${BACKUP_TZ:-Asia/Kolkata}"
     volumes:
-      - ./backups:/opt/racca/backups
+      - ${DATA_ROOT}/backups:/backups
       - racca_uploads_data:/uploads:ro
       - ./scripts/racca-run-backup.sh:/run-backup.sh:ro
       - ./scripts/racca-backup-scheduler.sh:/backup-scheduler.sh:ro
