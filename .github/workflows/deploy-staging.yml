@@ -159,7 +159,8 @@ jobs:
             sudo mkdir -p /mnt/racca-data/racca-supportmi-staging/database
             sudo mkdir -p /mnt/racca-data/racca-supportmi-staging/uploads
             sudo chown $USER:$USER /mnt/racca-data/racca-supportmi-staging
-            sudo chown $USER:$USER /mnt/racca-data/racca-supportmi-staging/database
+            sudo chown 999:999 /mnt/racca-data/racca-supportmi-staging/database
+            sudo chmod 700 /mnt/racca-data/racca-supportmi-staging/database
             sudo chown $USER:$USER /mnt/racca-data/racca-supportmi-staging/uploads
 
       - name: Copy docker-compose.staging.yml to server
