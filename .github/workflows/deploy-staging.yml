@@ -133,7 +133,9 @@ jobs:
           port: 22
           script: |
             sudo mkdir -p /opt/racca-staging
+            sudo mkdir -p /opt/racca-staging/storage
             sudo chown $USER:$USER /opt/racca-staging
+            sudo chown $USER:$USER /opt/racca-staging/storage
 
       - name: Copy .env.staging to server
         uses: appleboy/scp-action@v0.1.7
@@ -168,6 +170,17 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
           source: "infra/docker-compose.staging.yml"
+          target: "/opt/racca-staging"
+          strip_components: 1
+
+      - name: Copy staging storage config to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          source: "infra/storage/nginx.conf"
           target: "/opt/racca-staging"
           strip_components: 1
 
