@@ -159,7 +159,7 @@ jobs:
             sudo mkdir -p /mnt/racca-data/racca-supportmi-staging/database
             sudo mkdir -p /mnt/racca-data/racca-supportmi-staging/uploads
             sudo chown $USER:$USER /mnt/racca-data/racca-supportmi-staging
-            sudo chown -R 999:999 /mnt/racca-data/racca-supportmi-staging/database
+            sudo chown -R 70:70 /mnt/racca-data/racca-supportmi-staging/database
             sudo chmod -R u+rwX,go-rwx /mnt/racca-data/racca-supportmi-staging/database
             sudo chown $USER:$USER /mnt/racca-data/racca-supportmi-staging/uploads
 
