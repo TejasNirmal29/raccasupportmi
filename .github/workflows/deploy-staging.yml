@@ -124,6 +124,17 @@ jobs:
           STAGING_SMTP_USER: ${{ secrets.STAGING_SMTP_USER }}
           STAGING_SMTP_PASS: ${{ secrets.STAGING_SMTP_PASS }}
 
+      - name: Ensure staging app directory exists on server
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          script: |
+            sudo mkdir -p /opt/racca-staging
+            sudo chown $USER:$USER /opt/racca-staging
+
       - name: Copy .env.staging to server
         uses: appleboy/scp-action@v0.1.7
         with:
