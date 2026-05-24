@@ -109,7 +109,7 @@ while true; do
       echo "[scheduler] ⏰ Scheduled time reached — running Racca backup..."
       echo ""
 
-      if sh /run-backup.sh; then
+      if tr -d '\015' < /run-backup.sh | sh; then
         echo "[scheduler] ✅ Backup completed successfully"
         touch "${BACKUP_LOCK}"
         {

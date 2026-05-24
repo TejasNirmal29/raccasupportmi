@@ -17,7 +17,8 @@
 #    - DB_USER:               Database user      (default: racca_user)
 #    - DB_NAME:               Database name      (default: racca_production)
 #    - DB_CONTAINER:          Docker container   (default: racca_database)
-#    - UPLOADS_VOLUME:        Docker volume      (default: racca_uploads_data)
+#    - DATA_ROOT:             Host data root     (default: /mnt/racca-data/racca-supportmi)
+#    - UPLOADS_PATH:          Host uploads path  (default: ${DATA_ROOT}/uploads)
 # ═══════════════════════════════════════════════════════════════════════════════
 
 set -eu
@@ -27,7 +28,8 @@ BACKUP_ENCRYPTION_KEY="${BACKUP_ENCRYPTION_KEY:-}"
 DB_USER="${DB_USER:-racca_user}"                        # ← racca_user
 DB_NAME="${DB_NAME:-racca_production}"                  # ← racca_production
 DB_CONTAINER="${DB_CONTAINER:-racca_database}"          # ← racca_database
-UPLOADS_VOLUME="${UPLOADS_VOLUME:-racca_uploads_data}"  # ← racca_uploads_data
+DATA_ROOT="${DATA_ROOT:-/mnt/racca-data/racca-supportmi}"
+UPLOADS_PATH="${UPLOADS_PATH:-${DATA_ROOT}/uploads}"
 
 # Temp files — tracked globally so trap can clean them up
 KEY_FILE=""
@@ -70,7 +72,7 @@ echo "📦 Racca Restore from backup: ${BACKUP_FILE}"
 echo "   Type:      ${BACKUP_TYPE}"
 echo "   Container: ${DB_CONTAINER}"
 echo "   DB:        ${DB_NAME}"
-echo "   Volume:    ${UPLOADS_VOLUME}"
+echo "   Uploads:   ${UPLOADS_PATH}"
 echo ""
 
 # ───────────────────────────────────────────────────────────────────────────────
@@ -147,8 +149,8 @@ case "${BACKUP_TYPE}" in
   uploads)
     RESTORE_DIR="$(dirname "${RESTORE_FILE}")"
     RESTORE_NAME="$(basename "${RESTORE_FILE}")"
-    echo "📁 Restoring uploads archive into Docker volume ${UPLOADS_VOLUME}..."
-    echo "⚠️  This will OVERWRITE files in uploads volume ${UPLOADS_VOLUME}. Press Ctrl+C within 5s to abort."
+    echo "📁 Restoring uploads archive into host path ${UPLOADS_PATH}..."
+    echo "⚠️  This will OVERWRITE files in uploads path ${UPLOADS_PATH}. Press Ctrl+C within 5s to abort."
     sleep 5
 
     if gzip -t "${RESTORE_FILE}" >/dev/null 2>&1; then
@@ -158,17 +160,17 @@ case "${BACKUP_TYPE}" in
     fi
 
     if ! docker run --rm \
-      -v "${UPLOADS_VOLUME}:/uploads" \
+      -v "${UPLOADS_PATH}:/uploads" \
       -v "${RESTORE_DIR}:/restore:ro" \
       alpine:3.20 \
       sh -c "tar ${TAR_FLAG} /restore/${RESTORE_NAME} -C /uploads"; then
-      echo "❌ Uploads restore failed (volume=${UPLOADS_VOLUME})"
+      echo "❌ Uploads restore failed (path=${UPLOADS_PATH})"
       exit 1
     fi
 
     echo ""
     echo "✅ Uploads restore complete!"
-    echo "   Volume: ${UPLOADS_VOLUME}"
+    echo "   Path: ${UPLOADS_PATH}"
     ;;
 
   *)

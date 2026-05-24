@@ -150,13 +150,19 @@ jobs:
           script: |
             sudo mkdir -p /opt/racca/storage
             sudo mkdir -p /opt/racca/scripts
+            sudo mkdir -p /mnt/racca-data/racca-supportmi/database
+            sudo mkdir -p /mnt/racca-data/racca-supportmi/uploads
             sudo mkdir -p /mnt/racca-data/racca-supportmi/backups/database
             sudo mkdir -p /mnt/racca-data/racca-supportmi/backups/uploads
             sudo chown $USER:$USER /opt/racca
             sudo chown $USER:$USER /mnt/racca-data/racca-supportmi
             sudo chown $USER:$USER /mnt/racca-data/racca-supportmi/backups
+            sudo chown 70:70 /mnt/racca-data/racca-supportmi/database
+            sudo chown 70:70 /mnt/racca-data/racca-supportmi/uploads
             sudo chown -R $USER:$USER /opt/racca/storage
             sudo chown -R $USER:$USER /opt/racca/scripts
+            sudo chmod 700 /mnt/racca-data/racca-supportmi/database
+            sudo chmod 755 /mnt/racca-data/racca-supportmi/uploads
             sudo chmod 777 /mnt/racca-data/racca-supportmi/backups/database
             sudo chmod 777 /mnt/racca-data/racca-supportmi/backups/uploads
 
@@ -187,6 +193,7 @@ jobs:
           FRONTEND_RESET_PASSWORD_URL="$FRONTEND_RESET_PASSWORD_URL"
           VITE_BASE_URL="$VITE_BASE_URL"
 
+          DATA_ROOT=/mnt/racca-data/racca-supportmi
           UPLOAD_BASE_DIR=/app/data/uploads
 
           SMTP_HOST="$SMTP_HOST"

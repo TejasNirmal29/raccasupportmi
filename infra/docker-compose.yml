@@ -42,7 +42,7 @@ services:
     restart: "no"
     command: sh -c "mkdir -p /uploads/customers/gst /uploads/tickets/proofs && chown -R 1001:1001 /uploads"
     volumes:
-      - racca_uploads_data:/uploads
+      - ${DATA_ROOT}/uploads:/uploads
     networks:
       - racca_backend_net
     logging: *default-logging
@@ -58,7 +58,7 @@ services:
       POSTGRES_USER: "${DB_USER}"
       POSTGRES_PASSWORD: "${DB_PASSWORD}"
     volumes:
-      - racca_postgres_data:/var/lib/postgresql/data
+      - ${DATA_ROOT}/database:/var/lib/postgresql/data
     networks:
       - racca_backend_net
     healthcheck:
@@ -114,7 +114,7 @@ services:
     restart: unless-stopped
     user: "101:101"
     volumes:
-      - racca_uploads_data:/usr/share/nginx/html/uploads:ro
+      - ${DATA_ROOT}/uploads:/usr/share/nginx/html/uploads:ro
       - ./storage/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     networks:
       - racca_backend_net
@@ -152,7 +152,7 @@ services:
       DATABASE_URL: "postgresql://${DB_USER}:${DB_PASSWORD}@racca_database:5432/${DB_NAME}"
       UPLOAD_BASE_DIR: /app/data/uploads
     volumes:
-      - racca_uploads_data:/app/data/uploads
+      - ${DATA_ROOT}/uploads:/app/data/uploads
     networks:
       - racca_backend_net
     ports:
@@ -233,10 +233,12 @@ services:
       BACKUP_PROTECT_MODE: "${BACKUP_PROTECT_MODE:-immutable}"
       BACKUP_SCHEDULE: "${BACKUP_SCHEDULE:-0 3 * * *}"
       BACKUP_RETENTION_DAYS: "${BACKUP_RETENTION_DAYS:-7}"
+      BACKUP_STATUS_DIR: /tmp
+      BACKUP_STATUS_FILE: /tmp/racca-backup-scheduler-status.txt
       TZ: "${BACKUP_TZ:-Asia/Kolkata}"
     volumes:
       - ${DATA_ROOT}/backups:/backups
-      - racca_uploads_data:/uploads:ro
+      - ${DATA_ROOT}/uploads:/uploads:ro
       - ./scripts/racca-run-backup.sh:/run-backup.sh:ro
       - ./scripts/racca-backup-scheduler.sh:/backup-scheduler.sh:ro
     networks:
@@ -244,7 +246,7 @@ services:
     depends_on:
       racca_database:
         condition: service_healthy
-    command: sh -c "apk add --no-cache openssl tar gzip postgresql-client e2fsprogs >/dev/null && touch /tmp/deps-ready && sh /backup-scheduler.sh"
+    command: sh -c "apk add --no-cache openssl tar gzip postgresql-client e2fsprogs >/dev/null && touch /tmp/deps-ready && tr -d '\\015' < /backup-scheduler.sh | sh"
     healthcheck:
       test: [ "CMD-SHELL", "test -f /tmp/deps-ready" ]
       interval: 10s
