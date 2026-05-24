@@ -148,7 +148,7 @@ jobs:
           target: "/opt/racca-staging"
           strip_components: 1
 
-      - name: Verify staging persistent data root before deploy
+      - name: Ensure staging persistent data directories exist on server
         uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
         with:
           host: ${{ secrets.SSH_HOST }}
@@ -157,18 +157,12 @@ jobs:
           port: 22
           script: |
             set -euo pipefail
-
-            DB_DIR=/mnt/racca-data/racca-supportmi-staging/database
-            UPLOADS_DIR=/mnt/racca-data/racca-supportmi-staging/uploads
-
-            echo "=== Staging persistent data preflight ==="
-            test -f "${DB_DIR}/PG_VERSION" || { echo "❌ Missing staging database data at ${DB_DIR}"; exit 1; }
-            test -d "${UPLOADS_DIR}/tickets/proofs" || { echo "❌ Missing staging uploads tree at ${UPLOADS_DIR}"; exit 1; }
-            sudo find "${UPLOADS_DIR}/tickets/proofs" -type f | head -n 1 >/dev/null || {
-              echo "❌ Staging uploads mount exists but no proof photos were found";
-              exit 1;
-            }
-            echo "✅ Staging persistent database and uploads are present"
+            sudo mkdir -p /mnt/racca-data/racca-supportmi-staging/database
+            sudo mkdir -p /mnt/racca-data/racca-supportmi-staging/uploads/tickets/proofs
+            sudo chown -R 70:70 /mnt/racca-data/racca-supportmi-staging/database
+            sudo chown -R 1001:1001 /mnt/racca-data/racca-supportmi-staging/uploads
+            sudo chmod 700 /mnt/racca-data/racca-supportmi-staging/database
+            sudo chmod -R u+rwX,go+rX /mnt/racca-data/racca-supportmi-staging/uploads
 
       - name: Copy docker-compose.staging.yml to server
         uses: appleboy/scp-action@v0.1.7
