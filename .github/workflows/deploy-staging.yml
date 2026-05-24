@@ -2,22 +2,6 @@ name: Racca Supportmi — Build & Deploy to Staging
 
 on:
   push:
-
-            echo "🔎 Verifying persistent data after staging deploy ..."
-            test -f /mnt/racca-data/racca-supportmi-staging/database/PG_VERSION || {
-              echo "❌ Staging database data missing after deploy";
-              exit 1;
-            }
-            test -d /mnt/racca-data/racca-supportmi-staging/uploads/tickets/proofs || {
-              echo "❌ Staging uploads tree missing after deploy";
-              exit 1;
-            }
-            STAGING_SAMPLE=$(find /mnt/racca-data/racca-supportmi-staging/uploads/tickets/proofs -type f | head -n 1 || true)
-            if [ -z "${STAGING_SAMPLE}" ]; then
-              echo "❌ Staging uploads exist but no proof files were found after deploy"
-              exit 1
-            fi
-            echo "✅ Staging persistent data still present after deploy: ${STAGING_SAMPLE}"
     branches: [staging]
   workflow_dispatch:
 
