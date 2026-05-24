@@ -148,7 +148,7 @@ jobs:
           target: "/opt/racca-staging"
           strip_components: 1
 
-      - name: Ensure staging data directories exist on server
+      - name: Ensure staging persistent data directories exist on server
         uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
         with:
           host: ${{ secrets.SSH_HOST }}
@@ -156,12 +156,13 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
           script: |
+            set -euo pipefail
             sudo mkdir -p /mnt/racca-data/racca-supportmi-staging/database
-            sudo mkdir -p /mnt/racca-data/racca-supportmi-staging/uploads
-            sudo chown $USER:$USER /mnt/racca-data/racca-supportmi-staging
+            sudo mkdir -p /mnt/racca-data/racca-supportmi-staging/uploads/tickets/proofs
             sudo chown -R 70:70 /mnt/racca-data/racca-supportmi-staging/database
-            sudo chmod -R u+rwX,go-rwx /mnt/racca-data/racca-supportmi-staging/database
-            sudo chown $USER:$USER /mnt/racca-data/racca-supportmi-staging/uploads
+            sudo chown -R 1001:1001 /mnt/racca-data/racca-supportmi-staging/uploads
+            sudo chmod 700 /mnt/racca-data/racca-supportmi-staging/database
+            sudo chmod -R u+rwX,go+rX /mnt/racca-data/racca-supportmi-staging/uploads
 
       - name: Copy docker-compose.staging.yml to server
         uses: appleboy/scp-action@v0.1.7
