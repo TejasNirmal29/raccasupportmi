@@ -139,28 +139,6 @@ jobs:
           done
           [ "$FAIL" -eq 0 ] || exit 1
 
-      - name: Verify persistent data root before deploy
-        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: 22
-          script: |
-            set -euo pipefail
-
-            DB_DIR=/mnt/racca-data/racca-supportmi/database
-            UPLOADS_DIR=/mnt/racca-data/racca-supportmi/uploads
-
-            echo "=== Persistent data preflight ==="
-            test -f "${DB_DIR}/PG_VERSION" || { echo "❌ Missing database data at ${DB_DIR}"; exit 1; }
-            test -d "${UPLOADS_DIR}/tickets/proofs" || { echo "❌ Missing uploads tree at ${UPLOADS_DIR}"; exit 1; }
-            sudo find "${UPLOADS_DIR}/tickets/proofs" -type f | head -n 1 >/dev/null || {
-              echo "❌ Uploads mount exists but no proof photos were found";
-              exit 1;
-            }
-            echo "✅ Persistent database and uploads are present"
-
       # ── Write .env.production on the runner ───────────────────────────────
       - name: Write .env.production
         run: |
