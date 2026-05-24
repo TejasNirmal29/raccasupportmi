@@ -124,6 +124,19 @@ jobs:
           STAGING_SMTP_USER: ${{ secrets.STAGING_SMTP_USER }}
           STAGING_SMTP_PASS: ${{ secrets.STAGING_SMTP_PASS }}
 
+      - name: Ensure staging app directory exists on server
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          script: |
+            sudo mkdir -p /opt/racca-staging
+            sudo mkdir -p /opt/racca-staging/storage
+            sudo chown $USER:$USER /opt/racca-staging
+            sudo chown $USER:$USER /opt/racca-staging/storage
+
       - name: Copy .env.staging to server
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -146,7 +159,8 @@ jobs:
             sudo mkdir -p /mnt/racca-data/racca-supportmi-staging/database
             sudo mkdir -p /mnt/racca-data/racca-supportmi-staging/uploads
             sudo chown $USER:$USER /mnt/racca-data/racca-supportmi-staging
-            sudo chown $USER:$USER /mnt/racca-data/racca-supportmi-staging/database
+            sudo chown -R 70:70 /mnt/racca-data/racca-supportmi-staging/database
+            sudo chmod -R u+rwX,go-rwx /mnt/racca-data/racca-supportmi-staging/database
             sudo chown $USER:$USER /mnt/racca-data/racca-supportmi-staging/uploads
 
       - name: Copy docker-compose.staging.yml to server
@@ -157,6 +171,17 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
           source: "infra/docker-compose.staging.yml"
+          target: "/opt/racca-staging"
+          strip_components: 1
+
+      - name: Copy staging storage config to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          source: "infra/storage/nginx.conf"
           target: "/opt/racca-staging"
           strip_components: 1
 
