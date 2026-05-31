@@ -17,7 +17,6 @@ router.use(authMiddleware);
 /**
  * GET /api/v1/reports/export/overview/excel
  * GET /api/v1/reports/export/overview/csv
- * GET /api/v1/reports/export/overview/pdf
  */
 router.get(
   "/export/overview/excel",
@@ -31,17 +30,10 @@ router.get(
   asyncHandler(reportsController.exportOverviewCsv),
 );
 
-router.get(
-  "/export/overview/pdf",
-  validate(OverviewQueryDto, "query"),
-  asyncHandler(reportsController.exportOverviewPdf),
-);
-
 // ── Export routes for Leaderboard ────────────────────────────────
 /**
  * GET /api/v1/reports/export/leaderboard/excel
  * GET /api/v1/reports/export/leaderboard/csv
- * GET /api/v1/reports/export/leaderboard/pdf
  */
 router.get(
   "/export/leaderboard/excel",
@@ -55,17 +47,10 @@ router.get(
   asyncHandler(reportsController.exportLeaderboardCsv),
 );
 
-router.get(
-  "/export/leaderboard/pdf",
-  validate(TechReportQueryDto, "query"),
-  asyncHandler(reportsController.exportLeaderboardPdf),
-);
-
 // ── Export routes for Site Overview ──────────────────────────────
 /**
  * GET /api/v1/reports/export/site-overview/excel
  * GET /api/v1/reports/export/site-overview/csv
- * GET /api/v1/reports/export/site-overview/pdf
  */
 router.get(
   "/export/site-overview/excel",
@@ -79,17 +64,10 @@ router.get(
   asyncHandler(reportsController.exportSiteOverviewCsv),
 );
 
-router.get(
-  "/export/site-overview/pdf",
-  validate(TechReportQueryDto, "query"),
-  asyncHandler(reportsController.exportSiteOverviewPdf),
-);
-
 // ── Export routes for Technician Detail ──────────────────────────
 /**
  * GET /api/v1/reports/export/technician-detail/excel
  * GET /api/v1/reports/export/technician-detail/csv
- * GET /api/v1/reports/export/technician-detail/pdf
  */
 router.get(
   "/export/technician-detail/excel",
@@ -101,12 +79,6 @@ router.get(
   "/export/technician-detail/csv",
   validate(TechReportQueryDto, "query"),
   asyncHandler(reportsController.exportTechnicianDetailCsv),
-);
-
-router.get(
-  "/export/technician-detail/pdf",
-  validate(TechReportQueryDto, "query"),
-  asyncHandler(reportsController.exportTechnicianDetailPdf),
 );
 
 /**

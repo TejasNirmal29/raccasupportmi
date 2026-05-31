@@ -25,11 +25,6 @@ export const warrantyApi = baseApi.injectEndpoints({
       }),
     }),
 
-    getWarrantyById: builder.query({
-      query: (id) => `/warranty/${id}`,
-      providesTags: (result, error, id) => [{ type: "Warranty", id }],
-    }),
-
     createWarranty: builder.mutation({
       query: (formData) => ({
         url: "/warranty",
@@ -70,7 +65,7 @@ export const warrantyApi = baseApi.injectEndpoints({
     // GET /warranties/export/excel | csv | pdf
     exportWarranties: builder.query({
       query: ({ format, ...params }) => ({
-        url: `/warranties/export/${format}`,
+        url: `/warranty/export/${format}`,
         method: "GET",
         params,
         responseType: "blob",

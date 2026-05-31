@@ -60,6 +60,7 @@ const ReportsExportButton = ({
       loading={loading}
       error={error}
       showDateModal
+      formats={["excel", "csv"]}
     />
   );
 };

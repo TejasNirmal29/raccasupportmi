@@ -1,5 +1,7 @@
 import React, { useState } from "react";
-import { Dropdown, message } from "antd";
+import { Dropdown } from "antd";
+import { useNotifier } from "@components/NotificationProvider";
+import Helpers from "@helpers/common";
 import {
   DownloadOutlined,
   DownOutlined,
@@ -10,7 +12,11 @@ import {
 import ExportDateModal from "@components/ExportDateModal";
 
 const FORMAT_COLORS = {
-  excel: { icon: <FileExcelOutlined />, color: "#16a34a", label: "Excel (.xlsx)" },
+  excel: {
+    icon: <FileExcelOutlined />,
+    color: "#16a34a",
+    label: "Excel (.xlsx)",
+  },
   csv: { icon: <FileTextOutlined />, color: "#2563eb", label: "CSV (.csv)" },
   pdf: { icon: <FilePdfOutlined />, color: "#dc2626", label: "PDF (.pdf)" },
 };
@@ -26,6 +32,7 @@ const FORMAT_COLORS = {
  *   showDateModal – boolean
  *   showLocation  – boolean  (pass through to ExportDateModal)
  *   cities        – string[] (pass through to ExportDateModal)
+ *   formats       – string[]  allowed formats (default: all)
  *   accentColor   – optional CSS color string for the button accent dot
  */
 const ExportButton = ({
@@ -36,10 +43,12 @@ const ExportButton = ({
   showDateModal = false,
   showLocation = false,
   cities = [],
+  formats = Object.keys(FORMAT_COLORS),
   accentColor,
 }) => {
   const [modalOpen, setModalOpen] = useState(false);
   const [pendingFormat, setPendingFormat] = useState(null);
+  const notify = useNotifier();
 
   const handleFormatSelect = (format) => {
     if (!onExport) return;
@@ -64,27 +73,35 @@ const ExportButton = ({
     setPendingFormat(null);
   };
 
-  const items = Object.entries(FORMAT_COLORS).map(([key, meta]) => ({
-    key,
-    label: (
-      <span
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 10,
-          padding: "2px 0",
-        }}
-      >
-        <span style={{ color: meta.color, fontSize: 15 }}>{meta.icon}</span>
-        <span style={{ fontSize: 13 }}>{meta.label}</span>
-      </span>
-    ),
-    onClick: () => handleFormatSelect(key),
-  }));
+  const items = formats
+    .filter((key) => FORMAT_COLORS[key])
+    .map((key) => ({
+      key,
+      label: (
+        <span
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            padding: "2px 0",
+          }}
+        >
+          <span style={{ color: FORMAT_COLORS[key].color, fontSize: 15 }}>
+            {FORMAT_COLORS[key].icon}
+          </span>
+          <span style={{ fontSize: 13 }}>{FORMAT_COLORS[key].label}</span>
+        </span>
+      ),
+      onClick: () => handleFormatSelect(key),
+    }));
 
   React.useEffect(() => {
-    if (error) message.error(error);
-  }, [error]);
+    if (error)
+      notify("error", {
+        message: "Export Failed",
+        description: Helpers.errorHandler(error),
+      });
+  }, [error, notify]);
 
   return (
     <>

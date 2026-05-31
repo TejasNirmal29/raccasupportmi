@@ -10,6 +10,7 @@ import {
   BellOutlined,
   CheckCircleOutlined,
   AppstoreOutlined,
+  AuditOutlined,
   UserOutlined,
 } from "@ant-design/icons";
 
@@ -97,6 +98,14 @@ export const NAV_CONFIG = {
         icon: <TeamOutlined />,
         path: "/super-admin/admins",
         color: "#1e1b4b",
+      },
+      {
+        key: "audit-trail",
+        label: "Audit Trail",
+        icon: <AuditOutlined />,
+        path: "/super-admin/audit-trail",
+        color: "#7c3aed",
+        systemAdminOnly: true,
       },
     ],
   },

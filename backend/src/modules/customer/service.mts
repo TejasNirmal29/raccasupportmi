@@ -267,11 +267,28 @@ class CustomerService {
   async exportAllCustomers(
     filters?: Omit<CustomerFilters, "page" | "limit">,
   ): Promise<ICustomer[]> {
+    const {
+      search,
+      city,
+      categoryId,
+      customerTypeId,
+      isActive,
+      pocPhone,
+      pocEmail,
+      gstNumber,
+    } = filters ?? {};
     return customerRepository
       .findAll({
         page: 1,
         limit: 999999,
-        ...filters,
+        ...(search !== undefined && { search }),
+        ...(city !== undefined && { city }),
+        ...(categoryId !== undefined && { categoryId }),
+        ...(customerTypeId !== undefined && { customerTypeId }),
+        ...(isActive !== undefined && { isActive }),
+        ...(pocPhone !== undefined && { pocPhone }),
+        ...(pocEmail !== undefined && { pocEmail }),
+        ...(gstNumber !== undefined && { gstNumber }),
       })
       .then((result) => result.data);
   }

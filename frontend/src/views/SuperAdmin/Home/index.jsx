@@ -21,6 +21,10 @@ export default function SuperAdminHome() {
         return false;
       }
 
+      if (item.systemAdminOnly && !isSystemAdmin) {
+        return false;
+      }
+
       //  Hide expense tab for non LEVEL_1
       if (item.key === "expenses" && level !== "LEVEL_1") {
         return false;

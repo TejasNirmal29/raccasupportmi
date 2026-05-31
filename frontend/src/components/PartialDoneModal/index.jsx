@@ -37,7 +37,7 @@ export default function PartialDoneModal({ ticket, onClose, role }) {
   const onFinish = async (values) => {
     // Extra guard — should not reach submit if technician has no photos
     if (isTechnician && fileList.length === 0) {
-      message.error("At least one progress photo is required.");
+      notify("error", { message: "At least one progress photo is required." });
       return;
     }
 
@@ -71,11 +71,11 @@ export default function PartialDoneModal({ ticket, onClose, role }) {
     showUploadList: false,
     beforeUpload: (file) => {
       if (fileList.length >= MAX_FILES) {
-        message.warning(`Max ${MAX_FILES} photos allowed`);
+        notify("warning", { message: `Max ${MAX_FILES} photos allowed` });
         return Upload.LIST_IGNORE;
       }
       if (!["image/jpeg", "image/png"].includes(file.type)) {
-        message.error("JPG/PNG only");
+        notify("error", { message: "JPG/PNG only" });
         return Upload.LIST_IGNORE;
       }
       setFileList((p) => [
@@ -90,7 +90,7 @@ export default function PartialDoneModal({ ticket, onClose, role }) {
   // Validate photo requirement on submit attempt
   const handleOk = () => {
     if (isTechnician && fileList.length === 0) {
-      message.error("At least one progress photo is required.");
+      notify("error", { message: "At least one progress photo is required." });
       return;
     }
     form.submit();
@@ -173,7 +173,10 @@ export default function PartialDoneModal({ ticket, onClose, role }) {
           }
           required
           rules={[
-            { required: true, message: "Please describe the work completed and what is pending" },
+            {
+              required: true,
+              message: "Please describe the work completed and what is pending",
+            },
           ]}
           extra={
             <Text type="secondary" style={{ fontSize: 11 }}>

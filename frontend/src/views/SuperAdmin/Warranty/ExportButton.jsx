@@ -5,7 +5,7 @@ import { dateRangeToParams } from "@utils/exportUtils";
 
 const WarrantyExportButton = ({ filters = {} }) => {
   const { exportData, loading, error } = useExportData(
-    "/warranties",
+    "/warranty",
     "Warranties",
   );
 

@@ -64,11 +64,11 @@ export default function CloseTicketModal({ ticket, onClose, isAdmin = false }) {
     showUploadList: false,
     beforeUpload: (file) => {
       if (fileList.length >= MAX_FILES) {
-        message.warning(`Max ${MAX_FILES} images`);
+        notify("warning", { message: `Max ${MAX_FILES} images` });
         return Upload.LIST_IGNORE;
       }
       if (!["image/jpeg", "image/png"].includes(file.type)) {
-        message.error("JPG / PNG only");
+        notify("error", { message: "JPG / PNG only" });
         return Upload.LIST_IGNORE;
       }
       setFileList((p) => [

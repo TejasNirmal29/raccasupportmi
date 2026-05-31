@@ -140,7 +140,6 @@ class ReportsRepository {
         _count: { _all: true },
         orderBy: [],
       }),
-
     ]);
 
     // ── KPIs ────────────────────────────────────────────────────────────────

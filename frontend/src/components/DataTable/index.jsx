@@ -142,6 +142,7 @@ const DataTable = ({
   bordered = false,
   size,
   mobileBreakpoint = "md",
+  topContent,
   ...restTableProps
 }) => {
   const screens = useBreakpoint();
@@ -291,28 +292,31 @@ const DataTable = ({
         },
       }}
     >
-      <Table
-        rowKey={rowKey}
-        columns={columns}
-        dataSource={dataSource}
-        loading={loading}
-        pagination={desktopPagination}
-        onChange={(tablePagination, filters, sorter, extra) => {
-          onChange?.(
-            tablePagination.current,
-            tablePagination.pageSize,
-            filters,
-            sorter,
-            extra,
-          );
-        }}
-        style={{ background: "#fff", borderRadius: 16 }}
-        size={size ?? "middle"}
-        bordered={bordered}
-        onRow={onRow}
-        scroll={scroll}
-        {...restTableProps}
-      />
+      <div>
+        {topContent && <div style={{ marginBottom: 16 }}>{topContent}</div>}
+        <Table
+          rowKey={rowKey}
+          columns={columns}
+          dataSource={dataSource}
+          loading={loading}
+          pagination={desktopPagination}
+          onChange={(tablePagination, filters, sorter, extra) => {
+            onChange?.(
+              tablePagination.current,
+              tablePagination.pageSize,
+              filters,
+              sorter,
+              extra,
+            );
+          }}
+          style={{ background: "#fff", borderRadius: 16 }}
+          size={size ?? "middle"}
+          bordered={bordered}
+          onRow={onRow}
+          scroll={scroll}
+          {...restTableProps}
+        />
+      </div>
     </ConfigProvider>
   );
 };

@@ -35,6 +35,7 @@ export const baseApi = createApi({
     "Branches",
     "Reminders",
     "UnreadCount",
+    "AuditLogs",
   ],
   endpoints: () => ({}),
 });

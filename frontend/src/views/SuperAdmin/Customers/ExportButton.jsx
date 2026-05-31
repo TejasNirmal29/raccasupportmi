@@ -14,7 +14,7 @@ const CustomersExportButton = ({ filters = {} }) => {
 
   return (
     <ExportButton
-      label="Export"
+      label="Export List"
       onExport={handleExport}
       loading={loading}
       error={error}

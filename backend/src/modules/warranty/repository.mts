@@ -33,13 +33,28 @@ export const warrantySelect = {
 } satisfies Prisma.WarrantySelect;
 
 class WarrantyRepository {
-  async findAll(f: WarrantyFilters): Promise<PaginatedWarranties> {
+  async findAll(
+    f: WarrantyFilters & { fromDate?: Date; toDate?: Date },
+  ): Promise<PaginatedWarranties> {
     const skip = (f.page - 1) * f.limit;
-    const where: Prisma.WarrantyWhereInput = {
-      ...(f.customerId && { customerId: f.customerId }),
-      ...(f.productCategoryId && { productCategoryId: f.productCategoryId }),
-      ...(f.status && { status: f.status }),
-      ...(f.search && {
+    const whereParts: Prisma.WarrantyWhereInput[] = [];
+
+    if (f.customerId) whereParts.push({ customerId: f.customerId });
+    if (f.productCategoryId)
+      whereParts.push({ productCategoryId: f.productCategoryId });
+    if (f.status) whereParts.push({ status: f.status });
+
+    if (f.fromDate || f.toDate) {
+      whereParts.push({
+        createdAt: {
+          ...(f.fromDate && { gte: f.fromDate }),
+          ...(f.toDate && { lte: f.toDate }),
+        },
+      });
+    }
+
+    if (f.search) {
+      whereParts.push({
         OR: [
           { warrantyNo: { contains: f.search, mode: "insensitive" } },
           { serialNumber: { contains: f.search, mode: "insensitive" } },
@@ -49,8 +64,12 @@ class WarrantyRepository {
             },
           },
         ],
-      }),
-    };
+      });
+    }
+
+    const where: Prisma.WarrantyWhereInput = whereParts.length
+      ? { AND: whereParts }
+      : {};
     const [data, total] = await prisma.$transaction([
       prisma.warranty.findMany({
         where,

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { message } from "antd";
+import { useNotifier } from "@components/NotificationProvider";
+import Helpers from "@helpers/common";
 import https from "@services/https"; // ← use your axios instance
 import { downloadFile, getExportFilename } from "@utils/exportUtils";
 
@@ -11,6 +12,7 @@ import { downloadFile, getExportFilename } from "@utils/exportUtils";
 export const useExportData = (endpoint, resourceName, buildUrl) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const notify = useNotifier();
 
   const exportData = async (format, filters = {}) => {
     try {
@@ -59,7 +61,9 @@ export const useExportData = (endpoint, resourceName, buildUrl) => {
 
       const filename = getExportFilename(resourceName, format);
       downloadFile(blob, filename);
-      message.success(`${resourceName} exported as ${format.toUpperCase()}`);
+      notify("success", {
+        message: `${resourceName} exported as ${format.toUpperCase()}`,
+      });
       return true;
     } catch (err) {
       const errorMsg =
@@ -67,7 +71,10 @@ export const useExportData = (endpoint, resourceName, buildUrl) => {
         err?.message ||
         `Failed to export ${resourceName}`;
       setError(errorMsg);
-      message.error(errorMsg);
+      notify("error", {
+        message: `Export Failed`,
+        description: Helpers.errorHandler(err) || errorMsg,
+      });
       console.error("Export error:", err);
       return false;
     } finally {

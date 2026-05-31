@@ -13,6 +13,7 @@ import technicianTicketsRoutes from "./Technician/tickets";
 import technicianPerformanceRoutes from "./Technician/performance";
 import superAdminReminderRoutes from "./SuperAdmin/reminder";
 import superAdminReportRoutes from "./SuperAdmin/report";
+import superAdminAuditRoutes from "./SuperAdmin/audit";
 import reminderRoutes from "./Technician/reminder";
 import warrantyRoutes from "./SuperAdmin/warranty.";
 import technicianExpenseRoutes from "./Technician/expense";
@@ -33,6 +34,7 @@ const routes = [
   ...technicianPerformanceRoutes,
   ...superAdminReminderRoutes,
   ...superAdminReportRoutes,
+  ...superAdminAuditRoutes,
   ...reminderRoutes,
   ...warrantyRoutes,
   ...technicianExpenseRoutes,

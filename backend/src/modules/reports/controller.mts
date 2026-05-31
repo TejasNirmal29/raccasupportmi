@@ -2,6 +2,7 @@
 import { Request, Response } from "express";
 import reportsService from "./service.mts";
 import * as reportsExportService from "./export.service.mts";
+import { escapeCsv } from "@/utils/exportTheme.mts";
 import HttpResponse from "@/utils/response.mts";
 import type {
   TechReportQueryDtoType,
@@ -85,21 +86,6 @@ class ReportsController {
     res.send(csv);
   };
 
-  exportOverviewPdf = async (req: Request, res: Response): Promise<void> => {
-    const query = parsedQuery<OverviewQueryDtoType>(req);
-    const result = await reportsService.getOverview(query);
-    const buffer = await reportsExportService.exportOverviewToPdf(result.data);
-
-    const timestamp = new Date().toISOString().split("T")[0];
-    res.setHeader(
-      "Content-Disposition",
-      `attachment; filename="Overview_${timestamp}.pdf"`,
-    );
-    res.setHeader("Content-Type", "application/pdf");
-    res.setHeader("Content-Length", buffer.length);
-    res.send(buffer);
-  };
-
   // Leaderboard export endpoints - uses /technicians endpoint with list mode
   exportLeaderboardExcel = async (
     req: Request,
@@ -143,41 +129,27 @@ class ReportsController {
       return;
     }
 
-    const csv = reportsExportService.exportLeaderboardToCsv(result.leaderboard);
-
+    // Stream CSV to avoid large memory use for big leaderboards
     const timestamp = new Date().toISOString().split("T")[0];
     res.setHeader(
       "Content-Disposition",
       `attachment; filename="leaderboard_${timestamp}.csv"`,
     );
     res.setHeader("Content-Type", "text/csv; charset=utf-8");
-    res.setHeader("Content-Length", csv.length);
-    res.send(csv);
-  };
-
-  exportLeaderboardPdf = async (req: Request, res: Response): Promise<void> => {
-    const query = parsedQuery<TechReportQueryDtoType>(req);
-    const result = await reportsService.getTechReport(query);
-
-    if (result.type !== "list") {
-      res
-        .status(400)
-        .json({ message: "Invalid report type for leaderboard export" });
-      return;
+    // Write BOM + header
+    const headers = (reportsExportService as any).LB_COLS.map(
+      (c: any) => c.header,
+    );
+    res.write("\uFEFF" + headers.map(escapeCsv).join(",") + "\n");
+    for (const entry of result.leaderboard) {
+      const row = (reportsExportService as any).flattenLb(entry);
+      const line =
+        (reportsExportService as any).LB_COLS.map((c: any) =>
+          escapeCsv(row[c.key]),
+        ).join(",") + "\n";
+      res.write(line);
     }
-
-    const buffer = await reportsExportService.exportLeaderboardToPdf(
-      result.leaderboard,
-    );
-
-    const timestamp = new Date().toISOString().split("T")[0];
-    res.setHeader(
-      "Content-Disposition",
-      `attachment; filename="Leaderboard_${timestamp}.pdf"`,
-    );
-    res.setHeader("Content-Type", "application/pdf");
-    res.setHeader("Content-Length", buffer.length);
-    res.send(buffer);
+    res.end();
   };
 
   // Site Overview export endpoints - uses /technicians endpoint with list mode
@@ -226,46 +198,26 @@ class ReportsController {
       return;
     }
 
-    const csv = reportsExportService.exportSiteOverviewToCsv(
-      result.siteOverview,
-    );
-
+    // Stream CSV to avoid building large string in memory
     const timestamp = new Date().toISOString().split("T")[0];
     res.setHeader(
       "Content-Disposition",
       `attachment; filename="site_overview_${timestamp}.csv"`,
     );
     res.setHeader("Content-Type", "text/csv; charset=utf-8");
-    res.setHeader("Content-Length", csv.length);
-    res.send(csv);
-  };
-
-  exportSiteOverviewPdf = async (
-    req: Request,
-    res: Response,
-  ): Promise<void> => {
-    const query = parsedQuery<TechReportQueryDtoType>(req);
-    const result = await reportsService.getTechReport(query);
-
-    if (result.type !== "list") {
-      res
-        .status(400)
-        .json({ message: "Invalid report type for site overview export" });
-      return;
+    const headers = (reportsExportService as any).SO_COLS.map(
+      (c: any) => c.header,
+    );
+    res.write("\uFEFF" + headers.map(escapeCsv).join(",") + "\n");
+    for (const s of result.siteOverview.sites) {
+      const row = (reportsExportService as any).flattenSo(s);
+      const line =
+        (reportsExportService as any).SO_COLS.map((c: any) =>
+          escapeCsv(row[c.key]),
+        ).join(",") + "\n";
+      res.write(line);
     }
-
-    const buffer = await reportsExportService.exportSiteOverviewToPdf(
-      result.siteOverview,
-    );
-
-    const timestamp = new Date().toISOString().split("T")[0];
-    res.setHeader(
-      "Content-Disposition",
-      `attachment; filename="SiteOverview_${timestamp}.pdf"`,
-    );
-    res.setHeader("Content-Type", "application/pdf");
-    res.setHeader("Content-Length", buffer.length);
-    res.send(buffer);
+    res.end();
   };
 
   // Technician Detail export endpoints
@@ -324,34 +276,6 @@ class ReportsController {
     res.setHeader("Content-Type", "text/csv; charset=utf-8");
     res.setHeader("Content-Length", csv.length);
     res.send(csv);
-  };
-
-  exportTechnicianDetailPdf = async (
-    req: Request,
-    res: Response,
-  ): Promise<void> => {
-    const query = parsedQuery<TechReportQueryDtoType>(req);
-    const result = await reportsService.getTechReport(query);
-
-    if (result.type !== "detail") {
-      res
-        .status(400)
-        .json({ message: "Invalid report type for technician detail export" });
-      return;
-    }
-
-    const buffer = await reportsExportService.exportTechnicianDetailToPdf(
-      result.data,
-    );
-
-    const timestamp = new Date().toISOString().split("T")[0];
-    res.setHeader(
-      "Content-Disposition",
-      `attachment; filename="TechnicianDetail_${timestamp}.pdf"`,
-    );
-    res.setHeader("Content-Type", "application/pdf");
-    res.setHeader("Content-Length", buffer.length);
-    res.send(buffer);
   };
 }
 

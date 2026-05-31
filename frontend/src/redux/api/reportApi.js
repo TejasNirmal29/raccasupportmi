@@ -29,7 +29,7 @@ export const reportsApi = baseApi.injectEndpoints({
     }),
 
     // ── Export ────────────────────────────────────────────────────────────────
-    // GET /reports/export/leaderboard/{excel|csv|pdf}
+    // GET /reports/export/leaderboard/{excel|csv}
     exportLeaderboard: builder.query({
       query: ({ format, ...params }) => ({
         url: `/reports/export/leaderboard/${format}`,
@@ -39,7 +39,7 @@ export const reportsApi = baseApi.injectEndpoints({
       }),
     }),
 
-    // GET /reports/export/site-overview/{excel|csv|pdf}
+    // GET /reports/export/site-overview/{excel|csv}
     exportSiteOverview: builder.query({
       query: ({ format, ...params }) => ({
         url: `/reports/export/site-overview/${format}`,
@@ -49,7 +49,7 @@ export const reportsApi = baseApi.injectEndpoints({
       }),
     }),
 
-    // GET /reports/export/technician-detail/{excel|csv|pdf}
+    // GET /reports/export/technician-detail/{excel|csv}
     exportTechnicianDetail: builder.query({
       query: ({ format, ...params }) => ({
         url: `/reports/export/technician-detail/${format}`,
