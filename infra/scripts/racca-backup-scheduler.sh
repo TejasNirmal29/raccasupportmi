@@ -18,7 +18,7 @@
 set -e
 
 BACKUP_SCHEDULE="${BACKUP_SCHEDULE:-0 3 * * *}"
-BACKUP_STATUS_DIR="${BACKUP_STATUS_DIR:-/opt/racca/backups}"        # ← racca path
+BACKUP_STATUS_DIR="${BACKUP_STATUS_DIR:-/backups}"
 BACKUP_STATUS_FILE="${BACKUP_STATUS_FILE:-${BACKUP_STATUS_DIR}/scheduler-status.txt}"
 
 # Disable glob expansion before word-splitting the schedule string
@@ -109,7 +109,7 @@ while true; do
       echo "[scheduler] ⏰ Scheduled time reached — running Racca backup..."
       echo ""
 
-      if sh /run-backup.sh; then
+      if tr -d '\015' < /run-backup.sh | sh; then
         echo "[scheduler] ✅ Backup completed successfully"
         touch "${BACKUP_LOCK}"
         {

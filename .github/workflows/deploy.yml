@@ -139,26 +139,6 @@ jobs:
           done
           [ "$FAIL" -eq 0 ] || exit 1
 
-      # ── Ensure deploy directory structure exists on server ────────────────
-      - name: Ensure /opt/supportmi and DATA_ROOT exist on server
-        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: 22
-          script: |
-            sudo mkdir -p /opt/supportmi/storage
-            sudo mkdir -p /opt/supportmi/scripts
-            sudo mkdir -p /mnt/racca-data/racca-supportmi/backups/database
-            sudo mkdir -p /mnt/racca-data/racca-supportmi/backups/uploads
-            sudo chown $USER:$USER /opt/supportmi
-            sudo chown $USER:$USER /mnt/racca-data/racca-supportmi
-            sudo chown -R $USER:$USER /opt/supportmi/storage
-            sudo chown -R $USER:$USER /opt/supportmi/scripts
-            sudo chmod 777 /mnt/racca-data/racca-supportmi/backups/database
-            sudo chmod 777 /mnt/racca-data/racca-supportmi/backups/uploads
-
       # ── Write .env.production on the runner ───────────────────────────────
       - name: Write .env.production
         run: |
@@ -186,6 +166,7 @@ jobs:
           FRONTEND_RESET_PASSWORD_URL="$FRONTEND_RESET_PASSWORD_URL"
           VITE_BASE_URL="$VITE_BASE_URL"
 
+          DATA_ROOT=/mnt/racca-data/racca-supportmi
           UPLOAD_BASE_DIR=/app/data/uploads
           DATA_ROOT=/mnt/racca-data/racca-supportmi
 

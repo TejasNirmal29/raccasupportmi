@@ -1011,6 +1011,18 @@ class TicketService {
         )
       : ticket.proofPhotoUrls;
 
+    // Enforce technician must provide at least one proof photo when closing
+    const finalProofs = merged ?? [];
+    if (
+      actor.role === Role.TECHNICIAN &&
+      (!finalProofs || finalProofs.length === 0)
+    ) {
+      throw new AppError(
+        "Technician must upload at least one proof photo before closing the ticket",
+        422,
+      );
+    }
+
     const updated = await prisma.$transaction(async (tx) => {
       const result = await tx.ticket.update({
         where: { id },

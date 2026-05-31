@@ -26,7 +26,7 @@ A **fully isolated staging environment** has been deployed alongside production 
 
 ### Key Features
 
-- ✅ **Separate database** — `staging_postgres_data` volume (independent from production)
+- ✅ **Separate database** — bind-mounted under `/mnt/racca-data/racca-supportmi-staging/database`
 - ✅ **Isolated containers** — `staging_*` prefixed services (database, backend, frontend, storage)
 - ✅ **Path-based routing** — Accessible via `/staging` path on production domain
 - ✅ **SSL/HTTPS** — Same certificate as production (`supportmi.raccainfotech.com`)
@@ -132,7 +132,7 @@ Health:    https://supportmi.raccainfotech.com/staging/api/v1/health
 
 #### Staging: `infra/docker-compose.staging.yml`
 
-- Uses volumes: `staging_postgres_data`, `staging_uploads_data`
+- Uses bind mounts under `/mnt/racca-data/racca-supportmi-staging` for database and uploads
 - Network: `staging_frontend_net`, `staging_backend_net`
 - Containers: `staging_*`
 - **Smaller resource limits** (for staging):
@@ -376,9 +376,9 @@ EOF
 
 ```bash
 ssh -i ~/.ssh/deploy_key deploy@113.30.219.182 << 'EOF'
-  cd /opt/racca
+  cd /opt/racca-staging
   docker compose -f docker-compose.staging.yml --env-file .env.staging down --remove-orphans
-  docker volume rm staging_postgres_data staging_uploads_data
+  sudo rm -rf /mnt/racca-data/racca-supportmi-staging/database /mnt/racca-data/racca-supportmi-staging/uploads
   # Then redeploy fresh from above
 EOF
 ```

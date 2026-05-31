@@ -79,6 +79,8 @@ jobs:
           PORT=8000
           APP_VERSION=staging
 
+          DATA_ROOT=/mnt/racca-data/racca-supportmi-staging
+
           DB_NAME="$DB_NAME"
           DB_USER="$DB_USER"
           DB_PASSWORD="$DB_PASSWORD"
@@ -122,6 +124,19 @@ jobs:
           STAGING_SMTP_USER: ${{ secrets.STAGING_SMTP_USER }}
           STAGING_SMTP_PASS: ${{ secrets.STAGING_SMTP_PASS }}
 
+      - name: Ensure staging app directory exists on server
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          script: |
+            sudo mkdir -p /opt/racca-staging
+            sudo mkdir -p /opt/racca-staging/storage
+            sudo chown $USER:$USER /opt/racca-staging
+            sudo chown $USER:$USER /opt/racca-staging/storage
+
       - name: Copy .env.staging to server
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -130,8 +145,24 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
           source: ".deploy/.env.staging"
-          target: "/opt/racca"
+          target: "/opt/racca-staging"
           strip_components: 1
+
+      - name: Ensure staging persistent data directories exist on server
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          script: |
+            set -euo pipefail
+            sudo mkdir -p /mnt/racca-data/racca-supportmi-staging/database
+            sudo mkdir -p /mnt/racca-data/racca-supportmi-staging/uploads/tickets/proofs
+            sudo chown -R 70:70 /mnt/racca-data/racca-supportmi-staging/database
+            sudo chown -R 1001:1001 /mnt/racca-data/racca-supportmi-staging/uploads
+            sudo chmod 700 /mnt/racca-data/racca-supportmi-staging/database
+            sudo chmod -R u+rwX,go+rX /mnt/racca-data/racca-supportmi-staging/uploads
 
       - name: Copy docker-compose.staging.yml to server
         uses: appleboy/scp-action@v0.1.7
@@ -141,7 +172,18 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
           source: "infra/docker-compose.staging.yml"
-          target: "/opt/racca"
+          target: "/opt/racca-staging"
+          strip_components: 1
+
+      - name: Copy staging storage config to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          source: "infra/storage/nginx.conf"
+          target: "/opt/racca-staging"
           strip_components: 1
 
       - name: Cleanup local deploy files
@@ -161,7 +203,7 @@ jobs:
           envs: GHCR_PAT,GHCR_USERNAME
           script: |
             set -euo pipefail
-            cd /opt/racca
+            cd /opt/racca-staging
 
             echo "${GHCR_PAT}" | docker login ghcr.io -u "${GHCR_USERNAME}" --password-stdin
 

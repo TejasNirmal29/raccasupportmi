@@ -71,6 +71,10 @@ export default function CloseTicketModal({ ticket, onClose, isAdmin = false }) {
         notify("error", { message: "JPG / PNG only" });
         return Upload.LIST_IGNORE;
       }
+      if (file.size > 10 * 1024 * 1024) {
+        message.error("Each image must be <= 10 MB");
+        return Upload.LIST_IGNORE;
+      }
       setFileList((p) => [
         ...p,
         { uid: file.uid, originFileObj: file, name: file.name, status: "done" },

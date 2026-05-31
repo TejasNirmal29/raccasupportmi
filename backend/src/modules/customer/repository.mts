@@ -216,6 +216,8 @@ class CustomerRepository implements ICustomerRepository {
         gmapLink: data.gmapLink,
         gstNumber: data.gstNumber,
         gstImageUrl: data.gstImageUrl,
+
+        isActive: true,
         category: { connect: { id: data.categoryId } },
         customerType: { connect: { id: data.customerTypeId } },
         // Only connect product categories when the caller supplies IDs.
@@ -243,6 +245,9 @@ class CustomerRepository implements ICustomerRepository {
       where: { id },
       data: {
         ...scalarData,
+        // Ensure customer remains active when not explicitly changed
+        isActive:
+          scalarData.isActive !== undefined ? scalarData.isActive : true,
         ...(categoryId ? { category: { connect: { id: categoryId } } } : {}),
         ...(customerTypeId
           ? { customerType: { connect: { id: customerTypeId } } }
