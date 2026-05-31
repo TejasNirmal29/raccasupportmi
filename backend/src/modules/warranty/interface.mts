@@ -30,6 +30,8 @@ export interface WarrantyFilters {
   customerId?: string;
   productCategoryId?: string;
   status?: WarrantyStatus;
+  fromDate?: Date;
+  toDate?: Date;
 }
 
 export interface PaginatedWarranties {

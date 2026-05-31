@@ -110,15 +110,12 @@ export type TechReportQueryDtoType = z.infer<typeof TechReportQueryDto>;
 
 // ─── Overview Query ───────────────────────────────────────────────────────────
 
-export const OverviewQueryDto = z
-  .object({
-    preset: PresetEnum,
-    from: isoDate,
-    to: isoDate,
-    date: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD")
-      .optional(),
+   export const OverviewQueryDto = z.object({
+    preset: z.string().optional(),
+    from:   z.coerce.date().optional(),
+    to:     z.coerce.date().optional(),
+    date:   z.string().optional(),
+    city:   z.string().optional(),   // ← ADD THIS — enables location filter
   })
   .refine((d) => !(d.from && d.to && d.from > d.to), {
     message: "'from' must be before 'to'",

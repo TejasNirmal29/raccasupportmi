@@ -13,6 +13,74 @@ import {
 const router = Router();
 router.use(authMiddleware);
 
+// ── Export routes for Overview Dashboard ───────────────────────
+/**
+ * GET /api/v1/reports/export/overview/excel
+ * GET /api/v1/reports/export/overview/csv
+ */
+router.get(
+  "/export/overview/excel",
+  validate(OverviewQueryDto, "query"),
+  asyncHandler(reportsController.exportOverviewExcel),
+);
+
+router.get(
+  "/export/overview/csv",
+  validate(OverviewQueryDto, "query"),
+  asyncHandler(reportsController.exportOverviewCsv),
+);
+
+// ── Export routes for Leaderboard ────────────────────────────────
+/**
+ * GET /api/v1/reports/export/leaderboard/excel
+ * GET /api/v1/reports/export/leaderboard/csv
+ */
+router.get(
+  "/export/leaderboard/excel",
+  validate(TechReportQueryDto, "query"),
+  asyncHandler(reportsController.exportLeaderboardExcel),
+);
+
+router.get(
+  "/export/leaderboard/csv",
+  validate(TechReportQueryDto, "query"),
+  asyncHandler(reportsController.exportLeaderboardCsv),
+);
+
+// ── Export routes for Site Overview ──────────────────────────────
+/**
+ * GET /api/v1/reports/export/site-overview/excel
+ * GET /api/v1/reports/export/site-overview/csv
+ */
+router.get(
+  "/export/site-overview/excel",
+  validate(TechReportQueryDto, "query"),
+  asyncHandler(reportsController.exportSiteOverviewExcel),
+);
+
+router.get(
+  "/export/site-overview/csv",
+  validate(TechReportQueryDto, "query"),
+  asyncHandler(reportsController.exportSiteOverviewCsv),
+);
+
+// ── Export routes for Technician Detail ──────────────────────────
+/**
+ * GET /api/v1/reports/export/technician-detail/excel
+ * GET /api/v1/reports/export/technician-detail/csv
+ */
+router.get(
+  "/export/technician-detail/excel",
+  validate(TechReportQueryDto, "query"),
+  asyncHandler(reportsController.exportTechnicianDetailExcel),
+);
+
+router.get(
+  "/export/technician-detail/csv",
+  validate(TechReportQueryDto, "query"),
+  asyncHandler(reportsController.exportTechnicianDetailCsv),
+);
+
 /**
  * GET /api/v1/reports/overview
  * KPIs, daily trend, category breakdown, city stats, top technicians/customers

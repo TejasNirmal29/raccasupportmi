@@ -13,6 +13,7 @@ import type {
   IWarranty,
   PaginatedWarranties,
   WarrantyLookupResult,
+  WarrantyFilters,
 } from "./interface.mts";
 import type {
   CreateWarrantyDtoType,
@@ -250,6 +251,19 @@ class WarrantyService {
       ticketLimit,
     );
     return { warranty, tickets };
+  }
+
+  // ─── Export all warranties ───────────────────────────────────────────────────
+  async exportAllWarranties(
+    filters?: Omit<WarrantyFilters, "page" | "limit">,
+  ): Promise<IWarranty[]> {
+    return warrantyRepository
+      .findAll({
+        page: 1,
+        limit: 999999,
+        ...filters,
+      })
+      .then((result) => result.data);
   }
 }
 

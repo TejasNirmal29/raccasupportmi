@@ -34,6 +34,30 @@ router.get(
   asyncHandler(ticketController.getAllTickets),
 );
 
+// ─── Export routes (SUPER_ADMIN + TECHNICIAN) ────────────────────────────────
+// These must come AFTER the "/" route but BEFORE "/:id" to avoid ID matching
+
+router.get(
+  "/export/excel",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  validate(TicketListQueryDto, "query"),
+  asyncHandler(ticketController.exportTicketsExcel),
+);
+
+router.get(
+  "/export/csv",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  validate(TicketListQueryDto, "query"),
+  asyncHandler(ticketController.exportTicketsCsv),
+);
+
+router.get(
+  "/export/pdf",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  validate(TicketListQueryDto, "query"),
+  asyncHandler(ticketController.exportTicketsPdf),
+);
+
 router.get(
   "/:id",
   requireRole("SUPER_ADMIN", "TECHNICIAN"),

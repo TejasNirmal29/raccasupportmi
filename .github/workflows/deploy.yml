@@ -168,6 +168,7 @@ jobs:
 
           DATA_ROOT=/mnt/racca-data/racca-supportmi
           UPLOAD_BASE_DIR=/app/data/uploads
+          DATA_ROOT=/mnt/racca-data/racca-supportmi
 
           SMTP_HOST="$SMTP_HOST"
           SMTP_PORT="$SMTP_PORT"
@@ -234,7 +235,7 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
           source: ".deploy/.env.production"
-          target: "/opt/racca"
+          target: "/opt/supportmi"
           strip_components: 1
 
       # ── SCP 2: docker-compose.yml ─────────────────────────────────────────
@@ -246,7 +247,7 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
           source: "infra/docker-compose.yml"
-          target: "/opt/racca"
+          target: "/opt/supportmi"
           strip_components: 1
 
       # ── SCP 3: storage/nginx.conf ─────────────────────────────────────────
@@ -258,7 +259,7 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
           source: "infra/storage/nginx.conf"
-          target: "/opt/racca"
+          target: "/opt/supportmi"
           strip_components: 1
 
       # ── SCP 4: backup scripts ─────────────────────────────────────────────
@@ -286,16 +287,16 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
           script: |
-            echo "=== /opt/racca layout ==="
-            find /opt/racca -maxdepth 3 -not -path '*/backups/*' | sort
+            echo "=== /opt/supportmi layout ==="
+            find /opt/supportmi -maxdepth 3 -not -path '*/backups/*' | sort
             echo ""
             FAIL=0
-            test -f /opt/racca/docker-compose.yml                && echo "  ✅ docker-compose.yml"               || { echo "  ❌ docker-compose.yml MISSING";               FAIL=1; }
-            test -f /opt/racca/storage/nginx.conf                && echo "  ✅ storage/nginx.conf"                || { echo "  ❌ storage/nginx.conf MISSING";                FAIL=1; }
-            test -f /opt/racca/scripts/racca-run-backup.sh       && echo "  ✅ scripts/racca-run-backup.sh"       || { echo "  ❌ scripts/racca-run-backup.sh MISSING";       FAIL=1; }
-            test -f /opt/racca/scripts/racca-backup-scheduler.sh && echo "  ✅ scripts/racca-backup-scheduler.sh" || { echo "  ❌ scripts/racca-backup-scheduler.sh MISSING"; FAIL=1; }
-            test -f /opt/racca/scripts/racca-restore-backup.sh   && echo "  ✅ scripts/racca-restore-backup.sh"   || { echo "  ❌ scripts/racca-restore-backup.sh MISSING";   FAIL=1; }
-            test -f /opt/racca/.env.production                   && echo "  ✅ .env.production"                   || { echo "  ❌ .env.production MISSING";                   FAIL=1; }
+            test -f /opt/supportmi/docker-compose.yml                && echo "  ✅ docker-compose.yml"               || { echo "  ❌ docker-compose.yml MISSING";               FAIL=1; }
+            test -f /opt/supportmi/storage/nginx.conf                && echo "  ✅ storage/nginx.conf"                || { echo "  ❌ storage/nginx.conf MISSING";                FAIL=1; }
+            test -f /opt/supportmi/scripts/racca-run-backup.sh       && echo "  ✅ scripts/racca-run-backup.sh"       || { echo "  ❌ scripts/racca-run-backup.sh MISSING";       FAIL=1; }
+            test -f /opt/supportmi/scripts/racca-backup-scheduler.sh && echo "  ✅ scripts/racca-backup-scheduler.sh" || { echo "  ❌ scripts/racca-backup-scheduler.sh MISSING"; FAIL=1; }
+            test -f /opt/supportmi/scripts/racca-restore-backup.sh   && echo "  ✅ scripts/racca-restore-backup.sh"   || { echo "  ❌ scripts/racca-restore-backup.sh MISSING";   FAIL=1; }
+            test -f /opt/supportmi/.env.production                   && echo "  ✅ .env.production"                   || { echo "  ❌ .env.production MISSING";                   FAIL=1; }
             [ "$FAIL" -eq 0 ] || exit 1
 
       # ── Deploy ────────────────────────────────────────────────────────────

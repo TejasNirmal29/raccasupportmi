@@ -30,6 +30,7 @@ import { useDebounce } from "use-debounce";
 import dayjs from "dayjs";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
+import ExpenseExportButton from "./ExportButton";
 import DataTable from "@components/DataTable";
 import {
   useListAllExpensesQuery,
@@ -213,6 +214,19 @@ export default function AdminExpenseList() {
       dateRange,
     ],
   );
+
+  const exportFilters = {
+    search: debouncedSearch || undefined,
+    status: statusFilter,
+    category: categoryFilter,
+    submitterType: submitterFilter,
+    dateFrom: dateRange?.[0]
+      ? dayjs(dateRange[0]).format("YYYY-MM-DD")
+      : undefined,
+    dateTo: dateRange?.[1]
+      ? dayjs(dateRange[1]).format("YYYY-MM-DD")
+      : undefined,
+  };
 
   const { data: response, isFetching } = useListAllExpensesQuery(params);
 
@@ -458,14 +472,17 @@ export default function AdminExpenseList() {
         subtitle="Review, approve, and manage all submitted expenses"
         backPath="/super-admin/home"
         extra={
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            style={{ background: BRAND, borderRadius: 8 }}
-            onClick={() => navigate("/super-admin/expenses/create")}
-          >
-            New Expense
-          </Button>
+          <Flex gap={8} align="center">
+            <ExpenseExportButton filters={exportFilters} />
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              style={{ background: BRAND, borderRadius: 8 }}
+              onClick={() => navigate("/super-admin/expenses/create")}
+            >
+              New Expense
+            </Button>
+          </Flex>
         }
       >
         {/* Filter bar */}

@@ -1,6 +1,8 @@
 // src/modules/reports/reports.controller.mts
 import { Request, Response } from "express";
 import reportsService from "./service.mts";
+import * as reportsExportService from "./export.service.mts";
+import { escapeCsv } from "@/utils/exportTheme.mts";
 import HttpResponse from "@/utils/response.mts";
 import type {
   TechReportQueryDtoType,
@@ -46,6 +48,234 @@ class ReportsController {
     const technicianId = (req as AuthRequest).user.id;
     const result = await reportsService.getMyTechReport(query, technicianId);
     HttpResponse.ok(res, result, "My report fetched");
+  };
+
+  // Overview export endpoints
+  exportOverviewExcel = async (req: Request, res: Response): Promise<void> => {
+    const query = parsedQuery<OverviewQueryDtoType>(req);
+    const result = await reportsService.getOverview(query);
+    const buffer = await reportsExportService.exportOverviewToExcel(
+      result.data,
+    );
+
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="Overview_${timestamp}.xlsx"`,
+    );
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader("Content-Length", buffer.length);
+    res.send(buffer);
+  };
+
+  exportOverviewCsv = async (req: Request, res: Response): Promise<void> => {
+    const query = parsedQuery<OverviewQueryDtoType>(req);
+    const result = await reportsService.getOverview(query);
+    const csv = reportsExportService.exportOverviewToCsv(result.data);
+
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="overview_${timestamp}.csv"`,
+    );
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Length", csv.length);
+    res.send(csv);
+  };
+
+  // Leaderboard export endpoints - uses /technicians endpoint with list mode
+  exportLeaderboardExcel = async (
+    req: Request,
+    res: Response,
+  ): Promise<void> => {
+    const query = parsedQuery<TechReportQueryDtoType>(req);
+    const result = await reportsService.getTechReport(query);
+
+    if (result.type !== "list") {
+      res
+        .status(400)
+        .json({ message: "Invalid report type for leaderboard export" });
+      return;
+    }
+
+    const buffer = await reportsExportService.exportLeaderboardToExcel(
+      result.leaderboard,
+    );
+
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="Leaderboard_${timestamp}.xlsx"`,
+    );
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader("Content-Length", buffer.length);
+    res.send(buffer);
+  };
+
+  exportLeaderboardCsv = async (req: Request, res: Response): Promise<void> => {
+    const query = parsedQuery<TechReportQueryDtoType>(req);
+    const result = await reportsService.getTechReport(query);
+
+    if (result.type !== "list") {
+      res
+        .status(400)
+        .json({ message: "Invalid report type for leaderboard export" });
+      return;
+    }
+
+    // Stream CSV to avoid large memory use for big leaderboards
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="leaderboard_${timestamp}.csv"`,
+    );
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    // Write BOM + header
+    const headers = (reportsExportService as any).LB_COLS.map(
+      (c: any) => c.header,
+    );
+    res.write("\uFEFF" + headers.map(escapeCsv).join(",") + "\n");
+    for (const entry of result.leaderboard) {
+      const row = (reportsExportService as any).flattenLb(entry);
+      const line =
+        (reportsExportService as any).LB_COLS.map((c: any) =>
+          escapeCsv(row[c.key]),
+        ).join(",") + "\n";
+      res.write(line);
+    }
+    res.end();
+  };
+
+  // Site Overview export endpoints - uses /technicians endpoint with list mode
+  exportSiteOverviewExcel = async (
+    req: Request,
+    res: Response,
+  ): Promise<void> => {
+    const query = parsedQuery<TechReportQueryDtoType>(req);
+    const result = await reportsService.getTechReport(query);
+
+    if (result.type !== "list") {
+      res
+        .status(400)
+        .json({ message: "Invalid report type for site overview export" });
+      return;
+    }
+
+    const buffer = await reportsExportService.exportSiteOverviewToExcel(
+      result.siteOverview,
+    );
+
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="SiteOverview_${timestamp}.xlsx"`,
+    );
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader("Content-Length", buffer.length);
+    res.send(buffer);
+  };
+
+  exportSiteOverviewCsv = async (
+    req: Request,
+    res: Response,
+  ): Promise<void> => {
+    const query = parsedQuery<TechReportQueryDtoType>(req);
+    const result = await reportsService.getTechReport(query);
+
+    if (result.type !== "list") {
+      res
+        .status(400)
+        .json({ message: "Invalid report type for site overview export" });
+      return;
+    }
+
+    // Stream CSV to avoid building large string in memory
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="site_overview_${timestamp}.csv"`,
+    );
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    const headers = (reportsExportService as any).SO_COLS.map(
+      (c: any) => c.header,
+    );
+    res.write("\uFEFF" + headers.map(escapeCsv).join(",") + "\n");
+    for (const s of result.siteOverview.sites) {
+      const row = (reportsExportService as any).flattenSo(s);
+      const line =
+        (reportsExportService as any).SO_COLS.map((c: any) =>
+          escapeCsv(row[c.key]),
+        ).join(",") + "\n";
+      res.write(line);
+    }
+    res.end();
+  };
+
+  // Technician Detail export endpoints
+  exportTechnicianDetailExcel = async (
+    req: Request,
+    res: Response,
+  ): Promise<void> => {
+    const query = parsedQuery<TechReportQueryDtoType>(req);
+    const result = await reportsService.getTechReport(query);
+
+    if (result.type !== "detail") {
+      res
+        .status(400)
+        .json({ message: "Invalid report type for technician detail export" });
+      return;
+    }
+
+    const buffer = await reportsExportService.exportTechnicianDetailToExcel(
+      result.data,
+    );
+
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="TechnicianDetail_${timestamp}.xlsx"`,
+    );
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader("Content-Length", buffer.length);
+    res.send(buffer);
+  };
+
+  exportTechnicianDetailCsv = async (
+    req: Request,
+    res: Response,
+  ): Promise<void> => {
+    const query = parsedQuery<TechReportQueryDtoType>(req);
+    const result = await reportsService.getTechReport(query);
+
+    if (result.type !== "detail") {
+      res
+        .status(400)
+        .json({ message: "Invalid report type for technician detail export" });
+      return;
+    }
+
+    const csv = reportsExportService.exportTechnicianDetailToCsv(result.data);
+
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="technician_detail_${timestamp}.csv"`,
+    );
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Length", csv.length);
+    res.send(csv);
   };
 }
 

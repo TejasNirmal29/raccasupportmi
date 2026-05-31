@@ -1,6 +1,7 @@
 // src/modules/ticket/controller.mts
 import { Request, Response } from "express";
 import ticketService from "./service.mts";
+import ticketExportService from "./export.service.mts";
 import HttpResponse from "@/utils/response.mts";
 import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
 import type {
@@ -24,6 +25,47 @@ function getParsedQuery<T>(req: Request): T {
 function getParsedBody<T>(req: Request): T {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return (((req as any).parsedBody as T | undefined) ?? req.body) as T;
+}
+function resolveExportDateRange(query: any): any {
+  let fromDate = query.fromDate; // already a Date if set via fromDate param
+  let toDate = query.toDate;
+
+  // preset overrides everything
+  const preset = query.preset;
+  if (preset && preset !== "all_time") {
+    const now = new Date();
+    const startOfDay = (d: Date) =>
+      new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const endOfDay = (d: Date) =>
+      new Date(
+        Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999),
+      );
+
+    switch (preset) {
+      case "this_month":
+        fromDate = startOfDay(new Date(now.getFullYear(), now.getMonth(), 1));
+        toDate = endOfDay(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+        break;
+      case "last_month":
+        fromDate = startOfDay(
+          new Date(now.getFullYear(), now.getMonth() - 1, 1),
+        );
+        toDate = endOfDay(new Date(now.getFullYear(), now.getMonth(), 0));
+        break;
+      case "this_quarter": {
+        const q = Math.floor(now.getMonth() / 3);
+        fromDate = startOfDay(new Date(now.getFullYear(), q * 3, 1));
+        toDate = endOfDay(new Date(now.getFullYear(), q * 3 + 3, 0));
+        break;
+      }
+      case "this_year":
+        fromDate = startOfDay(new Date(now.getFullYear(), 0, 1));
+        toDate = endOfDay(new Date(now.getFullYear(), 11, 31));
+        break;
+    }
+  }
+
+  return { ...query, fromDate, toDate };
 }
 
 class TicketController {
@@ -129,6 +171,71 @@ class TicketController {
       req.ip,
     );
     HttpResponse.ok(res, null, "Ticket deleted successfully");
+  };
+
+  exportTicketsPdf = async (req: Request, res: Response): Promise<void> => {
+    const rawQuery = getParsedQuery<TicketListQueryDtoType>(req) as any;
+
+    // Resolve date range from preset or from/to params
+    const resolvedQuery = resolveExportDateRange(rawQuery);
+
+    const tickets = await ticketService.exportAllTickets(
+      resolvedQuery,
+      (req as AuthRequest).user,
+    );
+
+    const buffer = await ticketExportService.exportToPdf(tickets);
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="tickets_${timestamp}.pdf"`,
+    );
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Length", buffer.length);
+    res.send(buffer);
+  };
+
+  exportTicketsExcel = async (req: Request, res: Response): Promise<void> => {
+    const rawQuery = getParsedQuery<TicketListQueryDtoType>(req) as any;
+    const resolvedQuery = resolveExportDateRange(rawQuery);
+
+    const tickets = await ticketService.exportAllTickets(
+      resolvedQuery,
+      (req as AuthRequest).user,
+    );
+
+    const buffer = await ticketExportService.exportToExcel(tickets);
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="Tickets_${timestamp}.xlsx"`,
+    );
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader("Content-Length", buffer.length);
+    res.send(buffer);
+  };
+
+  exportTicketsCsv = async (req: Request, res: Response): Promise<void> => {
+    const rawQuery = getParsedQuery<TicketListQueryDtoType>(req) as any;
+    const resolvedQuery = resolveExportDateRange(rawQuery);
+
+    const tickets = await ticketService.exportAllTickets(
+      resolvedQuery,
+      (req as AuthRequest).user,
+    );
+
+    const csv = ticketExportService.exportToCsv(tickets);
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="tickets_${timestamp}.csv"`,
+    );
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Length", Buffer.byteLength(csv));
+    res.send(csv);
   };
 }
 

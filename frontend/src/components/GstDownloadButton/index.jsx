@@ -1,5 +1,7 @@
 import React, { useState } from "react";
-import { Button, Tooltip, Typography, message } from "antd";
+import { Button, Tooltip, Typography } from "antd";
+import { useNotifier } from "@components/NotificationProvider";
+import Helpers from "@helpers/common";
 import { FilePdfOutlined, PictureOutlined } from "@ant-design/icons";
 import Services from "@services/index";
 
@@ -15,6 +17,8 @@ const GstDownloadButton = ({ storedPath, type = "gst", notify }) => {
 
   const filename = storedPath?.replace(/\\/g, "/").split("/").pop() || null;
   const isPdf = filename?.toLowerCase().endsWith(".pdf");
+
+  const notifyHook = useNotifier();
 
   if (!filename) {
     return (
@@ -55,11 +59,11 @@ const GstDownloadButton = ({ storedPath, type = "gst", notify }) => {
         description: "Unable to retrieve the document at this time.",
       };
 
-      if (notify) {
-        notify("error", payload);
-      } else {
-        message.error(payload.description);
-      }
+      const n = notify ?? notifyHook;
+      n("error", {
+        message: payload.message,
+        description: payload.description ?? Helpers.errorHandler(_error),
+      });
     } finally {
       setLoading(false);
     }

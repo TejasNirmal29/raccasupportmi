@@ -2,7 +2,10 @@
 
 // ─── Shared ───────────────────────────────────────────────────────────────────
 
-export interface PeriodFilter { from: Date; to: Date }
+export interface PeriodFilter {
+  from: Date;
+  to: Date;
+}
 
 export interface TicketSummary {
   total: number;
@@ -54,7 +57,7 @@ export interface SiteOverviewReport {
 // ─── Technician Detail ────────────────────────────────────────────────────────
 
 export interface ClockLogEntry {
-  date: string;           // YYYY-MM-DD
+  date: string; // YYYY-MM-DD
   clockIn: Date | null;
   clockOut: Date | null;
   hoursWorked: number | null;
@@ -143,7 +146,7 @@ export interface CityBreakdown {
 }
 
 export interface DailyTrend {
-  date: string;   // YYYY-MM-DD
+  date: string; // YYYY-MM-DD
   total: number;
   done: number;
   pending: number;
@@ -189,11 +192,21 @@ export interface CustomerDetailReport {
 // ─── Response Unions ──────────────────────────────────────────────────────────
 
 export type TechReportResponse =
-  | { type: "list"; summary: PaginatedTechnicianSummary; siteOverview: SiteOverviewReport; leaderboard: LeaderboardEntry[] }
+  | {
+      type: "list";
+      summary: PaginatedTechnicianSummary;
+      siteOverview: SiteOverviewReport;
+      leaderboard: LeaderboardEntry[];
+    }
   | { type: "detail"; data: TechnicianDetailReport };
 
 export type OverviewReportResponse = { type: "overview"; data: OverviewReport };
 
 export type CustomerReportResponse =
-  | { type: "list"; data: SiteOverviewRow[]; totals: TicketSummary; meta: { total: number; page: number; limit: number; totalPages: number } }
+  | {
+      type: "list";
+      data: SiteOverviewRow[];
+      totals: TicketSummary;
+      meta: { total: number; page: number; limit: number; totalPages: number };
+    }
   | { type: "detail"; data: CustomerDetailReport };

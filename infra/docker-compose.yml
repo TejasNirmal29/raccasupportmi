@@ -12,11 +12,7 @@ networks:
   racca_backend_net:
     driver: bridge
 
-volumes:
-  racca_postgres_data:
-    driver: local
-  racca_uploads_data:
-    driver: local
+volumes: # replaced named volumes with host bind mounts under ${DATA_ROOT}
 
 x-logging: &default-logging
   driver: json-file

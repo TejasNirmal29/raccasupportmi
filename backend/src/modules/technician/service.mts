@@ -13,6 +13,7 @@ import type {
   BulkSendCredentialsDtoType,
 } from "./dto.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
+import type { ITechnician, TechnicianFilters } from "./interface.mts";
 import { Prisma } from "@prisma/client.ts";
 import MailService from "@/utils/mailer.mts";
 
@@ -346,6 +347,22 @@ class TechnicianService {
       sent: technicians.length - failed.length,
       failed,
     };
+  }
+
+  // ─── Export all technicians ──────────────────────────────────────────────────
+  async exportAllTechnicians(
+    filters?: Omit<TechnicianFilters, "page" | "limit">,
+  ): Promise<ITechnician[]> {
+    const { search, city, isActive } = filters ?? {};
+    return technicianRepository
+      .findAll({
+        page: 1,
+        limit: 999999,
+        ...(search !== undefined && { search }),
+        ...(city !== undefined && { city }),
+        ...(isActive !== undefined && { isActive }),
+      })
+      .then((result) => result.data);
   }
 }
 

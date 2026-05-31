@@ -38,14 +38,34 @@ export const UpdateWarrantyDto = z
   );
 export type UpdateWarrantyDtoType = z.infer<typeof UpdateWarrantyDto>;
 
-export const WarrantyListQueryDto = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(10),
-  search: z.string().trim().optional(),
-  customerId: z.string().cuid().optional(),
-  productCategoryId: z.string().cuid().optional(),
-  status: z.enum(["ACTIVE", "EXPIRED", "VOID"]).optional(),
-});
+export const WarrantyListQueryDto = z
+  .object({
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(10),
+    search: z.string().trim().optional(),
+    customerId: z.string().cuid().optional(),
+    productCategoryId: z.string().cuid().optional(),
+    status: z.enum(["ACTIVE", "EXPIRED", "VOID"]).optional(),
+    fromDate: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .optional(),
+    toDate: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .optional(),
+    // passthrough export-only params
+    preset: z.string().optional(),
+    _t: z.coerce.number().optional(),
+  })
+  .transform((raw) => ({
+    ...raw,
+    fromDate: raw.fromDate ? new Date(raw.fromDate) : undefined,
+    toDate: raw.toDate
+      ? new Date(new Date(raw.toDate).setHours(23, 59, 59, 999))
+      : undefined,
+  }));
+
 export type WarrantyListQueryDtoType = z.infer<typeof WarrantyListQueryDto>;
 
 export const WarrantyLookupQueryDto = z.object({

@@ -103,6 +103,17 @@ export const expenseApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["Expenses"],
     }),
+
+    // ── Export ────────────────────────────────────────────────────────────────
+    // GET /expenses/export/excel | csv | pdf
+    exportExpenses: builder.query({
+      query: ({ format, ...params }) => ({
+        url: `/expenses/export/${format}`,
+        method: "GET",
+        params,
+        responseType: "blob",
+      }),
+    }),
   }),
 });
 
@@ -116,4 +127,5 @@ export const {
   useApproveExpenseMutation,
   useRejectExpenseMutation,
   useDeleteExpenseMutation,
+  useExportExpensesQuery,
 } = expenseApi;

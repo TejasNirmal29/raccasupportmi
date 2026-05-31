@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import technicianService from "./service.mts";
+import technicianExportService from "./export.service.mts";
 import HttpResponse from "@/utils/response.mts";
 import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
 import { TechnicianFilters } from "./interface.mts";
@@ -94,6 +95,57 @@ class TechnicianController {
       data,
       `Credentials sent to ${data.sent} technician(s)${data.failed.length ? `, ${data.failed.length} failed` : ""}`,
     );
+  };
+
+  exportTechniciansExcel = async (req: Request, res: Response) => {
+    const technicians = await technicianService.exportAllTechnicians(
+      req.parsedQuery as any,
+    );
+    const buffer = await technicianExportService.exportToExcel(technicians);
+
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="Technicians_${timestamp}.xlsx"`,
+    );
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader("Content-Length", buffer.length);
+    res.send(buffer);
+  };
+
+  exportTechniciansCsv = async (req: Request, res: Response) => {
+    const technicians = await technicianService.exportAllTechnicians(
+      req.parsedQuery as any,
+    );
+    const csv = technicianExportService.exportToCsv(technicians);
+
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="technicians_${timestamp}.csv"`,
+    );
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Length", csv.length);
+    res.send(csv);
+  };
+
+  exportTechniciansPdf = async (req: Request, res: Response) => {
+    const technicians = await technicianService.exportAllTechnicians(
+      req.parsedQuery as any,
+    );
+    const buffer = await technicianExportService.exportToPdf(technicians);
+
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="Technicians_${timestamp}.pdf"`,
+    );
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Length", buffer.length);
+    res.send(buffer);
   };
 }
 

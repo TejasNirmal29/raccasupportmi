@@ -30,6 +30,7 @@ import {
 } from "@redux/api/warrantyApi";
 import { useNotifier } from "@components/NotificationProvider";
 import GstDownloadButton from "@components/GstDownloadButton";
+import WarrantyExportButton from "./ExportButton";
 
 const { Text } = Typography;
 
@@ -257,14 +258,22 @@ export default function WarrantyList() {
                 </Button>
               )}
             </Flex>
-            <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              onClick={() => navigate("/super-admin/warranty/create")}
-              style={{ background: THEME.primary, border: "none" }}
-            >
-              Create Warranty
-            </Button>
+            <Flex gap={8}>
+              <WarrantyExportButton
+                filters={{
+                  search: debouncedSearch || undefined,
+                  status,
+                }}
+              />
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                onClick={() => navigate("/super-admin/warranty/create")}
+                style={{ background: THEME.primary, border: "none" }}
+              >
+                Create Warranty
+              </Button>
+            </Flex>
           </Flex>
         </Card>
 

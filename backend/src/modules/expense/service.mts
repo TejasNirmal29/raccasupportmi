@@ -8,6 +8,7 @@ import type {
   IExpenseReport,
   PaginatedExpenses,
   ApprovalAdminOption,
+  ExpenseFilters,
 } from "./interface.mts";
 import type {
   CreateExpenseDtoType,
@@ -361,6 +362,19 @@ class ExpenseService {
       },
       ipAddress: ip,
     }).catch((err) => console.error("[audit] EXPENSE_DELETED failed:", err));
+  }
+
+  // ─── Export all expenses ─────────────────────────────────────────────────────
+  async exportAllExpenses(
+    filters?: Omit<ExpenseFilters, "page" | "limit">,
+  ): Promise<IExpenseReport[]> {
+    return expenseRepository
+      .findAll({
+        page: 1,
+        limit: 999999,
+        ...filters,
+      })
+      .then((result) => result.data);
   }
 }
 

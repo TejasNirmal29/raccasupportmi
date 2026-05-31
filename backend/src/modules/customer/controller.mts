@@ -1,6 +1,7 @@
 // src/modules/customer/controller.mts
 import { Request, Response } from "express";
 import customerService from "./service.mts";
+import * as customerExportService from "./export.service.mts";
 import HttpResponse from "@/utils/response.mts";
 import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
 import type {
@@ -91,6 +92,58 @@ class CustomerController {
       req.ip,
     );
     HttpResponse.ok(res, null, "Customer deleted successfully");
+  };
+
+  exportCustomersExcel = async (req: Request, res: Response): Promise<void> => {
+    const customers = await customerService.exportAllCustomers(
+      req.query as any,
+    );
+    const buffer =
+      await customerExportService.exportCustomersToExcel(customers); // ← await
+
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="Customers_${timestamp}.xlsx"`,
+    );
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader("Content-Length", buffer.length);
+    res.send(buffer);
+  };
+
+  exportCustomersCsv = async (req: Request, res: Response): Promise<void> => {
+    const customers = await customerService.exportAllCustomers(
+      req.query as any,
+    );
+    const csv = customerExportService.exportCustomersToCsv(customers);
+
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="customers_${timestamp}.csv"`,
+    );
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Length", Buffer.byteLength(csv));
+    res.send(csv);
+  };
+
+  exportCustomersPdf = async (req: Request, res: Response): Promise<void> => {
+    const customers = await customerService.exportAllCustomers(
+      req.query as any,
+    );
+    const buffer = await customerExportService.exportCustomersToPdf(customers); // ← await
+
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="Customers_${timestamp}.pdf"`,
+    );
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Length", buffer.length);
+    res.send(buffer);
   };
 }
 

@@ -35,6 +35,25 @@ router.get(
 
 router.get("/options", asyncHandler(customerController.getCustomerOptions));
 
+// ── Export routes ────────────────────────────────────────────────
+router.get(
+  "/export/excel",
+  validate(CustomerListQueryDto, "query"),
+  asyncHandler(customerController.exportCustomersExcel),
+);
+
+router.get(
+  "/export/csv",
+  validate(CustomerListQueryDto, "query"),
+  asyncHandler(customerController.exportCustomersCsv),
+);
+
+router.get(
+  "/export/pdf",
+  validate(CustomerListQueryDto, "query"),
+  asyncHandler(customerController.exportCustomersPdf),
+);
+
 // ── Read ─────────────────────────────────────────────────────────
 router.get(
   "/",

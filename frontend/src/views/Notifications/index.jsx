@@ -15,7 +15,6 @@ import {
   Typography,
   Flex,
   Segmented,
-  message,
   Grid,
   Tooltip,
   Badge,
@@ -37,6 +36,7 @@ import {
   useMarkAllAsReadMutation,
 } from "@redux/api/notificationApi";
 import { useUnreadCount } from "@utils/useUnreadCount";
+import { useNotifier } from "@components/NotificationProvider";
 
 const { Text } = Typography;
 const { useBreakpoint } = Grid;
@@ -326,6 +326,7 @@ const NotificationPanel = memo(
       page,
       limit: 15,
     });
+      const notify = useNotifier();
     const [markAsRead] = useMarkAsReadMutation();
     const [markAll] = useMarkAllAsReadMutation();
 
@@ -371,7 +372,7 @@ const NotificationPanel = memo(
             ),
           );
         } catch {
-          message.error("Failed to mark notification as read");
+          notify("error", { message: "Failed to mark notification as read" });
         }
       },
       [markAsRead],
@@ -386,9 +387,9 @@ const NotificationPanel = memo(
             isRead: true,
           })),
         );
-        message.success("All notifications marked as read");
+        notify("success", { message: "All notifications marked as read" });
       } catch {
-        message.error("Could not mark all as read");
+        notify("error", { message: "Could not mark all as read" });
       }
     }, [markAll]);
 
