@@ -235,7 +235,7 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
           source: ".deploy/.env.production"
-          target: "/opt/supportmi"
+          target: "/opt/racca"
           strip_components: 1
 
       # ── SCP 2: docker-compose.yml ─────────────────────────────────────────
@@ -247,7 +247,7 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
           source: "infra/docker-compose.yml"
-          target: "/opt/supportmi"
+          target: "/opt/racca"
           strip_components: 1
 
       # ── SCP 3: storage/nginx.conf ─────────────────────────────────────────
