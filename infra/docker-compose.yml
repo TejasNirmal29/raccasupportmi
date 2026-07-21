@@ -12,7 +12,7 @@ networks:
   racca_backend_net:
     driver: bridge
 
-volumes: # replaced named volumes with host bind mounts under ${DATA_ROOT}
+# Named volumes removed — services use host bind mounts under ${DATA_ROOT}
 
 x-logging: &default-logging
   driver: json-file
