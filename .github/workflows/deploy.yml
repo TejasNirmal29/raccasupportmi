@@ -1,4 +1,4 @@
-name: Racca Supportmi — Build & Deploy to Production
+name: Racca CRM — Build & Deploy to Production
 
 on:
   push:
@@ -483,7 +483,7 @@ jobs:
 
             # ── Success ───────────────────────────────────────────────────
             echo ""
-            echo "✅ Racca Supportmi v${VERSION} deployed successfully!"
+            echo "✅ Racca CRM v${VERSION} deployed successfully!"
             echo "✅ Backend:  http://127.0.0.1:8001"
             echo "✅ Frontend: http://127.0.0.1:3001"
             docker image prune -f
@@ -499,7 +499,7 @@ jobs:
           if [ -n "${ALERT_WEBHOOK_URL:-}" ]; then
             curl -s -X POST "${ALERT_WEBHOOK_URL}" \
               -H "Content-Type: application/json" \
-              -d "{\"content\": \"🚨 Racca Supportmi FAILED\\nVersion: v${{ needs.build.outputs.version }}\\nRepo: ${{ github.repository }}\\nLogs: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"}" || true
+              -d "{\"content\": \"🚨 Racca CRM FAILED\\nVersion: v${{ needs.build.outputs.version }}\\nRepo: ${{ github.repository }}\\nLogs: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"}" || true
           fi
         env:
           ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}

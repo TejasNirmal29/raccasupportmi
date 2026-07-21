@@ -1,6 +1,6 @@
 #!/bin/sh
 # ═══════════════════════════════════════════════════════════════════════════════
-#  Racca Supportmi — Restore from Encrypted Backup
+#  Racca CRM — Restore from Encrypted Backup
 #
 #  Usage:
 #    BACKUP_ENCRYPTION_KEY="mypassword" bash restore-backup.sh <backup-file>

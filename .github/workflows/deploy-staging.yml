@@ -1,4 +1,4 @@
-name: Racca Supportmi — Build & Deploy to Staging
+name: Racca CRM — Build & Deploy to Staging
 
 on:
   push:

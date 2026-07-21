@@ -1,6 +1,6 @@
 # =============================================================================
-# Racca Supportmi — docker-compose.yml
-# Isolated from Igii Supportmi stack.
+# Racca CRM — docker-compose.yml
+# Isolated from Igii CRM stack.
 #
 # Host ports:  Frontend 3001 | Backend 8001 | Storage 5002
 # All names prefixed "racca_" to avoid collisions.

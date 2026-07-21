@@ -1,5 +1,5 @@
 # =============================================================================
-# Racca Supportmi — STAGING Environment
+# Racca CRM — STAGING Environment
 # Fully isolated from production with separate container names, volumes, and ports
 # Access via http://server/staging (via nginx reverse proxy)
 #

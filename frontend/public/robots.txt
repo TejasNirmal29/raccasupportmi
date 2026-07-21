@@ -1,5 +1,5 @@
 # ==========================================
-# Racca SupportMI - Robot Configuration
+# Racca CRM - Robot Configuration
 # Purpose: Customer Service & Helpdesk Portal
 # ==========================================
 

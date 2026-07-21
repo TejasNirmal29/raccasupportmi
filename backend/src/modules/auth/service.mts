@@ -33,7 +33,7 @@ function getResetBaseUrl(): string {
   return (
     process.env.FRONTEND_RESET_PASSWORD_URL ||
     `${process.env.FRONTEND_BASE_URL}/reset-password` ||
-    "https://supportmi.raccasupport.com/reset-password"
+    "https://crm.raccainfotech.com/reset-password"
   );
 }
 
@@ -297,19 +297,19 @@ class AuthService {
 
       void transporter
         .sendMail({
-          from: `"Racca SupportMI" <${process.env.SMTP_USER}>`,
+          from: `"Racca CRM" <${process.env.SMTP_USER}>`,
           to: actor.email,
-          subject: "Password Reset Request — Racca SupportMI",
+          subject: "Password Reset Request — Racca CRM",
           html: `<p>Hello <strong>${name}</strong>,</p>
 <p>You requested a password reset. Click the link below to proceed:</p>
 <p><a href="${link}">${link}</a></p>
 <p>This link expires in 15 minutes. If you did not request this, please ignore this email.</p>
-<p>Best regards,<br/>Racca SupportMI Support Team</p>`,
+<p>Best regards,<br/>Racca CRM Support Team</p>`,
           text:
             `Hello ${name},\n\n` +
             `You can reset your password using the following link:\n${link}\n\n` +
             `This link expires in 15 minutes. If you did not request this, please ignore this email.\n\n` +
-            `Best regards,\nRacca SupportMI Support Team`,
+            `Best regards,\nRacca CRM Support Team`,
         })
         .then(() => {
           console.log(`[MAIL]  Password reset email sent to ${actor.email}`);
@@ -324,20 +324,20 @@ class AuthService {
       // ❌ Account not found or inactive — send generic message (prevents enumeration)
       void transporter
         .sendMail({
-          from: `"Racca SupportMI" <${process.env.SMTP_USER}>`,
+          from: `"Racca CRM" <${process.env.SMTP_USER}>`,
           to: dto.email,
-          subject: "Password Reset Request — Racca SupportMI",
+          subject: "Password Reset Request — Racca CRM",
           html: `<p>Hello,</p>
 <p>We received a password reset request for this email address.</p>
 <p>If this email is associated with an account, you will receive a reset link shortly.</p>
 <p>If you did not request this, you can safely ignore this email.</p>
-<p>Best regards,<br/>Racca SupportMI Support Team</p>`,
+<p>Best regards,<br/>Racca CRM Support Team</p>`,
           text:
             `Hello,\n\n` +
             `We received a password reset request for this email address.\n\n` +
             `If this email is associated with an account, you will receive a reset link shortly.\n\n` +
             `If you did not request this, you can safely ignore this email.\n\n` +
-            `Best regards,\nRacca SupportMI Support Team`,
+            `Best regards,\nRacca CRM Support Team`,
         })
         .then(() => {
           console.log(

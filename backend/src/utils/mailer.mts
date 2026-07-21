@@ -26,7 +26,7 @@ async function sendMail(
   html: string,
 ): Promise<void> {
   await getTransporter().sendMail({
-    from: `"Racca SupportMI" <${process.env.SMTP_USER}>`,
+    from: `"Racca CRM" <${process.env.SMTP_USER}>`,
     to: Array.isArray(to) ? to.join(", ") : to,
     subject,
     html,
@@ -75,13 +75,13 @@ function layout(
             <td style="padding:32px 32px 20px;text-align:center;">
               <img
                 src="${BRAND.logoUrl}"
-                alt="Racca SupportMI"
+                alt="Racca CRM"
                 width="180"
                 height="100"
                 style="display:block;margin:0 auto 10px;border-radius:10px;object-fit:contain;"
               />
               <span style="display:block;font-size:22px;font-weight:700;letter-spacing:0.5px;font-family:'Times New Roman',Times,serif;">
-                Racca SupportMI
+                Racca CRM
               </span>
               <span style="display:block;margin-top:4px;font-size:13px;letter-spacing:0.3px;font-family:'Times New Roman',Times,serif;">
                 Integrated Ticketing &amp; Client Support Platform
@@ -106,7 +106,7 @@ function layout(
           <tr>
             <td style="background:#f7f9fc;border-top:1px solid ${BRAND.borderLight};padding:18px 32px;text-align:center;">
               <p style="margin:0 0 4px;font-size:12px;color:${BRAND.textMuted};font-family:'Times New Roman',Times,serif;">
-                This is an automated message from Racca SupportMI — please do not reply directly.
+                This is an automated message from Racca CRM — please do not reply directly.
               </p>
               <p style="margin:0;font-size:12px;color:${BRAND.textMuted};font-family:'Times New Roman',Times,serif;">
                 &copy; ${new Date().getFullYear()} Racca Infotech. All rights reserved. &nbsp;|&nbsp;
@@ -305,7 +305,7 @@ class MailService {
 
     await sendMail(
       recipients,
-      `Ticket Raised — ${payload.ticketNo} | Racca SupportMI`,
+      `Ticket Raised — ${payload.ticketNo} | Racca CRM`,
       layout("New Support Ticket Raised", body),
     );
   }
@@ -341,7 +341,7 @@ class MailService {
 
     await sendMail(
       recipients,
-      `${payload.isReassignment ? "Technician Reassigned" : "Technician Assigned"} — ${payload.ticketNo} | Racca SupportMI`,
+      `${payload.isReassignment ? "Technician Reassigned" : "Technician Assigned"} — ${payload.ticketNo} | Racca CRM`,
       layout(heading, body),
     );
   }
@@ -364,7 +364,7 @@ class MailService {
     const body = `
       <p style="font-size:15px;line-height:1.75;margin:0 0 4px;color:${BRAND.textMuted};">
         Your support ticket has been marked as <strong style="color:${BRAND.successGreen};">Resolved</strong>.
-        Thank you for choosing Racca SupportMI. We hope your issue has been addressed to your satisfaction.
+        Thank you for choosing Racca CRM. We hope your issue has been addressed to your satisfaction.
       </p>
       ${divider()}
       ${infoTable(closedFields)}
@@ -372,7 +372,7 @@ class MailService {
 
     await sendMail(
       recipients,
-      `Ticket Resolved — ${payload.ticketNo} | Racca SupportMI`,
+      `Ticket Resolved — ${payload.ticketNo} | Racca CRM`,
       layout("Your Ticket Has Been Resolved", body, BRAND.successGreen),
     );
   }
@@ -423,7 +423,7 @@ class MailService {
 
     await sendMail(
       recipients,
-      `⚠ Escalation Alert — ${payload.ticketNo} (${payload.hoursElapsed}h unresolved) | Racca SupportMI`,
+      `⚠ Escalation Alert — ${payload.ticketNo} (${payload.hoursElapsed}h unresolved) | Racca CRM`,
       layout("Ticket Escalation Alert", body, urgencyColor),
     );
   }
@@ -436,7 +436,7 @@ class MailService {
       Dear <strong>${escape(payload.technicianName)}</strong>,
     </p>
     <p style="font-size:15px;line-height:1.75;margin:0 0 4px;color:${BRAND.textMuted};">
-      Welcome to <strong>Racca SupportMI</strong>! Your technician account has been created.
+      Welcome to <strong>Racca CRM</strong>! Your technician account has been created.
       Below are your login credentials — please keep them secure and change your password after your first login.
     </p>
     ${divider()}
@@ -448,13 +448,13 @@ class MailService {
     <p style="font-size:13px;line-height:1.7;color:${BRAND.textMuted};margin:8px 0 0;">
       For security reasons, please change your password immediately after logging in.
     </p>
-    ${ctaButton("Login to SupportMI", payload.loginUrl)}
+    ${ctaButton("Login to Racca CRM", payload.loginUrl)}
   `;
 
     await sendMail(
       recipient,
-      `Your Racca SupportMI Login Credentials`,
-      layout("Welcome to Racca SupportMI", body),
+      `Your Racca CRM Login Credentials`,
+      layout("Welcome to Racca CRM", body),
     );
   }
   async sendTechnicianReminder(
@@ -480,7 +480,7 @@ class MailService {
 
     await sendMail(
       recipients,
-      `Reminder: Open Ticket ${payload.ticketNo} (${payload.hoursElapsed}h) | Racca SupportMI`,
+      `Reminder: Open Ticket ${payload.ticketNo} (${payload.hoursElapsed}h) | Racca CRM`,
       layout("Open Ticket Reminder", body, BRAND.warningOrange),
     );
   }

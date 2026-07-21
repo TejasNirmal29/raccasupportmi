@@ -2,7 +2,7 @@
 
 **Date**: May 4, 2026  
 **Status**: ✅ Fully Operational  
-**Domain**: `supportmi.raccainfotech.com/staging`
+**Domain**: `crm.raccainfotech.com/staging`
 
 ---
 
@@ -29,7 +29,7 @@ A **fully isolated staging environment** has been deployed alongside production 
 - ✅ **Separate database** — bind-mounted under `/mnt/racca-data/racca-supportmi-staging/database`
 - ✅ **Isolated containers** — `staging_*` prefixed services (database, backend, frontend, storage)
 - ✅ **Path-based routing** — Accessible via `/staging` path on production domain
-- ✅ **SSL/HTTPS** — Same certificate as production (`supportmi.raccainfotech.com`)
+- ✅ **SSL/HTTPS** — Same certificate as production (`crm.raccainfotech.com`)
 - ✅ **Independent secrets** — Separate `.env.staging` configuration
 - ✅ **Health monitoring** — Both environments independently monitored
 
@@ -55,7 +55,7 @@ After the fix, the public staging URL returned backend JSON correctly again.
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                    Public (HTTPS - Port 443)                 │
-│                  supportmi.raccainfotech.com                │
+│                  crm.raccainfotech.com                │
 └────────────────┬──────────────────────────────────────────┘
                  │
         ┌────────▼─────────┐
@@ -96,19 +96,19 @@ After the fix, the public staging URL returned backend JSON correctly again.
 ### 🔴 Production
 
 ```
-Frontend:  https://supportmi.raccainfotech.com/
-API:       https://supportmi.raccainfotech.com/api/v1
-Uploads:   https://supportmi.raccainfotech.com/uploads/
-Health:    https://supportmi.raccainfotech.com/api/v1/health
+Frontend:  https://crm.raccainfotech.com/
+API:       https://crm.raccainfotech.com/api/v1
+Uploads:   https://crm.raccainfotech.com/uploads/
+Health:    https://crm.raccainfotech.com/api/v1/health
 ```
 
 ### 🔵 Staging
 
 ```
-Frontend:  https://supportmi.raccainfotech.com/staging/
-API:       https://supportmi.raccainfotech.com/staging/api/v1
-Uploads:   https://supportmi.raccainfotech.com/staging-uploads/
-Health:    https://supportmi.raccainfotech.com/staging/api/v1/health
+Frontend:  https://crm.raccainfotech.com/staging/
+API:       https://crm.raccainfotech.com/staging/api/v1
+Uploads:   https://crm.raccainfotech.com/staging-uploads/
+Health:    https://crm.raccainfotech.com/staging/api/v1/health
 ```
 
 ### Local Server Access (SSH tunnel or internal)
@@ -201,10 +201,10 @@ infra/
 
 ### Exact env values used on the server (DO NOT COMMIT)
 
-- DB_NAME="supportmi_production"
-- DB_USER="supportmi_user"
-- DB_PASSWORD="supportmi123456789"
-- DATABASE_URL="postgresql://supportmi_user:supportmi123456789@database:5432/supportmi_production"
+- DB_NAME="crm_production"
+- DB_USER="crm_user"
+- DB_PASSWORD="crm_change_me"
+- DATABASE_URL="postgresql://crm_user:crm_change_me@database:5432/crm_production"
 - DB_POOL_MIN=2
 - DB_POOL_MAX=20
 - DB_POOL_IDLE_TIMEOUT=30000
@@ -399,7 +399,7 @@ curl -sS http://127.0.0.1:8002/api/v1/health
 curl -sI http://127.0.0.1:3002/health
 
 # Via domain (requires DNS)
-curl -sS https://supportmi.raccainfotech.com/staging/api/v1/health
+curl -sS https://crm.raccainfotech.com/staging/api/v1/health
 ```
 
 ### Docker Container Status
@@ -589,7 +589,7 @@ scripts/
 | **API Path**      | `/api/v1/`                  | `/staging/api/v1/`                    |
 | **Uploads Path**  | `/uploads/`                 | `/staging-uploads/`                   |
 | **Memory Limit**  | 1GB each                    | 512MB each                            |
-| **SSL Cert**      | supportmi.raccainfotech.com | (same)                                |
+| **SSL Cert**      | crm.raccainfotech.com | (same)                                |
 | **Isolation**     | -                           | Full (separate DB, volumes, networks) |
 
 ---
@@ -617,8 +617,8 @@ ssh -i ~/.ssh/deploy_key deploy@113.30.219.182 "cd /opt/racca && docker compose 
 ### Test Health
 
 ```bash
-curl https://supportmi.raccainfotech.com/staging/api/v1/health
-curl https://supportmi.raccainfotech.com/api/v1/health
+curl https://crm.raccainfotech.com/staging/api/v1/health
+curl https://crm.raccainfotech.com/api/v1/health
 ```
 
 ---

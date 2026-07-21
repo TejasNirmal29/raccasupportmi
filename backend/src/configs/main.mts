@@ -1,5 +1,5 @@
 const Appconfig = {
-  NAME: "SupportMi Backend",
+  NAME: "Racca CRM Backend",
   PORT: process.env.PORT ?? 8000,
   PREFIX: {
     V1: "/api/v1",

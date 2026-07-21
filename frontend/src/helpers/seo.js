@@ -86,14 +86,14 @@ export const setStructuredData = (schema) => {
 export const getOrganizationSchema = () => ({
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: "SupportMI",
-  url: "https://supportmi.raccainfotech.com",
+  name: "Racca CRM",
+  url: "https://crm.raccainfotech.com",
   description:
     "Support Management Platform for efficient ticket and enquiry management",
   sameAs: [
     // Add your social media profiles here
-    // 'https://www.facebook.com/supportmi',
-    // 'https://www.linkedin.com/company/supportmi',
+    // 'https://www.facebook.com/raccainfotech',
+    // 'https://www.linkedin.com/company/raccainfotech',
   ],
   contactPoint: {
     "@type": "ContactPoint",

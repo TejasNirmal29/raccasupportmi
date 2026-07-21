@@ -314,7 +314,7 @@ class TechnicianService {
           technicianName: tech.fullName,
           email: tech.email,
           password,
-          loginUrl: "https://supportmi.raccainfotech.com/",
+          loginUrl: "https://crm.raccainfotech.com/",
         }),
       ),
     );

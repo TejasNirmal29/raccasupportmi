@@ -1,6 +1,6 @@
 #!/bin/sh
 # ═══════════════════════════════════════════════════════════════════════════════
-#  Racca Supportmi — Backup Scheduler
+#  Racca CRM — Backup Scheduler
 #  Supports BACKUP_SCHEDULE in simple cron format: "M H * * DOW"
 #
 #  Examples:

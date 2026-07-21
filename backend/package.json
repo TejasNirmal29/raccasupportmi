@@ -1,7 +1,7 @@
 {
-  "name": "supportmi_backend",
+  "name": "crm_backend",
   "version": "1.0.0",
-  "description": "Backend Config file for SupportMi",
+  "description": "Backend for Racca CRM",
   "main": "index.js",
   "type": "module",
   "scripts": {
@@ -13,8 +13,8 @@
     "staging": "cross-env NODE_ENV=staging node dist/index.mjs",
     "production": "cross-env NODE_ENV=production node dist/index.mjs",
     "migrate": "prisma migrate dev",
-    "docker:build:production": "docker build -t supportmi-backend:production .",
-    "docker:run:production": "docker run --env-file .env.production -p 8000:8000 --name supportmi-backend --restart unless-stopped supportmi-backend:production",
+    "docker:build:production": "docker build -t crm-backend:production .",
+    "docker:run:production": "docker run --env-file .env.production -p 8000:8000 --name crm-backend --restart unless-stopped crm-backend:production",
     "generate": "npm run generate:dev",
     "studio": "npm run studio:dev",
     "reset": "npm run reset:dev",
