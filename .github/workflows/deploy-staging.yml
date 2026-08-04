@@ -166,7 +166,9 @@ jobs:
 
           GITHUB_REPOSITORY_OWNER="$OWNER_LOWER"
           ENVEOF
-          chmod 600 .deploy/.env.staging
+          # scp-action tars from a Docker container; mode 600 blocks that user.
+          # Lock down on the server after copy instead.
+          chmod 644 .deploy/.env.staging
         env:
           OWNER_LOWER: ${{ needs.build.outputs.owner_lower }}
           DB_NAME: ${{ secrets.STAGING_DB_NAME }}
@@ -266,6 +268,7 @@ jobs:
           script: |
             set -euo pipefail
             cd /opt/racca-staging
+            chmod 600 .env.staging 2>/dev/null || true
 
             echo "${GHCR_PAT}" | docker login ghcr.io -u "${GHCR_USERNAME}" --password-stdin
 

@@ -234,7 +234,9 @@ jobs:
           SA_L1_PASSWORD="$SA_L1_PASSWORD"
           SA_L2_PASSWORD="$SA_L2_PASSWORD"
           ENVEOF
-          chmod 600 .deploy/.env.production
+          # scp-action tars from a Docker container; mode 600 blocks that user.
+          # Lock down on the server after copy instead.
+          chmod 644 .deploy/.env.production
         env:
           APP_VERSION: ${{ needs.build.outputs.version }}
           OWNER_LOWER: ${{ needs.build.outputs.owner_lower }}
