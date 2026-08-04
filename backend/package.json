@@ -36,7 +36,7 @@
     "seed:org-chart": "dotenv -e .env.development -- tsx scripts/seed-org-chart.mts",
     "migrate:branch-data": "dotenv -e .env.development -- tsx scripts/migrate-branch-data.mts",
     "migrate:branch-data:dry": "dotenv -e .env.development -- tsx scripts/migrate-branch-data.mts --dry-run",
-    "test": "tsx --test tests/**/*.test.mts",
+    "test": "tsx --test \"tests/*.test.mts\"",
     "backfill:ticket-assignments:dev": "dotenv -e .env.development -- node dist/backfill-ticket-assignments.mjs",
     "backfill:ticket-assignments:dev:dry": "dotenv -e .env.development -- node dist/backfill-ticket-assignments.mjs --dry-run",
     "backfill:ticket-assignments:staging": "dotenv -e .env.staging -- node dist/backfill-ticket-assignments.mjs",
