@@ -1,19 +1,30 @@
 // src/pages/super-admin/catalog/CatalogPage.jsx
-import React, { lazy, Suspense, useState } from "react";
+import React, { Suspense, useState } from "react";
 import { Tabs, Spin } from "antd";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
+import { lazyPage } from "@navigation/lazyPage";
 
 // Tab 1 — eager (visible on first render, no lazy penalty)
 import ProductCategoriesTab from "./tabs/ProductCategoriesTab";
 
 // Tabs 2–4 — lazy: each is its own file now, clean default export
-const IssueTypesTab = lazy(() => import("./tabs/IssueTypesTab"));
-const JobTypesTab = lazy(() => import("./tabs/JobTypesTab"));
-const CustomerCategoriesTab = lazy(
-  () => import("./tabs/CustomerCategoriesTab"),
+const IssueTypesTab = lazyPage(
+  () => import("./tabs/IssueTypesTab"),
+  "IssueTypesTab",
 );
-const CustomerTypesTab = lazy(() => import("./tabs/CustomerTypesTab"));
+const JobTypesTab = lazyPage(
+  () => import("./tabs/JobTypesTab"),
+  "JobTypesTab",
+);
+const CustomerCategoriesTab = lazyPage(
+  () => import("./tabs/CustomerCategoriesTab"),
+  "CustomerCategoriesTab",
+);
+const CustomerTypesTab = lazyPage(
+  () => import("./tabs/CustomerTypesTab"),
+  "CustomerTypesTab",
+);
 
 function LazyTab({ children }) {
   return (
@@ -79,7 +90,7 @@ export default function CatalogPage() {
   return (
     <AppLayout>
       <PageShell
-        title="Service Catalog"
+        title="Categories"
         subtitle="Manage product categories, issue types, job types, and customer categories"
         backPath="/super-admin/home"
       >

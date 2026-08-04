@@ -6,7 +6,6 @@ import {
   Flex,
   Input,
   Select,
-  Space,
   Tag,
   Typography,
 } from "antd";
@@ -14,9 +13,11 @@ import {
   SearchOutlined,
   ClockCircleOutlined,
   FileTextOutlined,
+  ClearOutlined,
 } from "@ant-design/icons";
+import FilterBar from "@components/FilterBar";
 import { useDebounce } from "use-debounce";
-import { useSelector } from "react-redux";
+import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 
@@ -39,8 +40,8 @@ const { Text, Paragraph } = Typography;
 
 const AuditTrailPage = () => {
   const navigate = useNavigate();
-  const { user } = useSelector((state) => state.auth);
-  const isSystemAdmin = user?.isSystemAdmin;
+  const { can, isSystemAdmin } = useModulePermission();
+  const canViewAudit = can(MODULE.AUDIT, "view") || isSystemAdmin;
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
@@ -76,7 +77,7 @@ const AuditTrailPage = () => {
   );
 
   const { data, isFetching } = useListAuditLogsQuery(queryParams, {
-    skip: !isSystemAdmin,
+    skip: !canViewAudit,
   });
 
   const rows = Array.isArray(data?.data?.data) ? data.data.data : [];
@@ -177,105 +178,12 @@ const AuditTrailPage = () => {
     setPage(1);
   };
 
-  const tableHeader = (
-    <Card
-      size="small"
-      style={{ borderRadius: 18, border: "1px solid #e5e7eb" }}
-      styles={{ body: { padding: 16 } }}
-    >
-      <Flex vertical gap={12}>
-        <Flex justify="space-between" align="center" wrap gap={12}>
-          <div>
-            <Text strong style={{ fontSize: 16, display: "block" }}>
-              Audit filters
-            </Text>
-            <Text type="secondary" style={{ fontSize: 12 }}>
-              Search by action, entity, actor, or date range.
-            </Text>
-          </div>
-        </Flex>
-
-        <Space size={12} wrap align="start">
-          <Input
-            allowClear
-            prefix={<SearchOutlined />}
-            placeholder="Search user, entity, ticket, IP..."
-            value={filters.search}
-            onChange={(e) => {
-              setFilters((prev) => ({ ...prev, search: e.target.value }));
-              setPage(1);
-            }}
-            style={{ width: 280, borderRadius: 12 }}
-          />
-          <Select
-            allowClear
-            showSearch
-            placeholder="Action"
-            value={filters.action}
-            onChange={(value) => {
-              setFilters((prev) => ({ ...prev, action: value }));
-              setPage(1);
-            }}
-            options={actionOptions.map((value) => ({
-              label: formatAction(value),
-              value,
-            }))}
-            style={{ width: 220 }}
-            popupMatchSelectWidth={false}
-            optionFilterProp="label"
-          />
-          <Select
-            allowClear
-            showSearch
-            placeholder="Entity type"
-            value={filters.entityType}
-            onChange={(value) => {
-              setFilters((prev) => ({ ...prev, entityType: value }));
-              setPage(1);
-            }}
-            options={entityTypeOptions.map((value) => ({
-              label: formatEntityType(value),
-              value,
-            }))}
-            style={{ width: 180 }}
-            optionFilterProp="label"
-          />
-          <Select
-            allowClear
-            showSearch
-            placeholder="Actor type"
-            value={filters.actorType}
-            onChange={(value) => {
-              setFilters((prev) => ({ ...prev, actorType: value }));
-              setPage(1);
-            }}
-            options={actorTypeOptions.map((value) => ({
-              label: formatActorType(value),
-              value,
-            }))}
-            style={{ width: 180 }}
-            optionFilterProp="label"
-          />
-          <DatePicker.RangePicker
-            value={filters.dateRange}
-            onChange={(value) => {
-              setFilters((prev) => ({ ...prev, dateRange: value ?? null }));
-              setPage(1);
-            }}
-            allowClear
-            style={{ width: 280, borderRadius: 12 }}
-            placeholder={["From date", "To date"]}
-          />
-          <Tag
-            onClick={handleReset}
-            color="default"
-            style={{ cursor: "pointer", margin: 0, lineHeight: "30px", borderRadius: 999, padding: "0 10px" }}
-          >
-            Clear filters
-          </Tag>
-        </Space>
-      </Flex>
-    </Card>
+  const hasFilters = Boolean(
+    filters.search ||
+      filters.action ||
+      filters.entityType ||
+      filters.actorType ||
+      filters.dateRange,
   );
 
   const columns = useMemo(
@@ -399,17 +307,19 @@ const AuditTrailPage = () => {
     [navigate],
   );
 
-  if (!isSystemAdmin) {
+  if (!canViewAudit) {
     return (
       <AppLayout>
         <PageShell
-          title="Audit Trail"
-          subtitle="System admin only"
+          title="Audit"
+          subtitle="Requires Audit view permission"
           roleTag="Super Admin"
           backPath="/super-admin/home"
         >
           <Card>
-            <Text type="secondary">Access restricted to system administrators.</Text>
+            <Text type="secondary">
+              Access restricted. Ask an administrator to grant the Audit module.
+            </Text>
           </Card>
         </PageShell>
       </AppLayout>
@@ -419,23 +329,105 @@ const AuditTrailPage = () => {
   return (
     <AppLayout>
       <PageShell
-        title="Audit Trail"
+        title="Audit"
         subtitle="Append-only action history for the platform"
         roleTag="Super Admin"
         backPath="/super-admin/home"
       >
-        <DataTable
-          dataSource={rows}
-          columns={columns}
-          rowKey="id"
-          loading={isFetching}
-          meta={meta}
-          topContent={tableHeader}
-          onChange={(nextPage, nextLimit) => {
-            setPage(nextPage);
-            setLimit(nextLimit);
-          }}
-        />
+        <FilterBar
+          extra={
+            hasFilters ? (
+              <Button type="link" icon={<ClearOutlined />} onClick={handleReset}>
+                Reset
+              </Button>
+            ) : null
+          }
+        >
+          <Input
+            allowClear
+            prefix={<SearchOutlined />}
+            placeholder="Search user, entity, ticket, IP..."
+            value={filters.search}
+            onChange={(e) => {
+              setFilters((prev) => ({ ...prev, search: e.target.value }));
+              setPage(1);
+            }}
+            style={{ width: 280 }}
+          />
+          <Select
+            allowClear
+            showSearch
+            placeholder="Action"
+            value={filters.action}
+            onChange={(value) => {
+              setFilters((prev) => ({ ...prev, action: value }));
+              setPage(1);
+            }}
+            options={actionOptions.map((value) => ({
+              label: formatAction(value),
+              value,
+            }))}
+            style={{ width: 220 }}
+            popupMatchSelectWidth={false}
+            optionFilterProp="label"
+          />
+          <Select
+            allowClear
+            showSearch
+            placeholder="Entity type"
+            value={filters.entityType}
+            onChange={(value) => {
+              setFilters((prev) => ({ ...prev, entityType: value }));
+              setPage(1);
+            }}
+            options={entityTypeOptions.map((value) => ({
+              label: formatEntityType(value),
+              value,
+            }))}
+            style={{ width: 180 }}
+            optionFilterProp="label"
+          />
+          <Select
+            allowClear
+            showSearch
+            placeholder="Actor type"
+            value={filters.actorType}
+            onChange={(value) => {
+              setFilters((prev) => ({ ...prev, actorType: value }));
+              setPage(1);
+            }}
+            options={actorTypeOptions.map((value) => ({
+              label: formatActorType(value),
+              value,
+            }))}
+            style={{ width: 180 }}
+            optionFilterProp="label"
+          />
+          <DatePicker.RangePicker
+            value={filters.dateRange}
+            onChange={(value) => {
+              setFilters((prev) => ({ ...prev, dateRange: value ?? null }));
+              setPage(1);
+            }}
+            allowClear
+            style={{ width: 280 }}
+            placeholder={["From date", "To date"]}
+          />
+        </FilterBar>
+
+        <Card className="page-table-card" styles={{ body: { padding: 0 } }}>
+          <DataTable
+            dataSource={rows}
+            columns={columns}
+            rowKey="id"
+            loading={isFetching}
+            meta={meta}
+            onChange={(nextPage, nextLimit) => {
+              setPage(nextPage);
+              setLimit(nextLimit);
+            }}
+          />
+        </Card>
       </PageShell>
     </AppLayout>
   );

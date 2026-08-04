@@ -52,7 +52,7 @@ jobs:
 
       - name: Backend — install, typecheck, test & build
         working-directory: ./backend
-        run: npm ci && npm run typecheck && npm test && npm run build
+        run: npm ci && npx prisma generate && npm run typecheck && npm test && npm run build
 
   build:
     name: Build & Push Docker Images
@@ -155,6 +155,7 @@ jobs:
           }
           check JWT_SECRET "$JWT_SECRET"
           check PASSWORD_RESET_SECRET "$PASSWORD_RESET_SECRET"
+          check MFA_ENCRYPTION_KEY "$MFA_ENCRYPTION_KEY"
           check COMPANY_GST_STATE "$COMPANY_GST_STATE"
           check DB_PASSWORD "$DB_PASSWORD"
           check FRONTEND_BASE_URL "$FRONTEND_BASE_URL"
@@ -162,6 +163,7 @@ jobs:
         env:
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
           PASSWORD_RESET_SECRET: ${{ secrets.PASSWORD_RESET_SECRET }}
+          MFA_ENCRYPTION_KEY: ${{ secrets.MFA_ENCRYPTION_KEY }}
           COMPANY_GST_STATE: ${{ secrets.COMPANY_GST_STATE }}
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           FRONTEND_BASE_URL: ${{ secrets.FRONTEND_BASE_URL }}
@@ -189,6 +191,10 @@ jobs:
           JWT_EXPIRATION=1d
           PASSWORD_RESET_SECRET="$PASSWORD_RESET_SECRET"
           PASSWORD_RESET_EXPIRATION=15m
+          MFA_ENCRYPTION_KEY="$MFA_ENCRYPTION_KEY"
+          MFA_CHALLENGE_SECRET="$MFA_CHALLENGE_SECRET"
+          MFA_CHALLENGE_EXPIRATION=5m
+          MFA_ISSUER=Racca SupportMi
           TZ=Asia/Kolkata
 
           CORS_ORIGIN="$CORS_ORIGIN"
@@ -208,7 +214,7 @@ jobs:
           COMPANY_GST_STATE="$COMPANY_GST_STATE"
 
           RATE_LIMIT_MAX=500
-          AUTH_RATE_LIMIT_MAX=250
+          AUTH_RATE_LIMIT_MAX=20
 
           HELPDESK_EMAIL="$HELPDESK_EMAIL"
 
@@ -237,6 +243,8 @@ jobs:
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
           PASSWORD_RESET_SECRET: ${{ secrets.PASSWORD_RESET_SECRET }}
+          MFA_ENCRYPTION_KEY: ${{ secrets.MFA_ENCRYPTION_KEY }}
+          MFA_CHALLENGE_SECRET: ${{ secrets.MFA_CHALLENGE_SECRET }}
           CORS_ORIGIN: ${{ secrets.CORS_ORIGIN }}
           FRONTEND_BASE_URL: ${{ secrets.FRONTEND_BASE_URL }}
           FRONTEND_RESET_PASSWORD_URL: ${{ secrets.FRONTEND_RESET_PASSWORD_URL }}
@@ -399,9 +407,9 @@ jobs:
             check_port_free 8001
             check_port_free 5002
 
-            # ── Start new stack ───────────────────────────────────────────
-            echo "🚀 Starting stack ..."
-            docker compose --env-file .env.production up -d --no-build
+            # ── Start DB + backup only (do not start API until migrate completes)
+            echo "🗄️  Starting database and backup services ..."
+            docker compose --env-file .env.production up -d --no-build racca_database racca_backup
 
             # ── Wait for backup container to be ready ─────────────────────
             # racca_backup runs apk add before touching /tmp/deps-ready;
@@ -441,7 +449,7 @@ jobs:
             docker compose --env-file .env.production exec -T racca_backup sh /run-backup.sh
             echo "✅ Backup snapshot created"
 
-            # ── Database migrations ───────────────────────────────────────
+            # ── Database migrations (before API/frontend) ─────────────────
             echo "🔄 Running database migrations ..."
             docker compose --env-file .env.production --profile migrate up racca_migrate --no-build
 
@@ -458,6 +466,10 @@ jobs:
               echo "❌ Could not find migrate container — refusing to continue"
               exit 1
             fi
+
+            # ── Start full application stack ──────────────────────────────
+            echo "🚀 Starting application stack ..."
+            docker compose --env-file .env.production up -d --no-build
 
             # ── Health checks ─────────────────────────────────────────────
             poll_health() {

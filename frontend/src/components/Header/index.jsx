@@ -22,6 +22,8 @@ import { useSelector } from "react-redux";
 import { NAV_CONFIG } from "@components/NavigationConfig";
 import Logo from "@components/Logo";
 import useQuotationPermissions from "@hooks/useQuotationPermissions";
+import useModulePermission from "@hooks/useModulePermission";
+import BranchSwitcher from "@components/BranchSwitcher";
 
 // CHANGE: was React.lazy(() => import("@views/Notifications"))
 // React.lazy causes the bell to suspend and fully remount on every navigation,
@@ -46,13 +48,19 @@ const AppHeader = () => {
   const isMobile = !screens.md;
   const headerHeight = isMobile ? 72 : 64;
   const quotationPerms = useQuotationPermissions();
+  const { can, isSystemAdmin } = useModulePermission();
 
   const role = location.pathname.startsWith("/super-admin")
     ? "superadmin"
     : "technician";
   const config = NAV_CONFIG[role];
   const drawerItems = (config?.items || []).filter((item) => {
+    if (item.key === "end-of-day") return true;
     if (item.quotationAccessOnly) return quotationPerms.canView;
+    if (item.systemAdminOnly && !isSystemAdmin) return false;
+    if (item.module && !can(item.module, item.moduleAction || "view")) {
+      return false;
+    }
     return true;
   });
   const displayRole = config?.label || "Portal";
@@ -72,7 +80,7 @@ const AppHeader = () => {
       {
         key: "profile",
         icon: <UserOutlined />,
-        label: "My Profile",
+        label: "Settings",
         onClick: () => navigate(profilePath),
       },
       {
@@ -121,6 +129,10 @@ const AppHeader = () => {
           {/* CHANGE: NotificationBell is now a plain import — no Suspense needed,
               no remount on navigation, unread count stays intact */}
           <NotificationBell />
+
+          <BranchSwitcher
+            style={isMobile ? { minWidth: 110, maxWidth: 130 } : undefined}
+          />
 
           {screens.md && (
             <Flex vertical align="flex-end" style={{ marginRight: 8 }}>
@@ -194,6 +206,10 @@ const AppHeader = () => {
           <Text type="secondary" style={{ fontSize: 12 }}>
             {displayRole}
           </Text>
+        </div>
+
+        <div style={{ padding: "0 16px 16px" }}>
+          <BranchSwitcher style={{ width: "100%", maxWidth: "100%" }} />
         </div>
 
         <Menu

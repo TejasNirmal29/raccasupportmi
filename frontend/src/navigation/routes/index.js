@@ -15,12 +15,24 @@ import superAdminReminderRoutes from "./SuperAdmin/reminder";
 import superAdminReportRoutes from "./SuperAdmin/report";
 import superAdminAuditRoutes from "./SuperAdmin/audit";
 import reminderRoutes from "./Technician/reminder";
-import warrantyRoutes from "./SuperAdmin/warranty.";
+import warrantyRoutes from "./SuperAdmin/warranty";
 import quotationRoutes from "./SuperAdmin/quotation";
 import technicianQuotationRoutes from "./Technician/quotation";
 import technicianExpenseRoutes from "./Technician/expense";
 import technicianProfileRoutes from "./Technician/profile";
 import helpRoutes from "./help";
+import inventoryRoutes from "./SuperAdmin/inventory";
+import technicianInventoryRoutes from "./Technician/inventory";
+import purchaseOrderRoutes from "./SuperAdmin/purchaseOrder";
+import vendorRoutes from "./SuperAdmin/vendor";
+import attendanceRoutes from "./SuperAdmin/attendance";
+import branchRoutes from "./SuperAdmin/branch";
+import departmentRoutes from "./SuperAdmin/department";
+import roleRoutes from "./SuperAdmin/role";
+import purchaseEnquiryRoutes from "./SuperAdmin/purchaseEnquiry";
+import customerPoRoutes from "./SuperAdmin/customerPo";
+import leaveRoutes from "./SuperAdmin/leave";
+import technicianLeaveRoutes from "./Technician/leave";
 
 const routes = [
   ...pagesRoutes,
@@ -46,6 +58,18 @@ const routes = [
   ...technicianProfileRoutes,
   ...helpRoutes,
   ...superAdminExpenseRoutes,
+  ...inventoryRoutes,
+  ...technicianInventoryRoutes,
+  ...purchaseOrderRoutes,
+  ...vendorRoutes,
+  ...attendanceRoutes,
+  ...branchRoutes,
+  ...departmentRoutes,
+  ...roleRoutes,
+  ...purchaseEnquiryRoutes,
+  ...customerPoRoutes,
+  ...leaveRoutes,
+  ...technicianLeaveRoutes,
 ];
 
 export default routes;

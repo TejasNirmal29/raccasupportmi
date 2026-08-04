@@ -30,9 +30,13 @@ import { useNotifier } from "@components/NotificationProvider";
 import CustomerSearchSelect from "@components/CustomerSearchSelect";
 import { useCreateWarrantyMutation } from "@redux/api/warrantyApi";
 import { useGetProductCategoryOptionsQuery } from "@redux/api/serviceApi";
+import { useBranch } from "@contexts/BranchContext";
+import BranchCreateBanner from "@components/BranchCreateBanner";
+import { computeWarrantyExpiry } from "../warrantyUtils";
+import dayjs from "dayjs";
 
 const { Text } = Typography;
-const BRAND = "#701a40";
+const BRAND = "var(--brand, #701a40)";
 
 // ── Shared mini-components (mirrors CreateTicket style) ───────────────────────
 
@@ -105,6 +109,7 @@ export default function WarrantyCreate() {
   const navigate = useNavigate();
   const [form] = Form.useForm();
   const notify = useNotifier();
+  const { createBranchId } = useBranch();
 
   const [selectedCustomer, setSelectedCustomer] = useState(null);
 
@@ -159,6 +164,7 @@ export default function WarrantyCreate() {
         subtitle="Create a new product warranty record"
         backPath="/super-admin/warranty"
       >
+        <BranchCreateBanner style={{ marginBottom: 16 }} />
         <Form
           form={form}
           layout="vertical"
@@ -182,6 +188,7 @@ export default function WarrantyCreate() {
               rules={[{ required: true, message: "Please select a customer" }]}
             >
               <CustomerSearchSelect
+                branchId={createBranchId || undefined}
                 onSelect={(id, customer) => setSelectedCustomer(customer)}
               />
             </Form.Item>
@@ -217,7 +224,7 @@ export default function WarrantyCreate() {
                   value={selectedCustomer.city}
                 />
                 <InfoChip
-                  icon={<span>🏷️</span>}
+                  icon={<UserOutlined />}
                   label="Company Name"
                   value={selectedCustomer.companyName}
                 />
@@ -343,6 +350,28 @@ export default function WarrantyCreate() {
                 </Form.Item>
               </Col>
             </Row>
+
+            <Form.Item noStyle shouldUpdate>
+              {() => {
+                const start = form.getFieldValue("startDate");
+                const years = form.getFieldValue("periodYears") ?? 0;
+                const months = form.getFieldValue("periodMonths") ?? 0;
+                const expiry = computeWarrantyExpiry(start, years, months);
+                if (!expiry) return null;
+                return (
+                  <Text
+                    type="secondary"
+                    style={{ display: "block", marginTop: -8, marginBottom: 16 }}
+                  >
+                    Expires on{" "}
+                    <Text strong>{expiry.format("DD-MMM-YYYY")}</Text>
+                    {expiry.isBefore(dayjs(), "day")
+                      ? " (already past — check dates)"
+                      : ""}
+                  </Text>
+                );
+              }}
+            </Form.Item>
 
             <HR />
 

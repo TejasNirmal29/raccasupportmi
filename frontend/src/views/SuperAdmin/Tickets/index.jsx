@@ -5,7 +5,6 @@ import {
   Card,
   Flex,
   Typography,
-  Space,
   Tag,
   DatePicker,
   Tooltip,
@@ -13,6 +12,7 @@ import {
   Select,
   Dropdown,
   Menu,
+  Empty,
 } from "antd";
 import {
   SearchOutlined,
@@ -33,6 +33,8 @@ import dayjs from "dayjs";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import DataTable from "@components/DataTable";
+import FilterBar from "@components/FilterBar";
+import PageActionBar from "@components/PageActionBar";
 import TicketsExportButton from "./ExportButton";
 import { useListTicketsQuery } from "@redux/api/ticketApi";
 import {
@@ -40,6 +42,8 @@ import {
   useGetJobTypeOptionsQuery,
 } from "@redux/api/serviceApi";
 import Helpers from "@helpers/common";
+import { useBranch } from "@contexts/BranchContext";
+import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 
 const AssignTechnicianModal = React.lazy(
   () => import("./AssignTechnicianModal"),
@@ -89,6 +93,9 @@ const EllipsisText = ({ text, strong }) => (
 
 export default function AdminTicketList() {
   const navigate = useNavigate();
+  const { branchQueryParam, membershipError } = useBranch();
+  const { can } = useModulePermission();
+  const canCreate = can(MODULE.TICKETS, "create");
 
   // Modal Targets
   const [assignTarget, setAssignTarget] = useState(null);
@@ -137,6 +144,7 @@ export default function AdminTicketList() {
       toDate: dateRange?.[1]
         ? dayjs(dateRange[1]).format("YYYY-MM-DD")
         : undefined,
+      branchId: branchQueryParam,
     }),
     [
       page,
@@ -147,10 +155,13 @@ export default function AdminTicketList() {
       categoryFilter,
       jobTypeFilter,
       dateRange,
+      branchQueryParam,
     ],
   );
 
-  const { data: response, isFetching, refetch } = useListTicketsQuery(params);
+  const { data: response, isFetching, refetch } = useListTicketsQuery(params, {
+    skip: branchQueryParam === undefined || membershipError,
+  });
 
   const resetFilters = () => {
     setSearch("");
@@ -408,6 +419,8 @@ export default function AdminTicketList() {
               <Button
                 type="text"
                 icon={<MoreOutlined />}
+                aria-label="Ticket actions"
+                title="Ticket actions"
                 onClick={(e) => e.stopPropagation()}
               />
             </Dropdown>
@@ -444,37 +457,28 @@ export default function AdminTicketList() {
   return (
     <AppLayout>
       <PageShell
-        title="Service Tickets"
+        title="All Tickets"
         subtitle="Manage and track all service requests"
         backPath="/super-admin/home"
         extra={
-          <Space>
+          <PageActionBar>
             <TicketsExportButton filters={params} />
-            <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              style={{ background: BRAND, borderRadius: 8 }}
-              onClick={() => navigate("/super-admin/all-calls/add-call")}
-            >
-              New Ticket
-            </Button>
-          </Space>
+            {canCreate && (
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                style={{ background: BRAND, borderRadius: 8 }}
+                onClick={() => navigate("/super-admin/all-calls/add-call")}
+              >
+                New Ticket
+              </Button>
+            )}
+          </PageActionBar>
         }
       >
-        <Card style={{ marginBottom: 14, borderRadius: 12 }}>
-          <Flex justify="space-between" align="center">
-            <Input
-              placeholder="Search by ticket no, customer or serial..."
-              prefix={<SearchOutlined />}
-              allowClear
-              style={{ width: 320, borderRadius: 8 }}
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-            />
-            {hasFilters && (
+        <FilterBar
+          extra={
+            hasFilters ? (
               <Button
                 type="link"
                 danger
@@ -483,29 +487,47 @@ export default function AdminTicketList() {
               >
                 Clear All
               </Button>
-            )}
-          </Flex>
-        </Card>
-
-        <Card
-          styles={{ body: { padding: 0 } }}
-          style={{ borderRadius: 12, overflow: "hidden" }}
+            ) : null
+          }
         >
-          <DataTable
-            rowKey="id"
-            columns={columns}
-            dataSource={response?.data?.data ?? []}
-            loading={isFetching}
-            meta={response?.data?.meta}
-            onChange={(cp, ps, filters) =>
-              handleTableChange({ current: cp, pageSize: ps }, filters)
-            }
-            onRow={(record) => ({
-              onClick: () => navigate(`/super-admin/all-calls/${record.id}`),
-              style: { cursor: "pointer" },
-            })}
+          <Input
+            placeholder="Search by ticket no, customer or serial..."
+            prefix={<SearchOutlined />}
+            allowClear
+            style={{ width: 320, borderRadius: 8 }}
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
           />
-        </Card>
+        </FilterBar>
+
+        {membershipError ? (
+          <Card style={{ borderRadius: 12 }}>
+            <Empty description="No branch assigned. Contact an admin." />
+          </Card>
+        ) : (
+          <Card
+            className="page-table-card"
+            styles={{ body: { padding: 0 } }}
+          >
+            <DataTable
+              rowKey="id"
+              columns={columns}
+              dataSource={response?.data?.data ?? []}
+              loading={isFetching}
+              meta={response?.data?.meta}
+              onChange={(cp, ps, filters) =>
+                handleTableChange({ current: cp, pageSize: ps }, filters)
+              }
+              onRow={(record) => ({
+                onClick: () => navigate(`/super-admin/all-calls/${record.id}`),
+                style: { cursor: "pointer" },
+              })}
+            />
+          </Card>
+        )}
 
         <Suspense fallback={<Spin fullscreen />}>
           {partialTarget && (

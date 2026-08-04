@@ -37,6 +37,8 @@ import {
 import { useGetTechnicianOptionsQuery } from "@redux/api/technicianApi";
 import Helpers from "@helpers/common";
 import { useDebounce } from "use-debounce";
+import { useBranch } from "@contexts/BranchContext";
+import BranchCreateBanner from "@components/BranchCreateBanner";
 
 const { Text } = Typography;
 const { TextArea } = Input;
@@ -250,9 +252,12 @@ export default function AdminCreateTicket() {
   // ...existing code...
 
   // ── API ──────────────────────────────────────────────────────────────────────
+  const { createBranchId } = useBranch();
   const { data: categoryRes } = useGetProductCategoryOptionsQuery();
   const { data: jobTypeRes } = useGetJobTypeOptionsQuery();
-  const { data: techRes } = useGetTechnicianOptionsQuery();
+  const { data: techRes } = useGetTechnicianOptionsQuery(
+    createBranchId ? { branchId: createBranchId } : undefined,
+  );
   const { data: issueTypeRes } = useGetIssueTypeOptionsQuery(
     { productCategoryId: selectedCategoryId },
     { skip: !selectedCategoryId },
@@ -369,6 +374,7 @@ export default function AdminCreateTicket() {
           values.technicianIds && values.technicianIds.length > 0
             ? values.technicianIds
             : undefined,
+        branchId: createBranchId || undefined,
       }).unwrap();
       notify("success", {
         message: "Ticket created successfully",
@@ -387,7 +393,7 @@ export default function AdminCreateTicket() {
   return (
     <AppLayout>
       <PageShell
-        title="Create Ticket"
+        title="Add Tickets"
         subtitle="Fill in the details to raise a new service ticket"
         backPath="/super-admin/home"
       >
@@ -405,6 +411,7 @@ export default function AdminCreateTicket() {
               padding: 32,
             }}
           >
+            <BranchCreateBanner />
             {/* 1 ── Customer ─────────────────────────────────────────────────── */}
             <SectionLabel>Client Selection</SectionLabel>
             <Form.Item
@@ -413,6 +420,7 @@ export default function AdminCreateTicket() {
               rules={[{ required: true, message: "Required" }]}
             >
               <CustomerSearchSelect
+                branchId={createBranchId || undefined}
                 onSelect={(id, customer) => {
                   setSelectedCustomer(customer);
                   form.setFieldValue("serviceLocation", customer?.city || "");

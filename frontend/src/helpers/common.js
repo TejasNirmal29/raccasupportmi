@@ -2,8 +2,6 @@ import Constants from "@constants";
 import dayjs from "dayjs";
 class CommonHelpers {
   static errorHandler = (err) => {
-    console.log(err, "errorHandler");
-
     try {
       const message = err.messages[0];
 

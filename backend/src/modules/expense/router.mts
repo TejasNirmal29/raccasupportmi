@@ -1,8 +1,10 @@
 import { Router } from "express";
+import { AppModule } from "@prisma/client.ts";
 import controller from "./controller.mts";
 import authMiddleware, {
   requireRole,
   requireSystemAdmin,
+  requireModulePermission,
 } from "@/middlewares/authMiddleware.mts";
 import { validate } from "@/lib/validator.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
@@ -24,13 +26,15 @@ router.use(authMiddleware);
 
 router.get(
   "/approval-admin-options",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.EXPENSES, "view"),
   asyncHandler(controller.getApprovalAdminOptions),
 );
 
-// ── Export routes ────────────────────────────────────────────────
 router.get(
   "/export/excel",
   requireRole("SUPER_ADMIN"),
+  requireModulePermission(AppModule.EXPENSES, "view"),
   validate(ExpenseListQueryDto, "query"),
   asyncHandler(controller.exportExpensesExcel),
 );
@@ -38,6 +42,7 @@ router.get(
 router.get(
   "/export/csv",
   requireRole("SUPER_ADMIN"),
+  requireModulePermission(AppModule.EXPENSES, "view"),
   validate(ExpenseListQueryDto, "query"),
   asyncHandler(controller.exportExpensesCsv),
 );
@@ -45,6 +50,7 @@ router.get(
 router.get(
   "/export/pdf",
   requireRole("SUPER_ADMIN"),
+  requireModulePermission(AppModule.EXPENSES, "view"),
   validate(ExpenseListQueryDto, "query"),
   asyncHandler(controller.exportExpensesPdf),
 );
@@ -52,6 +58,7 @@ router.get(
 router.get(
   "/my",
   requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.EXPENSES, "view"),
   validate(MyExpenseListQueryDto, "query"),
   asyncHandler(controller.getMyExpenses),
 );
@@ -59,6 +66,7 @@ router.get(
 router.get(
   "/",
   requireRole("SUPER_ADMIN"),
+  requireModulePermission(AppModule.EXPENSES, "view"),
   validate(ExpenseListQueryDto, "query"),
   asyncHandler(controller.getAllExpenses),
 );
@@ -66,6 +74,7 @@ router.get(
 router.get(
   "/:id",
   requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.EXPENSES, "view"),
   validate(IdParamDto, "params"),
   asyncHandler(controller.getById),
 );
@@ -73,6 +82,7 @@ router.get(
 router.post(
   "/",
   requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.EXPENSES, "create"),
   uploadRateLimiter,
   receiptUploadMiddleware(),
   validate(CreateExpenseDto),
@@ -82,6 +92,7 @@ router.post(
 router.patch(
   "/:id",
   requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.EXPENSES, "edit"),
   uploadRateLimiter,
   receiptUploadMiddleware(),
   validate(IdParamDto, "params"),
@@ -92,6 +103,7 @@ router.patch(
 router.patch(
   "/:id/approve",
   requireRole("SUPER_ADMIN"),
+  requireModulePermission(AppModule.EXPENSES, "approve"),
   validate(IdParamDto, "params"),
   validate(ApproveExpenseDto),
   asyncHandler(controller.approve),

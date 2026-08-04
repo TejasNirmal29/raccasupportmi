@@ -29,7 +29,9 @@ export default function AssignTechnicianModal({ ticket, onClose }) {
   const [form] = Form.useForm();
   const [selectedTechIds, setSelectedTechIds] = useState([]);
 
-  const { data: techniciansRes } = useGetTechnicianOptionsQuery();
+  const { data: techniciansRes } = useGetTechnicianOptionsQuery(
+    ticket?.branchId ? { branchId: ticket.branchId } : undefined,
+  );
   const technicians = Array.isArray(techniciansRes)
     ? techniciansRes
     : Array.isArray(techniciansRes?.data)
@@ -106,6 +108,7 @@ export default function AssignTechnicianModal({ ticket, onClose }) {
           danger
           icon={<DeleteOutlined />}
           size="small"
+          aria-label="Remove technician"
           onClick={() => handleRemoveTechnician(record.id)}
           loading={isRemoving}
         />

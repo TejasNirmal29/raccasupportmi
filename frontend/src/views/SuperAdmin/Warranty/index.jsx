@@ -1,21 +1,22 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   Input,
   Button,
   Card,
   Flex,
-  Tag,
   Popconfirm,
   Select,
   Typography,
+  Tooltip,
+  Space,
 } from "antd";
 import {
   SearchOutlined,
   PlusOutlined,
   EditOutlined,
   DeleteOutlined,
-  FilterFilled,
   ClearOutlined,
+  EyeOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { useDebounce } from "use-debounce";
@@ -24,6 +25,10 @@ import dayjs from "dayjs";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import DataTable from "@components/DataTable";
+import FilterBar from "@components/FilterBar";
+import PageActionBar from "@components/PageActionBar";
+import StatusTag from "@components/StatusTag";
+import { PageEmpty } from "@components/PageStates";
 import {
   useListWarrantiesQuery,
   useDeleteWarrantyMutation,
@@ -31,100 +36,75 @@ import {
 import { useNotifier } from "@components/NotificationProvider";
 import GstDownloadButton from "@components/GstDownloadButton";
 import WarrantyExportButton from "./ExportButton";
+import { useBranch } from "@contexts/BranchContext";
+import useModulePermission, { MODULE } from "@hooks/useModulePermission";
+import {
+  WARRANTY_STATUS_COLORS,
+  WARRANTY_STATUS_OPTIONS,
+  warrantyExpiryHint,
+} from "./warrantyUtils";
 
 const { Text } = Typography;
-
-const THEME = { primary: "#701a40", borderRadius: 12 };
+const BRAND = "var(--brand, #701a40)";
 
 export default function WarrantyList() {
   const navigate = useNavigate();
   const notify = useNotifier();
+  const { branchQueryParam, membershipError } = useBranch();
+  const { can, isSystemAdmin } = useModulePermission();
+  const canCreate = can(MODULE.WARRANTY, "create");
+  const canEdit = can(MODULE.WARRANTY, "edit");
+  const canDelete = can(MODULE.WARRANTY, "delete") || isSystemAdmin;
+
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState(undefined);
-  const [debouncedSearch] = useDebounce(search, 600);
-  const [pagination, setPagination] = useState({ page: 1, limit: 10 });
+  const [debouncedSearch] = useDebounce(search, 400);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
   const hasFilters = Boolean(status || search);
-  const { data: response, isFetching } = useListWarrantiesQuery({
-    search: debouncedSearch || undefined,
-    status,
-    page: pagination.page,
-    limit: pagination.limit,
+
+  const queryParams = useMemo(
+    () => ({
+      search: debouncedSearch || undefined,
+      status,
+      page,
+      limit,
+      branchId: branchQueryParam,
+    }),
+    [debouncedSearch, status, page, limit, branchQueryParam],
+  );
+
+  const { data: response, isFetching } = useListWarrantiesQuery(queryParams, {
+    skip: branchQueryParam === undefined || membershipError,
   });
 
   const [deleteWarranty] = useDeleteWarrantyMutation();
+  const rows = response?.data?.data || [];
+  const meta = response?.data?.meta;
 
   const handleDelete = async (id) => {
     try {
       await deleteWarranty(id).unwrap();
       notify("success", { message: "Warranty deleted successfully" });
-    } catch (err) {
+    } catch {
       notify("error", { message: "Failed to delete warranty" });
     }
   };
+
   const resetFilters = () => {
     setSearch("");
     setStatus(undefined);
-    setPagination({ page: 1, limit: 10 });
+    setPage(1);
   };
-
-  const getColumnFilterProps = (label, options = []) => ({
-    filterIcon: (filtered) => (
-      <FilterFilled style={{ color: filtered ? THEME.primary : "#bfbfbf" }} />
-    ),
-    filterDropdown: ({
-      setSelectedKeys,
-      selectedKeys,
-      confirm,
-      clearFilters,
-    }) => (
-      <Card
-        size="small"
-        bordered={false}
-        style={{ padding: 6, boxShadow: "0 4px 12px rgba(0,0,0,0.15)" }}
-        onKeyDown={(e) => e.stopPropagation()}
-      >
-        <Select
-          allowClear
-          placeholder={`Select ${label}`}
-          value={selectedKeys[0]}
-          onChange={(val) => setSelectedKeys(val ? [val] : [])}
-          style={{ width: 180, marginBottom: 8 }}
-          options={options}
-        />
-
-        <Flex justify="space-between">
-          <Button
-            type="link"
-            size="small"
-            danger
-            onClick={() => {
-              clearFilters();
-              confirm();
-            }}
-          >
-            Reset
-          </Button>
-
-          <Button
-            type="primary"
-            size="small"
-            style={{ background: THEME.primary }}
-            onClick={() => confirm()}
-          >
-            Apply
-          </Button>
-        </Flex>
-      </Card>
-    ),
-  });
 
   const columns = [
     {
       title: "Warranty No",
       dataIndex: "warrantyNo",
       key: "warrantyNo",
+      width: 140,
       render: (text) => (
-        <Text strong style={{ color: THEME.primary }}>
+        <Text strong style={{ color: BRAND }}>
           {text}
         </Text>
       ),
@@ -134,8 +114,8 @@ export default function WarrantyList() {
       dataIndex: "serialNumber",
       key: "serialNumber",
       render: (sn) => (
-        <Text copyable ellipsis={{ tooltip: sn }}>
-          {sn}
+        <Text copyable={Boolean(sn)} ellipsis={{ tooltip: sn }}>
+          {sn || "—"}
         </Text>
       ),
     },
@@ -143,159 +123,240 @@ export default function WarrantyList() {
       title: "Customer",
       dataIndex: ["customer", "companyName"],
       key: "customer",
-      render: (name) => (
-        <Text style={{ fontSize: "13px" }}>{name || "N/A"}</Text>
-      ),
+      render: (name) => name || "—",
     },
     {
       title: "Category",
       dataIndex: ["productCategory", "name"],
       key: "category",
+      width: 140,
+      render: (v) => v || "—",
     },
     {
-      title: "Exp. Date",
+      title: "Expires",
       dataIndex: "expiresAt",
       key: "expiresAt",
-      render: (date) => (date ? dayjs(date).format("DD-MMM-YYYY") : "N/A"),
+      width: 150,
+      render: (date, row) => {
+        const hint = warrantyExpiryHint(date, row.status);
+        return (
+          <Flex vertical gap={0}>
+            <Text>{date ? dayjs(date).format("DD-MMM-YYYY") : "—"}</Text>
+            {hint ? (
+              <Text
+                type="secondary"
+                style={{
+                  fontSize: 11,
+                  color:
+                    row.status === "EXPIRED" || hint.startsWith("Expired")
+                      ? "#dc2626"
+                      : hint.includes("day")
+                        ? "#ea580c"
+                        : undefined,
+                }}
+              >
+                {hint}
+              </Text>
+            ) : null}
+          </Flex>
+        );
+      },
     },
-
     {
       title: "Status",
       dataIndex: "status",
       key: "status",
-      width: 140,
-
-      ...getColumnFilterProps("Status", [
-        { label: "Active", value: "ACTIVE" },
-        { label: "Expired", value: "EXPIRED" },
-        { label: "Void", value: "VOID" },
-      ]),
-
-      filteredValue: status ? [status] : null,
-
-      render: (status) => {
-        const colors = { ACTIVE: "green", EXPIRED: "orange", VOID: "red" };
-        return (
-          <Tag color={colors[status]} style={{ borderRadius: 4 }}>
-            {status}
-          </Tag>
-        );
-      },
+      width: 110,
+      render: (s) => (
+        <StatusTag status={s} colors={WARRANTY_STATUS_COLORS} />
+      ),
     },
-
     {
       title: "Invoice",
       dataIndex: "invoiceUrl",
       key: "invoice",
-      width: 100,
-      render: (url) => (
-        <GstDownloadButton storedPath={url} type="invoice" notify={notify} />
-      ),
+      width: 90,
+      onCell: () => ({ onClick: (e) => e.stopPropagation() }),
+      render: (url) =>
+        url ? <GstDownloadButton url={url} label="PDF" /> : "—",
     },
     {
       title: "Actions",
       key: "actions",
+      width: 110,
       fixed: "right",
-      width: 120,
+      onCell: () => ({ onClick: (e) => e.stopPropagation() }),
       render: (_, row) => (
-        <Flex gap={16} align="center">
-          <EditOutlined
-            style={{ color: THEME.primary, cursor: "pointer" }}
-            onClick={(e) => {
-              e.stopPropagation();
-              navigate(`/super-admin/warranty/${row.id}/edit`);
-            }}
-          />
-
-          <Popconfirm
-            title="Delete this record?"
-            onConfirm={(e) => {
-              e?.stopPropagation(); // 👈 important
-              handleDelete(row.id);
-            }}
-            onCancel={(e) => e?.stopPropagation()} // 👈 prevent row click on cancel
-          >
-            <DeleteOutlined
-              style={{ color: "#ff4d4f", cursor: "pointer" }}
-              onClick={(e) => e.stopPropagation()} // 👈 important
+        <Space size={0}>
+          <Tooltip title="View">
+            <Button
+              type="text"
+              size="small"
+              icon={<EyeOutlined />}
+              aria-label="View warranty"
+              onClick={() => navigate(`/super-admin/warranty/${row.id}`)}
             />
-          </Popconfirm>
-        </Flex>
+          </Tooltip>
+          {canEdit && (
+            <Tooltip title="Edit">
+              <Button
+                type="text"
+                size="small"
+                icon={<EditOutlined />}
+                aria-label="Edit warranty"
+                onClick={() =>
+                  navigate(`/super-admin/warranty/${row.id}/edit`)
+                }
+              />
+            </Tooltip>
+          )}
+          {canDelete && (
+            <Popconfirm
+              title="Delete this warranty?"
+              onConfirm={() => handleDelete(row.id)}
+            >
+              <Tooltip title="Delete">
+                <Button
+                  type="text"
+                  size="small"
+                  danger
+                  icon={<DeleteOutlined />}
+                  aria-label="Delete warranty"
+                />
+              </Tooltip>
+            </Popconfirm>
+          )}
+        </Space>
       ),
     },
   ];
+
+  const emptyList =
+    !isFetching &&
+    !membershipError &&
+    rows.length === 0 &&
+    !hasFilters &&
+    (meta?.total ?? 0) === 0;
+
+  const emptyFiltered =
+    !isFetching && !membershipError && rows.length === 0 && hasFilters;
 
   return (
     <AppLayout>
       <PageShell
         title="Warranties"
-        subtitle="Manage product warranty records"
+        subtitle="Product warranty records and invoices"
+        roleTag="Warranty"
         backPath="/super-admin/home"
+        extra={
+          <PageActionBar>
+            <WarrantyExportButton
+              filters={{
+                search: debouncedSearch || undefined,
+                status,
+                branchId: branchQueryParam,
+              }}
+            />
+            {canCreate && (
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                onClick={() => navigate("/super-admin/warranty/create")}
+                style={{ background: BRAND, borderColor: BRAND }}
+              >
+                Create Warranty
+              </Button>
+            )}
+          </PageActionBar>
+        }
       >
-        <Card style={{ marginBottom: 16, borderRadius: THEME.borderRadius }}>
-          <Flex justify="space-between" gap={16} wrap="wrap">
-            <Flex gap={12}>
+        {membershipError ? (
+          <PageEmpty
+            title="No branch assigned"
+            description="Contact an administrator to get branch access."
+          />
+        ) : (
+          <Flex vertical gap="middle">
+            <FilterBar
+              extra={
+                hasFilters ? (
+                  <Button
+                    type="link"
+                    icon={<ClearOutlined />}
+                    onClick={resetFilters}
+                  >
+                    Reset
+                  </Button>
+                ) : null
+              }
+            >
               <Input
-                placeholder="Search serial or customer..."
+                placeholder="Search serial, warranty no, or customer…"
                 prefix={<SearchOutlined />}
                 style={{ width: 300 }}
                 allowClear
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value);
-                  setPagination((p) => ({ ...p, page: 1 }));
+                  setPage(1);
                 }}
               />
+              <Select
+                allowClear
+                placeholder="Status"
+                style={{ width: 150 }}
+                value={status}
+                options={WARRANTY_STATUS_OPTIONS}
+                onChange={(v) => {
+                  setStatus(v);
+                  setPage(1);
+                }}
+              />
+            </FilterBar>
 
-              {hasFilters && (
-                <Button
-                  type="link"
-                  danger
-                  icon={<ClearOutlined />}
-                  onClick={resetFilters}
-                >
-                  Clear Filters
-                </Button>
-              )}
-            </Flex>
-            <Flex gap={8}>
-              <WarrantyExportButton
-                filters={{
-                  search: debouncedSearch || undefined,
-                  status,
-                }}
+            {emptyList ? (
+              <PageEmpty
+                title="No warranties yet"
+                description="Register a warranty with serial number and invoice."
+                actionLabel={canCreate ? "Create Warranty" : undefined}
+                onAction={
+                  canCreate
+                    ? () => navigate("/super-admin/warranty/create")
+                    : undefined
+                }
               />
-              <Button
-                type="primary"
-                icon={<PlusOutlined />}
-                onClick={() => navigate("/super-admin/warranty/create")}
-                style={{ background: THEME.primary, border: "none" }}
+            ) : emptyFiltered ? (
+              <PageEmpty
+                title="No matching warranties"
+                description="Try clearing filters or adjusting your search."
+                actionLabel="Reset filters"
+                onAction={resetFilters}
+              />
+            ) : (
+              <Card
+                className="page-table-card"
+                styles={{ body: { padding: 0 } }}
               >
-                Create Warranty
-              </Button>
-            </Flex>
+                <DataTable
+                  dataSource={rows}
+                  columns={columns}
+                  meta={meta}
+                  loading={isFetching || branchQueryParam === undefined}
+                  rowKey="id"
+                  onChange={(p, l) => {
+                    setPage(p);
+                    setLimit(l);
+                  }}
+                  onRow={(record) => ({
+                    onClick: () =>
+                      navigate(`/super-admin/warranty/${record.id}`),
+                    style: { cursor: "pointer" },
+                  })}
+                />
+              </Card>
+            )}
           </Flex>
-        </Card>
-
-        <Card
-          style={{ borderRadius: THEME.borderRadius, overflow: "hidden" }}
-          styles={{ body: { padding: 0 } }}
-        >
-          <DataTable
-            dataSource={response?.data?.data || []}
-            columns={columns}
-            meta={response?.data?.meta}
-            loading={isFetching}
-            onChange={(page, limit, filters) => {
-              setPagination({ page, limit });
-              setStatus(filters?.status?.[0]);
-            }}
-            onRow={(record) => ({
-              onClick: () => navigate(`/super-admin/warranty/${record.id}`), // View details on row click
-              style: { cursor: "pointer" },
-            })}
-          />
-        </Card>
+        )}
       </PageShell>
     </AppLayout>
   );

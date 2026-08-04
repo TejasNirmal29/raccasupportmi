@@ -31,7 +31,7 @@ export default function AdminReminders() {
   return (
     <AppLayout>
       <PageShell
-        title="Admin Reminders"
+        title="Reminders"
         subtitle="View and manage system reminders"
         backPath="/super-admin/home"
       >

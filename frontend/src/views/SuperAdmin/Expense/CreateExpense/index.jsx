@@ -10,11 +10,13 @@ import ExpenseForm from "@components/ExpenseForm";
 import { useCreateExpenseMutation } from "@redux/api/expenseApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
+import { useBranch } from "@contexts/BranchContext";
 
 const BRAND = "#1a3a70";
 
 export default function AdminCreateExpense() {
   const notify = useNotifier();
+  const { createBranchId } = useBranch();
   const [createExpense, { isLoading }] = useCreateExpenseMutation();
 
   const handleSubmit = async (formData) => {
@@ -44,6 +46,7 @@ export default function AdminCreateExpense() {
           loading={isLoading}
           primaryColor={BRAND}
           submitLabel="Submit Admin Expense"
+          branchId={createBranchId || undefined}
         />
       </PageShell>
     </AppLayout>

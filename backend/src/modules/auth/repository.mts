@@ -4,6 +4,10 @@ import type {
   ITechnicianAuthUserWithPassword,
   TechnicianClockLogResult,
 } from "./interface.mts";
+import {
+  getTechnicianPrimaryBranchId,
+} from "@/lib/branch-scope.mts";
+import { AppError } from "@/middlewares/error.middleware.mts";
 
 const authUserSelect = {
   id: true,
@@ -24,6 +28,13 @@ const authUserSelect = {
   quotationViewOnly: true,
   tokenVersion: true,
   passwordHash: true,
+  departmentId: true,
+  orgRoleId: true,
+  mfaEnabled: true,
+  totpSecretEncrypted: true,
+  mfaPendingSecretEncrypted: true,
+  mfaBackupCodesJson: true,
+  mfaEnabledAt: true,
   createdAt: true,
   updatedAt: true,
 };
@@ -48,6 +59,11 @@ const technicianAuthSelect = {
   quotationCanCreate: true,
   quotationCanEdit: true,
   quotationCanExport: true,
+  mfaEnabled: true,
+  totpSecretEncrypted: true,
+  mfaPendingSecretEncrypted: true,
+  mfaBackupCodesJson: true,
+  mfaEnabledAt: true,
 };
 
 class AuthRepository {
@@ -141,16 +157,133 @@ class AuthRepository {
     });
   }
 
+  async setUserMfaPendingSecret(
+    userId: string,
+    encryptedSecret: string,
+  ): Promise<void> {
+    await prisma.user.update({
+      where: { id: userId },
+      data: { mfaPendingSecretEncrypted: encryptedSecret },
+    });
+  }
+
+  async enableUserMfa(
+    userId: string,
+    encryptedSecret: string,
+    backupCodesJson: string,
+  ): Promise<void> {
+    await prisma.user.update({
+      where: { id: userId },
+      data: {
+        mfaEnabled: true,
+        totpSecretEncrypted: encryptedSecret,
+        mfaPendingSecretEncrypted: null,
+        mfaBackupCodesJson: backupCodesJson,
+        mfaEnabledAt: new Date(),
+        tokenVersion: { increment: 1 },
+      },
+    });
+  }
+
+  async disableUserMfa(userId: string): Promise<void> {
+    await prisma.user.update({
+      where: { id: userId },
+      data: {
+        mfaEnabled: false,
+        totpSecretEncrypted: null,
+        mfaPendingSecretEncrypted: null,
+        mfaBackupCodesJson: null,
+        mfaEnabledAt: null,
+        tokenVersion: { increment: 1 },
+      },
+    });
+  }
+
+  async updateUserBackupCodes(
+    userId: string,
+    backupCodesJson: string | null,
+  ): Promise<void> {
+    await prisma.user.update({
+      where: { id: userId },
+      data: { mfaBackupCodesJson: backupCodesJson },
+    });
+  }
+
+  async setTechnicianMfaPendingSecret(
+    techId: string,
+    encryptedSecret: string,
+  ): Promise<void> {
+    await prisma.technician.update({
+      where: { id: techId },
+      data: { mfaPendingSecretEncrypted: encryptedSecret },
+    });
+  }
+
+  async enableTechnicianMfa(
+    techId: string,
+    encryptedSecret: string,
+    backupCodesJson: string,
+  ): Promise<void> {
+    await prisma.technician.update({
+      where: { id: techId },
+      data: {
+        mfaEnabled: true,
+        totpSecretEncrypted: encryptedSecret,
+        mfaPendingSecretEncrypted: null,
+        mfaBackupCodesJson: backupCodesJson,
+        mfaEnabledAt: new Date(),
+        tokenVersion: { increment: 1 },
+      },
+    });
+  }
+
+  async disableTechnicianMfa(techId: string): Promise<void> {
+    await prisma.technician.update({
+      where: { id: techId },
+      data: {
+        mfaEnabled: false,
+        totpSecretEncrypted: null,
+        mfaPendingSecretEncrypted: null,
+        mfaBackupCodesJson: null,
+        mfaEnabledAt: null,
+        tokenVersion: { increment: 1 },
+      },
+    });
+  }
+
+  async updateTechnicianBackupCodes(
+    techId: string,
+    backupCodesJson: string | null,
+  ): Promise<void> {
+    await prisma.technician.update({
+      where: { id: techId },
+      data: { mfaBackupCodesJson: backupCodesJson },
+    });
+  }
+
   // ── Clock logs ──────────────────────────────────────────────────────────────
 
   async upsertTodayClockLog(
     technicianId: string,
   ): Promise<TechnicianClockLogResult> {
     const today = new Date(new Date().toISOString().slice(0, 10));
+    const branchId = await getTechnicianPrimaryBranchId(technicianId);
+    if (!branchId) {
+      throw new AppError(
+        "No branch assigned. Contact an admin to assign your branch before clocking in.",
+        400,
+      );
+    }
     return prisma.clockLog.upsert({
       where: { technicianId_date: { technicianId, date: today } },
       update: {},
-      create: { technicianId, date: today, clockIn: new Date(), isOpen: true },
+      create: {
+        technicianId,
+        date: today,
+        clockIn: new Date(),
+        isOpen: true,
+        branchId,
+      },
       select: { id: true, clockIn: true, date: true },
     });
   }

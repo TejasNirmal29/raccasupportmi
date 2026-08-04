@@ -33,6 +33,9 @@
     "start:docker": "prisma migrate deploy && node dist/index.mjs",
     "seed": "node dist/seed.mjs",
     "seed:quotations": "dotenv -e .env.development -- tsx prisma/seed-quotations.mts",
+    "seed:org-chart": "dotenv -e .env.development -- tsx scripts/seed-org-chart.mts",
+    "migrate:branch-data": "dotenv -e .env.development -- tsx scripts/migrate-branch-data.mts",
+    "migrate:branch-data:dry": "dotenv -e .env.development -- tsx scripts/migrate-branch-data.mts --dry-run",
     "test": "tsx --test tests/**/*.test.mts",
     "backfill:ticket-assignments:dev": "dotenv -e .env.development -- node dist/backfill-ticket-assignments.mjs",
     "backfill:ticket-assignments:dev:dry": "dotenv -e .env.development -- node dist/backfill-ticket-assignments.mjs --dry-run",
@@ -61,10 +64,12 @@
     "multer": "^2.0.1",
     "node-cron": "^4.1.0",
     "nodemailer": "^7.0.3",
+    "otplib": "^13.4.1",
     "pdfkit": "^0.18.0",
     "pg": "^8.18.0",
     "pino-http": "^11.0.0",
     "prisma": "^7.4.0",
+    "qrcode": "^1.5.4",
     "sharp": "^0.34.5",
     "xlsx": "^0.18.5",
     "zod": "^4.3.6"
@@ -81,6 +86,7 @@
     "@types/otp-generator": "^4.0.2",
     "@types/pdfkit": "^0.17.2",
     "@types/pg": "^8.16.0",
+    "@types/qrcode": "^1.5.6",
     "cross-env": "^7.0.3",
     "dotenv-cli": "^8.0.0",
     "esbuild": "^0.27.4",
@@ -93,6 +99,6 @@
     "typescript": "^5.8.3"
   },
   "prisma": {
-    "seed": "tsx prisma/seed.mts"
+    "seed": "tsx prisma/seed.mts && tsx scripts/seed-org-chart.mts"
   }
 }

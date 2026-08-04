@@ -19,6 +19,7 @@ router.use(requireRole("SUPER_ADMIN"));
 
 router.get(
   "/",
+  requireSystemAdmin,
   validate(AdminListQueryDto, "query"),
   asyncHandler(controller.getAll),
 );

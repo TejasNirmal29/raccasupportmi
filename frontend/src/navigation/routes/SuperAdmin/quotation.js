@@ -1,4 +1,4 @@
-import { lazy } from "react";
+import { lazyPage as lazy } from "./../../lazyPage.js";
 import Constants from "@constants";
 
 const quotationRoutes = [

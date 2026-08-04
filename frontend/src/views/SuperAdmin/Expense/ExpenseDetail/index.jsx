@@ -1,12 +1,9 @@
-// src/views/SuperAdmin/Expenses/AdminExpenseDetail.jsx
-// Matches TicketView pattern. Approve/Reject from PageShell extra buttons.
-// Only LEVEL_1 admins see approve/reject — the backend enforces this;
-// the frontend shows the buttons for all SUPER_ADMINs viewing a PENDING expense.
+// Matches TicketView pattern. Approve/Reject gated by EXPENSES approve grant.
 
 import React, { useState } from "react";
 import {
   Row, Col, Typography, Tag, Space, Button, Flex,
-  Avatar, Card, Spin, Result, Alert, Modal, Form, Input,
+  Avatar, Card, Result, Alert, Modal, Form, Input,
 } from "antd";
 import {
   ArrowLeftOutlined, UserOutlined,
@@ -17,10 +14,13 @@ import {
 import { useParams, useNavigate } from "react-router-dom";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
+import PageActionBar from "@components/PageActionBar";
+import { PageLoading } from "@components/PageStates";
 import GstDownloadButton from "@components/GstDownloadButton";
 import { useGetExpenseQuery, useApproveExpenseMutation } from "@redux/api/expenseApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
+import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 
 const { Text, Paragraph } = Typography;
 const { TextArea }         = Input;
@@ -90,6 +90,8 @@ export default function AdminExpenseDetail() {
   const { id }   = useParams();
   const navigate = useNavigate();
   const notify   = useNotifier();
+  const { can } = useModulePermission();
+  const canApproveExpense = can(MODULE.EXPENSES, "approve");
 
   const [rejectOpen, setRejectOpen] = useState(false);
   const [form]                       = Form.useForm();
@@ -97,7 +99,13 @@ export default function AdminExpenseDetail() {
   const { data: expense, isLoading, isError } = useGetExpenseQuery(id);
   const [approveExpense, { isLoading: isActing }]    = useApproveExpenseMutation();
 
-  if (isLoading) return <Spin fullscreen tip="Loading expense…" />;
+  if (isLoading) {
+    return (
+      <AppLayout>
+        <PageLoading tip="Loading expense…" />
+      </AppLayout>
+    );
+  }
   if (isError || !expense) {
     return (
       <AppLayout>
@@ -168,8 +176,8 @@ export default function AdminExpenseDetail() {
         }
         backPath="/super-admin/expenses"
         extra={
-          isPending && (
-            <Space>
+          isPending && canApproveExpense ? (
+            <PageActionBar>
               <Button
                 danger
                 icon={<CloseCircleOutlined />}
@@ -186,8 +194,8 @@ export default function AdminExpenseDetail() {
               >
                 Approve
               </Button>
-            </Space>
-          )
+            </PageActionBar>
+          ) : null
         }
       >
         {/* Rejection banner */}

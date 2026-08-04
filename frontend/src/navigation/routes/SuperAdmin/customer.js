@@ -1,4 +1,4 @@
-import { lazy } from "react";
+import { lazyPage as lazy } from "./../../lazyPage.js";
 import Constants from "@constants";
 
 const superAdminCustomerRoutes = [
@@ -7,24 +7,32 @@ const superAdminCustomerRoutes = [
     component: lazy(() => import("@views/SuperAdmin/Customers")),
     protected: true,
     role: Constants.Role.SUPER_ADMIN,
+    module: "CUSTOMERS",
+    moduleAction: "view",
   },
   {
     path: "/super-admin/customers/create",
     component: lazy(() => import("@views/SuperAdmin/Customers/CreateCustomer")),
     protected: true,
     role: Constants.Role.SUPER_ADMIN,
+    module: "CUSTOMERS",
+    moduleAction: "create",
   },
   {
     path: "/super-admin/customers/edit/:id",
     component: lazy(() => import("@views/SuperAdmin/Customers/EditCustomer")),
     protected: true,
     role: Constants.Role.SUPER_ADMIN,
+    module: "CUSTOMERS",
+    moduleAction: "edit",
   },
   {
     path: "/super-admin/customers/:id",
     component: lazy(() => import("@views/SuperAdmin/Customers/CustomerDetails")),
     protected: true,
     role: Constants.Role.SUPER_ADMIN,
+    module: "CUSTOMERS",
+    moduleAction: "view",
   },
 ];
 

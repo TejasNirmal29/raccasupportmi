@@ -11,6 +11,7 @@ import {
   Tooltip,
   Select,
   Dropdown,
+  Empty,
 } from "antd";
 import {
   SearchOutlined,
@@ -28,6 +29,7 @@ import PageShell from "@layouts/PageShell";
 import DataTable from "@components/DataTable";
 import { useListMyExpensesQuery } from "@redux/api/expenseApi";
 import Helpers from "@helpers/common";
+import { useBranch } from "@contexts/BranchContext";
 
 const { Text } = Typography;
 const { RangePicker } = DatePicker;
@@ -120,6 +122,7 @@ function colFilter(type, options = []) {
 
 export default function TechnicianExpenseList() {
   const navigate = useNavigate();
+  const { branchQueryParam, membershipError } = useBranch();
 
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebounce(search, 500);
@@ -142,11 +145,22 @@ export default function TechnicianExpenseList() {
       dateTo: dateRange?.[1]
         ? dayjs(dateRange[1]).format("YYYY-MM-DD")
         : undefined,
+      branchId: branchQueryParam,
     }),
-    [page, limit, debouncedSearch, statusFilter, categoryFilter, dateRange],
+    [
+      page,
+      limit,
+      debouncedSearch,
+      statusFilter,
+      categoryFilter,
+      dateRange,
+      branchQueryParam,
+    ],
   );
 
-  const { data: response, isFetching } = useListMyExpensesQuery(params);
+  const { data: response, isFetching } = useListMyExpensesQuery(params, {
+    skip: branchQueryParam === undefined || membershipError,
+  });
 
   const resetFilters = () => {
     setSearch("");
@@ -327,7 +341,7 @@ export default function TechnicianExpenseList() {
   return (
     <AppLayout>
       <PageShell
-        title="My Expenses"
+        title="Expenses"
         subtitle="Track and manage your submitted expense reports"
         backPath="/technician/home"
         extra={
@@ -369,23 +383,29 @@ export default function TechnicianExpenseList() {
         </Card>
 
         {/* Table */}
-        <Card
-          styles={{ body: { padding: 0 } }}
-          style={{ borderRadius: 12, overflow: "hidden" }}
-        >
-          <DataTable
-            rowKey="id"
-            columns={columns}
-            dataSource={response?.data?.data ?? []}
-            loading={isFetching}
-            meta={response?.data?.meta}
-            onChange={handleTableChange}
-            onRow={(record) => ({
-              onClick: () => navigate(`/technician/expenses/${record.id}`),
-              style: { cursor: "pointer" },
-            })}
-          />
-        </Card>
+        {membershipError ? (
+          <Card style={{ borderRadius: 12 }}>
+            <Empty description="No branch assigned. Contact an admin." />
+          </Card>
+        ) : (
+          <Card
+            styles={{ body: { padding: 0 } }}
+            style={{ borderRadius: 12, overflow: "hidden" }}
+          >
+            <DataTable
+              rowKey="id"
+              columns={columns}
+              dataSource={response?.data?.data ?? []}
+              loading={isFetching}
+              meta={response?.data?.meta}
+              onChange={handleTableChange}
+              onRow={(record) => ({
+                onClick: () => navigate(`/technician/expenses/${record.id}`),
+                style: { cursor: "pointer" },
+              })}
+            />
+          </Card>
+        )}
       </PageShell>
     </AppLayout>
   );

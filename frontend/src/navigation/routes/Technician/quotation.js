@@ -1,4 +1,4 @@
-import { lazy } from "react";
+import { lazyPage as lazy } from "./../../lazyPage.js";
 import Constants from "@constants";
 
 /** Same quotation screens as Super Admin, under the technician portal paths. */

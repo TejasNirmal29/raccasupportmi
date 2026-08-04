@@ -24,11 +24,11 @@ import {
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { useDebounce } from "use-debounce";
-import { useSelector } from "react-redux";
-
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import DataTable from "@components/DataTable";
+import FilterBar from "@components/FilterBar";
+import PageActionBar from "@components/PageActionBar";
 import ExportButton from "./ExportButton";
 import {
   useListCustomersQuery,
@@ -39,6 +39,8 @@ import {
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import GstDownloadButton from "@components/GstDownloadButton";
+import { useBranch } from "@contexts/BranchContext";
+import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 
 const { Text } = Typography;
 const PRIMARY_COLOR = "#701a40";
@@ -46,8 +48,8 @@ const PRIMARY_COLOR = "#701a40";
 export default function CustomerList() {
   const navigate = useNavigate();
   const notify = useNotifier();
-  const { user } = useSelector((state) => state.auth);
-  const isSystemAdmin = user?.isSystemAdmin;
+  const { can, isSystemAdmin } = useModulePermission();
+  const canCreate = can(MODULE.CUSTOMERS, "create");
 
   const [filters, setFilters] = useState({
     search: "",
@@ -57,16 +59,32 @@ export default function CustomerList() {
   const [debouncedSearch] = useDebounce(filters.search, 500);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
+  const { branchQueryParam, membershipError } = useBranch();
 
   const { data: catRes } = useGetCustomerCategoryOptionsQuery();
   const { data: typeRes } = useGetCustomerTypeOptionsQuery();
 
-  const { data: response, isFetching } = useListCustomersQuery({
-    page,
-    limit,
-    ...(debouncedSearch && { search: debouncedSearch }),
-    ...(filters.categoryId && { categoryId: filters.categoryId }),
-    ...(filters.customerTypeId && { customerTypeId: filters.customerTypeId }),
+  const queryParams = useMemo(
+    () => ({
+      page,
+      limit,
+      branchId: branchQueryParam,
+      ...(debouncedSearch && { search: debouncedSearch }),
+      ...(filters.categoryId && { categoryId: filters.categoryId }),
+      ...(filters.customerTypeId && { customerTypeId: filters.customerTypeId }),
+    }),
+    [
+      page,
+      limit,
+      branchQueryParam,
+      debouncedSearch,
+      filters.categoryId,
+      filters.customerTypeId,
+    ],
+  );
+
+  const { data: response, isFetching } = useListCustomersQuery(queryParams, {
+    skip: branchQueryParam === undefined || membershipError,
   });
 
   const [deleteCustomer, { isLoading: isDeleting }] =
@@ -320,6 +338,8 @@ export default function CustomerList() {
                   size="small"
                   danger
                   icon={<DeleteOutlined />}
+                  aria-label="Delete customer"
+                  title="Delete customer"
                   onClick={(e) => e.stopPropagation()}
                 />
               </Popconfirm>
@@ -337,83 +357,80 @@ export default function CustomerList() {
         title="Customer Directory"
         subtitle="Manage client relationships and system access"
         backPath="/super-admin/home"
-      >
-        <Flex vertical gap="middle">
-          {/* Filter Bar */}
-          <Card bordered={false} style={{ borderRadius: 12 }}>
-            <Flex wrap="wrap" gap="middle" align="center">
-              <Input
-                placeholder="Search by company or POC..."
-                prefix={<SearchOutlined />}
-                style={{ width: 260 }}
-                value={filters.search}
-                onChange={(e) => {
-                  setFilters((p) => ({ ...p, search: e.target.value }));
-                  setPage(1);
-                }}
-                allowClear
-              />
-              <Select
-                placeholder="Filter by Category"
-                style={{ width: 170 }}
-                allowClear
-                value={filters.categoryId}
-                onChange={(v) => {
-                  setFilters((p) => ({ ...p, categoryId: v }));
-                  setPage(1);
-                }}
-                options={(catRes?.data ?? []).map((c) => ({
-                  label: c.name,
-                  value: c.id,
-                }))}
-              />
-              <Select
-                placeholder="Filter by Type"
-                style={{ width: 170 }}
-                allowClear
-                value={filters.customerTypeId}
-                onChange={(v) => {
-                  setFilters((p) => ({ ...p, customerTypeId: v }));
-                  setPage(1);
-                }}
-                options={(typeRes?.data ?? []).map((t) => ({
-                  label: t.name,
-                  value: t.id,
-                }))}
-              />
-              {hasFilters && (
-                <Button
-                  icon={<ClearOutlined />}
-                  onClick={handleReset}
-                  type="link"
-                >
-                  Reset
-                </Button>
-              )}
-
-              <ExportButton
-                filters={{
-                  search: debouncedSearch || undefined,
-                  categoryId: filters.categoryId,
-                  customerTypeId: filters.customerTypeId,
-                }}
-              />
+        extra={
+          <PageActionBar>
+            <ExportButton
+              filters={{
+                search: debouncedSearch || undefined,
+                categoryId: filters.categoryId,
+                customerTypeId: filters.customerTypeId,
+              }}
+            />
+            {canCreate && (
               <Button
                 type="primary"
                 icon={<PlusOutlined />}
-                style={{ marginLeft: "auto", background: PRIMARY_COLOR }}
+                style={{ background: PRIMARY_COLOR }}
                 onClick={() => navigate("/super-admin/customers/create")}
               >
                 Add New Customer
               </Button>
-            </Flex>
-          </Card>
-
-          {/* Table */}
-          <Card
-            styles={{ body: { padding: 0 } }}
-            style={{ borderRadius: 12, overflow: "hidden" }}
+            )}
+          </PageActionBar>
+        }
+      >
+        <Flex vertical gap="middle">
+          <FilterBar
+            extra={
+              hasFilters ? (
+                <Button icon={<ClearOutlined />} onClick={handleReset} type="link">
+                  Reset
+                </Button>
+              ) : null
+            }
           >
+            <Input
+              placeholder="Search by company or POC..."
+              prefix={<SearchOutlined />}
+              style={{ width: 260 }}
+              value={filters.search}
+              onChange={(e) => {
+                setFilters((p) => ({ ...p, search: e.target.value }));
+                setPage(1);
+              }}
+              allowClear
+            />
+            <Select
+              placeholder="Filter by Category"
+              style={{ width: 170 }}
+              allowClear
+              value={filters.categoryId}
+              onChange={(v) => {
+                setFilters((p) => ({ ...p, categoryId: v }));
+                setPage(1);
+              }}
+              options={(catRes?.data ?? []).map((c) => ({
+                label: c.name,
+                value: c.id,
+              }))}
+            />
+            <Select
+              placeholder="Filter by Type"
+              style={{ width: 170 }}
+              allowClear
+              value={filters.customerTypeId}
+              onChange={(v) => {
+                setFilters((p) => ({ ...p, customerTypeId: v }));
+                setPage(1);
+              }}
+              options={(typeRes?.data ?? []).map((t) => ({
+                label: t.name,
+                value: t.id,
+              }))}
+            />
+          </FilterBar>
+
+          <Card className="page-table-card" styles={{ body: { padding: 0 } }}>
             <DataTable
               dataSource={response?.data?.data ?? []}
               columns={columns}

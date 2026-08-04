@@ -25,6 +25,7 @@ const expenseSelect = {
   customerName: true,
   poNumber: true,
   receiptUrl: true,
+  branchId: true,
 
   // Pre-approval
   approvalTakenFromType: true,
@@ -72,6 +73,7 @@ function mapExpense(raw: ExpenseRow): IExpenseReport {
     spentAt: raw.spentAt,
     amount: Number(raw.amount),
     description: raw.description,
+    branchId: raw.branchId,
     customerName: raw.customerName,
     poNumber: raw.poNumber,
     receiptUrl: raw.receiptUrl,
@@ -132,6 +134,7 @@ function buildWhere(filters: ExpenseFilters): Prisma.ExpenseReportWhereInput {
   return {
     ...(filters.status && { status: filters.status }),
     ...(filters.category && { category: filters.category }),
+    ...(filters.branchId && { branchId: filters.branchId }),
     ...(filters.approvalTakenFromType && {
       approvalTakenFromType: filters.approvalTakenFromType,
     }),
@@ -226,6 +229,7 @@ class ExpenseRepository implements IExpenseRepository {
       ...baseWhere,
       ...(filters.status && { status: filters.status }),
       ...(filters.category && { category: filters.category }),
+      ...(filters.branchId && { branchId: filters.branchId }),
       ...(filters.search && {
         OR: [
           {
@@ -317,6 +321,7 @@ class ExpenseRepository implements IExpenseRepository {
         ...(data.submittedByTechId
           ? { submittedByTech: { connect: { id: data.submittedByTechId } } }
           : {}),
+        branch: { connect: { id: data.branchId } },
       },
       select: expenseSelect,
     });

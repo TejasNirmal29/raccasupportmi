@@ -303,7 +303,7 @@ async function main() {
     console.log("Seeding Super Admins...");
     for (const admin of superAdmins) {
       const passwordHash = await Bcrypt.hashPassword(admin.password);
-      await prisma.user.upsert({
+      const user = await prisma.user.upsert({
         where: { email: admin.email },
         update: {},
         create: {
@@ -315,8 +315,30 @@ async function main() {
           superAdminLevel: admin.superAdminLevel,
           isActive: true,
           isSystemAdmin: true,
+          canViewAllBranches: true,
         },
       });
+
+      const mainBranch = await prisma.branch.findFirst({
+        where: {
+          OR: [{ isDefault: true }, { id: "branch_main_default" }],
+          isActive: true,
+        },
+        select: { id: true },
+      });
+      if (mainBranch) {
+        await prisma.userBranch.upsert({
+          where: {
+            userId_branchId: { userId: user.id, branchId: mainBranch.id },
+          },
+          update: { isPrimary: true },
+          create: {
+            userId: user.id,
+            branchId: mainBranch.id,
+            isPrimary: true,
+          },
+        });
+      }
     }
     console.log("✅ Super admins seeded");
   } catch (err) {
@@ -427,6 +449,9 @@ async function main() {
   }
 
   console.log("\n🎉 Seeding completed (independent blocks).\n");
+  console.log(
+    "ℹ️  Org chart roles: run `npm run seed:org-chart` (also wired via prisma db seed).\n",
+  );
 }
 
 main()

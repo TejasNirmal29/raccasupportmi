@@ -27,8 +27,6 @@ const axiosBaseQuery =
       });
       return { data: result };
     } catch (err) {
-      console.log(err, "baseapi");
-
       return { error: err };
     }
   };
@@ -42,12 +40,28 @@ export const baseApi = createApi({
     "Admins",
     "Services",
     "Branches",
+    "Expenses",
     "Reminders",
     "UnreadCount",
     "AuditLogs",
     "Quotations",
     "QuotationSettings",
     "Warranty",
+    "InventoryItems",
+    "InventorySerials",
+    "Vendors",
+    "PurchaseOrders",
+    "PurchaseEnquiries",
+    "CustomerPos",
+    "Leave",
+    "Departments",
+    "OrgRoles",
+    "Attendance",
+    "Overview",
+    "TechReport",
+    "CustomerReport",
+    "MyReport",
+    "PerformanceCockpit",
   ],
   endpoints: () => ({}),
 });

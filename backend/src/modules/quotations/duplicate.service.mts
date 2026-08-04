@@ -6,6 +6,7 @@ import AuditService, {
 } from "@/utils/audit.service.mts";
 import { generateQuoteNo } from "@/utils/generateEntityNo.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
+import { assertUserCanAccessBranch } from "@/lib/branch-scope.mts";
 import quotationRepository, {
   quotationInclude,
   mapQuotation,
@@ -30,6 +31,10 @@ class QuotationDuplicateService {
     ) {
       throw new AppError("Quotation not found", 404);
     }
+    if (!source.branchId) {
+      throw new AppError("Quotation has no branch assigned", 500);
+    }
+    await assertUserCanAccessBranch(actor, source.branchId);
 
     const settings = await quotationSettingsService.getOrCreate();
     const companyGstState =
@@ -110,6 +115,7 @@ class QuotationDuplicateService {
           referenceNo: source.referenceNo,
           currency: source.currency,
           salespersonUserId: source.salespersonUserId,
+          branchId: source.branchId,
           createdByUserId: actor.role === "SUPER_ADMIN" ? actor.id : null,
           createdByTechId: actor.role === "TECHNICIAN" ? actor.id : null,
           createdByActorName: actor.name,

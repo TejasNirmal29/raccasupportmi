@@ -61,6 +61,11 @@ export const CreateCustomerDto = z.object({
   // The service enforces this — the DTO accepts the array and the service decides
   // whether to persist it or ignore/clear it.
   productCategoryIds: z.array(z.cuid("Invalid product category ID")).optional(),
+  homeBranchId: z
+    .string()
+    .min(1, "Invalid home branch ID")
+    .optional()
+    .nullable(),
 });
 
 export type CreateCustomerDtoType = z.infer<typeof CreateCustomerDto>;
@@ -93,6 +98,11 @@ export const UpdateCustomerDto = z
       .array(z.cuid("Invalid product category ID"))
       .max(20)
       .optional(),
+    homeBranchId: z
+      .string()
+      .min(1, "Invalid home branch ID")
+      .optional()
+      .nullable(),
   })
   .refine((d) => Object.keys(d).length > 0, {
     message: "At least one field must be provided",
@@ -116,6 +126,7 @@ export const CustomerListQueryDto = z.object({
   pocPhone: z.string().trim().optional(),
   pocEmail: z.string().trim().toLowerCase().optional(),
   gstNumber: z.string().trim().optional(),
+  branchId: z.string().trim().optional(),
 });
 
 export type CustomerListQueryDtoType = z.infer<typeof CustomerListQueryDto>;
@@ -132,5 +143,6 @@ export const CustomerSearchQueryDto = z.object({
     .max(100)
     .transform((v) => v.trim()),
   limit: z.coerce.number().int().min(1).max(50).default(10),
+  branchId: z.string().trim().optional(),
 });
 export type CustomerSearchQueryDtoType = z.infer<typeof CustomerSearchQueryDto>;

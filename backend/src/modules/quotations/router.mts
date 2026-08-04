@@ -2,8 +2,8 @@ import { Router } from "express";
 import controller from "./controller.mts";
 import authMiddleware, {
   requireRole,
+  requireSystemAdmin,
   requireQuotationPermission,
-  requireQuotationDelete,
 } from "@/middlewares/authMiddleware.mts";
 import { validate } from "@/lib/validator.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
@@ -90,7 +90,7 @@ router.post(
 
 router.post(
   "/bulk/delete",
-  requireQuotationDelete,
+  requireSystemAdmin,
   validate(BulkDeleteDto),
   asyncHandler(controller.bulkDelete),
 );
@@ -109,7 +109,8 @@ router.get(
   asyncHandler(controller.exportPdf),
 );
 
-// Excel export disabled for now — re-enable when Excel layout is finalized.
+// Excel export intentionally deferred (layout not finalized). Keep route disabled;
+// do not wire frontend until re-enabled here.
 // router.get(
 //   "/:id/export/excel",
 //   requireQuotationPermission("export"),
@@ -148,8 +149,7 @@ router.post(
   asyncHandler(controller.reject),
 );
 
-// Future: send quotation PDF by email (see email.service.mts + controller.sendEmail).
-// Re-enable when the quotations UI adds a Send Email action.
+// Email send intentionally deferred. Keep route disabled until UI ships Send Email.
 // router.post(
 //   "/:id/send-email",
 //   requireQuotationPermission("export"),
@@ -202,13 +202,6 @@ router.get(
   asyncHandler(controller.getHistory),
 );
 
-router.post(
-  "/:id/convert-to-sales-order",
-  requireQuotationPermission("approve"),
-  validate(IdParamDto, "params"),
-  asyncHandler(controller.convertToSalesOrder),
-);
-
 router.get(
   "/:id",
   requireQuotationPermission("view"),
@@ -226,7 +219,7 @@ router.patch(
 
 router.delete(
   "/:id",
-  requireQuotationDelete,
+  requireSystemAdmin,
   validate(IdParamDto, "params"),
   asyncHandler(controller.delete),
 );

@@ -8,11 +8,13 @@ import { useCreateExpenseMutation } from "@redux/api/expenseApi";
 import { useNotifier } from "@components/NotificationProvider";
 import { useNavigate } from "react-router-dom";
 import Helpers from "@helpers/common";
+import { useBranch } from "@contexts/BranchContext";
 
 const BRAND = "#0f766e";
 
 export default function TechnicianCreateExpense() {
   const notify = useNotifier();
+  const { createBranchId } = useBranch();
   const [createExpense, { isLoading }] = useCreateExpenseMutation();
   const navigate = useNavigate();
 
@@ -44,6 +46,7 @@ export default function TechnicianCreateExpense() {
           loading={isLoading}
           primaryColor={BRAND}
           submitLabel="Submit Expense"
+          branchId={createBranchId || undefined}
         />
       </PageShell>
     </AppLayout>

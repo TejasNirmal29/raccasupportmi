@@ -5,6 +5,7 @@ export const FONTS = {
 } as const;
 
 export const FONT_SIZES = {
+  documentTitle: 14,
   sectionTitle: 10,
   cardTitle: 9,
   body: 9,

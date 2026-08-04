@@ -14,20 +14,37 @@ const passwordField = z
   .regex(/[0-9]/, "Must contain digit")
   .regex(/[^A-Za-z0-9]/, "Must contain special character");
 
-export const CreateAdminDto = z.object({
-  name: nameField,
-  email: emailField,
-  phone: phoneField,
-  password: passwordField,
-  superAdminLevel: z.enum(["LEVEL_1", "LEVEL_2", "LEVEL_3"]),
-  isSystemAdmin: z.boolean().optional().default(false),
-  quotationCanCreate: z.boolean().optional().default(true),
-  quotationCanEdit: z.boolean().optional().default(true),
-  quotationCanApprove: z.boolean().optional().default(false),
-  quotationCanExport: z.boolean().optional().default(true),
-  quotationCanDelete: z.boolean().optional().default(false),
-  quotationViewOnly: z.boolean().optional().default(false),
-});
+export const CreateAdminDto = z
+  .object({
+    name: nameField,
+    email: emailField,
+    phone: phoneField,
+    password: passwordField,
+    superAdminLevel: z.enum(["LEVEL_1", "LEVEL_2", "LEVEL_3"]),
+    isSystemAdmin: z.boolean().optional().default(false),
+    quotationCanCreate: z.boolean().optional().default(true),
+    quotationCanEdit: z.boolean().optional().default(true),
+    quotationCanApprove: z.boolean().optional().default(false),
+    quotationCanExport: z.boolean().optional().default(true),
+    quotationCanDelete: z.boolean().optional().default(false),
+    quotationViewOnly: z.boolean().optional().default(false),
+    branchIds: z.array(z.string().min(1)).min(1).optional(),
+    primaryBranchId: z.string().min(1).optional(),
+    canViewAllBranches: z.boolean().optional().default(false),
+    departmentId: z.string().cuid("Invalid department ID").optional().nullable(),
+    orgRoleId: z.string().cuid("Invalid org role ID").optional().nullable(),
+  })
+  .superRefine((d, ctx) => {
+    const viewAll = Boolean(d.isSystemAdmin || d.canViewAllBranches);
+    if (!viewAll && (!d.branchIds || d.branchIds.length === 0)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["branchIds"],
+        message:
+          "Assign at least one branch, or enable view-all / system admin",
+      });
+    }
+  });
 export type CreateAdminDtoType = z.infer<typeof CreateAdminDto>;
 
 export const UpdateAdminDto = z
@@ -52,6 +69,11 @@ export const UpdateAdminDto = z
     quotationCanExport: z.boolean().optional(),
     quotationCanDelete: z.boolean().optional(),
     quotationViewOnly: z.boolean().optional(),
+    branchIds: z.array(z.string().min(1)).min(1).optional(),
+    primaryBranchId: z.string().min(1).optional(),
+    canViewAllBranches: z.boolean().optional(),
+    departmentId: z.string().cuid("Invalid department ID").optional().nullable(),
+    orgRoleId: z.string().cuid("Invalid org role ID").optional().nullable(),
   })
   .refine(
     (d) =>
@@ -67,7 +89,12 @@ export const UpdateAdminDto = z
       d.quotationCanApprove !== undefined ||
       d.quotationCanExport !== undefined ||
       d.quotationCanDelete !== undefined ||
-      d.quotationViewOnly !== undefined,
+      d.quotationViewOnly !== undefined ||
+      d.branchIds !== undefined ||
+      d.primaryBranchId !== undefined ||
+      d.canViewAllBranches !== undefined ||
+      d.departmentId !== undefined ||
+      d.orgRoleId !== undefined,
     { message: "At least one field required" },
   );
 export type UpdateAdminDtoType = z.infer<typeof UpdateAdminDto>;

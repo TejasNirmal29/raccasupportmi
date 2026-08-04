@@ -11,6 +11,12 @@ import AuditService, {
 } from "@/utils/audit.service.mts";
 import { generateQuoteNo } from "@/utils/generateEntityNo.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
+import {
+  resolveBranchFilter,
+  resolveCreateBranchId,
+  assertUserCanAccessBranch,
+  assertActorCanAccessCustomer,
+} from "@/lib/branch-scope.mts";
 import quotationRepository, {
   quotationInclude,
   mapQuotation,
@@ -25,7 +31,6 @@ import quotationApprovalService, {
 } from "./approval.service.mts";
 import quotationWorkflowService from "./workflow.service.mts";
 import quotationEmailService from "./email.service.mts";
-import quotationSalesOrderService from "./sales-order.service.mts";
 import {
   buildExportContext,
   buildExportFilename,
@@ -46,7 +51,6 @@ import type {
 import type { UpdateQuotationSettingsDtoType } from "./settings.dto.mts";
 import type { IQuotationSettings } from "./settings.service.mts";
 import type { BrandingSlot } from "./branding-upload.mts";
-import type { SalesOrderResult } from "./sales-order.service.mts";
 import { resolveFromSignOff } from "./from-signoff.mts";
 import { assertQuotationStatusTransition } from "./status-machine.mts";
 
@@ -118,7 +122,7 @@ function resolveAddresses(
 }
 
 class QuotationService {
-  private async ensureCustomer(customerId: string) {
+  private async ensureCustomer(customerId: string, actor?: JWTPayload) {
     const customer = await prisma.customer.findFirst({
       where: { id: customerId, isActive: true },
       select: {
@@ -129,9 +133,13 @@ class QuotationService {
         address: true,
         city: true,
         gstNumber: true,
+        homeBranchId: true,
       },
     });
     if (!customer) throw new AppError("Customer not found", 404);
+    if (actor) {
+      await assertActorCanAccessCustomer(actor, customerId);
+    }
     return customer;
   }
 
@@ -152,29 +160,55 @@ class QuotationService {
     }
   }
 
+  private async ensureQuotationAccess(
+    id: string,
+    actor: JWTPayload,
+  ): Promise<IQuotation> {
+    const q = await this.ensureExists(id);
+    this.assertTechnicianOwns(q, actor);
+    if (!q.branchId) {
+      throw new AppError("Quotation has no branch assigned", 500);
+    }
+    await assertUserCanAccessBranch(actor, q.branchId);
+    return q;
+  }
+
   async getAll(
     query: QuotationListQueryDtoType,
     actor: JWTPayload,
   ): Promise<PaginatedQuotations> {
+    const branchFilter = await resolveBranchFilter(actor, query.branchId);
+    // Never forward raw query.branchId ("all") into Prisma — only the resolved filter.
+    const { branchId: _rawBranchId, ...queryWithoutBranch } = query;
     const scoped =
       actor.role === "TECHNICIAN"
-        ? { ...query, createdByTechId: actor.id, createdByUserId: undefined }
-        : query;
-    return quotationRepository.findAll(scoped);
+        ? {
+            ...queryWithoutBranch,
+            createdByTechId: actor.id,
+            createdByUserId: undefined,
+          }
+        : queryWithoutBranch;
+    return quotationRepository.findAll({
+      ...scoped,
+      ...("branchId" in branchFilter ? { branchId: branchFilter.branchId } : {}),
+    });
   }
 
   async getById(id: string, actor: JWTPayload): Promise<IQuotation> {
-    const q = await this.ensureExists(id);
-    this.assertTechnicianOwns(q, actor);
-    return q;
+    return this.ensureQuotationAccess(id, actor);
   }
 
   async getStats(query: QuotationStatsQueryDtoType, actor: JWTPayload) {
+    const branchFilter = await resolveBranchFilter(actor, query.branchId);
+    const { branchId: _rawBranchId, ...queryWithoutBranch } = query;
     const scoped =
       actor.role === "TECHNICIAN"
-        ? { ...query, createdByTechId: actor.id }
-        : query;
-    return quotationStatsService.getStats(scoped);
+        ? { ...queryWithoutBranch, createdByTechId: actor.id }
+        : queryWithoutBranch;
+    return quotationStatsService.getStats({
+      ...scoped,
+      ...("branchId" in branchFilter ? { branchId: branchFilter.branchId } : {}),
+    });
   }
 
   async getSettings(): Promise<IQuotationSettings> {
@@ -356,7 +390,7 @@ class QuotationService {
     actorType: ActorType,
     ip?: string,
   ): Promise<IQuotation> {
-    const customer = await this.ensureCustomer(dto.customerId);
+    const customer = await this.ensureCustomer(dto.customerId, actor);
     const addresses = resolveAddresses(dto, customer);
     const placeOfSupply =
       dto.placeOfSupply ?? addresses.billingState ?? null;
@@ -395,6 +429,15 @@ class QuotationService {
     const createStatus = QuotationStatus.DRAFT;
     await assertQuotationStatusTransition(null, createStatus, actor);
 
+    const customerRow = await prisma.customer.findUnique({
+      where: { id: customer.id },
+      select: { homeBranchId: true },
+    });
+    const branchId = await resolveCreateBranchId(
+      actor,
+      dto.branchId ?? customerRow?.homeBranchId,
+    );
+
     const created = await prisma.$transaction(async (tx) => {
       const quoteNo = await generateQuoteNo(tx);
       return tx.quotation.create({
@@ -425,6 +468,7 @@ class QuotationService {
           fromTitle: fromSignOff.fromTitle,
           fromPhone: fromSignOff.fromPhone,
           fromEmail: fromSignOff.fromEmail,
+          branchId,
           createdByUserId: actor.role === "SUPER_ADMIN" ? actor.id : null,
           createdByTechId: actor.role === "TECHNICIAN" ? actor.id : null,
           createdByActorName: actor.name,
@@ -484,10 +528,9 @@ class QuotationService {
     actorType: ActorType,
     ip?: string,
   ): Promise<IQuotation> {
-    const existing = await this.ensureExists(id);
-    this.assertTechnicianOwns(existing, actor);
+    const existing = await this.ensureQuotationAccess(id, actor);
 
-    // ACCEPTED (Approved) stays editable until converted to a sales order.
+    // ACCEPTED (Approved) stays editable until converted to a purchase order.
     // Truly closed quotes cannot be mutated — use Duplicate for a new draft.
     const lockedStatuses: QuotationStatus[] = [
       QuotationStatus.REJECTED,
@@ -516,7 +559,7 @@ class QuotationService {
     }
 
     const customerId = dto.customerId ?? existing.customerId;
-    const customer = await this.ensureCustomer(customerId);
+    const customer = await this.ensureCustomer(customerId, actor);
     const addresses = resolveAddresses(
       {
         billingCompanyName:
@@ -740,8 +783,7 @@ class QuotationService {
     actorType: ActorType,
     ip?: string,
   ): Promise<void> {
-    const existing = await this.ensureExists(id);
-    this.assertTechnicianOwns(existing, actor);
+    const existing = await this.ensureQuotationAccess(id, actor);
     await prisma.$transaction(async (tx) => {
       await cancelPendingApprovals(
         id,
@@ -814,15 +856,6 @@ class QuotationService {
   approve = quotationApprovalService.approve.bind(quotationApprovalService);
   reject = quotationApprovalService.reject.bind(quotationApprovalService);
   sendEmail = quotationEmailService.sendQuotationEmail.bind(quotationEmailService);
-  convertToSalesOrder = quotationSalesOrderService.convertToSalesOrder.bind(
-    quotationSalesOrderService,
-  ) as (
-    id: string,
-    actor: JWTPayload,
-    actorType: ActorType,
-    ip?: string,
-  ) => Promise<SalesOrderResult>;
-
   getComments = quotationWorkflowService.listComments.bind(quotationWorkflowService);
   addComment = quotationWorkflowService.addComment.bind(quotationWorkflowService);
   getAttachments = quotationWorkflowService.listAttachments.bind(

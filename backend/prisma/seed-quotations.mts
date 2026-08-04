@@ -490,6 +490,17 @@ async function seedQuotations(
   let created = 0;
   let updated = 0;
 
+  const defaultBranch = await prisma.branch.findFirst({
+    where: { OR: [{ isDefault: true }, { id: "branch_main_default" }], isActive: true },
+    select: { id: true },
+  });
+  if (!defaultBranch) {
+    throw new Error(
+      "No default branch found. Run branch migration / main seed before seed:quotations.",
+    );
+  }
+  const branchId = defaultBranch.id;
+
   for (const sample of SAMPLE_QUOTATIONS) {
     const customerSeed = SAMPLE_CUSTOMERS[sample.customerIndex];
     const customer = customers[sample.customerIndex];
@@ -506,6 +517,7 @@ async function seedQuotations(
 
     const payload = {
       customerId: customer.id,
+      branchId,
       status: sample.status,
       issueDate: sample.issueDate,
       validUntil: sample.validUntil,

@@ -220,6 +220,7 @@ export type ProductCategoryWhereInput = {
   issueTypes?: Prisma.IssueTypeListRelationFilter
   warranties?: Prisma.WarrantyListRelationFilter
   customers?: Prisma.CustomerListRelationFilter
+  inventoryItems?: Prisma.InventoryItemListRelationFilter
 }
 
 export type ProductCategoryOrderByWithRelationInput = {
@@ -232,6 +233,7 @@ export type ProductCategoryOrderByWithRelationInput = {
   issueTypes?: Prisma.IssueTypeOrderByRelationAggregateInput
   warranties?: Prisma.WarrantyOrderByRelationAggregateInput
   customers?: Prisma.CustomerOrderByRelationAggregateInput
+  inventoryItems?: Prisma.InventoryItemOrderByRelationAggregateInput
 }
 
 export type ProductCategoryWhereUniqueInput = Prisma.AtLeast<{
@@ -247,6 +249,7 @@ export type ProductCategoryWhereUniqueInput = Prisma.AtLeast<{
   issueTypes?: Prisma.IssueTypeListRelationFilter
   warranties?: Prisma.WarrantyListRelationFilter
   customers?: Prisma.CustomerListRelationFilter
+  inventoryItems?: Prisma.InventoryItemListRelationFilter
 }, "id" | "name">
 
 export type ProductCategoryOrderByWithAggregationInput = {
@@ -283,6 +286,7 @@ export type ProductCategoryCreateInput = {
   issueTypes?: Prisma.IssueTypeCreateNestedManyWithoutProductCategoryInput
   warranties?: Prisma.WarrantyCreateNestedManyWithoutProductCategoryInput
   customers?: Prisma.CustomerCreateNestedManyWithoutProductCategoriesInput
+  inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutProductCategoryInput
 }
 
 export type ProductCategoryUncheckedCreateInput = {
@@ -295,6 +299,7 @@ export type ProductCategoryUncheckedCreateInput = {
   issueTypes?: Prisma.IssueTypeUncheckedCreateNestedManyWithoutProductCategoryInput
   warranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutProductCategoryInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutProductCategoriesInput
+  inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutProductCategoryInput
 }
 
 export type ProductCategoryUpdateInput = {
@@ -307,6 +312,7 @@ export type ProductCategoryUpdateInput = {
   issueTypes?: Prisma.IssueTypeUpdateManyWithoutProductCategoryNestedInput
   warranties?: Prisma.WarrantyUpdateManyWithoutProductCategoryNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutProductCategoriesNestedInput
+  inventoryItems?: Prisma.InventoryItemUpdateManyWithoutProductCategoryNestedInput
 }
 
 export type ProductCategoryUncheckedUpdateInput = {
@@ -319,6 +325,7 @@ export type ProductCategoryUncheckedUpdateInput = {
   issueTypes?: Prisma.IssueTypeUncheckedUpdateManyWithoutProductCategoryNestedInput
   warranties?: Prisma.WarrantyUncheckedUpdateManyWithoutProductCategoryNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutProductCategoriesNestedInput
+  inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutProductCategoryNestedInput
 }
 
 export type ProductCategoryCreateManyInput = {
@@ -390,6 +397,11 @@ export type ProductCategorySumOrderByAggregateInput = {
 export type ProductCategoryScalarRelationFilter = {
   is?: Prisma.ProductCategoryWhereInput
   isNot?: Prisma.ProductCategoryWhereInput
+}
+
+export type ProductCategoryNullableScalarRelationFilter = {
+  is?: Prisma.ProductCategoryWhereInput | null
+  isNot?: Prisma.ProductCategoryWhereInput | null
 }
 
 export type ProductCategoryCreateNestedManyWithoutCustomersInput = {
@@ -472,6 +484,22 @@ export type ProductCategoryUpdateOneRequiredWithoutTicketsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProductCategoryUpdateToOneWithWhereWithoutTicketsInput, Prisma.ProductCategoryUpdateWithoutTicketsInput>, Prisma.ProductCategoryUncheckedUpdateWithoutTicketsInput>
 }
 
+export type ProductCategoryCreateNestedOneWithoutInventoryItemsInput = {
+  create?: Prisma.XOR<Prisma.ProductCategoryCreateWithoutInventoryItemsInput, Prisma.ProductCategoryUncheckedCreateWithoutInventoryItemsInput>
+  connectOrCreate?: Prisma.ProductCategoryCreateOrConnectWithoutInventoryItemsInput
+  connect?: Prisma.ProductCategoryWhereUniqueInput
+}
+
+export type ProductCategoryUpdateOneWithoutInventoryItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductCategoryCreateWithoutInventoryItemsInput, Prisma.ProductCategoryUncheckedCreateWithoutInventoryItemsInput>
+  connectOrCreate?: Prisma.ProductCategoryCreateOrConnectWithoutInventoryItemsInput
+  upsert?: Prisma.ProductCategoryUpsertWithoutInventoryItemsInput
+  disconnect?: Prisma.ProductCategoryWhereInput | boolean
+  delete?: Prisma.ProductCategoryWhereInput | boolean
+  connect?: Prisma.ProductCategoryWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProductCategoryUpdateToOneWithWhereWithoutInventoryItemsInput, Prisma.ProductCategoryUpdateWithoutInventoryItemsInput>, Prisma.ProductCategoryUncheckedUpdateWithoutInventoryItemsInput>
+}
+
 export type ProductCategoryCreateWithoutCustomersInput = {
   id?: string
   name: string
@@ -481,6 +509,7 @@ export type ProductCategoryCreateWithoutCustomersInput = {
   tickets?: Prisma.TicketCreateNestedManyWithoutProductCategoryInput
   issueTypes?: Prisma.IssueTypeCreateNestedManyWithoutProductCategoryInput
   warranties?: Prisma.WarrantyCreateNestedManyWithoutProductCategoryInput
+  inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutProductCategoryInput
 }
 
 export type ProductCategoryUncheckedCreateWithoutCustomersInput = {
@@ -492,6 +521,7 @@ export type ProductCategoryUncheckedCreateWithoutCustomersInput = {
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutProductCategoryInput
   issueTypes?: Prisma.IssueTypeUncheckedCreateNestedManyWithoutProductCategoryInput
   warranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutProductCategoryInput
+  inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutProductCategoryInput
 }
 
 export type ProductCategoryCreateOrConnectWithoutCustomersInput = {
@@ -535,6 +565,7 @@ export type ProductCategoryCreateWithoutIssueTypesInput = {
   tickets?: Prisma.TicketCreateNestedManyWithoutProductCategoryInput
   warranties?: Prisma.WarrantyCreateNestedManyWithoutProductCategoryInput
   customers?: Prisma.CustomerCreateNestedManyWithoutProductCategoriesInput
+  inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutProductCategoryInput
 }
 
 export type ProductCategoryUncheckedCreateWithoutIssueTypesInput = {
@@ -546,6 +577,7 @@ export type ProductCategoryUncheckedCreateWithoutIssueTypesInput = {
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutProductCategoryInput
   warranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutProductCategoryInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutProductCategoriesInput
+  inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutProductCategoryInput
 }
 
 export type ProductCategoryCreateOrConnectWithoutIssueTypesInput = {
@@ -573,6 +605,7 @@ export type ProductCategoryUpdateWithoutIssueTypesInput = {
   tickets?: Prisma.TicketUpdateManyWithoutProductCategoryNestedInput
   warranties?: Prisma.WarrantyUpdateManyWithoutProductCategoryNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutProductCategoriesNestedInput
+  inventoryItems?: Prisma.InventoryItemUpdateManyWithoutProductCategoryNestedInput
 }
 
 export type ProductCategoryUncheckedUpdateWithoutIssueTypesInput = {
@@ -584,6 +617,7 @@ export type ProductCategoryUncheckedUpdateWithoutIssueTypesInput = {
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutProductCategoryNestedInput
   warranties?: Prisma.WarrantyUncheckedUpdateManyWithoutProductCategoryNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutProductCategoriesNestedInput
+  inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutProductCategoryNestedInput
 }
 
 export type ProductCategoryCreateWithoutWarrantiesInput = {
@@ -595,6 +629,7 @@ export type ProductCategoryCreateWithoutWarrantiesInput = {
   tickets?: Prisma.TicketCreateNestedManyWithoutProductCategoryInput
   issueTypes?: Prisma.IssueTypeCreateNestedManyWithoutProductCategoryInput
   customers?: Prisma.CustomerCreateNestedManyWithoutProductCategoriesInput
+  inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutProductCategoryInput
 }
 
 export type ProductCategoryUncheckedCreateWithoutWarrantiesInput = {
@@ -606,6 +641,7 @@ export type ProductCategoryUncheckedCreateWithoutWarrantiesInput = {
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutProductCategoryInput
   issueTypes?: Prisma.IssueTypeUncheckedCreateNestedManyWithoutProductCategoryInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutProductCategoriesInput
+  inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutProductCategoryInput
 }
 
 export type ProductCategoryCreateOrConnectWithoutWarrantiesInput = {
@@ -633,6 +669,7 @@ export type ProductCategoryUpdateWithoutWarrantiesInput = {
   tickets?: Prisma.TicketUpdateManyWithoutProductCategoryNestedInput
   issueTypes?: Prisma.IssueTypeUpdateManyWithoutProductCategoryNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutProductCategoriesNestedInput
+  inventoryItems?: Prisma.InventoryItemUpdateManyWithoutProductCategoryNestedInput
 }
 
 export type ProductCategoryUncheckedUpdateWithoutWarrantiesInput = {
@@ -644,6 +681,7 @@ export type ProductCategoryUncheckedUpdateWithoutWarrantiesInput = {
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutProductCategoryNestedInput
   issueTypes?: Prisma.IssueTypeUncheckedUpdateManyWithoutProductCategoryNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutProductCategoriesNestedInput
+  inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutProductCategoryNestedInput
 }
 
 export type ProductCategoryCreateWithoutTicketsInput = {
@@ -655,6 +693,7 @@ export type ProductCategoryCreateWithoutTicketsInput = {
   issueTypes?: Prisma.IssueTypeCreateNestedManyWithoutProductCategoryInput
   warranties?: Prisma.WarrantyCreateNestedManyWithoutProductCategoryInput
   customers?: Prisma.CustomerCreateNestedManyWithoutProductCategoriesInput
+  inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutProductCategoryInput
 }
 
 export type ProductCategoryUncheckedCreateWithoutTicketsInput = {
@@ -666,6 +705,7 @@ export type ProductCategoryUncheckedCreateWithoutTicketsInput = {
   issueTypes?: Prisma.IssueTypeUncheckedCreateNestedManyWithoutProductCategoryInput
   warranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutProductCategoryInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutProductCategoriesInput
+  inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutProductCategoryInput
 }
 
 export type ProductCategoryCreateOrConnectWithoutTicketsInput = {
@@ -693,6 +733,7 @@ export type ProductCategoryUpdateWithoutTicketsInput = {
   issueTypes?: Prisma.IssueTypeUpdateManyWithoutProductCategoryNestedInput
   warranties?: Prisma.WarrantyUpdateManyWithoutProductCategoryNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutProductCategoriesNestedInput
+  inventoryItems?: Prisma.InventoryItemUpdateManyWithoutProductCategoryNestedInput
 }
 
 export type ProductCategoryUncheckedUpdateWithoutTicketsInput = {
@@ -701,6 +742,71 @@ export type ProductCategoryUncheckedUpdateWithoutTicketsInput = {
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOther?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  issueTypes?: Prisma.IssueTypeUncheckedUpdateManyWithoutProductCategoryNestedInput
+  warranties?: Prisma.WarrantyUncheckedUpdateManyWithoutProductCategoryNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutProductCategoriesNestedInput
+  inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutProductCategoryNestedInput
+}
+
+export type ProductCategoryCreateWithoutInventoryItemsInput = {
+  id?: string
+  name: string
+  isDefault?: boolean
+  isOther?: boolean
+  sortOrder?: number
+  tickets?: Prisma.TicketCreateNestedManyWithoutProductCategoryInput
+  issueTypes?: Prisma.IssueTypeCreateNestedManyWithoutProductCategoryInput
+  warranties?: Prisma.WarrantyCreateNestedManyWithoutProductCategoryInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutProductCategoriesInput
+}
+
+export type ProductCategoryUncheckedCreateWithoutInventoryItemsInput = {
+  id?: string
+  name: string
+  isDefault?: boolean
+  isOther?: boolean
+  sortOrder?: number
+  tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutProductCategoryInput
+  issueTypes?: Prisma.IssueTypeUncheckedCreateNestedManyWithoutProductCategoryInput
+  warranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutProductCategoryInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutProductCategoriesInput
+}
+
+export type ProductCategoryCreateOrConnectWithoutInventoryItemsInput = {
+  where: Prisma.ProductCategoryWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductCategoryCreateWithoutInventoryItemsInput, Prisma.ProductCategoryUncheckedCreateWithoutInventoryItemsInput>
+}
+
+export type ProductCategoryUpsertWithoutInventoryItemsInput = {
+  update: Prisma.XOR<Prisma.ProductCategoryUpdateWithoutInventoryItemsInput, Prisma.ProductCategoryUncheckedUpdateWithoutInventoryItemsInput>
+  create: Prisma.XOR<Prisma.ProductCategoryCreateWithoutInventoryItemsInput, Prisma.ProductCategoryUncheckedCreateWithoutInventoryItemsInput>
+  where?: Prisma.ProductCategoryWhereInput
+}
+
+export type ProductCategoryUpdateToOneWithWhereWithoutInventoryItemsInput = {
+  where?: Prisma.ProductCategoryWhereInput
+  data: Prisma.XOR<Prisma.ProductCategoryUpdateWithoutInventoryItemsInput, Prisma.ProductCategoryUncheckedUpdateWithoutInventoryItemsInput>
+}
+
+export type ProductCategoryUpdateWithoutInventoryItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOther?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  tickets?: Prisma.TicketUpdateManyWithoutProductCategoryNestedInput
+  issueTypes?: Prisma.IssueTypeUpdateManyWithoutProductCategoryNestedInput
+  warranties?: Prisma.WarrantyUpdateManyWithoutProductCategoryNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutProductCategoriesNestedInput
+}
+
+export type ProductCategoryUncheckedUpdateWithoutInventoryItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOther?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  tickets?: Prisma.TicketUncheckedUpdateManyWithoutProductCategoryNestedInput
   issueTypes?: Prisma.IssueTypeUncheckedUpdateManyWithoutProductCategoryNestedInput
   warranties?: Prisma.WarrantyUncheckedUpdateManyWithoutProductCategoryNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutProductCategoriesNestedInput
@@ -715,6 +821,7 @@ export type ProductCategoryUpdateWithoutCustomersInput = {
   tickets?: Prisma.TicketUpdateManyWithoutProductCategoryNestedInput
   issueTypes?: Prisma.IssueTypeUpdateManyWithoutProductCategoryNestedInput
   warranties?: Prisma.WarrantyUpdateManyWithoutProductCategoryNestedInput
+  inventoryItems?: Prisma.InventoryItemUpdateManyWithoutProductCategoryNestedInput
 }
 
 export type ProductCategoryUncheckedUpdateWithoutCustomersInput = {
@@ -726,6 +833,7 @@ export type ProductCategoryUncheckedUpdateWithoutCustomersInput = {
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutProductCategoryNestedInput
   issueTypes?: Prisma.IssueTypeUncheckedUpdateManyWithoutProductCategoryNestedInput
   warranties?: Prisma.WarrantyUncheckedUpdateManyWithoutProductCategoryNestedInput
+  inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutProductCategoryNestedInput
 }
 
 export type ProductCategoryUncheckedUpdateManyWithoutCustomersInput = {
@@ -746,6 +854,7 @@ export type ProductCategoryCountOutputType = {
   issueTypes: number
   warranties: number
   customers: number
+  inventoryItems: number
 }
 
 export type ProductCategoryCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -753,6 +862,7 @@ export type ProductCategoryCountOutputTypeSelect<ExtArgs extends runtime.Types.E
   issueTypes?: boolean | ProductCategoryCountOutputTypeCountIssueTypesArgs
   warranties?: boolean | ProductCategoryCountOutputTypeCountWarrantiesArgs
   customers?: boolean | ProductCategoryCountOutputTypeCountCustomersArgs
+  inventoryItems?: boolean | ProductCategoryCountOutputTypeCountInventoryItemsArgs
 }
 
 /**
@@ -793,6 +903,13 @@ export type ProductCategoryCountOutputTypeCountCustomersArgs<ExtArgs extends run
   where?: Prisma.CustomerWhereInput
 }
 
+/**
+ * ProductCategoryCountOutputType without action
+ */
+export type ProductCategoryCountOutputTypeCountInventoryItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InventoryItemWhereInput
+}
+
 
 export type ProductCategorySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -804,6 +921,7 @@ export type ProductCategorySelect<ExtArgs extends runtime.Types.Extensions.Inter
   issueTypes?: boolean | Prisma.ProductCategory$issueTypesArgs<ExtArgs>
   warranties?: boolean | Prisma.ProductCategory$warrantiesArgs<ExtArgs>
   customers?: boolean | Prisma.ProductCategory$customersArgs<ExtArgs>
+  inventoryItems?: boolean | Prisma.ProductCategory$inventoryItemsArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCategoryCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["productCategory"]>
 
@@ -837,6 +955,7 @@ export type ProductCategoryInclude<ExtArgs extends runtime.Types.Extensions.Inte
   issueTypes?: boolean | Prisma.ProductCategory$issueTypesArgs<ExtArgs>
   warranties?: boolean | Prisma.ProductCategory$warrantiesArgs<ExtArgs>
   customers?: boolean | Prisma.ProductCategory$customersArgs<ExtArgs>
+  inventoryItems?: boolean | Prisma.ProductCategory$inventoryItemsArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCategoryCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProductCategoryIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -849,6 +968,7 @@ export type $ProductCategoryPayload<ExtArgs extends runtime.Types.Extensions.Int
     issueTypes: Prisma.$IssueTypePayload<ExtArgs>[]
     warranties: Prisma.$WarrantyPayload<ExtArgs>[]
     customers: Prisma.$CustomerPayload<ExtArgs>[]
+    inventoryItems: Prisma.$InventoryItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1254,6 +1374,7 @@ export interface Prisma__ProductCategoryClient<T, Null = never, ExtArgs extends 
   issueTypes<T extends Prisma.ProductCategory$issueTypesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductCategory$issueTypesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IssueTypePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   warranties<T extends Prisma.ProductCategory$warrantiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductCategory$warrantiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WarrantyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   customers<T extends Prisma.ProductCategory$customersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductCategory$customersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  inventoryItems<T extends Prisma.ProductCategory$inventoryItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductCategory$inventoryItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1774,6 +1895,30 @@ export type ProductCategory$customersArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.CustomerScalarFieldEnum | Prisma.CustomerScalarFieldEnum[]
+}
+
+/**
+ * ProductCategory.inventoryItems
+ */
+export type ProductCategory$inventoryItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InventoryItem
+   */
+  select?: Prisma.InventoryItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InventoryItem
+   */
+  omit?: Prisma.InventoryItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InventoryItemInclude<ExtArgs> | null
+  where?: Prisma.InventoryItemWhereInput
+  orderBy?: Prisma.InventoryItemOrderByWithRelationInput | Prisma.InventoryItemOrderByWithRelationInput[]
+  cursor?: Prisma.InventoryItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InventoryItemScalarFieldEnum | Prisma.InventoryItemScalarFieldEnum[]
 }
 
 /**

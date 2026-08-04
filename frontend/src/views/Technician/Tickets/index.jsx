@@ -12,6 +12,7 @@ import {
   Spin,
   Select,
   Dropdown,
+  Empty,
 } from "antd";
 import {
   SearchOutlined,
@@ -32,8 +33,12 @@ import dayjs from "dayjs";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import DataTable from "@components/DataTable";
+import FilterBar from "@components/FilterBar";
+import PageActionBar from "@components/PageActionBar";
+import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 import { useListTicketsQuery } from "@redux/api/ticketApi";
 import Helpers from "@helpers/common";
+import { useBranch } from "@contexts/BranchContext";
 
 const CloseTicketModal = React.lazy(
   () => import("@components/CloseTicketModal"),
@@ -73,6 +78,9 @@ const EllipsisText = ({ text, strong }) => (
 
 export default function TechnicianTicketList() {
   const navigate = useNavigate();
+  const { branchQueryParam, membershipError } = useBranch();
+  const { can } = useModulePermission();
+  const canCreate = can(MODULE.TICKETS, "create");
 
   const [closeTarget, setCloseTarget] = useState(null);
   const [partialTarget, setPartialTarget] = useState(null);
@@ -98,11 +106,22 @@ export default function TechnicianTicketList() {
       toDate: dateRange?.[1]
         ? dayjs(dateRange[1]).format("YYYY-MM-DD")
         : undefined,
+      branchId: branchQueryParam,
     }),
-    [page, limit, debouncedSearch, statusFilter, priorityFilter, dateRange],
+    [
+      page,
+      limit,
+      debouncedSearch,
+      statusFilter,
+      priorityFilter,
+      dateRange,
+      branchQueryParam,
+    ],
   );
 
-  const { data: response, isFetching, refetch } = useListTicketsQuery(params);
+  const { data: response, isFetching, refetch } = useListTicketsQuery(params, {
+    skip: branchQueryParam === undefined || membershipError,
+  });
 
   const resetFilters = () => {
     setSearch("");
@@ -346,6 +365,8 @@ export default function TechnicianTicketList() {
               <Button
                 type="text"
                 icon={<MoreOutlined />}
+                aria-label="Ticket actions"
+                title="Ticket actions"
                 onClick={(e) => e.stopPropagation()}
               />
             </Dropdown>
@@ -371,35 +392,27 @@ export default function TechnicianTicketList() {
   return (
     <AppLayout>
       <PageShell
-        title="My Tickets"
+        title="All Tickets"
         subtitle="Review and update your assigned service tickets"
         backPath="/technician/home"
         extra={
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            style={{ background: BRAND, borderRadius: 8 }}
-            onClick={() => navigate("/technician/all-calls/add-call")}
-          >
-            New Ticket
-          </Button>
+          <PageActionBar>
+            {canCreate && (
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                style={{ background: BRAND, borderRadius: 8 }}
+                onClick={() => navigate("/technician/all-calls/add-call")}
+              >
+                New Ticket
+              </Button>
+            )}
+          </PageActionBar>
         }
       >
-        {/* ── Filter Bar ────────────────────────────────────────────────────── */}
-        <Card style={{ marginBottom: 14, borderRadius: 12 }}>
-          <Flex justify="space-between" align="center">
-            <Input
-              placeholder="Search by ticket no, customer or serial..."
-              prefix={<SearchOutlined />}
-              allowClear
-              style={{ width: 320, borderRadius: 8 }}
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-            />
-            {hasFilters && (
+        <FilterBar
+          extra={
+            hasFilters ? (
               <Button
                 type="link"
                 danger
@@ -408,30 +421,48 @@ export default function TechnicianTicketList() {
               >
                 Clear All
               </Button>
-            )}
-          </Flex>
-        </Card>
+            ) : null
+          }
+        >
+          <Input
+            placeholder="Search by ticket no, customer or serial..."
+            prefix={<SearchOutlined />}
+            allowClear
+            style={{ width: 320, borderRadius: 8 }}
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+          />
+        </FilterBar>
 
         {/* ── Table ─────────────────────────────────────────────────────────── */}
-        <Card
-          styles={{ body: { padding: 0 } }}
-          style={{ borderRadius: 12, overflow: "hidden" }}
-        >
-          <DataTable
-            rowKey="id"
-            columns={columns}
-            dataSource={response?.data?.data ?? []}
-            loading={isFetching}
-            meta={response?.data?.meta}
-            onChange={(cp, ps, filters) =>
-              handleTableChange({ current: cp, pageSize: ps }, filters)
-            }
-            onRow={(record) => ({
-              onClick: () => navigate(`/technician/all-calls/${record.id}`),
-              style: { cursor: "pointer" },
-            })}
-          />
-        </Card>
+        {membershipError ? (
+          <Card style={{ borderRadius: 12 }}>
+            <Empty description="No branch assigned. Contact an admin." />
+          </Card>
+        ) : (
+          <Card
+            className="page-table-card"
+            styles={{ body: { padding: 0 } }}
+          >
+            <DataTable
+              rowKey="id"
+              columns={columns}
+              dataSource={response?.data?.data ?? []}
+              loading={isFetching}
+              meta={response?.data?.meta}
+              onChange={(cp, ps, filters) =>
+                handleTableChange({ current: cp, pageSize: ps }, filters)
+              }
+              onRow={(record) => ({
+                onClick: () => navigate(`/technician/all-calls/${record.id}`),
+                style: { cursor: "pointer" },
+              })}
+            />
+          </Card>
+        )}
 
         <Suspense fallback={<Spin fullscreen />}>
           {partialTarget && (

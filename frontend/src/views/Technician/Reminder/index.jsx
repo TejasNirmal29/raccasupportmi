@@ -29,7 +29,7 @@ export default function TechnicianReminders() {
   return (
     <AppLayout>
       <PageShell
-        title="My Reminders"
+        title="Reminders"
         subtitle="View your assigned reminders"
         backPath="/technician/home"
       >

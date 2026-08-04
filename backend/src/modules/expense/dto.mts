@@ -85,6 +85,8 @@ export const CreateExpenseDto = z
       .max(200)
       .trim()
       .optional(),
+
+    branchId: z.string().min(1, "Invalid branch ID").optional(),
   })
   .superRefine((data, ctx) => {
     // ── Category rules ────────────────────────────────────────────────────────
@@ -290,6 +292,7 @@ export const ExpenseListQueryDto = z.object({
     .transform((v) => new Date(v))
     .optional(),
   search: z.string().trim().optional(),
+  branchId: z.string().trim().optional(),
 });
 
 export type ExpenseListQueryDtoType = z.infer<typeof ExpenseListQueryDto>;
@@ -310,6 +313,7 @@ export const MyExpenseListQueryDto = z.object({
     .transform((v) => new Date(v))
     .optional(),
   search: z.string().trim().optional(),
+  branchId: z.string().trim().optional(),
 });
 
 export type MyExpenseListQueryDtoType = z.infer<typeof MyExpenseListQueryDto>;

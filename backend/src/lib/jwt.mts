@@ -36,6 +36,15 @@ export interface PasswordResetTokenPayload {
   actorType: "USER" | "TECHNICIAN"; // ← add this
 }
 
+export interface MfaChallengeTokenPayload {
+  sub: string;
+  type: "mfa_challenge";
+  actorType: "USER" | "TECHNICIAN";
+  intent: "login" | "clock_in";
+  /** Snapshot of tokenVersion at password check — reject if rotated mid-challenge */
+  tokenVersion: number;
+}
+
 // ─── Config (resolved once at module load) ────────────────────────────────────
 function resolveConfig(): { secret: string; expiresIn: string } {
   const secret = process.env.JWT_SECRET;
@@ -68,8 +77,26 @@ function resolvePasswordResetConfig(): { secret: string; expiresIn: string } {
   return { secret, expiresIn };
 }
 
+function resolveMfaChallengeConfig(): { secret: string; expiresIn: string } {
+  const secret =
+    process.env.MFA_CHALLENGE_SECRET?.trim() ||
+    process.env.PASSWORD_RESET_SECRET?.trim() ||
+    process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error("JWT_SECRET is not defined for MFA challenge tokens.");
+  }
+  const expiresIn = process.env.MFA_CHALLENGE_EXPIRATION ?? "5m";
+  if (!/^\d+$/.test(expiresIn) && !/^\d+\s*(s|m|h|d|w|y)$/.test(expiresIn)) {
+    throw new Error(
+      `MFA_CHALLENGE_EXPIRATION value "${expiresIn}" is not a valid duration.`,
+    );
+  }
+  return { secret, expiresIn };
+}
+
 const config = resolveConfig();
 const passwordResetConfig = resolvePasswordResetConfig();
+const mfaChallengeConfig = resolveMfaChallengeConfig();
 
 const BASE_OPTIONS: SignOptions = {
   expiresIn: config.expiresIn as SignOptions["expiresIn"],
@@ -124,6 +151,63 @@ class JWTService {
 
       if (decoded.type !== "password_reset") {
         throw new TokenInvalidAuthError("Invalid token type");
+      }
+
+      return decoded;
+    } catch (err) {
+      if (err instanceof TokenExpiredError) throw new TokenExpiredAuthError();
+      if (err instanceof NotBeforeError)
+        throw new TokenInvalidAuthError("Token not yet valid");
+      if (err instanceof JsonWebTokenError) {
+        throw new TokenInvalidAuthError(
+          (err as InstanceType<typeof JsonWebTokenError>).message,
+        );
+      }
+      throw err;
+    }
+  }
+
+  public static signMfaChallengeToken(payload: {
+    userId: string;
+    actorType: "USER" | "TECHNICIAN";
+    intent: "login" | "clock_in";
+    tokenVersion: number;
+  }): string {
+    return jwt.sign(
+      {
+        sub: payload.userId,
+        type: "mfa_challenge",
+        actorType: payload.actorType,
+        intent: payload.intent,
+        tokenVersion: payload.tokenVersion,
+      } satisfies MfaChallengeTokenPayload,
+      mfaChallengeConfig.secret,
+      {
+        expiresIn: mfaChallengeConfig.expiresIn as SignOptions["expiresIn"],
+      },
+    );
+  }
+
+  public static verifyMfaChallengeToken(
+    token: string,
+  ): MfaChallengeTokenPayload {
+    try {
+      const decoded = jwt.verify(
+        token,
+        mfaChallengeConfig.secret,
+      ) as MfaChallengeTokenPayload;
+
+      if (decoded.type !== "mfa_challenge") {
+        throw new TokenInvalidAuthError("Invalid token type");
+      }
+      if (
+        decoded.actorType !== "USER" &&
+        decoded.actorType !== "TECHNICIAN"
+      ) {
+        throw new TokenInvalidAuthError("Invalid MFA actor");
+      }
+      if (decoded.intent !== "login" && decoded.intent !== "clock_in") {
+        throw new TokenInvalidAuthError("Invalid MFA intent");
       }
 
       return decoded;

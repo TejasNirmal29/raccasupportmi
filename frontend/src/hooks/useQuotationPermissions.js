@@ -1,9 +1,9 @@
 import { useMemo } from "react";
 import { useSelector } from "react-redux";
+import { normalizeModulePermissions, MODULE } from "@hooks/useModulePermission";
 
 /**
- * Quotation module permissions from authenticated user profile.
- * Mirrors backend `hasQuotationPermission` in quotations/permissions.mts.
+ * Quotation permissions — prefers module matrix, falls back to legacy flags.
  */
 export default function useQuotationPermissions() {
   const user = useSelector((s) => s.auth?.user);
@@ -11,7 +11,8 @@ export default function useQuotationPermissions() {
 
   return useMemo(() => {
     const isSystemAdmin = Boolean(user?.isSystemAdmin);
-    const viewOnly = Boolean(user?.quotationViewOnly) && !isSystemAdmin;
+    const grants = normalizeModulePermissions(user?.modulePermissions);
+    const q = grants[MODULE.QUOTATIONS];
 
     if (isSystemAdmin) {
       return {
@@ -25,6 +26,24 @@ export default function useQuotationPermissions() {
         canExport: true,
         canDelete: true,
         canManageSettings: true,
+      };
+    }
+
+    if (q) {
+      const canCreate = Boolean(q.canCreate);
+      const canEdit = Boolean(q.canEdit);
+      const canView = Boolean(q.canView || canCreate || canEdit);
+      return {
+        isSystemAdmin: false,
+        isTechnician,
+        viewOnly: canView && !canCreate && !canEdit,
+        canView,
+        canCreate,
+        canEdit,
+        canApprove: isTechnician ? false : Boolean(q.canApprove),
+        canExport: canView,
+        canDelete: false,
+        canManageSettings: !isTechnician && canEdit,
       };
     }
 
@@ -46,6 +65,7 @@ export default function useQuotationPermissions() {
       };
     }
 
+    const viewOnly = Boolean(user?.quotationViewOnly);
     if (viewOnly) {
       return {
         isSystemAdmin: false,
@@ -61,17 +81,24 @@ export default function useQuotationPermissions() {
       };
     }
 
+    // No module grant and no legacy flags → deny (do not fail-open)
+    const canCreate = Boolean(user?.quotationCanCreate);
+    const canEdit = Boolean(user?.quotationCanEdit);
+    const canExport = Boolean(user?.quotationCanExport);
+    const canApprove = Boolean(user?.quotationCanApprove);
+    const canView = canCreate || canEdit || canExport || canApprove;
+
     return {
       isSystemAdmin: false,
       isTechnician: false,
       viewOnly: false,
-      canView: true,
-      canCreate: Boolean(user?.quotationCanCreate),
-      canEdit: Boolean(user?.quotationCanEdit),
-      canApprove: Boolean(user?.quotationCanApprove),
-      canExport: Boolean(user?.quotationCanExport),
+      canView,
+      canCreate,
+      canEdit,
+      canApprove,
+      canExport: canExport || canView,
       canDelete: false,
-      canManageSettings: Boolean(user?.quotationCanEdit),
+      canManageSettings: canEdit,
     };
   }, [user, isTechnician]);
 }

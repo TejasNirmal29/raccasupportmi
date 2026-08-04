@@ -50,9 +50,17 @@ export type UserMinAggregateOutputType = {
   quotationCanExport: boolean | null
   quotationCanDelete: boolean | null
   quotationViewOnly: boolean | null
+  canViewAllBranches: boolean | null
+  departmentId: string | null
+  orgRoleId: string | null
   dob: Date | null
   isActive: boolean | null
   tokenVersion: number | null
+  mfaEnabled: boolean | null
+  totpSecretEncrypted: string | null
+  mfaPendingSecretEncrypted: string | null
+  mfaBackupCodesJson: string | null
+  mfaEnabledAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -73,9 +81,17 @@ export type UserMaxAggregateOutputType = {
   quotationCanExport: boolean | null
   quotationCanDelete: boolean | null
   quotationViewOnly: boolean | null
+  canViewAllBranches: boolean | null
+  departmentId: string | null
+  orgRoleId: string | null
   dob: Date | null
   isActive: boolean | null
   tokenVersion: number | null
+  mfaEnabled: boolean | null
+  totpSecretEncrypted: string | null
+  mfaPendingSecretEncrypted: string | null
+  mfaBackupCodesJson: string | null
+  mfaEnabledAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -96,9 +112,17 @@ export type UserCountAggregateOutputType = {
   quotationCanExport: number
   quotationCanDelete: number
   quotationViewOnly: number
+  canViewAllBranches: number
+  departmentId: number
+  orgRoleId: number
   dob: number
   isActive: number
   tokenVersion: number
+  mfaEnabled: number
+  totpSecretEncrypted: number
+  mfaPendingSecretEncrypted: number
+  mfaBackupCodesJson: number
+  mfaEnabledAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -129,9 +153,17 @@ export type UserMinAggregateInputType = {
   quotationCanExport?: true
   quotationCanDelete?: true
   quotationViewOnly?: true
+  canViewAllBranches?: true
+  departmentId?: true
+  orgRoleId?: true
   dob?: true
   isActive?: true
   tokenVersion?: true
+  mfaEnabled?: true
+  totpSecretEncrypted?: true
+  mfaPendingSecretEncrypted?: true
+  mfaBackupCodesJson?: true
+  mfaEnabledAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -152,9 +184,17 @@ export type UserMaxAggregateInputType = {
   quotationCanExport?: true
   quotationCanDelete?: true
   quotationViewOnly?: true
+  canViewAllBranches?: true
+  departmentId?: true
+  orgRoleId?: true
   dob?: true
   isActive?: true
   tokenVersion?: true
+  mfaEnabled?: true
+  totpSecretEncrypted?: true
+  mfaPendingSecretEncrypted?: true
+  mfaBackupCodesJson?: true
+  mfaEnabledAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -175,9 +215,17 @@ export type UserCountAggregateInputType = {
   quotationCanExport?: true
   quotationCanDelete?: true
   quotationViewOnly?: true
+  canViewAllBranches?: true
+  departmentId?: true
+  orgRoleId?: true
   dob?: true
   isActive?: true
   tokenVersion?: true
+  mfaEnabled?: true
+  totpSecretEncrypted?: true
+  mfaPendingSecretEncrypted?: true
+  mfaBackupCodesJson?: true
+  mfaEnabledAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -285,9 +333,17 @@ export type UserGroupByOutputType = {
   quotationCanExport: boolean
   quotationCanDelete: boolean
   quotationViewOnly: boolean
+  canViewAllBranches: boolean
+  departmentId: string | null
+  orgRoleId: string | null
   dob: Date | null
   isActive: boolean
   tokenVersion: number
+  mfaEnabled: boolean
+  totpSecretEncrypted: string | null
+  mfaPendingSecretEncrypted: string | null
+  mfaBackupCodesJson: string | null
+  mfaEnabledAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: UserCountAggregateOutputType | null
@@ -331,11 +387,21 @@ export type UserWhereInput = {
   quotationCanExport?: Prisma.BoolFilter<"User"> | boolean
   quotationCanDelete?: Prisma.BoolFilter<"User"> | boolean
   quotationViewOnly?: Prisma.BoolFilter<"User"> | boolean
+  canViewAllBranches?: Prisma.BoolFilter<"User"> | boolean
+  departmentId?: Prisma.StringNullableFilter<"User"> | string | null
+  orgRoleId?: Prisma.StringNullableFilter<"User"> | string | null
   dob?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   isActive?: Prisma.BoolFilter<"User"> | boolean
   tokenVersion?: Prisma.IntFilter<"User"> | number
+  mfaEnabled?: Prisma.BoolFilter<"User"> | boolean
+  totpSecretEncrypted?: Prisma.StringNullableFilter<"User"> | string | null
+  mfaPendingSecretEncrypted?: Prisma.StringNullableFilter<"User"> | string | null
+  mfaBackupCodesJson?: Prisma.StringNullableFilter<"User"> | string | null
+  mfaEnabledAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  department?: Prisma.XOR<Prisma.DepartmentNullableScalarRelationFilter, Prisma.DepartmentWhereInput> | null
+  orgRole?: Prisma.XOR<Prisma.OrgRoleNullableScalarRelationFilter, Prisma.OrgRoleWhereInput> | null
   createdTickets?: Prisma.TicketListRelationFilter
   assignedTickets?: Prisma.TicketListRelationFilter
   ticketAssignments?: Prisma.TicketAssignmentListRelationFilter
@@ -348,9 +414,17 @@ export type UserWhereInput = {
   quotationComments?: Prisma.QuotationCommentListRelationFilter
   quotationApprovalsRequested?: Prisma.QuotationApprovalListRelationFilter
   quotationApprovalsGiven?: Prisma.QuotationApprovalListRelationFilter
+  userBranches?: Prisma.UserBranchListRelationFilter
   submittedExpenses?: Prisma.ExpenseReportListRelationFilter
   approvedExpenses?: Prisma.ExpenseReportListRelationFilter
   approvalGivenExpenses?: Prisma.ExpenseReportListRelationFilter
+  createdPurchaseOrders?: Prisma.PurchaseOrderListRelationFilter
+  approvedPurchaseOrders?: Prisma.PurchaseOrderListRelationFilter
+  leaveRequests?: Prisma.LeaveRequestListRelationFilter
+  leaveApprovals?: Prisma.LeaveRequestListRelationFilter
+  createdEnquiries?: Prisma.PurchaseEnquiryListRelationFilter
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderListRelationFilter
+  permissionOverrides?: Prisma.ActorPermissionOverrideListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -369,11 +443,21 @@ export type UserOrderByWithRelationInput = {
   quotationCanExport?: Prisma.SortOrder
   quotationCanDelete?: Prisma.SortOrder
   quotationViewOnly?: Prisma.SortOrder
+  canViewAllBranches?: Prisma.SortOrder
+  departmentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  orgRoleId?: Prisma.SortOrderInput | Prisma.SortOrder
   dob?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   tokenVersion?: Prisma.SortOrder
+  mfaEnabled?: Prisma.SortOrder
+  totpSecretEncrypted?: Prisma.SortOrderInput | Prisma.SortOrder
+  mfaPendingSecretEncrypted?: Prisma.SortOrderInput | Prisma.SortOrder
+  mfaBackupCodesJson?: Prisma.SortOrderInput | Prisma.SortOrder
+  mfaEnabledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  department?: Prisma.DepartmentOrderByWithRelationInput
+  orgRole?: Prisma.OrgRoleOrderByWithRelationInput
   createdTickets?: Prisma.TicketOrderByRelationAggregateInput
   assignedTickets?: Prisma.TicketOrderByRelationAggregateInput
   ticketAssignments?: Prisma.TicketAssignmentOrderByRelationAggregateInput
@@ -386,9 +470,17 @@ export type UserOrderByWithRelationInput = {
   quotationComments?: Prisma.QuotationCommentOrderByRelationAggregateInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalOrderByRelationAggregateInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalOrderByRelationAggregateInput
+  userBranches?: Prisma.UserBranchOrderByRelationAggregateInput
   submittedExpenses?: Prisma.ExpenseReportOrderByRelationAggregateInput
   approvedExpenses?: Prisma.ExpenseReportOrderByRelationAggregateInput
   approvalGivenExpenses?: Prisma.ExpenseReportOrderByRelationAggregateInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderOrderByRelationAggregateInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderOrderByRelationAggregateInput
+  leaveRequests?: Prisma.LeaveRequestOrderByRelationAggregateInput
+  leaveApprovals?: Prisma.LeaveRequestOrderByRelationAggregateInput
+  createdEnquiries?: Prisma.PurchaseEnquiryOrderByRelationAggregateInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderOrderByRelationAggregateInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -410,11 +502,21 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   quotationCanExport?: Prisma.BoolFilter<"User"> | boolean
   quotationCanDelete?: Prisma.BoolFilter<"User"> | boolean
   quotationViewOnly?: Prisma.BoolFilter<"User"> | boolean
+  canViewAllBranches?: Prisma.BoolFilter<"User"> | boolean
+  departmentId?: Prisma.StringNullableFilter<"User"> | string | null
+  orgRoleId?: Prisma.StringNullableFilter<"User"> | string | null
   dob?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   isActive?: Prisma.BoolFilter<"User"> | boolean
   tokenVersion?: Prisma.IntFilter<"User"> | number
+  mfaEnabled?: Prisma.BoolFilter<"User"> | boolean
+  totpSecretEncrypted?: Prisma.StringNullableFilter<"User"> | string | null
+  mfaPendingSecretEncrypted?: Prisma.StringNullableFilter<"User"> | string | null
+  mfaBackupCodesJson?: Prisma.StringNullableFilter<"User"> | string | null
+  mfaEnabledAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  department?: Prisma.XOR<Prisma.DepartmentNullableScalarRelationFilter, Prisma.DepartmentWhereInput> | null
+  orgRole?: Prisma.XOR<Prisma.OrgRoleNullableScalarRelationFilter, Prisma.OrgRoleWhereInput> | null
   createdTickets?: Prisma.TicketListRelationFilter
   assignedTickets?: Prisma.TicketListRelationFilter
   ticketAssignments?: Prisma.TicketAssignmentListRelationFilter
@@ -427,9 +529,17 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   quotationComments?: Prisma.QuotationCommentListRelationFilter
   quotationApprovalsRequested?: Prisma.QuotationApprovalListRelationFilter
   quotationApprovalsGiven?: Prisma.QuotationApprovalListRelationFilter
+  userBranches?: Prisma.UserBranchListRelationFilter
   submittedExpenses?: Prisma.ExpenseReportListRelationFilter
   approvedExpenses?: Prisma.ExpenseReportListRelationFilter
   approvalGivenExpenses?: Prisma.ExpenseReportListRelationFilter
+  createdPurchaseOrders?: Prisma.PurchaseOrderListRelationFilter
+  approvedPurchaseOrders?: Prisma.PurchaseOrderListRelationFilter
+  leaveRequests?: Prisma.LeaveRequestListRelationFilter
+  leaveApprovals?: Prisma.LeaveRequestListRelationFilter
+  createdEnquiries?: Prisma.PurchaseEnquiryListRelationFilter
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderListRelationFilter
+  permissionOverrides?: Prisma.ActorPermissionOverrideListRelationFilter
 }, "id" | "email" | "phone">
 
 export type UserOrderByWithAggregationInput = {
@@ -448,9 +558,17 @@ export type UserOrderByWithAggregationInput = {
   quotationCanExport?: Prisma.SortOrder
   quotationCanDelete?: Prisma.SortOrder
   quotationViewOnly?: Prisma.SortOrder
+  canViewAllBranches?: Prisma.SortOrder
+  departmentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  orgRoleId?: Prisma.SortOrderInput | Prisma.SortOrder
   dob?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   tokenVersion?: Prisma.SortOrder
+  mfaEnabled?: Prisma.SortOrder
+  totpSecretEncrypted?: Prisma.SortOrderInput | Prisma.SortOrder
+  mfaPendingSecretEncrypted?: Prisma.SortOrderInput | Prisma.SortOrder
+  mfaBackupCodesJson?: Prisma.SortOrderInput | Prisma.SortOrder
+  mfaEnabledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
@@ -479,9 +597,17 @@ export type UserScalarWhereWithAggregatesInput = {
   quotationCanExport?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   quotationCanDelete?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   quotationViewOnly?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  canViewAllBranches?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  departmentId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  orgRoleId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   dob?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   tokenVersion?: Prisma.IntWithAggregatesFilter<"User"> | number
+  mfaEnabled?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  totpSecretEncrypted?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  mfaPendingSecretEncrypted?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  mfaBackupCodesJson?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  mfaEnabledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
 }
@@ -502,11 +628,19 @@ export type UserCreateInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
@@ -519,9 +653,17 @@ export type UserCreateInput = {
   quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -540,9 +682,17 @@ export type UserUncheckedCreateInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -557,9 +707,17 @@ export type UserUncheckedCreateInput = {
   quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -578,11 +736,19 @@ export type UserUpdateInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
@@ -595,9 +761,17 @@ export type UserUpdateInput = {
   quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -616,9 +790,17 @@ export type UserUncheckedUpdateInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -633,9 +815,17 @@ export type UserUncheckedUpdateInput = {
   quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -654,9 +844,17 @@ export type UserCreateManyInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -677,9 +875,15 @@ export type UserUpdateManyMutationInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -700,9 +904,17 @@ export type UserUncheckedUpdateManyInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -723,9 +935,17 @@ export type UserCountOrderByAggregateInput = {
   quotationCanExport?: Prisma.SortOrder
   quotationCanDelete?: Prisma.SortOrder
   quotationViewOnly?: Prisma.SortOrder
+  canViewAllBranches?: Prisma.SortOrder
+  departmentId?: Prisma.SortOrder
+  orgRoleId?: Prisma.SortOrder
   dob?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   tokenVersion?: Prisma.SortOrder
+  mfaEnabled?: Prisma.SortOrder
+  totpSecretEncrypted?: Prisma.SortOrder
+  mfaPendingSecretEncrypted?: Prisma.SortOrder
+  mfaBackupCodesJson?: Prisma.SortOrder
+  mfaEnabledAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -750,9 +970,17 @@ export type UserMaxOrderByAggregateInput = {
   quotationCanExport?: Prisma.SortOrder
   quotationCanDelete?: Prisma.SortOrder
   quotationViewOnly?: Prisma.SortOrder
+  canViewAllBranches?: Prisma.SortOrder
+  departmentId?: Prisma.SortOrder
+  orgRoleId?: Prisma.SortOrder
   dob?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   tokenVersion?: Prisma.SortOrder
+  mfaEnabled?: Prisma.SortOrder
+  totpSecretEncrypted?: Prisma.SortOrder
+  mfaPendingSecretEncrypted?: Prisma.SortOrder
+  mfaBackupCodesJson?: Prisma.SortOrder
+  mfaEnabledAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -773,9 +1001,17 @@ export type UserMinOrderByAggregateInput = {
   quotationCanExport?: Prisma.SortOrder
   quotationCanDelete?: Prisma.SortOrder
   quotationViewOnly?: Prisma.SortOrder
+  canViewAllBranches?: Prisma.SortOrder
+  departmentId?: Prisma.SortOrder
+  orgRoleId?: Prisma.SortOrder
   dob?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   tokenVersion?: Prisma.SortOrder
+  mfaEnabled?: Prisma.SortOrder
+  totpSecretEncrypted?: Prisma.SortOrder
+  mfaPendingSecretEncrypted?: Prisma.SortOrder
+  mfaBackupCodesJson?: Prisma.SortOrder
+  mfaEnabledAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -784,14 +1020,24 @@ export type UserSumOrderByAggregateInput = {
   tokenVersion?: Prisma.SortOrder
 }
 
+export type UserScalarRelationFilter = {
+  is?: Prisma.UserWhereInput
+  isNot?: Prisma.UserWhereInput
+}
+
 export type UserNullableScalarRelationFilter = {
   is?: Prisma.UserWhereInput | null
   isNot?: Prisma.UserWhereInput | null
 }
 
-export type UserScalarRelationFilter = {
-  is?: Prisma.UserWhereInput
-  isNot?: Prisma.UserWhereInput
+export type UserListRelationFilter = {
+  every?: Prisma.UserWhereInput
+  some?: Prisma.UserWhereInput
+  none?: Prisma.UserWhereInput
+}
+
+export type UserOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type EnumRoleFieldUpdateOperationsInput = {
@@ -816,6 +1062,20 @@ export type NullableDateTimeFieldUpdateOperationsInput = {
 
 export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
+}
+
+export type UserCreateNestedOneWithoutUserBranchesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutUserBranchesInput, Prisma.UserUncheckedCreateWithoutUserBranchesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutUserBranchesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutUserBranchesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutUserBranchesInput, Prisma.UserUncheckedCreateWithoutUserBranchesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutUserBranchesInput
+  upsert?: Prisma.UserUpsertWithoutUserBranchesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutUserBranchesInput, Prisma.UserUpdateWithoutUserBranchesInput>, Prisma.UserUncheckedUpdateWithoutUserBranchesInput>
 }
 
 export type UserCreateNestedOneWithoutCreatedWarrantiesInput = {
@@ -1056,6 +1316,430 @@ export type UserUpdateOneWithoutQuotationApprovalsGivenNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutQuotationApprovalsGivenInput, Prisma.UserUpdateWithoutQuotationApprovalsGivenInput>, Prisma.UserUncheckedUpdateWithoutQuotationApprovalsGivenInput>
 }
 
+export type UserCreateNestedOneWithoutCreatedPurchaseOrdersInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedPurchaseOrdersInput, Prisma.UserUncheckedCreateWithoutCreatedPurchaseOrdersInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedPurchaseOrdersInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutApprovedPurchaseOrdersInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutApprovedPurchaseOrdersInput, Prisma.UserUncheckedCreateWithoutApprovedPurchaseOrdersInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutApprovedPurchaseOrdersInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutCreatedPurchaseOrdersNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedPurchaseOrdersInput, Prisma.UserUncheckedCreateWithoutCreatedPurchaseOrdersInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedPurchaseOrdersInput
+  upsert?: Prisma.UserUpsertWithoutCreatedPurchaseOrdersInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedPurchaseOrdersInput, Prisma.UserUpdateWithoutCreatedPurchaseOrdersInput>, Prisma.UserUncheckedUpdateWithoutCreatedPurchaseOrdersInput>
+}
+
+export type UserUpdateOneWithoutApprovedPurchaseOrdersNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutApprovedPurchaseOrdersInput, Prisma.UserUncheckedCreateWithoutApprovedPurchaseOrdersInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutApprovedPurchaseOrdersInput
+  upsert?: Prisma.UserUpsertWithoutApprovedPurchaseOrdersInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutApprovedPurchaseOrdersInput, Prisma.UserUpdateWithoutApprovedPurchaseOrdersInput>, Prisma.UserUncheckedUpdateWithoutApprovedPurchaseOrdersInput>
+}
+
+export type UserCreateNestedManyWithoutDepartmentInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDepartmentInput, Prisma.UserUncheckedCreateWithoutDepartmentInput> | Prisma.UserCreateWithoutDepartmentInput[] | Prisma.UserUncheckedCreateWithoutDepartmentInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDepartmentInput | Prisma.UserCreateOrConnectWithoutDepartmentInput[]
+  createMany?: Prisma.UserCreateManyDepartmentInputEnvelope
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+}
+
+export type UserUncheckedCreateNestedManyWithoutDepartmentInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDepartmentInput, Prisma.UserUncheckedCreateWithoutDepartmentInput> | Prisma.UserCreateWithoutDepartmentInput[] | Prisma.UserUncheckedCreateWithoutDepartmentInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDepartmentInput | Prisma.UserCreateOrConnectWithoutDepartmentInput[]
+  createMany?: Prisma.UserCreateManyDepartmentInputEnvelope
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+}
+
+export type UserUpdateManyWithoutDepartmentNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDepartmentInput, Prisma.UserUncheckedCreateWithoutDepartmentInput> | Prisma.UserCreateWithoutDepartmentInput[] | Prisma.UserUncheckedCreateWithoutDepartmentInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDepartmentInput | Prisma.UserCreateOrConnectWithoutDepartmentInput[]
+  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutDepartmentInput | Prisma.UserUpsertWithWhereUniqueWithoutDepartmentInput[]
+  createMany?: Prisma.UserCreateManyDepartmentInputEnvelope
+  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  update?: Prisma.UserUpdateWithWhereUniqueWithoutDepartmentInput | Prisma.UserUpdateWithWhereUniqueWithoutDepartmentInput[]
+  updateMany?: Prisma.UserUpdateManyWithWhereWithoutDepartmentInput | Prisma.UserUpdateManyWithWhereWithoutDepartmentInput[]
+  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
+export type UserUncheckedUpdateManyWithoutDepartmentNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDepartmentInput, Prisma.UserUncheckedCreateWithoutDepartmentInput> | Prisma.UserCreateWithoutDepartmentInput[] | Prisma.UserUncheckedCreateWithoutDepartmentInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDepartmentInput | Prisma.UserCreateOrConnectWithoutDepartmentInput[]
+  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutDepartmentInput | Prisma.UserUpsertWithWhereUniqueWithoutDepartmentInput[]
+  createMany?: Prisma.UserCreateManyDepartmentInputEnvelope
+  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  update?: Prisma.UserUpdateWithWhereUniqueWithoutDepartmentInput | Prisma.UserUpdateWithWhereUniqueWithoutDepartmentInput[]
+  updateMany?: Prisma.UserUpdateManyWithWhereWithoutDepartmentInput | Prisma.UserUpdateManyWithWhereWithoutDepartmentInput[]
+  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
+export type UserCreateNestedManyWithoutOrgRoleInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutOrgRoleInput, Prisma.UserUncheckedCreateWithoutOrgRoleInput> | Prisma.UserCreateWithoutOrgRoleInput[] | Prisma.UserUncheckedCreateWithoutOrgRoleInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOrgRoleInput | Prisma.UserCreateOrConnectWithoutOrgRoleInput[]
+  createMany?: Prisma.UserCreateManyOrgRoleInputEnvelope
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+}
+
+export type UserUncheckedCreateNestedManyWithoutOrgRoleInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutOrgRoleInput, Prisma.UserUncheckedCreateWithoutOrgRoleInput> | Prisma.UserCreateWithoutOrgRoleInput[] | Prisma.UserUncheckedCreateWithoutOrgRoleInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOrgRoleInput | Prisma.UserCreateOrConnectWithoutOrgRoleInput[]
+  createMany?: Prisma.UserCreateManyOrgRoleInputEnvelope
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+}
+
+export type UserUpdateManyWithoutOrgRoleNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutOrgRoleInput, Prisma.UserUncheckedCreateWithoutOrgRoleInput> | Prisma.UserCreateWithoutOrgRoleInput[] | Prisma.UserUncheckedCreateWithoutOrgRoleInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOrgRoleInput | Prisma.UserCreateOrConnectWithoutOrgRoleInput[]
+  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutOrgRoleInput | Prisma.UserUpsertWithWhereUniqueWithoutOrgRoleInput[]
+  createMany?: Prisma.UserCreateManyOrgRoleInputEnvelope
+  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  update?: Prisma.UserUpdateWithWhereUniqueWithoutOrgRoleInput | Prisma.UserUpdateWithWhereUniqueWithoutOrgRoleInput[]
+  updateMany?: Prisma.UserUpdateManyWithWhereWithoutOrgRoleInput | Prisma.UserUpdateManyWithWhereWithoutOrgRoleInput[]
+  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
+export type UserUncheckedUpdateManyWithoutOrgRoleNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutOrgRoleInput, Prisma.UserUncheckedCreateWithoutOrgRoleInput> | Prisma.UserCreateWithoutOrgRoleInput[] | Prisma.UserUncheckedCreateWithoutOrgRoleInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOrgRoleInput | Prisma.UserCreateOrConnectWithoutOrgRoleInput[]
+  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutOrgRoleInput | Prisma.UserUpsertWithWhereUniqueWithoutOrgRoleInput[]
+  createMany?: Prisma.UserCreateManyOrgRoleInputEnvelope
+  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  update?: Prisma.UserUpdateWithWhereUniqueWithoutOrgRoleInput | Prisma.UserUpdateWithWhereUniqueWithoutOrgRoleInput[]
+  updateMany?: Prisma.UserUpdateManyWithWhereWithoutOrgRoleInput | Prisma.UserUpdateManyWithWhereWithoutOrgRoleInput[]
+  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
+export type UserCreateNestedOneWithoutPermissionOverridesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPermissionOverridesInput, Prisma.UserUncheckedCreateWithoutPermissionOverridesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPermissionOverridesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutPermissionOverridesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPermissionOverridesInput, Prisma.UserUncheckedCreateWithoutPermissionOverridesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPermissionOverridesInput
+  upsert?: Prisma.UserUpsertWithoutPermissionOverridesInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPermissionOverridesInput, Prisma.UserUpdateWithoutPermissionOverridesInput>, Prisma.UserUncheckedUpdateWithoutPermissionOverridesInput>
+}
+
+export type UserCreateNestedOneWithoutCreatedEnquiriesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedEnquiriesInput, Prisma.UserUncheckedCreateWithoutCreatedEnquiriesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedEnquiriesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutCreatedEnquiriesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedEnquiriesInput, Prisma.UserUncheckedCreateWithoutCreatedEnquiriesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedEnquiriesInput
+  upsert?: Prisma.UserUpsertWithoutCreatedEnquiriesInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedEnquiriesInput, Prisma.UserUpdateWithoutCreatedEnquiriesInput>, Prisma.UserUncheckedUpdateWithoutCreatedEnquiriesInput>
+}
+
+export type UserCreateNestedOneWithoutCreatedCustomerPosInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedCustomerPosInput, Prisma.UserUncheckedCreateWithoutCreatedCustomerPosInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedCustomerPosInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutCreatedCustomerPosNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedCustomerPosInput, Prisma.UserUncheckedCreateWithoutCreatedCustomerPosInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedCustomerPosInput
+  upsert?: Prisma.UserUpsertWithoutCreatedCustomerPosInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedCustomerPosInput, Prisma.UserUpdateWithoutCreatedCustomerPosInput>, Prisma.UserUncheckedUpdateWithoutCreatedCustomerPosInput>
+}
+
+export type UserCreateNestedOneWithoutLeaveRequestsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLeaveRequestsInput, Prisma.UserUncheckedCreateWithoutLeaveRequestsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLeaveRequestsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutLeaveApprovalsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLeaveApprovalsInput, Prisma.UserUncheckedCreateWithoutLeaveApprovalsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLeaveApprovalsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutLeaveRequestsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLeaveRequestsInput, Prisma.UserUncheckedCreateWithoutLeaveRequestsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLeaveRequestsInput
+  upsert?: Prisma.UserUpsertWithoutLeaveRequestsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutLeaveRequestsInput, Prisma.UserUpdateWithoutLeaveRequestsInput>, Prisma.UserUncheckedUpdateWithoutLeaveRequestsInput>
+}
+
+export type UserUpdateOneWithoutLeaveApprovalsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLeaveApprovalsInput, Prisma.UserUncheckedCreateWithoutLeaveApprovalsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLeaveApprovalsInput
+  upsert?: Prisma.UserUpsertWithoutLeaveApprovalsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutLeaveApprovalsInput, Prisma.UserUpdateWithoutLeaveApprovalsInput>, Prisma.UserUncheckedUpdateWithoutLeaveApprovalsInput>
+}
+
+export type UserCreateWithoutUserBranchesInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutUserBranchesInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutUserBranchesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutUserBranchesInput, Prisma.UserUncheckedCreateWithoutUserBranchesInput>
+}
+
+export type UserUpsertWithoutUserBranchesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutUserBranchesInput, Prisma.UserUncheckedUpdateWithoutUserBranchesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutUserBranchesInput, Prisma.UserUncheckedCreateWithoutUserBranchesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutUserBranchesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutUserBranchesInput, Prisma.UserUncheckedUpdateWithoutUserBranchesInput>
+}
+
+export type UserUpdateWithoutUserBranchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutUserBranchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
+}
+
 export type UserCreateWithoutCreatedWarrantiesInput = {
   id?: string
   name: string
@@ -1072,11 +1756,19 @@ export type UserCreateWithoutCreatedWarrantiesInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
@@ -1088,9 +1780,17 @@ export type UserCreateWithoutCreatedWarrantiesInput = {
   quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedWarrantiesInput = {
@@ -1109,9 +1809,17 @@ export type UserUncheckedCreateWithoutCreatedWarrantiesInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -1125,9 +1833,17 @@ export type UserUncheckedCreateWithoutCreatedWarrantiesInput = {
   quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedWarrantiesInput = {
@@ -1162,11 +1878,19 @@ export type UserUpdateWithoutCreatedWarrantiesInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
@@ -1178,9 +1902,17 @@ export type UserUpdateWithoutCreatedWarrantiesInput = {
   quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedWarrantiesInput = {
@@ -1199,9 +1931,17 @@ export type UserUncheckedUpdateWithoutCreatedWarrantiesInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -1215,9 +1955,17 @@ export type UserUncheckedUpdateWithoutCreatedWarrantiesInput = {
   quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedTicketsInput = {
@@ -1236,11 +1984,19 @@ export type UserCreateWithoutCreatedTicketsInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
@@ -1252,9 +2008,17 @@ export type UserCreateWithoutCreatedTicketsInput = {
   quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedTicketsInput = {
@@ -1273,9 +2037,17 @@ export type UserUncheckedCreateWithoutCreatedTicketsInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
@@ -1289,9 +2061,17 @@ export type UserUncheckedCreateWithoutCreatedTicketsInput = {
   quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedTicketsInput = {
@@ -1315,11 +2095,19 @@ export type UserCreateWithoutAssignedTicketsInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
@@ -1331,9 +2119,17 @@ export type UserCreateWithoutAssignedTicketsInput = {
   quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAssignedTicketsInput = {
@@ -1352,9 +2148,17 @@ export type UserUncheckedCreateWithoutAssignedTicketsInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -1368,9 +2172,17 @@ export type UserUncheckedCreateWithoutAssignedTicketsInput = {
   quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAssignedTicketsInput = {
@@ -1405,11 +2217,19 @@ export type UserUpdateWithoutCreatedTicketsInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
@@ -1421,9 +2241,17 @@ export type UserUpdateWithoutCreatedTicketsInput = {
   quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedTicketsInput = {
@@ -1442,9 +2270,17 @@ export type UserUncheckedUpdateWithoutCreatedTicketsInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
@@ -1458,9 +2294,17 @@ export type UserUncheckedUpdateWithoutCreatedTicketsInput = {
   quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutAssignedTicketsInput = {
@@ -1490,11 +2334,19 @@ export type UserUpdateWithoutAssignedTicketsInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
@@ -1506,9 +2358,17 @@ export type UserUpdateWithoutAssignedTicketsInput = {
   quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedTicketsInput = {
@@ -1527,9 +2387,17 @@ export type UserUncheckedUpdateWithoutAssignedTicketsInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -1543,9 +2411,17 @@ export type UserUncheckedUpdateWithoutAssignedTicketsInput = {
   quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutTicketAssignmentsInput = {
@@ -1564,11 +2440,19 @@ export type UserCreateWithoutTicketAssignmentsInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
@@ -1580,9 +2464,17 @@ export type UserCreateWithoutTicketAssignmentsInput = {
   quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTicketAssignmentsInput = {
@@ -1601,9 +2493,17 @@ export type UserUncheckedCreateWithoutTicketAssignmentsInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -1617,9 +2517,17 @@ export type UserUncheckedCreateWithoutTicketAssignmentsInput = {
   quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTicketAssignmentsInput = {
@@ -1654,11 +2562,19 @@ export type UserUpdateWithoutTicketAssignmentsInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
@@ -1670,9 +2586,17 @@ export type UserUpdateWithoutTicketAssignmentsInput = {
   quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTicketAssignmentsInput = {
@@ -1691,9 +2615,17 @@ export type UserUncheckedUpdateWithoutTicketAssignmentsInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -1707,9 +2639,17 @@ export type UserUncheckedUpdateWithoutTicketAssignmentsInput = {
   quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAuditLogsInput = {
@@ -1728,11 +2668,19 @@ export type UserCreateWithoutAuditLogsInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
@@ -1744,9 +2692,17 @@ export type UserCreateWithoutAuditLogsInput = {
   quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -1765,9 +2721,17 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -1781,9 +2745,17 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -1818,11 +2790,19 @@ export type UserUpdateWithoutAuditLogsInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
@@ -1834,9 +2814,17 @@ export type UserUpdateWithoutAuditLogsInput = {
   quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -1855,9 +2843,17 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -1871,9 +2867,17 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -1892,11 +2896,19 @@ export type UserCreateWithoutNotificationsInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
@@ -1908,9 +2920,17 @@ export type UserCreateWithoutNotificationsInput = {
   quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -1929,9 +2949,17 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -1945,9 +2973,17 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -1982,11 +3018,19 @@ export type UserUpdateWithoutNotificationsInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
@@ -1998,9 +3042,17 @@ export type UserUpdateWithoutNotificationsInput = {
   quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -2019,9 +3071,17 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -2035,9 +3095,17 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutApprovalGivenExpensesInput = {
@@ -2056,11 +3124,19 @@ export type UserCreateWithoutApprovalGivenExpensesInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
@@ -2073,8 +3149,16 @@ export type UserCreateWithoutApprovalGivenExpensesInput = {
   quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovalGivenExpensesInput = {
@@ -2093,9 +3177,17 @@ export type UserUncheckedCreateWithoutApprovalGivenExpensesInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -2110,8 +3202,16 @@ export type UserUncheckedCreateWithoutApprovalGivenExpensesInput = {
   quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovalGivenExpensesInput = {
@@ -2135,11 +3235,19 @@ export type UserCreateWithoutApprovedExpensesInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
@@ -2152,8 +3260,16 @@ export type UserCreateWithoutApprovedExpensesInput = {
   quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
   approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedExpensesInput = {
@@ -2172,9 +3288,17 @@ export type UserUncheckedCreateWithoutApprovedExpensesInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -2189,8 +3313,16 @@ export type UserUncheckedCreateWithoutApprovedExpensesInput = {
   quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedExpensesInput = {
@@ -2214,11 +3346,19 @@ export type UserCreateWithoutSubmittedExpensesInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
@@ -2231,8 +3371,16 @@ export type UserCreateWithoutSubmittedExpensesInput = {
   quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
   approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSubmittedExpensesInput = {
@@ -2251,9 +3399,17 @@ export type UserUncheckedCreateWithoutSubmittedExpensesInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -2268,8 +3424,16 @@ export type UserUncheckedCreateWithoutSubmittedExpensesInput = {
   quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSubmittedExpensesInput = {
@@ -2304,11 +3468,19 @@ export type UserUpdateWithoutApprovalGivenExpensesInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
@@ -2321,8 +3493,16 @@ export type UserUpdateWithoutApprovalGivenExpensesInput = {
   quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovalGivenExpensesInput = {
@@ -2341,9 +3521,17 @@ export type UserUncheckedUpdateWithoutApprovalGivenExpensesInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -2358,8 +3546,16 @@ export type UserUncheckedUpdateWithoutApprovalGivenExpensesInput = {
   quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutApprovedExpensesInput = {
@@ -2389,11 +3585,19 @@ export type UserUpdateWithoutApprovedExpensesInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
@@ -2406,8 +3610,16 @@ export type UserUpdateWithoutApprovedExpensesInput = {
   quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedExpensesInput = {
@@ -2426,9 +3638,17 @@ export type UserUncheckedUpdateWithoutApprovedExpensesInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -2443,8 +3663,16 @@ export type UserUncheckedUpdateWithoutApprovedExpensesInput = {
   quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutSubmittedExpensesInput = {
@@ -2474,11 +3702,19 @@ export type UserUpdateWithoutSubmittedExpensesInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
@@ -2491,8 +3727,16 @@ export type UserUpdateWithoutSubmittedExpensesInput = {
   quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSubmittedExpensesInput = {
@@ -2511,9 +3755,17 @@ export type UserUncheckedUpdateWithoutSubmittedExpensesInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -2528,8 +3780,16 @@ export type UserUncheckedUpdateWithoutSubmittedExpensesInput = {
   quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSalesQuotationsInput = {
@@ -2548,11 +3808,19 @@ export type UserCreateWithoutSalesQuotationsInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
@@ -2564,9 +3832,17 @@ export type UserCreateWithoutSalesQuotationsInput = {
   quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSalesQuotationsInput = {
@@ -2585,9 +3861,17 @@ export type UserUncheckedCreateWithoutSalesQuotationsInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -2601,9 +3885,17 @@ export type UserUncheckedCreateWithoutSalesQuotationsInput = {
   quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSalesQuotationsInput = {
@@ -2627,11 +3919,19 @@ export type UserCreateWithoutApprovedQuotationsInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
@@ -2643,9 +3943,17 @@ export type UserCreateWithoutApprovedQuotationsInput = {
   quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedQuotationsInput = {
@@ -2664,9 +3972,17 @@ export type UserUncheckedCreateWithoutApprovedQuotationsInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -2680,9 +3996,17 @@ export type UserUncheckedCreateWithoutApprovedQuotationsInput = {
   quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedQuotationsInput = {
@@ -2706,11 +4030,19 @@ export type UserCreateWithoutCreatedQuotationsInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
@@ -2722,9 +4054,17 @@ export type UserCreateWithoutCreatedQuotationsInput = {
   quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedQuotationsInput = {
@@ -2743,9 +4083,17 @@ export type UserUncheckedCreateWithoutCreatedQuotationsInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -2759,9 +4107,17 @@ export type UserUncheckedCreateWithoutCreatedQuotationsInput = {
   quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedQuotationsInput = {
@@ -2796,11 +4152,19 @@ export type UserUpdateWithoutSalesQuotationsInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
@@ -2812,9 +4176,17 @@ export type UserUpdateWithoutSalesQuotationsInput = {
   quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSalesQuotationsInput = {
@@ -2833,9 +4205,17 @@ export type UserUncheckedUpdateWithoutSalesQuotationsInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -2849,9 +4229,17 @@ export type UserUncheckedUpdateWithoutSalesQuotationsInput = {
   quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutApprovedQuotationsInput = {
@@ -2881,11 +4269,19 @@ export type UserUpdateWithoutApprovedQuotationsInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
@@ -2897,9 +4293,17 @@ export type UserUpdateWithoutApprovedQuotationsInput = {
   quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedQuotationsInput = {
@@ -2918,9 +4322,17 @@ export type UserUncheckedUpdateWithoutApprovedQuotationsInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -2934,9 +4346,17 @@ export type UserUncheckedUpdateWithoutApprovedQuotationsInput = {
   quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutCreatedQuotationsInput = {
@@ -2966,11 +4386,19 @@ export type UserUpdateWithoutCreatedQuotationsInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
@@ -2982,9 +4410,17 @@ export type UserUpdateWithoutCreatedQuotationsInput = {
   quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedQuotationsInput = {
@@ -3003,9 +4439,17 @@ export type UserUncheckedUpdateWithoutCreatedQuotationsInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -3019,9 +4463,17 @@ export type UserUncheckedUpdateWithoutCreatedQuotationsInput = {
   quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutQuotationCommentsInput = {
@@ -3040,11 +4492,19 @@ export type UserCreateWithoutQuotationCommentsInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
@@ -3056,9 +4516,17 @@ export type UserCreateWithoutQuotationCommentsInput = {
   approvedQuotations?: Prisma.QuotationCreateNestedManyWithoutApprovedByUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutQuotationCommentsInput = {
@@ -3077,9 +4545,17 @@ export type UserUncheckedCreateWithoutQuotationCommentsInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -3093,9 +4569,17 @@ export type UserUncheckedCreateWithoutQuotationCommentsInput = {
   approvedQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutApprovedByUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutQuotationCommentsInput = {
@@ -3130,11 +4614,19 @@ export type UserUpdateWithoutQuotationCommentsInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
@@ -3146,9 +4638,17 @@ export type UserUpdateWithoutQuotationCommentsInput = {
   approvedQuotations?: Prisma.QuotationUpdateManyWithoutApprovedByUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutQuotationCommentsInput = {
@@ -3167,9 +4667,17 @@ export type UserUncheckedUpdateWithoutQuotationCommentsInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -3183,9 +4691,17 @@ export type UserUncheckedUpdateWithoutQuotationCommentsInput = {
   approvedQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutApprovedByUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutQuotationApprovalsRequestedInput = {
@@ -3204,11 +4720,19 @@ export type UserCreateWithoutQuotationApprovalsRequestedInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
@@ -3220,9 +4744,17 @@ export type UserCreateWithoutQuotationApprovalsRequestedInput = {
   approvedQuotations?: Prisma.QuotationCreateNestedManyWithoutApprovedByUserInput
   quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutQuotationApprovalsRequestedInput = {
@@ -3241,9 +4773,17 @@ export type UserUncheckedCreateWithoutQuotationApprovalsRequestedInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -3257,9 +4797,17 @@ export type UserUncheckedCreateWithoutQuotationApprovalsRequestedInput = {
   approvedQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutApprovedByUserInput
   quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutQuotationApprovalsRequestedInput = {
@@ -3283,11 +4831,19 @@ export type UserCreateWithoutQuotationApprovalsGivenInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
@@ -3299,9 +4855,17 @@ export type UserCreateWithoutQuotationApprovalsGivenInput = {
   approvedQuotations?: Prisma.QuotationCreateNestedManyWithoutApprovedByUserInput
   quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutQuotationApprovalsGivenInput = {
@@ -3320,9 +4884,17 @@ export type UserUncheckedCreateWithoutQuotationApprovalsGivenInput = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
   dob?: Date | string | null
   isActive?: boolean
   tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -3336,9 +4908,17 @@ export type UserUncheckedCreateWithoutQuotationApprovalsGivenInput = {
   approvedQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutApprovedByUserInput
   quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutQuotationApprovalsGivenInput = {
@@ -3373,11 +4953,19 @@ export type UserUpdateWithoutQuotationApprovalsRequestedInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
@@ -3389,9 +4977,17 @@ export type UserUpdateWithoutQuotationApprovalsRequestedInput = {
   approvedQuotations?: Prisma.QuotationUpdateManyWithoutApprovedByUserNestedInput
   quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutQuotationApprovalsRequestedInput = {
@@ -3410,9 +5006,17 @@ export type UserUncheckedUpdateWithoutQuotationApprovalsRequestedInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -3426,9 +5030,17 @@ export type UserUncheckedUpdateWithoutQuotationApprovalsRequestedInput = {
   approvedQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutApprovedByUserNestedInput
   quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
   quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutQuotationApprovalsGivenInput = {
@@ -3458,11 +5070,19 @@ export type UserUpdateWithoutQuotationApprovalsGivenInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
@@ -3474,9 +5094,17 @@ export type UserUpdateWithoutQuotationApprovalsGivenInput = {
   approvedQuotations?: Prisma.QuotationUpdateManyWithoutApprovedByUserNestedInput
   quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutQuotationApprovalsGivenInput = {
@@ -3495,9 +5123,17 @@ export type UserUncheckedUpdateWithoutQuotationApprovalsGivenInput = {
   quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -3511,9 +5147,2243 @@ export type UserUncheckedUpdateWithoutQuotationApprovalsGivenInput = {
   approvedQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutApprovedByUserNestedInput
   quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
   quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
   approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
   approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutCreatedPurchaseOrdersInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutCreatedPurchaseOrdersInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutCreatedPurchaseOrdersInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedPurchaseOrdersInput, Prisma.UserUncheckedCreateWithoutCreatedPurchaseOrdersInput>
+}
+
+export type UserCreateWithoutApprovedPurchaseOrdersInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutApprovedPurchaseOrdersInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutApprovedPurchaseOrdersInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutApprovedPurchaseOrdersInput, Prisma.UserUncheckedCreateWithoutApprovedPurchaseOrdersInput>
+}
+
+export type UserUpsertWithoutCreatedPurchaseOrdersInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCreatedPurchaseOrdersInput, Prisma.UserUncheckedUpdateWithoutCreatedPurchaseOrdersInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedPurchaseOrdersInput, Prisma.UserUncheckedCreateWithoutCreatedPurchaseOrdersInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCreatedPurchaseOrdersInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCreatedPurchaseOrdersInput, Prisma.UserUncheckedUpdateWithoutCreatedPurchaseOrdersInput>
+}
+
+export type UserUpdateWithoutCreatedPurchaseOrdersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCreatedPurchaseOrdersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserUpsertWithoutApprovedPurchaseOrdersInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutApprovedPurchaseOrdersInput, Prisma.UserUncheckedUpdateWithoutApprovedPurchaseOrdersInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutApprovedPurchaseOrdersInput, Prisma.UserUncheckedCreateWithoutApprovedPurchaseOrdersInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutApprovedPurchaseOrdersInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutApprovedPurchaseOrdersInput, Prisma.UserUncheckedUpdateWithoutApprovedPurchaseOrdersInput>
+}
+
+export type UserUpdateWithoutApprovedPurchaseOrdersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutApprovedPurchaseOrdersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutDepartmentInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutDepartmentInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  orgRoleId?: string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutDepartmentInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutDepartmentInput, Prisma.UserUncheckedCreateWithoutDepartmentInput>
+}
+
+export type UserCreateManyDepartmentInputEnvelope = {
+  data: Prisma.UserCreateManyDepartmentInput | Prisma.UserCreateManyDepartmentInput[]
+  skipDuplicates?: boolean
+}
+
+export type UserUpsertWithWhereUniqueWithoutDepartmentInput = {
+  where: Prisma.UserWhereUniqueInput
+  update: Prisma.XOR<Prisma.UserUpdateWithoutDepartmentInput, Prisma.UserUncheckedUpdateWithoutDepartmentInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutDepartmentInput, Prisma.UserUncheckedCreateWithoutDepartmentInput>
+}
+
+export type UserUpdateWithWhereUniqueWithoutDepartmentInput = {
+  where: Prisma.UserWhereUniqueInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutDepartmentInput, Prisma.UserUncheckedUpdateWithoutDepartmentInput>
+}
+
+export type UserUpdateManyWithWhereWithoutDepartmentInput = {
+  where: Prisma.UserScalarWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateManyMutationInput, Prisma.UserUncheckedUpdateManyWithoutDepartmentInput>
+}
+
+export type UserScalarWhereInput = {
+  AND?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+  OR?: Prisma.UserScalarWhereInput[]
+  NOT?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+  id?: Prisma.StringFilter<"User"> | string
+  name?: Prisma.StringFilter<"User"> | string
+  email?: Prisma.StringFilter<"User"> | string
+  phone?: Prisma.StringFilter<"User"> | string
+  passwordHash?: Prisma.StringFilter<"User"> | string
+  role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
+  superAdminLevel?: Prisma.EnumSuperAdminLevelNullableFilter<"User"> | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFilter<"User"> | boolean
+  designation?: Prisma.StringNullableFilter<"User"> | string | null
+  quotationCanCreate?: Prisma.BoolFilter<"User"> | boolean
+  quotationCanEdit?: Prisma.BoolFilter<"User"> | boolean
+  quotationCanApprove?: Prisma.BoolFilter<"User"> | boolean
+  quotationCanExport?: Prisma.BoolFilter<"User"> | boolean
+  quotationCanDelete?: Prisma.BoolFilter<"User"> | boolean
+  quotationViewOnly?: Prisma.BoolFilter<"User"> | boolean
+  canViewAllBranches?: Prisma.BoolFilter<"User"> | boolean
+  departmentId?: Prisma.StringNullableFilter<"User"> | string | null
+  orgRoleId?: Prisma.StringNullableFilter<"User"> | string | null
+  dob?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  isActive?: Prisma.BoolFilter<"User"> | boolean
+  tokenVersion?: Prisma.IntFilter<"User"> | number
+  mfaEnabled?: Prisma.BoolFilter<"User"> | boolean
+  totpSecretEncrypted?: Prisma.StringNullableFilter<"User"> | string | null
+  mfaPendingSecretEncrypted?: Prisma.StringNullableFilter<"User"> | string | null
+  mfaBackupCodesJson?: Prisma.StringNullableFilter<"User"> | string | null
+  mfaEnabledAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+}
+
+export type UserCreateWithoutOrgRoleInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutOrgRoleInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutOrgRoleInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutOrgRoleInput, Prisma.UserUncheckedCreateWithoutOrgRoleInput>
+}
+
+export type UserCreateManyOrgRoleInputEnvelope = {
+  data: Prisma.UserCreateManyOrgRoleInput | Prisma.UserCreateManyOrgRoleInput[]
+  skipDuplicates?: boolean
+}
+
+export type UserUpsertWithWhereUniqueWithoutOrgRoleInput = {
+  where: Prisma.UserWhereUniqueInput
+  update: Prisma.XOR<Prisma.UserUpdateWithoutOrgRoleInput, Prisma.UserUncheckedUpdateWithoutOrgRoleInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutOrgRoleInput, Prisma.UserUncheckedCreateWithoutOrgRoleInput>
+}
+
+export type UserUpdateWithWhereUniqueWithoutOrgRoleInput = {
+  where: Prisma.UserWhereUniqueInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutOrgRoleInput, Prisma.UserUncheckedUpdateWithoutOrgRoleInput>
+}
+
+export type UserUpdateManyWithWhereWithoutOrgRoleInput = {
+  where: Prisma.UserScalarWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateManyMutationInput, Prisma.UserUncheckedUpdateManyWithoutOrgRoleInput>
+}
+
+export type UserCreateWithoutPermissionOverridesInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+}
+
+export type UserUncheckedCreateWithoutPermissionOverridesInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+}
+
+export type UserCreateOrConnectWithoutPermissionOverridesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPermissionOverridesInput, Prisma.UserUncheckedCreateWithoutPermissionOverridesInput>
+}
+
+export type UserUpsertWithoutPermissionOverridesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPermissionOverridesInput, Prisma.UserUncheckedUpdateWithoutPermissionOverridesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPermissionOverridesInput, Prisma.UserUncheckedCreateWithoutPermissionOverridesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPermissionOverridesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPermissionOverridesInput, Prisma.UserUncheckedUpdateWithoutPermissionOverridesInput>
+}
+
+export type UserUpdateWithoutPermissionOverridesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPermissionOverridesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+}
+
+export type UserCreateWithoutCreatedEnquiriesInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutCreatedEnquiriesInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutCreatedEnquiriesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedEnquiriesInput, Prisma.UserUncheckedCreateWithoutCreatedEnquiriesInput>
+}
+
+export type UserUpsertWithoutCreatedEnquiriesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCreatedEnquiriesInput, Prisma.UserUncheckedUpdateWithoutCreatedEnquiriesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedEnquiriesInput, Prisma.UserUncheckedCreateWithoutCreatedEnquiriesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCreatedEnquiriesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCreatedEnquiriesInput, Prisma.UserUncheckedUpdateWithoutCreatedEnquiriesInput>
+}
+
+export type UserUpdateWithoutCreatedEnquiriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCreatedEnquiriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutCreatedCustomerPosInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutCreatedCustomerPosInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutCreatedCustomerPosInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedCustomerPosInput, Prisma.UserUncheckedCreateWithoutCreatedCustomerPosInput>
+}
+
+export type UserUpsertWithoutCreatedCustomerPosInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCreatedCustomerPosInput, Prisma.UserUncheckedUpdateWithoutCreatedCustomerPosInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedCustomerPosInput, Prisma.UserUncheckedCreateWithoutCreatedCustomerPosInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCreatedCustomerPosInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCreatedCustomerPosInput, Prisma.UserUncheckedUpdateWithoutCreatedCustomerPosInput>
+}
+
+export type UserUpdateWithoutCreatedCustomerPosInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCreatedCustomerPosInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutLeaveRequestsInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutLeaveRequestsInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutLeaveRequestsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutLeaveRequestsInput, Prisma.UserUncheckedCreateWithoutLeaveRequestsInput>
+}
+
+export type UserCreateWithoutLeaveApprovalsInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutLeaveApprovalsInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutLeaveApprovalsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutLeaveApprovalsInput, Prisma.UserUncheckedCreateWithoutLeaveApprovalsInput>
+}
+
+export type UserUpsertWithoutLeaveRequestsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutLeaveRequestsInput, Prisma.UserUncheckedUpdateWithoutLeaveRequestsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutLeaveRequestsInput, Prisma.UserUncheckedCreateWithoutLeaveRequestsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutLeaveRequestsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutLeaveRequestsInput, Prisma.UserUncheckedUpdateWithoutLeaveRequestsInput>
+}
+
+export type UserUpdateWithoutLeaveRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutLeaveRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserUpsertWithoutLeaveApprovalsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutLeaveApprovalsInput, Prisma.UserUncheckedUpdateWithoutLeaveApprovalsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutLeaveApprovalsInput, Prisma.UserUncheckedCreateWithoutLeaveApprovalsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutLeaveApprovalsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutLeaveApprovalsInput, Prisma.UserUncheckedUpdateWithoutLeaveApprovalsInput>
+}
+
+export type UserUpdateWithoutLeaveApprovalsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutLeaveApprovalsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateManyDepartmentInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  orgRoleId?: string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type UserUpdateWithoutDepartmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutDepartmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateManyWithoutDepartmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type UserCreateManyOrgRoleInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type UserUpdateWithoutOrgRoleInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutOrgRoleInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateManyWithoutOrgRoleInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -3534,9 +7404,17 @@ export type UserCountOutputType = {
   quotationComments: number
   quotationApprovalsRequested: number
   quotationApprovalsGiven: number
+  userBranches: number
   submittedExpenses: number
   approvedExpenses: number
   approvalGivenExpenses: number
+  createdPurchaseOrders: number
+  approvedPurchaseOrders: number
+  leaveRequests: number
+  leaveApprovals: number
+  createdEnquiries: number
+  createdCustomerPos: number
+  permissionOverrides: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3552,9 +7430,17 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   quotationComments?: boolean | UserCountOutputTypeCountQuotationCommentsArgs
   quotationApprovalsRequested?: boolean | UserCountOutputTypeCountQuotationApprovalsRequestedArgs
   quotationApprovalsGiven?: boolean | UserCountOutputTypeCountQuotationApprovalsGivenArgs
+  userBranches?: boolean | UserCountOutputTypeCountUserBranchesArgs
   submittedExpenses?: boolean | UserCountOutputTypeCountSubmittedExpensesArgs
   approvedExpenses?: boolean | UserCountOutputTypeCountApprovedExpensesArgs
   approvalGivenExpenses?: boolean | UserCountOutputTypeCountApprovalGivenExpensesArgs
+  createdPurchaseOrders?: boolean | UserCountOutputTypeCountCreatedPurchaseOrdersArgs
+  approvedPurchaseOrders?: boolean | UserCountOutputTypeCountApprovedPurchaseOrdersArgs
+  leaveRequests?: boolean | UserCountOutputTypeCountLeaveRequestsArgs
+  leaveApprovals?: boolean | UserCountOutputTypeCountLeaveApprovalsArgs
+  createdEnquiries?: boolean | UserCountOutputTypeCountCreatedEnquiriesArgs
+  createdCustomerPos?: boolean | UserCountOutputTypeCountCreatedCustomerPosArgs
+  permissionOverrides?: boolean | UserCountOutputTypeCountPermissionOverridesArgs
 }
 
 /**
@@ -3654,6 +7540,13 @@ export type UserCountOutputTypeCountQuotationApprovalsGivenArgs<ExtArgs extends 
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountUserBranchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserBranchWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountSubmittedExpensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ExpenseReportWhereInput
 }
@@ -3670,6 +7563,55 @@ export type UserCountOutputTypeCountApprovedExpensesArgs<ExtArgs extends runtime
  */
 export type UserCountOutputTypeCountApprovalGivenExpensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ExpenseReportWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCreatedPurchaseOrdersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PurchaseOrderWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountApprovedPurchaseOrdersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PurchaseOrderWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountLeaveRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LeaveRequestWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountLeaveApprovalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LeaveRequestWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCreatedEnquiriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PurchaseEnquiryWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCreatedCustomerPosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CustomerPurchaseOrderWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPermissionOverridesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ActorPermissionOverrideWhereInput
 }
 
 
@@ -3689,11 +7631,21 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: boolean
+  orgRoleId?: boolean
   dob?: boolean
   isActive?: boolean
   tokenVersion?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: boolean
+  mfaPendingSecretEncrypted?: boolean
+  mfaBackupCodesJson?: boolean
+  mfaEnabledAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  department?: boolean | Prisma.User$departmentArgs<ExtArgs>
+  orgRole?: boolean | Prisma.User$orgRoleArgs<ExtArgs>
   createdTickets?: boolean | Prisma.User$createdTicketsArgs<ExtArgs>
   assignedTickets?: boolean | Prisma.User$assignedTicketsArgs<ExtArgs>
   ticketAssignments?: boolean | Prisma.User$ticketAssignmentsArgs<ExtArgs>
@@ -3706,9 +7658,17 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   quotationComments?: boolean | Prisma.User$quotationCommentsArgs<ExtArgs>
   quotationApprovalsRequested?: boolean | Prisma.User$quotationApprovalsRequestedArgs<ExtArgs>
   quotationApprovalsGiven?: boolean | Prisma.User$quotationApprovalsGivenArgs<ExtArgs>
+  userBranches?: boolean | Prisma.User$userBranchesArgs<ExtArgs>
   submittedExpenses?: boolean | Prisma.User$submittedExpensesArgs<ExtArgs>
   approvedExpenses?: boolean | Prisma.User$approvedExpensesArgs<ExtArgs>
   approvalGivenExpenses?: boolean | Prisma.User$approvalGivenExpensesArgs<ExtArgs>
+  createdPurchaseOrders?: boolean | Prisma.User$createdPurchaseOrdersArgs<ExtArgs>
+  approvedPurchaseOrders?: boolean | Prisma.User$approvedPurchaseOrdersArgs<ExtArgs>
+  leaveRequests?: boolean | Prisma.User$leaveRequestsArgs<ExtArgs>
+  leaveApprovals?: boolean | Prisma.User$leaveApprovalsArgs<ExtArgs>
+  createdEnquiries?: boolean | Prisma.User$createdEnquiriesArgs<ExtArgs>
+  createdCustomerPos?: boolean | Prisma.User$createdCustomerPosArgs<ExtArgs>
+  permissionOverrides?: boolean | Prisma.User$permissionOverridesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -3728,11 +7688,21 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: boolean
+  orgRoleId?: boolean
   dob?: boolean
   isActive?: boolean
   tokenVersion?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: boolean
+  mfaPendingSecretEncrypted?: boolean
+  mfaBackupCodesJson?: boolean
+  mfaEnabledAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  department?: boolean | Prisma.User$departmentArgs<ExtArgs>
+  orgRole?: boolean | Prisma.User$orgRoleArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -3751,11 +7721,21 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: boolean
+  orgRoleId?: boolean
   dob?: boolean
   isActive?: boolean
   tokenVersion?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: boolean
+  mfaPendingSecretEncrypted?: boolean
+  mfaBackupCodesJson?: boolean
+  mfaEnabledAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  department?: boolean | Prisma.User$departmentArgs<ExtArgs>
+  orgRole?: boolean | Prisma.User$orgRoleArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectScalar = {
@@ -3774,15 +7754,25 @@ export type UserSelectScalar = {
   quotationCanExport?: boolean
   quotationCanDelete?: boolean
   quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: boolean
+  orgRoleId?: boolean
   dob?: boolean
   isActive?: boolean
   tokenVersion?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: boolean
+  mfaPendingSecretEncrypted?: boolean
+  mfaBackupCodesJson?: boolean
+  mfaEnabledAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "phone" | "passwordHash" | "role" | "superAdminLevel" | "isSystemAdmin" | "designation" | "quotationCanCreate" | "quotationCanEdit" | "quotationCanApprove" | "quotationCanExport" | "quotationCanDelete" | "quotationViewOnly" | "dob" | "isActive" | "tokenVersion" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "phone" | "passwordHash" | "role" | "superAdminLevel" | "isSystemAdmin" | "designation" | "quotationCanCreate" | "quotationCanEdit" | "quotationCanApprove" | "quotationCanExport" | "quotationCanDelete" | "quotationViewOnly" | "canViewAllBranches" | "departmentId" | "orgRoleId" | "dob" | "isActive" | "tokenVersion" | "mfaEnabled" | "totpSecretEncrypted" | "mfaPendingSecretEncrypted" | "mfaBackupCodesJson" | "mfaEnabledAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  department?: boolean | Prisma.User$departmentArgs<ExtArgs>
+  orgRole?: boolean | Prisma.User$orgRoleArgs<ExtArgs>
   createdTickets?: boolean | Prisma.User$createdTicketsArgs<ExtArgs>
   assignedTickets?: boolean | Prisma.User$assignedTicketsArgs<ExtArgs>
   ticketAssignments?: boolean | Prisma.User$ticketAssignmentsArgs<ExtArgs>
@@ -3795,17 +7785,33 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   quotationComments?: boolean | Prisma.User$quotationCommentsArgs<ExtArgs>
   quotationApprovalsRequested?: boolean | Prisma.User$quotationApprovalsRequestedArgs<ExtArgs>
   quotationApprovalsGiven?: boolean | Prisma.User$quotationApprovalsGivenArgs<ExtArgs>
+  userBranches?: boolean | Prisma.User$userBranchesArgs<ExtArgs>
   submittedExpenses?: boolean | Prisma.User$submittedExpensesArgs<ExtArgs>
   approvedExpenses?: boolean | Prisma.User$approvedExpensesArgs<ExtArgs>
   approvalGivenExpenses?: boolean | Prisma.User$approvalGivenExpensesArgs<ExtArgs>
+  createdPurchaseOrders?: boolean | Prisma.User$createdPurchaseOrdersArgs<ExtArgs>
+  approvedPurchaseOrders?: boolean | Prisma.User$approvedPurchaseOrdersArgs<ExtArgs>
+  leaveRequests?: boolean | Prisma.User$leaveRequestsArgs<ExtArgs>
+  leaveApprovals?: boolean | Prisma.User$leaveApprovalsArgs<ExtArgs>
+  createdEnquiries?: boolean | Prisma.User$createdEnquiriesArgs<ExtArgs>
+  createdCustomerPos?: boolean | Prisma.User$createdCustomerPosArgs<ExtArgs>
+  permissionOverrides?: boolean | Prisma.User$permissionOverridesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type UserIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  department?: boolean | Prisma.User$departmentArgs<ExtArgs>
+  orgRole?: boolean | Prisma.User$orgRoleArgs<ExtArgs>
+}
+export type UserIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  department?: boolean | Prisma.User$departmentArgs<ExtArgs>
+  orgRole?: boolean | Prisma.User$orgRoleArgs<ExtArgs>
+}
 
 export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "User"
   objects: {
+    department: Prisma.$DepartmentPayload<ExtArgs> | null
+    orgRole: Prisma.$OrgRolePayload<ExtArgs> | null
     createdTickets: Prisma.$TicketPayload<ExtArgs>[]
     assignedTickets: Prisma.$TicketPayload<ExtArgs>[]
     ticketAssignments: Prisma.$TicketAssignmentPayload<ExtArgs>[]
@@ -3818,9 +7824,17 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     quotationComments: Prisma.$QuotationCommentPayload<ExtArgs>[]
     quotationApprovalsRequested: Prisma.$QuotationApprovalPayload<ExtArgs>[]
     quotationApprovalsGiven: Prisma.$QuotationApprovalPayload<ExtArgs>[]
+    userBranches: Prisma.$UserBranchPayload<ExtArgs>[]
     submittedExpenses: Prisma.$ExpenseReportPayload<ExtArgs>[]
     approvedExpenses: Prisma.$ExpenseReportPayload<ExtArgs>[]
     approvalGivenExpenses: Prisma.$ExpenseReportPayload<ExtArgs>[]
+    createdPurchaseOrders: Prisma.$PurchaseOrderPayload<ExtArgs>[]
+    approvedPurchaseOrders: Prisma.$PurchaseOrderPayload<ExtArgs>[]
+    leaveRequests: Prisma.$LeaveRequestPayload<ExtArgs>[]
+    leaveApprovals: Prisma.$LeaveRequestPayload<ExtArgs>[]
+    createdEnquiries: Prisma.$PurchaseEnquiryPayload<ExtArgs>[]
+    createdCustomerPos: Prisma.$CustomerPurchaseOrderPayload<ExtArgs>[]
+    permissionOverrides: Prisma.$ActorPermissionOverridePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3838,9 +7852,17 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     quotationCanExport: boolean
     quotationCanDelete: boolean
     quotationViewOnly: boolean
+    canViewAllBranches: boolean
+    departmentId: string | null
+    orgRoleId: string | null
     dob: Date | null
     isActive: boolean
     tokenVersion: number
+    mfaEnabled: boolean
+    totpSecretEncrypted: string | null
+    mfaPendingSecretEncrypted: string | null
+    mfaBackupCodesJson: string | null
+    mfaEnabledAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["user"]>
@@ -4237,6 +8259,8 @@ readonly fields: UserFieldRefs;
  */
 export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  department<T extends Prisma.User$departmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$departmentArgs<ExtArgs>>): Prisma.Prisma__DepartmentClient<runtime.Types.Result.GetResult<Prisma.$DepartmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  orgRole<T extends Prisma.User$orgRoleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$orgRoleArgs<ExtArgs>>): Prisma.Prisma__OrgRoleClient<runtime.Types.Result.GetResult<Prisma.$OrgRolePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   createdTickets<T extends Prisma.User$createdTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignedTickets<T extends Prisma.User$assignedTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ticketAssignments<T extends Prisma.User$ticketAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ticketAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4249,9 +8273,17 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   quotationComments<T extends Prisma.User$quotationCommentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$quotationCommentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuotationCommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   quotationApprovalsRequested<T extends Prisma.User$quotationApprovalsRequestedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$quotationApprovalsRequestedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuotationApprovalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   quotationApprovalsGiven<T extends Prisma.User$quotationApprovalsGivenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$quotationApprovalsGivenArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuotationApprovalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  userBranches<T extends Prisma.User$userBranchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$userBranchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserBranchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   submittedExpenses<T extends Prisma.User$submittedExpensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$submittedExpensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   approvedExpenses<T extends Prisma.User$approvedExpensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$approvedExpensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   approvalGivenExpenses<T extends Prisma.User$approvalGivenExpensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$approvalGivenExpensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdPurchaseOrders<T extends Prisma.User$createdPurchaseOrdersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdPurchaseOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  approvedPurchaseOrders<T extends Prisma.User$approvedPurchaseOrdersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$approvedPurchaseOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  leaveRequests<T extends Prisma.User$leaveRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$leaveRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  leaveApprovals<T extends Prisma.User$leaveApprovalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$leaveApprovalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdEnquiries<T extends Prisma.User$createdEnquiriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdEnquiriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseEnquiryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdCustomerPos<T extends Prisma.User$createdCustomerPosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdCustomerPosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerPurchaseOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  permissionOverrides<T extends Prisma.User$permissionOverridesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$permissionOverridesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActorPermissionOverridePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4296,9 +8328,17 @@ export interface UserFieldRefs {
   readonly quotationCanExport: Prisma.FieldRef<"User", 'Boolean'>
   readonly quotationCanDelete: Prisma.FieldRef<"User", 'Boolean'>
   readonly quotationViewOnly: Prisma.FieldRef<"User", 'Boolean'>
+  readonly canViewAllBranches: Prisma.FieldRef<"User", 'Boolean'>
+  readonly departmentId: Prisma.FieldRef<"User", 'String'>
+  readonly orgRoleId: Prisma.FieldRef<"User", 'String'>
   readonly dob: Prisma.FieldRef<"User", 'DateTime'>
   readonly isActive: Prisma.FieldRef<"User", 'Boolean'>
   readonly tokenVersion: Prisma.FieldRef<"User", 'Int'>
+  readonly mfaEnabled: Prisma.FieldRef<"User", 'Boolean'>
+  readonly totpSecretEncrypted: Prisma.FieldRef<"User", 'String'>
+  readonly mfaPendingSecretEncrypted: Prisma.FieldRef<"User", 'String'>
+  readonly mfaBackupCodesJson: Prisma.FieldRef<"User", 'String'>
+  readonly mfaEnabledAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
 }
@@ -4555,6 +8595,10 @@ export type UserCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions
    */
   data: Prisma.UserCreateManyInput | Prisma.UserCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -4625,6 +8669,10 @@ export type UserUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many Users to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -4691,6 +8739,44 @@ export type UserDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Limit how many Users to delete.
    */
   limit?: number
+}
+
+/**
+ * User.department
+ */
+export type User$departmentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Department
+   */
+  select?: Prisma.DepartmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Department
+   */
+  omit?: Prisma.DepartmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DepartmentInclude<ExtArgs> | null
+  where?: Prisma.DepartmentWhereInput
+}
+
+/**
+ * User.orgRole
+ */
+export type User$orgRoleArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OrgRole
+   */
+  select?: Prisma.OrgRoleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OrgRole
+   */
+  omit?: Prisma.OrgRoleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrgRoleInclude<ExtArgs> | null
+  where?: Prisma.OrgRoleWhereInput
 }
 
 /**
@@ -4982,6 +9068,30 @@ export type User$quotationApprovalsGivenArgs<ExtArgs extends runtime.Types.Exten
 }
 
 /**
+ * User.userBranches
+ */
+export type User$userBranchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserBranch
+   */
+  select?: Prisma.UserBranchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserBranch
+   */
+  omit?: Prisma.UserBranchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserBranchInclude<ExtArgs> | null
+  where?: Prisma.UserBranchWhereInput
+  orderBy?: Prisma.UserBranchOrderByWithRelationInput | Prisma.UserBranchOrderByWithRelationInput[]
+  cursor?: Prisma.UserBranchWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserBranchScalarFieldEnum | Prisma.UserBranchScalarFieldEnum[]
+}
+
+/**
  * User.submittedExpenses
  */
 export type User$submittedExpensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -5051,6 +9161,174 @@ export type User$approvalGivenExpensesArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.ExpenseReportScalarFieldEnum | Prisma.ExpenseReportScalarFieldEnum[]
+}
+
+/**
+ * User.createdPurchaseOrders
+ */
+export type User$createdPurchaseOrdersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PurchaseOrder
+   */
+  select?: Prisma.PurchaseOrderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PurchaseOrder
+   */
+  omit?: Prisma.PurchaseOrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PurchaseOrderInclude<ExtArgs> | null
+  where?: Prisma.PurchaseOrderWhereInput
+  orderBy?: Prisma.PurchaseOrderOrderByWithRelationInput | Prisma.PurchaseOrderOrderByWithRelationInput[]
+  cursor?: Prisma.PurchaseOrderWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PurchaseOrderScalarFieldEnum | Prisma.PurchaseOrderScalarFieldEnum[]
+}
+
+/**
+ * User.approvedPurchaseOrders
+ */
+export type User$approvedPurchaseOrdersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PurchaseOrder
+   */
+  select?: Prisma.PurchaseOrderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PurchaseOrder
+   */
+  omit?: Prisma.PurchaseOrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PurchaseOrderInclude<ExtArgs> | null
+  where?: Prisma.PurchaseOrderWhereInput
+  orderBy?: Prisma.PurchaseOrderOrderByWithRelationInput | Prisma.PurchaseOrderOrderByWithRelationInput[]
+  cursor?: Prisma.PurchaseOrderWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PurchaseOrderScalarFieldEnum | Prisma.PurchaseOrderScalarFieldEnum[]
+}
+
+/**
+ * User.leaveRequests
+ */
+export type User$leaveRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LeaveRequest
+   */
+  select?: Prisma.LeaveRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LeaveRequest
+   */
+  omit?: Prisma.LeaveRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LeaveRequestInclude<ExtArgs> | null
+  where?: Prisma.LeaveRequestWhereInput
+  orderBy?: Prisma.LeaveRequestOrderByWithRelationInput | Prisma.LeaveRequestOrderByWithRelationInput[]
+  cursor?: Prisma.LeaveRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LeaveRequestScalarFieldEnum | Prisma.LeaveRequestScalarFieldEnum[]
+}
+
+/**
+ * User.leaveApprovals
+ */
+export type User$leaveApprovalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LeaveRequest
+   */
+  select?: Prisma.LeaveRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LeaveRequest
+   */
+  omit?: Prisma.LeaveRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LeaveRequestInclude<ExtArgs> | null
+  where?: Prisma.LeaveRequestWhereInput
+  orderBy?: Prisma.LeaveRequestOrderByWithRelationInput | Prisma.LeaveRequestOrderByWithRelationInput[]
+  cursor?: Prisma.LeaveRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LeaveRequestScalarFieldEnum | Prisma.LeaveRequestScalarFieldEnum[]
+}
+
+/**
+ * User.createdEnquiries
+ */
+export type User$createdEnquiriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PurchaseEnquiry
+   */
+  select?: Prisma.PurchaseEnquirySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PurchaseEnquiry
+   */
+  omit?: Prisma.PurchaseEnquiryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PurchaseEnquiryInclude<ExtArgs> | null
+  where?: Prisma.PurchaseEnquiryWhereInput
+  orderBy?: Prisma.PurchaseEnquiryOrderByWithRelationInput | Prisma.PurchaseEnquiryOrderByWithRelationInput[]
+  cursor?: Prisma.PurchaseEnquiryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PurchaseEnquiryScalarFieldEnum | Prisma.PurchaseEnquiryScalarFieldEnum[]
+}
+
+/**
+ * User.createdCustomerPos
+ */
+export type User$createdCustomerPosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CustomerPurchaseOrder
+   */
+  select?: Prisma.CustomerPurchaseOrderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CustomerPurchaseOrder
+   */
+  omit?: Prisma.CustomerPurchaseOrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CustomerPurchaseOrderInclude<ExtArgs> | null
+  where?: Prisma.CustomerPurchaseOrderWhereInput
+  orderBy?: Prisma.CustomerPurchaseOrderOrderByWithRelationInput | Prisma.CustomerPurchaseOrderOrderByWithRelationInput[]
+  cursor?: Prisma.CustomerPurchaseOrderWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CustomerPurchaseOrderScalarFieldEnum | Prisma.CustomerPurchaseOrderScalarFieldEnum[]
+}
+
+/**
+ * User.permissionOverrides
+ */
+export type User$permissionOverridesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ActorPermissionOverride
+   */
+  select?: Prisma.ActorPermissionOverrideSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ActorPermissionOverride
+   */
+  omit?: Prisma.ActorPermissionOverrideOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ActorPermissionOverrideInclude<ExtArgs> | null
+  where?: Prisma.ActorPermissionOverrideWhereInput
+  orderBy?: Prisma.ActorPermissionOverrideOrderByWithRelationInput | Prisma.ActorPermissionOverrideOrderByWithRelationInput[]
+  cursor?: Prisma.ActorPermissionOverrideWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ActorPermissionOverrideScalarFieldEnum | Prisma.ActorPermissionOverrideScalarFieldEnum[]
 }
 
 /**

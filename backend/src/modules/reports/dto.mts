@@ -98,6 +98,7 @@ export const TechReportQueryDto = z
     technicianId: z.string().cuid().optional(),
     city: z.string().min(1).max(100).optional(),
     search: z.string().min(1).max(100).optional(),
+    branchId: z.string().trim().optional(),
     page: positiveInt(1),
     limit: positiveInt(20),
   })
@@ -115,7 +116,8 @@ export type TechReportQueryDtoType = z.infer<typeof TechReportQueryDto>;
     from:   z.coerce.date().optional(),
     to:     z.coerce.date().optional(),
     date:   z.string().optional(),
-    city:   z.string().optional(),   // ← ADD THIS — enables location filter
+    city:   z.string().optional(),
+    branchId: z.string().trim().optional(),
   })
   .refine((d) => !(d.from && d.to && d.from > d.to), {
     message: "'from' must be before 'to'",
@@ -135,6 +137,7 @@ export const CustomerReportQueryDto = z
     city: z.string().min(1).max(100).optional(),
     search: z.string().min(1).max(100).optional(),
     categoryId: z.string().cuid().optional(),
+    branchId: z.string().trim().optional(),
     page: positiveInt(1),
     limit: positiveInt(20),
   })
@@ -144,3 +147,10 @@ export const CustomerReportQueryDto = z
   });
 
 export type CustomerReportQueryDtoType = z.infer<typeof CustomerReportQueryDto>;
+
+export const PerformanceCockpitQueryDto = z.object({
+  branchId: z.string().min(1).optional(),
+});
+export type PerformanceCockpitQueryDtoType = z.infer<
+  typeof PerformanceCockpitQueryDto
+>;

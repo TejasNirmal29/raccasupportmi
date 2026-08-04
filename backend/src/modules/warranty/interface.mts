@@ -5,7 +5,12 @@ export interface IWarranty {
   warrantyNo: string;
   status: WarrantyStatus;
   customerId: string;
-  customer: { id: string; customerId: string; companyName: string };
+  customer: {
+    id: string;
+    customerId: string;
+    companyName: string;
+    homeBranchId?: string | null;
+  };
   productCategoryId: string;
   productCategory: { id: string; name: string };
   serialNumber: string;
@@ -32,6 +37,11 @@ export interface WarrantyFilters {
   status?: WarrantyStatus;
   fromDate?: Date;
   toDate?: Date;
+  /** From resolveHomeBranchFilter — scopes via customer.homeBranchId. */
+  homeBranchFilter?:
+    | { homeBranchId: string }
+    | { homeBranchId: { in: string[] } }
+    | Record<string, never>;
 }
 
 export interface PaginatedWarranties {

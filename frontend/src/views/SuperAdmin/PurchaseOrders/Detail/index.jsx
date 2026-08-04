@@ -1,0 +1,443 @@
+import React, { useState } from "react";
+import {
+  Descriptions,
+  Button,
+  Space,
+  Tag,
+  Table,
+  Card,
+  Row,
+  Col,
+  Typography,
+  Modal,
+  Form,
+  Input,
+} from "antd";
+import {
+  EditOutlined,
+  DeleteOutlined,
+  SendOutlined,
+  CheckCircleOutlined,
+  CloseCircleOutlined,
+  InboxOutlined,
+} from "@ant-design/icons";
+import { useNavigate, useParams } from "react-router-dom";
+import AppLayout from "@layouts/index";
+import PageShell from "@layouts/PageShell";
+import { useNotifier } from "@components/NotificationProvider";
+import Helpers from "@helpers/common";
+import useModulePermission, { MODULE } from "@hooks/useModulePermission";
+import { PageLoading, PageEmpty } from "@components/PageStates";
+import PageActionBar from "@components/PageActionBar";
+import {
+  useGetPurchaseOrderByIdQuery,
+  useDeletePurchaseOrderMutation,
+  useSubmitPurchaseOrderMutation,
+  useApprovePurchaseOrderMutation,
+  useRejectPurchaseOrderMutation,
+  useReceivePurchaseOrderMutation,
+} from "@redux/api/purchaseOrderApi";
+import {
+  PO_STATUS_COLORS,
+  formatPoCurrency,
+  formatPoDate,
+  isPoEditable,
+  isPoDeletable,
+} from "../purchaseOrderUtils";
+import PurchaseOrderExportButtons from "../PurchaseOrderExportButtons";
+const { Text, Paragraph } = Typography;
+const { TextArea } = Input;
+const BRAND = "#701a40";
+
+function TransitionModal({ open, title, okText, danger, loading, onOk, onCancel }) {
+  const [form] = Form.useForm();
+  const handleOk = async () => {
+    const values = await form.validateFields();
+    onOk(values.notes);
+    form.resetFields();
+  };
+  return (
+    <Modal
+      open={open}
+      title={title}
+      okText={okText}
+      okButtonProps={{ danger, loading }}
+      onOk={handleOk}
+      onCancel={() => {
+        form.resetFields();
+        onCancel();
+      }}
+      destroyOnClose
+    >
+      <Form form={form} layout="vertical" style={{ marginTop: 16 }}>
+        <Form.Item name="notes" label="Notes (optional)">
+          <TextArea rows={3} />
+        </Form.Item>
+      </Form>
+    </Modal>
+  );
+}
+
+export default function PurchaseOrderDetail() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const notify = useNotifier();
+  const [modal, contextHolder] = Modal.useModal();
+  const [transition, setTransition] = useState(null); // "submit" | "approve" | "reject"
+  const { can, isSystemAdmin } = useModulePermission();
+  const canEditModule = can(MODULE.PURCHASE_ORDERS, "edit");
+  const canApproveModule = can(MODULE.PURCHASE_ORDERS, "approve");
+  const canViewModule = can(MODULE.PURCHASE_ORDERS, "view");
+
+  const { data: response, isLoading } = useGetPurchaseOrderByIdQuery(id, {
+    skip: !id,
+  });
+  const [deletePurchaseOrder, { isLoading: deleting }] =
+    useDeletePurchaseOrderMutation();
+  const [submitPurchaseOrder, { isLoading: submitting }] =
+    useSubmitPurchaseOrderMutation();
+  const [approvePurchaseOrder, { isLoading: approving }] =
+    useApprovePurchaseOrderMutation();
+  const [rejectPurchaseOrder, { isLoading: rejecting }] =
+    useRejectPurchaseOrderMutation();
+  const [receivePurchaseOrder, { isLoading: receiving }] =
+    useReceivePurchaseOrderMutation();
+
+  const po = response?.data;
+
+  const handleDelete = async () => {
+    try {
+      await deletePurchaseOrder(id).unwrap();
+      notify("success", { message: "Purchase order deleted" });
+      navigate("/super-admin/purchase-orders");
+    } catch (err) {
+      notify("error", {
+        message: "Delete failed",
+        description: Helpers.errorHandler(err),
+      });
+    }
+  };
+
+  const confirmDelete = () => {
+    modal.confirm({
+      title: "Delete purchase order?",
+      content: `This will soft-delete ${po?.poNo ?? "this purchase order"}. It can no longer be edited or approved.`,
+      okText: "Delete",
+      okButtonProps: { danger: true },
+      onOk: handleDelete,
+    });
+  };
+
+  const handleTransition = async (notes) => {
+    try {
+      if (transition === "submit") {
+        await submitPurchaseOrder({ id, notes }).unwrap();
+        notify("success", { message: "Purchase order submitted" });
+      } else if (transition === "approve") {
+        await approvePurchaseOrder({ id, notes }).unwrap();
+        notify("success", { message: "Purchase order approved" });
+      } else if (transition === "reject") {
+        await rejectPurchaseOrder({ id, notes }).unwrap();
+        notify("success", { message: "Purchase order rejected" });
+      } else if (transition === "receive") {
+        const res = await receivePurchaseOrder({ id, notes }).unwrap();
+        const received = res?.data?.received?.length ?? 0;
+        const skipped = res?.data?.skipped?.length ?? 0;
+        notify("success", {
+          message: "Goods received",
+          description: `${received} line(s) received${skipped ? `, ${skipped} skipped` : ""}`,
+        });
+      }
+      setTransition(null);
+    } catch (err) {
+      notify("error", {
+        message: "Action failed",
+        description: Helpers.errorHandler(err),
+      });
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <AppLayout>
+        <PageShell
+          title="Purchase Order"
+          subtitle="Loading..."
+          roleTag="Purchasing"
+          backPath="/super-admin/purchase-orders"
+        >
+          <PageLoading tip="Loading purchase order…" />
+        </PageShell>
+      </AppLayout>
+    );
+  }
+
+  if (!po) {
+    return (
+      <AppLayout>
+        <PageShell
+          title="Purchase Order"
+          subtitle="Not found"
+          roleTag="Purchasing"
+          backPath="/super-admin/purchase-orders"
+        >
+          <PageEmpty
+            title="Purchase order not found"
+            description="This purchase order could not be loaded."
+            actionLabel="Back to list"
+            onAction={() => navigate("/super-admin/purchase-orders")}
+          />
+        </PageShell>
+      </AppLayout>
+    );
+  }
+
+  const isDraft = po.status === "DRAFT";
+  const isSent = po.status === "SENT";
+  const canEdit = canEditModule && isPoEditable(po.status);
+  const canDelete = isSystemAdmin && isPoDeletable(po.status);
+  const canReceive =
+    canEditModule &&
+    !po.receivedAt &&
+    (po.status === "SENT" || po.status === "ACCEPTED");
+
+  return (
+    <AppLayout>
+      <PageShell
+        title={po.poNo}
+        subtitle={po.vendor?.name || "Purchase order details"}
+        roleTag="Purchasing"
+        backPath="/super-admin/purchase-orders"
+        extra={
+          <PageActionBar>
+            {canViewModule && (
+              <PurchaseOrderExportButtons
+                poId={po.id}
+                poNo={po.poNo}
+                vendorName={po.vendor?.name}
+                issueDate={po.issueDate}
+              />
+            )}
+            {canEdit && (
+              <Button
+                icon={<EditOutlined />}
+                aria-label="Edit purchase order"
+                onClick={() => navigate(`/super-admin/purchase-orders/${id}/edit`)}
+              >
+                Edit
+              </Button>
+            )}
+            {isDraft && canEditModule && (
+              <Button
+                type="primary"
+                icon={<SendOutlined />}
+                style={{ background: BRAND, borderColor: BRAND }}
+                loading={submitting}
+                aria-label="Submit purchase order"
+                onClick={() => setTransition("submit")}
+              >
+                Submit
+              </Button>
+            )}
+            {canDelete && (
+              <Button
+                danger
+                icon={<DeleteOutlined />}
+                loading={deleting}
+                aria-label="Delete purchase order"
+                onClick={confirmDelete}
+              >
+                Delete
+              </Button>
+            )}
+            {isSent && canApproveModule && (
+              <>
+                <Button
+                  type="primary"
+                  icon={<CheckCircleOutlined />}
+                  style={{ background: "#16a34a", borderColor: "#16a34a" }}
+                  loading={approving}
+                  aria-label="Approve purchase order"
+                  onClick={() => setTransition("approve")}
+                >
+                  Approve
+                </Button>
+                <Button
+                  danger
+                  icon={<CloseCircleOutlined />}
+                  loading={rejecting}
+                  aria-label="Reject purchase order"
+                  onClick={() => setTransition("reject")}
+                >
+                  Reject
+                </Button>
+              </>
+            )}
+            {canReceive && (
+              <Button
+                type="primary"
+                icon={<InboxOutlined />}
+                style={{ background: "#0f766e", borderColor: "#0f766e" }}
+                loading={receiving}
+                aria-label="Receive goods"
+                onClick={() => setTransition("receive")}
+              >
+                Receive goods
+              </Button>
+            )}
+          </PageActionBar>
+        }
+      >
+        {contextHolder}
+
+        <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
+          <Col xs={24} sm={8}>
+            <Card size="small">
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                Status
+              </Text>
+              <div>
+                <Tag color={PO_STATUS_COLORS[po.status] ?? "default"} style={{ marginTop: 4 }}>
+                  {po.status}
+                </Tag>
+              </div>
+            </Card>
+          </Col>
+          <Col xs={24} sm={8}>
+            <Card size="small">
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                Grand Total
+              </Text>
+              <div>
+                <Text strong style={{ fontSize: 18, color: BRAND }}>
+                  {formatPoCurrency(po.grandTotal)}
+                </Text>
+              </div>
+            </Card>
+          </Col>
+          <Col xs={24} sm={8}>
+            <Card size="small">
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                Branch
+              </Text>
+              <div>
+                <Text strong>{po.branch?.name || "—"}</Text>
+              </div>
+            </Card>
+          </Col>
+        </Row>
+
+        <Card title="Order Details" bordered={false} style={{ borderRadius: 12, marginBottom: 16 }}>
+          <Descriptions column={{ xs: 1, sm: 2, md: 3 }} bordered size="small">
+            <Descriptions.Item label="Vendor">{po.vendor?.name || "—"}</Descriptions.Item>
+            <Descriptions.Item label="Issue Date">{formatPoDate(po.issueDate)}</Descriptions.Item>
+            <Descriptions.Item label="Valid Until">{formatPoDate(po.validUntil)}</Descriptions.Item>
+            <Descriptions.Item label="Place of Supply">{po.placeOfSupply || "—"}</Descriptions.Item>
+            <Descriptions.Item label="Source Quotation">
+              {po.sourceQuotation?.quoteNo || "—"}
+            </Descriptions.Item>
+            <Descriptions.Item label="Interstate">
+              {po.isInterState ? "Yes (IGST)" : "No (CGST + SGST)"}
+            </Descriptions.Item>
+            <Descriptions.Item label="Company Address" span={3}>
+              <Paragraph style={{ marginBottom: 0 }}>
+                {[
+                  po.billingCompanyName,
+                  po.billingContactName,
+                  po.billingPhone,
+                  po.billingAddress,
+                  po.billingCity,
+                  po.billingState,
+                  po.billingPincode,
+                  po.billingGstNumber ? `GSTIN: ${po.billingGstNumber}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(", ") || "—"}
+              </Paragraph>
+            </Descriptions.Item>
+            <Descriptions.Item label="Notes" span={3}>
+              {po.notes || "—"}
+            </Descriptions.Item>
+          </Descriptions>
+        </Card>
+
+        <Card title="Line Items" bordered={false} style={{ borderRadius: 12, marginBottom: 16 }}>
+          <Table
+            size="small"
+            rowKey="id"
+            dataSource={po.lineItems ?? []}
+            pagination={false}
+            scroll={{ x: 800 }}
+            columns={[
+              { title: "Description", dataIndex: "description" },
+              { title: "HSN/SAC", dataIndex: "hsnSac", width: 100 },
+              { title: "Qty", dataIndex: "quantity", width: 80 },
+              { title: "UOM", dataIndex: "uom", width: 80 },
+              {
+                title: "Unit Price",
+                dataIndex: "unitPrice",
+                width: 110,
+                render: formatPoCurrency,
+              },
+              { title: "Disc %", dataIndex: "discountPercent", width: 80 },
+              { title: "GST %", dataIndex: "gstRate", width: 80 },
+              {
+                title: "Line Total",
+                dataIndex: "lineTotal",
+                width: 120,
+                render: formatPoCurrency,
+              },
+            ]}
+            summary={() => (
+              <Table.Summary.Row>
+                <Table.Summary.Cell index={0} colSpan={6}>
+                  <Text strong>Totals</Text>
+                </Table.Summary.Cell>
+                <Table.Summary.Cell index={1}>
+                  <Text strong>{formatPoCurrency(po.taxTotal)}</Text>
+                </Table.Summary.Cell>
+                <Table.Summary.Cell index={2}>
+                  <Text strong>{formatPoCurrency(po.grandTotal)}</Text>
+                </Table.Summary.Cell>
+              </Table.Summary.Row>
+            )}
+          />
+        </Card>
+      </PageShell>
+
+      <TransitionModal
+        open={transition === "submit"}
+        title="Submit Purchase Order"
+        okText="Submit"
+        loading={submitting}
+        onOk={handleTransition}
+        onCancel={() => setTransition(null)}
+      />
+      <TransitionModal
+        open={transition === "approve"}
+        title="Approve Purchase Order"
+        okText="Approve"
+        loading={approving}
+        onOk={handleTransition}
+        onCancel={() => setTransition(null)}
+      />
+      <TransitionModal
+        open={transition === "reject"}
+        title="Reject Purchase Order"
+        okText="Reject"
+        danger
+        loading={rejecting}
+        onOk={handleTransition}
+        onCancel={() => setTransition(null)}
+      />
+      <TransitionModal
+        open={transition === "receive"}
+        title="Receive goods"
+        okText="Receive"
+        loading={receiving}
+        onOk={handleTransition}
+        onCancel={() => setTransition(null)}
+      />
+    </AppLayout>
+  );
+}

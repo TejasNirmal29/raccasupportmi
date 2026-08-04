@@ -5,7 +5,12 @@ import JWTService, {
   TokenInvalidAuthError,
 } from "@/lib/jwt.mts";
 import { prisma } from "@/lib/prisma.mts";
-import type { Role, SuperAdminLevel } from "@prisma/client.ts";
+import type { AppModule, Role, SuperAdminLevel } from "@prisma/client.ts";
+import {
+  hasModulePermission,
+  loadPermissionsForActor,
+  type ModuleAction,
+} from "@/lib/module-permissions.mts";
 
 // ─── Augment Express Request ──────────────────────────────────────────────────
 declare global {
@@ -217,6 +222,109 @@ export const requireSystemAdmin = async (
     next(err);
   }
 };
+
+// ─── Module Permission Guard ──────────────────────────────────────────────────
+// Admins + technicians. Technicians are limited to TECH_ALLOWED_MODULES.
+// Deletes always require isSystemAdmin.
+export const requireModulePermission =
+  (module: AppModule, action: ModuleAction) =>
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    const user = (req as AuthRequest).user;
+
+    if (!user) {
+      res.status(401).json({ success: false, message: "Unauthorized" });
+      return;
+    }
+
+    if (user.role !== "SUPER_ADMIN" && user.role !== "TECHNICIAN") {
+      res.status(403).json({
+        success: false,
+        message: `Forbidden: ${action} on ${module}`,
+      });
+      return;
+    }
+
+    if (action === "delete") {
+      if (user.role !== "SUPER_ADMIN") {
+        res.status(403).json({
+          success: false,
+          message: "Forbidden: deletes require system admin",
+        });
+        return;
+      }
+      if (user.isSystemAdmin) {
+        next();
+        return;
+      }
+      try {
+        const dbUser = await prisma.user.findFirst({
+          where: { id: user.id, isActive: true },
+          select: { isSystemAdmin: true },
+        });
+        if (dbUser?.isSystemAdmin) {
+          user.isSystemAdmin = true;
+          next();
+          return;
+        }
+        res.status(403).json({
+          success: false,
+          message: "Forbidden: deletes require system admin",
+        });
+        return;
+      } catch (err) {
+        next(err);
+        return;
+      }
+    }
+
+    if (user.role === "SUPER_ADMIN" && user.isSystemAdmin) {
+      next();
+      return;
+    }
+
+    try {
+      if (user.role === "TECHNICIAN") {
+        const { TECH_ALLOWED_MODULES } = await import(
+          "@/lib/module-permissions.mts"
+        );
+        if (!TECH_ALLOWED_MODULES.has(module)) {
+          res.status(403).json({
+            success: false,
+            message: `Forbidden: technicians cannot access ${module}`,
+          });
+          return;
+        }
+      }
+
+      if (user.role === "SUPER_ADMIN") {
+        const dbUser = await prisma.user.findFirst({
+          where: { id: user.id, isActive: true },
+          select: { isSystemAdmin: true, orgRoleId: true },
+        });
+        if (!dbUser) {
+          res.status(401).json({ success: false, message: "Unauthorized" });
+          return;
+        }
+        if (dbUser.isSystemAdmin || !dbUser.orgRoleId) {
+          next();
+          return;
+        }
+      }
+
+      const perms = await loadPermissionsForActor(user);
+      if (!hasModulePermission(perms, module, action)) {
+        res.status(403).json({
+          success: false,
+          message: `Forbidden: missing ${action} permission on ${module}`,
+        });
+        return;
+      }
+
+      next();
+    } catch (err) {
+      next(err);
+    }
+  };
 
 export {
   requireQuotationPermission,

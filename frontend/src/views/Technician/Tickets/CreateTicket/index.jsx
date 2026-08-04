@@ -37,6 +37,8 @@ import {
 } from "@redux/api/serviceApi";
 import Helpers from "@helpers/common";
 import { useDebounce } from "use-debounce";
+import { useBranch } from "@contexts/BranchContext";
+import BranchCreateBanner from "@components/BranchCreateBanner";
 
 const { Text } = Typography;
 const { TextArea } = Input;
@@ -329,6 +331,7 @@ export default function TechnicianCreateTicket() {
   };
 
   const user = useSelector((state) => state.auth?.user ?? state.AUTH?.user);
+  const { createBranchId } = useBranch();
 
   const onFinish = async (values) => {
     try {
@@ -346,6 +349,7 @@ export default function TechnicianCreateTicket() {
         serviceLocation: values.serviceLocation || undefined,
         secondaryPhone: values.secondaryPhone || undefined,
         technicianIds: user?.id ? [user.id] : undefined,
+        branchId: createBranchId || undefined,
       }).unwrap();
       notify("success", {
         message: "Ticket raised successfully",
@@ -364,7 +368,7 @@ export default function TechnicianCreateTicket() {
   return (
     <AppLayout>
       <PageShell
-        title="Raise Ticket"
+        title="Add Tickets"
         subtitle="Log a new service request for a client"
         backPath="/technician/home"
       >
@@ -382,6 +386,7 @@ export default function TechnicianCreateTicket() {
               padding: 32,
             }}
           >
+            <BranchCreateBanner />
             {/* 1 ── Customer ─────────────────────────────────────────────────── */}
             <SectionLabel>Client Selection</SectionLabel>
             <Form.Item
@@ -390,6 +395,7 @@ export default function TechnicianCreateTicket() {
               rules={[{ required: true, message: "Required" }]}
             >
               <CustomerSearchSelect
+                branchId={createBranchId || undefined}
                 onSelect={(id, customer) => {
                   setSelectedCustomer(customer);
                   if (serial) setWarrantyResult(null);

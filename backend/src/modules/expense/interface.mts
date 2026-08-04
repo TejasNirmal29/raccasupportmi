@@ -17,6 +17,7 @@ export interface IExpenseReport {
   spentAt: Date;
   amount: number;
   description: string | null;
+  branchId: string;
 
   // Logistics-only
   customerName: string | null;
@@ -85,6 +86,7 @@ export interface CreateExpenseData {
   submittedByActorType: ActorType;
   submittedByUserId?: string;
   submittedByTechId?: string;
+  branchId: string;
 }
 
 export interface UpdateExpenseData {
@@ -125,6 +127,7 @@ export interface ExpenseFilters {
   dateFrom?: Date;
   dateTo?: Date;
   search?: string;
+  branchId?: string | { in: string[] };
 }
 
 // ─── Paginated result ─────────────────────────────────────────────────────────

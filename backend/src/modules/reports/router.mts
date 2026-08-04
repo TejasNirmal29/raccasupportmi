@@ -1,24 +1,59 @@
 // src/modules/reports/reports.router.mts
 import { Router } from "express";
+import { AppModule } from "@prisma/client.ts";
 import reportsController from "./controller.mts";
-import authMiddleware, { requireRole } from "@/middlewares/authMiddleware.mts";
+import authMiddleware, {
+  requireRole,
+  requireModulePermission,
+} from "@/middlewares/authMiddleware.mts";
 import { validate } from "@/lib/validator.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
 import {
   TechReportQueryDto,
   OverviewQueryDto,
   CustomerReportQueryDto,
+  PerformanceCockpitQueryDto,
 } from "./dto.mts";
+import {
+  AttendanceIdParamDto,
+  AttendanceListQueryDto,
+  UpdateAttendanceDto,
+} from "./attendance.dto.mts";
 
 const router = Router();
 router.use(authMiddleware);
 
 const adminOnly = requireRole("SUPER_ADMIN");
 
-// ── Export routes for Overview Dashboard ───────────────────────
+router.get(
+  "/attendance",
+  adminOnly,
+  requireModulePermission(AppModule.ATTENDANCE, "view"),
+  validate(AttendanceListQueryDto, "query"),
+  asyncHandler(reportsController.getAttendance),
+);
+
+router.patch(
+  "/attendance/:id",
+  adminOnly,
+  requireModulePermission(AppModule.ATTENDANCE, "edit"),
+  validate(AttendanceIdParamDto, "params"),
+  validate(UpdateAttendanceDto),
+  asyncHandler(reportsController.updateAttendance),
+);
+
+router.get(
+  "/performance-cockpit",
+  adminOnly,
+  requireModulePermission(AppModule.PERFORMANCE, "view"),
+  validate(PerformanceCockpitQueryDto, "query"),
+  asyncHandler(reportsController.getPerformanceCockpit),
+);
+
 router.get(
   "/export/overview/excel",
   adminOnly,
+  requireModulePermission(AppModule.PERFORMANCE, "view"),
   validate(OverviewQueryDto, "query"),
   asyncHandler(reportsController.exportOverviewExcel),
 );
@@ -26,6 +61,7 @@ router.get(
 router.get(
   "/export/overview/csv",
   adminOnly,
+  requireModulePermission(AppModule.PERFORMANCE, "view"),
   validate(OverviewQueryDto, "query"),
   asyncHandler(reportsController.exportOverviewCsv),
 );
@@ -33,6 +69,7 @@ router.get(
 router.get(
   "/export/leaderboard/excel",
   adminOnly,
+  requireModulePermission(AppModule.PERFORMANCE, "view"),
   validate(TechReportQueryDto, "query"),
   asyncHandler(reportsController.exportLeaderboardExcel),
 );
@@ -40,6 +77,7 @@ router.get(
 router.get(
   "/export/leaderboard/csv",
   adminOnly,
+  requireModulePermission(AppModule.PERFORMANCE, "view"),
   validate(TechReportQueryDto, "query"),
   asyncHandler(reportsController.exportLeaderboardCsv),
 );
@@ -47,6 +85,7 @@ router.get(
 router.get(
   "/export/site-overview/excel",
   adminOnly,
+  requireModulePermission(AppModule.PERFORMANCE, "view"),
   validate(TechReportQueryDto, "query"),
   asyncHandler(reportsController.exportSiteOverviewExcel),
 );
@@ -54,6 +93,7 @@ router.get(
 router.get(
   "/export/site-overview/csv",
   adminOnly,
+  requireModulePermission(AppModule.PERFORMANCE, "view"),
   validate(TechReportQueryDto, "query"),
   asyncHandler(reportsController.exportSiteOverviewCsv),
 );
@@ -61,6 +101,7 @@ router.get(
 router.get(
   "/export/technician-detail/excel",
   adminOnly,
+  requireModulePermission(AppModule.PERFORMANCE, "view"),
   validate(TechReportQueryDto, "query"),
   asyncHandler(reportsController.exportTechnicianDetailExcel),
 );
@@ -68,6 +109,7 @@ router.get(
 router.get(
   "/export/technician-detail/csv",
   adminOnly,
+  requireModulePermission(AppModule.PERFORMANCE, "view"),
   validate(TechReportQueryDto, "query"),
   asyncHandler(reportsController.exportTechnicianDetailCsv),
 );
@@ -75,6 +117,7 @@ router.get(
 router.get(
   "/overview",
   adminOnly,
+  requireModulePermission(AppModule.PERFORMANCE, "view"),
   validate(OverviewQueryDto, "query"),
   asyncHandler(reportsController.getOverview),
 );
@@ -82,6 +125,7 @@ router.get(
 router.get(
   "/technicians",
   adminOnly,
+  requireModulePermission(AppModule.PERFORMANCE, "view"),
   validate(TechReportQueryDto, "query"),
   asyncHandler(reportsController.getTechReport),
 );
@@ -89,6 +133,7 @@ router.get(
 router.get(
   "/customers",
   adminOnly,
+  requireModulePermission(AppModule.PERFORMANCE, "view"),
   validate(CustomerReportQueryDto, "query"),
   asyncHandler(reportsController.getCustomerReport),
 );
@@ -97,6 +142,7 @@ router.get(
 router.get(
   "/my-report",
   requireRole("TECHNICIAN", "SUPER_ADMIN"),
+  requireModulePermission(AppModule.PERFORMANCE, "view"),
   validate(OverviewQueryDto, "query"),
   asyncHandler(reportsController.getMyReport),
 );

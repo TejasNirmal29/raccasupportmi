@@ -133,8 +133,8 @@ export default function TechnicianProfileUpdate() {
   return (
     <AppLayout>
       <PageShell
-        title="Update Profile"
-        subtitle="Update your profile information"
+        title="Settings"
+        subtitle="Picture, name, address, contact, and documents"
         backPath="/"
       >
         <Form form={form} layout="vertical" onFinish={handleSubmit}>

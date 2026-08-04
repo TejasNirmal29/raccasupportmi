@@ -14,9 +14,10 @@ export const technicianApi = baseApi.injectEndpoints({
 
     // GET /technicians/options
     getTechnicianOptions: builder.query({
-      query: () => ({
+      query: (params) => ({
         url: "/technicians/options",
         method: "GET",
+        params,
       }),
       // Often options don't change frequently, but we can tag them
       providesTags: [{ type: "Technicians", id: "OPTIONS" }],

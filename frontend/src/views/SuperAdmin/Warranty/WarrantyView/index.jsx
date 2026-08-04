@@ -2,30 +2,34 @@ import React, { useState } from "react";
 import {
   Card,
   Descriptions,
-  Tag,
-  Table,
   Typography,
-  Divider,
-  Spin,
   Button,
-  Space,
   Tooltip,
+  Tag,
 } from "antd";
-import { EditOutlined, ArrowLeftOutlined } from "@ant-design/icons";
+import { EditOutlined } from "@ant-design/icons";
 import { useNavigate, useParams } from "react-router-dom";
 import dayjs from "dayjs";
 
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
+import PageActionBar from "@components/PageActionBar";
+import StatusTag from "@components/StatusTag";
+import { PageEmpty, PageLoading } from "@components/PageStates";
 import GstDownloadButton from "@components/GstDownloadButton";
+import DataTable from "@components/DataTable";
 import { useGetWarrantyByIdQuery } from "@redux/api/warrantyApi";
 import { useNotifier } from "@components/NotificationProvider";
-import DataTable from "@components/DataTable";
+import useModulePermission, { MODULE } from "@hooks/useModulePermission";
+import {
+  WARRANTY_STATUS_COLORS,
+  warrantyExpiryHint,
+} from "../warrantyUtils";
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
+const BRAND = "var(--brand, #701a40)";
 
-const STATUS_COLOR = { ACTIVE: "green", EXPIRED: "orange", VOID: "red" };
-const TICKET_STATUS_COLOR = {
+const TICKET_STATUS_COLORS = {
   OPEN: "blue",
   IN_PROGRESS: "processing",
   CLOSED: "default",
@@ -33,20 +37,30 @@ const TICKET_STATUS_COLOR = {
   CANCELLED: "red",
 };
 
+const PRIORITY_COLORS = {
+  LOW: "default",
+  MEDIUM: "gold",
+  HIGH: "orange",
+  CRITICAL: "red",
+};
+
 export default function WarrantyView() {
   const { id } = useParams();
   const navigate = useNavigate();
   const notify = useNotifier();
+  const { can } = useModulePermission();
+  const canEdit = can(MODULE.WARRANTY, "edit");
   const [ticketPage, setTicketPage] = useState(1);
   const [ticketLimit, setTicketLimit] = useState(5);
 
-  const { data: response, isFetching } = useGetWarrantyByIdQuery(
+  const { data: response, isFetching, isError } = useGetWarrantyByIdQuery(
     { id, ticketPage, ticketLimit },
     { skip: !id },
   );
 
   const warranty = response?.data?.warranty;
   const ticketData = response?.data?.tickets;
+  const expiryHint = warrantyExpiryHint(warranty?.expiresAt, warranty?.status);
 
   const EllipsisText = ({ text, strong }) => (
     <Tooltip title={text}>
@@ -65,46 +79,45 @@ export default function WarrantyView() {
       title: "Ticket No",
       dataIndex: "ticketNo",
       key: "ticketNo",
-      render: (v) => <Typography.Text strong>{v}</Typography.Text>,
+      render: (v) => <Text strong>{v}</Text>,
     },
     {
-      title: "IssueBrief",
+      title: "Issue",
       dataIndex: "issueBrief",
       key: "issueBrief",
       ellipsis: true,
-      render: (v) => <EllipsisText text={v} strong={false} />,
+      render: (v) => <EllipsisText text={v} />,
     },
-
     {
       title: "Priority",
       dataIndex: "priority",
       key: "priority",
-      render: (v) => {
-        const c = {
-          LOW: "default",
-          MEDIUM: "warning",
-          HIGH: "error",
-          CRITICAL: "error",
-        };
-        return <Tag color={c[v]}>{v}</Tag>;
-      },
+      width: 110,
+      render: (v) => (
+        <StatusTag status={v} colors={PRIORITY_COLORS} />
+      ),
     },
     {
       title: "Status",
       dataIndex: "status",
       key: "status",
-      render: (s) => <Tag color={TICKET_STATUS_COLOR[s]}>{s}</Tag>,
+      width: 120,
+      render: (s) => (
+        <StatusTag status={s} colors={TICKET_STATUS_COLORS} />
+      ),
     },
     {
       title: "Created",
       dataIndex: "createdAt",
       key: "createdAt",
-      render: (d) => dayjs(d).format("DD-MMM-YYYY"),
+      width: 120,
+      render: (d) => (d ? dayjs(d).format("DD-MMM-YYYY") : "—"),
     },
     {
       title: "Closed",
       dataIndex: "closedAt",
       key: "closedAt",
+      width: 120,
       render: (d) => (d ? dayjs(d).format("DD-MMM-YYYY") : "—"),
     },
   ];
@@ -113,13 +126,31 @@ export default function WarrantyView() {
     return (
       <AppLayout>
         <PageShell
-          title="Warranty Detail"
-          subtitle="View warranty details"
+          title="Warranty"
+          subtitle="Loading…"
+          roleTag="Warranty"
           backPath="/super-admin/warranty"
         >
-          <Spin
-            size="large"
-            style={{ display: "block", marginTop: 80, textAlign: "center" }}
+          <PageLoading tip="Loading warranty…" />
+        </PageShell>
+      </AppLayout>
+    );
+  }
+
+  if (isError || !warranty) {
+    return (
+      <AppLayout>
+        <PageShell
+          title="Warranty"
+          subtitle="Not found"
+          roleTag="Warranty"
+          backPath="/super-admin/warranty"
+        >
+          <PageEmpty
+            title="Warranty not found"
+            description="This warranty could not be loaded."
+            actionLabel="Back to list"
+            onAction={() => navigate("/super-admin/warranty")}
           />
         </PageShell>
       </AppLayout>
@@ -129,79 +160,96 @@ export default function WarrantyView() {
   return (
     <AppLayout>
       <PageShell
-        title={`Warranty — ${warranty?.warrantyNo ?? ""}`}
-        subtitle="View warranty details"
+        title={warranty.warrantyNo || "Warranty"}
+        subtitle={[
+          warranty.serialNumber,
+          warranty.customer?.companyName,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+        roleTag="Warranty"
         backPath="/super-admin/warranty"
         extra={
-          <Button
-            type="primary"
-            icon={<EditOutlined />}
-            onClick={() => navigate(`/super-admin/warranty/${id}/edit`)}
-            style={{ background: "#701a40", border: "none" }}
-          >
-            Edit
-          </Button>
+          <PageActionBar>
+            {canEdit && (
+              <Button
+                type="primary"
+                icon={<EditOutlined />}
+                onClick={() => navigate(`/super-admin/warranty/${id}/edit`)}
+                style={{ background: BRAND, borderColor: BRAND }}
+                aria-label="Edit warranty"
+              >
+                Edit
+              </Button>
+            )}
+          </PageActionBar>
         }
       >
-        {/* ── Warranty Detail Card ── */}
-        <Card style={{ borderRadius: 16, marginBottom: 24 }}>
-          <Title level={5} style={{ marginBottom: 16 }}>
-            Warranty Information
-          </Title>
+        <Card style={{ borderRadius: 12, marginBottom: 16 }}>
           <Descriptions bordered column={{ xs: 1, sm: 2, md: 3 }} size="small">
             <Descriptions.Item label="Warranty No">
-              <Typography.Text strong style={{ color: "#701a40" }}>
-                {warranty?.warrantyNo}
-              </Typography.Text>
+              <Text strong style={{ color: BRAND }}>
+                {warranty.warrantyNo}
+              </Text>
             </Descriptions.Item>
             <Descriptions.Item label="Status">
-              <Tag color={STATUS_COLOR[warranty?.status]}>
-                {warranty?.status}
-              </Tag>
+              <SpaceStatus
+                status={warranty.status}
+                hint={expiryHint}
+              />
             </Descriptions.Item>
             <Descriptions.Item label="Serial Number">
-              {warranty?.serialNumber}
+              <Text copyable={Boolean(warranty.serialNumber)}>
+                {warranty.serialNumber || "—"}
+              </Text>
             </Descriptions.Item>
             <Descriptions.Item label="Customer">
-              {warranty?.customer?.companyName}
+              {warranty.customer?.companyName || "—"}
             </Descriptions.Item>
             <Descriptions.Item label="Customer ID">
-              {warranty?.customer?.customerId}
+              {warranty.customer?.customerId || "—"}
             </Descriptions.Item>
             <Descriptions.Item label="Product Category">
-              {warranty?.productCategory?.name}
+              {warranty.productCategory?.name || "—"}
             </Descriptions.Item>
             <Descriptions.Item label="Start Date">
-              {warranty?.startDate
+              {warranty.startDate
                 ? dayjs(warranty.startDate).format("DD-MMM-YYYY")
                 : "—"}
             </Descriptions.Item>
             <Descriptions.Item label="Expires At">
-              {warranty?.expiresAt
+              {warranty.expiresAt
                 ? dayjs(warranty.expiresAt).format("DD-MMM-YYYY")
                 : "—"}
+              {expiryHint ? (
+                <Text type="secondary" style={{ display: "block", fontSize: 12 }}>
+                  {expiryHint}
+                </Text>
+              ) : null}
             </Descriptions.Item>
             <Descriptions.Item label="Period">
-              {warranty?.periodYears}y {warranty?.periodMonths}m
+              {warranty.periodYears ?? 0}y {warranty.periodMonths ?? 0}m
             </Descriptions.Item>
             <Descriptions.Item label="Created By">
-              {warranty?.createdByActorName} ({warranty?.createdByActorType})
+              {warranty.createdByActorName
+                ? `${warranty.createdByActorName} (${warranty.createdByActorType || "—"})`
+                : "—"}
             </Descriptions.Item>
             <Descriptions.Item label="Created At">
-              {warranty?.createdAt
+              {warranty.createdAt
                 ? dayjs(warranty.createdAt).format("DD-MMM-YYYY HH:mm")
                 : "—"}
             </Descriptions.Item>
             <Descriptions.Item label="Updated At">
-              {warranty?.updatedAt
+              {warranty.updatedAt
                 ? dayjs(warranty.updatedAt).format("DD-MMM-YYYY HH:mm")
                 : "—"}
             </Descriptions.Item>
-            <Descriptions.Item label="Description" span={3}>
-              {warranty?.description || "—"}
+            <Descriptions.Item label="Notes" span={3}>
+              {warranty.description || "—"}
             </Descriptions.Item>
             <Descriptions.Item label="Invoice" span={3}>
-              {warranty?.invoiceUrl ? (
+              {warranty.invoiceUrl ? (
                 <GstDownloadButton
                   storedPath={warranty.invoiceUrl}
                   type="invoice"
@@ -214,11 +262,10 @@ export default function WarrantyView() {
           </Descriptions>
         </Card>
 
-        {/* ── Linked Tickets ── */}
-        <Card style={{ borderRadius: 16 }}>
-          <Title level={5} style={{ marginBottom: 16 }}>
-            Linked Tickets ({ticketData?.meta?.total ?? 0})
-          </Title>
+        <Card style={{ borderRadius: 12 }}>
+          <Text strong style={{ display: "block", marginBottom: 12 }}>
+            Linked tickets ({ticketData?.meta?.total ?? 0})
+          </Text>
           <DataTable
             rowKey="id"
             dataSource={ticketData?.data || []}
@@ -230,8 +277,8 @@ export default function WarrantyView() {
               total: ticketData?.meta?.total || 0,
               showSizeChanger: true,
               pageSizeOptions: ["5", "10", "20"],
-              onChange: (page, pageSize) => {
-                setTicketPage(page);
+              onChange: (p, pageSize) => {
+                setTicketPage(p);
                 setTicketLimit(pageSize);
               },
             }}
@@ -244,5 +291,25 @@ export default function WarrantyView() {
         </Card>
       </PageShell>
     </AppLayout>
+  );
+}
+
+function SpaceStatus({ status, hint }) {
+  return (
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+      <StatusTag status={status} colors={WARRANTY_STATUS_COLORS} />
+      {hint && status !== "VOID" ? (
+        <Tag
+          color={
+            status === "EXPIRED" || hint.startsWith("Expired")
+              ? "error"
+              : "warning"
+          }
+          style={{ marginInlineEnd: 0 }}
+        >
+          {hint}
+        </Tag>
+      ) : null}
+    </span>
   );
 }

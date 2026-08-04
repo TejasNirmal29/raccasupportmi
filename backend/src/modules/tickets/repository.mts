@@ -122,6 +122,7 @@ class TicketRepository implements ITicketRepository {
       whereParts.push({ productCategoryId: filters.productCategoryId });
     }
     if (filters.jobTypeId) whereParts.push({ jobTypeId: filters.jobTypeId });
+    if (filters.branchId) whereParts.push({ branchId: filters.branchId });
     if (filters.fromDate || filters.toDate) {
       whereParts.push({
         createdAt: {

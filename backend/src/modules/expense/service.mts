@@ -19,6 +19,11 @@ import type {
 } from "./dto.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 import { AuditAction, ActorType } from "@prisma/client.ts";
+import {
+  resolveBranchFilter,
+  resolveCreateBranchId,
+  assertUserCanAccessBranch,
+} from "@/lib/branch-scope.mts";
 
 // ─── Role helpers ─────────────────────────────────────────────────────────────
 //
@@ -78,6 +83,7 @@ class ExpenseService {
     if (!isSuperAdmin(actor)) {
       throw new AppError("Only admins can view all expenses", 403);
     }
+    const branchFilter = await resolveBranchFilter(actor, query.branchId);
     return expenseRepository.findAll({
       page: query.page,
       limit: query.limit,
@@ -90,6 +96,7 @@ class ExpenseService {
       dateFrom: query.dateFrom,
       dateTo: query.dateTo,
       search: query.search,
+      ...("branchId" in branchFilter ? { branchId: branchFilter.branchId } : {}),
     });
   }
 
@@ -100,6 +107,7 @@ class ExpenseService {
     actor: JWTPayload,
   ): Promise<PaginatedExpenses> {
     const type = isTechnician(actor) ? "TECHNICIAN" : "USER";
+    const branchFilter = await resolveBranchFilter(actor, query.branchId);
     return expenseRepository.findMyExpenses(actor.id, type, {
       page: query.page,
       limit: query.limit,
@@ -108,6 +116,7 @@ class ExpenseService {
       dateFrom: query.dateFrom,
       dateTo: query.dateTo,
       search: (query as any).search,
+      ...("branchId" in branchFilter ? { branchId: branchFilter.branchId } : {}),
     });
   }
 
@@ -122,6 +131,10 @@ class ExpenseService {
     if (isTechnician(actor) && expense.submittedByTechId !== actor.id) {
       throw new AppError("You do not have access to this expense", 403);
     }
+    if (!expense.branchId) {
+      throw new AppError("Expense has no branch assigned", 500);
+    }
+    await assertUserCanAccessBranch(actor, expense.branchId);
 
     return expense;
   }
@@ -138,6 +151,7 @@ class ExpenseService {
     ip?: string,
   ): Promise<IExpenseReport> {
     const actorType = this.actorType(actor);
+    const branchId = await resolveCreateBranchId(actor, dto.branchId);
 
     const expense = await expenseRepository.create({
       category: dto.category,
@@ -157,6 +171,7 @@ class ExpenseService {
       // Submitter
       submittedByActorName: actor.name,
       submittedByActorType: actorType,
+      branchId,
       ...(actorType === ActorType.USER
         ? { submittedByUserId: actor.id }
         : { submittedByTechId: actor.id }),
@@ -200,6 +215,10 @@ class ExpenseService {
     ip?: string,
   ): Promise<IExpenseReport> {
     const existing = await this.ensureExists(id);
+    if (!existing.branchId) {
+      throw new AppError("Expense has no branch assigned", 500);
+    }
+    await assertUserCanAccessBranch(actor, existing.branchId);
 
     if (existing.status !== "PENDING") {
       throw new AppError(
@@ -281,6 +300,10 @@ class ExpenseService {
     }
 
     const existing = await this.ensureExists(id);
+    if (!existing.branchId) {
+      throw new AppError("Expense has no branch assigned", 500);
+    }
+    await assertUserCanAccessBranch(actor, existing.branchId);
 
     if (existing.status !== "PENDING") {
       throw new AppError(
@@ -335,6 +358,10 @@ class ExpenseService {
     }
 
     const existing = await this.ensureExists(id);
+    if (!existing.branchId) {
+      throw new AppError("Expense has no branch assigned", 500);
+    }
+    await assertUserCanAccessBranch(actor, existing.branchId);
 
     if (existing.status !== "PENDING") {
       throw new AppError(
@@ -366,13 +393,22 @@ class ExpenseService {
 
   // ─── Export all expenses ─────────────────────────────────────────────────────
   async exportAllExpenses(
-    filters?: Omit<ExpenseFilters, "page" | "limit">,
+    filters: Omit<ExpenseFilters, "page" | "limit"> | undefined,
+    actor: JWTPayload,
   ): Promise<IExpenseReport[]> {
+    if (!isSuperAdmin(actor)) {
+      throw new AppError("Only admins can export expenses", 403);
+    }
+    const rawBranchId =
+      typeof filters?.branchId === "string" ? filters.branchId : undefined;
+    const branchFilter = await resolveBranchFilter(actor, rawBranchId);
+    const { branchId: _ignored, ...rest } = filters ?? {};
     return expenseRepository
       .findAll({
         page: 1,
         limit: 999999,
-        ...filters,
+        ...rest,
+        ...("branchId" in branchFilter ? { branchId: branchFilter.branchId } : {}),
       })
       .then((result) => result.data);
   }

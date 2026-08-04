@@ -162,6 +162,7 @@ export default function CustomerSearchSelect({
   size = "large",
   disabled = false,
   style,
+  branchId,
 }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedQ] = useDebounce(searchTerm, 400);
@@ -173,7 +174,11 @@ export default function CustomerSearchSelect({
   const isTechnician = user?.role === "TECHNICIAN";
 
   // call both hooks but skip appropriately so hooks are unconditional
-  const params = { q: debouncedQ, limit: 10 };
+  const params = {
+    q: debouncedQ,
+    limit: 10,
+    ...(branchId ? { branchId } : {}),
+  };
   const fullRes = useSearchCustomersQuery(params, {
     skip: !shouldQuery || isTechnician,
   });

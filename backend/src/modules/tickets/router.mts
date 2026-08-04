@@ -1,9 +1,11 @@
 // src/modules/ticket/routes.mts
 import { Router } from "express";
+import { AppModule } from "@prisma/client.ts";
 import ticketController from "./controller.mts";
 import authMiddleware, {
   requireRole,
   requireSystemAdmin,
+  requireModulePermission,
 } from "@/middlewares/authMiddleware.mts";
 import { validate } from "@/lib/validator.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
@@ -25,21 +27,18 @@ import {
 const router = Router();
 router.use(authMiddleware);
 
-// ─── SUPER_ADMIN + TECHNICIAN (read) ─────────────────────────────────────────
-
 router.get(
   "/",
   requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.TICKETS, "view"),
   validate(TicketListQueryDto, "query"),
   asyncHandler(ticketController.getAllTickets),
 );
 
-// ─── Export routes (SUPER_ADMIN + TECHNICIAN) ────────────────────────────────
-// These must come AFTER the "/" route but BEFORE "/:id" to avoid ID matching
-
 router.get(
   "/export/excel",
   requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.TICKETS, "view"),
   validate(TicketListQueryDto, "query"),
   asyncHandler(ticketController.exportTicketsExcel),
 );
@@ -47,6 +46,7 @@ router.get(
 router.get(
   "/export/csv",
   requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.TICKETS, "view"),
   validate(TicketListQueryDto, "query"),
   asyncHandler(ticketController.exportTicketsCsv),
 );
@@ -54,6 +54,7 @@ router.get(
 router.get(
   "/export/pdf",
   requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.TICKETS, "view"),
   validate(TicketListQueryDto, "query"),
   asyncHandler(ticketController.exportTicketsPdf),
 );
@@ -61,6 +62,7 @@ router.get(
 router.get(
   "/:id",
   requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.TICKETS, "view"),
   validate(IdParamDto, "params"),
   asyncHandler(ticketController.getTicketById),
 );
@@ -68,16 +70,15 @@ router.get(
 router.get(
   "/:id/history",
   requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.TICKETS, "view"),
   validate(IdParamDto, "params"),
   asyncHandler(ticketController.getStatusHistory),
 );
 
-// ─── SUPER_ADMIN + TECHNICIAN (write) ────────────────────────────────────────
-// Service layer enforces that TECHNICIAN can only mutate their own assigned tickets
-
 router.patch(
   "/:id/status",
   requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.TICKETS, "edit"),
   uploadRateLimiter,
   ticketProofUploadMiddleware(),
   validate(IdParamDto, "params"),
@@ -88,6 +89,7 @@ router.patch(
 router.patch(
   "/:id/close",
   requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.TICKETS, "edit"),
   uploadRateLimiter,
   ticketProofUploadMiddleware(),
   validate(IdParamDto, "params"),
@@ -95,12 +97,10 @@ router.patch(
   asyncHandler(ticketController.closeTicket),
 );
 
-// ─── SUPER_ADMIN only ─────────────────────────────────────────────────────────
-
-// Allow both SUPER_ADMIN and TECHNICIAN to create tickets
 router.post(
   "/",
   requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.TICKETS, "create"),
   validate(CreateTicketDto),
   asyncHandler(ticketController.createTicket),
 );
@@ -108,6 +108,7 @@ router.post(
 router.patch(
   "/:id",
   requireRole("SUPER_ADMIN"),
+  requireModulePermission(AppModule.TICKETS, "edit"),
   validate(IdParamDto, "params"),
   validate(UpdateTicketDto),
   asyncHandler(ticketController.updateTicket),
@@ -116,6 +117,7 @@ router.patch(
 router.patch(
   "/:id/assign",
   requireRole("SUPER_ADMIN"),
+  requireModulePermission(AppModule.TICKETS, "edit"),
   validate(IdParamDto, "params"),
   validate(AssignTechnicianDto),
   asyncHandler(ticketController.assignTechnician),
@@ -124,16 +126,16 @@ router.patch(
 router.patch(
   "/:id/remove-technician",
   requireRole("SUPER_ADMIN"),
+  requireModulePermission(AppModule.TICKETS, "edit"),
   validate(IdParamDto, "params"),
   validate(RemoveTechnicianDto),
   asyncHandler(ticketController.removeTechnician),
 );
 
-// DELETE — SUPER_ADMIN + must be system admin (isSystemAdmin: true)
 router.delete(
   "/:id",
   requireRole("SUPER_ADMIN"),
-  requireSystemAdmin, // extra guard: only isSystemAdmin=true can delete
+  requireSystemAdmin,
   validate(IdParamDto, "params"),
   asyncHandler(ticketController.deleteTicket),
 );

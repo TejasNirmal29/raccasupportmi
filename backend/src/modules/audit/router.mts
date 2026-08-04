@@ -1,6 +1,8 @@
 import { Router } from "express";
+import { AppModule } from "@prisma/client.ts";
 import authMiddleware, {
-  requireSystemAdmin,
+  requireRole,
+  requireModulePermission,
 } from "@/middlewares/authMiddleware.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
 import { validate } from "@/lib/validator.mts";
@@ -9,7 +11,9 @@ import { AuditLogListQueryDto, IdParamDto } from "./dto.mts";
 
 const router = Router();
 
-router.use(authMiddleware, requireSystemAdmin);
+router.use(authMiddleware);
+router.use(requireRole("SUPER_ADMIN"));
+router.use(requireModulePermission(AppModule.AUDIT, "view"));
 
 router.get(
   "/",

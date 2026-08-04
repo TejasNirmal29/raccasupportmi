@@ -212,5 +212,8 @@ export function buildPreviewQuotation(settings: IQuotationSettings): IQuotation 
     ],
     createdAt: now,
     updatedAt: now,
+    branchId: "preview-branch",
+    gstEnabled: settings.gstEnabled !== false,
+    companyGstState: settings.companyGstState ?? settings.companyState ?? null,
   };
 }

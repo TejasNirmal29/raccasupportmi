@@ -23,6 +23,7 @@ import {
   TrophyOutlined,
   ArrowLeftOutlined,
   SearchOutlined,
+  ClearOutlined,
   ClockCircleOutlined,
   CheckCircleOutlined,
   SyncOutlined,
@@ -48,11 +49,14 @@ import {
   Cell,
 } from "recharts";
 import DataTable from "@components/DataTable";
+import FilterBar from "@components/FilterBar";
+import PageActionBar from "@components/PageActionBar";
 import ReportsExportButton from "./ExportButton";
 import {
   useGetOverviewQuery,
   useGetTechReportQuery,
   useGetCustomerReportQuery,
+  useGetPerformanceCockpitQuery,
 } from "@redux/api/reportApi.js";
 import {
   C,
@@ -67,6 +71,7 @@ import {
 } from "./Shared";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
+import { useBranch } from "@contexts/BranchContext";
 
 const { Text } = Typography;
 const PIE_COLORS = [C.warn, C.purple, C.success];
@@ -544,9 +549,124 @@ const recentTicketCols = [
   },
 ];
 
+function CockpitPanel() {
+  const { branchQueryParam, membershipError } = useBranch();
+
+  const params = useMemo(() => {
+    if (!branchQueryParam || branchQueryParam === "all") return {};
+    return { branchId: branchQueryParam };
+  }, [branchQueryParam]);
+
+  const { data: res, isLoading, isFetching } = useGetPerformanceCockpitQuery(
+    params,
+    {
+      skip: branchQueryParam === undefined || membershipError,
+    },
+  );
+
+  const cockpit = res?.data;
+
+  const cards = useMemo(() => {
+    if (!cockpit) return [];
+    return [
+      {
+        label: "Tickets",
+        value: cockpit.tickets?.total ?? 0,
+        sub: Object.entries(cockpit.tickets?.byStatus || {})
+          .map(([k, v]) => `${k}: ${v}`)
+          .slice(0, 3)
+          .join(" · "),
+        color: C.brand,
+        icon: <FileTextOutlined />,
+      },
+      {
+        label: "Quotations",
+        value: cockpit.quotations?.total ?? 0,
+        color: C.purple,
+        icon: <BarChartOutlined />,
+      },
+      {
+        label: "Purchase Orders",
+        value: cockpit.purchaseOrders?.total ?? 0,
+        color: "#0f766e",
+        icon: <ShopOutlined />,
+      },
+      {
+        label: "Customer POs",
+        value: cockpit.customerPurchaseOrders?.total ?? 0,
+        color: "#9333ea",
+        icon: <ShopOutlined />,
+      },
+      {
+        label: "Inventory moves",
+        value: cockpit.inventoryMovementsCount ?? 0,
+        color: C.sky,
+        icon: <SyncOutlined />,
+      },
+      {
+        label: "Expenses",
+        value: cockpit.expenses?.total ?? 0,
+        color: "#e11d48",
+        icon: <RiseOutlined />,
+      },
+      {
+        label: "Attendance",
+        value:
+          cockpit.attendance?.percent != null
+            ? `${Math.round(cockpit.attendance.percent)}%`
+            : "—",
+        sub: `${cockpit.attendance?.clockedDays ?? 0}/${cockpit.attendance?.possibleDays ?? 0} days · ${cockpit.attendance?.activeTechnicians ?? 0} techs`,
+        color: C.success,
+        icon: <CheckCircleOutlined />,
+      },
+      {
+        label: "Leave pending",
+        value: cockpit.leavePending ?? 0,
+        color: C.warn,
+        icon: <ClockCircleOutlined />,
+      },
+    ];
+  }, [cockpit]);
+
+  return (
+    <Space direction="vertical" size={16} style={{ width: "100%" }}>
+      {isFetching && !isLoading ? (
+        <Flex justify="flex-end">
+          <Spin size="small" />
+        </Flex>
+      ) : null}
+
+      {isLoading ? (
+        <Flex justify="center" style={{ padding: 60 }}>
+          <Spin size="large" />
+        </Flex>
+      ) : !cockpit ? (
+        <Empty description="No cockpit data" />
+      ) : (
+        <Row gutter={[12, 12]}>
+          {cards.map((k) => (
+            <Col xs={12} sm={8} md={6} key={k.label}>
+              <OvKpiCard {...k} />
+            </Col>
+          ))}
+        </Row>
+      )}
+    </Space>
+  );
+}
+
 function OverviewPanel({ preset, from, to }) {
-  const params = from && to ? { from, to } : { preset };
-  const { data: res, isLoading } = useGetOverviewQuery(params);
+  const { branchQueryParam, membershipError } = useBranch();
+  const params = useMemo(
+    () => ({
+      ...(from && to ? { from, to } : { preset }),
+      branchId: branchQueryParam,
+    }),
+    [from, to, preset, branchQueryParam],
+  );
+  const { data: res, isLoading } = useGetOverviewQuery(params, {
+    skip: branchQueryParam === undefined || membershipError,
+  });
   const report = res?.data?.data;
 
   if (isLoading)
@@ -1043,6 +1163,7 @@ function TechnicianDetailPanel({ data, isFetching }) {
 }
 
 function TechReportPanel({ preset, from, to }) {
+  const { branchQueryParam, membershipError } = useBranch();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [drillId, setDrillId] = useState(null);
@@ -1051,20 +1172,37 @@ function TechReportPanel({ preset, from, to }) {
   const params = useMemo(
     () => ({
       ...(from && to ? { from, to } : { preset }),
+      branchId: branchQueryParam,
       ...(search && { search }),
       page,
       limit: 20,
       ...(drillId && { technicianId: drillId }),
       ...(showDay10 && { date: compute10thDate(preset) }),
     }),
-    [preset, from, to, search, page, drillId, showDay10],
+    [preset, from, to, search, page, drillId, showDay10, branchQueryParam],
   );
-  const { data: res, isLoading, isFetching } = useGetTechReportQuery(params);
+  const { data: res, isLoading, isFetching } = useGetTechReportQuery(params, {
+    skip: branchQueryParam === undefined || membershipError,
+  });
   const result = res?.data;
 
   return (
     <Space direction="vertical" size={16} style={{ width: "100%" }}>
-      <Flex align="center" gap={12} wrap="wrap">
+      <FilterBar
+        extra={
+          drillId ? (
+            <Button
+              icon={<ArrowLeftOutlined />}
+              onClick={() => {
+                setDrillId(null);
+                setPage(1);
+              }}
+            >
+              Back to List
+            </Button>
+          ) : null
+        }
+      >
         {!drillId && (
           <Input
             prefix={<SearchOutlined style={{ color: "#cbd5e1" }} />}
@@ -1081,23 +1219,11 @@ function TechReportPanel({ preset, from, to }) {
         <Checkbox
           checked={showDay10}
           onChange={(e) => setShowDay10(e.target.checked)}
-          style={{ marginLeft: 8 }}
         >
           Show only 10th
         </Checkbox>
-        {drillId && (
-          <Button
-            icon={<ArrowLeftOutlined />}
-            onClick={() => {
-              setDrillId(null);
-              setPage(1);
-            }}
-          >
-            Back to List
-          </Button>
-        )}
         {isFetching && !isLoading && <Spin size="small" />}
-      </Flex>
+      </FilterBar>
 
       {isLoading ? (
         <Flex justify="center" style={{ padding: 60 }}>
@@ -1280,6 +1406,7 @@ function CustomerDetailPanel({ data, isFetching }) {
 }
 
 function CustomerReportPanel({ preset, from, to }) {
+  const { branchQueryParam, membershipError } = useBranch();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [drillId, setDrillId] = useState(null);
@@ -1287,23 +1414,40 @@ function CustomerReportPanel({ preset, from, to }) {
   const params = useMemo(
     () => ({
       ...(from && to ? { from, to } : { preset }),
+      branchId: branchQueryParam,
       ...(search && { search }),
       page,
       limit: 20,
       ...(drillId && { customerId: drillId }),
     }),
-    [preset, from, to, search, page, drillId],
+    [preset, from, to, search, page, drillId, branchQueryParam],
   );
   const {
     data: res,
     isLoading,
     isFetching,
-  } = useGetCustomerReportQuery(params);
+  } = useGetCustomerReportQuery(params, {
+    skip: branchQueryParam === undefined || membershipError,
+  });
   const result = res?.data;
 
   return (
     <Space direction="vertical" size={16} style={{ width: "100%" }}>
-      <Flex align="center" gap={12} wrap="wrap">
+      <FilterBar
+        extra={
+          drillId ? (
+            <Button
+              icon={<ArrowLeftOutlined />}
+              onClick={() => {
+                setDrillId(null);
+                setPage(1);
+              }}
+            >
+              Back to List
+            </Button>
+          ) : null
+        }
+      >
         {!drillId && (
           <Input
             prefix={<SearchOutlined style={{ color: "#cbd5e1" }} />}
@@ -1317,19 +1461,8 @@ function CustomerReportPanel({ preset, from, to }) {
             style={{ width: 240 }}
           />
         )}
-        {drillId && (
-          <Button
-            icon={<ArrowLeftOutlined />}
-            onClick={() => {
-              setDrillId(null);
-              setPage(1);
-            }}
-          >
-            Back to List
-          </Button>
-        )}
         {isFetching && !isLoading && <Spin size="small" />}
-      </Flex>
+      </FilterBar>
 
       {isLoading ? (
         <Flex justify="center" style={{ padding: 60 }}>
@@ -1406,13 +1539,29 @@ function CustomerReportPanel({ preset, from, to }) {
 
 export default function SuperAdminReports() {
   const [preset, setPreset] = useState("this_month");
-  const [activeTab, setActiveTab] = useState("overview");
+  const [activeTab, setActiveTab] = useState("cockpit");
   const [dateRange, setDateRange] = useState(null);
 
   const from = dateRange?.[0]?.startOf("day").toISOString();
   const to = dateRange?.[1]?.endOf("day").toISOString();
+  const hasDateFilters = Boolean(dateRange) || preset !== "this_month";
+
+  const handleResetDateFilters = () => {
+    setPreset("this_month");
+    setDateRange(null);
+  };
 
   const tabItems = [
+    {
+      key: "cockpit",
+      label: (
+        <Space>
+          <TrophyOutlined />
+          Performance Cockpit
+        </Space>
+      ),
+      children: <CockpitPanel />,
+    },
     {
       key: "overview",
       label: (
@@ -1448,31 +1597,11 @@ export default function SuperAdminReports() {
   return (
     <AppLayout>
       <PageShell
-        title="Reports & Performance"
-        subtitle="Cross-entity analytics dashboard"
+        title="Performance"
+        subtitle="Branch + company overview: tickets, quotes, POs, inventory, warranty, expenses, attendance, leave"
         backPath="/super-admin/home"
         extra={
-          <Flex align="center" gap={10} wrap="wrap">
-            <Select
-              value={preset}
-              onChange={(val) => {
-                setPreset(val);
-                setDateRange(null);
-              }}
-              options={PRESET_OPTIONS}
-              style={{ width: 155 }}
-            />
-            <DatePicker.RangePicker
-              value={dateRange}
-              onChange={(range) =>
-                setDateRange(range && range[0] && range[1] ? range : null)
-              }
-              allowClear
-              style={{ width: 260 }}
-              format="YYYY-MM-DD"
-              disabledDate={(current) => current && current > dayjs()}
-              placeholder={["From date", "To date"]}
-            />
+          <PageActionBar>
             <ReportsExportButton
               reportType={
                 activeTab === "overview"
@@ -1486,9 +1615,44 @@ export default function SuperAdminReports() {
                 activeTab === "overview" ? "Export All Report" : undefined
               }
             />
-          </Flex>
+          </PageActionBar>
         }
       >
+        <FilterBar
+          extra={
+            hasDateFilters ? (
+              <Button
+                type="link"
+                icon={<ClearOutlined />}
+                onClick={handleResetDateFilters}
+              >
+                Reset
+              </Button>
+            ) : null
+          }
+        >
+          <Select
+            value={preset}
+            onChange={(val) => {
+              setPreset(val);
+              setDateRange(null);
+            }}
+            options={PRESET_OPTIONS}
+            style={{ width: 155 }}
+          />
+          <DatePicker.RangePicker
+            value={dateRange}
+            onChange={(range) =>
+              setDateRange(range && range[0] && range[1] ? range : null)
+            }
+            allowClear
+            style={{ width: 260 }}
+            format="YYYY-MM-DD"
+            disabledDate={(current) => current && current > dayjs()}
+            placeholder={["From date", "To date"]}
+          />
+        </FilterBar>
+
         <Tabs
           activeKey={activeTab}
           onChange={setActiveTab}

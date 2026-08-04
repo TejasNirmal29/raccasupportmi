@@ -14,6 +14,19 @@ export function isQuotationEditable(status) {
   return Boolean(status) && !QUOTATION_LOCKED_STATUSES.includes(status);
 }
 
+export function hasPendingQuotationApproval(quotation) {
+  return (quotation?.approvals ?? []).some((a) => a.status === "PENDING");
+}
+
+/** Status + pending-approval gate for edit actions. */
+export function canEditQuotationRecord(quotation) {
+  if (!quotation) return false;
+  return (
+    isQuotationEditable(quotation.status) &&
+    !hasPendingQuotationApproval(quotation)
+  );
+}
+
 /** Editor transitions (no approve permission required). */
 const EDIT_STATUS_TRANSITIONS = {
   DRAFT: ["SENT"],

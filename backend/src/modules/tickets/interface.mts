@@ -12,6 +12,7 @@ export interface ITicket {
   status: TicketStatus;
   priority: TicketPriority;
   source: $Enums.TicketSource;
+  branchId: string;
 
   // ── Customer ──────────────────────────────────────────────────────────────
   customerId: string;
@@ -135,6 +136,7 @@ export interface CreateTicketData {
   createdByTechId?: string | null;
   source: $Enums.TicketSource;
   otherJobType?: string | null;
+  branchId: string;
 }
 
 export interface UpdateTicketData {
@@ -182,6 +184,7 @@ export interface TicketFilters {
   search?: string;
   fromDate?: Date;
   toDate?: Date;
+  branchId?: string | { in: string[] };
 }
 
 export interface PaginatedTickets {

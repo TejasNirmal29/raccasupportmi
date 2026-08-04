@@ -57,6 +57,21 @@ export type User = Prisma.UserModel
  */
 export type Technician = Prisma.TechnicianModel
 /**
+ * Model Branch
+ * 
+ */
+export type Branch = Prisma.BranchModel
+/**
+ * Model UserBranch
+ * 
+ */
+export type UserBranch = Prisma.UserBranchModel
+/**
+ * Model TechnicianBranch
+ * 
+ */
+export type TechnicianBranch = Prisma.TechnicianBranchModel
+/**
  * Model ClockLog
  * 
  */
@@ -172,12 +187,78 @@ export type QuotationAttachment = Prisma.QuotationAttachmentModel
  */
 export type QuotationApproval = Prisma.QuotationApprovalModel
 /**
- * Model SalesOrder
+ * Model InventoryItem
  * 
  */
-export type SalesOrder = Prisma.SalesOrderModel
+export type InventoryItem = Prisma.InventoryItemModel
 /**
- * Model SalesOrderLineItem
+ * Model InventoryBranchStock
  * 
  */
-export type SalesOrderLineItem = Prisma.SalesOrderLineItemModel
+export type InventoryBranchStock = Prisma.InventoryBranchStockModel
+/**
+ * Model InventoryMovement
+ * 
+ */
+export type InventoryMovement = Prisma.InventoryMovementModel
+/**
+ * Model InventoryItemSerial
+ * 
+ */
+export type InventoryItemSerial = Prisma.InventoryItemSerialModel
+/**
+ * Model Vendor
+ * 
+ */
+export type Vendor = Prisma.VendorModel
+/**
+ * Model PurchaseOrder
+ * 
+ */
+export type PurchaseOrder = Prisma.PurchaseOrderModel
+/**
+ * Model PurchaseOrderLineItem
+ * 
+ */
+export type PurchaseOrderLineItem = Prisma.PurchaseOrderLineItemModel
+/**
+ * Model Department
+ * 
+ */
+export type Department = Prisma.DepartmentModel
+/**
+ * Model OrgRole
+ * 
+ */
+export type OrgRole = Prisma.OrgRoleModel
+/**
+ * Model OrgRolePermission
+ * 
+ */
+export type OrgRolePermission = Prisma.OrgRolePermissionModel
+/**
+ * Model ActorPermissionOverride
+ * Per-person overrides on top of the assigned OrgRole group.
+ * Null action fields mean "inherit from role"; true/false force that action.
+ */
+export type ActorPermissionOverride = Prisma.ActorPermissionOverrideModel
+/**
+ * Model PurchaseEnquiry
+ * 
+ */
+export type PurchaseEnquiry = Prisma.PurchaseEnquiryModel
+/**
+ * Model PurchaseEnquiryLineItem
+ * 
+ */
+export type PurchaseEnquiryLineItem = Prisma.PurchaseEnquiryLineItemModel
+/**
+ * Model CustomerPurchaseOrder
+ * 
+ */
+export type CustomerPurchaseOrder = Prisma.CustomerPurchaseOrderModel
+/**
+ * Model LeaveRequest
+ * 
+ */
+export type LeaveRequest = Prisma.LeaveRequestModel

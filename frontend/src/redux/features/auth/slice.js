@@ -15,6 +15,23 @@ const initialState = {
   success: null,
 };
 
+function applyAuthPayload(state, action) {
+  const data = action.payload?.data;
+  // MFA challenge responses have no session token yet
+  if (data?.mfaRequired) {
+    state.loading = false;
+    state.error = null;
+    state.success = action.payload?.message || null;
+    return;
+  }
+  state.loading = false;
+  state.token = data?.token || null;
+  state.user = data?.user || {};
+  state.clockLog = data?.clockLog || null;
+  state.clockedIn = !!data?.clockedIn;
+  state.success = action.payload?.message || "Success";
+}
+
 const authSlice = createSlice({
   name: NAME,
   initialState,
@@ -36,14 +53,6 @@ const authSlice = createSlice({
       state.loading = true;
       state.error = null;
     };
-    const handleFulfilled = (state, action) => {
-      state.loading = false;
-      state.token = action.payload?.data?.token || null;
-      state.user = action.payload?.data?.user || {};
-      state.clockLog = action.payload?.data?.clockLog || null;
-      state.clockedIn = !!action.payload?.data?.clockedIn;
-      state.success = action.payload?.message || "Success";
-    };
     const handleRejected = (state, action) => {
       state.loading = false;
       state.error =
@@ -51,7 +60,6 @@ const authSlice = createSlice({
         "Operation failed";
     };
 
-    // Clock-out: on success, clear clockedIn and token (user is logged out)
     const handleClockOutFulfilled = (state, action) => {
       state.loading = false;
       state.token = null;
@@ -63,14 +71,17 @@ const authSlice = createSlice({
 
     builder
       .addCase(loginAsAdmin.pending, handlePending)
-      .addCase(loginAsAdmin.fulfilled, handleFulfilled)
+      .addCase(loginAsAdmin.fulfilled, applyAuthPayload)
       .addCase(loginAsAdmin.rejected, handleRejected)
       .addCase(loginAsTechnician.pending, handlePending)
-      .addCase(loginAsTechnician.fulfilled, handleFulfilled)
+      .addCase(loginAsTechnician.fulfilled, applyAuthPayload)
       .addCase(loginAsTechnician.rejected, handleRejected)
       .addCase(clockInTechnician.pending, handlePending)
-      .addCase(clockInTechnician.fulfilled, handleFulfilled)
+      .addCase(clockInTechnician.fulfilled, applyAuthPayload)
       .addCase(clockInTechnician.rejected, handleRejected)
+      .addCase(verifyMfa.pending, handlePending)
+      .addCase(verifyMfa.fulfilled, applyAuthPayload)
+      .addCase(verifyMfa.rejected, handleRejected)
       .addCase(clockOutTechnician.pending, handlePending)
       .addCase(clockOutTechnician.fulfilled, handleClockOutFulfilled)
       .addCase(clockOutTechnician.rejected, handleRejected);
@@ -106,6 +117,18 @@ export const clockInTechnician = createAsyncThunk(
   async (payload, { rejectWithValue }) => {
     try {
       const res = await Services.clockInTechnician(payload);
+      return res;
+    } catch (error) {
+      return rejectWithValue(error);
+    }
+  },
+);
+
+export const verifyMfa = createAsyncThunk(
+  "auth/verifyMfa",
+  async (payload, { rejectWithValue }) => {
+    try {
+      const res = await Services.verifyMfa(payload);
       return res;
     } catch (error) {
       return rejectWithValue(error);

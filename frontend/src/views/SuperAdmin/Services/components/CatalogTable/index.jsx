@@ -2,15 +2,15 @@
 import React, { useState, useMemo, useCallback } from "react";
 import {
   Input, Button, Card, Space,
-  Popconfirm, Tooltip, Typography,
+  Popconfirm, Tooltip,
 } from "antd";
 import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import { useDebounce } from "use-debounce";
 import DataTable from "@components/DataTable";
+import FilterBar from "@components/FilterBar";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
-
-const { Text } = Typography;
+import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 
 /**
  * Props:
@@ -42,6 +42,9 @@ export default function CatalogTable({
   toolbarExtra = null,
 }) {
   const notify = useNotifier();
+  const { can } = useModulePermission();
+  const canCreate = can(MODULE.SETTINGS, "create");
+
   const [search, setSearch] = useState("");
   const [debouncedSearch]   = useDebounce(search, 600);
 
@@ -76,13 +79,19 @@ export default function CatalogTable({
           <Button
             type="text"
             icon={<EditOutlined style={{ color: "var(--primary, #1677ff)" }} />}
+            aria-label="Edit record"
             onClick={() => onEdit(row)}
           />
         </Tooltip>
 
         {row.isDefault || row.isOther ? (
           <Tooltip title="System records cannot be deleted">
-            <Button type="text" disabled icon={<DeleteOutlined />} />
+            <Button
+              type="text"
+              disabled
+              icon={<DeleteOutlined />}
+              aria-label="System record cannot be deleted"
+            />
           </Tooltip>
         ) : (
           <Popconfirm
@@ -92,7 +101,14 @@ export default function CatalogTable({
             okButtonProps={{ danger: true, loading: isDeleting }}
             okText="Delete"
           >
-            <Button type="text" danger icon={<DeleteOutlined />} />
+            <Tooltip title="Delete">
+              <Button
+                type="text"
+                danger
+                icon={<DeleteOutlined />}
+                aria-label="Delete record"
+              />
+            </Tooltip>
           </Popconfirm>
         )}
       </Space>
@@ -106,37 +122,37 @@ export default function CatalogTable({
 
   return (
     <>
-      <Card bordered={false} style={{ marginBottom: 16, borderRadius: 10 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
-          {/* Left side: search + any extra filter (e.g. category dropdown) */}
-          <Space wrap>
-            <Input
-              placeholder={searchPlaceholder}
-              prefix={<SearchOutlined />}
-              style={{ maxWidth: 320, height: 38 }}
-              value={search}
-              onChange={(e) => { setSearch(e.target.value); onPageChange?.(1, meta?.limit ?? 10); }}
-              allowClear
-              onClear={() => { setSearch(""); onSearch?.(undefined); }}
-            />
-            {toolbarExtra}
-          </Space>
+      <FilterBar
+        extra={
+          canCreate ? (
+            <Button type="primary" icon={<PlusOutlined />} onClick={onAdd} style={{ borderRadius: 8 }}>
+              {addLabel}
+            </Button>
+          ) : null
+        }
+      >
+        <Input
+          placeholder={searchPlaceholder}
+          prefix={<SearchOutlined />}
+          style={{ maxWidth: 320, height: 38 }}
+          value={search}
+          onChange={(e) => { setSearch(e.target.value); onPageChange?.(1, meta?.limit ?? 10); }}
+          allowClear
+          onClear={() => { setSearch(""); onSearch?.(undefined); }}
+        />
+        {toolbarExtra}
+      </FilterBar>
 
-          {/* Right side: add button */}
-          <Button type="primary" icon={<PlusOutlined />} onClick={onAdd} style={{ borderRadius: 8 }}>
-            {addLabel}
-          </Button>
-        </div>
+      <Card className="page-table-card" styles={{ body: { padding: 0 } }}>
+        <DataTable
+          dataSource={data}
+          columns={allColumns}
+          meta={meta}
+          loading={isLoading}
+          onChange={onPageChange}
+          rowKey="id"
+        />
       </Card>
-
-      <DataTable
-        dataSource={data}
-        columns={allColumns}
-        meta={meta}
-        loading={isLoading}
-        onChange={onPageChange}
-        rowKey="id"
-      />
     </>
   );
 }

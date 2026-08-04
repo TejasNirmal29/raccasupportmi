@@ -51,6 +51,7 @@ export type TicketMinAggregateOutputType = {
   assignedById: string | null
   closedByActorId: string | null
   closedByActorType: $Enums.ActorType | null
+  branchId: string | null
   createdAt: Date | null
   updatedAt: Date | null
   closedAt: Date | null
@@ -83,6 +84,7 @@ export type TicketMaxAggregateOutputType = {
   assignedById: string | null
   closedByActorId: string | null
   closedByActorType: $Enums.ActorType | null
+  branchId: string | null
   createdAt: Date | null
   updatedAt: Date | null
   closedAt: Date | null
@@ -116,6 +118,7 @@ export type TicketCountAggregateOutputType = {
   assignedById: number
   closedByActorId: number
   closedByActorType: number
+  branchId: number
   createdAt: number
   updatedAt: number
   closedAt: number
@@ -150,6 +153,7 @@ export type TicketMinAggregateInputType = {
   assignedById?: true
   closedByActorId?: true
   closedByActorType?: true
+  branchId?: true
   createdAt?: true
   updatedAt?: true
   closedAt?: true
@@ -182,6 +186,7 @@ export type TicketMaxAggregateInputType = {
   assignedById?: true
   closedByActorId?: true
   closedByActorType?: true
+  branchId?: true
   createdAt?: true
   updatedAt?: true
   closedAt?: true
@@ -215,6 +220,7 @@ export type TicketCountAggregateInputType = {
   assignedById?: true
   closedByActorId?: true
   closedByActorType?: true
+  branchId?: true
   createdAt?: true
   updatedAt?: true
   closedAt?: true
@@ -321,6 +327,7 @@ export type TicketGroupByOutputType = {
   assignedById: string | null
   closedByActorId: string | null
   closedByActorType: $Enums.ActorType | null
+  branchId: string
   createdAt: Date
   updatedAt: Date
   closedAt: Date | null
@@ -375,6 +382,7 @@ export type TicketWhereInput = {
   assignedById?: Prisma.StringNullableFilter<"Ticket"> | string | null
   closedByActorId?: Prisma.StringNullableFilter<"Ticket"> | string | null
   closedByActorType?: Prisma.EnumActorTypeNullableFilter<"Ticket"> | $Enums.ActorType | null
+  branchId?: Prisma.StringFilter<"Ticket"> | string
   createdAt?: Prisma.DateTimeFilter<"Ticket"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Ticket"> | Date | string
   closedAt?: Prisma.DateTimeNullableFilter<"Ticket"> | Date | string | null
@@ -387,6 +395,7 @@ export type TicketWhereInput = {
   createdByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   createdByTech?: Prisma.XOR<Prisma.TechnicianNullableScalarRelationFilter, Prisma.TechnicianWhereInput> | null
   assignedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
   ticketAssignments?: Prisma.TicketAssignmentListRelationFilter
   statusHistory?: Prisma.TicketStatusHistoryListRelationFilter
   escalations?: Prisma.TicketEscalationListRelationFilter
@@ -421,6 +430,7 @@ export type TicketOrderByWithRelationInput = {
   assignedById?: Prisma.SortOrderInput | Prisma.SortOrder
   closedByActorId?: Prisma.SortOrderInput | Prisma.SortOrder
   closedByActorType?: Prisma.SortOrderInput | Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -433,6 +443,7 @@ export type TicketOrderByWithRelationInput = {
   createdByUser?: Prisma.UserOrderByWithRelationInput
   createdByTech?: Prisma.TechnicianOrderByWithRelationInput
   assignedBy?: Prisma.UserOrderByWithRelationInput
+  branch?: Prisma.BranchOrderByWithRelationInput
   ticketAssignments?: Prisma.TicketAssignmentOrderByRelationAggregateInput
   statusHistory?: Prisma.TicketStatusHistoryOrderByRelationAggregateInput
   escalations?: Prisma.TicketEscalationOrderByRelationAggregateInput
@@ -470,6 +481,7 @@ export type TicketWhereUniqueInput = Prisma.AtLeast<{
   assignedById?: Prisma.StringNullableFilter<"Ticket"> | string | null
   closedByActorId?: Prisma.StringNullableFilter<"Ticket"> | string | null
   closedByActorType?: Prisma.EnumActorTypeNullableFilter<"Ticket"> | $Enums.ActorType | null
+  branchId?: Prisma.StringFilter<"Ticket"> | string
   createdAt?: Prisma.DateTimeFilter<"Ticket"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Ticket"> | Date | string
   closedAt?: Prisma.DateTimeNullableFilter<"Ticket"> | Date | string | null
@@ -482,6 +494,7 @@ export type TicketWhereUniqueInput = Prisma.AtLeast<{
   createdByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   createdByTech?: Prisma.XOR<Prisma.TechnicianNullableScalarRelationFilter, Prisma.TechnicianWhereInput> | null
   assignedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
   ticketAssignments?: Prisma.TicketAssignmentListRelationFilter
   statusHistory?: Prisma.TicketStatusHistoryListRelationFilter
   escalations?: Prisma.TicketEscalationListRelationFilter
@@ -516,6 +529,7 @@ export type TicketOrderByWithAggregationInput = {
   assignedById?: Prisma.SortOrderInput | Prisma.SortOrder
   closedByActorId?: Prisma.SortOrderInput | Prisma.SortOrder
   closedByActorType?: Prisma.SortOrderInput | Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -555,6 +569,7 @@ export type TicketScalarWhereWithAggregatesInput = {
   assignedById?: Prisma.StringNullableWithAggregatesFilter<"Ticket"> | string | null
   closedByActorId?: Prisma.StringNullableWithAggregatesFilter<"Ticket"> | string | null
   closedByActorType?: Prisma.EnumActorTypeNullableWithAggregatesFilter<"Ticket"> | $Enums.ActorType | null
+  branchId?: Prisma.StringWithAggregatesFilter<"Ticket"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Ticket"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Ticket"> | Date | string
   closedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Ticket"> | Date | string | null
@@ -591,6 +606,7 @@ export type TicketCreateInput = {
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTicketInput
   statusHistory?: Prisma.TicketStatusHistoryCreateNestedManyWithoutTicketInput
   escalations?: Prisma.TicketEscalationCreateNestedManyWithoutTicketInput
@@ -625,6 +641,7 @@ export type TicketUncheckedCreateInput = {
   assignedById?: string | null
   closedByActorId?: string | null
   closedByActorType?: $Enums.ActorType | null
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   closedAt?: Date | string | null
@@ -665,6 +682,7 @@ export type TicketUpdateInput = {
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTicketNestedInput
   statusHistory?: Prisma.TicketStatusHistoryUpdateManyWithoutTicketNestedInput
   escalations?: Prisma.TicketEscalationUpdateManyWithoutTicketNestedInput
@@ -699,6 +717,7 @@ export type TicketUncheckedUpdateInput = {
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -736,6 +755,7 @@ export type TicketCreateManyInput = {
   assignedById?: string | null
   closedByActorId?: string | null
   closedByActorType?: $Enums.ActorType | null
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   closedAt?: Date | string | null
@@ -793,6 +813,7 @@ export type TicketUncheckedUpdateManyInput = {
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -844,6 +865,7 @@ export type TicketCountOrderByAggregateInput = {
   assignedById?: Prisma.SortOrder
   closedByActorId?: Prisma.SortOrder
   closedByActorType?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   closedAt?: Prisma.SortOrder
@@ -876,6 +898,7 @@ export type TicketMaxOrderByAggregateInput = {
   assignedById?: Prisma.SortOrder
   closedByActorId?: Prisma.SortOrder
   closedByActorType?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   closedAt?: Prisma.SortOrder
@@ -908,6 +931,7 @@ export type TicketMinOrderByAggregateInput = {
   assignedById?: Prisma.SortOrder
   closedByActorId?: Prisma.SortOrder
   closedByActorType?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   closedAt?: Prisma.SortOrder
@@ -1088,6 +1112,48 @@ export type TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput = {
   connect?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
   update?: Prisma.TicketUpdateWithWhereUniqueWithoutCreatedByTechInput | Prisma.TicketUpdateWithWhereUniqueWithoutCreatedByTechInput[]
   updateMany?: Prisma.TicketUpdateManyWithWhereWithoutCreatedByTechInput | Prisma.TicketUpdateManyWithWhereWithoutCreatedByTechInput[]
+  deleteMany?: Prisma.TicketScalarWhereInput | Prisma.TicketScalarWhereInput[]
+}
+
+export type TicketCreateNestedManyWithoutBranchInput = {
+  create?: Prisma.XOR<Prisma.TicketCreateWithoutBranchInput, Prisma.TicketUncheckedCreateWithoutBranchInput> | Prisma.TicketCreateWithoutBranchInput[] | Prisma.TicketUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.TicketCreateOrConnectWithoutBranchInput | Prisma.TicketCreateOrConnectWithoutBranchInput[]
+  createMany?: Prisma.TicketCreateManyBranchInputEnvelope
+  connect?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
+}
+
+export type TicketUncheckedCreateNestedManyWithoutBranchInput = {
+  create?: Prisma.XOR<Prisma.TicketCreateWithoutBranchInput, Prisma.TicketUncheckedCreateWithoutBranchInput> | Prisma.TicketCreateWithoutBranchInput[] | Prisma.TicketUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.TicketCreateOrConnectWithoutBranchInput | Prisma.TicketCreateOrConnectWithoutBranchInput[]
+  createMany?: Prisma.TicketCreateManyBranchInputEnvelope
+  connect?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
+}
+
+export type TicketUpdateManyWithoutBranchNestedInput = {
+  create?: Prisma.XOR<Prisma.TicketCreateWithoutBranchInput, Prisma.TicketUncheckedCreateWithoutBranchInput> | Prisma.TicketCreateWithoutBranchInput[] | Prisma.TicketUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.TicketCreateOrConnectWithoutBranchInput | Prisma.TicketCreateOrConnectWithoutBranchInput[]
+  upsert?: Prisma.TicketUpsertWithWhereUniqueWithoutBranchInput | Prisma.TicketUpsertWithWhereUniqueWithoutBranchInput[]
+  createMany?: Prisma.TicketCreateManyBranchInputEnvelope
+  set?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
+  disconnect?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
+  delete?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
+  connect?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
+  update?: Prisma.TicketUpdateWithWhereUniqueWithoutBranchInput | Prisma.TicketUpdateWithWhereUniqueWithoutBranchInput[]
+  updateMany?: Prisma.TicketUpdateManyWithWhereWithoutBranchInput | Prisma.TicketUpdateManyWithWhereWithoutBranchInput[]
+  deleteMany?: Prisma.TicketScalarWhereInput | Prisma.TicketScalarWhereInput[]
+}
+
+export type TicketUncheckedUpdateManyWithoutBranchNestedInput = {
+  create?: Prisma.XOR<Prisma.TicketCreateWithoutBranchInput, Prisma.TicketUncheckedCreateWithoutBranchInput> | Prisma.TicketCreateWithoutBranchInput[] | Prisma.TicketUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.TicketCreateOrConnectWithoutBranchInput | Prisma.TicketCreateOrConnectWithoutBranchInput[]
+  upsert?: Prisma.TicketUpsertWithWhereUniqueWithoutBranchInput | Prisma.TicketUpsertWithWhereUniqueWithoutBranchInput[]
+  createMany?: Prisma.TicketCreateManyBranchInputEnvelope
+  set?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
+  disconnect?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
+  delete?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
+  connect?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
+  update?: Prisma.TicketUpdateWithWhereUniqueWithoutBranchInput | Prisma.TicketUpdateWithWhereUniqueWithoutBranchInput[]
+  updateMany?: Prisma.TicketUpdateManyWithWhereWithoutBranchInput | Prisma.TicketUpdateManyWithWhereWithoutBranchInput[]
   deleteMany?: Prisma.TicketScalarWhereInput | Prisma.TicketScalarWhereInput[]
 }
 
@@ -1418,6 +1484,7 @@ export type TicketCreateWithoutCreatedByUserInput = {
   technician?: Prisma.TechnicianCreateNestedOneWithoutAssignedTicketsInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTicketInput
   statusHistory?: Prisma.TicketStatusHistoryCreateNestedManyWithoutTicketInput
   escalations?: Prisma.TicketEscalationCreateNestedManyWithoutTicketInput
@@ -1451,6 +1518,7 @@ export type TicketUncheckedCreateWithoutCreatedByUserInput = {
   assignedById?: string | null
   closedByActorId?: string | null
   closedByActorType?: $Enums.ActorType | null
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   closedAt?: Date | string | null
@@ -1500,6 +1568,7 @@ export type TicketCreateWithoutAssignedByInput = {
   technician?: Prisma.TechnicianCreateNestedOneWithoutAssignedTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTicketInput
   statusHistory?: Prisma.TicketStatusHistoryCreateNestedManyWithoutTicketInput
   escalations?: Prisma.TicketEscalationCreateNestedManyWithoutTicketInput
@@ -1533,6 +1602,7 @@ export type TicketUncheckedCreateWithoutAssignedByInput = {
   createdByTechId?: string | null
   closedByActorId?: string | null
   closedByActorType?: $Enums.ActorType | null
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   closedAt?: Date | string | null
@@ -1599,6 +1669,7 @@ export type TicketScalarWhereInput = {
   assignedById?: Prisma.StringNullableFilter<"Ticket"> | string | null
   closedByActorId?: Prisma.StringNullableFilter<"Ticket"> | string | null
   closedByActorType?: Prisma.EnumActorTypeNullableFilter<"Ticket"> | $Enums.ActorType | null
+  branchId?: Prisma.StringFilter<"Ticket"> | string
   createdAt?: Prisma.DateTimeFilter<"Ticket"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Ticket"> | Date | string
   closedAt?: Prisma.DateTimeNullableFilter<"Ticket"> | Date | string | null
@@ -1650,6 +1721,7 @@ export type TicketCreateWithoutTechnicianInput = {
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTicketInput
   statusHistory?: Prisma.TicketStatusHistoryCreateNestedManyWithoutTicketInput
   escalations?: Prisma.TicketEscalationCreateNestedManyWithoutTicketInput
@@ -1683,6 +1755,7 @@ export type TicketUncheckedCreateWithoutTechnicianInput = {
   assignedById?: string | null
   closedByActorId?: string | null
   closedByActorType?: $Enums.ActorType | null
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   closedAt?: Date | string | null
@@ -1732,6 +1805,7 @@ export type TicketCreateWithoutCreatedByTechInput = {
   technician?: Prisma.TechnicianCreateNestedOneWithoutAssignedTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTicketInput
   statusHistory?: Prisma.TicketStatusHistoryCreateNestedManyWithoutTicketInput
   escalations?: Prisma.TicketEscalationCreateNestedManyWithoutTicketInput
@@ -1765,6 +1839,7 @@ export type TicketUncheckedCreateWithoutCreatedByTechInput = {
   assignedById?: string | null
   closedByActorId?: string | null
   closedByActorType?: $Enums.ActorType | null
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   closedAt?: Date | string | null
@@ -1816,6 +1891,106 @@ export type TicketUpdateManyWithWhereWithoutCreatedByTechInput = {
   data: Prisma.XOR<Prisma.TicketUpdateManyMutationInput, Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechInput>
 }
 
+export type TicketCreateWithoutBranchInput = {
+  id?: string
+  ticketNo: string
+  status?: $Enums.TicketStatus
+  priority?: $Enums.TicketPriority
+  source?: $Enums.TicketSource
+  secondaryPhone?: string | null
+  otherProduct?: string | null
+  otherJobType?: string | null
+  serialNumber?: string | null
+  warrantyLinkStatus?: $Enums.WarrantyLinkStatus
+  issueBrief: string
+  description?: string | null
+  serviceLocation?: string | null
+  callOutcome?: string | null
+  workNotes?: string | null
+  proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
+  closedByActorId?: string | null
+  closedByActorType?: $Enums.ActorType | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  closedAt?: Date | string | null
+  customer: Prisma.CustomerCreateNestedOneWithoutTicketsInput
+  productCategory: Prisma.ProductCategoryCreateNestedOneWithoutTicketsInput
+  issueType?: Prisma.IssueTypeCreateNestedOneWithoutTicketsInput
+  jobType: Prisma.JobTypeCreateNestedOneWithoutTicketsInput
+  warranty?: Prisma.WarrantyCreateNestedOneWithoutTicketsInput
+  technician?: Prisma.TechnicianCreateNestedOneWithoutAssignedTicketsInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
+  createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedTicketsInput
+  assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedTicketsInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTicketInput
+  statusHistory?: Prisma.TicketStatusHistoryCreateNestedManyWithoutTicketInput
+  escalations?: Prisma.TicketEscalationCreateNestedManyWithoutTicketInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTicketInput
+}
+
+export type TicketUncheckedCreateWithoutBranchInput = {
+  id?: string
+  ticketNo: string
+  status?: $Enums.TicketStatus
+  priority?: $Enums.TicketPriority
+  source?: $Enums.TicketSource
+  customerId: string
+  secondaryPhone?: string | null
+  productCategoryId: string
+  otherProduct?: string | null
+  issueTypeId?: string | null
+  jobTypeId: string
+  otherJobType?: string | null
+  serialNumber?: string | null
+  warrantyId?: string | null
+  warrantyLinkStatus?: $Enums.WarrantyLinkStatus
+  issueBrief: string
+  description?: string | null
+  serviceLocation?: string | null
+  technicianId?: string | null
+  callOutcome?: string | null
+  workNotes?: string | null
+  proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
+  createdByUserId?: string | null
+  createdByTechId?: string | null
+  assignedById?: string | null
+  closedByActorId?: string | null
+  closedByActorType?: $Enums.ActorType | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  closedAt?: Date | string | null
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTicketInput
+  statusHistory?: Prisma.TicketStatusHistoryUncheckedCreateNestedManyWithoutTicketInput
+  escalations?: Prisma.TicketEscalationUncheckedCreateNestedManyWithoutTicketInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTicketInput
+}
+
+export type TicketCreateOrConnectWithoutBranchInput = {
+  where: Prisma.TicketWhereUniqueInput
+  create: Prisma.XOR<Prisma.TicketCreateWithoutBranchInput, Prisma.TicketUncheckedCreateWithoutBranchInput>
+}
+
+export type TicketCreateManyBranchInputEnvelope = {
+  data: Prisma.TicketCreateManyBranchInput | Prisma.TicketCreateManyBranchInput[]
+  skipDuplicates?: boolean
+}
+
+export type TicketUpsertWithWhereUniqueWithoutBranchInput = {
+  where: Prisma.TicketWhereUniqueInput
+  update: Prisma.XOR<Prisma.TicketUpdateWithoutBranchInput, Prisma.TicketUncheckedUpdateWithoutBranchInput>
+  create: Prisma.XOR<Prisma.TicketCreateWithoutBranchInput, Prisma.TicketUncheckedCreateWithoutBranchInput>
+}
+
+export type TicketUpdateWithWhereUniqueWithoutBranchInput = {
+  where: Prisma.TicketWhereUniqueInput
+  data: Prisma.XOR<Prisma.TicketUpdateWithoutBranchInput, Prisma.TicketUncheckedUpdateWithoutBranchInput>
+}
+
+export type TicketUpdateManyWithWhereWithoutBranchInput = {
+  where: Prisma.TicketScalarWhereInput
+  data: Prisma.XOR<Prisma.TicketUpdateManyMutationInput, Prisma.TicketUncheckedUpdateManyWithoutBranchInput>
+}
+
 export type TicketCreateWithoutCustomerInput = {
   id?: string
   ticketNo: string
@@ -1846,6 +2021,7 @@ export type TicketCreateWithoutCustomerInput = {
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTicketInput
   statusHistory?: Prisma.TicketStatusHistoryCreateNestedManyWithoutTicketInput
   escalations?: Prisma.TicketEscalationCreateNestedManyWithoutTicketInput
@@ -1879,6 +2055,7 @@ export type TicketUncheckedCreateWithoutCustomerInput = {
   assignedById?: string | null
   closedByActorId?: string | null
   closedByActorType?: $Enums.ActorType | null
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   closedAt?: Date | string | null
@@ -1944,6 +2121,7 @@ export type TicketCreateWithoutProductCategoryInput = {
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTicketInput
   statusHistory?: Prisma.TicketStatusHistoryCreateNestedManyWithoutTicketInput
   escalations?: Prisma.TicketEscalationCreateNestedManyWithoutTicketInput
@@ -1977,6 +2155,7 @@ export type TicketUncheckedCreateWithoutProductCategoryInput = {
   assignedById?: string | null
   closedByActorId?: string | null
   closedByActorType?: $Enums.ActorType | null
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   closedAt?: Date | string | null
@@ -2042,6 +2221,7 @@ export type TicketCreateWithoutIssueTypeInput = {
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTicketInput
   statusHistory?: Prisma.TicketStatusHistoryCreateNestedManyWithoutTicketInput
   escalations?: Prisma.TicketEscalationCreateNestedManyWithoutTicketInput
@@ -2075,6 +2255,7 @@ export type TicketUncheckedCreateWithoutIssueTypeInput = {
   assignedById?: string | null
   closedByActorId?: string | null
   closedByActorType?: $Enums.ActorType | null
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   closedAt?: Date | string | null
@@ -2140,6 +2321,7 @@ export type TicketCreateWithoutJobTypeInput = {
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTicketInput
   statusHistory?: Prisma.TicketStatusHistoryCreateNestedManyWithoutTicketInput
   escalations?: Prisma.TicketEscalationCreateNestedManyWithoutTicketInput
@@ -2173,6 +2355,7 @@ export type TicketUncheckedCreateWithoutJobTypeInput = {
   assignedById?: string | null
   closedByActorId?: string | null
   closedByActorType?: $Enums.ActorType | null
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   closedAt?: Date | string | null
@@ -2238,6 +2421,7 @@ export type TicketCreateWithoutWarrantyInput = {
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTicketInput
   statusHistory?: Prisma.TicketStatusHistoryCreateNestedManyWithoutTicketInput
   escalations?: Prisma.TicketEscalationCreateNestedManyWithoutTicketInput
@@ -2271,6 +2455,7 @@ export type TicketUncheckedCreateWithoutWarrantyInput = {
   assignedById?: string | null
   closedByActorId?: string | null
   closedByActorType?: $Enums.ActorType | null
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   closedAt?: Date | string | null
@@ -2337,6 +2522,7 @@ export type TicketCreateWithoutTicketAssignmentsInput = {
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   statusHistory?: Prisma.TicketStatusHistoryCreateNestedManyWithoutTicketInput
   escalations?: Prisma.TicketEscalationCreateNestedManyWithoutTicketInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTicketInput
@@ -2370,6 +2556,7 @@ export type TicketUncheckedCreateWithoutTicketAssignmentsInput = {
   assignedById?: string | null
   closedByActorId?: string | null
   closedByActorType?: $Enums.ActorType | null
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   closedAt?: Date | string | null
@@ -2425,6 +2612,7 @@ export type TicketUpdateWithoutTicketAssignmentsInput = {
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   statusHistory?: Prisma.TicketStatusHistoryUpdateManyWithoutTicketNestedInput
   escalations?: Prisma.TicketEscalationUpdateManyWithoutTicketNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutTicketNestedInput
@@ -2458,6 +2646,7 @@ export type TicketUncheckedUpdateWithoutTicketAssignmentsInput = {
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2497,6 +2686,7 @@ export type TicketCreateWithoutStatusHistoryInput = {
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTicketInput
   escalations?: Prisma.TicketEscalationCreateNestedManyWithoutTicketInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTicketInput
@@ -2530,6 +2720,7 @@ export type TicketUncheckedCreateWithoutStatusHistoryInput = {
   assignedById?: string | null
   closedByActorId?: string | null
   closedByActorType?: $Enums.ActorType | null
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   closedAt?: Date | string | null
@@ -2585,6 +2776,7 @@ export type TicketUpdateWithoutStatusHistoryInput = {
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTicketNestedInput
   escalations?: Prisma.TicketEscalationUpdateManyWithoutTicketNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutTicketNestedInput
@@ -2618,6 +2810,7 @@ export type TicketUncheckedUpdateWithoutStatusHistoryInput = {
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2657,6 +2850,7 @@ export type TicketCreateWithoutEscalationsInput = {
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTicketInput
   statusHistory?: Prisma.TicketStatusHistoryCreateNestedManyWithoutTicketInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTicketInput
@@ -2690,6 +2884,7 @@ export type TicketUncheckedCreateWithoutEscalationsInput = {
   assignedById?: string | null
   closedByActorId?: string | null
   closedByActorType?: $Enums.ActorType | null
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   closedAt?: Date | string | null
@@ -2745,6 +2940,7 @@ export type TicketUpdateWithoutEscalationsInput = {
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTicketNestedInput
   statusHistory?: Prisma.TicketStatusHistoryUpdateManyWithoutTicketNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutTicketNestedInput
@@ -2778,6 +2974,7 @@ export type TicketUncheckedUpdateWithoutEscalationsInput = {
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2817,6 +3014,7 @@ export type TicketCreateWithoutAuditLogsInput = {
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTicketInput
   statusHistory?: Prisma.TicketStatusHistoryCreateNestedManyWithoutTicketInput
   escalations?: Prisma.TicketEscalationCreateNestedManyWithoutTicketInput
@@ -2850,6 +3048,7 @@ export type TicketUncheckedCreateWithoutAuditLogsInput = {
   assignedById?: string | null
   closedByActorId?: string | null
   closedByActorType?: $Enums.ActorType | null
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   closedAt?: Date | string | null
@@ -2905,6 +3104,7 @@ export type TicketUpdateWithoutAuditLogsInput = {
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTicketNestedInput
   statusHistory?: Prisma.TicketStatusHistoryUpdateManyWithoutTicketNestedInput
   escalations?: Prisma.TicketEscalationUpdateManyWithoutTicketNestedInput
@@ -2938,6 +3138,7 @@ export type TicketUncheckedUpdateWithoutAuditLogsInput = {
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2973,6 +3174,7 @@ export type TicketCreateManyCreatedByUserInput = {
   assignedById?: string | null
   closedByActorId?: string | null
   closedByActorType?: $Enums.ActorType | null
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   closedAt?: Date | string | null
@@ -3005,6 +3207,7 @@ export type TicketCreateManyAssignedByInput = {
   createdByTechId?: string | null
   closedByActorId?: string | null
   closedByActorType?: $Enums.ActorType | null
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   closedAt?: Date | string | null
@@ -3040,6 +3243,7 @@ export type TicketUpdateWithoutCreatedByUserInput = {
   technician?: Prisma.TechnicianUpdateOneWithoutAssignedTicketsNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTicketNestedInput
   statusHistory?: Prisma.TicketStatusHistoryUpdateManyWithoutTicketNestedInput
   escalations?: Prisma.TicketEscalationUpdateManyWithoutTicketNestedInput
@@ -3073,6 +3277,7 @@ export type TicketUncheckedUpdateWithoutCreatedByUserInput = {
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3109,6 +3314,7 @@ export type TicketUncheckedUpdateManyWithoutCreatedByUserInput = {
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3144,6 +3350,7 @@ export type TicketUpdateWithoutAssignedByInput = {
   technician?: Prisma.TechnicianUpdateOneWithoutAssignedTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTicketNestedInput
   statusHistory?: Prisma.TicketStatusHistoryUpdateManyWithoutTicketNestedInput
   escalations?: Prisma.TicketEscalationUpdateManyWithoutTicketNestedInput
@@ -3177,6 +3384,7 @@ export type TicketUncheckedUpdateWithoutAssignedByInput = {
   createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3213,6 +3421,7 @@ export type TicketUncheckedUpdateManyWithoutAssignedByInput = {
   createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3245,6 +3454,7 @@ export type TicketCreateManyTechnicianInput = {
   assignedById?: string | null
   closedByActorId?: string | null
   closedByActorType?: $Enums.ActorType | null
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   closedAt?: Date | string | null
@@ -3277,6 +3487,7 @@ export type TicketCreateManyCreatedByTechInput = {
   assignedById?: string | null
   closedByActorId?: string | null
   closedByActorType?: $Enums.ActorType | null
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   closedAt?: Date | string | null
@@ -3312,6 +3523,7 @@ export type TicketUpdateWithoutTechnicianInput = {
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTicketNestedInput
   statusHistory?: Prisma.TicketStatusHistoryUpdateManyWithoutTicketNestedInput
   escalations?: Prisma.TicketEscalationUpdateManyWithoutTicketNestedInput
@@ -3345,6 +3557,7 @@ export type TicketUncheckedUpdateWithoutTechnicianInput = {
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3381,6 +3594,7 @@ export type TicketUncheckedUpdateManyWithoutTechnicianInput = {
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3416,6 +3630,7 @@ export type TicketUpdateWithoutCreatedByTechInput = {
   technician?: Prisma.TechnicianUpdateOneWithoutAssignedTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTicketNestedInput
   statusHistory?: Prisma.TicketStatusHistoryUpdateManyWithoutTicketNestedInput
   escalations?: Prisma.TicketEscalationUpdateManyWithoutTicketNestedInput
@@ -3449,6 +3664,7 @@ export type TicketUncheckedUpdateWithoutCreatedByTechInput = {
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3485,6 +3701,147 @@ export type TicketUncheckedUpdateManyWithoutCreatedByTechInput = {
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type TicketCreateManyBranchInput = {
+  id?: string
+  ticketNo: string
+  status?: $Enums.TicketStatus
+  priority?: $Enums.TicketPriority
+  source?: $Enums.TicketSource
+  customerId: string
+  secondaryPhone?: string | null
+  productCategoryId: string
+  otherProduct?: string | null
+  issueTypeId?: string | null
+  jobTypeId: string
+  otherJobType?: string | null
+  serialNumber?: string | null
+  warrantyId?: string | null
+  warrantyLinkStatus?: $Enums.WarrantyLinkStatus
+  issueBrief: string
+  description?: string | null
+  serviceLocation?: string | null
+  technicianId?: string | null
+  callOutcome?: string | null
+  workNotes?: string | null
+  proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
+  createdByUserId?: string | null
+  createdByTechId?: string | null
+  assignedById?: string | null
+  closedByActorId?: string | null
+  closedByActorType?: $Enums.ActorType | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  closedAt?: Date | string | null
+}
+
+export type TicketUpdateWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus
+  priority?: Prisma.EnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority
+  source?: Prisma.EnumTicketSourceFieldUpdateOperationsInput | $Enums.TicketSource
+  secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
+  issueBrief?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  callOutcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
+  closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customer?: Prisma.CustomerUpdateOneRequiredWithoutTicketsNestedInput
+  productCategory?: Prisma.ProductCategoryUpdateOneRequiredWithoutTicketsNestedInput
+  issueType?: Prisma.IssueTypeUpdateOneWithoutTicketsNestedInput
+  jobType?: Prisma.JobTypeUpdateOneRequiredWithoutTicketsNestedInput
+  warranty?: Prisma.WarrantyUpdateOneWithoutTicketsNestedInput
+  technician?: Prisma.TechnicianUpdateOneWithoutAssignedTicketsNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
+  createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedTicketsNestedInput
+  assignedBy?: Prisma.UserUpdateOneWithoutAssignedTicketsNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTicketNestedInput
+  statusHistory?: Prisma.TicketStatusHistoryUpdateManyWithoutTicketNestedInput
+  escalations?: Prisma.TicketEscalationUpdateManyWithoutTicketNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutTicketNestedInput
+}
+
+export type TicketUncheckedUpdateWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus
+  priority?: Prisma.EnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority
+  source?: Prisma.EnumTicketSourceFieldUpdateOperationsInput | $Enums.TicketSource
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issueTypeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
+  issueBrief?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  technicianId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  callOutcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTicketNestedInput
+  statusHistory?: Prisma.TicketStatusHistoryUncheckedUpdateManyWithoutTicketNestedInput
+  escalations?: Prisma.TicketEscalationUncheckedUpdateManyWithoutTicketNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTicketNestedInput
+}
+
+export type TicketUncheckedUpdateManyWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus
+  priority?: Prisma.EnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority
+  source?: Prisma.EnumTicketSourceFieldUpdateOperationsInput | $Enums.TicketSource
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issueTypeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
+  issueBrief?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  technicianId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  callOutcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3517,6 +3874,7 @@ export type TicketCreateManyCustomerInput = {
   assignedById?: string | null
   closedByActorId?: string | null
   closedByActorType?: $Enums.ActorType | null
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   closedAt?: Date | string | null
@@ -3552,6 +3910,7 @@ export type TicketUpdateWithoutCustomerInput = {
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTicketNestedInput
   statusHistory?: Prisma.TicketStatusHistoryUpdateManyWithoutTicketNestedInput
   escalations?: Prisma.TicketEscalationUpdateManyWithoutTicketNestedInput
@@ -3585,6 +3944,7 @@ export type TicketUncheckedUpdateWithoutCustomerInput = {
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3621,6 +3981,7 @@ export type TicketUncheckedUpdateManyWithoutCustomerInput = {
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3653,6 +4014,7 @@ export type TicketCreateManyProductCategoryInput = {
   assignedById?: string | null
   closedByActorId?: string | null
   closedByActorType?: $Enums.ActorType | null
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   closedAt?: Date | string | null
@@ -3688,6 +4050,7 @@ export type TicketUpdateWithoutProductCategoryInput = {
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTicketNestedInput
   statusHistory?: Prisma.TicketStatusHistoryUpdateManyWithoutTicketNestedInput
   escalations?: Prisma.TicketEscalationUpdateManyWithoutTicketNestedInput
@@ -3721,6 +4084,7 @@ export type TicketUncheckedUpdateWithoutProductCategoryInput = {
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3757,6 +4121,7 @@ export type TicketUncheckedUpdateManyWithoutProductCategoryInput = {
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3789,6 +4154,7 @@ export type TicketCreateManyIssueTypeInput = {
   assignedById?: string | null
   closedByActorId?: string | null
   closedByActorType?: $Enums.ActorType | null
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   closedAt?: Date | string | null
@@ -3824,6 +4190,7 @@ export type TicketUpdateWithoutIssueTypeInput = {
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTicketNestedInput
   statusHistory?: Prisma.TicketStatusHistoryUpdateManyWithoutTicketNestedInput
   escalations?: Prisma.TicketEscalationUpdateManyWithoutTicketNestedInput
@@ -3857,6 +4224,7 @@ export type TicketUncheckedUpdateWithoutIssueTypeInput = {
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3893,6 +4261,7 @@ export type TicketUncheckedUpdateManyWithoutIssueTypeInput = {
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3925,6 +4294,7 @@ export type TicketCreateManyJobTypeInput = {
   assignedById?: string | null
   closedByActorId?: string | null
   closedByActorType?: $Enums.ActorType | null
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   closedAt?: Date | string | null
@@ -3960,6 +4330,7 @@ export type TicketUpdateWithoutJobTypeInput = {
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTicketNestedInput
   statusHistory?: Prisma.TicketStatusHistoryUpdateManyWithoutTicketNestedInput
   escalations?: Prisma.TicketEscalationUpdateManyWithoutTicketNestedInput
@@ -3993,6 +4364,7 @@ export type TicketUncheckedUpdateWithoutJobTypeInput = {
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4029,6 +4401,7 @@ export type TicketUncheckedUpdateManyWithoutJobTypeInput = {
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4061,6 +4434,7 @@ export type TicketCreateManyWarrantyInput = {
   assignedById?: string | null
   closedByActorId?: string | null
   closedByActorType?: $Enums.ActorType | null
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   closedAt?: Date | string | null
@@ -4096,6 +4470,7 @@ export type TicketUpdateWithoutWarrantyInput = {
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTicketNestedInput
   statusHistory?: Prisma.TicketStatusHistoryUpdateManyWithoutTicketNestedInput
   escalations?: Prisma.TicketEscalationUpdateManyWithoutTicketNestedInput
@@ -4129,6 +4504,7 @@ export type TicketUncheckedUpdateWithoutWarrantyInput = {
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4165,6 +4541,7 @@ export type TicketUncheckedUpdateManyWithoutWarrantyInput = {
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4256,6 +4633,7 @@ export type TicketSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   assignedById?: boolean
   closedByActorId?: boolean
   closedByActorType?: boolean
+  branchId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   closedAt?: boolean
@@ -4268,6 +4646,7 @@ export type TicketSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   createdByUser?: boolean | Prisma.Ticket$createdByUserArgs<ExtArgs>
   createdByTech?: boolean | Prisma.Ticket$createdByTechArgs<ExtArgs>
   assignedBy?: boolean | Prisma.Ticket$assignedByArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   ticketAssignments?: boolean | Prisma.Ticket$ticketAssignmentsArgs<ExtArgs>
   statusHistory?: boolean | Prisma.Ticket$statusHistoryArgs<ExtArgs>
   escalations?: boolean | Prisma.Ticket$escalationsArgs<ExtArgs>
@@ -4303,6 +4682,7 @@ export type TicketSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   assignedById?: boolean
   closedByActorId?: boolean
   closedByActorType?: boolean
+  branchId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   closedAt?: boolean
@@ -4315,6 +4695,7 @@ export type TicketSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   createdByUser?: boolean | Prisma.Ticket$createdByUserArgs<ExtArgs>
   createdByTech?: boolean | Prisma.Ticket$createdByTechArgs<ExtArgs>
   assignedBy?: boolean | Prisma.Ticket$assignedByArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["ticket"]>
 
 export type TicketSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -4345,6 +4726,7 @@ export type TicketSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   assignedById?: boolean
   closedByActorId?: boolean
   closedByActorType?: boolean
+  branchId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   closedAt?: boolean
@@ -4357,6 +4739,7 @@ export type TicketSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   createdByUser?: boolean | Prisma.Ticket$createdByUserArgs<ExtArgs>
   createdByTech?: boolean | Prisma.Ticket$createdByTechArgs<ExtArgs>
   assignedBy?: boolean | Prisma.Ticket$assignedByArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["ticket"]>
 
 export type TicketSelectScalar = {
@@ -4387,12 +4770,13 @@ export type TicketSelectScalar = {
   assignedById?: boolean
   closedByActorId?: boolean
   closedByActorType?: boolean
+  branchId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   closedAt?: boolean
 }
 
-export type TicketOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ticketNo" | "status" | "priority" | "source" | "customerId" | "secondaryPhone" | "productCategoryId" | "otherProduct" | "issueTypeId" | "jobTypeId" | "otherJobType" | "serialNumber" | "warrantyId" | "warrantyLinkStatus" | "issueBrief" | "description" | "serviceLocation" | "technicianId" | "callOutcome" | "workNotes" | "proofPhotoUrls" | "createdByUserId" | "createdByTechId" | "assignedById" | "closedByActorId" | "closedByActorType" | "createdAt" | "updatedAt" | "closedAt", ExtArgs["result"]["ticket"]>
+export type TicketOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ticketNo" | "status" | "priority" | "source" | "customerId" | "secondaryPhone" | "productCategoryId" | "otherProduct" | "issueTypeId" | "jobTypeId" | "otherJobType" | "serialNumber" | "warrantyId" | "warrantyLinkStatus" | "issueBrief" | "description" | "serviceLocation" | "technicianId" | "callOutcome" | "workNotes" | "proofPhotoUrls" | "createdByUserId" | "createdByTechId" | "assignedById" | "closedByActorId" | "closedByActorType" | "branchId" | "createdAt" | "updatedAt" | "closedAt", ExtArgs["result"]["ticket"]>
 export type TicketInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   productCategory?: boolean | Prisma.ProductCategoryDefaultArgs<ExtArgs>
@@ -4403,6 +4787,7 @@ export type TicketInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   createdByUser?: boolean | Prisma.Ticket$createdByUserArgs<ExtArgs>
   createdByTech?: boolean | Prisma.Ticket$createdByTechArgs<ExtArgs>
   assignedBy?: boolean | Prisma.Ticket$assignedByArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   ticketAssignments?: boolean | Prisma.Ticket$ticketAssignmentsArgs<ExtArgs>
   statusHistory?: boolean | Prisma.Ticket$statusHistoryArgs<ExtArgs>
   escalations?: boolean | Prisma.Ticket$escalationsArgs<ExtArgs>
@@ -4419,6 +4804,7 @@ export type TicketIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   createdByUser?: boolean | Prisma.Ticket$createdByUserArgs<ExtArgs>
   createdByTech?: boolean | Prisma.Ticket$createdByTechArgs<ExtArgs>
   assignedBy?: boolean | Prisma.Ticket$assignedByArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }
 export type TicketIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
@@ -4430,6 +4816,7 @@ export type TicketIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   createdByUser?: boolean | Prisma.Ticket$createdByUserArgs<ExtArgs>
   createdByTech?: boolean | Prisma.Ticket$createdByTechArgs<ExtArgs>
   assignedBy?: boolean | Prisma.Ticket$assignedByArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }
 
 export type $TicketPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4444,6 +4831,7 @@ export type $TicketPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     createdByUser: Prisma.$UserPayload<ExtArgs> | null
     createdByTech: Prisma.$TechnicianPayload<ExtArgs> | null
     assignedBy: Prisma.$UserPayload<ExtArgs> | null
+    branch: Prisma.$BranchPayload<ExtArgs>
     ticketAssignments: Prisma.$TicketAssignmentPayload<ExtArgs>[]
     statusHistory: Prisma.$TicketStatusHistoryPayload<ExtArgs>[]
     escalations: Prisma.$TicketEscalationPayload<ExtArgs>[]
@@ -4477,6 +4865,7 @@ export type $TicketPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     assignedById: string | null
     closedByActorId: string | null
     closedByActorType: $Enums.ActorType | null
+    branchId: string
     createdAt: Date
     updatedAt: Date
     closedAt: Date | null
@@ -4883,6 +5272,7 @@ export interface Prisma__TicketClient<T, Null = never, ExtArgs extends runtime.T
   createdByUser<T extends Prisma.Ticket$createdByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ticket$createdByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   createdByTech<T extends Prisma.Ticket$createdByTechArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ticket$createdByTechArgs<ExtArgs>>): Prisma.Prisma__TechnicianClient<runtime.Types.Result.GetResult<Prisma.$TechnicianPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   assignedBy<T extends Prisma.Ticket$assignedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ticket$assignedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  branch<T extends Prisma.BranchDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BranchDefaultArgs<ExtArgs>>): Prisma.Prisma__BranchClient<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   ticketAssignments<T extends Prisma.Ticket$ticketAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ticket$ticketAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   statusHistory<T extends Prisma.Ticket$statusHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ticket$statusHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketStatusHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   escalations<T extends Prisma.Ticket$escalationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ticket$escalationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketEscalationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4943,6 +5333,7 @@ export interface TicketFieldRefs {
   readonly assignedById: Prisma.FieldRef<"Ticket", 'String'>
   readonly closedByActorId: Prisma.FieldRef<"Ticket", 'String'>
   readonly closedByActorType: Prisma.FieldRef<"Ticket", 'ActorType'>
+  readonly branchId: Prisma.FieldRef<"Ticket", 'String'>
   readonly createdAt: Prisma.FieldRef<"Ticket", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Ticket", 'DateTime'>
   readonly closedAt: Prisma.FieldRef<"Ticket", 'DateTime'>

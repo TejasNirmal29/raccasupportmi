@@ -38,7 +38,7 @@ jobs:
 
       - name: Backend — install, typecheck, test & build
         working-directory: ./backend
-        run: npm ci && npm run typecheck && npm test && npm run build
+        run: npm ci && npx prisma generate && npm run typecheck && npm test && npm run build
 
   build:
     name: Build & Push Staging Images
@@ -110,12 +110,14 @@ jobs:
           }
           check STAGING_JWT_SECRET "$JWT_SECRET"
           check STAGING_PASSWORD_RESET_SECRET "$PASSWORD_RESET_SECRET"
+          check STAGING_MFA_ENCRYPTION_KEY "$MFA_ENCRYPTION_KEY"
           check COMPANY_GST_STATE "$COMPANY_GST_STATE"
           check STAGING_DB_PASSWORD "$DB_PASSWORD"
           [ "$FAIL" -eq 0 ] || exit 1
         env:
           JWT_SECRET: ${{ secrets.STAGING_JWT_SECRET }}
           PASSWORD_RESET_SECRET: ${{ secrets.STAGING_PASSWORD_RESET_SECRET }}
+          MFA_ENCRYPTION_KEY: ${{ secrets.STAGING_MFA_ENCRYPTION_KEY }}
           COMPANY_GST_STATE: ${{ secrets.COMPANY_GST_STATE }}
           DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
 
@@ -137,6 +139,10 @@ jobs:
           JWT_EXPIRATION=1d
           PASSWORD_RESET_SECRET="$PASSWORD_RESET_SECRET"
           PASSWORD_RESET_EXPIRATION=15m
+          MFA_ENCRYPTION_KEY="$MFA_ENCRYPTION_KEY"
+          MFA_CHALLENGE_SECRET="$MFA_CHALLENGE_SECRET"
+          MFA_CHALLENGE_EXPIRATION=5m
+          MFA_ISSUER=Racca SupportMi
           TZ=Asia/Kolkata
 
           CORS_ORIGIN="$CORS_ORIGIN"
@@ -154,7 +160,7 @@ jobs:
           COMPANY_GST_STATE="$COMPANY_GST_STATE"
 
           RATE_LIMIT_MAX=500
-          AUTH_RATE_LIMIT_MAX=250
+          AUTH_RATE_LIMIT_MAX=20
 
           HELPDESK_EMAIL=tejasnirmal252@gmail.com
 
@@ -168,6 +174,8 @@ jobs:
           DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
           JWT_SECRET: ${{ secrets.STAGING_JWT_SECRET }}
           PASSWORD_RESET_SECRET: ${{ secrets.STAGING_PASSWORD_RESET_SECRET }}
+          MFA_ENCRYPTION_KEY: ${{ secrets.STAGING_MFA_ENCRYPTION_KEY }}
+          MFA_CHALLENGE_SECRET: ${{ secrets.STAGING_MFA_CHALLENGE_SECRET }}
           CORS_ORIGIN: https://iravya.tejasnirmal.dev
           FRONTEND_RESET_PASSWORD_URL: https://iravya.tejasnirmal.dev/reset-password
           VITE_BASE_URL_STAGING: ${{ secrets.VITE_BASE_URL_STAGING }}
@@ -295,7 +303,8 @@ jobs:
               fi
               echo "✅ Migrations completed successfully"
             else
-              echo "⚠️  Could not find migrate container — assuming success"
+              echo "❌ Could not find migrate container — refusing to continue"
+              exit 1
             fi
 
             docker compose -f docker-compose.staging.yml down || true

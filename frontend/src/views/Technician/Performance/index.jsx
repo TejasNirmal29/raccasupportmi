@@ -228,7 +228,7 @@ export default function TechMyReport() {
   return (
     <AppLayout>
       <PageShell
-        title="My Performance Report"
+        title="Performance"
         subtitle="Your ticket handling performance and timesheet summary"
         backPath="/technician/home"
       >

@@ -29,6 +29,7 @@ const customerSelect = {
   portalEnabled: true,
   categoryId: true,
   customerTypeId: true,
+  homeBranchId: true,
   createdAt: true,
   updatedAt: true,
   category: { select: { id: true, name: true } },
@@ -63,6 +64,10 @@ function buildWhere(filters: CustomerFilters): Prisma.CustomerWhereInput {
     ...(filters.gstNumber && {
       gstNumber: { contains: filters.gstNumber, mode: "insensitive" },
     }),
+    ...(filters.homeBranchFilter &&
+    "homeBranchId" in filters.homeBranchFilter
+      ? { homeBranchId: filters.homeBranchFilter.homeBranchId }
+      : {}),
     ...(filters.search && {
       OR: [
         { companyName: { contains: filters.search, mode: "insensitive" } },
@@ -82,6 +87,7 @@ class CustomerRepository implements ICustomerRepository {
   async searchCustomers(
     q: string,
     limit: number,
+    homeBranchFilter?: CustomerFilters["homeBranchFilter"],
   ): Promise<ICustomerSearchResult[]> {
     const initials = q.replace(/\s+/g, "").toLowerCase();
     const isInitials =
@@ -91,6 +97,10 @@ class CustomerRepository implements ICustomerRepository {
     const rows = await prisma.customer.findMany({
       where: {
         isActive: true,
+        ...(homeBranchFilter &&
+        "homeBranchId" in homeBranchFilter
+          ? { homeBranchId: homeBranchFilter.homeBranchId }
+          : {}),
         OR: [
           { companyName: { contains: q, mode: "insensitive" } },
           { pocName: { contains: q, mode: "insensitive" } },
@@ -136,10 +146,15 @@ class CustomerRepository implements ICustomerRepository {
   async searchCustomersLite(
     q: string,
     limit: number,
+    homeBranchFilter?: CustomerFilters["homeBranchFilter"],
   ): Promise<{ id: string; companyName: string }[]> {
     const rows = await prisma.customer.findMany({
       where: {
         isActive: true,
+        ...(homeBranchFilter &&
+        "homeBranchId" in homeBranchFilter
+          ? { homeBranchId: homeBranchFilter.homeBranchId }
+          : {}),
         OR: [
           { companyName: { contains: q, mode: "insensitive" } },
           { pocName: { contains: q, mode: "insensitive" } },
@@ -176,9 +191,17 @@ class CustomerRepository implements ICustomerRepository {
     };
   }
 
-  async findOptions(): Promise<CustomerOption[]> {
+  async findOptions(
+    homeBranchFilter?: CustomerFilters["homeBranchFilter"],
+  ): Promise<CustomerOption[]> {
     return prisma.customer.findMany({
-      where: { isActive: true },
+      where: {
+        isActive: true,
+        ...(homeBranchFilter &&
+        "homeBranchId" in homeBranchFilter
+          ? { homeBranchId: homeBranchFilter.homeBranchId }
+          : {}),
+      },
       select: {
         id: true,
         customerId: true,
@@ -220,6 +243,9 @@ class CustomerRepository implements ICustomerRepository {
         isActive: true,
         category: { connect: { id: data.categoryId } },
         customerType: { connect: { id: data.customerTypeId } },
+        ...(data.homeBranchId
+          ? { homeBranch: { connect: { id: data.homeBranchId } } }
+          : {}),
         // Only connect product categories when the caller supplies IDs.
         // Service layer guarantees this array is empty/absent when
         // CustomerType.allowsProductCategory = false.
@@ -238,8 +264,13 @@ class CustomerRepository implements ICustomerRepository {
 
   async update(id: string, data: UpdateCustomerData): Promise<ICustomer> {
     // Destructure M2M IDs out — they need special Prisma syntax
-    const { productCategoryIds, customerTypeId, categoryId, ...scalarData } =
-      data;
+    const {
+      productCategoryIds,
+      customerTypeId,
+      categoryId,
+      homeBranchId,
+      ...scalarData
+    } = data;
 
     const raw = await prisma.customer.update({
       where: { id },
@@ -251,6 +282,11 @@ class CustomerRepository implements ICustomerRepository {
         ...(categoryId ? { category: { connect: { id: categoryId } } } : {}),
         ...(customerTypeId
           ? { customerType: { connect: { id: customerTypeId } } }
+          : {}),
+        ...(homeBranchId !== undefined
+          ? homeBranchId
+            ? { homeBranch: { connect: { id: homeBranchId } } }
+            : { homeBranch: { disconnect: true } }
           : {}),
         // productCategoryIds = undefined → leave M2M untouched
         // productCategoryIds = []        → clear all (service sends [] when type flips to no-allow)

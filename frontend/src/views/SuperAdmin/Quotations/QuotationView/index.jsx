@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Descriptions,
   Tag,
@@ -14,14 +14,16 @@ import {
   Input,
 } from "antd";
 import {
+  CopyOutlined,
   EditOutlined,
   DeleteOutlined,
   CheckOutlined,
   CloseOutlined,
-  SwapOutlined,
   SendOutlined,
+  ShoppingCartOutlined,
 } from "@ant-design/icons";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useSelector } from "react-redux";
 
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
@@ -36,8 +38,10 @@ import {
   useApproveQuotationMutation,
   useRejectQuotationMutation,
   useSubmitQuotationForApprovalMutation,
-  useConvertQuotationToSalesOrderMutation,
+  useDuplicateQuotationMutation,
 } from "@redux/api/quotationApi";
+import { useCreatePurchaseOrderFromQuotationMutation } from "@redux/api/purchaseOrderApi";
+import VendorSelect from "@views/SuperAdmin/PurchaseOrders/VendorSelect";
 import QuotationExportButtons from "../QuotationExportButtons";
 import { QuotationStatusBadge } from "../design";
 import {
@@ -46,7 +50,8 @@ import {
   QUOTATION_STATUS_COLORS,
   splitProductAndDescription,
   toPlainTextContent,
-  isQuotationEditable,
+  canEditQuotationRecord,
+  hasPendingQuotationApproval,
 } from "../quotationUtils";
 
 const { Text, Title } = Typography;
@@ -68,22 +73,41 @@ function SummaryStat({ title, value, suffix, strong = false, formatter }) {
 export default function QuotationView() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const notify = useNotifier();
   const [modal, contextHolder] = Modal.useModal();
   const { canEdit, canDelete, canApprove } = useQuotationPermissions();
   const base = useQuotationBasePath();
+  const userRole = useSelector((s) => s.auth?.user?.role);
+  const isSuperAdmin = userRole === "SUPER_ADMIN";
 
   const { data: response, isLoading } = useGetQuotationByIdQuery(id);
   const { data: settingsRes } = useGetQuotationSettingsQuery();
   const [deleteQuotation, { isLoading: deleting }] = useDeleteQuotationMutation();
+  const [duplicateQuotation, { isLoading: duplicating }] =
+    useDuplicateQuotationMutation();
   const [approveQuotation, { isLoading: approving }] = useApproveQuotationMutation();
   const [rejectQuotation, { isLoading: rejecting }] = useRejectQuotationMutation();
   const [submitForApproval, { isLoading: submitting }] =
     useSubmitQuotationForApprovalMutation();
-  const [convertToSo, { isLoading: converting }] =
-    useConvertQuotationToSalesOrderMutation();
+  const [createPoFromQuote, { isLoading: creatingPo }] =
+    useCreatePurchaseOrderFromQuotationMutation();
   const [notesOpen, setNotesOpen] = useState(null);
   const [notesText, setNotesText] = useState("");
+  const [poModalOpen, setPoModalOpen] = useState(false);
+  const [poVendorId, setPoVendorId] = useState(undefined);
+
+  // Return from Vendors create page with a newly created vendor
+  useEffect(() => {
+    const vendorId = searchParams.get("vendorId");
+    if (!vendorId) return;
+    setPoVendorId(vendorId);
+    setPoModalOpen(true);
+    const next = new URLSearchParams(searchParams);
+    next.delete("vendorId");
+    setSearchParams(next, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const quotation = response?.data;
   const settings = settingsRes?.data;
@@ -94,10 +118,8 @@ export default function QuotationView() {
   const templateNote = settings?.defaultTerms?.trim() || null;
   const displayNote = quotation?.terms?.trim() || templateNote;
   const noteIsTemplateDefault = !quotation?.terms?.trim() && Boolean(templateNote);
-  const editable = quotation ? isQuotationEditable(quotation.status) : false;
-  const hasPendingApproval = (quotation?.approvals ?? []).some(
-    (a) => a.status === "PENDING",
-  );
+  const hasPendingApproval = hasPendingQuotationApproval(quotation);
+  const showEdit = canEdit && canEditQuotationRecord(quotation);
   const canSubmitApproval =
     canEdit &&
     quotation?.status === "DRAFT" &&
@@ -107,8 +129,8 @@ export default function QuotationView() {
     canApprove &&
     quotation &&
     (quotation.status === "DRAFT" || quotation.status === "SENT");
-  const canConvert =
-    canApprove && quotation?.status === "ACCEPTED";
+  const canCreatePo =
+    isSuperAdmin && canApprove && quotation?.status === "ACCEPTED";
 
   const handleDelete = async () => {
     try {
@@ -131,6 +153,21 @@ export default function QuotationView() {
       okButtonProps: { danger: true },
       onOk: handleDelete,
     });
+  };
+
+  const handleDuplicate = async () => {
+    try {
+      const res = await duplicateQuotation(id).unwrap();
+      const newId = res?.data?.id;
+      notify("success", { message: "Quotation duplicated" });
+      if (newId) navigate(`${base}/${newId}/edit`);
+      else navigate(base);
+    } catch (err) {
+      notify("error", {
+        message: "Failed to duplicate",
+        description: Helpers.errorHandler(err),
+      });
+    }
   };
 
   const runApproval = async (action) => {
@@ -160,28 +197,37 @@ export default function QuotationView() {
     }
   };
 
-  const handleConvert = () => {
-    modal.confirm({
-      title: "Convert to sales order?",
-      content: `Create a sales order from ${quotation?.quoteNo ?? "this quotation"}? The quotation will be marked CONVERTED.`,
-      okText: "Convert",
-      onOk: async () => {
-        try {
-          const res = await convertToSo(id).unwrap();
-          notify("success", {
-            message: "Converted to sales order",
-            description: res?.data?.orderNo
-              ? `Order ${res.data.orderNo} created`
-              : undefined,
-          });
-        } catch (err) {
-          notify("error", {
-            message: "Convert failed",
-            description: Helpers.errorHandler(err),
-          });
-        }
-      },
-    });
+  const openCreatePo = () => {
+    setPoVendorId(undefined);
+    setPoModalOpen(true);
+  };
+
+  const handleCreatePo = async () => {
+    if (!poVendorId) {
+      notify("error", { message: "Select a vendor" });
+      return;
+    }
+    try {
+      const res = await createPoFromQuote({
+        quotationId: id,
+        vendorId: poVendorId,
+      }).unwrap();
+      setPoModalOpen(false);
+      notify("success", {
+        message: "Purchase order created",
+        description: res?.data?.poNo
+          ? `PO ${res.data.poNo} created. Quotation marked CONVERTED.`
+          : "Quotation marked CONVERTED.",
+      });
+      if (res?.data?.id) {
+        navigate(`/super-admin/purchase-orders/${res.data.id}`);
+      }
+    } catch (err) {
+      notify("error", {
+        message: "Create PO failed",
+        description: Helpers.errorHandler(err),
+      });
+    }
   };
 
   if (isLoading) {
@@ -270,16 +316,16 @@ export default function QuotationView() {
                 </Button>
               </>
             )}
-            {canConvert && (
+            {canCreatePo && (
               <Button
-                icon={<SwapOutlined />}
-                loading={converting}
-                onClick={handleConvert}
+                icon={<ShoppingCartOutlined />}
+                loading={creatingPo}
+                onClick={openCreatePo}
               >
-                Convert to SO
+                Create PO
               </Button>
             )}
-            {canEdit && editable && !hasPendingApproval && (
+            {showEdit && (
               <Button
                 type="primary"
                 icon={<EditOutlined />}
@@ -287,6 +333,15 @@ export default function QuotationView() {
                 style={{ background: "#701a40" }}
               >
                 Edit
+              </Button>
+            )}
+            {canEdit && !showEdit && (
+              <Button
+                icon={<CopyOutlined />}
+                loading={duplicating}
+                onClick={handleDuplicate}
+              >
+                Duplicate
               </Button>
             )}
             {canDelete && (
@@ -333,6 +388,25 @@ export default function QuotationView() {
             value={notesText}
             onChange={(e) => setNotesText(e.target.value)}
           />
+        </Modal>
+
+        <Modal
+          title="Create purchase order from quotation"
+          open={poModalOpen}
+          onCancel={() => setPoModalOpen(false)}
+          onOk={handleCreatePo}
+          okText="Create PO"
+          okButtonProps={{ loading: creatingPo, disabled: !poVendorId }}
+          destroyOnClose
+        >
+          <Text type="secondary" style={{ display: "block", marginBottom: 12 }}>
+            Copies product lines into a draft PO and marks this quotation
+            CONVERTED.
+          </Text>
+          <div style={{ marginBottom: 8 }}>
+            <Text strong>Vendor</Text>
+          </div>
+          <VendorSelect value={poVendorId} onChange={setPoVendorId} />
         </Modal>
 
         <Card

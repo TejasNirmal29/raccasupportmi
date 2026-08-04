@@ -324,15 +324,6 @@ class QuotationController {
     HttpResponse.ok(res, data, "Status history fetched");
   };
 
-  convertToSalesOrder = async (req: Request, res: Response): Promise<void> => {
-    const data = await quotationService.convertToSalesOrder(
-      (req.parsedParams as IdParamDtoType).id,
-      (req as AuthRequest).user,
-      actorType(req),
-      req.ip,
-    );
-    HttpResponse.created(res, data, "Sales order created");
-  };
 }
 
 export default new QuotationController();

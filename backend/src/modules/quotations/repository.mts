@@ -23,6 +23,9 @@ const quotationInclude = {
       gstNumber: true,
     },
   },
+  branch: {
+    select: { id: true, name: true, code: true },
+  },
   lineItems: { orderBy: { sortOrder: "asc" as const } },
   statusHistory: { orderBy: { createdAt: "asc" as const } },
   comments: { orderBy: { createdAt: "asc" as const } },
@@ -42,6 +45,9 @@ const quotationListInclude = {
       gstNumber: true,
     },
   },
+  branch: {
+    select: { id: true, name: true, code: true },
+  },
   lineItems: {
     orderBy: { sortOrder: "asc" as const },
     select: {
@@ -53,6 +59,11 @@ const quotationListInclude = {
       lineTotal: true,
       gstRate: true,
     },
+  },
+  approvals: {
+    select: { id: true, status: true },
+    orderBy: { createdAt: "desc" as const },
+    take: 5,
   },
 } satisfies Prisma.QuotationInclude;
 
@@ -90,6 +101,7 @@ class QuotationRepository {
       ...(f.customerId ? { customerId: f.customerId } : {}),
       ...(f.createdByUserId ? { createdByUserId: f.createdByUserId } : {}),
       ...(f.createdByTechId ? { createdByTechId: f.createdByTechId } : {}),
+      ...(f.branchId ? { branchId: f.branchId } : {}),
       ...(f.dateFrom || f.dateTo
         ? {
             issueDate: {

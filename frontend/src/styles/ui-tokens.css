@@ -1,0 +1,54 @@
+/* Shared UI tokens — keep brand colors and shell; standardize spacing/radius. */
+:root {
+  --brand: #701a40;
+  --brand-soft: #fdf2f8;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --border-subtle: #e5e7eb;
+  --text-muted: #6b7280;
+  --font-title: "Times New Roman", Times, serif;
+  --font-body: "Times New Roman", Times, serif;
+  --focus-ring: 0 0 0 3px rgba(112, 26, 64, 0.28);
+}
+
+.page-filter-card {
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-md) !important;
+}
+
+.page-filter-card .ant-card-body {
+  padding: var(--space-4) !important;
+}
+
+.page-table-card {
+  border-radius: var(--radius-md) !important;
+  overflow: hidden;
+}
+
+.page-shell-title {
+  font-family: var(--font-title) !important;
+  color: var(--brand) !important;
+}
+
+.page-shell-subtitle {
+  font-family: var(--font-body);
+  color: var(--text-muted) !important;
+}
+
+/* Visible focus for keyboard navigation */
+button:focus-visible,
+a:focus-visible,
+.ant-btn:focus-visible,
+.ant-input:focus-visible,
+.ant-select-selector:focus-visible,
+.ant-checkbox-input:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring) !important;
+}

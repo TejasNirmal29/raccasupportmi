@@ -13,6 +13,7 @@ import Services from "@services";
 import Helpers from "@helpers/common";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
+import MfaSettingsCard from "@components/MfaSettingsCard";
 
 const { Text, Title } = Typography;
 
@@ -47,11 +48,15 @@ export default function ChangePassword() {
   return (
     <AppLayout>
       <PageShell
-        title="Change Password"
-        subtitle="Update your account password"
+        title="Account security"
+        subtitle="Change password and manage authenticator MFA"
         backPath="/"
       >
-        <Flex align="center" justify="center" style={{ padding: "16px" }}>
+        <Flex
+          vertical
+          align="center"
+          style={{ padding: "16px", width: "100%" }}
+        >
           <Card
             style={{
               width: "100%",
@@ -199,6 +204,10 @@ export default function ChangePassword() {
               </Button>
             </Form>
           </Card>
+
+          <div style={{ width: "100%", maxWidth: 420 }}>
+            <MfaSettingsCard />
+          </div>
         </Flex>
       </PageShell>
     </AppLayout>

@@ -9,7 +9,12 @@ import type {
   OverviewQueryDtoType,
   CustomerReportQueryDtoType,
 } from "./dto.mts";
+import type { AttendanceListQueryDtoType } from "./attendance.dto.mts";
+import type { UpdateAttendanceDtoType } from "./attendance.dto.mts";
 import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
+import attendanceReportService from "./attendance.service.mts";
+import performanceCockpitService from "./performance.service.mts";
+import type { PerformanceCockpitQueryDtoType } from "./dto.mts";
 
 function parsedQuery<T>(req: Request): T {
   return (
@@ -17,16 +22,57 @@ function parsedQuery<T>(req: Request): T {
   );
 }
 
+function parsedParams<T>(req: Request): T {
+  return (
+    ((req as AuthRequest).parsedParams as T | undefined) ??
+    (req.params as unknown as T)
+  );
+}
+
 class ReportsController {
+  getAttendance = async (req: Request, res: Response): Promise<void> => {
+    const query = parsedQuery<AttendanceListQueryDtoType>(req);
+    const result = await attendanceReportService.list(
+      query,
+      (req as AuthRequest).user,
+    );
+    HttpResponse.ok(res, result, "Attendance fetched successfully");
+  };
+
+  updateAttendance = async (req: Request, res: Response): Promise<void> => {
+    const { id } = parsedParams<{ id: string }>(req);
+    const result = await attendanceReportService.update(
+      id,
+      req.body as UpdateAttendanceDtoType,
+      (req as AuthRequest).user,
+    );
+    HttpResponse.ok(res, result, "Attendance updated successfully");
+  };
+
+  getPerformanceCockpit = async (req: Request, res: Response): Promise<void> => {
+    const query = parsedQuery<PerformanceCockpitQueryDtoType>(req);
+    const result = await performanceCockpitService.getCockpit(
+      query,
+      (req as AuthRequest).user,
+    );
+    HttpResponse.ok(res, result, "Performance cockpit fetched");
+  };
+
   getOverview = async (req: Request, res: Response): Promise<void> => {
     const query = parsedQuery<OverviewQueryDtoType>(req);
-    const result = await reportsService.getOverview(query);
+    const result = await reportsService.getOverview(
+      query,
+      (req as AuthRequest).user,
+    );
     HttpResponse.ok(res, result, "Overview report fetched successfully");
   };
 
   getTechReport = async (req: Request, res: Response): Promise<void> => {
     const query = parsedQuery<TechReportQueryDtoType>(req);
-    const result = await reportsService.getTechReport(query);
+    const result = await reportsService.getTechReport(
+      query,
+      (req as AuthRequest).user,
+    );
     const message =
       result.type === "detail"
         ? "Technician detail fetched successfully"
@@ -36,7 +82,7 @@ class ReportsController {
 
   getCustomerReport = async (req: Request, res: Response): Promise<void> => {
     const query = parsedQuery<CustomerReportQueryDtoType>(req);
-    const result = await reportsService.getCustomerReport(query);
+    const result = await reportsService.getCustomerReport(query, (req as AuthRequest).user);
     const message =
       result.type === "detail"
         ? "Customer detail fetched successfully"
@@ -46,14 +92,14 @@ class ReportsController {
   getMyReport = async (req: Request, res: Response): Promise<void> => {
     const query = parsedQuery<OverviewQueryDtoType>(req);
     const technicianId = (req as AuthRequest).user.id;
-    const result = await reportsService.getMyTechReport(query, technicianId);
+    const result = await reportsService.getMyTechReport(query, technicianId, (req as AuthRequest).user);
     HttpResponse.ok(res, result, "My report fetched");
   };
 
   // Overview export endpoints
   exportOverviewExcel = async (req: Request, res: Response): Promise<void> => {
     const query = parsedQuery<OverviewQueryDtoType>(req);
-    const result = await reportsService.getOverview(query);
+    const result = await reportsService.getOverview(query, (req as AuthRequest).user);
     const buffer = await reportsExportService.exportOverviewToExcel(
       result.data,
     );
@@ -73,7 +119,7 @@ class ReportsController {
 
   exportOverviewCsv = async (req: Request, res: Response): Promise<void> => {
     const query = parsedQuery<OverviewQueryDtoType>(req);
-    const result = await reportsService.getOverview(query);
+    const result = await reportsService.getOverview(query, (req as AuthRequest).user);
     const csv = reportsExportService.exportOverviewToCsv(result.data);
 
     const timestamp = new Date().toISOString().split("T")[0];
@@ -92,7 +138,7 @@ class ReportsController {
     res: Response,
   ): Promise<void> => {
     const query = parsedQuery<TechReportQueryDtoType>(req);
-    const result = await reportsService.getTechReport(query);
+    const result = await reportsService.getTechReport(query, (req as AuthRequest).user);
 
     if (result.type !== "list") {
       res
@@ -120,7 +166,7 @@ class ReportsController {
 
   exportLeaderboardCsv = async (req: Request, res: Response): Promise<void> => {
     const query = parsedQuery<TechReportQueryDtoType>(req);
-    const result = await reportsService.getTechReport(query);
+    const result = await reportsService.getTechReport(query, (req as AuthRequest).user);
 
     if (result.type !== "list") {
       res
@@ -158,7 +204,7 @@ class ReportsController {
     res: Response,
   ): Promise<void> => {
     const query = parsedQuery<TechReportQueryDtoType>(req);
-    const result = await reportsService.getTechReport(query);
+    const result = await reportsService.getTechReport(query, (req as AuthRequest).user);
 
     if (result.type !== "list") {
       res
@@ -189,7 +235,7 @@ class ReportsController {
     res: Response,
   ): Promise<void> => {
     const query = parsedQuery<TechReportQueryDtoType>(req);
-    const result = await reportsService.getTechReport(query);
+    const result = await reportsService.getTechReport(query, (req as AuthRequest).user);
 
     if (result.type !== "list") {
       res
@@ -226,7 +272,7 @@ class ReportsController {
     res: Response,
   ): Promise<void> => {
     const query = parsedQuery<TechReportQueryDtoType>(req);
-    const result = await reportsService.getTechReport(query);
+    const result = await reportsService.getTechReport(query, (req as AuthRequest).user);
 
     if (result.type !== "detail") {
       res
@@ -257,7 +303,7 @@ class ReportsController {
     res: Response,
   ): Promise<void> => {
     const query = parsedQuery<TechReportQueryDtoType>(req);
-    const result = await reportsService.getTechReport(query);
+    const result = await reportsService.getTechReport(query, (req as AuthRequest).user);
 
     if (result.type !== "detail") {
       res

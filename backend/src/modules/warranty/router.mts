@@ -1,9 +1,10 @@
 import { Router } from "express";
-import { z } from "zod";
+import { AppModule } from "@prisma/client.ts";
 import controller from "./controller.mts";
 import authMiddleware, {
   requireRole,
   requireSystemAdmin,
+  requireModulePermission,
 } from "@/middlewares/authMiddleware.mts";
 import { validate } from "@/lib/validator.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
@@ -22,53 +23,59 @@ import {
 const router = Router();
 router.use(authMiddleware);
 
-// GET /warranties/lookup?serialNumber=X&customerId=Y  — must be before /:id
+// Lookup used during ticket creation — TICKETS create OR WARRANTY view.
 router.get(
   "/lookup",
-  requireRole("SUPER_ADMIN", "TECHNICIAN"), // technicians need lookup for ticket creation
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.TICKETS, "create"),
   validate(WarrantyLookupQueryDto, "query"),
   asyncHandler(controller.lookup),
 );
 
-// ── Export routes ────────────────────────────────────────────────
 router.get(
   "/export/excel",
-  requireRole("SUPER_ADMIN"),
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.WARRANTY, "view"),
   validate(WarrantyListQueryDto, "query"),
   asyncHandler(controller.exportWarrantiesExcel),
 );
 
 router.get(
   "/export/csv",
-  requireRole("SUPER_ADMIN"),
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.WARRANTY, "view"),
   validate(WarrantyListQueryDto, "query"),
   asyncHandler(controller.exportWarrantiesCsv),
 );
 
 router.get(
   "/export/pdf",
-  requireRole("SUPER_ADMIN"),
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.WARRANTY, "view"),
   validate(WarrantyListQueryDto, "query"),
   asyncHandler(controller.exportWarrantiesPdf),
 );
 
 router.get(
   "/",
-  requireRole("SUPER_ADMIN"), // list is admin-only
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.WARRANTY, "view"),
   validate(WarrantyListQueryDto, "query"),
   asyncHandler(controller.getAll),
 );
 
 router.get(
   "/:id",
-  requireRole("SUPER_ADMIN"), // detail is admin-only
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.WARRANTY, "view"),
   validate(IdParamDto, "params"),
   asyncHandler(controller.getById),
 );
 
 router.post(
   "/",
-  requireRole("SUPER_ADMIN"),
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.WARRANTY, "create"),
   uploadRateLimiter,
   warrantyInvoiceUploadMiddleware(),
   validate(CreateWarrantyDto),
@@ -77,7 +84,8 @@ router.post(
 
 router.patch(
   "/:id",
-  requireRole("SUPER_ADMIN"),
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.WARRANTY, "edit"),
   uploadRateLimiter,
   warrantyInvoiceUploadMiddleware(),
   validate(IdParamDto, "params"),

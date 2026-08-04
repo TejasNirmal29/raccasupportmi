@@ -1,0 +1,378 @@
+// src/modules/purchase-enquiries/service.mts
+
+import {
+  ActorType,
+  AuditAction,
+  PurchaseEnquiryStatus,
+  PurchaseOrderStatus,
+} from "@prisma/client.ts";
+import { prisma } from "@/lib/prisma.mts";
+import { AppError } from "@/middlewares/error.middleware.mts";
+import type { JWTPayload } from "@/lib/jwt.mts";
+import {
+  assertUserCanAccessBranch,
+  resolveBranchFilter,
+  resolveCreateBranchId,
+} from "@/lib/branch-scope.mts";
+import AuditService from "@/utils/audit.service.mts";
+import {
+  generateEnquiryNo,
+  generatePurchaseOrderNo,
+} from "@/utils/generateEntityNo.mts";
+import purchaseEnquiryRepository, {
+  mapPurchaseEnquiry,
+  purchaseEnquiryInclude,
+} from "./repository.mts";
+import type {
+  IPurchaseEnquiry,
+  PaginatedPurchaseEnquiries,
+} from "./interface.mts";
+import type {
+  ConvertEnquiryDtoType,
+  CreatePurchaseEnquiryDtoType,
+  PurchaseEnquiryListQueryDtoType,
+  UpdatePurchaseEnquiryDtoType,
+} from "./dto.mts";
+import type { IPurchaseOrder } from "../purchase-orders/interface.mts";
+import {
+  mapPurchaseOrder,
+  purchaseOrderInclude,
+} from "../purchase-orders/repository.mts";
+import {
+  assertEnquiryConvertible,
+  assertEnquiryEditable,
+  assertEnquirySendTransition,
+  assertEnquiryCloseTransition,
+} from "./status-transitions.mts";
+
+class PurchaseEnquiryService {
+  private async ensureExists(
+    id: string,
+    actor?: JWTPayload,
+  ): Promise<IPurchaseEnquiry> {
+    const enquiry = await purchaseEnquiryRepository.findById(id);
+    if (!enquiry) throw new AppError("Purchase enquiry not found", 404);
+    if (actor) await assertUserCanAccessBranch(actor, enquiry.branchId);
+    return enquiry;
+  }
+
+  async list(
+    query: PurchaseEnquiryListQueryDtoType,
+    actor: JWTPayload,
+  ): Promise<PaginatedPurchaseEnquiries> {
+    const branchFilter = await resolveBranchFilter(actor, query.branchId);
+    const branchId =
+      "branchId" in branchFilter ? branchFilter.branchId : undefined;
+
+    return purchaseEnquiryRepository.findAll({
+      page: query.page,
+      limit: query.limit,
+      search: query.search,
+      status: query.status,
+      vendorId: query.vendorId,
+      branchId,
+    });
+  }
+
+  async getById(id: string, actor: JWTPayload): Promise<IPurchaseEnquiry> {
+    return this.ensureExists(id, actor);
+  }
+
+  async create(
+    dto: CreatePurchaseEnquiryDtoType,
+    actor: JWTPayload,
+  ): Promise<IPurchaseEnquiry> {
+    const branchId = await resolveCreateBranchId(actor, dto.branchId);
+
+    if (dto.vendorId) {
+      const vendor = await prisma.vendor.findFirst({
+        where: { id: dto.vendorId, deletedAt: null },
+        select: { id: true },
+      });
+      if (!vendor) throw new AppError("Vendor not found", 404);
+    }
+
+    const row = await prisma.$transaction(async (tx) => {
+      const enqNo = await generateEnquiryNo(tx);
+      return tx.purchaseEnquiry.create({
+        data: {
+          enqNo,
+          branchId,
+          vendorId: dto.vendorId ?? null,
+          status: PurchaseEnquiryStatus.DRAFT,
+          subject: dto.subject ?? null,
+          notes: dto.notes ?? null,
+          issueDate: dto.issueDate,
+          validUntil: dto.validUntil ?? null,
+          createdByUserId: actor.id,
+          lineItems: {
+            create: dto.lineItems.map((line, idx) => ({
+              sortOrder: line.sortOrder ?? idx,
+              description: line.description,
+              sku: line.sku ?? null,
+              uom: line.uom ?? null,
+              quantity: line.quantity,
+              notes: line.notes ?? null,
+            })),
+          },
+        },
+        include: purchaseEnquiryInclude,
+      });
+    });
+
+    void AuditService.log({
+      action: AuditAction.PURCHASE_ENQUIRY_CREATED,
+      entityType: "PurchaseEnquiry",
+      entityId: row.id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
+      performedByUserId: actor.id,
+      detail: { enqNo: row.enqNo, branchId },
+    }).catch((err) =>
+      console.error("[audit] PURCHASE_ENQUIRY_CREATED failed:", err),
+    );
+
+    return mapPurchaseEnquiry(row);
+  }
+
+  async update(
+    id: string,
+    dto: UpdatePurchaseEnquiryDtoType,
+    actor: JWTPayload,
+  ): Promise<IPurchaseEnquiry> {
+    const existing = await this.ensureExists(id, actor);
+    assertEnquiryEditable(existing.status);
+
+    if (dto.branchId) {
+      await assertUserCanAccessBranch(actor, dto.branchId);
+    }
+
+    if (dto.vendorId) {
+      const vendor = await prisma.vendor.findFirst({
+        where: { id: dto.vendorId, deletedAt: null },
+        select: { id: true },
+      });
+      if (!vendor) throw new AppError("Vendor not found", 404);
+    }
+
+    await prisma.$transaction(async (tx) => {
+      if (dto.lineItems?.length) {
+        await tx.purchaseEnquiryLineItem.deleteMany({
+          where: { enquiryId: id },
+        });
+      }
+
+      await tx.purchaseEnquiry.update({
+        where: { id },
+        data: {
+          ...(dto.branchId && { branchId: dto.branchId }),
+          ...(dto.vendorId !== undefined && { vendorId: dto.vendorId }),
+          ...(dto.subject !== undefined && { subject: dto.subject }),
+          ...(dto.notes !== undefined && { notes: dto.notes }),
+          ...(dto.issueDate && { issueDate: dto.issueDate }),
+          ...(dto.validUntil !== undefined && { validUntil: dto.validUntil }),
+          ...(dto.lineItems?.length
+            ? {
+                lineItems: {
+                  create: dto.lineItems.map((line, idx) => ({
+                    sortOrder: line.sortOrder ?? idx,
+                    description: line.description,
+                    sku: line.sku ?? null,
+                    uom: line.uom ?? null,
+                    quantity: line.quantity,
+                    notes: line.notes ?? null,
+                  })),
+                },
+              }
+            : {}),
+        },
+      });
+    });
+
+    void AuditService.log({
+      action: AuditAction.PURCHASE_ENQUIRY_UPDATED,
+      entityType: "PurchaseEnquiry",
+      entityId: id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
+      performedByUserId: actor.id,
+      detail: { changes: Object.keys(dto), enqNo: existing.enqNo },
+    }).catch((err) =>
+      console.error("[audit] PURCHASE_ENQUIRY_UPDATED failed:", err),
+    );
+
+    return this.getById(id, actor);
+  }
+
+  async send(id: string, actor: JWTPayload): Promise<IPurchaseEnquiry> {
+    const existing = await this.ensureExists(id, actor);
+    const nextStatus = assertEnquirySendTransition(existing.status);
+    if (!existing.lineItems.length) {
+      throw new AppError("Add at least one line item before sending", 400);
+    }
+
+    const updated = await purchaseEnquiryRepository.updateStatus(
+      id,
+      nextStatus,
+    );
+
+    void AuditService.log({
+      action: AuditAction.PURCHASE_ENQUIRY_SENT,
+      entityType: "PurchaseEnquiry",
+      entityId: id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
+      performedByUserId: actor.id,
+      detail: { enqNo: existing.enqNo },
+    }).catch((err) =>
+      console.error("[audit] PURCHASE_ENQUIRY_SENT failed:", err),
+    );
+
+    return updated;
+  }
+
+  async close(id: string, actor: JWTPayload): Promise<IPurchaseEnquiry> {
+    const existing = await this.ensureExists(id, actor);
+    const nextStatus = assertEnquiryCloseTransition(existing.status);
+
+    const updated = await purchaseEnquiryRepository.updateStatus(
+      id,
+      nextStatus,
+    );
+
+    void AuditService.log({
+      action: AuditAction.PURCHASE_ENQUIRY_UPDATED,
+      entityType: "PurchaseEnquiry",
+      entityId: id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
+      performedByUserId: actor.id,
+      detail: { enqNo: existing.enqNo, action: "close" },
+    }).catch((err) =>
+      console.error("[audit] PURCHASE_ENQUIRY_UPDATED failed:", err),
+    );
+
+    return updated;
+  }
+
+  async convertToPurchaseOrder(
+    id: string,
+    dto: ConvertEnquiryDtoType,
+    actor: JWTPayload,
+  ): Promise<{ enquiry: IPurchaseEnquiry; purchaseOrder: IPurchaseOrder }> {
+    const existing = await this.ensureExists(id, actor);
+
+    if (existing.convertedPurchaseOrderId) {
+      throw new AppError("Enquiry already converted to a purchase order", 400);
+    }
+    assertEnquiryConvertible(existing.status);
+
+    const vendorId = dto.vendorId ?? existing.vendorId;
+    if (!vendorId) {
+      throw new AppError("Vendor is required to convert enquiry to PO", 400);
+    }
+
+    const vendor = await prisma.vendor.findFirst({
+      where: { id: vendorId, deletedAt: null },
+      select: { id: true, name: true, gstNumber: true },
+    });
+    if (!vendor) throw new AppError("Vendor not found", 404);
+
+    const issueDate = new Date();
+    const validUntil = new Date(issueDate);
+    validUntil.setDate(validUntil.getDate() + 30);
+
+    const result = await prisma.$transaction(async (tx) => {
+      const poNo = await generatePurchaseOrderNo(tx);
+      const po = await tx.purchaseOrder.create({
+        data: {
+          poNo,
+          branchId: existing.branchId,
+          vendorId: vendor.id,
+          status: PurchaseOrderStatus.DRAFT,
+          issueDate,
+          validUntil,
+          notes: dto.notes ?? existing.notes ?? null,
+          createdByUserId: actor.id,
+          lineItems: {
+            create: existing.lineItems.map((line) => ({
+              sortOrder: line.sortOrder,
+              lineType: "PRODUCT" as const,
+              description: line.description,
+              sku: line.sku,
+              uom: line.uom,
+              quantity: line.quantity,
+              unitPrice: 0,
+              discountPercent: 0,
+              taxableAmount: 0,
+              gstRate: 0,
+              cgst: 0,
+              sgst: 0,
+              igst: 0,
+              lineTotal: 0,
+            })),
+          },
+        },
+        include: purchaseOrderInclude,
+      });
+
+      const enquiry = await tx.purchaseEnquiry.update({
+        where: { id },
+        data: {
+          convertedPurchaseOrderId: po.id,
+          vendorId: vendor.id,
+          status: PurchaseEnquiryStatus.CLOSED,
+        },
+        include: purchaseEnquiryInclude,
+      });
+
+      return { enquiry, po };
+    });
+
+    void AuditService.log({
+      action: AuditAction.PURCHASE_ENQUIRY_CONVERTED,
+      entityType: "PurchaseEnquiry",
+      entityId: id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
+      performedByUserId: actor.id,
+      detail: {
+        enqNo: existing.enqNo,
+        poId: result.po.id,
+        poNo: result.po.poNo,
+      },
+    }).catch((err) =>
+      console.error("[audit] PURCHASE_ENQUIRY_CONVERTED failed:", err),
+    );
+
+    return {
+      enquiry: mapPurchaseEnquiry(result.enquiry),
+      purchaseOrder: mapPurchaseOrder(result.po),
+    };
+  }
+
+  async softDelete(id: string, actor: JWTPayload): Promise<IPurchaseEnquiry> {
+    const existing = await this.ensureExists(id, actor);
+
+    await prisma.purchaseEnquiry.update({
+      where: { id },
+      data: { isDeleted: true, deletedAt: new Date() },
+    });
+
+    void AuditService.log({
+      action: AuditAction.PURCHASE_ENQUIRY_DELETED,
+      entityType: "PurchaseEnquiry",
+      entityId: id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
+      performedByUserId: actor.id,
+      detail: { enqNo: existing.enqNo },
+    }).catch((err) =>
+      console.error("[audit] PURCHASE_ENQUIRY_DELETED failed:", err),
+    );
+
+    return existing;
+  }
+}
+
+export default new PurchaseEnquiryService();

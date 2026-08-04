@@ -5,7 +5,12 @@
 // Read / options routes are open to both SUPER_ADMIN and TECHNICIAN.
 // ─────────────────────────────────────────────────────────────────────────────
 import { Router } from "express";
-import authMiddleware, { requireRole } from "@/middlewares/authMiddleware.mts";
+import { AppModule } from "@prisma/client.ts";
+import authMiddleware, {
+  requireRole,
+  requireSystemAdmin,
+  requireModulePermission,
+} from "@/middlewares/authMiddleware.mts";
 import { validate } from "@/lib/validator.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
 import {
@@ -79,6 +84,7 @@ productCategoryRouter.get(
 productCategoryRouter.post(
   "/",
   requireRole("SUPER_ADMIN"),
+  requireModulePermission(AppModule.SETTINGS, "create"),
   validate(CreateProductCategoryDto),
   asyncHandler(productCategoryController.create),
 );
@@ -87,6 +93,7 @@ productCategoryRouter.post(
 productCategoryRouter.patch(
   "/:id",
   requireRole("SUPER_ADMIN"),
+  requireModulePermission(AppModule.SETTINGS, "edit"),
   validate(IdParamDto, "params"),
   validate(UpdateProductCategoryDto),
   asyncHandler(productCategoryController.update),
@@ -95,7 +102,7 @@ productCategoryRouter.patch(
 // DELETE /:id — hard delete (blocked if tickets/warranties exist)
 productCategoryRouter.delete(
   "/:id",
-  requireRole("SUPER_ADMIN"),
+  requireSystemAdmin,
   validate(IdParamDto, "params"),
   asyncHandler(productCategoryController.delete),
 );
@@ -138,6 +145,7 @@ issueTypeRouter.get(
 issueTypeRouter.post(
   "/",
   requireRole("SUPER_ADMIN"),
+  requireModulePermission(AppModule.SETTINGS, "create"),
   validate(CreateIssueTypeDto),
   asyncHandler(issueTypeController.create),
 );
@@ -147,6 +155,7 @@ issueTypeRouter.post(
 issueTypeRouter.patch(
   "/:id",
   requireRole("SUPER_ADMIN"),
+  requireModulePermission(AppModule.SETTINGS, "edit"),
   validate(IdParamDto, "params"),
   validate(UpdateIssueTypeDto),
   asyncHandler(issueTypeController.update),
@@ -155,7 +164,7 @@ issueTypeRouter.patch(
 // DELETE /:id — hard delete (blocked if tickets exist)
 issueTypeRouter.delete(
   "/:id",
-  requireRole("SUPER_ADMIN"),
+  requireSystemAdmin,
   validate(IdParamDto, "params"),
   asyncHandler(issueTypeController.delete),
 );
@@ -197,6 +206,7 @@ jobTypeRouter.get(
 jobTypeRouter.post(
   "/",
   requireRole("SUPER_ADMIN"),
+  requireModulePermission(AppModule.SETTINGS, "create"),
   validate(CreateJobTypeDto),
   asyncHandler(jobTypeController.create),
 );
@@ -205,6 +215,7 @@ jobTypeRouter.post(
 jobTypeRouter.patch(
   "/:id",
   requireRole("SUPER_ADMIN"),
+  requireModulePermission(AppModule.SETTINGS, "edit"),
   validate(IdParamDto, "params"),
   validate(UpdateJobTypeDto),
   asyncHandler(jobTypeController.update),
@@ -213,7 +224,7 @@ jobTypeRouter.patch(
 // DELETE /:id — hard delete (blocked if tickets exist; jobTypeId is mandatory on tickets)
 jobTypeRouter.delete(
   "/:id",
-  requireRole("SUPER_ADMIN"),
+  requireSystemAdmin,
   validate(IdParamDto, "params"),
   asyncHandler(jobTypeController.delete),
 );
@@ -255,6 +266,7 @@ customerCategoryRouter.get(
 customerCategoryRouter.post(
   "/",
   requireRole("SUPER_ADMIN"),
+  requireModulePermission(AppModule.SETTINGS, "create"),
   validate(CreateCustomerCategoryDto),
   asyncHandler(customerCategoryController.create),
 );
@@ -263,6 +275,7 @@ customerCategoryRouter.post(
 customerCategoryRouter.patch(
   "/:id",
   requireRole("SUPER_ADMIN"),
+  requireModulePermission(AppModule.SETTINGS, "edit"),
   validate(IdParamDto, "params"),
   validate(UpdateCustomerCategoryDto),
   asyncHandler(customerCategoryController.update),
@@ -271,7 +284,7 @@ customerCategoryRouter.patch(
 // DELETE /:id — hard delete (blocked if customers are linked)
 customerCategoryRouter.delete(
   "/:id",
-  requireRole("SUPER_ADMIN"),
+  requireSystemAdmin,
   validate(IdParamDto, "params"),
   asyncHandler(customerCategoryController.delete),
 );
@@ -309,6 +322,7 @@ customerTypeRouter.get(
 customerTypeRouter.post(
   "/",
   requireRole("SUPER_ADMIN"),
+  requireModulePermission(AppModule.SETTINGS, "create"),
   validate(CreateCustomerTypeDto),
   asyncHandler(customerTypeController.create),
 );
@@ -316,6 +330,7 @@ customerTypeRouter.post(
 customerTypeRouter.patch(
   "/:id",
   requireRole("SUPER_ADMIN"),
+  requireModulePermission(AppModule.SETTINGS, "edit"),
   validate(IdParamDto, "params"),
   validate(UpdateCustomerTypeDto),
   asyncHandler(customerTypeController.update),
@@ -323,7 +338,7 @@ customerTypeRouter.patch(
 // DELETE /:id — hard delete (blocked if customers are linked)
 customerTypeRouter.delete(
   "/:id",
-  requireRole("SUPER_ADMIN"),
+  requireSystemAdmin,
   validate(IdParamDto, "params"),
   asyncHandler(customerTypeController.delete),
 );

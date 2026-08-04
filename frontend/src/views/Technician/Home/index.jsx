@@ -7,24 +7,27 @@ import { NAV_CONFIG } from "@components/NavigationConfig";
 import AuthAPI from "@redux/features/auth/api";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
-import useQuotationPermissions from "@hooks/useQuotationPermissions";
+import useModulePermission from "@hooks/useModulePermission";
 
 export default function ManagerHome() {
   const config = NAV_CONFIG.technician;
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const notify = useNotifier();
-  const quotationPerms = useQuotationPermissions();
+  const { can } = useModulePermission();
 
   const clockedIn = useSelector((state) => state.auth.clockedIn);
   const loading = useSelector((state) => state.auth.loading);
 
   const visibleItems = useMemo(() => {
     return config.items.filter((item) => {
-      if (item.quotationAccessOnly) return quotationPerms.canView;
+      if (item.key === "end-of-day") return true;
+      if (item.module && !can(item.module, item.moduleAction || "view")) {
+        return false;
+      }
       return true;
     });
-  }, [config.items, quotationPerms.canView]);
+  }, [config.items, can]);
 
   const handleClockOut = useCallback(async () => {
     try {

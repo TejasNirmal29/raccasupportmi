@@ -1,9 +1,11 @@
 import React from "react";
-import { Navigate, Routes, Route } from "react-router-dom";
+import { Navigate, Routes, Route, useNavigate } from "react-router-dom";
+import { Result, Button, Spin } from "antd";
 import { useSelector } from "react-redux";
 import routes from "./routes";
 import NoMatch from "@views/NoMatch";
 import useQuotationPermissions from "@hooks/useQuotationPermissions";
+import useModulePermission from "@hooks/useModulePermission";
 import Constant from "@constants";
 
 function Navigation() {
@@ -23,6 +25,9 @@ function Navigation() {
                   userRole={user?.role}
                   requiredRole={Page.role}
                   quotationPermission={Page.quotationPermission}
+                  module={Page.module}
+                  moduleAction={Page.moduleAction || "view"}
+                  systemAdminOnly={Page.systemAdminOnly}
                   loginPath={
                     Page.role === Constant.Role.SUPER_ADMIN
                       ? "/auth/admin-login"
@@ -46,6 +51,24 @@ function Navigation() {
 
 export default Navigation;
 
+function PermissionDenied({ homePath }) {
+  const navigate = useNavigate();
+  return (
+    <div style={{ padding: 48 }}>
+      <Result
+        status="403"
+        title="Access denied"
+        subTitle="You do not have permission to open this page. Ask an administrator to update your role."
+        extra={
+          <Button type="primary" onClick={() => navigate(homePath)}>
+            Back to home
+          </Button>
+        }
+      />
+    </div>
+  );
+}
+
 function QuotationPermissionGate({ permission, children }) {
   const perms = useQuotationPermissions();
   const user = useSelector((s) => s.auth?.user);
@@ -64,9 +87,31 @@ function QuotationPermissionGate({ permission, children }) {
             : true;
 
   if (!allowed) {
-    return <Navigate to={homePath} replace />;
+    return <PermissionDenied homePath={homePath} />;
   }
 
+  return children;
+}
+
+function ModulePermissionGate({ module, action = "view", children }) {
+  const { can, isSystemAdmin, permissionsReady, permissionsLoading } =
+    useModulePermission();
+  const user = useSelector((s) => s.auth?.user);
+  const homePath =
+    user?.role === "TECHNICIAN" ? "/technician/home" : "/super-admin/home";
+
+  if (!module) return children;
+  if (isSystemAdmin) return children;
+  if (!permissionsReady || permissionsLoading) {
+    return (
+      <div style={{ padding: 48, textAlign: "center" }}>
+        <Spin size="large" tip="Checking permissions…" />
+      </div>
+    );
+  }
+  if (!can(module, action)) {
+    return <PermissionDenied homePath={homePath} />;
+  }
   return children;
 }
 
@@ -76,8 +121,13 @@ const ProtectedRoute = ({
   userRole,
   requiredRole,
   quotationPermission,
+  module,
+  moduleAction,
+  systemAdminOnly,
   loginPath = "/auth/technician-login",
 }) => {
+  const user = useSelector((s) => s.auth?.user);
+
   if (!token) {
     return <Navigate to={loginPath} replace />;
   }
@@ -95,11 +145,25 @@ const ProtectedRoute = ({
     );
   }
 
+  if (systemAdminOnly && !user?.isSystemAdmin) {
+    const homePath =
+      userRole === "TECHNICIAN" ? "/technician/home" : "/super-admin/home";
+    return <PermissionDenied homePath={homePath} />;
+  }
+
   if (quotationPermission) {
     return (
       <QuotationPermissionGate permission={quotationPermission}>
         {children}
       </QuotationPermissionGate>
+    );
+  }
+
+  if (module) {
+    return (
+      <ModulePermissionGate module={module} action={moduleAction}>
+        {children}
+      </ModulePermissionGate>
     );
   }
 

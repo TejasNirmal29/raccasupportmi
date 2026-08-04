@@ -28,6 +28,31 @@ export const reportsApi = baseApi.injectEndpoints({
       providesTags: ["MyReport"],
     }),
 
+    // GET /reports/attendance — branch-scoped clock logs
+    getAttendance: builder.query({
+      query: (params = {}) => ({ url: "/reports/attendance", params }),
+      providesTags: ["Attendance"],
+    }),
+
+    // PATCH /reports/attendance/:id — correct clock times (edit permission)
+    updateAttendance: builder.mutation({
+      query: ({ id, ...body }) => ({
+        url: `/reports/attendance/${id}`,
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: ["Attendance"],
+    }),
+
+    // GET /reports/performance-cockpit — org-chart KPI snapshot
+    getPerformanceCockpit: builder.query({
+      query: (params = {}) => ({
+        url: "/reports/performance-cockpit",
+        params,
+      }),
+      providesTags: ["PerformanceCockpit"],
+    }),
+
     // ── Export ────────────────────────────────────────────────────────────────
     // GET /reports/export/leaderboard/{excel|csv}
     exportLeaderboard: builder.query({
@@ -66,6 +91,9 @@ export const {
   useGetTechReportQuery,
   useGetCustomerReportQuery,
   useGetMyReportQuery,
+  useGetAttendanceQuery,
+  useUpdateAttendanceMutation,
+  useGetPerformanceCockpitQuery,
   useExportLeaderboardQuery,
   useExportSiteOverviewQuery,
   useExportTechnicianDetailQuery,

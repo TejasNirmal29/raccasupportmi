@@ -14,6 +14,8 @@ import type {
 } from "./interface.mts";
 import { endOfDay } from "date-fns/endOfDay";
 import { startOfDay } from "date-fns/startOfDay";
+import type { JWTPayload } from "@/lib/jwt.mts";
+import { resolveBranchFilter } from "@/lib/branch-scope.mts";
 
 function resolvePeriod(query: {
   preset?: string;
@@ -38,23 +40,32 @@ class ReportsService {
   // ── Overview ─────────────────────────────────────────────────────────────
   async getOverview(
     query: OverviewQueryDtoType,
+    actor: JWTPayload,
   ): Promise<OverviewReportResponse> {
     const { from, to } = resolvePeriod(query);
-    const data = await reportsRepository.getOverviewReport(from, to);
+    const branchFilter = await resolveBranchFilter(actor, query.branchId);
+    const data = await reportsRepository.getOverviewReport(
+      from,
+      to,
+      branchFilter,
+    );
     return { type: "overview", data };
   }
 
   // ── Technician report (list or detail) ────────────────────────────────────
   async getTechReport(
     query: TechReportQueryDtoType,
+    actor: JWTPayload,
   ): Promise<TechReportResponse> {
     const { from, to } = resolvePeriod(query);
+    const branchFilter = await resolveBranchFilter(actor, query.branchId);
 
     if (query.technicianId) {
       const data = await reportsRepository.getTechnicianDetail(
         query.technicianId,
         from,
         to,
+        branchFilter,
       );
       if (!data) throw new AppError("Technician not found", 404);
       return { type: "detail", data };
@@ -66,9 +77,13 @@ class ReportsService {
         search: query.search,
         page: query.page,
         limit: query.limit,
+        branchFilter,
       }),
-      reportsRepository.getSiteOverview(from, to, { city: query.city }),
-      reportsRepository.getLeaderboard(from, to, query.city),
+      reportsRepository.getSiteOverview(from, to, {
+        city: query.city,
+        branchFilter,
+      }),
+      reportsRepository.getLeaderboard(from, to, query.city, branchFilter),
     ]);
 
     return {
@@ -91,14 +106,17 @@ class ReportsService {
   // ── Customer report (list or detail) ─────────────────────────────────────
   async getCustomerReport(
     query: CustomerReportQueryDtoType,
+    actor: JWTPayload,
   ): Promise<CustomerReportResponse> {
     const { from, to } = resolvePeriod(query);
+    const branchFilter = await resolveBranchFilter(actor, query.branchId);
 
     if (query.customerId) {
       const data = await reportsRepository.getCustomerDetail(
         query.customerId,
         from,
         to,
+        branchFilter,
       );
       if (!data) throw new AppError("Customer not found", 404);
       return { type: "detail", data };
@@ -113,6 +131,7 @@ class ReportsService {
         categoryId: query.categoryId,
         page: query.page,
         limit: query.limit,
+        branchFilter,
       },
     );
 
@@ -131,12 +150,15 @@ class ReportsService {
   async getMyTechReport(
     query: OverviewQueryDtoType,
     technicianId: string,
+    actor: JWTPayload,
   ): Promise<TechReportResponse> {
     const { from, to } = resolvePeriod(query);
+    const branchFilter = await resolveBranchFilter(actor, query.branchId);
     const data = await reportsRepository.getTechnicianDetail(
       technicianId,
       from,
       to,
+      branchFilter,
     );
     if (!data) throw new AppError("Not found", 404);
     return { type: "detail", data };

@@ -77,6 +77,28 @@ export default function TechnicianDetails() {
       ),
     },
     {
+      key: "role",
+      label: "Role group",
+      children: tech?.orgRole ? (
+        <Tag color="purple">{tech.orgRole.name}</Tag>
+      ) : (
+        <Text type="secondary">Not assigned</Text>
+      ),
+    },
+    {
+      key: "access",
+      label: "Module access",
+      children: (
+        <Flex gap={4} wrap="wrap">
+          <Tag>Self-scoped</Tag>
+          {(tech?.quotationCanCreate ||
+            tech?.quotationCanEdit ||
+            tech?.quotationCanExport) && <Tag color="geekblue">Quotations</Tag>}
+          <Tag color="default">Tickets / Expenses / Reminders via role</Tag>
+        </Flex>
+      ),
+    },
+    {
       key: "4",
       label: "Phone Number",
       children: (
@@ -184,7 +206,7 @@ export default function TechnicianDetails() {
                 <Title level={2} style={{ margin: 0 }}>
                   {tech?.fullName}
                 </Title>
-                <Flex gap={8} align="center">
+                <Flex gap={8} align="center" wrap="wrap">
                   <Text type="secondary" style={{ fontSize: 16 }}>
                     {tech?.techId}
                   </Text>
@@ -192,6 +214,9 @@ export default function TechnicianDetails() {
                   <Tag color={tech?.isActive ? "green" : "red"}>
                     {tech?.isActive ? "Verified" : "Pending"}
                   </Tag>
+                  {tech?.orgRole && (
+                    <Tag color="purple">{tech.orgRole.name}</Tag>
+                  )}
                 </Flex>
               </div>
             </Flex>

@@ -94,6 +94,7 @@ class ExpenseController {
   exportExpensesExcel = async (req: Request, res: Response): Promise<void> => {
     const expenses = await expenseService.exportAllExpenses(
       getParsedQuery<ExpenseListQueryDtoType>(req) as any,
+      (req as AuthRequest).user,
     );
     const buffer = await expenseExportService.exportToExcel(expenses);
 
@@ -113,6 +114,7 @@ class ExpenseController {
   exportExpensesCsv = async (req: Request, res: Response): Promise<void> => {
     const expenses = await expenseService.exportAllExpenses(
       getParsedQuery<ExpenseListQueryDtoType>(req) as any,
+      (req as AuthRequest).user,
     );
     const csv = expenseExportService.exportToCsv(expenses);
 
@@ -129,6 +131,7 @@ class ExpenseController {
   exportExpensesPdf = async (req: Request, res: Response): Promise<void> => {
     const expenses = await expenseService.exportAllExpenses(
       getParsedQuery<ExpenseListQueryDtoType>(req) as any,
+      (req as AuthRequest).user,
     );
     const buffer = await expenseExportService.exportToPdf(expenses);
 

@@ -44,6 +44,10 @@ export const CreateTechnicianDto = z.object({
   quotationCanCreate: z.boolean().optional().default(false),
   quotationCanEdit: z.boolean().optional().default(false),
   quotationCanExport: z.boolean().optional().default(false),
+  orgRoleId: z.string().cuid("Invalid org role ID").optional().nullable(),
+  canViewAllBranches: z.boolean().optional().default(false),
+  branchIds: z.array(z.string().min(1)).min(1).optional(),
+  primaryBranchId: z.string().min(1).optional(),
 });
 
 export type CreateTechnicianDtoType = z.infer<typeof CreateTechnicianDto>;
@@ -63,6 +67,10 @@ export const UpdateTechnicianDto = z
     quotationCanCreate: z.boolean().optional(),
     quotationCanEdit: z.boolean().optional(),
     quotationCanExport: z.boolean().optional(),
+    orgRoleId: z.string().cuid("Invalid org role ID").optional().nullable(),
+    canViewAllBranches: z.boolean().optional(),
+    branchIds: z.array(z.string().min(1)).min(1).optional(),
+    primaryBranchId: z.string().min(1).optional(),
   })
   .refine((d) => Object.values(d).some((v) => v !== undefined), {
     message: "At least one field must be provided",
@@ -76,8 +84,17 @@ export const TechnicianListQueryDto = z.object({
   search: z.string().trim().optional(),
   city: z.string().trim().optional(),
   isActive: z.coerce.boolean().optional(),
+  branchId: z.string().trim().optional(),
+  orgRoleId: z.string().cuid("Invalid org role ID").optional(),
 });
 export type TechnicianListQueryDtoType = z.infer<typeof TechnicianListQueryDto>;
+
+export const TechnicianOptionsQueryDto = z.object({
+  branchId: z.string().trim().optional(),
+});
+export type TechnicianOptionsQueryDtoType = z.infer<
+  typeof TechnicianOptionsQueryDto
+>;
 
 export const IdParamDto = z.object({ id: z.string().cuid("Invalid ID") });
 export type IdParamDtoType = z.infer<typeof IdParamDto>;

@@ -17,6 +17,11 @@ export interface IAdmin {
   quotationViewOnly: boolean;
   dob: Date | null;
   isActive: boolean;
+  canViewAllBranches?: boolean;
+  departmentId?: string | null;
+  department?: { id: string; name: string; code: string } | null;
+  orgRoleId?: string | null;
+  orgRole?: { id: string; name: string; code: string } | null;
   createdAt: Date;
   updatedAt: Date;
 }

@@ -26,31 +26,33 @@ export default function PageShell({
       className="full-height-with-header"
       style={{ background: "var(--background)", minHeight: 0 }}
     >
-      {/* ── Page Header ── */}
       <Flex
         vertical
         style={{
           background: "#ffffff",
           padding: isMobile
-            ? "30px 16px"
+            ? "var(--space-4)"
             : isTablet
               ? "18px 28px"
-              : "24px 40px",
-          borderBottom: "1px solid #d1dbdb",
-          // Prevent header from shrinking on small screens
+              : "var(--space-5) var(--space-6)",
+          borderBottom: "1px solid var(--border-subtle)",
           flexShrink: 0,
         }}
       >
-        <Flex align="center" gap={isMobile ? 10 : 16} wrap="nowrap">
-          {/* Back Button */}
+        <Flex
+          align={isMobile ? "flex-start" : "center"}
+          gap={isMobile ? 10 : 16}
+          wrap={isMobile ? "wrap" : "nowrap"}
+        >
           {backPath && (
             <Button
               type="text"
               shape="circle"
+              aria-label="Go back"
               icon={
                 <ArrowLeftOutlined
                   style={{
-                    color: "var(--primary)",
+                    color: "var(--brand)",
                     fontSize: isMobile ? 14 : 16,
                   }}
                 />
@@ -70,7 +72,6 @@ export default function PageShell({
             />
           )}
 
-          {/* Title block — takes remaining space */}
           <Flex vertical style={{ flex: 1, minWidth: 0 }}>
             {roleTag && (
               <Flex align="center" gap={6} style={{ marginBottom: 3 }}>
@@ -90,7 +91,6 @@ export default function PageShell({
                     color: "#999",
                     letterSpacing: 1.5,
                     textTransform: "uppercase",
-                    // Prevent roleTag overflow
                     overflow: "hidden",
                     textOverflow: "ellipsis",
                     whiteSpace: "nowrap",
@@ -103,13 +103,12 @@ export default function PageShell({
 
             <Title
               level={isMobile ? 5 : isTablet ? 4 : 3}
+              className="page-shell-title"
               style={{
-                color: "var(--primary)",
                 margin: 0,
                 fontWeight: 700,
                 letterSpacing: "-0.5px",
-                lineHeight: 1.2,
-                // Prevent long titles from breaking layout
+                lineHeight: 1.25,
                 overflow: "hidden",
                 textOverflow: "ellipsis",
                 whiteSpace: isMobile ? "nowrap" : "normal",
@@ -120,12 +119,11 @@ export default function PageShell({
 
             {subtitle && (
               <Text
+                className="page-shell-subtitle"
                 style={{
-                  color: "#666",
-                  fontSize: isMobile ? 11 : isTablet ? 13 : 14,
-                  marginTop: 2,
-                  // Allow subtitle to wrap on mobile
-                  lineHeight: 1.4,
+                  fontSize: isMobile ? 12 : isTablet ? 13 : 14,
+                  marginTop: 4,
+                  lineHeight: 1.45,
                   display: "block",
                 }}
               >
@@ -134,12 +132,12 @@ export default function PageShell({
             )}
           </Flex>
 
-          {/* Extra slot — right-aligned, shrinks gracefully */}
           {extra && (
             <div
               style={{
                 flexShrink: 0,
-                maxWidth: isMobile ? 120 : "unset",
+                width: isMobile ? "100%" : "auto",
+                marginLeft: isMobile ? 0 : undefined,
               }}
             >
               {extra}
@@ -148,23 +146,22 @@ export default function PageShell({
         </Flex>
       </Flex>
 
-      {/* ── Page Body ── */}
       <Flex
         vertical
         style={{
           flex: 1,
           padding: isMobile
-            ? "16px 16px"
+            ? "var(--space-4)"
             : isTablet
-              ? "24px 28px"
-              : "32px 40px",
+              ? "var(--space-5) 28px"
+              : "var(--space-6)",
           width: "100%",
           maxWidth: "var(--max-width)",
           margin: "0 auto",
-          // Ensure body scrolls independently on mobile
           minHeight: 0,
           overflowY: "auto",
           boxSizing: "border-box",
+          gap: "var(--space-4)",
         }}
       >
         {children}

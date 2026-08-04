@@ -1,0 +1,153 @@
+// src/modules/purchase-orders/router.mts
+
+import { Router } from "express";
+import { AppModule } from "@prisma/client.ts";
+import controller from "./controller.mts";
+import authMiddleware, {
+  requireRole,
+  requireSystemAdmin,
+  requireModulePermission,
+} from "@/middlewares/authMiddleware.mts";
+import { validate } from "@/lib/validator.mts";
+import asyncHandler from "@/lib/asyncHandler.mts";
+import {
+  CreateFromQuotationDto,
+  CreatePurchaseOrderDto,
+  CreateVendorDto,
+  IdParamDto,
+  PurchaseOrderListQueryDto,
+  PurchaseOrderTransitionDto,
+  ReceivePurchaseOrderDto,
+  UpdatePurchaseOrderDto,
+  UpdateVendorDto,
+  VendorIdParamDto,
+  VendorListQueryDto,
+} from "./dto.mts";
+
+const router = Router();
+router.use(authMiddleware);
+router.use(requireRole("SUPER_ADMIN"));
+
+// ── Vendors — registered before /:id to avoid path collisions ──────────────
+router.get(
+  "/vendors",
+  requireModulePermission(AppModule.VENDORS, "view"),
+  validate(VendorListQueryDto, "query"),
+  asyncHandler(controller.listVendors),
+);
+
+router.post(
+  "/vendors",
+  requireModulePermission(AppModule.VENDORS, "create"),
+  validate(CreateVendorDto),
+  asyncHandler(controller.createVendor),
+);
+
+router.get(
+  "/vendors/:id",
+  requireModulePermission(AppModule.VENDORS, "view"),
+  validate(VendorIdParamDto, "params"),
+  asyncHandler(controller.getVendorById),
+);
+
+router.patch(
+  "/vendors/:id",
+  requireModulePermission(AppModule.VENDORS, "edit"),
+  validate(VendorIdParamDto, "params"),
+  validate(UpdateVendorDto),
+  asyncHandler(controller.updateVendor),
+);
+
+// Soft-delete — SUPER_ADMIN + isSystemAdmin only
+router.delete(
+  "/vendors/:id",
+  requireSystemAdmin,
+  validate(VendorIdParamDto, "params"),
+  asyncHandler(controller.deleteVendor),
+);
+
+// ── Create from quotation ───────────────────────────────────────────────────
+router.post(
+  "/from-quotation",
+  requireModulePermission(AppModule.PURCHASE_ORDERS, "create"),
+  validate(CreateFromQuotationDto),
+  asyncHandler(controller.createFromQuotation),
+);
+
+// ── Purchase orders ─────────────────────────────────────────────────────────
+router.get(
+  "/",
+  requireModulePermission(AppModule.PURCHASE_ORDERS, "view"),
+  validate(PurchaseOrderListQueryDto, "query"),
+  asyncHandler(controller.list),
+);
+
+router.post(
+  "/",
+  requireModulePermission(AppModule.PURCHASE_ORDERS, "create"),
+  validate(CreatePurchaseOrderDto),
+  asyncHandler(controller.create),
+);
+
+router.post(
+  "/:id/submit",
+  requireModulePermission(AppModule.PURCHASE_ORDERS, "edit"),
+  validate(IdParamDto, "params"),
+  validate(PurchaseOrderTransitionDto),
+  asyncHandler(controller.submit),
+);
+
+router.post(
+  "/:id/approve",
+  requireModulePermission(AppModule.PURCHASE_ORDERS, "approve"),
+  validate(IdParamDto, "params"),
+  validate(PurchaseOrderTransitionDto),
+  asyncHandler(controller.approve),
+);
+
+router.post(
+  "/:id/reject",
+  requireModulePermission(AppModule.PURCHASE_ORDERS, "approve"),
+  validate(IdParamDto, "params"),
+  validate(PurchaseOrderTransitionDto),
+  asyncHandler(controller.reject),
+);
+
+router.post(
+  "/:id/receive",
+  requireModulePermission(AppModule.PURCHASE_ORDERS, "edit"),
+  validate(IdParamDto, "params"),
+  validate(ReceivePurchaseOrderDto),
+  asyncHandler(controller.receive),
+);
+
+router.get(
+  "/:id/export/pdf",
+  requireModulePermission(AppModule.PURCHASE_ORDERS, "view"),
+  validate(IdParamDto, "params"),
+  asyncHandler(controller.exportPdf),
+);
+
+router.get(
+  "/:id",
+  requireModulePermission(AppModule.PURCHASE_ORDERS, "view"),
+  validate(IdParamDto, "params"),
+  asyncHandler(controller.getById),
+);
+
+router.patch(
+  "/:id",
+  requireModulePermission(AppModule.PURCHASE_ORDERS, "edit"),
+  validate(IdParamDto, "params"),
+  validate(UpdatePurchaseOrderDto),
+  asyncHandler(controller.update),
+);
+
+router.delete(
+  "/:id",
+  requireSystemAdmin,
+  validate(IdParamDto, "params"),
+  asyncHandler(controller.remove),
+);
+
+export default router;

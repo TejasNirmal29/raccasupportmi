@@ -3,18 +3,26 @@ import technicianService from "./service.mts";
 import technicianExportService from "./export.service.mts";
 import HttpResponse from "@/utils/response.mts";
 import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
-import { TechnicianFilters } from "./interface.mts";
 import { AppError } from "@/middlewares/error.middleware.mjs";
-import type { UpdateTechnicianProfileDtoType } from "./dto.mts";
+import type {
+  TechnicianListQueryDtoType,
+  TechnicianOptionsQueryDtoType,
+  UpdateTechnicianProfileDtoType,
+} from "./dto.mts";
 
 class TechnicianController {
   getOptions = async (req: Request, res: Response) => {
-    const data = await technicianService.getOptions();
+    const data = await technicianService.getOptions(
+      (req.parsedQuery ?? {}) as TechnicianOptionsQueryDtoType,
+      (req as AuthRequest).user,
+    );
     HttpResponse.ok(res, data, "Technician options fetched");
   };
+
   getAll = async (req: Request, res: Response) => {
     const data = await technicianService.getAll(
-      req.parsedQuery as TechnicianFilters,
+      req.parsedQuery as TechnicianListQueryDtoType,
+      (req as AuthRequest).user,
     );
     HttpResponse.ok(res, data, "Technicians fetched");
   };
@@ -28,7 +36,7 @@ class TechnicianController {
       throw new AppError("Forbidden", 403);
     }
 
-    const data = await technicianService.getById(id);
+    const data = await technicianService.getById(id, user);
     HttpResponse.ok(res, data, "Technician fetched");
   };
 
@@ -76,6 +84,7 @@ class TechnicianController {
     );
     HttpResponse.ok(res, null, "Technician deleted");
   };
+
   bulkCreate = async (req: Request, res: Response) => {
     const data = await technicianService.bulkCreate(
       req.body,
@@ -84,6 +93,7 @@ class TechnicianController {
     );
     HttpResponse.created(res, data, `${data.created} technician(s) created`);
   };
+
   bulkSendCredentials = async (req: Request, res: Response) => {
     const data = await technicianService.bulkSendCredentials(
       req.body,
@@ -99,7 +109,8 @@ class TechnicianController {
 
   exportTechniciansExcel = async (req: Request, res: Response) => {
     const technicians = await technicianService.exportAllTechnicians(
-      req.parsedQuery as any,
+      req.parsedQuery as TechnicianListQueryDtoType,
+      (req as AuthRequest).user,
     );
     const buffer = await technicianExportService.exportToExcel(technicians);
 
@@ -118,7 +129,8 @@ class TechnicianController {
 
   exportTechniciansCsv = async (req: Request, res: Response) => {
     const technicians = await technicianService.exportAllTechnicians(
-      req.parsedQuery as any,
+      req.parsedQuery as TechnicianListQueryDtoType,
+      (req as AuthRequest).user,
     );
     const csv = technicianExportService.exportToCsv(technicians);
 
@@ -134,7 +146,8 @@ class TechnicianController {
 
   exportTechniciansPdf = async (req: Request, res: Response) => {
     const technicians = await technicianService.exportAllTechnicians(
-      req.parsedQuery as any,
+      req.parsedQuery as TechnicianListQueryDtoType,
+      (req as AuthRequest).user,
     );
     const buffer = await technicianExportService.exportToPdf(technicians);
 

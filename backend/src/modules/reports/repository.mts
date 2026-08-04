@@ -19,6 +19,8 @@ import type {
   RecentTicketRow,
 } from "./interface.mts";
 
+import type { BranchFilter } from "@/lib/branch-scope.mts";
+
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function initials(name: string): string {
@@ -27,6 +29,26 @@ function initials(name: string): string {
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase() ?? "")
     .join("");
+}
+
+function ticketBranchExtra(filter: BranchFilter = {}): Prisma.TicketWhereInput {
+  if (!("branchId" in filter)) return {};
+  return { branchId: filter.branchId };
+}
+
+function clockBranchExtra(filter: BranchFilter = {}): Prisma.ClockLogWhereInput {
+  if (!("branchId" in filter)) return {};
+  return { branchId: filter.branchId };
+}
+
+function sqlTicketBranch(filter: BranchFilter = {}): Prisma.Sql {
+  if (!("branchId" in filter)) return Prisma.empty;
+  if (typeof filter.branchId === "string") {
+    return Prisma.sql` AND "branchId" = ${filter.branchId}`;
+  }
+  const ids = filter.branchId.in;
+  if (!ids.length) return Prisma.sql` AND FALSE`;
+  return Prisma.sql` AND "branchId" IN (${Prisma.join(ids)})`;
 }
 
 function ticketWhere(
@@ -76,8 +98,13 @@ class ReportsRepository {
   //  OVERVIEW  — cross-entity KPIs for super-admin dashboard
   // ═══════════════════════════════════════════════════════════════════════════
 
-  async getOverviewReport(from: Date, to: Date): Promise<OverviewReport> {
-    const tWhere = ticketWhere(from, to);
+  async getOverviewReport(
+    from: Date,
+    to: Date,
+    branchFilter: BranchFilter = {},
+  ): Promise<OverviewReport> {
+    const tWhere = ticketWhere(from, to, ticketBranchExtra(branchFilter));
+    const branchSql = sqlTicketBranch(branchFilter);
 
     // src/modules/reports/reports.repository.mts  — getOverviewReport(), Promise.all
 
@@ -129,6 +156,7 @@ class ReportsRepository {
     SELECT DATE_TRUNC('day', "createdAt") AS day, status, COUNT(*)::int AS cnt
     FROM tickets
     WHERE "createdAt" >= ${from} AND "createdAt" <= ${to}
+    ${branchSql}
     GROUP BY 1, 2
     ORDER BY 1
   `,
@@ -238,6 +266,16 @@ class ReportsRepository {
       _count: { _all: true },
     });
 
+    const cityBranchSql = (() => {
+      if (!("branchId" in branchFilter)) return Prisma.empty;
+      if (typeof branchFilter.branchId === "string") {
+        return Prisma.sql` AND t."branchId" = ${branchFilter.branchId}`;
+      }
+      const ids = branchFilter.branchId.in;
+      if (!ids.length) return Prisma.sql` AND FALSE`;
+      return Prisma.sql` AND t."branchId" IN (${Prisma.join(ids)})`;
+    })();
+
     const cityTickets = await prisma.$queryRaw<
       { city: string; status: string; cnt: bigint }[]
     >`
@@ -246,6 +284,7 @@ class ReportsRepository {
       JOIN technicians t2 ON t."technicianId" = t2.id
       WHERE t."createdAt" >= ${from} AND t."createdAt" <= ${to}
         AND t."technicianId" IS NOT NULL
+        ${cityBranchSql}
       GROUP BY 1, 2
     `;
 
@@ -283,7 +322,12 @@ class ReportsRepository {
       .slice(0, 10);
 
     // ── Top Technicians (leaderboard top 5) ─────────────────────────────────
-    const topTechnicians = await this.getLeaderboard(from, to);
+    const topTechnicians = await this.getLeaderboard(
+      from,
+      to,
+      undefined,
+      branchFilter,
+    );
 
     // ── Top Customers ────────────────────────────────────────────────────────
     const custAgg = new Map<string, { status: string; _count: number }[]>();
@@ -338,6 +382,7 @@ class ReportsRepository {
     from: Date,
     to: Date,
     city?: string,
+    branchFilter: BranchFilter = {},
   ): Promise<LeaderboardEntry[]> {
     const technicians = await prisma.technician.findMany({
       where: {
@@ -352,11 +397,18 @@ class ReportsRepository {
     const ids = technicians.map((t) => t.id);
     const [ticketRows, clockLogs] = await Promise.all([
       groupTicketsByStatus(
-        ticketWhere(from, to, { technicianId: { in: ids } }),
+        ticketWhere(from, to, {
+          technicianId: { in: ids },
+          ...ticketBranchExtra(branchFilter),
+        }),
         "technicianId",
       ),
       prisma.clockLog.findMany({
-        where: { technicianId: { in: ids }, date: { gte: from, lte: to } },
+        where: {
+          technicianId: { in: ids },
+          date: { gte: from, lte: to },
+          ...clockBranchExtra(branchFilter),
+        },
         select: { technicianId: true, clockIn: true, clockOut: true },
       }),
     ]);
@@ -412,8 +464,15 @@ class ReportsRepository {
   async getTechnicianSummaryList(
     from: Date,
     to: Date,
-    opts: { city?: string; search?: string; page: number; limit: number },
+    opts: {
+      city?: string;
+      search?: string;
+      page: number;
+      limit: number;
+      branchFilter?: BranchFilter;
+    },
   ): Promise<{ data: TechnicianSummaryRow[]; total: number }> {
+    const branchFilter = opts.branchFilter ?? {};
     const where: Prisma.TechnicianWhereInput = {
       isActive: true,
       ...(opts.city && { city: { contains: opts.city, mode: "insensitive" } }),
@@ -448,11 +507,18 @@ class ReportsRepository {
     const ids = technicians.map((t) => t.id);
     const [ticketRows, clockLogs] = await Promise.all([
       groupTicketsByStatus(
-        ticketWhere(from, to, { technicianId: { in: ids } }),
+        ticketWhere(from, to, {
+          technicianId: { in: ids },
+          ...ticketBranchExtra(branchFilter),
+        }),
         "technicianId",
       ),
       prisma.clockLog.findMany({
-        where: { technicianId: { in: ids }, date: { gte: from, lte: to } },
+        where: {
+          technicianId: { in: ids },
+          date: { gte: from, lte: to },
+          ...clockBranchExtra(branchFilter),
+        },
         select: { technicianId: true },
       }),
     ]);
@@ -486,10 +552,15 @@ class ReportsRepository {
   async getSiteOverview(
     from: Date,
     to: Date,
-    opts: { city?: string; technicianId?: string },
+    opts: {
+      city?: string;
+      technicianId?: string;
+      branchFilter?: BranchFilter;
+    },
   ): Promise<SiteOverviewReport> {
     const tWhere = ticketWhere(from, to, {
       ...(opts.technicianId && { technicianId: opts.technicianId }),
+      ...ticketBranchExtra(opts.branchFilter ?? {}),
     });
 
     const rows = await groupTicketsByStatus(tWhere, "customerId");
@@ -553,6 +624,7 @@ class ReportsRepository {
     technicianId: string,
     from: Date,
     to: Date,
+    branchFilter: BranchFilter = {},
   ): Promise<TechnicianDetailReport | null> {
     const tech = await prisma.technician.findUnique({
       where: { id: technicianId },
@@ -566,7 +638,10 @@ class ReportsRepository {
     });
     if (!tech) return null;
 
-    const tWhere = ticketWhere(from, to, { technicianId });
+    const tWhere = ticketWhere(from, to, {
+      technicianId,
+      ...ticketBranchExtra(branchFilter),
+    });
 
     const [statusRows, recentTickets, clockLogs, leaderboard, catRows] =
       await Promise.all([
@@ -588,11 +663,15 @@ class ReportsRepository {
           },
         }),
         prisma.clockLog.findMany({
-          where: { technicianId, date: { gte: from, lte: to } },
+          where: {
+            technicianId,
+            date: { gte: from, lte: to },
+            ...clockBranchExtra(branchFilter),
+          },
           select: { date: true, clockIn: true, clockOut: true },
           orderBy: { date: "asc" },
         }),
-        this.getLeaderboard(from, to),
+        this.getLeaderboard(from, to, undefined, branchFilter),
         // tickets by category
         prisma.ticket.groupBy({
           by: ["productCategoryId", "status"] as any,
@@ -713,6 +792,7 @@ class ReportsRepository {
       categoryId?: string;
       page: number;
       limit: number;
+      branchFilter?: BranchFilter;
     },
   ): Promise<{
     data: SiteOverviewRow[];
@@ -747,11 +827,20 @@ class ReportsRepository {
       prisma.customer.count({ where }),
     ]);
 
-    if (customers.length === 0)
-      return { data: [], totals: buildSummary([]), total };
+    if (customers.length === 0) {
+      return {
+        data: [],
+        totals: buildSummary([]),
+        total: 0,
+      };
+    }
 
+    const ids = customers.map((c) => c.id);
     const rows = await groupTicketsByStatus(
-      ticketWhere(from, to, { customerId: { in: customers.map((c) => c.id) } }),
+      ticketWhere(from, to, {
+        customerId: { in: ids },
+        ...ticketBranchExtra(opts.branchFilter ?? {}),
+      }),
       "customerId",
     );
 
@@ -786,6 +875,7 @@ class ReportsRepository {
     customerId: string,
     from: Date,
     to: Date,
+    branchFilter: BranchFilter = {},
   ): Promise<CustomerDetailReport | null> {
     const customer = await prisma.customer.findUnique({
       where: { id: customerId },
@@ -799,7 +889,10 @@ class ReportsRepository {
     });
     if (!customer) return null;
 
-    const tWhere = ticketWhere(from, to, { customerId });
+    const tWhere = ticketWhere(from, to, {
+      customerId,
+      ...ticketBranchExtra(branchFilter),
+    });
 
     const [statusRows, recentTickets, catRows, techRows] = await Promise.all([
       groupTicketsByStatus(tWhere, "customerId"),

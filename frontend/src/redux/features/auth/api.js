@@ -3,6 +3,7 @@ import {
   loginAsTechnician,
   clockInTechnician,
   clockOutTechnician,
+  verifyMfa,
 } from "./slice";
 
 /**
@@ -14,6 +15,7 @@ const AuthAPI = {
   loginAsTechnician,
   clockInTechnician,
   clockOutTechnician,
+  verifyMfa,
 };
 
 export default AuthAPI;

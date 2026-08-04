@@ -16,6 +16,16 @@ export function formatExportDate(date: Date | string): string {
   return `${day}-${month}-${year}`;
 }
 
+/** e.g. "PO ABC Distributors 04-08-2026.pdf" */
+export function purchaseOrderPdfFilename(
+  vendorName: string,
+  issueDate: Date | string,
+): string {
+  const safeName = sanitizeExportFilename(vendorName) || "Vendor";
+  const datePart = formatExportDate(issueDate);
+  return `PO ${safeName} ${datePart}.pdf`;
+}
+
 /** e.g. "Tata Starbucks Quote 23.06.2026.pdf" */
 export function quotationPdfFilename(
   displayName: string,

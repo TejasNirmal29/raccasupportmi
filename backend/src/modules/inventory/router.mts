@@ -1,0 +1,130 @@
+// src/modules/inventory/router.mts
+
+import { Router } from "express";
+import { AppModule } from "@prisma/client.ts";
+import controller from "./controller.mts";
+import authMiddleware, {
+  requireRole,
+  requireSystemAdmin,
+  requireModulePermission,
+} from "@/middlewares/authMiddleware.mts";
+import { validate } from "@/lib/validator.mts";
+import asyncHandler from "@/lib/asyncHandler.mts";
+import {
+  AddInventorySerialsDto,
+  CreateInventoryItemDto,
+  IdParamDto,
+  InventoryItemGetQueryDto,
+  InventoryItemListQueryDto,
+  InventorySerialListQueryDto,
+  InventorySerialLookupQueryDto,
+  InventorySerialSearchQueryDto,
+  RegisterSerialSaleDto,
+  SerialIdParamDto,
+  StockAdjustDto,
+  UpdateInventoryItemDto,
+} from "./dto.mts";
+
+const router = Router();
+router.use(authMiddleware);
+router.use(requireRole("SUPER_ADMIN", "TECHNICIAN"));
+
+router.get(
+  "/lookup",
+  requireModulePermission(AppModule.INVENTORY, "view"),
+  validate(InventorySerialLookupQueryDto, "query"),
+  asyncHandler(controller.lookupBySerial),
+);
+
+router.get(
+  "/serials/search",
+  requireModulePermission(AppModule.INVENTORY, "view"),
+  validate(InventorySerialSearchQueryDto, "query"),
+  asyncHandler(controller.searchSerials),
+);
+
+router.get(
+  "/",
+  requireModulePermission(AppModule.INVENTORY, "view"),
+  validate(InventoryItemListQueryDto, "query"),
+  asyncHandler(controller.getAll),
+);
+
+router.post(
+  "/",
+  requireModulePermission(AppModule.INVENTORY, "create"),
+  validate(CreateInventoryItemDto),
+  asyncHandler(controller.create),
+);
+
+router.get(
+  "/:id/serials",
+  requireModulePermission(AppModule.INVENTORY, "view"),
+  validate(IdParamDto, "params"),
+  validate(InventorySerialListQueryDto, "query"),
+  asyncHandler(controller.listSerials),
+);
+
+router.post(
+  "/:id/serials",
+  requireModulePermission(AppModule.INVENTORY, "create"),
+  validate(IdParamDto, "params"),
+  validate(AddInventorySerialsDto),
+  asyncHandler(controller.addSerials),
+);
+
+router.delete(
+  "/:id/serials/:serialId",
+  requireSystemAdmin,
+  validate(SerialIdParamDto, "params"),
+  asyncHandler(controller.deleteSerial),
+);
+
+router.post(
+  "/:id/register-sale",
+  requireModulePermission(AppModule.INVENTORY, "edit"),
+  validate(IdParamDto, "params"),
+  validate(RegisterSerialSaleDto),
+  asyncHandler(controller.registerSale),
+);
+
+router.post(
+  "/:id/stock/add",
+  requireModulePermission(AppModule.INVENTORY, "edit"),
+  validate(IdParamDto, "params"),
+  validate(StockAdjustDto),
+  asyncHandler(controller.addStock),
+);
+
+router.post(
+  "/:id/stock/subtract",
+  requireModulePermission(AppModule.INVENTORY, "edit"),
+  validate(IdParamDto, "params"),
+  validate(StockAdjustDto),
+  asyncHandler(controller.subtractStock),
+);
+
+router.get(
+  "/:id",
+  requireModulePermission(AppModule.INVENTORY, "view"),
+  validate(IdParamDto, "params"),
+  validate(InventoryItemGetQueryDto, "query"),
+  asyncHandler(controller.getById),
+);
+
+router.patch(
+  "/:id",
+  requireModulePermission(AppModule.INVENTORY, "edit"),
+  validate(IdParamDto, "params"),
+  validate(UpdateInventoryItemDto),
+  asyncHandler(controller.update),
+);
+
+router.delete(
+  "/:id",
+  requireSystemAdmin,
+  validate(IdParamDto, "params"),
+  asyncHandler(controller.delete),
+);
+
+export default router;

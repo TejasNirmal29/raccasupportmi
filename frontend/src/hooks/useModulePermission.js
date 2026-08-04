@@ -1,0 +1,222 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { patchUser } from "@redux/features/auth/slice";
+import { useLazyGetMyPermissionsQuery } from "@redux/api/authApi";
+
+/** Matches backend `AppModule` enum. */
+export const MODULE = {
+  TICKETS: "TICKETS",
+  WARRANTY: "WARRANTY",
+  QUOTATIONS: "QUOTATIONS",
+  PURCHASE_ENQUIRY: "PURCHASE_ENQUIRY",
+  PURCHASE_ORDERS: "PURCHASE_ORDERS",
+  CUSTOMER_POS: "CUSTOMER_POS",
+  INVENTORY: "INVENTORY",
+  EXPENSES: "EXPENSES",
+  ATTENDANCE: "ATTENDANCE",
+  LEAVE: "LEAVE",
+  BRANCHES: "BRANCHES",
+  VENDORS: "VENDORS",
+  CUSTOMERS: "CUSTOMERS",
+  TECHNICIANS: "TECHNICIANS",
+  DEPARTMENTS: "DEPARTMENTS",
+  ROLES: "ROLES",
+  PERFORMANCE: "PERFORMANCE",
+  AUDIT: "AUDIT",
+  SETTINGS: "SETTINGS",
+  REMINDERS: "REMINDERS",
+};
+
+export const MODULE_LABELS = {
+  [MODULE.TICKETS]: "Tickets",
+  [MODULE.WARRANTY]: "Warranty",
+  [MODULE.QUOTATIONS]: "Quotes",
+  [MODULE.PURCHASE_ENQUIRY]: "Purchase Enquiry",
+  [MODULE.PURCHASE_ORDERS]: "Purchase Orders",
+  [MODULE.CUSTOMER_POS]: "Customer POs",
+  [MODULE.INVENTORY]: "Inventory",
+  [MODULE.EXPENSES]: "Expenses",
+  [MODULE.ATTENDANCE]: "Attendance",
+  [MODULE.LEAVE]: "Leave",
+  [MODULE.BRANCHES]: "Branches",
+  [MODULE.VENDORS]: "Vendors",
+  [MODULE.CUSTOMERS]: "Customers",
+  [MODULE.TECHNICIANS]: "Technicians / Employees",
+  [MODULE.DEPARTMENTS]: "Department",
+  [MODULE.ROLES]: "Roles and Permissions",
+  [MODULE.PERFORMANCE]: "Performance",
+  [MODULE.AUDIT]: "Audit",
+  [MODULE.SETTINGS]: "Categories",
+  [MODULE.REMINDERS]: "Reminders",
+};
+
+export const MODULE_ACTIONS = ["view", "create", "edit", "approve", "delete"];
+
+const ACTION_KEY = {
+  view: "canView",
+  create: "canCreate",
+  edit: "canEdit",
+  approve: "canApprove",
+  delete: "canDelete",
+};
+
+export function normalizeModulePermissions(raw) {
+  if (!raw) return {};
+  if (Array.isArray(raw)) {
+    return Object.fromEntries(
+      raw
+        .filter((row) => row?.module)
+        .map((row) => [
+          row.module,
+          {
+            canView: Boolean(row.canView),
+            canCreate: Boolean(row.canCreate),
+            canEdit: Boolean(row.canEdit),
+            canApprove: Boolean(row.canApprove),
+            canDelete: Boolean(row.canDelete),
+          },
+        ]),
+    );
+  }
+  if (typeof raw === "object") {
+    // Resolved payload may nest under .grants or .modulePermissions
+    if (raw.modulePermissions) return normalizeModulePermissions(raw.modulePermissions);
+    if (raw.grants) return normalizeModulePermissions(raw.grants);
+    return raw;
+  }
+  return {};
+}
+
+/**
+ * Unified module permission helpers for Admin + Technician portals.
+ * Group role grants + per-person overrides come from login /me/permissions.
+ */
+export default function useModulePermission() {
+  const dispatch = useDispatch();
+  const token = useSelector((s) => s.auth?.token);
+  const user = useSelector((s) => s.auth?.user);
+  const isSystemAdmin = Boolean(user?.isSystemAdmin);
+  const isSuperAdmin = user?.role === "SUPER_ADMIN";
+  const isTechnician = user?.role === "TECHNICIAN";
+
+  const [fetchPermissions] = useLazyGetMyPermissionsQuery();
+  const [permissionsLoading, setPermissionsLoading] = useState(false);
+  const inFlight = useRef(false);
+
+  const applyPermissions = useCallback(
+    async ({ force = false } = {}) => {
+      if (!token || (!isSuperAdmin && !isTechnician)) return;
+      if (inFlight.current) return;
+      if (!force && user?.modulePermissions != null) return;
+
+      inFlight.current = true;
+      setPermissionsLoading(true);
+      try {
+        const res = await fetchPermissions().unwrap();
+        const data = res?.data ?? res;
+        if (!data) return;
+        const modulePermissions =
+          data.modulePermissions ??
+          (data.grants
+            ? Object.entries(data.grants).map(([module, g]) => ({
+                module,
+                ...g,
+              }))
+            : []);
+        dispatch(
+          patchUser({
+            departmentId: data.departmentId ?? user?.departmentId ?? null,
+            orgRoleId: data.orgRoleId ?? user?.orgRoleId ?? null,
+            orgRoleName: data.orgRoleName ?? user?.orgRoleName ?? null,
+            selfScoped: data.selfScoped ?? isTechnician,
+            modulePermissions,
+            ...(data.quotationCanCreate !== undefined
+              ? {
+                  quotationCanCreate: data.quotationCanCreate,
+                  quotationCanEdit: data.quotationCanEdit,
+                  quotationCanExport: data.quotationCanExport,
+                }
+              : {}),
+          }),
+        );
+      } catch {
+        /* empty grants until retry */
+      } finally {
+        inFlight.current = false;
+        setPermissionsLoading(false);
+      }
+    },
+    [
+      token,
+      isSuperAdmin,
+      isTechnician,
+      user?.modulePermissions,
+      user?.departmentId,
+      user?.orgRoleId,
+      user?.orgRoleName,
+      fetchPermissions,
+      dispatch,
+    ],
+  );
+
+  useEffect(() => {
+    void applyPermissions({ force: false });
+  }, [applyPermissions]);
+
+  // Refresh matrix on tab focus so role/override changes apply without re-login.
+  useEffect(() => {
+    if (!token || (!isSuperAdmin && !isTechnician)) return;
+    const onFocus = () => {
+      void applyPermissions({ force: true });
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") onFocus();
+    };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [token, isSuperAdmin, isTechnician, applyPermissions]);
+
+  const grantsMap = useMemo(
+    () => normalizeModulePermissions(user?.modulePermissions),
+    [user?.modulePermissions],
+  );
+
+  const permissionsReady =
+    isSystemAdmin ||
+    (!isSuperAdmin && !isTechnician) ||
+    user?.modulePermissions != null ||
+    (isSuperAdmin && !user?.orgRoleId);
+
+  const can = useCallback(
+    (module, action = "view") => {
+      if (action === "delete") return isSystemAdmin;
+      if (isSystemAdmin) return true;
+      // Super Admin with no org role → full portal access (non-delete)
+      if (isSuperAdmin && !user?.orgRoleId) return true;
+      if (!module) return true;
+      const grant = grantsMap[module];
+      if (!grant) return false;
+      const key = ACTION_KEY[action] || ACTION_KEY.view;
+      return Boolean(grant[key]);
+    },
+    [isSystemAdmin, isSuperAdmin, user?.orgRoleId, grantsMap],
+  );
+
+  return {
+    can,
+    isSystemAdmin,
+    isTechnician,
+    selfScoped: Boolean(user?.selfScoped ?? isTechnician),
+    grantsMap,
+    modulePermissions: user?.modulePermissions,
+    permissionsLoading,
+    permissionsReady,
+    orgRoleId: user?.orgRoleId ?? null,
+    orgRoleName: user?.orgRoleName ?? null,
+    MODULE,
+  };
+}

@@ -32,6 +32,7 @@ export const CreateTicketDto = z.object({
   technicianId: cuidField("technicianId").optional(),
   // Multiple technicians assignment on creation
   technicianIds: z.array(cuidField("technicianId")).optional(),
+  branchId: z.string().min(1, "Invalid branchId").optional(),
 });
 
 export type CreateTicketDtoType = z.infer<typeof CreateTicketDto>;
@@ -137,6 +138,7 @@ export const TicketListQueryDto = z
     to: z.string().optional(),
     preset: z.string().optional(),
     _t: z.coerce.number().optional(),
+    branchId: z.string().trim().optional(),
   })
   .transform((raw) => ({
     ...raw,

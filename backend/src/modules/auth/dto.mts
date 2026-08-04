@@ -36,3 +36,49 @@ export const ChangePasswordDto = z.object({
     .regex(/[^A-Za-z0-9]/),
 });
 export type ChangePasswordDtoType = z.infer<typeof ChangePasswordDto>;
+
+export const MfaVerifyDto = z.object({
+  mfaToken: z.string().min(1, "MFA token required"),
+  code: z
+    .string()
+    .trim()
+    .min(6)
+    .max(16)
+    .regex(/^[A-Za-z0-9\s-]+$/, "Invalid code"),
+});
+export type MfaVerifyDtoType = z.infer<typeof MfaVerifyDto>;
+
+export const MfaConfirmSetupDto = z.object({
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, "Enter the 6-digit authenticator code"),
+});
+export type MfaConfirmSetupDtoType = z.infer<typeof MfaConfirmSetupDto>;
+
+export const MfaDisableDto = z.object({
+  currentPassword: z.string().min(6),
+  code: z
+    .string()
+    .trim()
+    .min(6)
+    .max(16),
+});
+export type MfaDisableDtoType = z.infer<typeof MfaDisableDto>;
+
+export const MfaRegenerateBackupDto = z.object({
+  currentPassword: z.string().min(6),
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, "Enter the 6-digit authenticator code"),
+});
+export type MfaRegenerateBackupDtoType = z.infer<
+  typeof MfaRegenerateBackupDto
+>;
+
+export const MfaAdminResetDto = z.object({
+  actorType: z.enum(["USER", "TECHNICIAN"]),
+  actorId: z.string().cuid("Invalid ID"),
+});
+export type MfaAdminResetDtoType = z.infer<typeof MfaAdminResetDto>;

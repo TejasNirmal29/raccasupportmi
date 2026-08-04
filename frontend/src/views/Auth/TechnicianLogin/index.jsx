@@ -9,6 +9,7 @@ import {
 } from "@ant-design/icons";
 import Constant from "@constants";
 import Logo from "@components/Logo";
+import MfaChallengeForm from "@components/MfaChallengeForm";
 import AuthAPI from "@redux/features/auth/api";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
@@ -25,9 +26,11 @@ export default function TechnicianLogin() {
   const navigate = useNavigate();
   const notify = useNotifier();
 
-  // Local loading states to visually separate button actions
   const [loginLoading, setLoginLoading] = useState(false);
   const [clockInLoading, setClockInLoading] = useState(false);
+  const [mfaToken, setMfaToken] = useState(null);
+  const [mfaAction, setMfaAction] = useState(null); // login | clockin
+  const [mfaVerifying, setMfaVerifying] = useState(false);
 
   const { token, user } = useSelector((state) => state.auth);
 
@@ -43,12 +46,16 @@ export default function TechnicianLogin() {
 
   const handleAction = async (actionType) => {
     try {
-      // Validate fields manually before dispatching
       const values = await form.validateFields();
 
       if (actionType === "login") {
         setLoginLoading(true);
         const res = await dispatch(AuthAPI.loginAsTechnician(values)).unwrap();
+        if (res?.data?.mfaRequired) {
+          setMfaToken(res.data.mfaToken);
+          setMfaAction("login");
+          return;
+        }
         notify("success", {
           message: "Login Successful",
           description: res?.data?.greeting || "Welcome to the portal",
@@ -56,15 +63,19 @@ export default function TechnicianLogin() {
       } else {
         setClockInLoading(true);
         const res = await dispatch(AuthAPI.clockInTechnician(values)).unwrap();
+        if (res?.data?.mfaRequired) {
+          setMfaToken(res.data.mfaToken);
+          setMfaAction("clockin");
+          return;
+        }
         notify("success", {
           message: "Shift Started",
-          description: res?.data?.greeting || "Clock-in successful",
+          description: "Clock-in successful",
         });
       }
 
       navigate("/technician/home");
     } catch (err) {
-      // Ensure we don't trigger error notifications for missing form fields (handled by antd)
       if (!err.errorFields) {
         notify("error", {
           message: actionType === "login" ? "Login Failed" : "Clock-in Failed",
@@ -74,6 +85,32 @@ export default function TechnicianLogin() {
     } finally {
       setLoginLoading(false);
       setClockInLoading(false);
+    }
+  };
+
+  const onMfaVerify = async (code) => {
+    setMfaVerifying(true);
+    try {
+      const res = await dispatch(
+        AuthAPI.verifyMfa({ mfaToken, code }),
+      ).unwrap();
+      notify("success", {
+        message: mfaAction === "clockin" ? "Shift Started" : "Login Successful",
+        description:
+          mfaAction === "clockin"
+            ? "Clock-in successful"
+            : res?.data?.greeting || "Welcome to the portal",
+      });
+      setMfaToken(null);
+      setMfaAction(null);
+      navigate("/technician/home");
+    } catch (err) {
+      notify("error", {
+        message: "Verification failed",
+        description: Helpers.errorHandler(err),
+      });
+    } finally {
+      setMfaVerifying(false);
     }
   };
 
@@ -97,151 +134,164 @@ export default function TechnicianLogin() {
         }}
         styles={{ body: { padding: "32px 28px" } }}
       >
-        <Flex vertical align="center" style={{ marginBottom: 28 }}>
-          <Logo size="large" />
-          <Title level={3} style={{ marginBottom: 0, marginTop: 12 }}>
-            Technician Portal
-          </Title>
-          <Text style={{ fontSize: 13, color: "#888", marginTop: 4 }}>
-            Access portal & manage shift
-          </Text>
-        </Flex>
-
-        {/* Removed onFinish since we handle submission manually via buttons */}
-        <Form
-          form={form}
-          layout="vertical"
-          requiredMark={false}
-          autoComplete="on"
-        >
-          <Form.Item
-            name="email"
-            rules={[
-              { required: true, message: "Email is required" },
-              { type: "email", message: "Please enter a valid email" },
-            ]}
-          >
-            <Input
-              prefix={<UserOutlined style={{ color: "#bfbfbf" }} />}
-              placeholder="Email Address"
-              size="large"
-              style={{
-                borderRadius: 10,
-                height: 48,
-                backgroundColor: "#f9fafb",
-              }}
-            />
-          </Form.Item>
-
-          <Form.Item
-            name="password"
-            rules={[{ required: true, message: "Password is required" }]}
-          >
-            <Input.Password
-              prefix={<LockOutlined style={{ color: "#bfbfbf" }} />}
-              placeholder="Password"
-              size="large"
-              style={{
-                borderRadius: 10,
-                height: 48,
-                backgroundColor: "#f9fafb",
-              }}
-            />
-          </Form.Item>
-
-          <Flex justify="end" style={{ marginTop: -8, marginBottom: 8 }}>
-            <Button
-              type="link"
-              style={{ padding: 0 }}
-              onClick={() => navigate("/auth/forgot-password")}
-            >
-              Forgot Password?
-            </Button>
-          </Flex>
-
-          <Flex vertical gap={12} style={{ marginTop: 24 }}>
-            <Button
-              type="primary"
-              onClick={() => handleAction("login")}
-              block
-              loading={loginLoading}
-              disabled={clockInLoading}
-              style={{
-                background: BRAND,
-                borderRadius: 10,
-                height: 48,
-                fontWeight: 600,
-              }}
-            >
-              Sign In
-            </Button>
-
-            <Divider style={{ margin: "4px 0", borderColor: "#eaeaea" }}>
-              <Text type="secondary" style={{ fontSize: 12 }}>
-                OR
+        {mfaToken ? (
+          <MfaChallengeForm
+            brand={BRAND}
+            loading={mfaVerifying}
+            onSubmit={onMfaVerify}
+            onBack={() => {
+              setMfaToken(null);
+              setMfaAction(null);
+            }}
+          />
+        ) : (
+          <>
+            <Flex vertical align="center" style={{ marginBottom: 28 }}>
+              <Logo size="large" />
+              <Title level={3} style={{ marginBottom: 0, marginTop: 12 }}>
+                Technician Portal
+              </Title>
+              <Text style={{ fontSize: 13, color: "#888", marginTop: 4 }}>
+                Access portal & manage shift
               </Text>
-            </Divider>
+            </Flex>
 
-            <Button
-              type="default"
-              onClick={() => handleAction("clockin")}
-              block
-              loading={clockInLoading}
-              disabled={loginLoading}
-              icon={<ClockCircleOutlined />}
-              style={{
-                borderRadius: 10,
-                height: 48,
-                fontWeight: 600,
-                color: BRAND,
-                borderColor: BRAND,
-              }}
+            <Form
+              form={form}
+              layout="vertical"
+              requiredMark={false}
+              autoComplete="on"
             >
-              Express Clock In
-            </Button>
-          </Flex>
-
-          <Flex justify="center" style={{ marginTop: 24 }}>
-            <Text style={{ fontSize: 12, color: "#999" }}>
-              Admin?{" "}
-              <Button
-                type="link"
-                onClick={() => navigate("/auth/admin-login")}
-                style={{ padding: 0 }}
+              <Form.Item
+                name="email"
+                rules={[
+                  { required: true, message: "Email is required" },
+                  { type: "email", message: "Please enter a valid email" },
+                ]}
               >
-                Login here
-              </Button>
-            </Text>
-          </Flex>
+                <Input
+                  prefix={<UserOutlined style={{ color: "#bfbfbf" }} />}
+                  placeholder="Email Address"
+                  size="large"
+                  style={{
+                    borderRadius: 10,
+                    height: 48,
+                    backgroundColor: "#f9fafb",
+                  }}
+                />
+              </Form.Item>
 
-          <Flex justify="center" style={{ marginTop: 8 }}>
-            <Text style={{ fontSize: 11, color: "#bfbfbf" }}>
-              Powered by{" "}
-              <span style={{ fontWeight: 600, color: GOLD }}>
-                Racca Infotech
-              </span>
-            </Text>
-          </Flex>
-        </Form>
-        <Flex justify="center" gap={4} style={{ marginTop: 8 }}>
-          <a
-            href="/privacy-policy.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ fontSize: 11, color: "#bfbfbf" }}
-          >
-            Privacy Policy
-          </a>
-          <span style={{ fontSize: 11, color: "#bfbfbf" }}>·</span>
-          <a
-            href="/terms.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ fontSize: 11, color: "#bfbfbf" }}
-          >
-            Terms of Service
-          </a>
-        </Flex>
+              <Form.Item
+                name="password"
+                rules={[{ required: true, message: "Password is required" }]}
+              >
+                <Input.Password
+                  prefix={<LockOutlined style={{ color: "#bfbfbf" }} />}
+                  placeholder="Password"
+                  size="large"
+                  style={{
+                    borderRadius: 10,
+                    height: 48,
+                    backgroundColor: "#f9fafb",
+                  }}
+                />
+              </Form.Item>
+
+              <Flex justify="end" style={{ marginTop: -8, marginBottom: 8 }}>
+                <Button
+                  type="link"
+                  style={{ padding: 0 }}
+                  onClick={() => navigate("/auth/forgot-password")}
+                >
+                  Forgot Password?
+                </Button>
+              </Flex>
+
+              <Flex vertical gap={12} style={{ marginTop: 24 }}>
+                <Button
+                  type="primary"
+                  onClick={() => handleAction("login")}
+                  block
+                  loading={loginLoading}
+                  disabled={clockInLoading}
+                  style={{
+                    background: BRAND,
+                    borderRadius: 10,
+                    height: 48,
+                    fontWeight: 600,
+                  }}
+                >
+                  Sign In
+                </Button>
+
+                <Divider style={{ margin: "4px 0", borderColor: "#eaeaea" }}>
+                  <Text type="secondary" style={{ fontSize: 12 }}>
+                    OR
+                  </Text>
+                </Divider>
+
+                <Button
+                  type="default"
+                  onClick={() => handleAction("clockin")}
+                  block
+                  loading={clockInLoading}
+                  disabled={loginLoading}
+                  icon={<ClockCircleOutlined />}
+                  style={{
+                    borderRadius: 10,
+                    height: 48,
+                    fontWeight: 600,
+                    color: BRAND,
+                    borderColor: BRAND,
+                  }}
+                >
+                  Express Clock In
+                </Button>
+              </Flex>
+
+              <Flex justify="center" style={{ marginTop: 24 }}>
+                <Text style={{ fontSize: 12, color: "#999" }}>
+                  Admin?{" "}
+                  <Button
+                    type="link"
+                    onClick={() => navigate("/auth/admin-login")}
+                    style={{ padding: 0 }}
+                  >
+                    Login here
+                  </Button>
+                </Text>
+              </Flex>
+
+              <Flex justify="center" style={{ marginTop: 8 }}>
+                <Text style={{ fontSize: 11, color: "#bfbfbf" }}>
+                  Powered by{" "}
+                  <span style={{ fontWeight: 600, color: GOLD }}>
+                    Racca Infotech
+                  </span>
+                </Text>
+              </Flex>
+            </Form>
+            <Flex justify="center" gap={4} style={{ marginTop: 8 }}>
+              <a
+                href="/privacy-policy.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ fontSize: 11, color: "#bfbfbf" }}
+              >
+                Privacy Policy
+              </a>
+              <span style={{ fontSize: 11, color: "#bfbfbf" }}>·</span>
+              <a
+                href="/terms.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ fontSize: 11, color: "#bfbfbf" }}
+              >
+                Terms of Service
+              </a>
+            </Flex>
+          </>
+        )}
       </Card>
     </Flex>
   );

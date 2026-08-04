@@ -6,6 +6,7 @@ import { BrowserRouter as AppRouter } from "react-router-dom";
 import Fallback from "@components/Fallback";
 import { ConfigProvider as AppTheme } from "antd";
 import NotificationProvider from "@components/NotificationProvider";
+import { BranchProvider } from "@contexts/BranchContext";
 import "./global.css";
 const Navigation = React.lazy(() => import("@navigation"));
 function App() {
@@ -22,7 +23,9 @@ function App() {
           <AppLoading fallback={<Fallback />}>
             <AppRouter>
               <AppTheme theme={themeConfig}>
-                <Navigation />
+                <BranchProvider>
+                  <Navigation />
+                </BranchProvider>
               </AppTheme>
             </AppRouter>
           </AppLoading>

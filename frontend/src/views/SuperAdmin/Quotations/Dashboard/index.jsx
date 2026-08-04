@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, Card, Col, Flex, Row, Table, Typography } from "antd";
+import { Button, Card, Col, Empty, Flex, Row, Table, Typography } from "antd";
 import {
   FileTextOutlined,
   SendOutlined,
@@ -33,6 +33,7 @@ import {
   useListQuotationsQuery,
 } from "@redux/api/quotationApi";
 import useQuotationPermissions from "@hooks/useQuotationPermissions";
+import { useBranch } from "@contexts/BranchContext";
 import QuotationLayout from "../QuotationLayout";
 import {
   QuotationPageHero,
@@ -50,11 +51,15 @@ const PIE_COLORS = [Q.brand, Q.sky, Q.success, Q.danger, Q.warn, Q.purple];
 export default function QuotationDashboard() {
   const navigate = useNavigate();
   const perms = useQuotationPermissions();
-  const { data: statsRes, isFetching: statsLoading } = useGetQuotationStatsQuery({});
-  const { data: recentRes, isFetching: listLoading } = useListQuotationsQuery({
-    page: 1,
-    limit: 5,
-  });
+  const { branchQueryParam, membershipError } = useBranch();
+  const { data: statsRes, isFetching: statsLoading } = useGetQuotationStatsQuery(
+    { branchId: branchQueryParam },
+    { skip: branchQueryParam === undefined || membershipError },
+  );
+  const { data: recentRes, isFetching: listLoading } = useListQuotationsQuery(
+    { page: 1, limit: 5, branchId: branchQueryParam },
+    { skip: branchQueryParam === undefined || membershipError },
+  );
 
   const stats = statsRes?.data ?? {};
   const recent = recentRes?.data?.data ?? [];
@@ -97,13 +102,13 @@ export default function QuotationDashboard() {
 
   return (
     <QuotationLayout
-      title="Sales / Quotations"
+      title="Quotes"
       subtitle="Dashboard overview"
     >
       <QuotationPageHero
-        title="Quotation Dashboard"
+        title="Quotes Dashboard"
         subtitle="Track pipeline, revenue, and recent activity"
-        breadcrumbs={["Sales", "Quotations", "Dashboard"]}
+        breadcrumbs={["Sales", "Quotes", "Dashboard"]}
         kpiStrip={!statsLoading ? kpiRow : null}
         extra={
           <Flex gap={8} wrap="wrap">
@@ -126,7 +131,11 @@ export default function QuotationDashboard() {
         }
       />
 
-      {statsLoading ? (
+      {membershipError ? (
+        <Card style={{ borderRadius: Q.radius }}>
+          <Empty description="No branch assigned. Contact an admin." />
+        </Card>
+      ) : statsLoading ? (
         <QuotationListSkeleton rows={4} />
       ) : (
         <Row gutter={[16, 16]}>

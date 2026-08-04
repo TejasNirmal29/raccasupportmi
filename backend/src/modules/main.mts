@@ -13,6 +13,14 @@ import expenseRouter from "@/modules/expense/router.mts";
 import auditRouter from "@/modules/audit/router.mts";
 import quotationRouter from "@/modules/quotations/router.mts";
 import BulkCustomer from "@/modules/BulkCustomer/router.mts";
+import branchRouter from "@/modules/branches/router.mts";
+import inventoryRouter from "@/modules/inventory/router.mts";
+import purchaseOrderRouter from "@/modules/purchase-orders/router.mts";
+import departmentRouter from "@/modules/departments/router.mts";
+import orgRoleRouter from "@/modules/org-roles/router.mts";
+import purchaseEnquiryRouter from "@/modules/purchase-enquiries/router.mts";
+import customerPoRouter from "@/modules/customer-pos/router.mts";
+import leaveRouter from "@/modules/leave/router.mts";
 import {
   productCategoryRouter,
   issueTypeRouter,
@@ -35,6 +43,14 @@ const routes: Record<string, Router> = {
   expenses: expenseRouter,
   audit: auditRouter,
   quotations: quotationRouter,
+  branches: branchRouter,
+  inventory: inventoryRouter,
+  "purchase-orders": purchaseOrderRouter,
+  departments: departmentRouter,
+  "org-roles": orgRoleRouter,
+  "purchase-enquiries": purchaseEnquiryRouter,
+  "customer-pos": customerPoRouter,
+  leave: leaveRouter,
   productCategories: productCategoryRouter,
   issueTypes: issueTypeRouter,
   customerCategories: customerCategoryRouter,

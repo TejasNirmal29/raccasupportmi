@@ -19,6 +19,7 @@ export interface ICustomer {
   customerTypeId: string;
   customerType: { id: string; name: string; allowsProductCategory: boolean };
   productCategories: Array<{ id: string; name: string }>;
+  homeBranchId: string | null;
   totalTickets: number;
   createdAt: Date;
   updatedAt: Date;
@@ -38,11 +39,23 @@ export interface CustomerOption {
 
 export interface ICustomerRepository {
   findAll(filters: CustomerFilters): Promise<PaginatedCustomers>;
-  findOptions(): Promise<CustomerOption[]>;
+  findOptions(
+    homeBranchFilter?: CustomerFilters["homeBranchFilter"],
+  ): Promise<CustomerOption[]>;
   findById(id: string): Promise<ICustomer | null>;
   create(data: CreateCustomerData): Promise<ICustomer>;
   update(id: string, data: UpdateCustomerData): Promise<ICustomer>;
   hardDelete(id: string): Promise<void>;
+  searchCustomers(
+    q: string,
+    limit: number,
+    homeBranchFilter?: CustomerFilters["homeBranchFilter"],
+  ): Promise<ICustomerSearchResult[]>;
+  searchCustomersLite(
+    q: string,
+    limit: number,
+    homeBranchFilter?: CustomerFilters["homeBranchFilter"],
+  ): Promise<{ id: string; companyName: string }[]>;
 }
 
 export interface CreateCustomerData {
@@ -60,6 +73,7 @@ export interface CreateCustomerData {
   customerTypeId: string;
   // Only populated when customerType.allowsProductCategory = true
   productCategoryIds?: string[];
+  homeBranchId?: string | null;
 }
 
 export interface UpdateCustomerData {
@@ -79,6 +93,7 @@ export interface UpdateCustomerData {
   // When provided, replaces the full set of linked product categories (set semantics)
   // Pass [] to clear all. Only valid when customerType.allowsProductCategory = true.
   productCategoryIds?: string[];
+  homeBranchId?: string | null;
 }
 
 export interface CustomerFilters {
@@ -93,6 +108,12 @@ export interface CustomerFilters {
   pocPhone?: string;
   pocEmail?: string;
   gstNumber?: string;
+  homeBranchId?: string | null;
+  /** When set (from resolveHomeBranchFilter), scopes list to home branch(es). */
+  homeBranchFilter?:
+    | { homeBranchId: string }
+    | { homeBranchId: { in: string[] } }
+    | Record<string, never>;
 }
 
 export interface PaginatedCustomers {

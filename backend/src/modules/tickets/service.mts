@@ -30,6 +30,12 @@ import type {
   TicketListQueryDtoType,
 } from "./dto.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
+import {
+  resolveBranchFilter,
+  resolveCreateBranchId,
+  assertUserCanAccessBranch,
+  assertActorCanAccessCustomer,
+} from "@/lib/branch-scope.mts";
 
 // ─── Transition table ─────────────────────────────────────────────────────────
 const ALLOWED_TRANSITIONS: Record<TicketStatus, TicketStatus[]> = {
@@ -177,6 +183,10 @@ class TicketService {
     const ticket = await ticketRepository.findById(id);
     if (!ticket) throw new AppError("Ticket not found", 404);
     assertTicketAccess(ticket, actor);
+    if (!ticket.branchId) {
+      throw new AppError("Ticket has no branch assigned", 500);
+    }
+    await assertUserCanAccessBranch(actor, ticket.branchId);
     return ticket;
   }
 
@@ -186,15 +196,20 @@ class TicketService {
     actor: JWTPayload,
     ip?: string,
   ): Promise<ITicket> {
-    // ── 1. Validate customer ──────────────────────────────────────────────────
+    // ── 1. Validate customer (branch-scoped) ──────────────────────────────────
+    const customerRow = await assertActorCanAccessCustomer(
+      actor,
+      dto.customerId,
+    );
     const customer = await prisma.customer.findFirst({
-      where: { id: dto.customerId, isActive: true },
+      where: { id: customerRow.id, isActive: true },
       select: {
         id: true,
         companyName: true,
         pocName: true,
         pocPhone: true,
         pocEmail: true,
+        homeBranchId: true,
       },
     });
     if (!customer) throw new AppError("Customer not found or inactive", 404);
@@ -274,11 +289,26 @@ class TicketService {
       dto.technicianIds.forEach((id) => techsToAssign.add(id));
     }
 
-    // Validate all technicians exist if admin is assigning
+    // ── 6. Auto-resolve warranty link from serial number ──────────────────────
+    const { warrantyId, warrantyLinkStatus } = await resolveWarrantyLink(
+      customer.id,
+      dto.serialNumber,
+    );
+
+    const branchId = await resolveCreateBranchId(
+      actor,
+      dto.branchId ?? customer.homeBranchId,
+    );
+
+    // Validate technicians exist, are active, and belong to the ticket branch
     if (!isTech && techsToAssign.size > 0) {
       const validTechs = await prisma.technician.findMany({
         where: { id: { in: Array.from(techsToAssign) }, isActive: true },
-        select: { id: true },
+        select: {
+          id: true,
+          fullName: true,
+          technicianBranches: { select: { branchId: true } },
+        },
       });
       const foundIds = new Set(validTechs.map((t) => t.id));
       const missingIds = Array.from(techsToAssign).filter(
@@ -290,13 +320,19 @@ class TicketService {
           404,
         );
       }
+      const outOfBranch = validTechs.filter(
+        (tech) =>
+          !tech.technicianBranches.some((tb) => tb.branchId === branchId),
+      );
+      if (outOfBranch.length > 0) {
+        throw new AppError(
+          `Technician(s) not assigned to this ticket's branch: ${outOfBranch
+            .map((t) => t.fullName)
+            .join(", ")}`,
+          403,
+        );
+      }
     }
-
-    // ── 6. Auto-resolve warranty link from serial number ──────────────────────
-    const { warrantyId, warrantyLinkStatus } = await resolveWarrantyLink(
-      customer.id,
-      dto.serialNumber,
-    );
 
     // ── 7. Create ticket + initial status history in one transaction ──────────
     const ticket = await prisma.$transaction(
@@ -325,6 +361,7 @@ class TicketService {
             issueBrief: dto.issueBrief,
             description: dto.description ?? null,
             serviceLocation: dto.serviceLocation ?? null,
+            branchId,
             // Legacy `technicianId` is intentionally not set here.
             // Assignments are persisted in `ticketAssignment` table.
             createdByUserId: isTech ? null : actor.id,
@@ -477,6 +514,7 @@ class TicketService {
     query: TicketListQueryDtoType,
     actor: JWTPayload,
   ): Promise<PaginatedTickets> {
+    const branchFilter = await resolveBranchFilter(actor, query.branchId);
     const result = await ticketRepository.findAll({
       page: query.page,
       limit: query.limit,
@@ -489,6 +527,7 @@ class TicketService {
       search: query.search,
       fromDate: query.fromDate,
       toDate: query.toDate,
+      ...("branchId" in branchFilter ? { branchId: branchFilter.branchId } : {}),
     });
 
     return sanitizePaginatedTicketsForRole(result, actor);
@@ -516,8 +555,7 @@ class TicketService {
     actor: JWTPayload,
     ip?: string,
   ): Promise<ITicket> {
-    const ticket = await ticketRepository.findById(id);
-    if (!ticket) throw new AppError("Ticket not found", 404);
+    const ticket = await this.fetchAndAuthorize(id, actor);
     if (ticket.status === TicketStatus.DONE)
       throw new AppError("Cannot edit a closed ticket", 422);
 
@@ -670,8 +708,7 @@ class TicketService {
     actor: JWTPayload,
     ip?: string,
   ): Promise<ITicket> {
-    const ticket = await ticketRepository.findById(id);
-    if (!ticket) throw new AppError("Ticket not found", 404);
+    const ticket = await this.fetchAndAuthorize(id, actor);
     if (ticket.status === TicketStatus.DONE)
       throw new AppError("Cannot assign technician to a closed ticket", 422);
 
@@ -699,13 +736,31 @@ class TicketService {
       throw new AppError("All provided technicians are already assigned", 422);
     }
 
-    // Validate all NEW technicians exist
+    // Validate all NEW technicians exist and belong to the ticket's branch
     const newTechs = await prisma.technician.findMany({
       where: { id: { in: newTechIds }, isActive: true },
-      select: { id: true, fullName: true, email: true },
+      select: {
+        id: true,
+        fullName: true,
+        email: true,
+        technicianBranches: { select: { branchId: true } },
+      },
     });
     if (newTechs.length !== newTechIds.length) {
       throw new AppError("One or more technicians not found or inactive", 404);
+    }
+
+    const outOfBranch = newTechs.filter(
+      (tech) =>
+        !tech.technicianBranches.some((tb) => tb.branchId === ticket.branchId),
+    );
+    if (outOfBranch.length > 0) {
+      throw new AppError(
+        `Technician(s) not assigned to this ticket's branch: ${outOfBranch
+          .map((t) => t.fullName)
+          .join(", ")}`,
+        403,
+      );
     }
 
     const updated = await prisma.$transaction(async (tx) => {
@@ -811,8 +866,7 @@ class TicketService {
     actor: JWTPayload,
     ip?: string,
   ): Promise<ITicket> {
-    const ticket = await ticketRepository.findById(id);
-    if (!ticket) throw new AppError("Ticket not found", 404);
+    const ticket = await this.fetchAndAuthorize(id, actor);
     if (ticket.status === TicketStatus.DONE)
       throw new AppError("Cannot remove technician from a closed ticket", 422);
 
@@ -1129,12 +1183,7 @@ class TicketService {
     actor: JWTPayload,
   ): Promise<ITicket[]> {
     const q = query as any;
-
-    console.log("exportAllTickets query:", {
-      fromDate: q.fromDate,
-      toDate: q.toDate,
-      preset: q.preset,
-    });
+    const branchFilter = await resolveBranchFilter(actor, q.branchId);
 
     const result = await prisma.ticket.findMany({
       where: {
@@ -1171,6 +1220,7 @@ class TicketService {
             ...(q.toDate && { lte: q.toDate }),
           },
         }),
+        ...("branchId" in branchFilter ? { branchId: branchFilter.branchId } : {}),
       },
       include: {
         customer: {

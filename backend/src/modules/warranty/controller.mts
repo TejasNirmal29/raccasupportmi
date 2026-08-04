@@ -23,6 +23,7 @@ class WarrantyController {
   getAll = async (req: Request, res: Response): Promise<void> => {
     const data = await warrantyService.getAll(
       req.parsedQuery as WarrantyListQueryDtoType,
+      (req as AuthRequest).user,
     );
     HttpResponse.ok(res, data, "Warranties fetched");
   };
@@ -35,6 +36,7 @@ class WarrantyController {
       id,
       ticketPage,
       ticketLimit,
+      (req as AuthRequest).user,
     );
     HttpResponse.ok(res, data, "Warranty fetched");
   };
@@ -42,7 +44,11 @@ class WarrantyController {
   lookup = async (req: Request, res: Response): Promise<void> => {
     const { serialNumber, customerId } =
       req.parsedQuery as WarrantyLookupQueryDtoType;
-    const data = await warrantyService.lookup(serialNumber, customerId);
+    const data = await warrantyService.lookup(
+      serialNumber,
+      customerId,
+      (req as AuthRequest).user,
+    );
     HttpResponse.ok(res, data, data ? "Warranty found" : "No warranty found");
   };
 
@@ -82,7 +88,8 @@ class WarrantyController {
     res: Response,
   ): Promise<void> => {
     const warranties = await warrantyService.exportAllWarranties(
-      req.parsedQuery as any,
+      req.parsedQuery as WarrantyListQueryDtoType,
+      (req as AuthRequest).user,
     );
     const buffer = await warrantyExportService.exportToExcel(warranties);
 
@@ -101,7 +108,8 @@ class WarrantyController {
 
   exportWarrantiesCsv = async (req: Request, res: Response): Promise<void> => {
     const warranties = await warrantyService.exportAllWarranties(
-      req.parsedQuery as any,
+      req.parsedQuery as WarrantyListQueryDtoType,
+      (req as AuthRequest).user,
     );
     const csv = warrantyExportService.exportToCsv(warranties);
 
@@ -117,7 +125,8 @@ class WarrantyController {
 
   exportWarrantiesPdf = async (req: Request, res: Response): Promise<void> => {
     const warranties = await warrantyService.exportAllWarranties(
-      req.parsedQuery as any,
+      req.parsedQuery as WarrantyListQueryDtoType,
+      (req as AuthRequest).user,
     );
     const buffer = await warrantyExportService.exportToPdf(warranties);
 

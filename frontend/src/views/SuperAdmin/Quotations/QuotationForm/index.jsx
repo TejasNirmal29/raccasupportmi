@@ -32,6 +32,8 @@ import Helpers from "@helpers/common";
 import Constant from "@constants";
 import useQuotationPermissions from "@hooks/useQuotationPermissions";
 import useQuotationBasePath from "@hooks/useQuotationBasePath";
+import { useBranch } from "@contexts/BranchContext";
+import BranchCreateBanner from "@components/BranchCreateBanner";
 import {
   useGetQuotationByIdQuery,
   useCreateQuotationMutation,
@@ -51,6 +53,7 @@ import {
   QUOTATION_DATE_FORMAT,
   buildFromSignOffDefaults,
   isQuotationEditable,
+  hasPendingQuotationApproval,
 } from "../quotationUtils";
 import { getGstStateName } from "../gstStateCodes";
 import { QuotationModuleShell, Q } from "../design";
@@ -185,6 +188,7 @@ export default function QuotationForm() {
   const notify = useNotifier();
   const perms = useQuotationPermissions();
   const base = useQuotationBasePath();
+  const { createBranchId } = useBranch();
   const canSave = isEdit ? perms.canEdit : perms.canCreate;
   const user = useSelector((s) => s.auth?.user);
   const isTechnician = Helpers.hasRole(user, Constant.Role.TECHNICIAN);
@@ -226,8 +230,13 @@ export default function QuotationForm() {
   const { data: existingRes, isFetching: loadingQuotation } =
     useGetQuotationByIdQuery(id, { skip: !isEdit });
   const quotation = existingRes?.data;
+  const hasPendingApproval = hasPendingQuotationApproval(quotation);
   const quoteLocked =
-    isEdit && quotation?.status && !isQuotationEditable(quotation.status);
+    isEdit &&
+    Boolean(
+      (quotation?.status && !isQuotationEditable(quotation.status)) ||
+        hasPendingApproval,
+    );
   const canSaveUnlocked = canSave && !quoteLocked;
   const { data: settingsRes } = useGetQuotationSettingsQuery();
   const settings = settingsRes?.data;
@@ -407,7 +416,7 @@ export default function QuotationForm() {
     return [...new Set(fields)];
   };
 
-  const saveCurrentStep = async ({ finish = false } = {}) => {
+  const saveCurrentStep = async ({ finish = false, stay = false } = {}) => {
     if (!canSaveUnlocked || savingRef.current || saving) return;
     savingRef.current = true;
     try {
@@ -458,6 +467,7 @@ export default function QuotationForm() {
 
       if (!isEdit) {
         payload.lineItems = step >= 1 ? mapLineItemsPayload(values, gstEnabled) : [];
+        payload.branchId = createBranchId || undefined;
         const created = await createQuotation(payload).unwrap();
         const createdId = created.data.id;
         notify("success", { message: "Draft saved" });
@@ -481,8 +491,10 @@ export default function QuotationForm() {
         return;
       }
 
-      notify("success", { message: "Draft saved" });
-      setWizardStep(Math.min(step + 1, 3));
+      notify("success", { message: "Quotation updated" });
+      if (!stay) {
+        setWizardStep(Math.min(step + 1, 3));
+      }
     } catch (err) {
       if (err?.errorFields) {
         const first = err.errorFields[0]?.name?.[0];
@@ -558,6 +570,7 @@ export default function QuotationForm() {
       >
         <QuotationModuleShell>
           <div ref={formShellRef} />
+          {!isEdit && <BranchCreateBanner />}
           {!canSave && (
             <Alert
               type="warning"
@@ -575,9 +588,31 @@ export default function QuotationForm() {
               type="info"
               showIcon
               style={{ marginBottom: 16 }}
-              message={`This quotation is ${quotation.status} and cannot be edited. Duplicate it to create a new draft.`}
+              message={
+                hasPendingApproval
+                  ? "This quotation has a pending approval and cannot be edited until it is approved or rejected."
+                  : `This quotation is ${quotation.status} and cannot be edited. Duplicate it to create a new draft.`
+              }
+              action={
+                <Button
+                  size="small"
+                  onClick={() => navigate(`${base}/${id}`)}
+                >
+                  View quotation
+                </Button>
+              }
             />
           )}
+          {isEdit &&
+            !quoteLocked &&
+            quotation?.status === "ACCEPTED" && (
+              <Alert
+                type="info"
+                showIcon
+                style={{ marginBottom: 16 }}
+                message="Approved — still editable until converted to a purchase order."
+              />
+            )}
 
           {isEdit && <QuotationEditHeader quotation={quotation} />}
 
@@ -649,6 +684,7 @@ export default function QuotationForm() {
                   }
                   currentStatus={quotation?.status || "DRAFT"}
                   statusDisabled={!isEdit}
+                  branchId={createBranchId}
                 />
               </FormSection>
 
@@ -801,9 +837,29 @@ export default function QuotationForm() {
               onCancel={onCancel}
               onBack={onBack}
               showBack={currentStep > 0}
-              onPrimary={() => saveCurrentStep({ finish: isLastStep })}
+              onPrimary={() =>
+                isEdit
+                  ? saveCurrentStep({ stay: true })
+                  : saveCurrentStep({ finish: isLastStep })
+              }
               primaryLabel={
-                isLastStep ? "Save & finish" : "Save & continue"
+                isEdit
+                  ? "Save Changes"
+                  : isLastStep
+                    ? "Save & finish"
+                    : "Save & continue"
+              }
+              onSecondary={
+                isEdit
+                  ? () => saveCurrentStep({ finish: isLastStep })
+                  : undefined
+              }
+              secondaryLabel={
+                isEdit
+                  ? isLastStep
+                    ? "Save & finish"
+                    : "Save & continue"
+                  : undefined
               }
               loading={saving}
               disabled={!canSaveUnlocked}

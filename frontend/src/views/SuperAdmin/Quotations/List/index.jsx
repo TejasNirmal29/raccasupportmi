@@ -39,7 +39,7 @@ import {
   formatQuotationDate,
   toQuotationDatePayload,
   QUOTATION_DATE_FORMAT,
-  isQuotationEditable,
+  canEditQuotationRecord,
 } from "../quotationUtils";
 import {
   QuotationStatusBadge,
@@ -47,6 +47,9 @@ import {
   formatInr,
 } from "../design";
 import useQuotationBasePath from "@hooks/useQuotationBasePath";
+import { useBranch } from "@contexts/BranchContext";
+import FilterBar from "@components/FilterBar";
+import PageActionBar from "@components/PageActionBar";
 
 const { Text } = Typography;
 const { RangePicker } = DatePicker;
@@ -66,6 +69,7 @@ export default function QuotationList() {
   const notify = useNotifier();
   const perms = useQuotationPermissions();
   const base = useQuotationBasePath();
+  const { branchQueryParam, membershipError, selectedBranch } = useBranch();
   const [searchParams] = useSearchParams();
   const statusFromUrl = searchParams.get("status") || undefined;
 
@@ -90,11 +94,14 @@ export default function QuotationList() {
         : undefined,
       page: pagination.page,
       limit: pagination.limit,
+      branchId: branchQueryParam,
     }),
-    [debouncedSearch, status, dateRange, pagination],
+    [debouncedSearch, status, dateRange, pagination, branchQueryParam],
   );
 
-  const { data: response, isFetching } = useListQuotationsQuery(queryParams);
+  const { data: response, isFetching } = useListQuotationsQuery(queryParams, {
+    skip: branchQueryParam === undefined || membershipError,
+  });
   const [deleteQuotation] = useDeleteQuotationMutation();
   const [duplicateQuotation] = useDuplicateQuotationMutation();
   const [bulkDelete] = useBulkDeleteQuotationsMutation();
@@ -259,7 +266,7 @@ export default function QuotationList() {
         label: "View",
         onClick: () => navigate(`${base}/${row.id}`),
       },
-      ...(perms.canEdit && isQuotationEditable(row.status)
+      ...(perms.canEdit && canEditQuotationRecord(row)
         ? [
             {
               key: "edit",
@@ -323,6 +330,20 @@ export default function QuotationList() {
           )}
         </Flex>
       ),
+    },
+    {
+      title: "Branch",
+      key: "branch",
+      width: 140,
+      render: (_, row) => {
+        const b = row.branch;
+        if (!b) return <Text type="secondary">—</Text>;
+        return (
+          <Text style={{ fontSize: 13 }}>
+            {b.code ? `${b.name} (${b.code})` : b.name}
+          </Text>
+        );
+      },
     },
     {
       title: "Issue Date",
@@ -421,10 +442,14 @@ export default function QuotationList() {
 
   return (
     <QuotationLayout
-      title="All Quotations"
-      subtitle="Search, filter, and manage quotes"
+      title="Quotes"
+      subtitle={
+        selectedBranch
+          ? `Quotes for ${selectedBranch.name}${selectedBranch.code ? ` (${selectedBranch.code})` : ""}`
+          : "Search, filter, and manage quotes across branches"
+      }
       extra={
-        <Flex gap={8}>
+        <PageActionBar>
           {perms.isSystemAdmin && (
             <Button
               icon={<SettingOutlined />}
@@ -443,23 +468,12 @@ export default function QuotationList() {
               New Quotation
             </Button>
           )}
-        </Flex>
+        </PageActionBar>
       }
     >
-      <Card style={{ marginBottom: 14, borderRadius: 12 }}>
-        <Flex justify="space-between" align="center" gap={12} wrap="wrap">
-          <Input
-            allowClear
-            prefix={<SearchOutlined />}
-            placeholder="Search quote no / customer"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPagination((p) => ({ ...p, page: 1 }));
-            }}
-            style={{ width: 320, maxWidth: "100%", borderRadius: 8 }}
-          />
-          <Flex gap={8} align="center" wrap="wrap">
+      <FilterBar
+        extra={
+          <>
             {selectedRowKeys.length > 0 && (
               <Space>
                 {perms.canEdit && (
@@ -487,11 +501,28 @@ export default function QuotationList() {
                 Clear All
               </Button>
             )}
-          </Flex>
-        </Flex>
-      </Card>
+          </>
+        }
+      >
+        <Input
+          allowClear
+          prefix={<SearchOutlined />}
+          placeholder="Search quote no / customer"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPagination((p) => ({ ...p, page: 1 }));
+          }}
+          style={{ width: 320, maxWidth: "100%", borderRadius: 8 }}
+        />
+      </FilterBar>
 
-      {!isFetching && rows.length === 0 ? (
+      {membershipError ? (
+        <QuotationEmptyState
+          title="No branch assigned"
+          description="No branch assigned. Contact an admin."
+        />
+      ) : !isFetching && rows.length === 0 ? (
         <QuotationEmptyState
           title={
             hasFilters ? "No matching quotations" : "No quotations yet"
@@ -508,6 +539,7 @@ export default function QuotationList() {
         />
       ) : (
         <Card
+          className="page-table-card"
           styles={{ body: { padding: 0 } }}
           style={{
             borderRadius: 12,
@@ -517,7 +549,7 @@ export default function QuotationList() {
         >
           <DataTable
             rowKey="id"
-            loading={isFetching}
+            loading={isFetching || branchQueryParam === undefined}
             rowSelection={{
               selectedRowKeys,
               onChange: setSelectedRowKeys,

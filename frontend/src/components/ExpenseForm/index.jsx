@@ -33,6 +33,7 @@ import {
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { useGetApprovalAdminOptionsQuery } from "@redux/api/expenseApi";
+import BranchCreateBanner from "@components/BranchCreateBanner";
 
 const { TextArea } = Input;
 
@@ -76,8 +77,9 @@ function appendIfPresent(formData, key, value) {
  *  - type=ADMIN → approvalTakenFromId sent, name omitted
  *  - type=OTHER → approvalTakenFromName sent, id omitted
  */
-export function buildExpenseFormData(values, hasLevel1Admins) {
+export function buildExpenseFormData(values, hasLevel1Admins, branchId) {
   const formData = new FormData();
+  appendIfPresent(formData, "branchId", branchId);
   const selectedApprover = values.approvalTakenFromSelection;
   const approvalTakenFromType =
     !hasLevel1Admins || selectedApprover === OTHER_APPROVER_VALUE
@@ -151,6 +153,7 @@ export default function ExpenseForm({
   loading = false,
   primaryColor = "#1f4b99",
   submitLabel = "Submit Expense",
+  branchId,
 }) {
   const navigate = useNavigate();
   const [form] = Form.useForm();
@@ -199,11 +202,12 @@ export default function ExpenseForm({
   const isOtherCategory = selectedCategory === "OTHER";
 
   const handleFinish = (values) => {
-    onSubmit(buildExpenseFormData(values, hasLevel1Admins));
+    onSubmit(buildExpenseFormData(values, hasLevel1Admins, branchId));
   };
 
   return (
     <Form form={form} layout="vertical" onFinish={handleFinish} size="large">
+      <BranchCreateBanner />
       <Row gutter={[24, 24]}>
         {/* ── LEFT: main content ─────────────────────────────────────────── */}
         <Col xs={24} lg={16}>

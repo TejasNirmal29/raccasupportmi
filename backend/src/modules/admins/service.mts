@@ -9,6 +9,12 @@ import type {
   AdminListQueryDtoType,
 } from "./dto.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
+import {
+  ensureUserPrimaryBranch,
+  getDefaultBranchId,
+} from "@/lib/branch-scope.mts";
+import { prisma } from "@/lib/prisma.mts";
+import { assertAdminDepartmentRoleCompatible } from "@/lib/department-role-map.mts";
 
 const parseDobToDate = (dob: string): Date => {
   // For YYYY-MM-DD, construct UTC midnight explicitly to prevent timezone drift.
@@ -27,6 +33,8 @@ class AdminService {
     );
     if (exists) throw new AppError("Email or phone already in use", 409);
 
+    await this.assertDepartmentRolePair(dto.departmentId, dto.orgRoleId);
+
     const passwordHash = await BcryptService.hashPassword(dto.password);
 
     const admin = await adminRepository.create({
@@ -44,6 +52,36 @@ class AdminService {
       quotationCanDelete: dto.quotationCanDelete,
       quotationViewOnly: dto.quotationViewOnly,
       isActive: true,
+      ...(dto.departmentId
+        ? { department: { connect: { id: dto.departmentId } } }
+        : {}),
+      ...(dto.orgRoleId
+        ? { orgRole: { connect: { id: dto.orgRoleId } } }
+        : {}),
+    });
+
+    const viewAll = Boolean(dto.isSystemAdmin || dto.canViewAllBranches);
+    if (!viewAll && (!dto.branchIds || dto.branchIds.length === 0)) {
+      throw new AppError(
+        "Assign at least one branch, or enable view-all / system admin",
+        422,
+      );
+    }
+
+    const defaultBranchId = await getDefaultBranchId();
+    const branchIds = viewAll
+      ? dto.branchIds?.length
+        ? dto.branchIds
+        : [defaultBranchId]
+      : dto.branchIds!;
+    await ensureUserPrimaryBranch(
+      admin.id,
+      branchIds,
+      dto.primaryBranchId ?? branchIds[0],
+    );
+    await prisma.user.update({
+      where: { id: admin.id },
+      data: { canViewAllBranches: viewAll },
     });
 
     void AuditService.log({
@@ -98,10 +136,14 @@ class AdminService {
         dto.quotationCanApprove !== undefined ||
         dto.quotationCanExport !== undefined ||
         dto.quotationCanDelete !== undefined ||
-        dto.quotationViewOnly !== undefined)
+        dto.quotationViewOnly !== undefined ||
+        dto.canViewAllBranches !== undefined ||
+        dto.branchIds !== undefined ||
+        dto.departmentId !== undefined ||
+        dto.orgRoleId !== undefined)
     ) {
       throw new AppError(
-        "Only system admins can update level, system admin, or quotation permissions",
+        "Only system admins can update level, system admin, quotation permissions, or org assignment",
         403,
       );
     }
@@ -113,6 +155,14 @@ class AdminService {
         id,
       );
       if (conflict) throw new AppError("Email or phone already in use", 409);
+    }
+
+    const nextDepartmentId =
+      dto.departmentId !== undefined ? dto.departmentId : admin.departmentId;
+    const nextOrgRoleId =
+      dto.orgRoleId !== undefined ? dto.orgRoleId : admin.orgRoleId;
+    if (dto.departmentId !== undefined || dto.orgRoleId !== undefined) {
+      await this.assertDepartmentRolePair(nextDepartmentId, nextOrgRoleId);
     }
 
     const updateData: Prisma.UserUpdateInput = {
@@ -149,6 +199,24 @@ class AdminService {
       ...(dto.quotationViewOnly !== undefined && {
         quotationViewOnly: dto.quotationViewOnly,
       }),
+      ...(dto.canViewAllBranches !== undefined && {
+        canViewAllBranches: dto.canViewAllBranches,
+      }),
+      ...(dto.isSystemAdmin === true && { canViewAllBranches: true }),
+      ...(dto.isSystemAdmin === false &&
+        dto.canViewAllBranches === undefined && {
+          canViewAllBranches: false,
+        }),
+      ...(dto.departmentId !== undefined && {
+        department: dto.departmentId
+          ? { connect: { id: dto.departmentId } }
+          : { disconnect: true },
+      }),
+      ...(dto.orgRoleId !== undefined && {
+        orgRole: dto.orgRoleId
+          ? { connect: { id: dto.orgRoleId } }
+          : { disconnect: true },
+      }),
     };
 
     // Privilege changes must invalidate existing sessions.
@@ -161,13 +229,31 @@ class AdminService {
       dto.quotationCanApprove !== undefined ||
       dto.quotationCanExport !== undefined ||
       dto.quotationCanDelete !== undefined ||
-      dto.quotationViewOnly !== undefined;
+      dto.quotationViewOnly !== undefined ||
+      dto.canViewAllBranches !== undefined ||
+      dto.departmentId !== undefined ||
+      dto.orgRoleId !== undefined;
 
     if (privilegeChanged) {
       updateData.tokenVersion = { increment: 1 };
     }
 
     const updated = await adminRepository.update(id, updateData);
+
+    if (dto.branchIds?.length) {
+      await ensureUserPrimaryBranch(
+        id,
+        dto.branchIds,
+        dto.primaryBranchId ?? dto.branchIds[0],
+      );
+    } else if (
+      dto.isSystemAdmin === false &&
+      dto.canViewAllBranches !== true &&
+      !dto.branchIds?.length
+    ) {
+      // Demoted from system/view-all without new memberships — keep existing
+      // UserBranch rows; caller should pass branchIds when re-scoping.
+    }
 
     void AuditService.log({
       action: AuditAction.ADMIN_UPDATED,
@@ -238,6 +324,41 @@ class AdminService {
       detail: { email: admin.email },
       ipAddress: ip,
     }).catch(console.error);
+  }
+
+  /** Resolve IDs → codes and enforce chart department ↔ team-role rules. */
+  private async assertDepartmentRolePair(
+    departmentId: string | null | undefined,
+    orgRoleId: string | null | undefined,
+  ) {
+    let departmentCode: string | null = null;
+    let orgRoleCode: string | null = null;
+
+    if (departmentId) {
+      const dept = await prisma.department.findUnique({
+        where: { id: departmentId },
+        select: { code: true, isActive: true },
+      });
+      if (!dept) throw new AppError("Department not found", 404);
+      if (!dept.isActive) {
+        throw new AppError("Cannot assign an inactive department", 400);
+      }
+      departmentCode = dept.code;
+    }
+
+    if (orgRoleId) {
+      const role = await prisma.orgRole.findUnique({
+        where: { id: orgRoleId },
+        select: { code: true, isActive: true, audience: true },
+      });
+      if (!role) throw new AppError("Org role not found", 404);
+      if (!role.isActive) {
+        throw new AppError("Cannot assign an inactive org role", 400);
+      }
+      orgRoleCode = role.code;
+    }
+
+    assertAdminDepartmentRoleCompatible({ departmentCode, orgRoleCode });
   }
 }
 

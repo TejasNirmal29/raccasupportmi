@@ -1,7 +1,12 @@
 // src/modules/customer/router.mts
 import { Router } from "express";
+import { AppModule } from "@prisma/client.ts";
 import customerController from "./controller.mts";
-import authMiddleware, { requireRole } from "@/middlewares/authMiddleware.mts";
+import authMiddleware, {
+  requireRole,
+  requireSystemAdmin,
+  requireModulePermission,
+} from "@/middlewares/authMiddleware.mts";
 import { validate } from "@/lib/validator.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
 import {
@@ -19,77 +24,94 @@ import {
 const router = Router();
 router.use(authMiddleware);
 
-// ── Utility / Search ─────────────────────────────────────────────
 router.get(
   "/search",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.CUSTOMERS, "view"),
   validate(CustomerSearchQueryDto, "query"),
   asyncHandler(customerController.search),
 );
 
-// Lightweight search for technicians (id + companyName only)
 router.get(
   "/search-lite",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.CUSTOMERS, "view"),
   validate(CustomerSearchQueryDto, "query"),
   asyncHandler(customerController.searchLite),
 );
 
-router.get("/options", asyncHandler(customerController.getCustomerOptions));
+router.get(
+  "/options",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.CUSTOMERS, "view"),
+  asyncHandler(customerController.getCustomerOptions),
+);
 
-// ── Export routes ────────────────────────────────────────────────
 router.get(
   "/export/excel",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.CUSTOMERS, "view"),
   validate(CustomerListQueryDto, "query"),
   asyncHandler(customerController.exportCustomersExcel),
 );
 
 router.get(
   "/export/csv",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.CUSTOMERS, "view"),
   validate(CustomerListQueryDto, "query"),
   asyncHandler(customerController.exportCustomersCsv),
 );
 
 router.get(
   "/export/pdf",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.CUSTOMERS, "view"),
   validate(CustomerListQueryDto, "query"),
   asyncHandler(customerController.exportCustomersPdf),
 );
 
-// ── Read ─────────────────────────────────────────────────────────
 router.get(
   "/",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.CUSTOMERS, "view"),
   validate(CustomerListQueryDto, "query"),
   asyncHandler(customerController.getAllCustomers),
 );
 
 router.get(
   "/:id",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.CUSTOMERS, "view"),
   validate(IdParamDto, "params"),
   asyncHandler(customerController.getCustomerById),
 );
 
-// ── Write (SUPER_ADMIN) ──────────────────────────────────────────
 router.post(
   "/",
   uploadRateLimiter,
   gstUploadMiddleware(),
-  requireRole("SUPER_ADMIN"),
-  validate(CreateCustomerDto), // 2. zod validates full body incl. gmapLink
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.CUSTOMERS, "create"),
+  validate(CreateCustomerDto),
   asyncHandler(customerController.createCustomer),
 );
 
 router.patch(
   "/:id",
   uploadRateLimiter,
-  gstUploadMiddleware(), // 1. multer (optional upload)
-  requireRole("SUPER_ADMIN"),
+  gstUploadMiddleware(),
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.CUSTOMERS, "edit"),
   validate(IdParamDto, "params"),
-  validate(UpdateCustomerDto), // 2. zod validates (incl. gmapLink, portalEnabled)
+  validate(UpdateCustomerDto),
   asyncHandler(customerController.updateCustomer),
 );
 
 router.delete(
   "/:id",
   requireRole("SUPER_ADMIN"),
+  requireSystemAdmin,
   validate(IdParamDto, "params"),
   asyncHandler(customerController.deleteCustomer),
 );

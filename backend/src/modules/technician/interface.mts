@@ -1,5 +1,12 @@
 import type { Prisma } from "@prisma/client.ts";
 
+export interface ITechnicianBranch {
+  id: string;
+  name: string;
+  code: string | null;
+  isPrimary: boolean;
+}
+
 export interface ITechnician {
   id: string;
   techId: string;
@@ -17,6 +24,15 @@ export interface ITechnician {
   quotationCanCreate: boolean;
   quotationCanEdit: boolean;
   quotationCanExport: boolean;
+  orgRoleId?: string | null;
+  canViewAllBranches?: boolean;
+  orgRole?: {
+    id: string;
+    name: string;
+    code: string;
+    audience: string;
+  } | null;
+  branches?: ITechnicianBranch[];
 }
 
 export interface TechnicianFilters {
@@ -25,6 +41,9 @@ export interface TechnicianFilters {
   search?: string;
   city?: string;
   isActive?: boolean;
+  orgRoleId?: string;
+  /** From resolveBranchFilter — scopes via TechnicianBranch membership. */
+  branchId?: string | { in: string[] };
 }
 
 export interface PaginatedTechnicians {

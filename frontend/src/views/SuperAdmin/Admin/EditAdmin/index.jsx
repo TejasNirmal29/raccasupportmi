@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Form,
   Input,
@@ -12,6 +12,7 @@ import {
   Typography,
   Space,
   DatePicker,
+  Alert,
 } from "antd";
 import dayjs from "dayjs";
 import { useParams, useNavigate } from "react-router-dom";
@@ -19,11 +20,23 @@ import { useSelector, useDispatch } from "react-redux";
 import authSlice from "@redux/features/auth/slice";
 import PageShell from "@layouts/PageShell";
 import { useGetAdminQuery, useUpdateAdminMutation } from "@redux/api/adminApi";
+import {
+  useGetBranchOptionsQuery,
+  useGetUserBranchMembershipsQuery,
+  useUpdateUserBranchMembershipsMutation,
+} from "@redux/api/branchesApi";
+import { useGetDepartmentOptionsQuery } from "@redux/api/departmentApi";
+import { useListOrgRolesQuery } from "@redux/api/orgRoleApi";
 import AppLayout from "@layouts/index";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
+import {
+  checkAdminDepartmentRole,
+  isAdminRoleAllowedForDepartment,
+  suggestedAdminRoleCode,
+} from "@utils/departmentRoleMap";
 
-const { Title } = Typography;
+const { Title, Text } = Typography;
 
 export default function EditAdmin() {
   const { id: paramId } = useParams();
@@ -32,16 +45,72 @@ export default function EditAdmin() {
   const navigate = useNavigate();
   const [form] = Form.useForm();
   const notify = useNotifier();
+  const canManageBranches = Boolean(currentUser?.isSystemAdmin);
 
   // Use URL param ID if editing another admin, otherwise use current user ID
   const id = paramId || currentUser?.id;
   const isOwnProfile = !paramId;
+  const [canViewAllBranches, setCanViewAllBranches] = useState(false);
 
   const { data, isLoading } = useGetAdminQuery(id);
   const [updateAdmin, { isLoading: isUpdating }] = useUpdateAdminMutation();
 
+  const { data: branchOptionsRes } = useGetBranchOptionsQuery(undefined, {
+    skip: isOwnProfile,
+  });
+  const { data: membershipsRes, isFetching: loadingMemberships } =
+    useGetUserBranchMembershipsQuery(id, { skip: isOwnProfile || !id });
+  const [updateUserBranchMemberships, { isLoading: isSavingMemberships }] =
+    useUpdateUserBranchMembershipsMutation();
+  const { data: deptOptionsRes } = useGetDepartmentOptionsQuery(undefined, {
+    skip: isOwnProfile,
+  });
+  const { data: rolesRes } = useListOrgRolesQuery(
+    { page: 1, limit: 100, isActive: true, audience: "ADMIN" },
+    { skip: isOwnProfile },
+  );
+
+  const branchOptions = (branchOptionsRes?.data ?? []).map((b) => ({
+    value: b.id,
+    label: b.code ? `${b.name} (${b.code})` : b.name,
+  }));
+  const departments = deptOptionsRes?.data ?? [];
+  const roles = rolesRes?.data?.data ?? [];
+  const departmentId = Form.useWatch("departmentId", form);
+  const orgRoleId = Form.useWatch("orgRoleId", form);
+  const selectedDeptCode = useMemo(
+    () => departments.find((d) => d.id === departmentId)?.code ?? null,
+    [departments, departmentId],
+  );
+  const selectedRoleCode = useMemo(
+    () => roles.find((r) => r.id === orgRoleId)?.code ?? null,
+    [roles, orgRoleId],
+  );
+  const pairCheck = checkAdminDepartmentRole(
+    selectedDeptCode,
+    selectedRoleCode,
+  );
+  const departmentOptions = departments.map((d) => ({
+    value: d.id,
+    label: d.code ? `${d.name} (${d.code})` : d.name,
+  }));
+  const orgRoleOptions = roles.map((r) => ({
+    value: r.id,
+    label: r.code ? `${r.name} (${r.code})` : r.name,
+    disabled: !isAdminRoleAllowedForDepartment(selectedDeptCode, r.code),
+  }));
+  const memberships = membershipsRes?.data;
+  const admin = data?.data || data;
+
+  const onDepartmentChange = (deptId) => {
+    const code = departments.find((d) => d.id === deptId)?.code;
+    const suggested = suggestedAdminRoleCode(code);
+    if (!suggested) return;
+    const match = roles.find((r) => r.code === suggested);
+    if (match) form.setFieldsValue({ orgRoleId: match.id });
+  };
+
   useEffect(() => {
-    const admin = data?.data || data;
     if (admin) {
       form.setFieldsValue({
         name: admin.name,
@@ -56,12 +125,56 @@ export default function EditAdmin() {
         quotationCanApprove: admin.quotationCanApprove ?? false,
         quotationCanExport: admin.quotationCanExport ?? true,
         quotationViewOnly: admin.quotationViewOnly ?? false,
+        departmentId: admin.departmentId ?? undefined,
+        orgRoleId: admin.orgRoleId ?? undefined,
+      });
+      setCanViewAllBranches(Boolean(admin.canViewAllBranches));
+    }
+  }, [admin, form]);
+
+  useEffect(() => {
+    if (memberships) {
+      form.setFieldsValue({
+        branchIds: memberships.branches.map((b) => b.branchId),
+        primaryBranchId: memberships.primaryBranchId ?? undefined,
       });
     }
-  }, [data, form]);
+  }, [memberships, form]);
 
   const onFinish = async (values) => {
+    if (!isOwnProfile) {
+      const deptCode =
+        departments.find((d) => d.id === values.departmentId)?.code ?? null;
+      const roleCode =
+        roles.find((r) => r.id === values.orgRoleId)?.code ?? null;
+      const check = checkAdminDepartmentRole(deptCode, roleCode);
+      if (!check.ok) {
+        notify("error", {
+          message: "Department / role mismatch",
+          description: check.message,
+        });
+        return;
+      }
+    }
+
     try {
+      const viewAll = Boolean(
+        values.canViewAllBranches || values.isSystemAdmin,
+      );
+      if (
+        canManageBranches &&
+        !isOwnProfile &&
+        !viewAll &&
+        !values.branchIds?.length
+      ) {
+        notify("error", {
+          message: "Assigned branches required",
+          description:
+            "Select at least one branch when company-wide access is off.",
+        });
+        return;
+      }
+
       const payload = {
         id,
         name: values.name.trim(),
@@ -77,10 +190,21 @@ export default function EditAdmin() {
           quotationCanApprove: values.quotationCanApprove ?? false,
           quotationCanExport: values.quotationCanExport ?? true,
           quotationViewOnly: values.quotationViewOnly ?? false,
+          canViewAllBranches: values.canViewAllBranches ?? false,
+          departmentId: values.departmentId || null,
+          orgRoleId: values.orgRoleId || null,
         }),
       };
 
       await updateAdmin(payload).unwrap();
+
+      if (canManageBranches && !isOwnProfile && !viewAll) {
+        await updateUserBranchMemberships({
+          userId: id,
+          branchIds: values.branchIds,
+          primaryBranchId: values.primaryBranchId || values.branchIds[0],
+        }).unwrap();
+      }
 
       if (isOwnProfile) {
         dispatch(
@@ -128,10 +252,10 @@ export default function EditAdmin() {
   return (
     <AppLayout>
       <PageShell
-        title={isOwnProfile ? "My Profile" : "Edit Administrator"}
+        title={isOwnProfile ? "Settings" : "Edit Administrator"}
         subtitle={
           isOwnProfile
-            ? "Update your profile details"
+            ? "Picture, name, address, contact, email, and documents"
             : "Modify administrator details"
         }
         backPath={isOwnProfile ? "/super-admin/home" : "/super-admin/admins"}
@@ -219,12 +343,61 @@ export default function EditAdmin() {
                   </Form.Item>
                 </Col>
               )}
+
+              {!isOwnProfile && (
+                <Col span={12}>
+                  <Form.Item
+                    name="departmentId"
+                    label="Department"
+                    extra="Picking a team department auto-selects the matching org role."
+                  >
+                    <Select
+                      allowClear
+                      showSearch
+                      optionFilterProp="label"
+                      options={departmentOptions}
+                      placeholder="Select department"
+                      onChange={onDepartmentChange}
+                    />
+                  </Form.Item>
+                </Col>
+              )}
+              {!isOwnProfile && (
+                <Col span={12}>
+                  <Form.Item
+                    name="orgRoleId"
+                    label="Org Role"
+                    extra="Team roles must match department. Leadership roles are always allowed."
+                    validateStatus={pairCheck.ok ? undefined : "error"}
+                    help={pairCheck.ok ? undefined : pairCheck.message}
+                  >
+                    <Select
+                      allowClear
+                      showSearch
+                      optionFilterProp="label"
+                      options={orgRoleOptions}
+                      placeholder="Select role"
+                    />
+                  </Form.Item>
+                </Col>
+              )}
+              {!isOwnProfile && !pairCheck.ok && (
+                <Col span={24}>
+                  <Alert
+                    type="error"
+                    showIcon
+                    style={{ marginBottom: 16 }}
+                    message="Blocked: department and team role do not match"
+                    description={pairCheck.message}
+                  />
+                </Col>
+              )}
             </Row>
 
-            {!isOwnProfile && (
+            {!isOwnProfile && !admin?.orgRoleId && (
               <>
                 <Title level={5} style={{ marginTop: 8 }}>
-                  Quotation permissions
+                  Quotation permissions (legacy fallback)
                 </Title>
                 <Row gutter={16}>
                   <Col xs={24} sm={12} md={8}>
@@ -276,9 +449,100 @@ export default function EditAdmin() {
                 </Row>
               </>
             )}
+            {!isOwnProfile && admin?.orgRoleId && (
+              <Text type="secondary" style={{ display: "block", marginTop: 8 }}>
+                Quotation access is controlled by the assigned org role (and
+                overrides on Roles → Assign).
+              </Text>
+            )}
+
+            {!isOwnProfile && (
+              <>
+                <Title level={5} style={{ marginTop: 8 }}>
+                  Branch access
+                  {loadingMemberships && <Spin size="small" style={{ marginLeft: 10 }} />}
+                </Title>
+                {!canManageBranches && (
+                  <Text type="secondary" style={{ display: "block", marginBottom: 12 }}>
+                    Only system administrators can change branch memberships.
+                  </Text>
+                )}
+                <Row gutter={16}>
+                  <Col xs={24} sm={12}>
+                    <Form.Item
+                      name="canViewAllBranches"
+                      label="Can view all branches"
+                      valuePropName="checked"
+                      extra="System admins always have this on. Only system admins can grant it to others."
+                    >
+                      <Switch
+                        disabled={!canManageBranches}
+                        onChange={setCanViewAllBranches}
+                      />
+                    </Form.Item>
+                  </Col>
+                </Row>
+                {!canViewAllBranches && (
+                  <Row gutter={16}>
+                    <Col xs={24} sm={12}>
+                      <Form.Item
+                        name="branchIds"
+                        label="Assigned branches"
+                        rules={[
+                          {
+                            required: true,
+                            message: "Select at least one branch",
+                          },
+                        ]}
+                        extra="Which branches this admin can access."
+                      >
+                        <Select
+                          mode="multiple"
+                          placeholder="Select branches"
+                          options={branchOptions}
+                          allowClear
+                          disabled={!canManageBranches}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col xs={24} sm={12}>
+                      <Form.Item
+                        noStyle
+                        shouldUpdate={(prev, cur) => prev.branchIds !== cur.branchIds}
+                      >
+                        {({ getFieldValue }) => {
+                          const selected = getFieldValue("branchIds") ?? [];
+                          return (
+                            <Form.Item
+                              name="primaryBranchId"
+                              label="Primary branch"
+                              extra="Default branch shown when this admin logs in."
+                            >
+                              <Select
+                                placeholder="Select primary branch"
+                                allowClear
+                                options={branchOptions.filter((o) =>
+                                  selected.includes(o.value),
+                                )}
+                                disabled={!canManageBranches || !selected.length}
+                              />
+                            </Form.Item>
+                          );
+                        }}
+                      </Form.Item>
+                    </Col>
+                  </Row>
+                )}
+              </>
+            )}
 
             <Space style={{ marginTop: 20 }}>
-              <Button type="primary" htmlType="submit" loading={isUpdating}>
+              <Button
+                type="primary"
+                htmlType="submit"
+                loading={isUpdating || isSavingMemberships}
+                disabled={!isOwnProfile && !pairCheck.ok}
+              >
                 Save Changes
               </Button>
 

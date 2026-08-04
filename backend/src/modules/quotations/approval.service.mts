@@ -10,6 +10,7 @@ import AuditService, {
   auditPerformerFields,
 } from "@/utils/audit.service.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
+import { assertUserCanAccessBranch } from "@/lib/branch-scope.mts";
 import quotationRepository, { mapQuotation, quotationInclude } from "./repository.mts";
 import type { IQuotation } from "./interface.mts";
 import workflowService from "./workflow.service.mts";
@@ -53,6 +54,12 @@ class QuotationApprovalService {
       q.createdByTechId !== actor.id
     ) {
       throw new AppError("Quotation not found", 404);
+    }
+    if (actor) {
+      if (!q.branchId) {
+        throw new AppError("Quotation has no branch assigned", 500);
+      }
+      await assertUserCanAccessBranch(actor, q.branchId);
     }
     return q;
   }

@@ -54,6 +54,7 @@ export const WarrantyListQueryDto = z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/)
       .optional(),
+    branchId: z.string().trim().optional(),
     // passthrough export-only params
     preset: z.string().optional(),
     _t: z.coerce.number().optional(),

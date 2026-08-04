@@ -31,6 +31,7 @@ export type ClockLogMinAggregateOutputType = {
   isOpen: boolean | null
   date: Date | null
   technicianId: string | null
+  branchId: string | null
 }
 
 export type ClockLogMaxAggregateOutputType = {
@@ -40,6 +41,7 @@ export type ClockLogMaxAggregateOutputType = {
   isOpen: boolean | null
   date: Date | null
   technicianId: string | null
+  branchId: string | null
 }
 
 export type ClockLogCountAggregateOutputType = {
@@ -49,6 +51,7 @@ export type ClockLogCountAggregateOutputType = {
   isOpen: number
   date: number
   technicianId: number
+  branchId: number
   _all: number
 }
 
@@ -60,6 +63,7 @@ export type ClockLogMinAggregateInputType = {
   isOpen?: true
   date?: true
   technicianId?: true
+  branchId?: true
 }
 
 export type ClockLogMaxAggregateInputType = {
@@ -69,6 +73,7 @@ export type ClockLogMaxAggregateInputType = {
   isOpen?: true
   date?: true
   technicianId?: true
+  branchId?: true
 }
 
 export type ClockLogCountAggregateInputType = {
@@ -78,6 +83,7 @@ export type ClockLogCountAggregateInputType = {
   isOpen?: true
   date?: true
   technicianId?: true
+  branchId?: true
   _all?: true
 }
 
@@ -160,6 +166,7 @@ export type ClockLogGroupByOutputType = {
   isOpen: boolean
   date: Date
   technicianId: string
+  branchId: string
   _count: ClockLogCountAggregateOutputType | null
   _min: ClockLogMinAggregateOutputType | null
   _max: ClockLogMaxAggregateOutputType | null
@@ -190,7 +197,9 @@ export type ClockLogWhereInput = {
   isOpen?: Prisma.BoolFilter<"ClockLog"> | boolean
   date?: Prisma.DateTimeFilter<"ClockLog"> | Date | string
   technicianId?: Prisma.StringFilter<"ClockLog"> | string
+  branchId?: Prisma.StringFilter<"ClockLog"> | string
   technician?: Prisma.XOR<Prisma.TechnicianScalarRelationFilter, Prisma.TechnicianWhereInput>
+  branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
 }
 
 export type ClockLogOrderByWithRelationInput = {
@@ -200,7 +209,9 @@ export type ClockLogOrderByWithRelationInput = {
   isOpen?: Prisma.SortOrder
   date?: Prisma.SortOrder
   technicianId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   technician?: Prisma.TechnicianOrderByWithRelationInput
+  branch?: Prisma.BranchOrderByWithRelationInput
 }
 
 export type ClockLogWhereUniqueInput = Prisma.AtLeast<{
@@ -214,7 +225,9 @@ export type ClockLogWhereUniqueInput = Prisma.AtLeast<{
   isOpen?: Prisma.BoolFilter<"ClockLog"> | boolean
   date?: Prisma.DateTimeFilter<"ClockLog"> | Date | string
   technicianId?: Prisma.StringFilter<"ClockLog"> | string
+  branchId?: Prisma.StringFilter<"ClockLog"> | string
   technician?: Prisma.XOR<Prisma.TechnicianScalarRelationFilter, Prisma.TechnicianWhereInput>
+  branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
 }, "id" | "technicianId_date">
 
 export type ClockLogOrderByWithAggregationInput = {
@@ -224,6 +237,7 @@ export type ClockLogOrderByWithAggregationInput = {
   isOpen?: Prisma.SortOrder
   date?: Prisma.SortOrder
   technicianId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   _count?: Prisma.ClockLogCountOrderByAggregateInput
   _max?: Prisma.ClockLogMaxOrderByAggregateInput
   _min?: Prisma.ClockLogMinOrderByAggregateInput
@@ -239,6 +253,7 @@ export type ClockLogScalarWhereWithAggregatesInput = {
   isOpen?: Prisma.BoolWithAggregatesFilter<"ClockLog"> | boolean
   date?: Prisma.DateTimeWithAggregatesFilter<"ClockLog"> | Date | string
   technicianId?: Prisma.StringWithAggregatesFilter<"ClockLog"> | string
+  branchId?: Prisma.StringWithAggregatesFilter<"ClockLog"> | string
 }
 
 export type ClockLogCreateInput = {
@@ -248,6 +263,7 @@ export type ClockLogCreateInput = {
   isOpen?: boolean
   date: Date | string
   technician: Prisma.TechnicianCreateNestedOneWithoutClockLogsInput
+  branch: Prisma.BranchCreateNestedOneWithoutClockLogsInput
 }
 
 export type ClockLogUncheckedCreateInput = {
@@ -257,6 +273,7 @@ export type ClockLogUncheckedCreateInput = {
   isOpen?: boolean
   date: Date | string
   technicianId: string
+  branchId: string
 }
 
 export type ClockLogUpdateInput = {
@@ -266,6 +283,7 @@ export type ClockLogUpdateInput = {
   isOpen?: Prisma.BoolFieldUpdateOperationsInput | boolean
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   technician?: Prisma.TechnicianUpdateOneRequiredWithoutClockLogsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutClockLogsNestedInput
 }
 
 export type ClockLogUncheckedUpdateInput = {
@@ -275,6 +293,7 @@ export type ClockLogUncheckedUpdateInput = {
   isOpen?: Prisma.BoolFieldUpdateOperationsInput | boolean
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   technicianId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ClockLogCreateManyInput = {
@@ -284,6 +303,7 @@ export type ClockLogCreateManyInput = {
   isOpen?: boolean
   date: Date | string
   technicianId: string
+  branchId: string
 }
 
 export type ClockLogUpdateManyMutationInput = {
@@ -301,6 +321,7 @@ export type ClockLogUncheckedUpdateManyInput = {
   isOpen?: Prisma.BoolFieldUpdateOperationsInput | boolean
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   technicianId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ClockLogListRelationFilter = {
@@ -325,6 +346,7 @@ export type ClockLogCountOrderByAggregateInput = {
   isOpen?: Prisma.SortOrder
   date?: Prisma.SortOrder
   technicianId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
 }
 
 export type ClockLogMaxOrderByAggregateInput = {
@@ -334,6 +356,7 @@ export type ClockLogMaxOrderByAggregateInput = {
   isOpen?: Prisma.SortOrder
   date?: Prisma.SortOrder
   technicianId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
 }
 
 export type ClockLogMinOrderByAggregateInput = {
@@ -343,6 +366,7 @@ export type ClockLogMinOrderByAggregateInput = {
   isOpen?: Prisma.SortOrder
   date?: Prisma.SortOrder
   technicianId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
 }
 
 export type ClockLogCreateNestedManyWithoutTechnicianInput = {
@@ -387,12 +411,55 @@ export type ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput = {
   deleteMany?: Prisma.ClockLogScalarWhereInput | Prisma.ClockLogScalarWhereInput[]
 }
 
+export type ClockLogCreateNestedManyWithoutBranchInput = {
+  create?: Prisma.XOR<Prisma.ClockLogCreateWithoutBranchInput, Prisma.ClockLogUncheckedCreateWithoutBranchInput> | Prisma.ClockLogCreateWithoutBranchInput[] | Prisma.ClockLogUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.ClockLogCreateOrConnectWithoutBranchInput | Prisma.ClockLogCreateOrConnectWithoutBranchInput[]
+  createMany?: Prisma.ClockLogCreateManyBranchInputEnvelope
+  connect?: Prisma.ClockLogWhereUniqueInput | Prisma.ClockLogWhereUniqueInput[]
+}
+
+export type ClockLogUncheckedCreateNestedManyWithoutBranchInput = {
+  create?: Prisma.XOR<Prisma.ClockLogCreateWithoutBranchInput, Prisma.ClockLogUncheckedCreateWithoutBranchInput> | Prisma.ClockLogCreateWithoutBranchInput[] | Prisma.ClockLogUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.ClockLogCreateOrConnectWithoutBranchInput | Prisma.ClockLogCreateOrConnectWithoutBranchInput[]
+  createMany?: Prisma.ClockLogCreateManyBranchInputEnvelope
+  connect?: Prisma.ClockLogWhereUniqueInput | Prisma.ClockLogWhereUniqueInput[]
+}
+
+export type ClockLogUpdateManyWithoutBranchNestedInput = {
+  create?: Prisma.XOR<Prisma.ClockLogCreateWithoutBranchInput, Prisma.ClockLogUncheckedCreateWithoutBranchInput> | Prisma.ClockLogCreateWithoutBranchInput[] | Prisma.ClockLogUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.ClockLogCreateOrConnectWithoutBranchInput | Prisma.ClockLogCreateOrConnectWithoutBranchInput[]
+  upsert?: Prisma.ClockLogUpsertWithWhereUniqueWithoutBranchInput | Prisma.ClockLogUpsertWithWhereUniqueWithoutBranchInput[]
+  createMany?: Prisma.ClockLogCreateManyBranchInputEnvelope
+  set?: Prisma.ClockLogWhereUniqueInput | Prisma.ClockLogWhereUniqueInput[]
+  disconnect?: Prisma.ClockLogWhereUniqueInput | Prisma.ClockLogWhereUniqueInput[]
+  delete?: Prisma.ClockLogWhereUniqueInput | Prisma.ClockLogWhereUniqueInput[]
+  connect?: Prisma.ClockLogWhereUniqueInput | Prisma.ClockLogWhereUniqueInput[]
+  update?: Prisma.ClockLogUpdateWithWhereUniqueWithoutBranchInput | Prisma.ClockLogUpdateWithWhereUniqueWithoutBranchInput[]
+  updateMany?: Prisma.ClockLogUpdateManyWithWhereWithoutBranchInput | Prisma.ClockLogUpdateManyWithWhereWithoutBranchInput[]
+  deleteMany?: Prisma.ClockLogScalarWhereInput | Prisma.ClockLogScalarWhereInput[]
+}
+
+export type ClockLogUncheckedUpdateManyWithoutBranchNestedInput = {
+  create?: Prisma.XOR<Prisma.ClockLogCreateWithoutBranchInput, Prisma.ClockLogUncheckedCreateWithoutBranchInput> | Prisma.ClockLogCreateWithoutBranchInput[] | Prisma.ClockLogUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.ClockLogCreateOrConnectWithoutBranchInput | Prisma.ClockLogCreateOrConnectWithoutBranchInput[]
+  upsert?: Prisma.ClockLogUpsertWithWhereUniqueWithoutBranchInput | Prisma.ClockLogUpsertWithWhereUniqueWithoutBranchInput[]
+  createMany?: Prisma.ClockLogCreateManyBranchInputEnvelope
+  set?: Prisma.ClockLogWhereUniqueInput | Prisma.ClockLogWhereUniqueInput[]
+  disconnect?: Prisma.ClockLogWhereUniqueInput | Prisma.ClockLogWhereUniqueInput[]
+  delete?: Prisma.ClockLogWhereUniqueInput | Prisma.ClockLogWhereUniqueInput[]
+  connect?: Prisma.ClockLogWhereUniqueInput | Prisma.ClockLogWhereUniqueInput[]
+  update?: Prisma.ClockLogUpdateWithWhereUniqueWithoutBranchInput | Prisma.ClockLogUpdateWithWhereUniqueWithoutBranchInput[]
+  updateMany?: Prisma.ClockLogUpdateManyWithWhereWithoutBranchInput | Prisma.ClockLogUpdateManyWithWhereWithoutBranchInput[]
+  deleteMany?: Prisma.ClockLogScalarWhereInput | Prisma.ClockLogScalarWhereInput[]
+}
+
 export type ClockLogCreateWithoutTechnicianInput = {
   id?: string
   clockIn?: Date | string
   clockOut?: Date | string | null
   isOpen?: boolean
   date: Date | string
+  branch: Prisma.BranchCreateNestedOneWithoutClockLogsInput
 }
 
 export type ClockLogUncheckedCreateWithoutTechnicianInput = {
@@ -401,6 +468,7 @@ export type ClockLogUncheckedCreateWithoutTechnicianInput = {
   clockOut?: Date | string | null
   isOpen?: boolean
   date: Date | string
+  branchId: string
 }
 
 export type ClockLogCreateOrConnectWithoutTechnicianInput = {
@@ -439,6 +507,51 @@ export type ClockLogScalarWhereInput = {
   isOpen?: Prisma.BoolFilter<"ClockLog"> | boolean
   date?: Prisma.DateTimeFilter<"ClockLog"> | Date | string
   technicianId?: Prisma.StringFilter<"ClockLog"> | string
+  branchId?: Prisma.StringFilter<"ClockLog"> | string
+}
+
+export type ClockLogCreateWithoutBranchInput = {
+  id?: string
+  clockIn?: Date | string
+  clockOut?: Date | string | null
+  isOpen?: boolean
+  date: Date | string
+  technician: Prisma.TechnicianCreateNestedOneWithoutClockLogsInput
+}
+
+export type ClockLogUncheckedCreateWithoutBranchInput = {
+  id?: string
+  clockIn?: Date | string
+  clockOut?: Date | string | null
+  isOpen?: boolean
+  date: Date | string
+  technicianId: string
+}
+
+export type ClockLogCreateOrConnectWithoutBranchInput = {
+  where: Prisma.ClockLogWhereUniqueInput
+  create: Prisma.XOR<Prisma.ClockLogCreateWithoutBranchInput, Prisma.ClockLogUncheckedCreateWithoutBranchInput>
+}
+
+export type ClockLogCreateManyBranchInputEnvelope = {
+  data: Prisma.ClockLogCreateManyBranchInput | Prisma.ClockLogCreateManyBranchInput[]
+  skipDuplicates?: boolean
+}
+
+export type ClockLogUpsertWithWhereUniqueWithoutBranchInput = {
+  where: Prisma.ClockLogWhereUniqueInput
+  update: Prisma.XOR<Prisma.ClockLogUpdateWithoutBranchInput, Prisma.ClockLogUncheckedUpdateWithoutBranchInput>
+  create: Prisma.XOR<Prisma.ClockLogCreateWithoutBranchInput, Prisma.ClockLogUncheckedCreateWithoutBranchInput>
+}
+
+export type ClockLogUpdateWithWhereUniqueWithoutBranchInput = {
+  where: Prisma.ClockLogWhereUniqueInput
+  data: Prisma.XOR<Prisma.ClockLogUpdateWithoutBranchInput, Prisma.ClockLogUncheckedUpdateWithoutBranchInput>
+}
+
+export type ClockLogUpdateManyWithWhereWithoutBranchInput = {
+  where: Prisma.ClockLogScalarWhereInput
+  data: Prisma.XOR<Prisma.ClockLogUpdateManyMutationInput, Prisma.ClockLogUncheckedUpdateManyWithoutBranchInput>
 }
 
 export type ClockLogCreateManyTechnicianInput = {
@@ -447,6 +560,7 @@ export type ClockLogCreateManyTechnicianInput = {
   clockOut?: Date | string | null
   isOpen?: boolean
   date: Date | string
+  branchId: string
 }
 
 export type ClockLogUpdateWithoutTechnicianInput = {
@@ -455,6 +569,7 @@ export type ClockLogUpdateWithoutTechnicianInput = {
   clockOut?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isOpen?: Prisma.BoolFieldUpdateOperationsInput | boolean
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branch?: Prisma.BranchUpdateOneRequiredWithoutClockLogsNestedInput
 }
 
 export type ClockLogUncheckedUpdateWithoutTechnicianInput = {
@@ -463,6 +578,7 @@ export type ClockLogUncheckedUpdateWithoutTechnicianInput = {
   clockOut?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isOpen?: Prisma.BoolFieldUpdateOperationsInput | boolean
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ClockLogUncheckedUpdateManyWithoutTechnicianInput = {
@@ -471,6 +587,43 @@ export type ClockLogUncheckedUpdateManyWithoutTechnicianInput = {
   clockOut?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isOpen?: Prisma.BoolFieldUpdateOperationsInput | boolean
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+}
+
+export type ClockLogCreateManyBranchInput = {
+  id?: string
+  clockIn?: Date | string
+  clockOut?: Date | string | null
+  isOpen?: boolean
+  date: Date | string
+  technicianId: string
+}
+
+export type ClockLogUpdateWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clockIn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  clockOut?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isOpen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  technician?: Prisma.TechnicianUpdateOneRequiredWithoutClockLogsNestedInput
+}
+
+export type ClockLogUncheckedUpdateWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clockIn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  clockOut?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isOpen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  technicianId?: Prisma.StringFieldUpdateOperationsInput | string
+}
+
+export type ClockLogUncheckedUpdateManyWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clockIn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  clockOut?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isOpen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  technicianId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 
@@ -482,7 +635,9 @@ export type ClockLogSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   isOpen?: boolean
   date?: boolean
   technicianId?: boolean
+  branchId?: boolean
   technician?: boolean | Prisma.TechnicianDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["clockLog"]>
 
 export type ClockLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -492,7 +647,9 @@ export type ClockLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   isOpen?: boolean
   date?: boolean
   technicianId?: boolean
+  branchId?: boolean
   technician?: boolean | Prisma.TechnicianDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["clockLog"]>
 
 export type ClockLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -502,7 +659,9 @@ export type ClockLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   isOpen?: boolean
   date?: boolean
   technicianId?: boolean
+  branchId?: boolean
   technician?: boolean | Prisma.TechnicianDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["clockLog"]>
 
 export type ClockLogSelectScalar = {
@@ -512,23 +671,28 @@ export type ClockLogSelectScalar = {
   isOpen?: boolean
   date?: boolean
   technicianId?: boolean
+  branchId?: boolean
 }
 
-export type ClockLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clockIn" | "clockOut" | "isOpen" | "date" | "technicianId", ExtArgs["result"]["clockLog"]>
+export type ClockLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clockIn" | "clockOut" | "isOpen" | "date" | "technicianId" | "branchId", ExtArgs["result"]["clockLog"]>
 export type ClockLogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   technician?: boolean | Prisma.TechnicianDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }
 export type ClockLogIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   technician?: boolean | Prisma.TechnicianDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }
 export type ClockLogIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   technician?: boolean | Prisma.TechnicianDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }
 
 export type $ClockLogPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ClockLog"
   objects: {
     technician: Prisma.$TechnicianPayload<ExtArgs>
+    branch: Prisma.$BranchPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -537,6 +701,7 @@ export type $ClockLogPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     isOpen: boolean
     date: Date
     technicianId: string
+    branchId: string
   }, ExtArgs["result"]["clockLog"]>
   composites: {}
 }
@@ -932,6 +1097,7 @@ readonly fields: ClockLogFieldRefs;
 export interface Prisma__ClockLogClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   technician<T extends Prisma.TechnicianDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TechnicianDefaultArgs<ExtArgs>>): Prisma.Prisma__TechnicianClient<runtime.Types.Result.GetResult<Prisma.$TechnicianPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  branch<T extends Prisma.BranchDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BranchDefaultArgs<ExtArgs>>): Prisma.Prisma__BranchClient<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -967,6 +1133,7 @@ export interface ClockLogFieldRefs {
   readonly isOpen: Prisma.FieldRef<"ClockLog", 'Boolean'>
   readonly date: Prisma.FieldRef<"ClockLog", 'DateTime'>
   readonly technicianId: Prisma.FieldRef<"ClockLog", 'String'>
+  readonly branchId: Prisma.FieldRef<"ClockLog", 'String'>
 }
     
 

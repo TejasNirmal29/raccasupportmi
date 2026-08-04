@@ -88,6 +88,7 @@ export const CreateQuotationDto = z.object({
   fromPhone: optionalText(30),
   fromEmail: optionalText(120),
   ...createAddressFields,
+  branchId: z.string().min(1).optional().nullable(),
   // Empty allowed for incomplete DRAFT wizard saves (status forced to DRAFT in service).
   lineItems: z
     .array(lineItemSchema)
@@ -148,11 +149,13 @@ export const QuotationListQueryDto = z.object({
   createdByUserId: z.string().cuid().optional(),
   dateFrom: quotationDateField.optional(),
   dateTo: quotationDateField.optional(),
+  branchId: z.string().trim().optional(),
 });
 
 export const QuotationStatsQueryDto = z.object({
   dateFrom: quotationDateField.optional(),
   dateTo: quotationDateField.optional(),
+  branchId: z.string().trim().optional(),
 });
 
 export const IdParamDto = z.object({ id: z.string().cuid("Invalid ID") });

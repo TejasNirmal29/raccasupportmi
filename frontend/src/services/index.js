@@ -20,6 +20,18 @@ class Services {
   static changePassword = (payload) =>
     https.post("/auth/change-password", payload);
   static logout = () => https.post("/auth/logout");
+
+  static verifyMfa = (payload) => https.post("/auth/mfa/verify", payload);
+  static mfaStatus = () => https.get("/auth/mfa/status");
+  static mfaSetupStart = () => https.post("/auth/mfa/setup/start");
+  static mfaSetupConfirm = (payload) =>
+    https.post("/auth/mfa/setup/confirm", payload);
+  static mfaDisable = (payload) => https.post("/auth/mfa/disable", payload);
+  static mfaRegenerateBackup = (payload) =>
+    https.post("/auth/mfa/backup-codes/regenerate", payload);
+  static mfaAdminReset = (payload) =>
+    https.post("/auth/mfa/admin-reset", payload);
+
   static downloadFile = ({ type, filename }) =>
     https.get(`/uploads/${type}/${filename}`, {
       responseType: "blob",

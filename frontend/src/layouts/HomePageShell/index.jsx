@@ -26,16 +26,8 @@ export function HomePageShell({
   const screens = useBreakpoint();
   const navigate = useNavigate();
 
-  const count = items?.length || 0;
-
-  // Mobile: always 2 columns
-  // Tablet (md): up to 2 columns
-  // Desktop (xl): up to 3 columns
-  const cols = screens.xl
-    ? Math.min(count, 3)
-    : screens.md
-      ? Math.min(count, 2)
-      : 2; // ← mobile always 2
+  // 4 icons per row on all breakpoints; cards shrink on mobile
+  const cols = 4;
 
   const handleCardClick = (item) => {
     if (item.key === "end-of-day") {
@@ -70,8 +62,12 @@ export function HomePageShell({
       justify="center"
       className="full-height"
       style={{
-        padding: isMobile ? "56px 16px 40px" : "",
+        padding: isMobile
+          ? "56px var(--space-4, 16px) 64px"
+          : "var(--space-6, 32px) var(--space-5, 24px) 72px",
         position: "relative",
+        boxSizing: "border-box",
+        gap: "var(--space-4, 16px)",
       }}
     >
       {contextHolder}
@@ -125,16 +121,18 @@ export function HomePageShell({
           </Tooltip>
         </div>
       )}
-      {/* Card grid */}
+      {/* Card grid — 4 equal columns, centered */}
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: `repeat(${cols}, ${isMobile ? "1fr" : "minmax(170px, 200px)"})`,
-          gap: isMobile ? 12 : screens.md ? 32 : 20,
+          gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+          gap: isMobile ? 10 : screens.lg ? 24 : 16,
           justifyContent: "center",
-          alignContent: "center",
+          alignItems: "stretch",
           width: "100%",
-          maxWidth: isMobile ? "100%" : "unset",
+          maxWidth: isMobile ? "100%" : 920,
+          margin: isMobile ? "8px auto 24px" : "12px auto 32px",
+          boxSizing: "border-box",
         }}
       >
         {items.map((item) => (
@@ -152,7 +150,7 @@ export function HomePageShell({
       <div
         style={{
           position: "absolute",
-          bottom: isMobile ? 12 : 24,
+          bottom: isMobile ? 20 : 32,
           right: isMobile ? 12 : 24,
         }}
       >
@@ -166,7 +164,7 @@ export function HomePageShell({
       <div
         style={{
           position: "absolute",
-          bottom: isMobile ? 12 : 24,
+          bottom: isMobile ? 20 : 32,
           left: isMobile ? 12 : 24,
           display: "flex",
           alignItems: "center",
@@ -201,9 +199,10 @@ export function HomePageShell({
 function MenuCard({ item, onClick, clockedIn, clockOutLoading }) {
   const screens = useBreakpoint();
   const isMobile = !screens.md;
+  const isCompact = !screens.lg;
 
-  // Smaller icon on mobile to fit 2-col layout
-  const iconSize = isMobile ? 44 : 58;
+  // Sized for a 4-column row; tighter on phones
+  const iconSize = isMobile ? 36 : isCompact ? 48 : 56;
 
   const isEndOfDay = item.key === "end-of-day";
   const dotColor = clockedIn ? STATUS_GREEN : STATUS_RED;
@@ -215,30 +214,32 @@ function MenuCard({ item, onClick, clockedIn, clockOutLoading }) {
       className="home-menu-card"
       onClick={onClick}
       style={{
-        borderRadius: isMobile ? 16 : 20,
+        borderRadius: isMobile ? 12 : 18,
         textAlign: "center",
         border: isEndOfDay
           ? `2px solid ${clockedIn ? STATUS_GREEN : STATUS_RED}33`
           : "none",
         background: "#fff",
         boxShadow: isEndOfDay
-          ? `0 10px 30px ${clockedIn ? STATUS_GREEN : STATUS_RED}22`
-          : "0 10px 30px rgba(0,0,0,0.15)",
+          ? `0 8px 22px ${clockedIn ? STATUS_GREEN : STATUS_RED}22`
+          : "0 8px 22px rgba(0,0,0,0.12)",
         transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
         height: "100%",
+        minWidth: 0,
+        width: "100%",
         position: "relative",
         opacity: isEndOfDay && clockOutLoading ? 0.7 : 1,
         pointerEvents: isEndOfDay && clockOutLoading ? "none" : "auto",
       }}
       styles={{
         body: {
-          padding: isMobile
-            ? "12px 8px"
-            : screens.md
-              ? "20px 16px"
-              : "16px 12px",
+          padding: isMobile ? "10px 6px" : isCompact ? "16px 10px" : "20px 14px",
           height: "100%",
           boxSizing: "border-box",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "flex-start",
         },
       }}
       onMouseEnter={(e) => {
@@ -250,8 +251,8 @@ function MenuCard({ item, onClick, clockedIn, clockOutLoading }) {
       onMouseLeave={(e) => {
         e.currentTarget.style.transform = "translateY(0)";
         e.currentTarget.style.boxShadow = isEndOfDay
-          ? `0 10px 30px ${clockedIn ? STATUS_GREEN : STATUS_RED}22`
-          : "0 10px 30px rgba(0,0,0,0.15)";
+          ? `0 8px 22px ${clockedIn ? STATUS_GREEN : STATUS_RED}22`
+          : "0 8px 22px rgba(0,0,0,0.12)";
       }}
     >
       {isEndOfDay && (
@@ -265,10 +266,10 @@ function MenuCard({ item, onClick, clockedIn, clockOutLoading }) {
           <span
             style={{
               position: "absolute",
-              top: 10,
-              right: 10,
-              width: isMobile ? 9 : 12,
-              height: isMobile ? 9 : 12,
+              top: isMobile ? 6 : 10,
+              right: isMobile ? 6 : 10,
+              width: isMobile ? 8 : 12,
+              height: isMobile ? 8 : 12,
               borderRadius: "50%",
               background: dotColor,
               boxShadow: `0 0 0 3px ${dotGlow}`,
@@ -283,25 +284,26 @@ function MenuCard({ item, onClick, clockedIn, clockOutLoading }) {
         vertical
         align="center"
         justify="center"
-        gap={isMobile ? 10 : 16}
-        style={{ height: "100%" }}
+        gap={isMobile ? 6 : 12}
+        style={{ height: "100%", width: "100%", minWidth: 0 }}
       >
+        {/* Fixed icon slot so every tile’s icon lines up in the row */}
         <Flex
           align="center"
           justify="center"
           style={{
             width: iconSize,
             height: iconSize,
-            borderRadius: isMobile ? 12 : 14,
+            borderRadius: isMobile ? 10 : 14,
             background: isEndOfDay
               ? clockedIn
                 ? STATUS_GREEN
                 : STATUS_RED
               : item.color || BRAND,
-            fontSize: isMobile ? 18 : 26,
+            fontSize: isMobile ? 16 : isCompact ? 22 : 26,
             color: "#fff",
             flexShrink: 0,
-            boxShadow: `0 8px 20px ${
+            boxShadow: `0 6px 16px ${
               isEndOfDay
                 ? clockedIn
                   ? STATUS_GREEN
@@ -317,19 +319,35 @@ function MenuCard({ item, onClick, clockedIn, clockOutLoading }) {
           )}
         </Flex>
 
-        <Flex vertical gap={isMobile ? 2 : 4} align="center">
+        {/* Fixed label band so long names wrap evenly under icons */}
+        <Flex
+          vertical
+          gap={isMobile ? 0 : 4}
+          align="center"
+          justify="flex-start"
+          style={{
+            width: "100%",
+            minWidth: 0,
+            minHeight: isMobile ? 24 : 32,
+          }}
+        >
           <Text
             strong
             style={{
-              fontSize: isMobile ? 12 : 15,
+              fontSize: isMobile ? 10 : isCompact ? 12 : 14,
               color: "#1a1a1a",
-              display: "block",
-              lineHeight: 1.2,
-              // Prevent label overflow on small cards
+              display: "-webkit-box",
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: "vertical",
               overflow: "hidden",
               textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
+              lineHeight: 1.25,
+              width: "100%",
               maxWidth: "100%",
+              padding: "0 2px",
+              textAlign: "center",
+              wordBreak: "break-word",
+              hyphens: "auto",
             }}
           >
             {item.label}
@@ -337,16 +355,36 @@ function MenuCard({ item, onClick, clockedIn, clockOutLoading }) {
           {isEndOfDay ? (
             <Text
               style={{
-                fontSize: isMobile ? 10 : 12,
+                fontSize: isMobile ? 9 : 12,
                 color: clockedIn ? STATUS_GREEN : STATUS_RED,
                 fontWeight: 500,
+                lineHeight: 1.2,
+                textAlign: "center",
               }}
             >
-              {clockedIn ? "Tap to clock out" : "Tap to logout"}
+              {isMobile
+                ? clockedIn
+                  ? "Clock out"
+                  : "Logout"
+                : clockedIn
+                  ? "Tap to clock out"
+                  : "Tap to logout"}
             </Text>
           ) : (
+            !isMobile &&
             item.desc && (
-              <Text style={{ fontSize: isMobile ? 10 : 12, color: "#888" }}>
+              <Text
+                style={{
+                  fontSize: isCompact ? 11 : 12,
+                  color: "#888",
+                  lineHeight: 1.2,
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                  maxWidth: "100%",
+                  textAlign: "center",
+                }}
+              >
                 {item.desc}
               </Text>
             )

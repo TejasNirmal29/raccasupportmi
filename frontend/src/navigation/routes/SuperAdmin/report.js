@@ -1,4 +1,4 @@
-import { lazy } from "react";
+import { lazyPage as lazy } from "./../../lazyPage.js";
 import Constants from "@constants";
 
 const superAdminReportRoutes = [
@@ -7,8 +7,9 @@ const superAdminReportRoutes = [
     component: lazy(() => import("@views/SuperAdmin/ReportsAndPerformance")),
     protected: true,
     role: Constants.Role.SUPER_ADMIN,
+    module: "PERFORMANCE",
+    moduleAction: "view",
   },
-  
 ];
 
 export default superAdminReportRoutes;

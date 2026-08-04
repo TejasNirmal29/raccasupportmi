@@ -1,4 +1,6 @@
 /* index.css or App.css */
+@import "./styles/ui-tokens.css";
+
 :root {
   --background: #ffff;
   --foreground: #171717;

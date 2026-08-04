@@ -144,15 +144,6 @@ export const quotationApi = baseApi.injectEndpoints({
     //   invalidatesTags: (r, e, { id }) => [{ type: "Quotations", id }],
     // }),
 
-    convertQuotationToSalesOrder: builder.mutation({
-      query: (id) => ({ url: `/quotations/${id}/convert-to-sales-order`, method: "POST" }),
-      invalidatesTags: (r, e, id) => [
-        { type: "Quotations", id },
-        { type: "Quotations", id: "LIST" },
-        { type: "Quotations", id: "STATS" },
-      ],
-    }),
-
     getQuotationComments: builder.query({
       query: (id) => ({ url: `/quotations/${id}/comments`, method: "GET" }),
       providesTags: (r, e, id) => [{ type: "Quotations", id: `comments-${id}` }],
@@ -204,7 +195,6 @@ export const {
   useSubmitQuotationForApprovalMutation,
   useApproveQuotationMutation,
   useRejectQuotationMutation,
-  useConvertQuotationToSalesOrderMutation,
   useGetQuotationCommentsQuery,
   useAddQuotationCommentMutation,
   useGetQuotationHistoryQuery,

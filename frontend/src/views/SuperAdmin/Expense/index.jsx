@@ -14,6 +14,7 @@ import {
   Form,
   Space,
   Tooltip,
+  Empty,
 } from "antd";
 import {
   SearchOutlined,
@@ -32,12 +33,17 @@ import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import ExpenseExportButton from "./ExportButton";
 import DataTable from "@components/DataTable";
+import FilterBar from "@components/FilterBar";
+import PageActionBar from "@components/PageActionBar";
+import StatusTag from "@components/StatusTag";
 import {
   useListAllExpensesQuery,
   useApproveExpenseMutation,
 } from "@redux/api/expenseApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
+import { useBranch } from "@contexts/BranchContext";
+import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 
 const { Text } = Typography;
 const { RangePicker } = DatePicker;
@@ -53,10 +59,10 @@ const CATEGORY_MAP = {
   OTHER: { label: "Other", color: "default" },
 };
 
-const STATUS_MAP = {
-  PENDING: { color: "orange", label: "Pending" },
-  APPROVED: { color: "green", label: "Approved" },
-  REJECTED: { color: "red", label: "Rejected" },
+const STATUS_LABELS = {
+  PENDING: "Pending",
+  APPROVED: "Approved",
+  REJECTED: "Rejected",
 };
 
 // Reusable column filter dropdown
@@ -175,6 +181,10 @@ function RejectModal({ open, onConfirm, onCancel, loading }) {
 export default function AdminExpenseList() {
   const navigate = useNavigate();
   const notify = useNotifier();
+  const { branchQueryParam, membershipError } = useBranch();
+  const { can } = useModulePermission();
+  const canCreate = can(MODULE.EXPENSES, "create");
+  const canApproveExpense = can(MODULE.EXPENSES, "approve");
 
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebounce(search, 500);
@@ -203,6 +213,7 @@ export default function AdminExpenseList() {
       dateTo: dateRange?.[1]
         ? dayjs(dateRange[1]).format("YYYY-MM-DD")
         : undefined,
+      branchId: branchQueryParam,
     }),
     [
       page,
@@ -212,6 +223,7 @@ export default function AdminExpenseList() {
       categoryFilter,
       submitterFilter,
       dateRange,
+      branchQueryParam,
     ],
   );
 
@@ -226,9 +238,12 @@ export default function AdminExpenseList() {
     dateTo: dateRange?.[1]
       ? dayjs(dateRange[1]).format("YYYY-MM-DD")
       : undefined,
+    branchId: branchQueryParam,
   };
 
-  const { data: response, isFetching } = useListAllExpensesQuery(params);
+  const { data: response, isFetching } = useListAllExpensesQuery(params, {
+    skip: branchQueryParam === undefined || membershipError,
+  });
 
   const resetFilters = () => {
     setSearch("");
@@ -405,17 +420,9 @@ export default function AdminExpenseList() {
         ]),
         filteredValue: statusFilter ? [statusFilter] : null,
         onFilter: () => true,
-        render: (s) => {
-          const m = STATUS_MAP[s] ?? { color: "default", label: s };
-          return (
-            <Tag
-              color={m.color}
-              style={{ borderRadius: 12, padding: "2px 10px" }}
-            >
-              {m.label}
-            </Tag>
-          );
-        },
+        render: (s) => (
+          <StatusTag status={s} label={STATUS_LABELS[s] ?? s} />
+        ),
       },
       {
         title: "Actions",
@@ -426,7 +433,7 @@ export default function AdminExpenseList() {
           const isPending = row.status === "PENDING";
           return (
             <Space size="middle" onClick={(e) => e.stopPropagation()}>
-              {isPending && (
+              {isPending && canApproveExpense && (
                 <>
                   <Tooltip title="Approve">
                     <Button
@@ -452,7 +459,7 @@ export default function AdminExpenseList() {
         },
       },
     ],
-    [navigate, statusFilter, categoryFilter, dateRange],
+    [navigate, statusFilter, categoryFilter, dateRange, canApproveExpense],
   );
 
   // DataTable calls onChange(currentPage, pageSize, filters)
@@ -472,80 +479,83 @@ export default function AdminExpenseList() {
         subtitle="Review, approve, and manage all submitted expenses"
         backPath="/super-admin/home"
         extra={
-          <Flex gap={8} align="center">
+          <PageActionBar>
             <ExpenseExportButton filters={exportFilters} />
-            <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              style={{ background: BRAND, borderRadius: 8 }}
-              onClick={() => navigate("/super-admin/expenses/create")}
-            >
-              New Expense
-            </Button>
-          </Flex>
+            {canCreate && (
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                style={{ background: BRAND, borderRadius: 8 }}
+                onClick={() => navigate("/super-admin/expenses/create")}
+              >
+                New Expense
+              </Button>
+            )}
+          </PageActionBar>
         }
       >
-        {/* Filter bar */}
-        <Card style={{ marginBottom: 14, borderRadius: 12 }}>
-          <Flex justify="space-between" align="center" wrap="wrap" gap={8}>
-            <Input
-              placeholder="Search by name, description, PO number…"
-              prefix={<SearchOutlined />}
-              allowClear
-              style={{ width: 300, borderRadius: 8 }}
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-            />
-            <Flex gap={8} wrap="wrap" align="center">
-              <Select
-                allowClear
-                placeholder="Submitter type"
-                style={{ width: 155 }}
-                value={submitterFilter}
-                onChange={(v) => {
-                  setSubmitter(v);
-                  setPage(1);
-                }}
-                options={[
-                  { label: "Admin", value: "USER" },
-                  { label: "Technician", value: "TECHNICIAN" },
-                ]}
-              />
-              {hasFilters && (
-                <Button
-                  type="link"
-                  danger
-                  icon={<ClearOutlined />}
-                  onClick={resetFilters}
-                >
-                  Clear All
-                </Button>
-              )}
-            </Flex>
-          </Flex>
-        </Card>
+        <FilterBar
+          extra={
+            hasFilters ? (
+              <Button
+                type="link"
+                danger
+                icon={<ClearOutlined />}
+                onClick={resetFilters}
+              >
+                Clear All
+              </Button>
+            ) : null
+          }
+        >
+          <Input
+            placeholder="Search by name, description, PO number…"
+            prefix={<SearchOutlined />}
+            allowClear
+            style={{ width: 300, borderRadius: 8 }}
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+          />
+          <Select
+            allowClear
+            placeholder="Submitter type"
+            style={{ width: 155 }}
+            value={submitterFilter}
+            onChange={(v) => {
+              setSubmitter(v);
+              setPage(1);
+            }}
+            options={[
+              { label: "Admin", value: "USER" },
+              { label: "Technician", value: "TECHNICIAN" },
+            ]}
+          />
+        </FilterBar>
 
         {/* Table */}
-        <Card
-          styles={{ body: { padding: 0 } }}
-          style={{ borderRadius: 12, overflow: "hidden" }}
-        >
-          <DataTable
-            rowKey="id"
-            columns={columns}
-            dataSource={response?.data?.data ?? []}
-            loading={isFetching}
-            meta={response?.data?.meta}
-            onChange={handleTableChange}
-            onRow={(record) => ({
-              onClick: () => navigate(`/super-admin/expenses/${record.id}`),
-              style: { cursor: "pointer" },
-            })}
-          />
-        </Card>
+        {membershipError ? (
+          <Card style={{ borderRadius: 12 }}>
+            <Empty description="No branch assigned. Contact an admin." />
+          </Card>
+        ) : (
+          <Card className="page-table-card" styles={{ body: { padding: 0 } }}>
+            <DataTable
+              rowKey="id"
+              columns={columns}
+              dataSource={response?.data?.data ?? []}
+              loading={isFetching}
+              meta={response?.data?.meta}
+              onChange={handleTableChange}
+              onRow={(record) => ({
+                onClick: () => navigate(`/super-admin/expenses/${record.id}`),
+                style: { cursor: "pointer" },
+              })}
+            />
+          </Card>
+        )}
 
         {/* Approve confirm */}
         <Modal

@@ -19,6 +19,15 @@ export const adminSelect = {
   quotationViewOnly: true,
   dob: true,
   isActive: true,
+  canViewAllBranches: true,
+  departmentId: true,
+  orgRoleId: true,
+  department: {
+    select: { id: true, name: true, code: true },
+  },
+  orgRole: {
+    select: { id: true, name: true, code: true },
+  },
   createdAt: true,
   updatedAt: true,
 } satisfies Prisma.UserSelect;

@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma.mts";
 import { Prisma } from "@prisma/client.ts";
 import type {
   ITechnician,
+  ITechnicianBranch,
   TechnicianFilters,
   PaginatedTechnicians,
 } from "./interface.mts";
@@ -23,36 +24,91 @@ export const technicianSelect = {
   quotationCanCreate: true,
   quotationCanEdit: true,
   quotationCanExport: true,
+  orgRoleId: true,
+  canViewAllBranches: true,
+  orgRole: {
+    select: { id: true, name: true, code: true, audience: true },
+  },
+  technicianBranches: {
+    select: {
+      isPrimary: true,
+      branch: { select: { id: true, name: true, code: true } },
+    },
+    orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
+  },
 } satisfies Prisma.TechnicianSelect;
 
+function mapTechnician(
+  row: Prisma.TechnicianGetPayload<{ select: typeof technicianSelect }>,
+): ITechnician {
+  const { technicianBranches, ...rest } = row;
+  const branches: ITechnicianBranch[] = (technicianBranches ?? []).map((tb) => ({
+    id: tb.branch.id,
+    name: tb.branch.name,
+    code: tb.branch.code,
+    isPrimary: tb.isPrimary,
+  }));
+  return { ...rest, branches };
+}
+
+function buildWhere(filters: TechnicianFilters): Prisma.TechnicianWhereInput {
+  const { search, city, isActive, branchId, orgRoleId } = filters;
+  return {
+    ...(isActive !== undefined && { isActive }),
+    ...(city && { city: { contains: city, mode: "insensitive" } }),
+    ...(orgRoleId && { orgRoleId }),
+    ...(branchId !== undefined && {
+      technicianBranches: {
+        some: {
+          branchId:
+            typeof branchId === "string" ? branchId : { in: branchId.in },
+        },
+      },
+    }),
+    ...(search && {
+      OR: [
+        { fullName: { contains: search, mode: "insensitive" } },
+        { email: { contains: search, mode: "insensitive" } },
+        { phone: { contains: search, mode: "insensitive" } },
+        { techId: { contains: search, mode: "insensitive" } },
+        { city: { contains: search, mode: "insensitive" } },
+        { orgRole: { name: { contains: search, mode: "insensitive" } } },
+        { orgRole: { code: { contains: search, mode: "insensitive" } } },
+      ],
+    }),
+  };
+}
+
 class TechnicianRepository {
-  async getOptions() {
+  async getOptions(branchId?: string | { in: string[] }) {
+    const where: Prisma.TechnicianWhereInput = {
+      isActive: true,
+      ...(branchId !== undefined && {
+        technicianBranches: {
+          some: {
+            branchId:
+              typeof branchId === "string" ? branchId : { in: branchId.in },
+          },
+        },
+      }),
+    };
     return prisma.technician.findMany({
+      where,
       select: {
         id: true,
         fullName: true,
+        techId: true,
       },
       orderBy: { fullName: "asc" },
     });
   }
-  async findAll(filters: TechnicianFilters): Promise<PaginatedTechnicians> {
-    const { page, limit, search, city, isActive } = filters;
-    const skip = (page - 1) * limit;
-    const where: Prisma.TechnicianWhereInput = {
-      ...(isActive !== undefined && { isActive }),
-      ...(city && { city: { contains: city, mode: "insensitive" } }),
-      ...(search && {
-        OR: [
-          { fullName: { contains: search, mode: "insensitive" } },
-          { email: { contains: search, mode: "insensitive" } },
-          { phone: { contains: search, mode: "insensitive" } },
-          { techId: { contains: search, mode: "insensitive" } },
-          { city: { contains: search, mode: "insensitive" } },
-        ],
-      }),
-    };
 
-    const [data, total] = await prisma.$transaction([
+  async findAll(filters: TechnicianFilters): Promise<PaginatedTechnicians> {
+    const { page, limit } = filters;
+    const skip = (page - 1) * limit;
+    const where = buildWhere(filters);
+
+    const [rows, total] = await prisma.$transaction([
       prisma.technician.findMany({
         where,
         select: technicianSelect,
@@ -64,16 +120,17 @@ class TechnicianRepository {
     ]);
 
     return {
-      data: data as ITechnician[],
+      data: rows.map(mapTechnician),
       meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
     };
   }
 
   async findById(id: string): Promise<ITechnician | null> {
-    return prisma.technician.findUnique({
+    const row = await prisma.technician.findUnique({
       where: { id },
       select: technicianSelect,
-    }) as Promise<ITechnician | null>;
+    });
+    return row ? mapTechnician(row) : null;
   }
 
   async findByEmailOrPhone(
@@ -101,21 +158,23 @@ class TechnicianRepository {
     dob?: Date;
     passwordHash: string;
   }): Promise<ITechnician> {
-    return prisma.technician.create({
+    const row = await prisma.technician.create({
       data,
       select: technicianSelect,
-    }) as Promise<ITechnician>;
+    });
+    return mapTechnician(row);
   }
 
   async update(
     id: string,
     data: Prisma.TechnicianUpdateInput,
   ): Promise<ITechnician> {
-    return prisma.technician.update({
+    const row = await prisma.technician.update({
       where: { id },
       data,
       select: technicianSelect,
-    }) as Promise<ITechnician>;
+    });
+    return mapTechnician(row);
   }
 
   async hardDelete(id: string): Promise<void> {
@@ -127,6 +186,7 @@ class TechnicianRepository {
       where: { technicianId: id, status: { in: ["PENDING", "PARTIAL_DONE"] } },
     });
   }
+
   async findAllByEmailsOrPhones(
     emails: string[],
     phones: string[],
@@ -154,6 +214,15 @@ class TechnicianRepository {
     return prisma.technician.createMany({
       data: records,
       skipDuplicates: false,
+    });
+  }
+
+  async findIdsByEmails(
+    emails: string[],
+  ): Promise<{ id: string; email: string; city: string }[]> {
+    return prisma.technician.findMany({
+      where: { email: { in: emails } },
+      select: { id: true, email: true, city: true },
     });
   }
 }

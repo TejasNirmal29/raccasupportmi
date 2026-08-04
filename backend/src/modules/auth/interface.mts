@@ -1,4 +1,6 @@
 import type { Role, SuperAdminLevel } from "@prisma/client.ts";
+import type { ModuleGrant } from "@/lib/module-permissions.mts";
+import type { AppModule } from "@prisma/client.ts";
 
 export interface IAuthUserWithPassword {
   id: string;
@@ -15,17 +17,26 @@ export interface IAuthUserWithPassword {
   quotationCanExport?: boolean;
   quotationCanDelete?: boolean;
   quotationViewOnly?: boolean;
+  departmentId?: string | null;
+  orgRoleId?: string | null;
   isActive: boolean;
   tokenVersion: number;
   createdAt: Date;
   updatedAt: Date;
   passwordHash: string;
+  mfaEnabled?: boolean;
+  totpSecretEncrypted?: string | null;
+  mfaPendingSecretEncrypted?: string | null;
+  mfaBackupCodesJson?: string | null;
+  mfaEnabledAt?: Date | null;
 }
 
 export interface IAdminAuthUser extends Omit<
   IAuthUserWithPassword,
   "passwordHash"
-> {}
+> {
+  modulePermissions?: Array<{ module: AppModule } & ModuleGrant>;
+}
 
 export interface ITechnicianAuthUserWithPassword {
   id: string;
@@ -46,6 +57,11 @@ export interface ITechnicianAuthUserWithPassword {
   quotationCanCreate?: boolean;
   quotationCanEdit?: boolean;
   quotationCanExport?: boolean;
+  mfaEnabled?: boolean;
+  totpSecretEncrypted?: string | null;
+  mfaPendingSecretEncrypted?: string | null;
+  mfaBackupCodesJson?: string | null;
+  mfaEnabledAt?: Date | null;
 }
 
 export interface TechnicianClockLogResult {
@@ -67,6 +83,9 @@ export interface TechnicianLoginResult {
     techId: string;
     name: string;
     role: string;
+    orgRoleId?: string | null;
+    selfScoped?: boolean;
+    modulePermissions?: Array<{ module: AppModule } & ModuleGrant>;
     quotationCanCreate: boolean;
     quotationCanEdit: boolean;
     quotationCanExport: boolean;
@@ -74,6 +93,19 @@ export interface TechnicianLoginResult {
   clockLog?: TechnicianClockLogResult; // optional, set only by clock-in API
   clockedIn: boolean;
 }
+
+/** Returned when password is valid but TOTP is still required. */
+export interface MfaRequiredResult {
+  mfaRequired: true;
+  mfaToken: string;
+  actorType: "USER" | "TECHNICIAN";
+  intent: "login" | "clock_in";
+}
+
+export type AdminLoginResponse = LoginResult | MfaRequiredResult;
+export type TechnicianLoginResponse =
+  | TechnicianLoginResult
+  | MfaRequiredResult;
 
 export interface ForgotPasswordResult {
   message: string;

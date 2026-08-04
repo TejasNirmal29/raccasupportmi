@@ -19,15 +19,28 @@ import type {
   IAdminAuthUser,
   IAuthUserWithPassword,
   ITechnicianAuthUserWithPassword,
+  AdminLoginResponse,
+  TechnicianLoginResponse,
 } from "./interface.mts";
 import type {
   LoginDtoType,
   ForgotPasswordDtoType,
   ResetPasswordDtoType,
   ChangePasswordDtoType,
+  MfaVerifyDtoType,
 } from "./dto.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 import { AuditAction, ActorType } from "@prisma/client.ts";
+import {
+  getUserModulePermissions,
+  loadResolvedForActor,
+  permissionsToArray,
+  quotationFlagsFromGrants,
+  resolveTechnicianPermissions,
+  resolveUserPermissions,
+} from "@/lib/module-permissions.mts";
+import mfaService from "./mfa.service.mts";
+import { serializeBackupHashes } from "@/lib/totp.mts";
 
 function getResetBaseUrl(): string {
   const explicit = process.env.FRONTEND_RESET_PASSWORD_URL?.trim();
@@ -48,7 +61,7 @@ class AuthService {
   async clockInTechnician(
     dto: LoginDtoType,
     ip?: string,
-  ): Promise<TechnicianLoginResult> {
+  ): Promise<TechnicianLoginResponse> {
     const tech = await authRepository.findTechnicianByEmail(dto.email);
     if (!tech) throw new AppError("Invalid credentials", 401);
     if (!tech.isActive)
@@ -60,10 +73,24 @@ class AuthService {
     );
     if (!valid) throw new AppError("Invalid credentials", 401);
 
-    // Create today's clock log if absent; no-op if it already exists
+    if (mfaService.needsChallenge(tech)) {
+      return mfaService.buildChallenge(
+        tech.id,
+        "TECHNICIAN",
+        "clock_in",
+        tech.tokenVersion,
+      );
+    }
+
+    return this.completeTechnicianClockInAfterMfa(tech, ip);
+  }
+
+  async completeTechnicianClockInAfterMfa(
+    tech: ITechnicianAuthUserWithPassword,
+    ip?: string,
+  ): Promise<TechnicianLoginResult> {
     await authRepository.upsertTodayClockLog(tech.id);
 
-    // clockedIn = an OPEN log exists (clockOut still null)
     const openLog = await authRepository.findOpenClockLogForToday(tech.id);
     const clockedIn = !!openLog;
 
@@ -79,7 +106,6 @@ class AuthService {
       tokenVersion,
     });
 
-    // Only log CLOCK_IN when the log is still open (i.e. a fresh clock-in occurred)
     if (clockedIn) {
       void AuditService.log({
         action: AuditAction.CLOCK_IN,
@@ -92,7 +118,6 @@ class AuthService {
         ipAddress: ip,
       }).catch(console.error);
     } else {
-      // Already clocked out today — just log a login, not a clock-in
       void AuditService.log({
         action: AuditAction.LOGIN,
         entityType: "Technician",
@@ -132,7 +157,7 @@ class AuthService {
   async loginAsSuperAdmin(
     dto: LoginDtoType,
     ip?: string,
-  ): Promise<LoginResult> {
+  ): Promise<AdminLoginResponse> {
     const user = await authRepository.findUserByIdentity(dto.email);
 
     if (!user || user.role !== "SUPER_ADMIN")
@@ -145,6 +170,22 @@ class AuthService {
     );
     if (!valid) throw new AppError("Invalid credentials", 401);
 
+    if (mfaService.needsChallenge(user)) {
+      return mfaService.buildChallenge(
+        user.id,
+        "USER",
+        "login",
+        user.tokenVersion,
+      );
+    }
+
+    return this.completeAdminLoginAfterMfa(user, ip);
+  }
+
+  async completeAdminLoginAfterMfa(
+    user: IAuthUserWithPassword,
+    ip?: string,
+  ): Promise<LoginResult> {
     const tokenVersion = await authRepository.incrementUserTokenVersion(
       user.id,
     );
@@ -168,11 +209,65 @@ class AuthService {
       ipAddress: ip,
     }).catch(console.error);
 
-    const { passwordHash: _, ...safeUser } = user;
+    const {
+      passwordHash: _,
+      totpSecretEncrypted: _s,
+      mfaPendingSecretEncrypted: _p,
+      mfaBackupCodesJson: _b,
+      mfaEnabled: _m,
+      mfaEnabledAt: _ma,
+      ...safeUser
+    } = user;
+    const modulePermissions = permissionsToArray(
+      await getUserModulePermissions(user.id),
+    );
     return {
       token,
-      user: { ...safeUser, tokenVersion } as IAdminAuthUser,
+      user: {
+        ...safeUser,
+        tokenVersion,
+        modulePermissions,
+      } as IAdminAuthUser,
       greeting: buildGreeting(user.name),
+    };
+  }
+
+  async getAdminPermissions(actor: JWTPayload) {
+    if (actor.role !== "SUPER_ADMIN") {
+      throw new AppError("Forbidden", 403);
+    }
+    const user = await authRepository.findUserById(actor.id);
+    if (!user || !user.isActive) {
+      throw new AppError("User not found", 404);
+    }
+    const resolved = await resolveUserPermissions(actor.id);
+    return {
+      departmentId: user.departmentId ?? null,
+      orgRoleId: resolved.orgRoleId,
+      orgRoleCode: resolved.orgRoleCode,
+      orgRoleName: resolved.orgRoleName,
+      selfScoped: resolved.selfScoped,
+      modulePermissions: permissionsToArray(resolved.grants),
+    };
+  }
+
+  /** Current actor's effective module permissions (admin or technician). */
+  async getMyPermissions(actor: JWTPayload) {
+    if (actor.role !== "SUPER_ADMIN" && actor.role !== "TECHNICIAN") {
+      throw new AppError("Forbidden", 403);
+    }
+    const resolved = await loadResolvedForActor(actor);
+    return {
+      orgRoleId: resolved.orgRoleId,
+      orgRoleCode: resolved.orgRoleCode,
+      orgRoleName: resolved.orgRoleName,
+      audience: resolved.audience,
+      selfScoped: resolved.selfScoped,
+      overridesApplied: resolved.overridesApplied,
+      modulePermissions: permissionsToArray(resolved.grants),
+      ...(actor.role === "TECHNICIAN"
+        ? quotationFlagsFromGrants(resolved.grants)
+        : {}),
     };
   }
 
@@ -185,7 +280,7 @@ class AuthService {
   async loginAsTechnician(
     dto: LoginDtoType,
     ip?: string,
-  ): Promise<TechnicianLoginResult> {
+  ): Promise<TechnicianLoginResponse> {
     const tech = await authRepository.findTechnicianByEmail(dto.email);
     if (!tech) throw new AppError("Invalid credentials", 401);
     if (!tech.isActive)
@@ -197,7 +292,22 @@ class AuthService {
     );
     if (!valid) throw new AppError("Invalid credentials", 401);
 
-    // Reflect current clock state so the app can show the right UI on launch
+    if (mfaService.needsChallenge(tech)) {
+      return mfaService.buildChallenge(
+        tech.id,
+        "TECHNICIAN",
+        "login",
+        tech.tokenVersion,
+      );
+    }
+
+    return this.completeTechnicianLoginAfterMfa(tech, ip);
+  }
+
+  async completeTechnicianLoginAfterMfa(
+    tech: ITechnicianAuthUserWithPassword,
+    ip?: string,
+  ): Promise<TechnicianLoginResult> {
     const openLog = await authRepository.findOpenClockLogForToday(tech.id);
     const clockedIn = !!openLog;
 
@@ -213,7 +323,6 @@ class AuthService {
       tokenVersion,
     });
 
-    // ✅ LOGIN — not CLOCK_IN; no clock log is created here
     void AuditService.log({
       action: AuditAction.LOGIN,
       entityType: "Technician",
@@ -225,6 +334,9 @@ class AuthService {
       ipAddress: ip,
     }).catch(console.error);
 
+    const resolved = await resolveTechnicianPermissions(tech.id);
+    const quoteFlags = quotationFlagsFromGrants(resolved.grants);
+
     return {
       token,
       user: {
@@ -232,12 +344,88 @@ class AuthService {
         techId: tech.techId,
         name: tech.fullName,
         role: tech.role,
-        quotationCanCreate: Boolean(tech.quotationCanCreate),
-        quotationCanEdit: Boolean(tech.quotationCanEdit),
-        quotationCanExport: Boolean(tech.quotationCanExport),
+        orgRoleId: resolved.orgRoleId,
+        selfScoped: true,
+        modulePermissions: permissionsToArray(resolved.grants),
+        quotationCanCreate: quoteFlags.quotationCanCreate,
+        quotationCanEdit: quoteFlags.quotationCanEdit,
+        quotationCanExport: quoteFlags.quotationCanExport,
       },
       clockedIn,
     };
+  }
+
+  async verifyMfaChallenge(
+    dto: MfaVerifyDtoType,
+    ip?: string,
+  ): Promise<AdminLoginResponse | TechnicianLoginResponse> {
+    let challenge;
+    try {
+      challenge = JWTService.verifyMfaChallengeToken(dto.mfaToken);
+    } catch (err) {
+      if (err instanceof TokenExpiredAuthError) {
+        throw new AppError("MFA challenge expired — log in again", 401);
+      }
+      if (err instanceof TokenInvalidAuthError) {
+        throw new AppError("Invalid MFA challenge", 401);
+      }
+      throw err;
+    }
+
+    if (challenge.actorType === "USER") {
+      const user = await authRepository.findUserById(challenge.sub);
+      if (!user || !user.isActive || user.role !== "SUPER_ADMIN") {
+        throw new AppError("Invalid credentials", 401);
+      }
+      if (user.tokenVersion !== challenge.tokenVersion) {
+        throw new AppError("MFA challenge expired — log in again", 401);
+      }
+      if (!mfaService.needsChallenge(user)) {
+        throw new AppError("MFA is not enabled for this account", 400);
+      }
+
+      await mfaService.verifyTotpOrBackup(
+        user.totpSecretEncrypted!,
+        user.mfaBackupCodesJson,
+        dto.code,
+        async (remaining) => {
+          await authRepository.updateUserBackupCodes(
+            user.id,
+            remaining ? serializeBackupHashes(remaining) : null,
+          );
+        },
+      );
+
+      return this.completeAdminLoginAfterMfa(user, ip);
+    }
+
+    const tech = await authRepository.findTechnicianById(challenge.sub);
+    if (!tech || !tech.isActive) {
+      throw new AppError("Invalid credentials", 401);
+    }
+    if (tech.tokenVersion !== challenge.tokenVersion) {
+      throw new AppError("MFA challenge expired — log in again", 401);
+    }
+    if (!mfaService.needsChallenge(tech)) {
+      throw new AppError("MFA is not enabled for this account", 400);
+    }
+
+    await mfaService.verifyTotpOrBackup(
+      tech.totpSecretEncrypted!,
+      tech.mfaBackupCodesJson,
+      dto.code,
+      async (remaining) => {
+        await authRepository.updateTechnicianBackupCodes(
+          tech.id,
+          remaining ? serializeBackupHashes(remaining) : null,
+        );
+      },
+    );
+
+    if (challenge.intent === "clock_in") {
+      return this.completeTechnicianClockInAfterMfa(tech, ip);
+    }
+    return this.completeTechnicianLoginAfterMfa(tech, ip);
   }
 
   // ── Technician clock-out ────────────────────────────────────────────────────

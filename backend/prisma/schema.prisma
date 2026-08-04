@@ -163,6 +163,128 @@ enum AuditAction {
   QUOTATION_COMMENT_ADDED
   QUOTATION_ATTACHMENT_ADDED
   QUOTATION_ATTACHMENT_DELETED
+  INVENTORY_ITEM_CREATED
+  INVENTORY_ITEM_UPDATED
+  INVENTORY_ITEM_DELETED
+  INVENTORY_SERIAL_ADDED
+  INVENTORY_SERIAL_DELETED
+  INVENTORY_STOCK_ADDED
+  INVENTORY_STOCK_SUBTRACTED
+  INVENTORY_SALE_REGISTERED
+  PURCHASE_ORDER_CREATED
+  PURCHASE_ORDER_UPDATED
+  PURCHASE_ORDER_DELETED
+  PURCHASE_ORDER_SUBMITTED
+  PURCHASE_ORDER_APPROVED
+  PURCHASE_ORDER_REJECTED
+  BRANCH_CREATED
+  BRANCH_UPDATED
+  BRANCH_DELETED
+  DEPARTMENT_CREATED
+  DEPARTMENT_UPDATED
+  DEPARTMENT_DELETED
+  ORG_ROLE_CREATED
+  ORG_ROLE_UPDATED
+  ORG_ROLE_DELETED
+  PURCHASE_ENQUIRY_CREATED
+  PURCHASE_ENQUIRY_UPDATED
+  PURCHASE_ENQUIRY_DELETED
+  PURCHASE_ENQUIRY_SENT
+  PURCHASE_ENQUIRY_CONVERTED
+  CUSTOMER_PO_CREATED
+  CUSTOMER_PO_UPDATED
+  CUSTOMER_PO_DELETED
+  LEAVE_REQUESTED
+  LEAVE_APPROVED
+  LEAVE_REJECTED
+  LEAVE_CANCELLED
+  PURCHASE_ORDER_RECEIVED
+}
+
+enum InventorySerialStatus {
+  IN_STOCK
+  SOLD
+  RETIRED
+}
+
+enum InventoryMovementType {
+  ADD
+  SUBTRACT
+  SALE
+  ADJUST
+  PO_RECEIVE
+}
+
+enum AppModule {
+  TICKETS
+  WARRANTY
+  QUOTATIONS
+  PURCHASE_ENQUIRY
+  PURCHASE_ORDERS
+  CUSTOMER_POS
+  INVENTORY
+  EXPENSES
+  ATTENDANCE
+  LEAVE
+  BRANCHES
+  VENDORS
+  CUSTOMERS
+  TECHNICIANS
+  DEPARTMENTS
+  ROLES
+  PERFORMANCE
+  AUDIT
+  SETTINGS
+  REMINDERS
+}
+
+enum PurchaseEnquiryStatus {
+  DRAFT
+  SENT
+  QUOTED
+  CLOSED
+  CANCELLED
+}
+
+enum CustomerPoStatus {
+  RECEIVED
+  LINKED
+  ARCHIVED
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum LeaveType {
+  CASUAL
+  SICK
+  EARNED
+  UNPAID
+  OTHER
+}
+
+/// Who a permission role group applies to
+enum OrgRoleAudience {
+  ADMIN
+  TECHNICIAN
+  BOTH
+}
+
+enum PurchaseOrderStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  REJECTED
+  EXPIRED
+}
+
+enum PurchaseOrderLineType {
+  PRODUCT
+  CONFIG
 }
 
 enum QuotationStatus {
@@ -240,9 +362,20 @@ model User {
   quotationCanExport   Boolean @default(true)
   quotationCanDelete   Boolean @default(false)
   quotationViewOnly    Boolean @default(false)
+  canViewAllBranches   Boolean @default(false)
+  departmentId    String?
+  department      Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  orgRoleId       String?
+  orgRole         OrgRole?    @relation(fields: [orgRoleId], references: [id], onDelete: SetNull)
   dob             DateTime?        @db.Date // date of birth stored as DATE only, optional
   isActive        Boolean          @default(true)
   tokenVersion    Int              @default(0)
+  // TOTP MFA (authenticator apps). Secrets stored AES-GCM encrypted.
+  mfaEnabled                 Boolean   @default(false)
+  totpSecretEncrypted        String?
+  mfaPendingSecretEncrypted  String?
+  mfaBackupCodesJson         String?   // JSON array of bcrypt hashes
+  mfaEnabledAt               DateTime?
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 
@@ -258,15 +391,25 @@ model User {
   quotationComments  QuotationComment[]
   quotationApprovalsRequested QuotationApproval[] @relation("QuotationApprovalRequestedBy")
   quotationApprovalsGiven     QuotationApproval[] @relation("QuotationApprovalApprovedBy")
+  userBranches      UserBranch[]
 
   // Expense relations
   submittedExpenses     ExpenseReport[] @relation("ExpenseSubmittedByUser")
   approvedExpenses      ExpenseReport[] @relation("ExpenseApprovedBy")
   approvalGivenExpenses ExpenseReport[] @relation("ExpenseApprovalTakenFrom")
+  createdPurchaseOrders PurchaseOrder[] @relation("PurchaseOrderCreatedByUser")
+  approvedPurchaseOrders PurchaseOrder[] @relation("PurchaseOrderApprovedBy")
+  leaveRequests         LeaveRequest[]  @relation("LeaveRequestedByUser")
+  leaveApprovals        LeaveRequest[]  @relation("LeaveApprovedByUser")
+  createdEnquiries      PurchaseEnquiry[] @relation("EnquiryCreatedByUser")
+  createdCustomerPos    CustomerPurchaseOrder[] @relation("CustomerPoCreatedByUser")
+  permissionOverrides   ActorPermissionOverride[]
 
   @@index([email])
   @@index([phone])
   @@index([role, isActive])
+  @@index([departmentId])
+  @@index([orgRoleId])
   @@map("users")
 }
 
@@ -289,14 +432,26 @@ model Technician {
   dob          DateTime? @db.Date // date of birth stored as DATE only, no timestamp
   isActive     Boolean   @default(true)
   tokenVersion Int       @default(0) // bump to invalidate JWTs without a blocklist
+  /// When true, tech can select "All branches" (company-wide records).
+  canViewAllBranches Boolean @default(false)
+  // TOTP MFA (authenticator apps). Secrets stored AES-GCM encrypted.
+  mfaEnabled                 Boolean   @default(false)
+  totpSecretEncrypted        String?
+  mfaPendingSecretEncrypted  String?
+  mfaBackupCodesJson         String?   // JSON array of bcrypt hashes
+  mfaEnabledAt               DateTime?
   joinDate     DateTime  @default(now())
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
   // Quotation access (opt-in). Create is always DRAFT-only via status machine.
+  // Prefer OrgRole + ActorPermissionOverride; these flags remain for backward compat / sync.
   quotationCanCreate Boolean @default(false)
   quotationCanEdit   Boolean @default(false)
   quotationCanExport Boolean @default(false)
+
+  orgRoleId String?
+  orgRole   OrgRole? @relation(fields: [orgRoleId], references: [id], onDelete: SetNull)
 
   assignedTickets   Ticket[]           @relation("TicketTechnician") // tickets assigned to this tech
   ticketAssignments TicketAssignment[]
@@ -309,11 +464,78 @@ model Technician {
   // Expense relation — technicians can submit expenses for their own account
   submittedExpenses ExpenseReport[] @relation("ExpenseSubmittedByTech")
   createdQuotations Quotation[] @relation("QuotationCreatedByTech")
+  technicianBranches TechnicianBranch[]
+  leaveRequests LeaveRequest[] @relation("LeaveRequestedByTech")
+  permissionOverrides ActorPermissionOverride[]
 
   @@index([email])
   @@index([phone])
   @@index([isActive])
+  @@index([orgRoleId])
   @@map("technicians")
+}
+
+// ─── Branch (company location) ────────────────────────────────────────────────
+model Branch {
+  id        String   @id @default(cuid())
+  name      String
+  code      String   @unique
+  city      String?
+  address   String?
+  phone     String?
+  isActive  Boolean  @default(true)
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userBranches           UserBranch[]
+  technicianBranches     TechnicianBranch[]
+  customers              Customer[]            @relation("CustomerHomeBranch")
+  tickets                Ticket[]
+  quotations             Quotation[]
+  expenseReports         ExpenseReport[]
+  clockLogs              ClockLog[]
+  inventoryBranchStocks  InventoryBranchStock[]
+  inventoryMovements     InventoryMovement[]
+  inventoryItemSerials   InventoryItemSerial[]
+  purchaseOrders         PurchaseOrder[]
+  purchaseEnquiries      PurchaseEnquiry[]
+  customerPurchaseOrders CustomerPurchaseOrder[]
+  leaveRequests          LeaveRequest[]
+
+  @@index([isActive])
+  @@index([isDefault])
+  @@map("branches")
+}
+
+model UserBranch {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  branchId  String
+  branch    Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, branchId])
+  @@index([userId])
+  @@index([branchId])
+  @@map("user_branches")
+}
+
+model TechnicianBranch {
+  id           String     @id @default(cuid())
+  technicianId String
+  technician   Technician @relation(fields: [technicianId], references: [id], onDelete: Cascade)
+  branchId     String
+  branch       Branch     @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  isPrimary    Boolean    @default(false)
+  createdAt    DateTime   @default(now())
+
+  @@unique([technicianId, branchId])
+  @@index([technicianId])
+  @@index([branchId])
+  @@map("technician_branches")
 }
 
 // ─── Clock Log ────────────────────────────────────────────────────────────────
@@ -331,9 +553,13 @@ model ClockLog {
   technician   Technician @relation(fields: [technicianId], references: [id], onDelete: Cascade)
   technicianId String
 
+  branchId String
+  branch   Branch @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
   @@unique([technicianId, date]) // one clock session per technician per day
   @@index([technicianId])
   @@index([technicianId, isOpen]) // fast lookup for "is this tech currently clocked in?"
+  @@index([branchId, date])
   @@map("clock_logs")
 }
 
@@ -407,6 +633,9 @@ model Customer {
   customerType   CustomerType @relation(fields: [customerTypeId], references: [id], onDelete: Restrict)
   customerTypeId String
 
+  homeBranchId String?
+  homeBranch   Branch? @relation("CustomerHomeBranch", fields: [homeBranchId], references: [id], onDelete: SetNull)
+
   // M2M product categories
   // Only valid when customerType.allowsProductCategory = true — app must enforce this
   productCategories ProductCategory[]
@@ -414,7 +643,8 @@ model Customer {
   tickets     Ticket[]
   warranties  Warranty[]
   quotations  Quotation[]
-  salesOrders SalesOrder[]
+  inventorySerials InventoryItemSerial[]
+  customerPurchaseOrders CustomerPurchaseOrder[]
 
   @@index([isActive, companyName])
   @@index([pocPhone])
@@ -423,6 +653,7 @@ model Customer {
   @@index([customerTypeId])
   @@index([portalAccessToken])
   @@index([gstNumber])
+  @@index([homeBranchId])
   @@map("customers")
 }
 
@@ -447,6 +678,7 @@ model ProductCategory {
   issueTypes IssueType[]
   warranties Warranty[]
   customers  Customer[] // back-relation for M2M with Customer; Prisma manages the join table
+  inventoryItems InventoryItem[]
 
   @@map("product_categories")
 }
@@ -545,6 +777,9 @@ model Warranty {
   createdByActorName String
   createdByActorType ActorType
 
+  inventorySerialId String?              @unique
+  inventorySerial   InventoryItemSerial? @relation(fields: [inventorySerialId], references: [id], onDelete: SetNull)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -636,6 +871,9 @@ model Ticket {
   closedByActorId   String?
   closedByActorType ActorType?
 
+  branchId String
+  branch   Branch @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   closedAt  DateTime? // null = ticket is still open
@@ -661,6 +899,8 @@ model Ticket {
   @@index([status, createdAt(sort: Desc)]) // dashboard: tickets by status, newest first
   @@index([technicianId, status, createdAt(sort: Desc)]) // tech workload view
   @@index([customerId, source, createdAt(sort: Desc)]) // customer ticket history
+  @@index([branchId, createdAt(sort: Desc)])
+  @@index([branchId, status, createdAt(sort: Desc)])
   @@map("tickets")
 }
 
@@ -866,6 +1106,9 @@ model ExpenseReport {
   submittedByActorName String
   submittedByActorType ActorType
 
+  branchId String
+  branch   Branch @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
   // Timestamps
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -881,6 +1124,8 @@ model ExpenseReport {
   @@index([status, createdAt(sort: Desc)])
   @@index([submittedByTechId, status])
   @@index([submittedByUserId, status])
+  @@index([branchId, createdAt(sort: Desc)])
+  @@index([branchId, status, createdAt(sort: Desc)])
   @@map("expense_reports")
 }
 
@@ -952,8 +1197,6 @@ model Quotation {
   sentAt            DateTime?
   emailSentTo       String?
 
-  salesOrder SalesOrder?
-
   isDeleted Boolean   @default(false)
   deletedAt DateTime?
 
@@ -963,11 +1206,16 @@ model Quotation {
   createdByTech     Technician? @relation("QuotationCreatedByTech", fields: [createdByTechId], references: [id], onDelete: SetNull)
   createdByActorName String?
 
+  branchId String
+  branch   Branch @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
   lineItems QuotationLineItem[]
   statusHistory QuotationStatusHistory[]
   comments      QuotationComment[]
   attachments   QuotationAttachment[]
   approvals     QuotationApproval[]
+  purchaseOrders PurchaseOrder[]
+  customerPurchaseOrders CustomerPurchaseOrder[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -980,6 +1228,8 @@ model Quotation {
   @@index([isDeleted, createdAt(sort: Desc)])
   @@index([createdByTechId])
   @@index([createdByUserId])
+  @@index([branchId, createdAt(sort: Desc)])
+  @@index([branchId, status, createdAt(sort: Desc)])
   @@map("quotations")
 }
 
@@ -1144,39 +1394,425 @@ model QuotationApproval {
   @@map("quotation_approvals")
 }
 
-model SalesOrder {
-  id        String @id @default(cuid())
-  orderNo   String @unique
-  quotationId String? @unique
-  quotation   Quotation? @relation(fields: [quotationId], references: [id], onDelete: SetNull)
+// ─── Inventory ────────────────────────────────────────────────────────────────
+model InventoryItem {
+  id                String   @id @default(cuid())
+  sku               String
+  name              String
+  description       String?
+  unit              String?
+  unitPrice         Decimal? @db.Decimal(12, 2)
+  reorderLevel      Decimal? @db.Decimal(12, 2)
+  productCategoryId String?
+  productCategory   ProductCategory? @relation(fields: [productCategoryId], references: [id], onDelete: SetNull)
+  isActive          Boolean  @default(true)
+  deletedAt         DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 
-  customerId String
-  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  serials      InventoryItemSerial[]
+  branchStocks InventoryBranchStock[]
+  movements    InventoryMovement[]
 
-  status     String   @default("OPEN")
-  orderDate  DateTime @db.Date
-  grandTotal Decimal  @db.Decimal(12, 2)
-  currency   String?  @default("INR")
+  @@index([sku])
+  @@index([isActive, name])
+  @@index([deletedAt])
+  @@index([productCategoryId])
+  @@map("inventory_items")
+}
 
-  lineItems SalesOrderLineItem[]
+model InventoryBranchStock {
+  id              String        @id @default(cuid())
+  inventoryItemId String
+  inventoryItem   InventoryItem @relation(fields: [inventoryItemId], references: [id], onDelete: Cascade)
+  branchId        String
+  branch          Branch        @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  quantity        Decimal       @default(0) @db.Decimal(12, 2)
+  updatedAt       DateTime      @updatedAt
+
+  @@unique([inventoryItemId, branchId])
+  @@index([branchId])
+  @@map("inventory_branch_stocks")
+}
+
+model InventoryMovement {
+  id              String                @id @default(cuid())
+  inventoryItemId String
+  inventoryItem   InventoryItem         @relation(fields: [inventoryItemId], references: [id], onDelete: Cascade)
+  branchId        String
+  branch          Branch                @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  type            InventoryMovementType
+  quantity        Decimal               @db.Decimal(12, 2)
+  balanceAfter    Decimal               @db.Decimal(12, 2)
+  reason          String?
+  referenceType   String?
+  referenceId     String?
+  createdByUserId String?
+  createdAt       DateTime              @default(now())
+
+  @@index([branchId, createdAt])
+  @@index([inventoryItemId, branchId, createdAt])
+  @@map("inventory_movements")
+}
+
+model InventoryItemSerial {
+  id              String                @id @default(cuid())
+  inventoryItemId String
+  inventoryItem   InventoryItem         @relation(fields: [inventoryItemId], references: [id], onDelete: Cascade)
+  branchId        String?
+  branch          Branch?               @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  serialNumber    String
+  status          InventorySerialStatus @default(IN_STOCK)
+  customerId      String?
+  customer        Customer?             @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  soldAt          DateTime?             @db.Date
+  deletedAt       DateTime?
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  warranty Warranty?
+
+  @@index([inventoryItemId])
+  @@index([serialNumber])
+  @@index([status])
+  @@index([customerId])
+  @@index([branchId, status])
+  @@index([deletedAt])
+  @@map("inventory_item_serials")
+}
+
+// ─── Vendor + Purchase Orders ─────────────────────────────────────────────────
+model Vendor {
+  id          String   @id @default(cuid())
+  name        String
+  code        String?
+  contactName String?
+  phone       String?
+  email       String?
+  gstNumber   String?
+  address     String?
+  city        String?
+  state       String?
+  pincode     String?
+  isActive    Boolean  @default(true)
+  deletedAt   DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  purchaseOrders PurchaseOrder[]
+  purchaseEnquiries PurchaseEnquiry[]
+
+  @@index([code])
+  @@index([isActive, name])
+  @@index([deletedAt])
+  @@map("vendors")
+}
+
+model PurchaseOrder {
+  id      String @id @default(cuid())
+  poNo    String @unique
+
+  branchId String
+  branch   Branch @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  vendorId String
+  vendor   Vendor @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+
+  sourceQuotationId String?
+  sourceQuotation   Quotation? @relation(fields: [sourceQuotationId], references: [id], onDelete: SetNull)
+
+  status     PurchaseOrderStatus @default(DRAFT)
+  issueDate  DateTime            @db.Date
+  validUntil DateTime            @db.Date
+
+  subtotal      Decimal @default(0) @db.Decimal(12, 2)
+  discountTotal Decimal @default(0) @db.Decimal(12, 2)
+  cgstAmount    Decimal @default(0) @db.Decimal(12, 2)
+  sgstAmount    Decimal @default(0) @db.Decimal(12, 2)
+  igstAmount    Decimal @default(0) @db.Decimal(12, 2)
+  taxTotal      Decimal @default(0) @db.Decimal(12, 2)
+  grandTotal    Decimal @default(0) @db.Decimal(12, 2)
+  placeOfSupply String?
+  isInterState  Boolean @default(false)
+
+  billingCompanyName String?
+  billingContactName String?
+  billingPhone       String?
+  billingAddress     String?
+  billingCity        String?
+  billingState       String?
+  billingPincode     String?
+  billingGstNumber   String?
+
+  shippingSameAsBilling Boolean @default(true)
+  shippingCompanyName   String?
+  shippingContactName   String?
+  shippingPhone         String?
+  shippingAddress       String?
+  shippingCity          String?
+  shippingState         String?
+  shippingPincode       String?
+  shippingGstNumber     String?
+
+  terms String?
+  notes String?
+
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime?
+
+  createdByUserId String?
+  createdByUser   User? @relation("PurchaseOrderCreatedByUser", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  approvedByUserId String?
+  approvedByUser   User? @relation("PurchaseOrderApprovedBy", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+  approvedAt DateTime?
+  receivedAt DateTime?
+
+  lineItems PurchaseOrderLineItem[]
+  convertedFromEnquiry PurchaseEnquiry? @relation("EnquiryConvertedPo")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@index([customerId])
-  @@map("sales_orders")
+  @@index([vendorId])
+  @@index([sourceQuotationId])
+  @@index([isDeleted])
+  @@index([isDeleted, branchId, status, issueDate])
+  @@index([branchId, status, issueDate])
+  @@index([branchId, createdAt(sort: Desc)])
+  @@map("purchase_orders")
 }
 
-model SalesOrderLineItem {
-  id           String     @id @default(cuid())
-  salesOrderId String
-  salesOrder   SalesOrder @relation(fields: [salesOrderId], references: [id], onDelete: Cascade)
-  sortOrder    Int        @default(0)
-  description  String
-  quantity     Decimal    @db.Decimal(12, 3)
-  unitPrice    Decimal    @db.Decimal(12, 2)
-  lineTotal    Decimal    @db.Decimal(12, 2)
+model PurchaseOrderLineItem {
+  id              String                @id @default(cuid())
+  purchaseOrderId String
+  purchaseOrder   PurchaseOrder         @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  sortOrder       Int                   @default(0)
+  lineType        PurchaseOrderLineType @default(PRODUCT)
+  description     String
+  sku             String?
+  uom             String?
+  hsnSac          String?
+  quantity        Decimal               @db.Decimal(10, 2)
+  unitPrice       Decimal               @db.Decimal(10, 2)
+  discountPercent Decimal               @default(0) @db.Decimal(5, 2)
+  taxableAmount   Decimal               @db.Decimal(12, 2)
+  gstRate         Decimal               @db.Decimal(5, 2)
+  cgst            Decimal               @default(0) @db.Decimal(12, 2)
+  sgst            Decimal               @default(0) @db.Decimal(12, 2)
+  igst            Decimal               @default(0) @db.Decimal(12, 2)
+  lineTotal       Decimal               @db.Decimal(12, 2)
+  warrantyMonths  Int?
+  warrantyNotes   String?
 
-  @@index([salesOrderId, sortOrder])
-  @@map("sales_order_line_items")
+  @@index([purchaseOrderId, sortOrder])
+  @@map("purchase_order_line_items")
+}
+
+// ─── Department / Org roles (chart RBAC) ───────────────────────────────────────
+
+model Department {
+  id        String   @id @default(cuid())
+  name      String
+  code      String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users User[]
+
+  @@index([isActive])
+  @@map("departments")
+}
+
+model OrgRole {
+  id          String          @id @default(cuid())
+  code        String          @unique
+  name        String
+  description String?
+  /// ADMIN = portal admins, TECHNICIAN = field techs, BOTH = either
+  audience    OrgRoleAudience @default(ADMIN)
+  isSystem    Boolean         @default(false)
+  isActive    Boolean         @default(true)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  permissions OrgRolePermission[]
+  users       User[]
+  technicians Technician[]
+
+  @@index([isActive])
+  @@index([audience, isActive])
+  @@map("org_roles")
+}
+
+model OrgRolePermission {
+  id         String    @id @default(cuid())
+  roleId     String
+  role       OrgRole   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  module     AppModule
+  canView    Boolean   @default(false)
+  canCreate  Boolean   @default(false)
+  canEdit    Boolean   @default(false)
+  canApprove Boolean   @default(false)
+  canDelete  Boolean   @default(false)
+
+  @@unique([roleId, module])
+  @@index([module])
+  @@map("org_role_permissions")
+}
+
+/// Per-person overrides on top of the assigned OrgRole group.
+/// Null action fields mean "inherit from role"; true/false force that action.
+model ActorPermissionOverride {
+  id     String    @id @default(cuid())
+  module AppModule
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  technicianId String?
+  technician   Technician? @relation(fields: [technicianId], references: [id], onDelete: Cascade)
+
+  /// When true, this module is fully denied regardless of role.
+  denyModule Boolean @default(false)
+
+  canView    Boolean?
+  canCreate  Boolean?
+  canEdit    Boolean?
+  canApprove Boolean?
+  canDelete  Boolean?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, module])
+  @@unique([technicianId, module])
+  @@index([userId])
+  @@index([technicianId])
+  @@map("actor_permission_overrides")
+}
+
+// ─── Purchase Enquiry (vendor RFQ) ─────────────────────────────────────────────
+
+model PurchaseEnquiry {
+  id     String @id @default(cuid())
+  enqNo  String @unique
+
+  branchId String
+  branch   Branch @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  vendorId String?
+  vendor   Vendor? @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+
+  status     PurchaseEnquiryStatus @default(DRAFT)
+  subject    String?
+  notes      String?
+  issueDate  DateTime              @db.Date
+  validUntil DateTime?             @db.Date
+
+  convertedPurchaseOrderId String? @unique
+  convertedPurchaseOrder   PurchaseOrder? @relation("EnquiryConvertedPo", fields: [convertedPurchaseOrderId], references: [id], onDelete: SetNull)
+
+  createdByUserId String?
+  createdByUser   User?   @relation("EnquiryCreatedByUser", fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  lineItems PurchaseEnquiryLineItem[]
+
+  @@index([branchId, status, issueDate])
+  @@index([isDeleted, branchId, status, issueDate])
+  @@index([vendorId])
+  @@index([isDeleted])
+  @@map("purchase_enquiries")
+}
+
+model PurchaseEnquiryLineItem {
+  id          String          @id @default(cuid())
+  enquiryId   String
+  enquiry     PurchaseEnquiry @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  sortOrder   Int             @default(0)
+  description String
+  sku         String?
+  uom         String?
+  quantity    Decimal         @db.Decimal(10, 2)
+  notes       String?
+
+  @@index([enquiryId, sortOrder])
+  @@map("purchase_enquiry_line_items")
+}
+
+// ─── Customer PO filing (Sales) ───────────────────────────────────────────────
+
+model CustomerPurchaseOrder {
+  id       String @id @default(cuid())
+  poNumber String
+
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+
+  branchId String
+  branch   Branch @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  quotationId String?
+  quotation   Quotation? @relation(fields: [quotationId], references: [id], onDelete: SetNull)
+
+  receivedDate DateTime         @db.Date
+  status       CustomerPoStatus @default(RECEIVED)
+  filePath     String?
+  fileName     String?
+  notes        String?
+
+  createdByUserId String?
+  createdByUser   User?   @relation("CustomerPoCreatedByUser", fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([branchId, receivedDate])
+  @@index([customerId])
+  @@index([quotationId])
+  @@index([isDeleted])
+  @@map("customer_purchase_orders")
+}
+
+// ─── Leave ────────────────────────────────────────────────────────────────────
+
+model LeaveRequest {
+  id String @id @default(cuid())
+
+  userId String?
+  user   User?   @relation("LeaveRequestedByUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  technicianId String?
+  technician   Technician? @relation("LeaveRequestedByTech", fields: [technicianId], references: [id], onDelete: Cascade)
+
+  branchId String?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+  leaveType LeaveType   @default(CASUAL)
+  status    LeaveStatus @default(PENDING)
+  startDate DateTime    @db.Date
+  endDate   DateTime    @db.Date
+  days      Decimal     @db.Decimal(5, 1)
+  reason    String?
+  reviewNotes String?
+
+  approvedByUserId String?
+  approvedByUser   User?     @relation("LeaveApprovedByUser", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+  reviewedAt       DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, startDate])
+  @@index([userId])
+  @@index([technicianId])
+  @@index([branchId])
+  @@map("leave_requests")
 }

@@ -1,7 +1,17 @@
+/**
+ * Quotation permissions — prefer OrgRole QUOTATIONS module grants.
+ * Legacy quotationCan* flags are a temporary fallback when grants are empty.
+ */
 import { Request, Response, NextFunction } from "express";
+import { AppModule } from "@prisma/client.ts";
 import { prisma } from "@/lib/prisma.mts";
 import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
+import {
+  loadPermissionsForActor,
+  type ModuleGrant,
+  type ModulePermissionsMap,
+} from "@/lib/module-permissions.mts";
 
 export type QuotationPermission =
   | "view"
@@ -20,9 +30,39 @@ export interface QuotationUserPerms {
   quotationCanExport: boolean;
   quotationCanDelete: boolean;
   quotationViewOnly: boolean;
+  /** True when resolved from OrgRole module grants. */
+  fromModuleGrants: boolean;
 }
 
-export async function loadQuotationPermsForActor(
+function grantHasAny(g: ModuleGrant | undefined): boolean {
+  if (!g) return false;
+  return g.canView || g.canCreate || g.canEdit || g.canApprove;
+}
+
+function fromModuleGrant(
+  grants: ModulePermissionsMap,
+  isSystemAdmin: boolean,
+  isTechnician: boolean,
+): QuotationUserPerms | null {
+  const g = grants[AppModule.QUOTATIONS];
+  if (!grantHasAny(g) && !isSystemAdmin) return null;
+  return {
+    isSystemAdmin,
+    isTechnician,
+    quotationCanCreate: Boolean(g?.canCreate),
+    quotationCanEdit: Boolean(g?.canEdit),
+    quotationCanApprove: Boolean(g?.canApprove),
+    // Export maps to view or edit per plan
+    quotationCanExport: Boolean(g?.canView || g?.canEdit),
+    quotationCanDelete: false,
+    quotationViewOnly: Boolean(
+      g?.canView && !g?.canCreate && !g?.canEdit && !g?.canApprove,
+    ),
+    fromModuleGrants: true,
+  };
+}
+
+async function loadLegacyFlags(
   actor: Pick<JWTPayload, "id" | "role">,
 ): Promise<QuotationUserPerms | null> {
   if (actor.role === "SUPER_ADMIN") {
@@ -39,7 +79,7 @@ export async function loadQuotationPermsForActor(
       },
     });
     if (!user) return null;
-    return { ...user, isTechnician: false };
+    return { ...user, isTechnician: false, fromModuleGrants: false };
   }
 
   if (actor.role === "TECHNICIAN") {
@@ -61,17 +101,39 @@ export async function loadQuotationPermsForActor(
       quotationCanExport: tech.quotationCanExport,
       quotationCanDelete: false,
       quotationViewOnly: false,
+      fromModuleGrants: false,
     };
   }
 
   return null;
 }
 
-/** @deprecated Prefer loadQuotationPermsForActor — kept for callers that only have user id (admin). */
+export async function loadQuotationPermsForActor(
+  actor: Pick<JWTPayload, "id" | "role"> & { isSystemAdmin?: boolean },
+): Promise<QuotationUserPerms | null> {
+  const grants = await loadPermissionsForActor(actor as JWTPayload);
+  const isSystemAdmin = Boolean(actor.isSystemAdmin);
+
+  const fromGrants = fromModuleGrant(
+    grants,
+    isSystemAdmin,
+    actor.role === "TECHNICIAN",
+  );
+  if (fromGrants) return fromGrants;
+
+  // Temporary fallback: legacy boolean flags when module grants are empty
+  return loadLegacyFlags(actor);
+}
+
+/** @deprecated Prefer loadQuotationPermsForActor */
 export async function loadQuotationPerms(
   userId: string,
 ): Promise<QuotationUserPerms | null> {
-  return loadQuotationPermsForActor({ id: userId, role: "SUPER_ADMIN" });
+  return loadQuotationPermsForActor({
+    id: userId,
+    role: "SUPER_ADMIN",
+    isSystemAdmin: undefined,
+  });
 }
 
 export function hasQuotationPermission(
@@ -79,6 +141,31 @@ export function hasQuotationPermission(
   permission: QuotationPermission,
 ): boolean {
   if (perms.isSystemAdmin) return true;
+
+  if (perms.fromModuleGrants) {
+    switch (permission) {
+      case "view":
+        return (
+          perms.quotationCanCreate ||
+          perms.quotationCanEdit ||
+          perms.quotationCanApprove ||
+          perms.quotationCanExport ||
+          perms.quotationViewOnly
+        );
+      case "create":
+        return perms.quotationCanCreate;
+      case "edit":
+        return perms.quotationCanEdit;
+      case "approve":
+        return perms.quotationCanApprove;
+      case "export":
+        return perms.quotationCanExport;
+      case "delete":
+        return false;
+      default:
+        return false;
+    }
+  }
 
   if (perms.isTechnician) {
     const hasAnyAccess =
@@ -119,7 +206,6 @@ export function hasQuotationPermission(
     case "export":
       return perms.quotationCanExport;
     case "delete":
-      // Quotation delete is system-admin only (quotationCanDelete flag is ignored).
       return false;
     default:
       return false;

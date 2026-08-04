@@ -112,6 +112,14 @@ export interface IQuotation {
 
   customerId: string;
 
+  branchId: string;
+
+  branch?: {
+    id: string;
+    name: string;
+    code: string | null;
+  } | null;
+
   customer: {
 
     id: string;
@@ -248,6 +256,7 @@ export interface QuotationFilters {
   createdByTechId?: string;
   dateFrom?: Date;
   dateTo?: Date;
+  branchId?: string | { in: string[] };
 }
 
 

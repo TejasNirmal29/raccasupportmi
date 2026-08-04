@@ -38,30 +38,50 @@ class CustomerController {
   // ── Handlers ──────────────────────────────────────────────────────────────
 
   search = async (req: Request, res: Response): Promise<void> => {
-    const { q, limit } = (req as any).parsedQuery as CustomerSearchQueryDtoType;
-    const results = await customerService.searchCustomers(q, limit);
+    const { q, limit, branchId } = (req as any)
+      .parsedQuery as CustomerSearchQueryDtoType;
+    const results = await customerService.searchCustomers(
+      q,
+      limit,
+      (req as AuthRequest).user,
+      branchId,
+    );
     HttpResponse.ok(res, results, "Customer search results");
   };
 
   // Technician-lite search: return only id + companyName
   searchLite = async (req: Request, res: Response): Promise<void> => {
-    const { q, limit } = (req as any).parsedQuery as CustomerSearchQueryDtoType;
-    const results = await customerService.searchCustomersLite(q, limit);
+    const { q, limit, branchId } = (req as any)
+      .parsedQuery as CustomerSearchQueryDtoType;
+    const results = await customerService.searchCustomersLite(
+      q,
+      limit,
+      (req as AuthRequest).user,
+      branchId,
+    );
     HttpResponse.ok(res, results, "Customer search results (lite)");
   };
 
   getAllCustomers = async (req: Request, res: Response): Promise<void> => {
-    const result = await customerService.getAllCustomers(this.query(req));
+    const result = await customerService.getAllCustomers(
+      this.query(req),
+      (req as AuthRequest).user,
+    );
     HttpResponse.ok(res, result, "Customers fetched successfully");
   };
 
-  getCustomerOptions = async (_req: Request, res: Response): Promise<void> => {
-    const options = await customerService.getCustomerOptions();
+  getCustomerOptions = async (req: Request, res: Response): Promise<void> => {
+    const options = await customerService.getCustomerOptions(
+      (req as AuthRequest).user,
+    );
     HttpResponse.ok(res, options, "Customer options fetched successfully");
   };
 
   getCustomerById = async (req: Request, res: Response): Promise<void> => {
-    const customer = await customerService.getCustomerById(this.id(req));
+    const customer = await customerService.getCustomerById(
+      this.id(req),
+      (req as AuthRequest).user,
+    );
     HttpResponse.ok(res, customer, "Customer fetched successfully");
   };
 
@@ -97,6 +117,7 @@ class CustomerController {
   exportCustomersExcel = async (req: Request, res: Response): Promise<void> => {
     const customers = await customerService.exportAllCustomers(
       req.query as any,
+      (req as AuthRequest).user,
     );
     const buffer =
       await customerExportService.exportCustomersToExcel(customers); // ← await
@@ -117,6 +138,7 @@ class CustomerController {
   exportCustomersCsv = async (req: Request, res: Response): Promise<void> => {
     const customers = await customerService.exportAllCustomers(
       req.query as any,
+      (req as AuthRequest).user,
     );
     const csv = customerExportService.exportCustomersToCsv(customers);
 
@@ -133,6 +155,7 @@ class CustomerController {
   exportCustomersPdf = async (req: Request, res: Response): Promise<void> => {
     const customers = await customerService.exportAllCustomers(
       req.query as any,
+      (req as AuthRequest).user,
     );
     const buffer = await customerExportService.exportCustomersToPdf(customers); // ← await
 

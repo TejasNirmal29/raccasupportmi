@@ -12,7 +12,9 @@ function todayPrefix(): string {
 
 // Distinct advisory lock keys (must not collide with ticket lock 1001).
 const QUOTATION_COUNTER_LOCK = 2001;
-const SALES_ORDER_COUNTER_LOCK = 2002;
+const PURCHASE_ORDER_COUNTER_LOCK = 2003;
+const VENDOR_COUNTER_LOCK = 2004;
+const ENQUIRY_COUNTER_LOCK = 2005;
 
 // ── Ticket number ─────────────────────────────────────────────────────────────
 
@@ -57,9 +59,23 @@ export async function generateQuoteNo(
   return `QUO-${String(n).padStart(4, "0")}`;
 }
 
-export async function generateSalesOrderNo(
+export async function generatePurchaseOrderNo(
   tx: Prisma.TransactionClient,
 ): Promise<string> {
-  const n = await nextIdCounter(tx, "SO", SALES_ORDER_COUNTER_LOCK);
-  return `SO-${String(n).padStart(4, "0")}`;
+  const n = await nextIdCounter(tx, "PO", PURCHASE_ORDER_COUNTER_LOCK);
+  return `PO-${String(n).padStart(4, "0")}`;
+}
+
+export async function generateVendorCode(
+  tx: Prisma.TransactionClient,
+): Promise<string> {
+  const n = await nextIdCounter(tx, "VEN", VENDOR_COUNTER_LOCK);
+  return `VEN-${String(n).padStart(4, "0")}`;
+}
+
+export async function generateEnquiryNo(
+  tx: Prisma.TransactionClient,
+): Promise<string> {
+  const n = await nextIdCounter(tx, "ENQ", ENQUIRY_COUNTER_LOCK);
+  return `ENQ-${String(n).padStart(4, "0")}`;
 }

@@ -2,13 +2,14 @@ import { prisma } from "@/lib/prisma.mts";
 import BcryptService from "@/lib/brcypt.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import AuditService from "@/utils/audit.service.mts";
-import { AuditAction, ActorType } from "@prisma/client.ts";
+import { AuditAction, ActorType, OrgRoleAudience } from "@prisma/client.ts";
 import technicianRepository from "./repository.mts";
 import type {
   CreateTechnicianDtoType,
   UpdateTechnicianDtoType,
   UpdateTechnicianProfileDtoType,
   TechnicianListQueryDtoType,
+  TechnicianOptionsQueryDtoType,
   BulkCreateTechnicianDtoType,
   BulkSendCredentialsDtoType,
 } from "./dto.mts";
@@ -16,18 +17,97 @@ import type { JWTPayload } from "@/lib/jwt.mts";
 import type { ITechnician, TechnicianFilters } from "./interface.mts";
 import { Prisma } from "@prisma/client.ts";
 import MailService from "@/utils/mailer.mts";
+import {
+  ensureTechnicianPrimaryBranch,
+  resolveBranchFilter,
+  resolveCreateBranchId,
+  canViewAllBranches,
+  getUserBranchIds,
+  getTechnicianBranchIds,
+} from "@/lib/branch-scope.mts";
+import {
+  quotationFlagsFromGrants,
+  resolveTechnicianPermissions,
+} from "@/lib/module-permissions.mts";
+
+async function syncQuotationFlagsFromRole(technicianId: string) {
+  const resolved = await resolveTechnicianPermissions(technicianId);
+  const flags = quotationFlagsFromGrants(resolved.grants);
+  await prisma.technician.update({
+    where: { id: technicianId },
+    data: flags,
+  });
+  return flags;
+}
+
+/** Ensure assigned role is for technicians (TECHNICIAN or BOTH). */
+async function assertAssignableTechnicianRole(orgRoleId: string) {
+  const role = await prisma.orgRole.findFirst({
+    where: { id: orgRoleId, isActive: true },
+    select: { id: true, audience: true, name: true },
+  });
+  if (!role) throw new AppError("Org role not found or inactive", 404);
+  if (
+    role.audience !== OrgRoleAudience.TECHNICIAN &&
+    role.audience !== OrgRoleAudience.BOTH
+  ) {
+    throw new AppError(
+      `Role "${role.name}" is an admin role and cannot be assigned to technicians`,
+      400,
+    );
+  }
+  return role;
+}
+
+function applyBranchFilter(
+  filters: TechnicianFilters,
+  branchFilter: Awaited<ReturnType<typeof resolveBranchFilter>>,
+): TechnicianFilters {
+  if (!("branchId" in branchFilter)) return filters;
+  return { ...filters, branchId: branchFilter.branchId };
+}
 
 class TechnicianService {
-  async getOptions() {
-    return technicianRepository.getOptions();
-  }
-  async getAll(query: TechnicianListQueryDtoType) {
-    return technicianRepository.findAll(query);
+  async getOptions(query: TechnicianOptionsQueryDtoType, actor: JWTPayload) {
+    const branchFilter = await resolveBranchFilter(actor, query.branchId);
+    const branchId =
+      "branchId" in branchFilter ? branchFilter.branchId : undefined;
+    return technicianRepository.getOptions(branchId);
   }
 
-  async getById(id: string) {
+  async getAll(query: TechnicianListQueryDtoType, actor: JWTPayload) {
+    const branchFilter = await resolveBranchFilter(actor, query.branchId);
+    const { branchId: _ignored, ...rest } = query;
+    return technicianRepository.findAll(applyBranchFilter(rest, branchFilter));
+  }
+
+  async getById(id: string, actor?: JWTPayload) {
     const tech = await technicianRepository.findById(id);
     if (!tech) throw new AppError("Technician not found", 404);
+
+    if (actor?.role === "SUPER_ADMIN") {
+      const viewAll = await canViewAllBranches(actor);
+      if (!viewAll) {
+        const allowed = await getUserBranchIds(actor.id);
+        const techBranchIds = (tech.branches ?? []).map((b) => b.id);
+        if (!techBranchIds.some((bid) => allowed.includes(bid))) {
+          throw new AppError("Technician not found", 404);
+        }
+      }
+    } else if (actor?.role === "TECHNICIAN") {
+      // Self always allowed; others only if they share a branch
+      if (actor.id !== id) {
+        const myBranches = await getTechnicianBranchIds(actor.id);
+        const theirBranches = (tech.branches ?? []).map((b) => b.id);
+        if (
+          !myBranches.length ||
+          !theirBranches.some((bid) => myBranches.includes(bid))
+        ) {
+          throw new AppError("Technician not found", 404);
+        }
+      }
+    }
+
     return tech;
   }
 
@@ -37,6 +117,15 @@ class TechnicianService {
       dto.phone,
     );
     if (exists) throw new AppError("Email or phone already in use", 409);
+    if (dto.orgRoleId) {
+      await assertAssignableTechnicianRole(dto.orgRoleId);
+    }
+    if (dto.canViewAllBranches && !actor.isSystemAdmin) {
+      throw new AppError(
+        "Only system administrators can grant company-wide branch access",
+        403,
+      );
+    }
     const passwordHash = await BcryptService.hashPassword(dto.password);
 
     const tech = await prisma.$transaction(async (tx) => {
@@ -63,9 +152,39 @@ class TechnicianService {
           quotationCanCreate: dto.quotationCanCreate ?? false,
           quotationCanEdit: dto.quotationCanEdit ?? false,
           quotationCanExport: dto.quotationCanExport ?? false,
+          canViewAllBranches: dto.canViewAllBranches ?? false,
+          ...(dto.orgRoleId
+            ? { orgRole: { connect: { id: dto.orgRoleId } } }
+            : {}),
         },
       });
     });
+
+    let branchIds = dto.branchIds?.length ? [...dto.branchIds] : null;
+    if (dto.canViewAllBranches) {
+      // Company-wide: still need at least a primary membership for creates
+      if (!branchIds) {
+        const fallback = await resolveCreateBranchId(actor, null);
+        branchIds = [fallback];
+      }
+    } else if (!branchIds) {
+      const fallback = await resolveCreateBranchId(actor, null);
+      branchIds = [fallback];
+    } else {
+      // Validate each branch is accessible
+      for (const bid of branchIds) {
+        await resolveCreateBranchId(actor, bid);
+      }
+    }
+    const primary =
+      dto.primaryBranchId && branchIds.includes(dto.primaryBranchId)
+        ? dto.primaryBranchId
+        : branchIds[0];
+    await ensureTechnicianPrimaryBranch(tech.id, branchIds, primary);
+
+    if (dto.orgRoleId) {
+      await syncQuotationFlagsFromRole(tech.id);
+    }
 
     void AuditService.log({
       action: AuditAction.TECHNICIAN_CREATED,
@@ -73,11 +192,16 @@ class TechnicianService {
       entityId: tech.id,
       actorName: actor.name,
       actorType: ActorType.USER,
-      detail: { techId: tech.techId, email: tech.email },
+      detail: {
+        techId: tech.techId,
+        email: tech.email,
+        branchIds,
+        orgRoleId: dto.orgRoleId ?? null,
+      },
       ipAddress: ip,
     }).catch(console.error);
 
-    return tech;
+    return technicianRepository.findById(tech.id);
   }
 
   async update(
@@ -86,7 +210,18 @@ class TechnicianService {
     actor: JWTPayload,
     ip?: string,
   ) {
-    await this.getById(id);
+    await this.getById(id, actor);
+
+    if (dto.orgRoleId) {
+      await assertAssignableTechnicianRole(dto.orgRoleId);
+    }
+
+    if (dto.canViewAllBranches !== undefined && !actor.isSystemAdmin) {
+      throw new AppError(
+        "Only system administrators can change company-wide branch access",
+        403,
+      );
+    }
 
     if (dto.email || dto.phone) {
       const conflict = await technicianRepository.findByEmailOrPhone(
@@ -115,6 +250,14 @@ class TechnicianService {
       ...(dto.quotationCanExport !== undefined && {
         quotationCanExport: dto.quotationCanExport,
       }),
+      ...(dto.orgRoleId !== undefined && {
+        orgRole: dto.orgRoleId
+          ? { connect: { id: dto.orgRoleId } }
+          : { disconnect: true },
+      }),
+      ...(dto.canViewAllBranches !== undefined && {
+        canViewAllBranches: dto.canViewAllBranches,
+      }),
     };
 
     if (dto.password) {
@@ -126,12 +269,32 @@ class TechnicianService {
     const privilegeChanged =
       dto.quotationCanCreate !== undefined ||
       dto.quotationCanEdit !== undefined ||
-      dto.quotationCanExport !== undefined;
+      dto.quotationCanExport !== undefined ||
+      dto.orgRoleId !== undefined ||
+      dto.canViewAllBranches !== undefined;
     if (privilegeChanged) {
       updateData.tokenVersion = { increment: 1 };
     }
 
     const updated = await technicianRepository.update(id, updateData);
+
+    if (dto.orgRoleId !== undefined) {
+      await syncQuotationFlagsFromRole(id);
+    }
+
+    if (dto.branchIds?.length) {
+      if (actor.role !== "SUPER_ADMIN") {
+        throw new AppError(
+          "Only administrators can update technician branch memberships",
+          403,
+        );
+      }
+      await ensureTechnicianPrimaryBranch(
+        id,
+        dto.branchIds,
+        dto.primaryBranchId ?? dto.branchIds[0],
+      );
+    }
 
     void AuditService.log({
       action: AuditAction.TECHNICIAN_UPDATED,
@@ -143,7 +306,9 @@ class TechnicianService {
       ipAddress: ip,
     }).catch(console.error);
 
-    return updated;
+    return dto.orgRoleId !== undefined
+      ? technicianRepository.findById(id)
+      : updated;
   }
 
   async updateProfile(
@@ -197,7 +362,7 @@ class TechnicianService {
   }
 
   async delete(id: string, actor: JWTPayload, ip?: string) {
-    await this.getById(id); // 404 guard
+    await this.getById(id, actor); // 404 / access guard
 
     const activeTickets = await technicianRepository.countActiveTickets(id);
     if (activeTickets > 0) {
@@ -296,6 +461,27 @@ class TechnicianService {
 
     const result = await technicianRepository.bulkCreate(records);
 
+    // Assign branch memberships (payload branches or actor create-context branch)
+    const created = await technicianRepository.findIdsByEmails(emails);
+    const fallbackBranchId = await resolveCreateBranchId(actor, null);
+    const byEmail = new Map(dto.technicians.map((t) => [t.email, t]));
+    for (const row of created) {
+      const src = byEmail.get(row.email);
+      let branchIds = src?.branchIds?.length ? [...src.branchIds] : null;
+      if (!branchIds) {
+        branchIds = [fallbackBranchId];
+      } else {
+        for (const bid of branchIds) {
+          await resolveCreateBranchId(actor, bid);
+        }
+      }
+      const primary =
+        src?.primaryBranchId && branchIds.includes(src.primaryBranchId)
+          ? src.primaryBranchId
+          : branchIds[0];
+      await ensureTechnicianPrimaryBranch(row.id, branchIds, primary);
+    }
+
     void AuditService.log({
       action: AuditAction.TECHNICIAN_CREATED,
       entityType: "Technician",
@@ -371,17 +557,24 @@ class TechnicianService {
 
   // ─── Export all technicians ──────────────────────────────────────────────────
   async exportAllTechnicians(
-    filters?: Omit<TechnicianFilters, "page" | "limit">,
+    filters: Omit<TechnicianListQueryDtoType, "page" | "limit"> | undefined,
+    actor: JWTPayload,
   ): Promise<ITechnician[]> {
-    const { search, city, isActive } = filters ?? {};
+    const branchFilter = await resolveBranchFilter(actor, filters?.branchId);
+    const { branchId: _ignored, ...rest } = filters ?? {};
     return technicianRepository
-      .findAll({
-        page: 1,
-        limit: 999999,
-        ...(search !== undefined && { search }),
-        ...(city !== undefined && { city }),
-        ...(isActive !== undefined && { isActive }),
-      })
+      .findAll(
+        applyBranchFilter(
+          {
+            page: 1,
+            limit: 999999,
+            ...(rest.search !== undefined && { search: rest.search }),
+            ...(rest.city !== undefined && { city: rest.city }),
+            ...(rest.isActive !== undefined && { isActive: rest.isActive }),
+          },
+          branchFilter,
+        ),
+      )
       .then((result) => result.data);
   }
 }

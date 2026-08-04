@@ -21,6 +21,11 @@ import type {
   WarrantyListQueryDtoType,
 } from "./dto.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
+import {
+  assertUserCanAccessBranch,
+  canViewAllBranches,
+  resolveHomeBranchFilter,
+} from "@/lib/branch-scope.mts";
 
 function computeExpiresAt(start: Date, years: number, months: number): Date {
   const d = new Date(start);
@@ -36,18 +41,60 @@ class WarrantyService {
     return w;
   }
 
-  async getAll(q: WarrantyListQueryDtoType): Promise<PaginatedWarranties> {
-    return warrantyRepository.findAll(q);
+  private async assertCanAccessWarranty(
+    warranty: IWarranty,
+    actor: JWTPayload,
+  ): Promise<void> {
+    if (await canViewAllBranches(actor)) return;
+    const homeBranchId = warranty.customer?.homeBranchId;
+    if (!homeBranchId) {
+      throw new AppError("Warranty not found", 404);
+    }
+    await assertUserCanAccessBranch(actor, homeBranchId);
   }
 
-  async getById(id: string): Promise<IWarranty> {
-    return this.ensureExists(id);
+  private async assertCanAccessCustomerId(
+    customerId: string,
+    actor: JWTPayload,
+  ): Promise<void> {
+    if (await canViewAllBranches(actor)) return;
+    const customer = await prisma.customer.findUnique({
+      where: { id: customerId },
+      select: { homeBranchId: true },
+    });
+    if (!customer) throw new AppError("Customer not found", 404);
+    if (!customer.homeBranchId) {
+      throw new AppError("You do not have access to this customer", 403);
+    }
+    await assertUserCanAccessBranch(actor, customer.homeBranchId);
+  }
+
+  async getAll(
+    q: WarrantyListQueryDtoType,
+    actor: JWTPayload,
+  ): Promise<PaginatedWarranties> {
+    const homeBranchFilter = await resolveHomeBranchFilter(actor, q.branchId);
+    const { branchId: _ignored, ...rest } = q;
+    return warrantyRepository.findAll({
+      ...rest,
+      homeBranchFilter,
+    });
+  }
+
+  async getById(id: string, actor: JWTPayload): Promise<IWarranty> {
+    const w = await this.ensureExists(id);
+    await this.assertCanAccessWarranty(w, actor);
+    return w;
   }
 
   async lookup(
     serialNumber: string,
     customerId: string,
+    actor?: JWTPayload,
   ): Promise<WarrantyLookupResult | null> {
+    if (actor) {
+      await this.assertCanAccessCustomerId(customerId, actor);
+    }
     return warrantyRepository.lookupBySerial(serialNumber, customerId);
   }
 
@@ -95,6 +142,8 @@ class WarrantyService {
     actorType: ActorType,
     ip?: string,
   ): Promise<IWarranty> {
+    await this.assertCanAccessCustomerId(dto.customerId, actor);
+
     if (
       await warrantyRepository.existsBySerialAndCustomer(
         dto.serialNumber,
@@ -171,6 +220,7 @@ class WarrantyService {
     ip?: string,
   ): Promise<IWarranty> {
     const existing = await this.ensureExists(id);
+    await this.assertCanAccessWarranty(existing, actor);
 
     const startDate = dto.startDate ?? existing.startDate;
     const years = dto.periodYears ?? existing.periodYears;
@@ -211,6 +261,7 @@ class WarrantyService {
     ip?: string,
   ): Promise<void> {
     const existing = await this.ensureExists(id);
+    await this.assertCanAccessWarranty(existing, actor);
 
     const linked = await warrantyRepository.countLinkedTickets(id);
     if (linked > 0)
@@ -239,12 +290,15 @@ class WarrantyService {
       ipAddress: ip,
     }).catch(console.error);
   }
+
   async getWarrantyDetail(
     id: string,
     ticketPage: number,
     ticketLimit: number,
+    actor: JWTPayload,
   ): Promise<{ warranty: IWarranty; tickets: any }> {
     const warranty = await this.ensureExists(id);
+    await this.assertCanAccessWarranty(warranty, actor);
     const tickets = await warrantyRepository.findLinkedTickets(
       id,
       ticketPage,
@@ -255,13 +309,20 @@ class WarrantyService {
 
   // ─── Export all warranties ───────────────────────────────────────────────────
   async exportAllWarranties(
-    filters?: Omit<WarrantyFilters, "page" | "limit">,
+    filters: Omit<WarrantyListQueryDtoType, "page" | "limit"> | undefined,
+    actor: JWTPayload,
   ): Promise<IWarranty[]> {
+    const homeBranchFilter = await resolveHomeBranchFilter(
+      actor,
+      filters?.branchId,
+    );
+    const { branchId: _ignored, ...rest } = filters ?? {};
     return warrantyRepository
       .findAll({
         page: 1,
         limit: 999999,
-        ...filters,
+        ...rest,
+        homeBranchFilter,
       })
       .then((result) => result.data);
   }

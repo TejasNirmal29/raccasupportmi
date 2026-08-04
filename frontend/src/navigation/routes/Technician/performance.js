@@ -1,4 +1,4 @@
-import { lazy } from "react";
+import { lazyPage as lazy } from "./../../lazyPage.js";
 import Constants from "@constants";
 
 const technicianPerformanceRoutes = [
@@ -7,6 +7,8 @@ const technicianPerformanceRoutes = [
     component: lazy(() => import("@views/Technician/Performance")),
     protected: true,
     role: Constants.Role.TECHNICIAN,
+    module: "PERFORMANCE",
+    moduleAction: "view",
   },
 ];
 

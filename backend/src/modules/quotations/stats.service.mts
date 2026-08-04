@@ -5,6 +5,7 @@ export interface QuotationStatsQuery {
   dateFrom?: Date;
   dateTo?: Date;
   createdByTechId?: string;
+  branchId?: string | { in: string[] };
 }
 
 export interface QuotationStats {
@@ -46,10 +47,14 @@ class QuotationStatsService {
       isDeleted: false;
       issueDate?: { gte?: Date; lte?: Date };
       createdByTechId?: string;
+      branchId?: string | { in: string[] };
     } = { isDeleted: false };
 
     if (query.createdByTechId) {
       where.createdByTechId = query.createdByTechId;
+    }
+    if (query.branchId) {
+      where.branchId = query.branchId;
     }
 
     if (query.dateFrom || query.dateTo) {
@@ -77,6 +82,7 @@ class QuotationStatsService {
             ...(where.createdByTechId
               ? { createdByTechId: where.createdByTechId }
               : {}),
+            ...(where.branchId ? { branchId: where.branchId } : {}),
             ...(where.issueDate ? { issueDate: where.issueDate } : {}),
           },
         },

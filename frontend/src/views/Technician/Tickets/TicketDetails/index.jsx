@@ -645,7 +645,6 @@ export default function TechnicianTicketView() {
                         style={{ borderRadius: 20, fontSize: 11, margin: 0 }}
                       >
                         {ticket.jobType?.name}
-                        {console.log(ticket.jobType)}
                         {ticket.jobType?.isOther && ticket.otherJobType
                           ? `: ${ticket.otherJobType}`
                           : null}

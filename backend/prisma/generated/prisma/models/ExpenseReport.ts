@@ -55,6 +55,7 @@ export type ExpenseReportMinAggregateOutputType = {
   submittedByTechId: string | null
   submittedByActorName: string | null
   submittedByActorType: $Enums.ActorType | null
+  branchId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -80,6 +81,7 @@ export type ExpenseReportMaxAggregateOutputType = {
   submittedByTechId: string | null
   submittedByActorName: string | null
   submittedByActorType: $Enums.ActorType | null
+  branchId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -106,6 +108,7 @@ export type ExpenseReportCountAggregateOutputType = {
   submittedByTechId: number
   submittedByActorName: number
   submittedByActorType: number
+  branchId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -141,6 +144,7 @@ export type ExpenseReportMinAggregateInputType = {
   submittedByTechId?: true
   submittedByActorName?: true
   submittedByActorType?: true
+  branchId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -166,6 +170,7 @@ export type ExpenseReportMaxAggregateInputType = {
   submittedByTechId?: true
   submittedByActorName?: true
   submittedByActorType?: true
+  branchId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -192,6 +197,7 @@ export type ExpenseReportCountAggregateInputType = {
   submittedByTechId?: true
   submittedByActorName?: true
   submittedByActorType?: true
+  branchId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -305,6 +311,7 @@ export type ExpenseReportGroupByOutputType = {
   submittedByTechId: string | null
   submittedByActorName: string
   submittedByActorType: $Enums.ActorType
+  branchId: string
   createdAt: Date
   updatedAt: Date
   _count: ExpenseReportCountAggregateOutputType | null
@@ -354,12 +361,14 @@ export type ExpenseReportWhereInput = {
   submittedByTechId?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   submittedByActorName?: Prisma.StringFilter<"ExpenseReport"> | string
   submittedByActorType?: Prisma.EnumActorTypeFilter<"ExpenseReport"> | $Enums.ActorType
+  branchId?: Prisma.StringFilter<"ExpenseReport"> | string
   createdAt?: Prisma.DateTimeFilter<"ExpenseReport"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ExpenseReport"> | Date | string
   approvalTakenFrom?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   approvedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   submittedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   submittedByTech?: Prisma.XOR<Prisma.TechnicianNullableScalarRelationFilter, Prisma.TechnicianWhereInput> | null
+  branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
 }
 
 export type ExpenseReportOrderByWithRelationInput = {
@@ -384,12 +393,14 @@ export type ExpenseReportOrderByWithRelationInput = {
   submittedByTechId?: Prisma.SortOrderInput | Prisma.SortOrder
   submittedByActorName?: Prisma.SortOrder
   submittedByActorType?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   approvalTakenFrom?: Prisma.UserOrderByWithRelationInput
   approvedBy?: Prisma.UserOrderByWithRelationInput
   submittedByUser?: Prisma.UserOrderByWithRelationInput
   submittedByTech?: Prisma.TechnicianOrderByWithRelationInput
+  branch?: Prisma.BranchOrderByWithRelationInput
 }
 
 export type ExpenseReportWhereUniqueInput = Prisma.AtLeast<{
@@ -417,12 +428,14 @@ export type ExpenseReportWhereUniqueInput = Prisma.AtLeast<{
   submittedByTechId?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   submittedByActorName?: Prisma.StringFilter<"ExpenseReport"> | string
   submittedByActorType?: Prisma.EnumActorTypeFilter<"ExpenseReport"> | $Enums.ActorType
+  branchId?: Prisma.StringFilter<"ExpenseReport"> | string
   createdAt?: Prisma.DateTimeFilter<"ExpenseReport"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ExpenseReport"> | Date | string
   approvalTakenFrom?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   approvedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   submittedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   submittedByTech?: Prisma.XOR<Prisma.TechnicianNullableScalarRelationFilter, Prisma.TechnicianWhereInput> | null
+  branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
 }, "id">
 
 export type ExpenseReportOrderByWithAggregationInput = {
@@ -447,6 +460,7 @@ export type ExpenseReportOrderByWithAggregationInput = {
   submittedByTechId?: Prisma.SortOrderInput | Prisma.SortOrder
   submittedByActorName?: Prisma.SortOrder
   submittedByActorType?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ExpenseReportCountOrderByAggregateInput
@@ -481,6 +495,7 @@ export type ExpenseReportScalarWhereWithAggregatesInput = {
   submittedByTechId?: Prisma.StringNullableWithAggregatesFilter<"ExpenseReport"> | string | null
   submittedByActorName?: Prisma.StringWithAggregatesFilter<"ExpenseReport"> | string
   submittedByActorType?: Prisma.EnumActorTypeWithAggregatesFilter<"ExpenseReport"> | $Enums.ActorType
+  branchId?: Prisma.StringWithAggregatesFilter<"ExpenseReport"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ExpenseReport"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ExpenseReport"> | Date | string
 }
@@ -509,6 +524,7 @@ export type ExpenseReportCreateInput = {
   approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedExpensesInput
   submittedByUser?: Prisma.UserCreateNestedOneWithoutSubmittedExpensesInput
   submittedByTech?: Prisma.TechnicianCreateNestedOneWithoutSubmittedExpensesInput
+  branch: Prisma.BranchCreateNestedOneWithoutExpenseReportsInput
 }
 
 export type ExpenseReportUncheckedCreateInput = {
@@ -533,6 +549,7 @@ export type ExpenseReportUncheckedCreateInput = {
   submittedByTechId?: string | null
   submittedByActorName: string
   submittedByActorType: $Enums.ActorType
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -561,6 +578,7 @@ export type ExpenseReportUpdateInput = {
   approvedBy?: Prisma.UserUpdateOneWithoutApprovedExpensesNestedInput
   submittedByUser?: Prisma.UserUpdateOneWithoutSubmittedExpensesNestedInput
   submittedByTech?: Prisma.TechnicianUpdateOneWithoutSubmittedExpensesNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutExpenseReportsNestedInput
 }
 
 export type ExpenseReportUncheckedUpdateInput = {
@@ -585,6 +603,7 @@ export type ExpenseReportUncheckedUpdateInput = {
   submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -611,6 +630,7 @@ export type ExpenseReportCreateManyInput = {
   submittedByTechId?: string | null
   submittedByActorName: string
   submittedByActorType: $Enums.ActorType
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -659,6 +679,7 @@ export type ExpenseReportUncheckedUpdateManyInput = {
   submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -695,6 +716,7 @@ export type ExpenseReportCountOrderByAggregateInput = {
   submittedByTechId?: Prisma.SortOrder
   submittedByActorName?: Prisma.SortOrder
   submittedByActorType?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -724,6 +746,7 @@ export type ExpenseReportMaxOrderByAggregateInput = {
   submittedByTechId?: Prisma.SortOrder
   submittedByActorName?: Prisma.SortOrder
   submittedByActorType?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -749,6 +772,7 @@ export type ExpenseReportMinOrderByAggregateInput = {
   submittedByTechId?: Prisma.SortOrder
   submittedByActorName?: Prisma.SortOrder
   submittedByActorType?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -925,6 +949,48 @@ export type ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput = 
   deleteMany?: Prisma.ExpenseReportScalarWhereInput | Prisma.ExpenseReportScalarWhereInput[]
 }
 
+export type ExpenseReportCreateNestedManyWithoutBranchInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutBranchInput, Prisma.ExpenseReportUncheckedCreateWithoutBranchInput> | Prisma.ExpenseReportCreateWithoutBranchInput[] | Prisma.ExpenseReportUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutBranchInput | Prisma.ExpenseReportCreateOrConnectWithoutBranchInput[]
+  createMany?: Prisma.ExpenseReportCreateManyBranchInputEnvelope
+  connect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+}
+
+export type ExpenseReportUncheckedCreateNestedManyWithoutBranchInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutBranchInput, Prisma.ExpenseReportUncheckedCreateWithoutBranchInput> | Prisma.ExpenseReportCreateWithoutBranchInput[] | Prisma.ExpenseReportUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutBranchInput | Prisma.ExpenseReportCreateOrConnectWithoutBranchInput[]
+  createMany?: Prisma.ExpenseReportCreateManyBranchInputEnvelope
+  connect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+}
+
+export type ExpenseReportUpdateManyWithoutBranchNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutBranchInput, Prisma.ExpenseReportUncheckedCreateWithoutBranchInput> | Prisma.ExpenseReportCreateWithoutBranchInput[] | Prisma.ExpenseReportUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutBranchInput | Prisma.ExpenseReportCreateOrConnectWithoutBranchInput[]
+  upsert?: Prisma.ExpenseReportUpsertWithWhereUniqueWithoutBranchInput | Prisma.ExpenseReportUpsertWithWhereUniqueWithoutBranchInput[]
+  createMany?: Prisma.ExpenseReportCreateManyBranchInputEnvelope
+  set?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  disconnect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  delete?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  connect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  update?: Prisma.ExpenseReportUpdateWithWhereUniqueWithoutBranchInput | Prisma.ExpenseReportUpdateWithWhereUniqueWithoutBranchInput[]
+  updateMany?: Prisma.ExpenseReportUpdateManyWithWhereWithoutBranchInput | Prisma.ExpenseReportUpdateManyWithWhereWithoutBranchInput[]
+  deleteMany?: Prisma.ExpenseReportScalarWhereInput | Prisma.ExpenseReportScalarWhereInput[]
+}
+
+export type ExpenseReportUncheckedUpdateManyWithoutBranchNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutBranchInput, Prisma.ExpenseReportUncheckedCreateWithoutBranchInput> | Prisma.ExpenseReportCreateWithoutBranchInput[] | Prisma.ExpenseReportUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutBranchInput | Prisma.ExpenseReportCreateOrConnectWithoutBranchInput[]
+  upsert?: Prisma.ExpenseReportUpsertWithWhereUniqueWithoutBranchInput | Prisma.ExpenseReportUpsertWithWhereUniqueWithoutBranchInput[]
+  createMany?: Prisma.ExpenseReportCreateManyBranchInputEnvelope
+  set?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  disconnect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  delete?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  connect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  update?: Prisma.ExpenseReportUpdateWithWhereUniqueWithoutBranchInput | Prisma.ExpenseReportUpdateWithWhereUniqueWithoutBranchInput[]
+  updateMany?: Prisma.ExpenseReportUpdateManyWithWhereWithoutBranchInput | Prisma.ExpenseReportUpdateManyWithWhereWithoutBranchInput[]
+  deleteMany?: Prisma.ExpenseReportScalarWhereInput | Prisma.ExpenseReportScalarWhereInput[]
+}
+
 export type ExpenseReportCreatereceiptUrlInput = {
   set: string[]
 }
@@ -977,6 +1043,7 @@ export type ExpenseReportCreateWithoutSubmittedByUserInput = {
   approvalTakenFrom?: Prisma.UserCreateNestedOneWithoutApprovalGivenExpensesInput
   approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedExpensesInput
   submittedByTech?: Prisma.TechnicianCreateNestedOneWithoutSubmittedExpensesInput
+  branch: Prisma.BranchCreateNestedOneWithoutExpenseReportsInput
 }
 
 export type ExpenseReportUncheckedCreateWithoutSubmittedByUserInput = {
@@ -1000,6 +1067,7 @@ export type ExpenseReportUncheckedCreateWithoutSubmittedByUserInput = {
   submittedByTechId?: string | null
   submittedByActorName: string
   submittedByActorType: $Enums.ActorType
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1037,6 +1105,7 @@ export type ExpenseReportCreateWithoutApprovedByInput = {
   approvalTakenFrom?: Prisma.UserCreateNestedOneWithoutApprovalGivenExpensesInput
   submittedByUser?: Prisma.UserCreateNestedOneWithoutSubmittedExpensesInput
   submittedByTech?: Prisma.TechnicianCreateNestedOneWithoutSubmittedExpensesInput
+  branch: Prisma.BranchCreateNestedOneWithoutExpenseReportsInput
 }
 
 export type ExpenseReportUncheckedCreateWithoutApprovedByInput = {
@@ -1060,6 +1129,7 @@ export type ExpenseReportUncheckedCreateWithoutApprovedByInput = {
   submittedByTechId?: string | null
   submittedByActorName: string
   submittedByActorType: $Enums.ActorType
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1097,6 +1167,7 @@ export type ExpenseReportCreateWithoutApprovalTakenFromInput = {
   approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedExpensesInput
   submittedByUser?: Prisma.UserCreateNestedOneWithoutSubmittedExpensesInput
   submittedByTech?: Prisma.TechnicianCreateNestedOneWithoutSubmittedExpensesInput
+  branch: Prisma.BranchCreateNestedOneWithoutExpenseReportsInput
 }
 
 export type ExpenseReportUncheckedCreateWithoutApprovalTakenFromInput = {
@@ -1120,6 +1191,7 @@ export type ExpenseReportUncheckedCreateWithoutApprovalTakenFromInput = {
   submittedByTechId?: string | null
   submittedByActorName: string
   submittedByActorType: $Enums.ActorType
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1175,6 +1247,7 @@ export type ExpenseReportScalarWhereInput = {
   submittedByTechId?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   submittedByActorName?: Prisma.StringFilter<"ExpenseReport"> | string
   submittedByActorType?: Prisma.EnumActorTypeFilter<"ExpenseReport"> | $Enums.ActorType
+  branchId?: Prisma.StringFilter<"ExpenseReport"> | string
   createdAt?: Prisma.DateTimeFilter<"ExpenseReport"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ExpenseReport"> | Date | string
 }
@@ -1234,6 +1307,7 @@ export type ExpenseReportCreateWithoutSubmittedByTechInput = {
   approvalTakenFrom?: Prisma.UserCreateNestedOneWithoutApprovalGivenExpensesInput
   approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedExpensesInput
   submittedByUser?: Prisma.UserCreateNestedOneWithoutSubmittedExpensesInput
+  branch: Prisma.BranchCreateNestedOneWithoutExpenseReportsInput
 }
 
 export type ExpenseReportUncheckedCreateWithoutSubmittedByTechInput = {
@@ -1257,6 +1331,7 @@ export type ExpenseReportUncheckedCreateWithoutSubmittedByTechInput = {
   submittedByUserId?: string | null
   submittedByActorName: string
   submittedByActorType: $Enums.ActorType
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1287,6 +1362,84 @@ export type ExpenseReportUpdateManyWithWhereWithoutSubmittedByTechInput = {
   data: Prisma.XOR<Prisma.ExpenseReportUpdateManyMutationInput, Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechInput>
 }
 
+export type ExpenseReportCreateWithoutBranchInput = {
+  id?: string
+  category: $Enums.ExpenseCategory
+  otherCategory?: string | null
+  spentAt: Date | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: string | null
+  customerName?: string | null
+  poNumber?: string | null
+  receiptUrl?: Prisma.ExpenseReportCreatereceiptUrlInput | string[]
+  approvalTakenFromType: $Enums.ApprovalTakenFromType
+  approvalTakenFromName?: string | null
+  status?: $Enums.ExpenseStatus
+  rejectionReason?: string | null
+  approvedByName?: string | null
+  approvedAt?: Date | string | null
+  submittedByActorName: string
+  submittedByActorType: $Enums.ActorType
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  approvalTakenFrom?: Prisma.UserCreateNestedOneWithoutApprovalGivenExpensesInput
+  approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedExpensesInput
+  submittedByUser?: Prisma.UserCreateNestedOneWithoutSubmittedExpensesInput
+  submittedByTech?: Prisma.TechnicianCreateNestedOneWithoutSubmittedExpensesInput
+}
+
+export type ExpenseReportUncheckedCreateWithoutBranchInput = {
+  id?: string
+  category: $Enums.ExpenseCategory
+  otherCategory?: string | null
+  spentAt: Date | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: string | null
+  customerName?: string | null
+  poNumber?: string | null
+  receiptUrl?: Prisma.ExpenseReportCreatereceiptUrlInput | string[]
+  approvalTakenFromType: $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: string | null
+  approvalTakenFromName?: string | null
+  status?: $Enums.ExpenseStatus
+  rejectionReason?: string | null
+  approvedById?: string | null
+  approvedByName?: string | null
+  approvedAt?: Date | string | null
+  submittedByUserId?: string | null
+  submittedByTechId?: string | null
+  submittedByActorName: string
+  submittedByActorType: $Enums.ActorType
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ExpenseReportCreateOrConnectWithoutBranchInput = {
+  where: Prisma.ExpenseReportWhereUniqueInput
+  create: Prisma.XOR<Prisma.ExpenseReportCreateWithoutBranchInput, Prisma.ExpenseReportUncheckedCreateWithoutBranchInput>
+}
+
+export type ExpenseReportCreateManyBranchInputEnvelope = {
+  data: Prisma.ExpenseReportCreateManyBranchInput | Prisma.ExpenseReportCreateManyBranchInput[]
+  skipDuplicates?: boolean
+}
+
+export type ExpenseReportUpsertWithWhereUniqueWithoutBranchInput = {
+  where: Prisma.ExpenseReportWhereUniqueInput
+  update: Prisma.XOR<Prisma.ExpenseReportUpdateWithoutBranchInput, Prisma.ExpenseReportUncheckedUpdateWithoutBranchInput>
+  create: Prisma.XOR<Prisma.ExpenseReportCreateWithoutBranchInput, Prisma.ExpenseReportUncheckedCreateWithoutBranchInput>
+}
+
+export type ExpenseReportUpdateWithWhereUniqueWithoutBranchInput = {
+  where: Prisma.ExpenseReportWhereUniqueInput
+  data: Prisma.XOR<Prisma.ExpenseReportUpdateWithoutBranchInput, Prisma.ExpenseReportUncheckedUpdateWithoutBranchInput>
+}
+
+export type ExpenseReportUpdateManyWithWhereWithoutBranchInput = {
+  where: Prisma.ExpenseReportScalarWhereInput
+  data: Prisma.XOR<Prisma.ExpenseReportUpdateManyMutationInput, Prisma.ExpenseReportUncheckedUpdateManyWithoutBranchInput>
+}
+
 export type ExpenseReportCreateManySubmittedByUserInput = {
   id?: string
   category: $Enums.ExpenseCategory
@@ -1308,6 +1461,7 @@ export type ExpenseReportCreateManySubmittedByUserInput = {
   submittedByTechId?: string | null
   submittedByActorName: string
   submittedByActorType: $Enums.ActorType
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1333,6 +1487,7 @@ export type ExpenseReportCreateManyApprovedByInput = {
   submittedByTechId?: string | null
   submittedByActorName: string
   submittedByActorType: $Enums.ActorType
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1358,6 +1513,7 @@ export type ExpenseReportCreateManyApprovalTakenFromInput = {
   submittedByTechId?: string | null
   submittedByActorName: string
   submittedByActorType: $Enums.ActorType
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1385,6 +1541,7 @@ export type ExpenseReportUpdateWithoutSubmittedByUserInput = {
   approvalTakenFrom?: Prisma.UserUpdateOneWithoutApprovalGivenExpensesNestedInput
   approvedBy?: Prisma.UserUpdateOneWithoutApprovedExpensesNestedInput
   submittedByTech?: Prisma.TechnicianUpdateOneWithoutSubmittedExpensesNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutExpenseReportsNestedInput
 }
 
 export type ExpenseReportUncheckedUpdateWithoutSubmittedByUserInput = {
@@ -1408,6 +1565,7 @@ export type ExpenseReportUncheckedUpdateWithoutSubmittedByUserInput = {
   submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1433,6 +1591,7 @@ export type ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserInput = {
   submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1460,6 +1619,7 @@ export type ExpenseReportUpdateWithoutApprovedByInput = {
   approvalTakenFrom?: Prisma.UserUpdateOneWithoutApprovalGivenExpensesNestedInput
   submittedByUser?: Prisma.UserUpdateOneWithoutSubmittedExpensesNestedInput
   submittedByTech?: Prisma.TechnicianUpdateOneWithoutSubmittedExpensesNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutExpenseReportsNestedInput
 }
 
 export type ExpenseReportUncheckedUpdateWithoutApprovedByInput = {
@@ -1483,6 +1643,7 @@ export type ExpenseReportUncheckedUpdateWithoutApprovedByInput = {
   submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1508,6 +1669,7 @@ export type ExpenseReportUncheckedUpdateManyWithoutApprovedByInput = {
   submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1535,6 +1697,7 @@ export type ExpenseReportUpdateWithoutApprovalTakenFromInput = {
   approvedBy?: Prisma.UserUpdateOneWithoutApprovedExpensesNestedInput
   submittedByUser?: Prisma.UserUpdateOneWithoutSubmittedExpensesNestedInput
   submittedByTech?: Prisma.TechnicianUpdateOneWithoutSubmittedExpensesNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutExpenseReportsNestedInput
 }
 
 export type ExpenseReportUncheckedUpdateWithoutApprovalTakenFromInput = {
@@ -1558,6 +1721,7 @@ export type ExpenseReportUncheckedUpdateWithoutApprovalTakenFromInput = {
   submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1583,6 +1747,7 @@ export type ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromInput = {
   submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1608,6 +1773,7 @@ export type ExpenseReportCreateManySubmittedByTechInput = {
   submittedByUserId?: string | null
   submittedByActorName: string
   submittedByActorType: $Enums.ActorType
+  branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1635,6 +1801,7 @@ export type ExpenseReportUpdateWithoutSubmittedByTechInput = {
   approvalTakenFrom?: Prisma.UserUpdateOneWithoutApprovalGivenExpensesNestedInput
   approvedBy?: Prisma.UserUpdateOneWithoutApprovedExpensesNestedInput
   submittedByUser?: Prisma.UserUpdateOneWithoutSubmittedExpensesNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutExpenseReportsNestedInput
 }
 
 export type ExpenseReportUncheckedUpdateWithoutSubmittedByTechInput = {
@@ -1658,6 +1825,7 @@ export type ExpenseReportUncheckedUpdateWithoutSubmittedByTechInput = {
   submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1681,6 +1849,111 @@ export type ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechInput = {
   approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ExpenseReportCreateManyBranchInput = {
+  id?: string
+  category: $Enums.ExpenseCategory
+  otherCategory?: string | null
+  spentAt: Date | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: string | null
+  customerName?: string | null
+  poNumber?: string | null
+  receiptUrl?: Prisma.ExpenseReportCreatereceiptUrlInput | string[]
+  approvalTakenFromType: $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: string | null
+  approvalTakenFromName?: string | null
+  status?: $Enums.ExpenseStatus
+  rejectionReason?: string | null
+  approvedById?: string | null
+  approvedByName?: string | null
+  approvedAt?: Date | string | null
+  submittedByUserId?: string | null
+  submittedByTechId?: string | null
+  submittedByActorName: string
+  submittedByActorType: $Enums.ActorType
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ExpenseReportUpdateWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
+  otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.ExpenseReportUpdatereceiptUrlInput | string[]
+  approvalTakenFromType?: Prisma.EnumApprovalTakenFromTypeFieldUpdateOperationsInput | $Enums.ApprovalTakenFromType
+  approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  approvalTakenFrom?: Prisma.UserUpdateOneWithoutApprovalGivenExpensesNestedInput
+  approvedBy?: Prisma.UserUpdateOneWithoutApprovedExpensesNestedInput
+  submittedByUser?: Prisma.UserUpdateOneWithoutSubmittedExpensesNestedInput
+  submittedByTech?: Prisma.TechnicianUpdateOneWithoutSubmittedExpensesNestedInput
+}
+
+export type ExpenseReportUncheckedUpdateWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
+  otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.ExpenseReportUpdatereceiptUrlInput | string[]
+  approvalTakenFromType?: Prisma.EnumApprovalTakenFromTypeFieldUpdateOperationsInput | $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ExpenseReportUncheckedUpdateManyWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
+  otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.ExpenseReportUpdatereceiptUrlInput | string[]
+  approvalTakenFromType?: Prisma.EnumApprovalTakenFromTypeFieldUpdateOperationsInput | $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1711,12 +1984,14 @@ export type ExpenseReportSelect<ExtArgs extends runtime.Types.Extensions.Interna
   submittedByTechId?: boolean
   submittedByActorName?: boolean
   submittedByActorType?: boolean
+  branchId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   approvalTakenFrom?: boolean | Prisma.ExpenseReport$approvalTakenFromArgs<ExtArgs>
   approvedBy?: boolean | Prisma.ExpenseReport$approvedByArgs<ExtArgs>
   submittedByUser?: boolean | Prisma.ExpenseReport$submittedByUserArgs<ExtArgs>
   submittedByTech?: boolean | Prisma.ExpenseReport$submittedByTechArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["expenseReport"]>
 
 export type ExpenseReportSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1741,12 +2016,14 @@ export type ExpenseReportSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   submittedByTechId?: boolean
   submittedByActorName?: boolean
   submittedByActorType?: boolean
+  branchId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   approvalTakenFrom?: boolean | Prisma.ExpenseReport$approvalTakenFromArgs<ExtArgs>
   approvedBy?: boolean | Prisma.ExpenseReport$approvedByArgs<ExtArgs>
   submittedByUser?: boolean | Prisma.ExpenseReport$submittedByUserArgs<ExtArgs>
   submittedByTech?: boolean | Prisma.ExpenseReport$submittedByTechArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["expenseReport"]>
 
 export type ExpenseReportSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1771,12 +2048,14 @@ export type ExpenseReportSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   submittedByTechId?: boolean
   submittedByActorName?: boolean
   submittedByActorType?: boolean
+  branchId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   approvalTakenFrom?: boolean | Prisma.ExpenseReport$approvalTakenFromArgs<ExtArgs>
   approvedBy?: boolean | Prisma.ExpenseReport$approvedByArgs<ExtArgs>
   submittedByUser?: boolean | Prisma.ExpenseReport$submittedByUserArgs<ExtArgs>
   submittedByTech?: boolean | Prisma.ExpenseReport$submittedByTechArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["expenseReport"]>
 
 export type ExpenseReportSelectScalar = {
@@ -1801,28 +2080,32 @@ export type ExpenseReportSelectScalar = {
   submittedByTechId?: boolean
   submittedByActorName?: boolean
   submittedByActorType?: boolean
+  branchId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ExpenseReportOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "category" | "otherCategory" | "spentAt" | "amount" | "description" | "customerName" | "poNumber" | "receiptUrl" | "approvalTakenFromType" | "approvalTakenFromId" | "approvalTakenFromName" | "status" | "rejectionReason" | "approvedById" | "approvedByName" | "approvedAt" | "submittedByUserId" | "submittedByTechId" | "submittedByActorName" | "submittedByActorType" | "createdAt" | "updatedAt", ExtArgs["result"]["expenseReport"]>
+export type ExpenseReportOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "category" | "otherCategory" | "spentAt" | "amount" | "description" | "customerName" | "poNumber" | "receiptUrl" | "approvalTakenFromType" | "approvalTakenFromId" | "approvalTakenFromName" | "status" | "rejectionReason" | "approvedById" | "approvedByName" | "approvedAt" | "submittedByUserId" | "submittedByTechId" | "submittedByActorName" | "submittedByActorType" | "branchId" | "createdAt" | "updatedAt", ExtArgs["result"]["expenseReport"]>
 export type ExpenseReportInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   approvalTakenFrom?: boolean | Prisma.ExpenseReport$approvalTakenFromArgs<ExtArgs>
   approvedBy?: boolean | Prisma.ExpenseReport$approvedByArgs<ExtArgs>
   submittedByUser?: boolean | Prisma.ExpenseReport$submittedByUserArgs<ExtArgs>
   submittedByTech?: boolean | Prisma.ExpenseReport$submittedByTechArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }
 export type ExpenseReportIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   approvalTakenFrom?: boolean | Prisma.ExpenseReport$approvalTakenFromArgs<ExtArgs>
   approvedBy?: boolean | Prisma.ExpenseReport$approvedByArgs<ExtArgs>
   submittedByUser?: boolean | Prisma.ExpenseReport$submittedByUserArgs<ExtArgs>
   submittedByTech?: boolean | Prisma.ExpenseReport$submittedByTechArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }
 export type ExpenseReportIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   approvalTakenFrom?: boolean | Prisma.ExpenseReport$approvalTakenFromArgs<ExtArgs>
   approvedBy?: boolean | Prisma.ExpenseReport$approvedByArgs<ExtArgs>
   submittedByUser?: boolean | Prisma.ExpenseReport$submittedByUserArgs<ExtArgs>
   submittedByTech?: boolean | Prisma.ExpenseReport$submittedByTechArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }
 
 export type $ExpenseReportPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1832,6 +2115,7 @@ export type $ExpenseReportPayload<ExtArgs extends runtime.Types.Extensions.Inter
     approvedBy: Prisma.$UserPayload<ExtArgs> | null
     submittedByUser: Prisma.$UserPayload<ExtArgs> | null
     submittedByTech: Prisma.$TechnicianPayload<ExtArgs> | null
+    branch: Prisma.$BranchPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1855,6 +2139,7 @@ export type $ExpenseReportPayload<ExtArgs extends runtime.Types.Extensions.Inter
     submittedByTechId: string | null
     submittedByActorName: string
     submittedByActorType: $Enums.ActorType
+    branchId: string
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["expenseReport"]>
@@ -2255,6 +2540,7 @@ export interface Prisma__ExpenseReportClient<T, Null = never, ExtArgs extends ru
   approvedBy<T extends Prisma.ExpenseReport$approvedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExpenseReport$approvedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   submittedByUser<T extends Prisma.ExpenseReport$submittedByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExpenseReport$submittedByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   submittedByTech<T extends Prisma.ExpenseReport$submittedByTechArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExpenseReport$submittedByTechArgs<ExtArgs>>): Prisma.Prisma__TechnicianClient<runtime.Types.Result.GetResult<Prisma.$TechnicianPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  branch<T extends Prisma.BranchDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BranchDefaultArgs<ExtArgs>>): Prisma.Prisma__BranchClient<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2305,6 +2591,7 @@ export interface ExpenseReportFieldRefs {
   readonly submittedByTechId: Prisma.FieldRef<"ExpenseReport", 'String'>
   readonly submittedByActorName: Prisma.FieldRef<"ExpenseReport", 'String'>
   readonly submittedByActorType: Prisma.FieldRef<"ExpenseReport", 'ActorType'>
+  readonly branchId: Prisma.FieldRef<"ExpenseReport", 'String'>
   readonly createdAt: Prisma.FieldRef<"ExpenseReport", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ExpenseReport", 'DateTime'>
 }

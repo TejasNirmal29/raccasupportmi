@@ -7,8 +7,9 @@ import authMiddleware, {
 } from "@/middlewares/authMiddleware.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import { BASE_DIR } from "@/middlewares/upload.mts";
+import { prisma } from "@/lib/prisma.mts";
 import mime from "mime-types";
-import type { Role } from "@prisma/client.ts";
+import type { JWTPayload } from "@/lib/jwt.mts";
 
 const router = Router();
 
@@ -20,13 +21,81 @@ const TYPE_PATH_MAP: Record<string, string> = {
   receipt: path.join("expenses", "receipts"),
 } as const;
 
-/** Types only SUPER_ADMIN may download. */
-const SUPER_ADMIN_ONLY_TYPES = new Set([
-  "gst",
-  "invoice",
-  "expense",
-  "receipt",
-]);
+function fileNameMatchesStored(stored: string, fileName: string): boolean {
+  if (!stored) return false;
+  const base = path.basename(stored.replace(/\\/g, "/"));
+  return base === fileName || stored.endsWith(`/${fileName}`) || stored === fileName;
+}
+
+async function assertUploadAccess(
+  type: string,
+  fileName: string,
+  actor: JWTPayload | undefined,
+): Promise<void> {
+  if (!actor?.role) throw new AppError("Forbidden", 403);
+
+  if (type === "gst" || type === "invoice") {
+    if (actor.role !== "SUPER_ADMIN") {
+      throw new AppError(
+        "Forbidden: only administrators can download this file type",
+        403,
+      );
+    }
+    return;
+  }
+
+  if (type === "expense" || type === "receipt") {
+    if (actor.role === "SUPER_ADMIN") return;
+    if (actor.role !== "TECHNICIAN") throw new AppError("Forbidden", 403);
+
+    const owned = await prisma.expenseReport.findFirst({
+      where: {
+        submittedByTechId: actor.id,
+        receiptUrl: { has: fileName },
+      },
+      select: { id: true, receiptUrl: true },
+    });
+    // Also match basename when stored as relative path
+    if (owned) return;
+    const candidates = await prisma.expenseReport.findMany({
+      where: { submittedByTechId: actor.id },
+      select: { id: true, receiptUrl: true },
+      take: 200,
+    });
+    const match = candidates.some((e) =>
+      (e.receiptUrl ?? []).some((u) => fileNameMatchesStored(u, fileName)),
+    );
+    if (!match) {
+      throw new AppError("Forbidden: expense receipt is not yours", 403);
+    }
+    return;
+  }
+
+  if (type === "proof") {
+    if (actor.role === "SUPER_ADMIN") return;
+    if (actor.role !== "TECHNICIAN") throw new AppError("Forbidden", 403);
+
+    const assigned = await prisma.ticket.findMany({
+      where: {
+        OR: [
+          { technicianId: actor.id },
+          { ticketAssignments: { some: { technicianId: actor.id } } },
+        ],
+      },
+      select: { id: true, proofPhotoUrls: true },
+      take: 300,
+    });
+    const match = assigned.some((t) =>
+      (t.proofPhotoUrls ?? []).some((u) => fileNameMatchesStored(u, fileName)),
+    );
+    if (!match) {
+      throw new AppError("Forbidden: ticket proof is not yours", 403);
+    }
+    return;
+  }
+
+  throw new AppError("Forbidden", 403);
+}
 
 function _findFileByNameRecursive(
   rootDir: string,
@@ -62,33 +131,7 @@ function _findFileByNameRecursive(
   return null;
 }
 
-function assertUploadDownloadRole(
-  type: string,
-  role: Role | undefined,
-): void {
-  if (!role) {
-    throw new AppError("Forbidden", 403);
-  }
-  if (SUPER_ADMIN_ONLY_TYPES.has(type)) {
-    if (role !== "SUPER_ADMIN") {
-      throw new AppError(
-        "Forbidden: only administrators can download this file type",
-        403,
-      );
-    }
-    return;
-  }
-  // Ticket proofs: admins and technicians (field work).
-  if (type === "proof") {
-    if (role !== "SUPER_ADMIN" && role !== "TECHNICIAN") {
-      throw new AppError("Forbidden", 403);
-    }
-    return;
-  }
-  throw new AppError("Forbidden", 403);
-}
-
-router.get("/:type/:filename", authMiddleware, (req, res, next) => {
+router.get("/:type/:filename", authMiddleware, async (req, res, next) => {
   try {
     const type = req.params.type as string;
     const relativeDir = TYPE_PATH_MAP[type];
@@ -100,20 +143,18 @@ router.get("/:type/:filename", authMiddleware, (req, res, next) => {
       );
     }
 
-    assertUploadDownloadRole(type, (req as AuthRequest).user?.role);
-
-    // Prevent path traversal
     const fileName = path.basename(req.params.filename as string);
     if (!fileName || fileName !== req.params.filename) {
       throw new AppError("Invalid filename", 400);
     }
+
+    await assertUploadAccess(type, fileName, (req as AuthRequest).user);
 
     const rootDir = path.join(BASE_DIR, relativeDir);
     if (!rootDir.startsWith(BASE_DIR + path.sep)) {
       throw new AppError("Invalid file path", 400);
     }
 
-    // First try legacy flat structure; then fall back to recursive search for sharded uploads.
     let filePath = path.join(rootDir, fileName);
     if (!filePath.startsWith(BASE_DIR + path.sep)) {
       throw new AppError("Invalid file path", 400);
@@ -127,17 +168,14 @@ router.get("/:type/:filename", authMiddleware, (req, res, next) => {
       filePath = resolved;
     }
 
-    // Extra safety check
     if (!filePath.startsWith(BASE_DIR + path.sep)) {
       throw new AppError("Invalid file path", 400);
     }
 
-    // Set correct MIME
     const contentType = mime.lookup(filePath) || "application/octet-stream";
 
     res.setHeader("Content-Type", contentType);
 
-    // Inline for images/PDF, download for others
     if (contentType.startsWith("image/") || contentType === "application/pdf") {
       res.setHeader("Content-Disposition", "inline");
     } else {

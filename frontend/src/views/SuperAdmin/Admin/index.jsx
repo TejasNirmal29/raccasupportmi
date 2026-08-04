@@ -103,6 +103,7 @@ export default function AllAdmins() {
         render: (_, { id }) => (
           <Button
             icon={<EditOutlined />}
+            aria-label="Edit administrator"
             onClick={() => navigate(`/super-admin/admins/edit/${id}`)}
           />
         ),
@@ -114,7 +115,7 @@ export default function AllAdmins() {
   return (
     <AppLayout>
       <PageShell
-        title="Administrators"
+        title="Super Admin"
         subtitle="Manage system administrators"
         backPath="/super-admin/home"
       >

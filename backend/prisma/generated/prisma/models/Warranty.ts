@@ -53,6 +53,7 @@ export type WarrantyMinAggregateOutputType = {
   createdByTechId: string | null
   createdByActorName: string | null
   createdByActorType: $Enums.ActorType | null
+  inventorySerialId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -74,6 +75,7 @@ export type WarrantyMaxAggregateOutputType = {
   createdByTechId: string | null
   createdByActorName: string | null
   createdByActorType: $Enums.ActorType | null
+  inventorySerialId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -95,6 +97,7 @@ export type WarrantyCountAggregateOutputType = {
   createdByTechId: number
   createdByActorName: number
   createdByActorType: number
+  inventorySerialId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -128,6 +131,7 @@ export type WarrantyMinAggregateInputType = {
   createdByTechId?: true
   createdByActorName?: true
   createdByActorType?: true
+  inventorySerialId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -149,6 +153,7 @@ export type WarrantyMaxAggregateInputType = {
   createdByTechId?: true
   createdByActorName?: true
   createdByActorType?: true
+  inventorySerialId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -170,6 +175,7 @@ export type WarrantyCountAggregateInputType = {
   createdByTechId?: true
   createdByActorName?: true
   createdByActorType?: true
+  inventorySerialId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -278,6 +284,7 @@ export type WarrantyGroupByOutputType = {
   createdByTechId: string | null
   createdByActorName: string
   createdByActorType: $Enums.ActorType
+  inventorySerialId: string | null
   createdAt: Date
   updatedAt: Date
   _count: WarrantyCountAggregateOutputType | null
@@ -322,12 +329,14 @@ export type WarrantyWhereInput = {
   createdByTechId?: Prisma.StringNullableFilter<"Warranty"> | string | null
   createdByActorName?: Prisma.StringFilter<"Warranty"> | string
   createdByActorType?: Prisma.EnumActorTypeFilter<"Warranty"> | $Enums.ActorType
+  inventorySerialId?: Prisma.StringNullableFilter<"Warranty"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Warranty"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Warranty"> | Date | string
   customer?: Prisma.XOR<Prisma.CustomerScalarRelationFilter, Prisma.CustomerWhereInput>
   productCategory?: Prisma.XOR<Prisma.ProductCategoryScalarRelationFilter, Prisma.ProductCategoryWhereInput>
   createdByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   createdByTech?: Prisma.XOR<Prisma.TechnicianNullableScalarRelationFilter, Prisma.TechnicianWhereInput> | null
+  inventorySerial?: Prisma.XOR<Prisma.InventoryItemSerialNullableScalarRelationFilter, Prisma.InventoryItemSerialWhereInput> | null
   tickets?: Prisma.TicketListRelationFilter
 }
 
@@ -348,18 +357,21 @@ export type WarrantyOrderByWithRelationInput = {
   createdByTechId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByActorName?: Prisma.SortOrder
   createdByActorType?: Prisma.SortOrder
+  inventorySerialId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   customer?: Prisma.CustomerOrderByWithRelationInput
   productCategory?: Prisma.ProductCategoryOrderByWithRelationInput
   createdByUser?: Prisma.UserOrderByWithRelationInput
   createdByTech?: Prisma.TechnicianOrderByWithRelationInput
+  inventorySerial?: Prisma.InventoryItemSerialOrderByWithRelationInput
   tickets?: Prisma.TicketOrderByRelationAggregateInput
 }
 
 export type WarrantyWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   warrantyNo?: string
+  inventorySerialId?: string
   customerId_serialNumber?: Prisma.WarrantyCustomerIdSerialNumberCompoundUniqueInput
   AND?: Prisma.WarrantyWhereInput | Prisma.WarrantyWhereInput[]
   OR?: Prisma.WarrantyWhereInput[]
@@ -384,8 +396,9 @@ export type WarrantyWhereUniqueInput = Prisma.AtLeast<{
   productCategory?: Prisma.XOR<Prisma.ProductCategoryScalarRelationFilter, Prisma.ProductCategoryWhereInput>
   createdByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   createdByTech?: Prisma.XOR<Prisma.TechnicianNullableScalarRelationFilter, Prisma.TechnicianWhereInput> | null
+  inventorySerial?: Prisma.XOR<Prisma.InventoryItemSerialNullableScalarRelationFilter, Prisma.InventoryItemSerialWhereInput> | null
   tickets?: Prisma.TicketListRelationFilter
-}, "id" | "warrantyNo" | "customerId_serialNumber">
+}, "id" | "warrantyNo" | "inventorySerialId" | "customerId_serialNumber">
 
 export type WarrantyOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -404,6 +417,7 @@ export type WarrantyOrderByWithAggregationInput = {
   createdByTechId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByActorName?: Prisma.SortOrder
   createdByActorType?: Prisma.SortOrder
+  inventorySerialId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.WarrantyCountOrderByAggregateInput
@@ -433,6 +447,7 @@ export type WarrantyScalarWhereWithAggregatesInput = {
   createdByTechId?: Prisma.StringNullableWithAggregatesFilter<"Warranty"> | string | null
   createdByActorName?: Prisma.StringWithAggregatesFilter<"Warranty"> | string
   createdByActorType?: Prisma.EnumActorTypeWithAggregatesFilter<"Warranty"> | $Enums.ActorType
+  inventorySerialId?: Prisma.StringNullableWithAggregatesFilter<"Warranty"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Warranty"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Warranty"> | Date | string
 }
@@ -456,6 +471,7 @@ export type WarrantyCreateInput = {
   productCategory: Prisma.ProductCategoryCreateNestedOneWithoutWarrantiesInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedWarrantiesInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedWarrantiesInput
+  inventorySerial?: Prisma.InventoryItemSerialCreateNestedOneWithoutWarrantyInput
   tickets?: Prisma.TicketCreateNestedManyWithoutWarrantyInput
 }
 
@@ -476,6 +492,7 @@ export type WarrantyUncheckedCreateInput = {
   createdByTechId?: string | null
   createdByActorName: string
   createdByActorType: $Enums.ActorType
+  inventorySerialId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutWarrantyInput
@@ -500,6 +517,7 @@ export type WarrantyUpdateInput = {
   productCategory?: Prisma.ProductCategoryUpdateOneRequiredWithoutWarrantiesNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedWarrantiesNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedWarrantiesNestedInput
+  inventorySerial?: Prisma.InventoryItemSerialUpdateOneWithoutWarrantyNestedInput
   tickets?: Prisma.TicketUpdateManyWithoutWarrantyNestedInput
 }
 
@@ -520,6 +538,7 @@ export type WarrantyUncheckedUpdateInput = {
   createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   createdByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  inventorySerialId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutWarrantyNestedInput
@@ -542,6 +561,7 @@ export type WarrantyCreateManyInput = {
   createdByTechId?: string | null
   createdByActorName: string
   createdByActorType: $Enums.ActorType
+  inventorySerialId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -580,6 +600,7 @@ export type WarrantyUncheckedUpdateManyInput = {
   createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   createdByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  inventorySerialId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -616,6 +637,7 @@ export type WarrantyCountOrderByAggregateInput = {
   createdByTechId?: Prisma.SortOrder
   createdByActorName?: Prisma.SortOrder
   createdByActorType?: Prisma.SortOrder
+  inventorySerialId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -642,6 +664,7 @@ export type WarrantyMaxOrderByAggregateInput = {
   createdByTechId?: Prisma.SortOrder
   createdByActorName?: Prisma.SortOrder
   createdByActorType?: Prisma.SortOrder
+  inventorySerialId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -663,6 +686,7 @@ export type WarrantyMinOrderByAggregateInput = {
   createdByTechId?: Prisma.SortOrder
   createdByActorName?: Prisma.SortOrder
   createdByActorType?: Prisma.SortOrder
+  inventorySerialId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -869,6 +893,38 @@ export type WarrantyUpdateOneWithoutTicketsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.WarrantyUpdateToOneWithWhereWithoutTicketsInput, Prisma.WarrantyUpdateWithoutTicketsInput>, Prisma.WarrantyUncheckedUpdateWithoutTicketsInput>
 }
 
+export type WarrantyCreateNestedOneWithoutInventorySerialInput = {
+  create?: Prisma.XOR<Prisma.WarrantyCreateWithoutInventorySerialInput, Prisma.WarrantyUncheckedCreateWithoutInventorySerialInput>
+  connectOrCreate?: Prisma.WarrantyCreateOrConnectWithoutInventorySerialInput
+  connect?: Prisma.WarrantyWhereUniqueInput
+}
+
+export type WarrantyUncheckedCreateNestedOneWithoutInventorySerialInput = {
+  create?: Prisma.XOR<Prisma.WarrantyCreateWithoutInventorySerialInput, Prisma.WarrantyUncheckedCreateWithoutInventorySerialInput>
+  connectOrCreate?: Prisma.WarrantyCreateOrConnectWithoutInventorySerialInput
+  connect?: Prisma.WarrantyWhereUniqueInput
+}
+
+export type WarrantyUpdateOneWithoutInventorySerialNestedInput = {
+  create?: Prisma.XOR<Prisma.WarrantyCreateWithoutInventorySerialInput, Prisma.WarrantyUncheckedCreateWithoutInventorySerialInput>
+  connectOrCreate?: Prisma.WarrantyCreateOrConnectWithoutInventorySerialInput
+  upsert?: Prisma.WarrantyUpsertWithoutInventorySerialInput
+  disconnect?: Prisma.WarrantyWhereInput | boolean
+  delete?: Prisma.WarrantyWhereInput | boolean
+  connect?: Prisma.WarrantyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WarrantyUpdateToOneWithWhereWithoutInventorySerialInput, Prisma.WarrantyUpdateWithoutInventorySerialInput>, Prisma.WarrantyUncheckedUpdateWithoutInventorySerialInput>
+}
+
+export type WarrantyUncheckedUpdateOneWithoutInventorySerialNestedInput = {
+  create?: Prisma.XOR<Prisma.WarrantyCreateWithoutInventorySerialInput, Prisma.WarrantyUncheckedCreateWithoutInventorySerialInput>
+  connectOrCreate?: Prisma.WarrantyCreateOrConnectWithoutInventorySerialInput
+  upsert?: Prisma.WarrantyUpsertWithoutInventorySerialInput
+  disconnect?: Prisma.WarrantyWhereInput | boolean
+  delete?: Prisma.WarrantyWhereInput | boolean
+  connect?: Prisma.WarrantyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WarrantyUpdateToOneWithWhereWithoutInventorySerialInput, Prisma.WarrantyUpdateWithoutInventorySerialInput>, Prisma.WarrantyUncheckedUpdateWithoutInventorySerialInput>
+}
+
 export type WarrantyCreateWithoutCreatedByUserInput = {
   id?: string
   warrantyNo: string
@@ -887,6 +943,7 @@ export type WarrantyCreateWithoutCreatedByUserInput = {
   customer: Prisma.CustomerCreateNestedOneWithoutWarrantiesInput
   productCategory: Prisma.ProductCategoryCreateNestedOneWithoutWarrantiesInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedWarrantiesInput
+  inventorySerial?: Prisma.InventoryItemSerialCreateNestedOneWithoutWarrantyInput
   tickets?: Prisma.TicketCreateNestedManyWithoutWarrantyInput
 }
 
@@ -906,6 +963,7 @@ export type WarrantyUncheckedCreateWithoutCreatedByUserInput = {
   createdByTechId?: string | null
   createdByActorName: string
   createdByActorType: $Enums.ActorType
+  inventorySerialId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutWarrantyInput
@@ -957,6 +1015,7 @@ export type WarrantyScalarWhereInput = {
   createdByTechId?: Prisma.StringNullableFilter<"Warranty"> | string | null
   createdByActorName?: Prisma.StringFilter<"Warranty"> | string
   createdByActorType?: Prisma.EnumActorTypeFilter<"Warranty"> | $Enums.ActorType
+  inventorySerialId?: Prisma.StringNullableFilter<"Warranty"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Warranty"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Warranty"> | Date | string
 }
@@ -979,6 +1038,7 @@ export type WarrantyCreateWithoutCreatedByTechInput = {
   customer: Prisma.CustomerCreateNestedOneWithoutWarrantiesInput
   productCategory: Prisma.ProductCategoryCreateNestedOneWithoutWarrantiesInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedWarrantiesInput
+  inventorySerial?: Prisma.InventoryItemSerialCreateNestedOneWithoutWarrantyInput
   tickets?: Prisma.TicketCreateNestedManyWithoutWarrantyInput
 }
 
@@ -998,6 +1058,7 @@ export type WarrantyUncheckedCreateWithoutCreatedByTechInput = {
   createdByUserId?: string | null
   createdByActorName: string
   createdByActorType: $Enums.ActorType
+  inventorySerialId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutWarrantyInput
@@ -1047,6 +1108,7 @@ export type WarrantyCreateWithoutCustomerInput = {
   productCategory: Prisma.ProductCategoryCreateNestedOneWithoutWarrantiesInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedWarrantiesInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedWarrantiesInput
+  inventorySerial?: Prisma.InventoryItemSerialCreateNestedOneWithoutWarrantyInput
   tickets?: Prisma.TicketCreateNestedManyWithoutWarrantyInput
 }
 
@@ -1066,6 +1128,7 @@ export type WarrantyUncheckedCreateWithoutCustomerInput = {
   createdByTechId?: string | null
   createdByActorName: string
   createdByActorType: $Enums.ActorType
+  inventorySerialId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutWarrantyInput
@@ -1115,6 +1178,7 @@ export type WarrantyCreateWithoutProductCategoryInput = {
   customer: Prisma.CustomerCreateNestedOneWithoutWarrantiesInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedWarrantiesInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedWarrantiesInput
+  inventorySerial?: Prisma.InventoryItemSerialCreateNestedOneWithoutWarrantyInput
   tickets?: Prisma.TicketCreateNestedManyWithoutWarrantyInput
 }
 
@@ -1134,6 +1198,7 @@ export type WarrantyUncheckedCreateWithoutProductCategoryInput = {
   createdByTechId?: string | null
   createdByActorName: string
   createdByActorType: $Enums.ActorType
+  inventorySerialId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutWarrantyInput
@@ -1184,6 +1249,7 @@ export type WarrantyCreateWithoutTicketsInput = {
   productCategory: Prisma.ProductCategoryCreateNestedOneWithoutWarrantiesInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedWarrantiesInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedWarrantiesInput
+  inventorySerial?: Prisma.InventoryItemSerialCreateNestedOneWithoutWarrantyInput
 }
 
 export type WarrantyUncheckedCreateWithoutTicketsInput = {
@@ -1203,6 +1269,7 @@ export type WarrantyUncheckedCreateWithoutTicketsInput = {
   createdByTechId?: string | null
   createdByActorName: string
   createdByActorType: $Enums.ActorType
+  inventorySerialId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1242,6 +1309,7 @@ export type WarrantyUpdateWithoutTicketsInput = {
   productCategory?: Prisma.ProductCategoryUpdateOneRequiredWithoutWarrantiesNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedWarrantiesNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedWarrantiesNestedInput
+  inventorySerial?: Prisma.InventoryItemSerialUpdateOneWithoutWarrantyNestedInput
 }
 
 export type WarrantyUncheckedUpdateWithoutTicketsInput = {
@@ -1261,8 +1329,113 @@ export type WarrantyUncheckedUpdateWithoutTicketsInput = {
   createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   createdByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  inventorySerialId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type WarrantyCreateWithoutInventorySerialInput = {
+  id?: string
+  warrantyNo: string
+  status?: $Enums.WarrantyStatus
+  serialNumber: string
+  description?: string | null
+  startDate: Date | string
+  periodYears?: number
+  periodMonths?: number
+  expiresAt: Date | string
+  invoiceUrl?: string | null
+  createdByActorName: string
+  createdByActorType: $Enums.ActorType
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  customer: Prisma.CustomerCreateNestedOneWithoutWarrantiesInput
+  productCategory: Prisma.ProductCategoryCreateNestedOneWithoutWarrantiesInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedWarrantiesInput
+  createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedWarrantiesInput
+  tickets?: Prisma.TicketCreateNestedManyWithoutWarrantyInput
+}
+
+export type WarrantyUncheckedCreateWithoutInventorySerialInput = {
+  id?: string
+  warrantyNo: string
+  status?: $Enums.WarrantyStatus
+  customerId: string
+  productCategoryId: string
+  serialNumber: string
+  description?: string | null
+  startDate: Date | string
+  periodYears?: number
+  periodMonths?: number
+  expiresAt: Date | string
+  invoiceUrl?: string | null
+  createdByUserId?: string | null
+  createdByTechId?: string | null
+  createdByActorName: string
+  createdByActorType: $Enums.ActorType
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutWarrantyInput
+}
+
+export type WarrantyCreateOrConnectWithoutInventorySerialInput = {
+  where: Prisma.WarrantyWhereUniqueInput
+  create: Prisma.XOR<Prisma.WarrantyCreateWithoutInventorySerialInput, Prisma.WarrantyUncheckedCreateWithoutInventorySerialInput>
+}
+
+export type WarrantyUpsertWithoutInventorySerialInput = {
+  update: Prisma.XOR<Prisma.WarrantyUpdateWithoutInventorySerialInput, Prisma.WarrantyUncheckedUpdateWithoutInventorySerialInput>
+  create: Prisma.XOR<Prisma.WarrantyCreateWithoutInventorySerialInput, Prisma.WarrantyUncheckedCreateWithoutInventorySerialInput>
+  where?: Prisma.WarrantyWhereInput
+}
+
+export type WarrantyUpdateToOneWithWhereWithoutInventorySerialInput = {
+  where?: Prisma.WarrantyWhereInput
+  data: Prisma.XOR<Prisma.WarrantyUpdateWithoutInventorySerialInput, Prisma.WarrantyUncheckedUpdateWithoutInventorySerialInput>
+}
+
+export type WarrantyUpdateWithoutInventorySerialInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  warrantyNo?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumWarrantyStatusFieldUpdateOperationsInput | $Enums.WarrantyStatus
+  serialNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  periodYears?: Prisma.IntFieldUpdateOperationsInput | number
+  periodMonths?: Prisma.IntFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoiceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByActorName?: Prisma.StringFieldUpdateOperationsInput | string
+  createdByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customer?: Prisma.CustomerUpdateOneRequiredWithoutWarrantiesNestedInput
+  productCategory?: Prisma.ProductCategoryUpdateOneRequiredWithoutWarrantiesNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedWarrantiesNestedInput
+  createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedWarrantiesNestedInput
+  tickets?: Prisma.TicketUpdateManyWithoutWarrantyNestedInput
+}
+
+export type WarrantyUncheckedUpdateWithoutInventorySerialInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  warrantyNo?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumWarrantyStatusFieldUpdateOperationsInput | $Enums.WarrantyStatus
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  serialNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  periodYears?: Prisma.IntFieldUpdateOperationsInput | number
+  periodMonths?: Prisma.IntFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoiceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByActorName?: Prisma.StringFieldUpdateOperationsInput | string
+  createdByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tickets?: Prisma.TicketUncheckedUpdateManyWithoutWarrantyNestedInput
 }
 
 export type WarrantyCreateManyCreatedByUserInput = {
@@ -1281,6 +1454,7 @@ export type WarrantyCreateManyCreatedByUserInput = {
   createdByTechId?: string | null
   createdByActorName: string
   createdByActorType: $Enums.ActorType
+  inventorySerialId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1303,6 +1477,7 @@ export type WarrantyUpdateWithoutCreatedByUserInput = {
   customer?: Prisma.CustomerUpdateOneRequiredWithoutWarrantiesNestedInput
   productCategory?: Prisma.ProductCategoryUpdateOneRequiredWithoutWarrantiesNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedWarrantiesNestedInput
+  inventorySerial?: Prisma.InventoryItemSerialUpdateOneWithoutWarrantyNestedInput
   tickets?: Prisma.TicketUpdateManyWithoutWarrantyNestedInput
 }
 
@@ -1322,6 +1497,7 @@ export type WarrantyUncheckedUpdateWithoutCreatedByUserInput = {
   createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   createdByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  inventorySerialId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutWarrantyNestedInput
@@ -1343,6 +1519,7 @@ export type WarrantyUncheckedUpdateManyWithoutCreatedByUserInput = {
   createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   createdByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  inventorySerialId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1363,6 +1540,7 @@ export type WarrantyCreateManyCreatedByTechInput = {
   createdByUserId?: string | null
   createdByActorName: string
   createdByActorType: $Enums.ActorType
+  inventorySerialId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1385,6 +1563,7 @@ export type WarrantyUpdateWithoutCreatedByTechInput = {
   customer?: Prisma.CustomerUpdateOneRequiredWithoutWarrantiesNestedInput
   productCategory?: Prisma.ProductCategoryUpdateOneRequiredWithoutWarrantiesNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedWarrantiesNestedInput
+  inventorySerial?: Prisma.InventoryItemSerialUpdateOneWithoutWarrantyNestedInput
   tickets?: Prisma.TicketUpdateManyWithoutWarrantyNestedInput
 }
 
@@ -1404,6 +1583,7 @@ export type WarrantyUncheckedUpdateWithoutCreatedByTechInput = {
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   createdByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  inventorySerialId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutWarrantyNestedInput
@@ -1425,6 +1605,7 @@ export type WarrantyUncheckedUpdateManyWithoutCreatedByTechInput = {
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   createdByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  inventorySerialId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1445,6 +1626,7 @@ export type WarrantyCreateManyCustomerInput = {
   createdByTechId?: string | null
   createdByActorName: string
   createdByActorType: $Enums.ActorType
+  inventorySerialId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1467,6 +1649,7 @@ export type WarrantyUpdateWithoutCustomerInput = {
   productCategory?: Prisma.ProductCategoryUpdateOneRequiredWithoutWarrantiesNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedWarrantiesNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedWarrantiesNestedInput
+  inventorySerial?: Prisma.InventoryItemSerialUpdateOneWithoutWarrantyNestedInput
   tickets?: Prisma.TicketUpdateManyWithoutWarrantyNestedInput
 }
 
@@ -1486,6 +1669,7 @@ export type WarrantyUncheckedUpdateWithoutCustomerInput = {
   createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   createdByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  inventorySerialId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutWarrantyNestedInput
@@ -1507,6 +1691,7 @@ export type WarrantyUncheckedUpdateManyWithoutCustomerInput = {
   createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   createdByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  inventorySerialId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1527,6 +1712,7 @@ export type WarrantyCreateManyProductCategoryInput = {
   createdByTechId?: string | null
   createdByActorName: string
   createdByActorType: $Enums.ActorType
+  inventorySerialId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1549,6 +1735,7 @@ export type WarrantyUpdateWithoutProductCategoryInput = {
   customer?: Prisma.CustomerUpdateOneRequiredWithoutWarrantiesNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedWarrantiesNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedWarrantiesNestedInput
+  inventorySerial?: Prisma.InventoryItemSerialUpdateOneWithoutWarrantyNestedInput
   tickets?: Prisma.TicketUpdateManyWithoutWarrantyNestedInput
 }
 
@@ -1568,6 +1755,7 @@ export type WarrantyUncheckedUpdateWithoutProductCategoryInput = {
   createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   createdByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  inventorySerialId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutWarrantyNestedInput
@@ -1589,6 +1777,7 @@ export type WarrantyUncheckedUpdateManyWithoutProductCategoryInput = {
   createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   createdByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  inventorySerialId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1641,12 +1830,14 @@ export type WarrantySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   createdByTechId?: boolean
   createdByActorName?: boolean
   createdByActorType?: boolean
+  inventorySerialId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   productCategory?: boolean | Prisma.ProductCategoryDefaultArgs<ExtArgs>
   createdByUser?: boolean | Prisma.Warranty$createdByUserArgs<ExtArgs>
   createdByTech?: boolean | Prisma.Warranty$createdByTechArgs<ExtArgs>
+  inventorySerial?: boolean | Prisma.Warranty$inventorySerialArgs<ExtArgs>
   tickets?: boolean | Prisma.Warranty$ticketsArgs<ExtArgs>
   _count?: boolean | Prisma.WarrantyCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["warranty"]>
@@ -1668,12 +1859,14 @@ export type WarrantySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   createdByTechId?: boolean
   createdByActorName?: boolean
   createdByActorType?: boolean
+  inventorySerialId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   productCategory?: boolean | Prisma.ProductCategoryDefaultArgs<ExtArgs>
   createdByUser?: boolean | Prisma.Warranty$createdByUserArgs<ExtArgs>
   createdByTech?: boolean | Prisma.Warranty$createdByTechArgs<ExtArgs>
+  inventorySerial?: boolean | Prisma.Warranty$inventorySerialArgs<ExtArgs>
 }, ExtArgs["result"]["warranty"]>
 
 export type WarrantySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1693,12 +1886,14 @@ export type WarrantySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   createdByTechId?: boolean
   createdByActorName?: boolean
   createdByActorType?: boolean
+  inventorySerialId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   productCategory?: boolean | Prisma.ProductCategoryDefaultArgs<ExtArgs>
   createdByUser?: boolean | Prisma.Warranty$createdByUserArgs<ExtArgs>
   createdByTech?: boolean | Prisma.Warranty$createdByTechArgs<ExtArgs>
+  inventorySerial?: boolean | Prisma.Warranty$inventorySerialArgs<ExtArgs>
 }, ExtArgs["result"]["warranty"]>
 
 export type WarrantySelectScalar = {
@@ -1718,16 +1913,18 @@ export type WarrantySelectScalar = {
   createdByTechId?: boolean
   createdByActorName?: boolean
   createdByActorType?: boolean
+  inventorySerialId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type WarrantyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "warrantyNo" | "status" | "customerId" | "productCategoryId" | "serialNumber" | "description" | "startDate" | "periodYears" | "periodMonths" | "expiresAt" | "invoiceUrl" | "createdByUserId" | "createdByTechId" | "createdByActorName" | "createdByActorType" | "createdAt" | "updatedAt", ExtArgs["result"]["warranty"]>
+export type WarrantyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "warrantyNo" | "status" | "customerId" | "productCategoryId" | "serialNumber" | "description" | "startDate" | "periodYears" | "periodMonths" | "expiresAt" | "invoiceUrl" | "createdByUserId" | "createdByTechId" | "createdByActorName" | "createdByActorType" | "inventorySerialId" | "createdAt" | "updatedAt", ExtArgs["result"]["warranty"]>
 export type WarrantyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   productCategory?: boolean | Prisma.ProductCategoryDefaultArgs<ExtArgs>
   createdByUser?: boolean | Prisma.Warranty$createdByUserArgs<ExtArgs>
   createdByTech?: boolean | Prisma.Warranty$createdByTechArgs<ExtArgs>
+  inventorySerial?: boolean | Prisma.Warranty$inventorySerialArgs<ExtArgs>
   tickets?: boolean | Prisma.Warranty$ticketsArgs<ExtArgs>
   _count?: boolean | Prisma.WarrantyCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1736,12 +1933,14 @@ export type WarrantyIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   productCategory?: boolean | Prisma.ProductCategoryDefaultArgs<ExtArgs>
   createdByUser?: boolean | Prisma.Warranty$createdByUserArgs<ExtArgs>
   createdByTech?: boolean | Prisma.Warranty$createdByTechArgs<ExtArgs>
+  inventorySerial?: boolean | Prisma.Warranty$inventorySerialArgs<ExtArgs>
 }
 export type WarrantyIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   productCategory?: boolean | Prisma.ProductCategoryDefaultArgs<ExtArgs>
   createdByUser?: boolean | Prisma.Warranty$createdByUserArgs<ExtArgs>
   createdByTech?: boolean | Prisma.Warranty$createdByTechArgs<ExtArgs>
+  inventorySerial?: boolean | Prisma.Warranty$inventorySerialArgs<ExtArgs>
 }
 
 export type $WarrantyPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1751,6 +1950,7 @@ export type $WarrantyPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     productCategory: Prisma.$ProductCategoryPayload<ExtArgs>
     createdByUser: Prisma.$UserPayload<ExtArgs> | null
     createdByTech: Prisma.$TechnicianPayload<ExtArgs> | null
+    inventorySerial: Prisma.$InventoryItemSerialPayload<ExtArgs> | null
     tickets: Prisma.$TicketPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1770,6 +1970,7 @@ export type $WarrantyPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     createdByTechId: string | null
     createdByActorName: string
     createdByActorType: $Enums.ActorType
+    inventorySerialId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["warranty"]>
@@ -2170,6 +2371,7 @@ export interface Prisma__WarrantyClient<T, Null = never, ExtArgs extends runtime
   productCategory<T extends Prisma.ProductCategoryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductCategoryDefaultArgs<ExtArgs>>): Prisma.Prisma__ProductCategoryClient<runtime.Types.Result.GetResult<Prisma.$ProductCategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   createdByUser<T extends Prisma.Warranty$createdByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Warranty$createdByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   createdByTech<T extends Prisma.Warranty$createdByTechArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Warranty$createdByTechArgs<ExtArgs>>): Prisma.Prisma__TechnicianClient<runtime.Types.Result.GetResult<Prisma.$TechnicianPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  inventorySerial<T extends Prisma.Warranty$inventorySerialArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Warranty$inventorySerialArgs<ExtArgs>>): Prisma.Prisma__InventoryItemSerialClient<runtime.Types.Result.GetResult<Prisma.$InventoryItemSerialPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   tickets<T extends Prisma.Warranty$ticketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Warranty$ticketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2216,6 +2418,7 @@ export interface WarrantyFieldRefs {
   readonly createdByTechId: Prisma.FieldRef<"Warranty", 'String'>
   readonly createdByActorName: Prisma.FieldRef<"Warranty", 'String'>
   readonly createdByActorType: Prisma.FieldRef<"Warranty", 'ActorType'>
+  readonly inventorySerialId: Prisma.FieldRef<"Warranty", 'String'>
   readonly createdAt: Prisma.FieldRef<"Warranty", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Warranty", 'DateTime'>
 }
@@ -2654,6 +2857,25 @@ export type Warranty$createdByTechArgs<ExtArgs extends runtime.Types.Extensions.
    */
   include?: Prisma.TechnicianInclude<ExtArgs> | null
   where?: Prisma.TechnicianWhereInput
+}
+
+/**
+ * Warranty.inventorySerial
+ */
+export type Warranty$inventorySerialArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InventoryItemSerial
+   */
+  select?: Prisma.InventoryItemSerialSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InventoryItemSerial
+   */
+  omit?: Prisma.InventoryItemSerialOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InventoryItemSerialInclude<ExtArgs> | null
+  where?: Prisma.InventoryItemSerialWhereInput
 }
 
 /**

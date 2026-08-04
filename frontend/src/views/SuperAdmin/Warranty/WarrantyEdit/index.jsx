@@ -14,7 +14,6 @@ import {
   InputNumber,
   Typography,
   Descriptions,
-  Tag,
 } from "antd";
 import { UploadOutlined, SaveOutlined } from "@ant-design/icons";
 import { useNavigate, useParams } from "react-router-dom";
@@ -22,15 +21,22 @@ import dayjs from "dayjs";
 
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
+import StatusTag from "@components/StatusTag";
+import { PageLoading, PageEmpty } from "@components/PageStates";
 import { useNotifier } from "@components/NotificationProvider";
 import {
   useGetWarrantyByIdQuery,
   useUpdateWarrantyMutation,
 } from "@redux/api/warrantyApi";
 import GstDownloadButton from "@components/GstDownloadButton";
+import {
+  WARRANTY_STATUS_COLORS,
+  WARRANTY_STATUS_OPTIONS,
+  computeWarrantyExpiry,
+} from "../warrantyUtils";
 
 const { Title, Text } = Typography;
-const STATUS_COLOR = { ACTIVE: "green", EXPIRED: "orange", VOID: "red" };
+const BRAND = "var(--brand, #701a40)";
 
 export default function WarrantyEdit() {
   const { id } = useParams();
@@ -38,8 +44,7 @@ export default function WarrantyEdit() {
   const [form] = Form.useForm();
   const notify = useNotifier();
 
-  // use ticketPage/ticketLimit=1/1 — we only need warranty data here, not tickets
-  const { data: response, isFetching } = useGetWarrantyByIdQuery(
+  const { data: response, isFetching, isError } = useGetWarrantyByIdQuery(
     { id, ticketPage: 1, ticketLimit: 1 },
     { skip: !id },
   );
@@ -47,7 +52,6 @@ export default function WarrantyEdit() {
   const [updateWarranty, { isLoading: isUpdating }] =
     useUpdateWarrantyMutation();
 
-  // warranty is now nested under response.data.warranty
   const warranty = response?.data?.warranty;
 
   useEffect(() => {
@@ -89,20 +93,49 @@ export default function WarrantyEdit() {
     }
   };
 
+  if (isFetching && !warranty) {
+    return (
+      <AppLayout>
+        <PageShell
+          title="Edit Warranty"
+          roleTag="Warranty"
+          backPath={id ? `/super-admin/warranty/${id}` : "/super-admin/warranty"}
+        >
+          <PageLoading tip="Loading warranty…" />
+        </PageShell>
+      </AppLayout>
+    );
+  }
+
+  if (isError || !warranty) {
+    return (
+      <AppLayout>
+        <PageShell
+          title="Edit Warranty"
+          roleTag="Warranty"
+          backPath="/super-admin/warranty"
+        >
+          <PageEmpty
+            title="Warranty not found"
+            actionLabel="Back to list"
+            onAction={() => navigate("/super-admin/warranty")}
+          />
+        </PageShell>
+      </AppLayout>
+    );
+  }
+
   return (
     <AppLayout>
       <PageShell
         title="Edit Warranty"
-        subtitle="Modify warranty details and upload invoice documents"
-        backPath="/super-admin/warranty"
+        subtitle={warranty.warrantyNo}
+        roleTag="Warranty"
+        backPath={`/super-admin/warranty/${id}`}
       >
-        <Card
-          loading={isFetching}
-          style={{ borderRadius: 16, marginBottom: 16 }}
-        >
-          {/* ── Read-only identity block — clearly labelled as non-editable ── */}
+        <Card style={{ borderRadius: 12, marginBottom: 16 }}>
           <Title level={5} style={{ marginBottom: 12 }}>
-            Warranty Identity
+            Warranty identity
           </Title>
           <Descriptions
             bordered
@@ -111,43 +144,45 @@ export default function WarrantyEdit() {
             style={{ marginBottom: 4 }}
           >
             <Descriptions.Item label="Warranty No">
-              <Text strong style={{ color: "#701a40" }}>
-                {warranty?.warrantyNo}
+              <Text strong style={{ color: BRAND }}>
+                {warranty.warrantyNo}
               </Text>
             </Descriptions.Item>
             <Descriptions.Item label="Serial Number">
-              <Text copyable>{warranty?.serialNumber}</Text>
+              <Text copyable={Boolean(warranty.serialNumber)}>
+                {warranty.serialNumber || "—"}
+              </Text>
             </Descriptions.Item>
             <Descriptions.Item label="Current Status">
-              <Tag color={STATUS_COLOR[warranty?.status]}>
-                {warranty?.status}
-              </Tag>
+              <StatusTag
+                status={warranty.status}
+                colors={WARRANTY_STATUS_COLORS}
+              />
             </Descriptions.Item>
             <Descriptions.Item label="Customer">
-              {warranty?.customer?.companyName}{" "}
+              {warranty.customer?.companyName || "—"}{" "}
               <Text type="secondary" style={{ fontSize: 12 }}>
-                ({warranty?.customer?.customerId})
+                ({warranty.customer?.customerId || "—"})
               </Text>
             </Descriptions.Item>
             <Descriptions.Item label="Product Category">
-              {warranty?.productCategory?.name}
+              {warranty.productCategory?.name || "—"}
             </Descriptions.Item>
             <Descriptions.Item label="Expires At">
-              {warranty?.expiresAt
+              {warranty.expiresAt
                 ? dayjs(warranty.expiresAt).format("DD-MMM-YYYY")
                 : "—"}
             </Descriptions.Item>
           </Descriptions>
           <Text type="secondary" style={{ fontSize: 12 }}>
-            * Customer, serial number and category cannot be changed after
+            Customer, serial number and category cannot be changed after
             creation.
           </Text>
         </Card>
 
-        {/* ── Editable fields only ── */}
-        <Card style={{ borderRadius: 16 }}>
+        <Card style={{ borderRadius: 12 }}>
           <Form form={form} layout="vertical" onFinish={onFinish} size="large">
-            <Title level={5}>Edit Details</Title>
+            <Title level={5}>Edit details</Title>
             <Row gutter={16}>
               <Col xs={24} md={12}>
                 <Form.Item
@@ -157,18 +192,16 @@ export default function WarrantyEdit() {
                     { required: true, message: "Start date is required" },
                   ]}
                 >
-                  <DatePicker style={{ width: "100%" }} />
+                  <DatePicker style={{ width: "100%" }} format="DD-MMM-YYYY" />
                 </Form.Item>
               </Col>
               <Col xs={24} md={12}>
-                <Form.Item name="status" label="Warranty Status">
-                  <Select
-                    options={[
-                      { label: "Active", value: "ACTIVE" },
-                      { label: "Expired", value: "EXPIRED" },
-                      { label: "Void", value: "VOID" },
-                    ]}
-                  />
+                <Form.Item
+                  name="status"
+                  label="Warranty Status"
+                  extra="Use Void only to cancel a warranty; Expired is usually derived from the end date."
+                >
+                  <Select options={WARRANTY_STATUS_OPTIONS} />
                 </Form.Item>
               </Col>
             </Row>
@@ -184,6 +217,25 @@ export default function WarrantyEdit() {
               <Col xs={24} md={8}>
                 <Form.Item name="periodMonths" label="Period (Months)">
                   <InputNumber min={0} max={11} style={{ width: "100%" }} />
+                </Form.Item>
+              </Col>
+              <Col xs={24} md={8}>
+                <Form.Item label="Computed expiry">
+                  <Form.Item noStyle shouldUpdate>
+                    {() => {
+                      const expiry = computeWarrantyExpiry(
+                        form.getFieldValue("startDate"),
+                        form.getFieldValue("periodYears"),
+                        form.getFieldValue("periodMonths"),
+                      );
+                      return (
+                        <Input
+                          readOnly
+                          value={expiry ? expiry.format("DD-MMM-YYYY") : "—"}
+                        />
+                      );
+                    }}
+                  </Form.Item>
                 </Form.Item>
               </Col>
             </Row>
@@ -202,14 +254,14 @@ export default function WarrantyEdit() {
                 <Form.Item
                   name="invoiceFile"
                   label={
-                    warranty?.invoiceUrl
+                    warranty.invoiceUrl
                       ? "Replace Invoice Document"
                       : "Upload Invoice Document"
                   }
                   valuePropName="fileList"
                   getValueFromEvent={(e) => e?.fileList}
                   extra={
-                    warranty?.invoiceUrl && (
+                    warranty.invoiceUrl && (
                       <GstDownloadButton
                         key={warranty.invoiceUrl}
                         storedPath={warranty.invoiceUrl}
@@ -225,7 +277,7 @@ export default function WarrantyEdit() {
                     accept=".pdf,image/*"
                   >
                     <Button icon={<UploadOutlined />}>
-                      {warranty?.invoiceUrl
+                      {warranty.invoiceUrl
                         ? "Replace Invoice"
                         : "Upload Invoice (PDF/Image)"}
                     </Button>
@@ -244,7 +296,7 @@ export default function WarrantyEdit() {
                 htmlType="submit"
                 loading={isUpdating}
                 icon={<SaveOutlined />}
-                style={{ background: "#701a40", border: "none" }}
+                style={{ background: BRAND, borderColor: BRAND }}
               >
                 Update Warranty
               </Button>

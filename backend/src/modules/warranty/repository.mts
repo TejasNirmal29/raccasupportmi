@@ -14,7 +14,14 @@ export const warrantySelect = {
   warrantyNo: true,
   status: true,
   customerId: true,
-  customer: { select: { id: true, customerId: true, companyName: true } },
+  customer: {
+    select: {
+      id: true,
+      customerId: true,
+      companyName: true,
+      homeBranchId: true,
+    },
+  },
   productCategoryId: true,
   productCategory: { select: { id: true, name: true } },
   serialNumber: true,
@@ -43,6 +50,15 @@ class WarrantyRepository {
     if (f.productCategoryId)
       whereParts.push({ productCategoryId: f.productCategoryId });
     if (f.status) whereParts.push({ status: f.status });
+
+    if (
+      f.homeBranchFilter &&
+      "homeBranchId" in f.homeBranchFilter
+    ) {
+      whereParts.push({
+        customer: { homeBranchId: f.homeBranchFilter.homeBranchId },
+      });
+    }
 
     if (f.fromDate || f.toDate) {
       whereParts.push({
