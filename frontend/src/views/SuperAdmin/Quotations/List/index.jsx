@@ -1,0 +1,544 @@
+import React, { useMemo, useState } from "react";
+import {
+  Input,
+  Button,
+  Flex,
+  Popconfirm,
+  Select,
+  Typography,
+  Dropdown,
+  DatePicker,
+  Space,
+  Card,
+  Modal,
+} from "antd";
+import {
+  SearchOutlined,
+  PlusOutlined,
+  MoreOutlined,
+  SettingOutlined,
+  FilterFilled,
+  ClearOutlined,
+} from "@ant-design/icons";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { useDebounce } from "use-debounce";
+import DataTable from "@components/DataTable";
+import useQuotationPermissions from "@hooks/useQuotationPermissions";
+import {
+  useListQuotationsQuery,
+  useDeleteQuotationMutation,
+  useDuplicateQuotationMutation,
+  useBulkDeleteQuotationsMutation,
+  useBulkUpdateQuotationStatusMutation,
+  useGetQuotationSettingsQuery,
+} from "@redux/api/quotationApi";
+import { useNotifier } from "@components/NotificationProvider";
+import QuotationLayout from "../QuotationLayout";
+import QuotationExportButtons from "../QuotationExportButtons";
+import {
+  formatQuotationDate,
+  toQuotationDatePayload,
+  QUOTATION_DATE_FORMAT,
+  isQuotationEditable,
+} from "../quotationUtils";
+import {
+  QuotationStatusBadge,
+  QuotationEmptyState,
+  formatInr,
+} from "../design";
+import useQuotationBasePath from "@hooks/useQuotationBasePath";
+
+const { Text } = Typography;
+const { RangePicker } = DatePicker;
+const BRAND = "#701a40";
+
+const STATUS_OPTIONS = [
+  "DRAFT",
+  "SENT",
+  "ACCEPTED",
+  "REJECTED",
+  "EXPIRED",
+  "CONVERTED",
+].map((s) => ({ value: s, label: s }));
+
+export default function QuotationList() {
+  const navigate = useNavigate();
+  const notify = useNotifier();
+  const perms = useQuotationPermissions();
+  const base = useQuotationBasePath();
+  const [searchParams] = useSearchParams();
+  const statusFromUrl = searchParams.get("status") || undefined;
+
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState(statusFromUrl);
+  const [dateRange, setDateRange] = useState(null);
+  const [selectedRowKeys, setSelectedRowKeys] = useState([]);
+  const [debouncedSearch] = useDebounce(search, 600);
+  const [pagination, setPagination] = useState({ page: 1, limit: 10 });
+  const { data: settingsRes } = useGetQuotationSettingsQuery();
+  const gstEnabled = settingsRes?.data?.gstEnabled !== false;
+
+  const queryParams = useMemo(
+    () => ({
+      search: debouncedSearch || undefined,
+      status,
+      dateFrom: dateRange?.[0]
+        ? toQuotationDatePayload(dateRange[0])
+        : undefined,
+      dateTo: dateRange?.[1]
+        ? toQuotationDatePayload(dateRange[1])
+        : undefined,
+      page: pagination.page,
+      limit: pagination.limit,
+    }),
+    [debouncedSearch, status, dateRange, pagination],
+  );
+
+  const { data: response, isFetching } = useListQuotationsQuery(queryParams);
+  const [deleteQuotation] = useDeleteQuotationMutation();
+  const [duplicateQuotation] = useDuplicateQuotationMutation();
+  const [bulkDelete] = useBulkDeleteQuotationsMutation();
+  const [bulkStatus] = useBulkUpdateQuotationStatusMutation();
+
+  const rows = response?.data?.data ?? [];
+  const total = response?.data?.total ?? 0;
+  const canDelete = perms.canDelete;
+
+  const hasFilters = Boolean(
+    search || status || (dateRange && dateRange.length),
+  );
+
+  const resetFilters = () => {
+    setSearch("");
+    setStatus(undefined);
+    setDateRange(null);
+    setSelectedRowKeys([]);
+    setPagination((p) => ({ ...p, page: 1 }));
+  };
+
+  const handleDelete = async (id) => {
+    try {
+      await deleteQuotation(id).unwrap();
+      notify("success", { message: "Quotation deleted" });
+    } catch {
+      notify("error", { message: "Failed to delete quotation" });
+    }
+  };
+
+  const confirmDelete = (id, quoteNo) => {
+    Modal.confirm({
+      title: "Delete quotation?",
+      content: `This will permanently delete ${quoteNo ?? "this quotation"}.`,
+      okText: "Delete",
+      okButtonProps: { danger: true },
+      onOk: () => handleDelete(id),
+    });
+  };
+
+  const handleDuplicate = async (id) => {
+    try {
+      const res = await duplicateQuotation(id).unwrap();
+      notify("success", { message: "Quotation duplicated" });
+      navigate(`${base}/${res.data.id}/edit`);
+    } catch {
+      notify("error", { message: "Failed to duplicate" });
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    try {
+      await bulkDelete({ ids: selectedRowKeys }).unwrap();
+      setSelectedRowKeys([]);
+      notify("success", { message: "Selected quotations deleted" });
+    } catch {
+      notify("error", { message: "Bulk delete failed" });
+    }
+  };
+
+  const handleBulkSent = async () => {
+    try {
+      await bulkStatus({ ids: selectedRowKeys, status: "SENT" }).unwrap();
+      setSelectedRowKeys([]);
+      notify("success", { message: "Status updated to SENT" });
+    } catch {
+      notify("error", { message: "Bulk status update failed" });
+    }
+  };
+
+  const getColumnFilterProps = (type, options = []) => ({
+    filterIcon: (filtered) => (
+      <FilterFilled style={{ color: filtered ? BRAND : "#bfbfbf" }} />
+    ),
+    filterDropdown: ({
+      setSelectedKeys,
+      selectedKeys,
+      confirm,
+      clearFilters,
+    }) => (
+      <Card
+        size="small"
+        bordered={false}
+        style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.15)", padding: 4 }}
+        onKeyDown={(e) => e.stopPropagation()}
+      >
+        <div style={{ marginBottom: 10 }}>
+          {type === "date" ? (
+            <RangePicker
+              value={selectedKeys[0] || null}
+              format={QUOTATION_DATE_FORMAT}
+              onChange={(val) => setSelectedKeys(val ? [val] : [])}
+              style={{ width: 260 }}
+            />
+          ) : (
+            <Select
+              allowClear
+              placeholder="Select status"
+              value={selectedKeys[0]}
+              onChange={(val) => setSelectedKeys(val ? [val] : [])}
+              style={{ width: 200 }}
+              options={options}
+            />
+          )}
+        </div>
+        <Flex justify="space-between">
+          <Button
+            type="link"
+            size="small"
+            danger
+            onClick={() => {
+              clearFilters?.();
+              confirm();
+            }}
+          >
+            Reset
+          </Button>
+          <Button
+            type="primary"
+            size="small"
+            style={{ background: BRAND, borderRadius: 4 }}
+            onClick={() => confirm()}
+          >
+            Apply
+          </Button>
+        </Flex>
+      </Card>
+    ),
+  });
+
+  const handleTableChange = (page, limit, filters) => {
+    // Mobile pagination calls onChange(page, limit) with no filters — keep
+    // existing status/date filters instead of treating omission as clear.
+    if (filters == null || typeof filters !== "object") {
+      setPagination({ page, limit });
+      return;
+    }
+
+    const filterTouched =
+      Object.prototype.hasOwnProperty.call(filters, "status") ||
+      Object.prototype.hasOwnProperty.call(filters, "issueDate");
+
+    if (Object.prototype.hasOwnProperty.call(filters, "status")) {
+      setStatus(filters.status?.[0] || undefined);
+    }
+    if (Object.prototype.hasOwnProperty.call(filters, "issueDate")) {
+      setDateRange(filters.issueDate?.[0] || null);
+    }
+
+    // Column filter Apply/Reset: always return to page 1.
+    setPagination({
+      page: filterTouched ? 1 : page,
+      limit,
+    });
+    if (filterTouched) setSelectedRowKeys([]);
+  };
+
+  const rowActions = (row) => ({
+    items: [
+      {
+        key: "view",
+        label: "View",
+        onClick: () => navigate(`${base}/${row.id}`),
+      },
+      ...(perms.canEdit && isQuotationEditable(row.status)
+        ? [
+            {
+              key: "edit",
+              label: "Edit",
+              onClick: () => navigate(`${base}/${row.id}/edit`),
+            },
+            {
+              key: "dup",
+              label: "Duplicate",
+              onClick: () => handleDuplicate(row.id),
+            },
+          ]
+        : perms.canEdit
+          ? [
+              {
+                key: "dup",
+                label: "Duplicate",
+                onClick: () => handleDuplicate(row.id),
+              },
+            ]
+          : []),
+      ...(canDelete
+        ? [
+            { type: "divider" },
+            {
+              key: "delete",
+              label: "Delete",
+              danger: true,
+              onClick: () => confirmDelete(row.id, row.quoteNo),
+            },
+          ]
+        : []),
+    ],
+  });
+
+  const columns = [
+    {
+      title: "Quote No",
+      dataIndex: "quoteNo",
+      key: "quoteNo",
+      width: 130,
+      render: (v, row) => (
+        <Button type="link" onClick={() => navigate(`${base}/${row.id}`)}>
+          {v}
+        </Button>
+      ),
+    },
+    {
+      title: "Customer",
+      key: "customer",
+      width: 230,
+      render: (_, row) => (
+        <Flex gap={6} align="center" style={{ whiteSpace: "nowrap" }}>
+          <Text ellipsis style={{ maxWidth: 150 }}>
+            {row.customer?.companyName || "—"}
+          </Text>
+          {row.customer?.customerId && (
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              ({row.customer.customerId})
+            </Text>
+          )}
+        </Flex>
+      ),
+    },
+    {
+      title: "Issue Date",
+      dataIndex: "issueDate",
+      key: "issueDate",
+      width: 130,
+      ...getColumnFilterProps("date"),
+      filteredValue: dateRange?.length ? [dateRange] : null,
+      render: (d) => (d ? formatQuotationDate(d) : "—"),
+    },
+    {
+      title: "Expiry",
+      dataIndex: "validUntil",
+      key: "validUntil",
+      width: 120,
+      render: (d) => (d ? formatQuotationDate(d) : "—"),
+    },
+    {
+      title: "Created By",
+      dataIndex: "createdByActorName",
+      key: "createdByActorName",
+      width: 140,
+      render: (v) => v || "—",
+    },
+    {
+      title: "Status",
+      dataIndex: "status",
+      key: "status",
+      width: 120,
+      ...getColumnFilterProps("status", STATUS_OPTIONS),
+      filteredValue: status ? [status] : null,
+      render: (s) => <QuotationStatusBadge status={s} />,
+    },
+    {
+      title: "Subtotal",
+      dataIndex: "subtotal",
+      key: "subtotal",
+      align: "right",
+      width: 120,
+      render: formatInr,
+    },
+    ...(gstEnabled
+      ? [
+          {
+            title: "GST",
+            dataIndex: "taxTotal",
+            key: "taxTotal",
+            align: "right",
+            width: 110,
+            render: formatInr,
+          },
+        ]
+      : []),
+    {
+      title: "Grand Total",
+      dataIndex: "grandTotal",
+      key: "grandTotal",
+      align: "right",
+      width: 130,
+      render: formatInr,
+    },
+    {
+      title: "Updated",
+      dataIndex: "updatedAt",
+      key: "updatedAt",
+      width: 120,
+      render: (d) => (d ? formatQuotationDate(d) : "—"),
+    },
+    {
+      title: "Actions",
+      key: "actions",
+      width: 200,
+      fixed: "right",
+      render: (_, row) => (
+        <Flex gap={4} align="center" onClick={(e) => e.stopPropagation()}>
+          {perms.canExport && (
+            <QuotationExportButtons
+              quotationId={row.id}
+              quoteNo={row.quoteNo}
+              issueDate={row.issueDate}
+              customerName={row.customer?.companyName}
+              size="small"
+            />
+          )}
+          <Dropdown menu={rowActions(row)} trigger={["click"]}>
+            <Button
+              type="text"
+              icon={<MoreOutlined />}
+              aria-label="More actions"
+            />
+          </Dropdown>
+        </Flex>
+      ),
+    },
+  ];
+
+  return (
+    <QuotationLayout
+      title="All Quotations"
+      subtitle="Search, filter, and manage quotes"
+      extra={
+        <Flex gap={8}>
+          {perms.isSystemAdmin && (
+            <Button
+              icon={<SettingOutlined />}
+              onClick={() => navigate(`${base}/settings`)}
+            >
+              Settings
+            </Button>
+          )}
+          {perms.canCreate && (
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              style={{ background: BRAND }}
+              onClick={() => navigate(`${base}/create`)}
+            >
+              New Quotation
+            </Button>
+          )}
+        </Flex>
+      }
+    >
+      <Card style={{ marginBottom: 14, borderRadius: 12 }}>
+        <Flex justify="space-between" align="center" gap={12} wrap="wrap">
+          <Input
+            allowClear
+            prefix={<SearchOutlined />}
+            placeholder="Search quote no / customer"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPagination((p) => ({ ...p, page: 1 }));
+            }}
+            style={{ width: 320, maxWidth: "100%", borderRadius: 8 }}
+          />
+          <Flex gap={8} align="center" wrap="wrap">
+            {selectedRowKeys.length > 0 && (
+              <Space>
+                {perms.canEdit && (
+                  <Button onClick={handleBulkSent}>Mark Sent</Button>
+                )}
+                {canDelete && (
+                  <Popconfirm
+                    title="Delete selected?"
+                    onConfirm={handleBulkDelete}
+                  >
+                    <Button danger>
+                      Delete ({selectedRowKeys.length})
+                    </Button>
+                  </Popconfirm>
+                )}
+              </Space>
+            )}
+            {hasFilters && (
+              <Button
+                type="link"
+                danger
+                icon={<ClearOutlined />}
+                onClick={resetFilters}
+              >
+                Clear All
+              </Button>
+            )}
+          </Flex>
+        </Flex>
+      </Card>
+
+      {!isFetching && rows.length === 0 ? (
+        <QuotationEmptyState
+          title={
+            hasFilters ? "No matching quotations" : "No quotations yet"
+          }
+          description={
+            hasFilters
+              ? "Try adjusting search or column filters"
+              : "Create your first quotation"
+          }
+          actionLabel={perms.canCreate ? "Create Quotation" : undefined}
+          onAction={
+            perms.canCreate ? () => navigate(`${base}/create`) : undefined
+          }
+        />
+      ) : (
+        <Card
+          styles={{ body: { padding: 0 } }}
+          style={{
+            borderRadius: 12,
+            overflow: "hidden",
+            whiteSpace: "nowrap",
+          }}
+        >
+          <DataTable
+            rowKey="id"
+            loading={isFetching}
+            rowSelection={{
+              selectedRowKeys,
+              onChange: setSelectedRowKeys,
+            }}
+            columns={columns}
+            dataSource={rows}
+            scroll={{ x: "max-content" }}
+            pagination={{
+              current: pagination.page,
+              pageSize: pagination.limit,
+              total,
+              showSizeChanger: true,
+            }}
+            onChange={handleTableChange}
+            onRow={(record) => ({
+              onClick: () => navigate(`${base}/${record.id}`),
+              style: { cursor: "pointer" },
+            })}
+          />
+        </Card>
+      )}
+    </QuotationLayout>
+  );
+}

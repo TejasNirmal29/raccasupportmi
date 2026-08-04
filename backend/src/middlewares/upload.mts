@@ -581,33 +581,62 @@ export function receiptUploadMiddleware() {
 // ─── Delete helpers (call from controllers/services when replacing files) ─────
 
 export function deleteGstFile(storedPath: string | null | undefined): void {
-  if (!storedPath) return;
-  _deleteFile(path.join(BASE_DIR, storedPath.replace(/\//g, path.sep)));
+  const absolute = resolveSafeUploadAbsolutePath(storedPath);
+  if (!absolute) return;
+  _deleteFile(absolute);
 }
 
 export function deleteWarrantyInvoiceFile(
   storedPath: string | null | undefined,
 ): void {
-  if (!storedPath) return;
-  _deleteFile(path.join(BASE_DIR, storedPath.replace(/\//g, path.sep)));
+  const absolute = resolveSafeUploadAbsolutePath(storedPath);
+  if (!absolute) return;
+  _deleteFile(absolute);
 }
 
 export function deleteProofFiles(
   storedPaths: string[] | null | undefined,
 ): void {
   if (!storedPaths?.length) return;
-  storedPaths.forEach((p) =>
-    _deleteFile(path.join(BASE_DIR, p.replace(/\//g, path.sep))),
-  );
+  storedPaths.forEach((p) => {
+    const absolute = resolveSafeUploadAbsolutePath(p);
+    if (absolute) _deleteFile(absolute);
+  });
 }
 
 export function deleteReceiptFiles(
   storedPaths: string[] | null | undefined,
 ): void {
   if (!storedPaths?.length) return;
-  storedPaths.forEach((p) =>
-    _deleteFile(path.join(BASE_DIR, p.replace(/\//g, path.sep))),
-  );
+  storedPaths.forEach((p) => {
+    const absolute = resolveSafeUploadAbsolutePath(p);
+    if (absolute) _deleteFile(absolute);
+  });
+}
+
+/**
+ * Resolve a stored relative upload path under BASE_DIR.
+ * Rejects absolute paths, null bytes, and path traversal.
+ */
+export function resolveSafeUploadAbsolutePath(
+  storedPath?: string | null,
+): string | null {
+  if (!storedPath?.trim()) return null;
+  if (storedPath.includes("\0")) return null;
+  const trimmed = storedPath.trim();
+  if (path.isAbsolute(trimmed)) return null;
+  const normalized = trimmed.replace(/\\/g, "/").replace(/^\/+/, "");
+  if (
+    normalized.split("/").some((seg) => seg === ".." || seg === "")
+  ) {
+    return null;
+  }
+  const resolved = path.resolve(BASE_DIR, ...normalized.split("/"));
+  const base = path.resolve(BASE_DIR);
+  if (resolved !== base && !resolved.startsWith(base + path.sep)) {
+    return null;
+  }
+  return resolved;
 }
 
 // ─── Global error cleanup middleware ─────────────────────────────────────────
@@ -708,6 +737,13 @@ async function _scanFileForVirus(filePath: string): Promise<void> {
 
     throw new AppError("Virus scan failed. Please try again.", 503);
   }
+}
+
+/** Public AV scan helper for quotation attachments and other callers. */
+export async function scanUploadedFileForVirus(
+  filePath: string,
+): Promise<void> {
+  await _scanFileForVirus(filePath);
 }
 
 /** Thin wrapper so image paths pass the same validation as document paths. */

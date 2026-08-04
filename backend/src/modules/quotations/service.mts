@@ -1,0 +1,845 @@
+import {
+  AuditAction,
+  ActorType,
+  QuotationApprovalStatus,
+  QuotationStatus,
+} from "@prisma/client.ts";
+import { prisma } from "@/lib/prisma.mts";
+import { AppError } from "@/middlewares/error.middleware.mts";
+import AuditService, {
+  auditPerformerFields,
+} from "@/utils/audit.service.mts";
+import { generateQuoteNo } from "@/utils/generateEntityNo.mts";
+import type { JWTPayload } from "@/lib/jwt.mts";
+import quotationRepository, {
+  quotationInclude,
+  mapQuotation,
+} from "./repository.mts";
+import { computeQuotationTotals } from "./gst.mts";
+import quotationSettingsService from "./settings.service.mts";
+import quotationExportService from "./export.service.mts";
+import quotationStatsService from "./stats.service.mts";
+import quotationDuplicateService from "./duplicate.service.mts";
+import quotationApprovalService, {
+  cancelPendingApprovals,
+} from "./approval.service.mts";
+import quotationWorkflowService from "./workflow.service.mts";
+import quotationEmailService from "./email.service.mts";
+import quotationSalesOrderService from "./sales-order.service.mts";
+import {
+  buildExportContext,
+  buildExportFilename,
+  buildPreviewQuotation,
+} from "./letter-common.mts";
+import type { IQuotation, PaginatedQuotations } from "./interface.mts";
+import type {
+  CreateQuotationDtoType,
+  UpdateQuotationDtoType,
+  QuotationListQueryDtoType,
+  QuotationStatsQueryDtoType,
+  BulkStatusDtoType,
+  BulkDeleteDtoType,
+  CreateCommentDtoType,
+  ApprovalNotesDtoType,
+  SendEmailDtoType,
+} from "./dto.mts";
+import type { UpdateQuotationSettingsDtoType } from "./settings.dto.mts";
+import type { IQuotationSettings } from "./settings.service.mts";
+import type { BrandingSlot } from "./branding-upload.mts";
+import type { SalesOrderResult } from "./sales-order.service.mts";
+import { resolveFromSignOff } from "./from-signoff.mts";
+import { assertQuotationStatusTransition } from "./status-machine.mts";
+
+function resolveAddresses(
+  dto: CreateQuotationDtoType | UpdateQuotationDtoType,
+  customer: {
+    companyName: string;
+    pocName: string;
+    pocPhone: string;
+    address: string | null;
+    city: string;
+    gstNumber: string | null;
+  },
+) {
+  const billingCompanyName =
+    dto.billingCompanyName ?? customer.companyName ?? null;
+  const billingContactName = dto.billingContactName ?? customer.pocName ?? null;
+  const billingPhone = dto.billingPhone ?? customer.pocPhone ?? null;
+  const billingAddress = dto.billingAddress ?? customer.address ?? null;
+  const billingCity = dto.billingCity ?? customer.city ?? null;
+  const billingState = dto.billingState ?? null;
+  const billingPincode = dto.billingPincode ?? null;
+  const billingGstNumber =
+    dto.billingGstNumber ?? customer.gstNumber ?? null;
+
+  const shippingSameAsBilling = dto.shippingSameAsBilling ?? true;
+
+  if (shippingSameAsBilling) {
+    return {
+      billingCompanyName,
+      billingContactName,
+      billingPhone,
+      billingAddress,
+      billingCity,
+      billingState,
+      billingPincode,
+      billingGstNumber,
+      shippingSameAsBilling: true,
+      shippingCompanyName: billingCompanyName,
+      shippingContactName: billingContactName,
+      shippingPhone: billingPhone,
+      shippingAddress: billingAddress,
+      shippingCity: billingCity,
+      shippingState: billingState,
+      shippingPincode: billingPincode,
+      shippingGstNumber: billingGstNumber,
+    };
+  }
+
+  return {
+    billingCompanyName,
+    billingContactName,
+    billingPhone,
+    billingAddress,
+    billingCity,
+    billingState,
+    billingPincode,
+    billingGstNumber,
+    shippingSameAsBilling: false,
+    shippingCompanyName: dto.shippingCompanyName ?? null,
+    shippingContactName: dto.shippingContactName ?? null,
+    shippingPhone: dto.shippingPhone ?? null,
+    shippingAddress: dto.shippingAddress ?? null,
+    shippingCity: dto.shippingCity ?? null,
+    shippingState: dto.shippingState ?? null,
+    shippingPincode: dto.shippingPincode ?? null,
+    shippingGstNumber: dto.shippingGstNumber ?? null,
+  };
+}
+
+class QuotationService {
+  private async ensureCustomer(customerId: string) {
+    const customer = await prisma.customer.findFirst({
+      where: { id: customerId, isActive: true },
+      select: {
+        id: true,
+        companyName: true,
+        pocName: true,
+        pocPhone: true,
+        address: true,
+        city: true,
+        gstNumber: true,
+      },
+    });
+    if (!customer) throw new AppError("Customer not found", 404);
+    return customer;
+  }
+
+  private async ensureExists(id: string): Promise<IQuotation> {
+    const q = await quotationRepository.findById(id);
+    if (!q) throw new AppError("Quotation not found", 404);
+    return q;
+  }
+
+  /** Technicians may only access quotations they created. */
+  private assertTechnicianOwns(
+    quotation: IQuotation,
+    actor: JWTPayload,
+  ): void {
+    if (actor.role !== "TECHNICIAN") return;
+    if (quotation.createdByTechId !== actor.id) {
+      throw new AppError("Quotation not found", 404);
+    }
+  }
+
+  async getAll(
+    query: QuotationListQueryDtoType,
+    actor: JWTPayload,
+  ): Promise<PaginatedQuotations> {
+    const scoped =
+      actor.role === "TECHNICIAN"
+        ? { ...query, createdByTechId: actor.id, createdByUserId: undefined }
+        : query;
+    return quotationRepository.findAll(scoped);
+  }
+
+  async getById(id: string, actor: JWTPayload): Promise<IQuotation> {
+    const q = await this.ensureExists(id);
+    this.assertTechnicianOwns(q, actor);
+    return q;
+  }
+
+  async getStats(query: QuotationStatsQueryDtoType, actor: JWTPayload) {
+    const scoped =
+      actor.role === "TECHNICIAN"
+        ? { ...query, createdByTechId: actor.id }
+        : query;
+    return quotationStatsService.getStats(scoped);
+  }
+
+  async getSettings(): Promise<IQuotationSettings> {
+    return quotationSettingsService.getOrCreate();
+  }
+
+  async updateSettings(
+    dto: UpdateQuotationSettingsDtoType,
+    actor: JWTPayload,
+    actorType: ActorType,
+    ip?: string,
+  ): Promise<IQuotationSettings> {
+    const settings = await quotationSettingsService.update(dto);
+    await AuditService.log({
+      action: AuditAction.QUOTATION_SETTINGS_UPDATED,
+      actorType,
+      ...auditPerformerFields(actor, actorType),
+      actorName: actor.name,
+      entityType: "QuotationSettings",
+      entityId: settings.id,
+      detail: { action: "update" },
+      ipAddress: ip,
+    });
+    return settings;
+  }
+
+  async uploadBranding(
+    slot: BrandingSlot,
+    relativePath: string,
+    actor: JWTPayload,
+    actorType: ActorType,
+    ip?: string,
+  ): Promise<IQuotationSettings> {
+    const settings = await quotationSettingsService.updateBrandingSlot(
+      slot,
+      relativePath,
+    );
+    await AuditService.log({
+      action: AuditAction.QUOTATION_SETTINGS_UPDATED,
+      actorType,
+      ...auditPerformerFields(actor, actorType),
+      actorName: actor.name,
+      entityType: "QuotationSettings",
+      entityId: settings.id,
+      detail: { action: "upload_branding", slot },
+      ipAddress: ip,
+    });
+    return settings;
+  }
+
+  async removeBranding(
+    slot: BrandingSlot,
+    actor: JWTPayload,
+    actorType: ActorType,
+    ip?: string,
+  ): Promise<IQuotationSettings> {
+    const settings = await quotationSettingsService.removeBrandingSlot(slot);
+    await AuditService.log({
+      action: AuditAction.QUOTATION_SETTINGS_UPDATED,
+      actorType,
+      ...auditPerformerFields(actor, actorType),
+      actorName: actor.name,
+      entityType: "QuotationSettings",
+      entityId: settings.id,
+      detail: { action: "remove_branding", slot },
+      ipAddress: ip,
+    });
+    return settings;
+  }
+
+  private async buildExportContext(id: string, actor: JWTPayload) {
+    const quotation = await this.getById(id, actor);
+    const settings = await quotationSettingsService.getOrCreate();
+    return buildExportContext(quotation, settings);
+  }
+
+  async exportPdf(
+    id: string,
+    actor: JWTPayload,
+    actorType: ActorType,
+    ip?: string,
+  ): Promise<{ buffer: Buffer; filename: string }> {
+    const context = await this.buildExportContext(id, actor);
+    const buffer = await quotationExportService.exportToPdf(context);
+    const filename = buildExportFilename(
+      context.quotation.customer?.companyName ||
+        context.quotation.billingCompanyName,
+      context.quotation.issueDate,
+      "pdf",
+    );
+    await AuditService.log({
+      action: AuditAction.QUOTATION_EXPORTED,
+      actorType,
+      ...auditPerformerFields(actor, actorType),
+      actorName: actor.name,
+      entityType: "Quotation",
+      entityId: id,
+      detail: {
+        quoteNo: context.quotation.quoteNo,
+        format: "pdf",
+        filename,
+      },
+      ipAddress: ip,
+    });
+    return { buffer, filename };
+  }
+
+  async exportExcel(
+    id: string,
+    actor: JWTPayload,
+    actorType: ActorType,
+    ip?: string,
+  ): Promise<{ buffer: Buffer; filename: string }> {
+    const context = await this.buildExportContext(id, actor);
+    const buffer = await quotationExportService.exportToExcel(context);
+    const filename = buildExportFilename(
+      context.quotation.customer?.companyName ||
+        context.quotation.billingCompanyName,
+      context.quotation.issueDate,
+      "xlsx",
+    );
+    await AuditService.log({
+      action: AuditAction.QUOTATION_EXPORTED,
+      actorType,
+      ...auditPerformerFields(actor, actorType),
+      actorName: actor.name,
+      entityType: "Quotation",
+      entityId: id,
+      detail: {
+        quoteNo: context.quotation.quoteNo,
+        format: "xlsx",
+        filename,
+      },
+      ipAddress: ip,
+    });
+    return { buffer, filename };
+  }
+
+  async previewPdf(): Promise<{ buffer: Buffer; filename: string }> {
+    const settings = await quotationSettingsService.getOrCreate();
+    const quotation = buildPreviewQuotation(settings);
+    const context = buildExportContext(quotation, settings);
+    const buffer = await quotationExportService.exportToPdf(context);
+    return {
+      buffer,
+      filename: "Quotation Preview.pdf",
+    };
+  }
+
+  private async loadActorContact(
+    actor: JWTPayload,
+    actorType: ActorType,
+  ): Promise<{
+    phone?: string | null;
+    email?: string | null;
+    designation?: string | null;
+  }> {
+    if (actorType === ActorType.TECHNICIAN) {
+      const tech = await prisma.technician.findUnique({
+        where: { id: actor.id },
+        select: { phone: true, email: true },
+      });
+      return { phone: tech?.phone, email: tech?.email };
+    }
+    const user = await prisma.user.findUnique({
+      where: { id: actor.id },
+      select: { phone: true, email: true, designation: true },
+    });
+    return {
+      phone: user?.phone,
+      email: user?.email,
+      designation: user?.designation,
+    };
+  }
+
+  async create(
+    dto: CreateQuotationDtoType,
+    actor: JWTPayload,
+    actorType: ActorType,
+    ip?: string,
+  ): Promise<IQuotation> {
+    const customer = await this.ensureCustomer(dto.customerId);
+    const addresses = resolveAddresses(dto, customer);
+    const placeOfSupply =
+      dto.placeOfSupply ?? addresses.billingState ?? null;
+
+    const companyGstState =
+      await quotationSettingsService.resolveCompanyGstState();
+    const settings = await quotationSettingsService.getOrCreate();
+    const profileContact = await this.loadActorContact(actor, actorType);
+    const fromSignOff = resolveFromSignOff({
+      actor,
+      actorType,
+      body: dto,
+      profileContact,
+    });
+
+    const gstEnabled = settings.gstEnabled !== false;
+    if (gstEnabled && !companyGstState?.trim()) {
+      throw new AppError(
+        "Company GST state is not configured. Set it in Quotation Settings before creating GST quotations.",
+        400,
+      );
+    }
+    const lineItemsForTotals = gstEnabled
+      ? dto.lineItems
+      : dto.lineItems.map((li) => ({ ...li, gstRate: 0 }));
+
+    const totals = computeQuotationTotals(lineItemsForTotals, {
+      companyGstState: gstEnabled ? companyGstState : null,
+      customerGstNumber: gstEnabled
+        ? addresses.billingGstNumber ?? customer.gstNumber
+        : null,
+      placeOfSupply: gstEnabled ? placeOfSupply : null,
+      gstEnabled,
+    });
+
+    const createStatus = QuotationStatus.DRAFT;
+    await assertQuotationStatusTransition(null, createStatus, actor);
+
+    const created = await prisma.$transaction(async (tx) => {
+      const quoteNo = await generateQuoteNo(tx);
+      return tx.quotation.create({
+        data: {
+          quoteNo,
+          customerId: customer.id,
+          status: createStatus,
+          issueDate: dto.issueDate,
+          validUntil: dto.validUntil,
+          subtotal: totals.subtotal,
+          discountTotal: totals.discountTotal,
+          cgstAmount: totals.cgstAmount,
+          sgstAmount: totals.sgstAmount,
+          igstAmount: totals.igstAmount,
+          taxTotal: totals.taxTotal,
+          grandTotal: totals.grandTotal,
+          placeOfSupply,
+          isInterState: totals.isInterState,
+          gstEnabled,
+          companyGstState: gstEnabled ? companyGstState : null,
+          ...addresses,
+          referenceNo: dto.referenceNo ?? null,
+          currency: dto.currency ?? settings.defaultCurrency ?? "INR",
+          salespersonUserId: dto.salespersonUserId ?? settings.salespersonDefaultId ?? null,
+          terms: dto.terms ?? settings.defaultTerms ?? null,
+          notes: dto.notes ?? null,
+          fromName: fromSignOff.fromName,
+          fromTitle: fromSignOff.fromTitle,
+          fromPhone: fromSignOff.fromPhone,
+          fromEmail: fromSignOff.fromEmail,
+          createdByUserId: actor.role === "SUPER_ADMIN" ? actor.id : null,
+          createdByTechId: actor.role === "TECHNICIAN" ? actor.id : null,
+          createdByActorName: actor.name,
+          lineItems: {
+            create: totals.lineItems.map((li) => ({
+              sortOrder: li.sortOrder,
+              lineType: "PRODUCT",
+              description: li.description,
+              sku: li.sku ?? null,
+              uom: li.uom ?? settings.defaultUom ?? "NOS",
+              hsnSac: li.hsnSac ?? null,
+              quantity: li.quantity,
+              unitPrice: li.unitPrice,
+              discountPercent: li.discountPercent ?? 0,
+              taxableAmount: li.taxableAmount,
+              gstRate: li.gstRate,
+              cgst: li.cgst,
+              sgst: li.sgst,
+              igst: li.igst,
+              lineTotal: li.lineTotal,
+              warrantyMonths: li.warrantyMonths ?? null,
+              warrantyNotes: li.warrantyNotes ?? null,
+            })),
+          },
+        },
+        include: quotationInclude,
+      });
+    });
+
+    await quotationWorkflowService.recordStatusChange({
+      quotationId: created.id,
+      fromStatus: null,
+      toStatus: createStatus,
+      changedByUserId: actor.id,
+      changedByName: actor.name,
+      note: "Quotation created",
+    });
+
+    await AuditService.log({
+      action: AuditAction.QUOTATION_CREATED,
+      actorType,
+      ...auditPerformerFields(actor, actorType),
+      actorName: actor.name,
+      entityType: "Quotation",
+      entityId: created.id,
+      detail: { quoteNo: created.quoteNo },
+      ipAddress: ip,
+    });
+
+    return mapQuotation(created);
+  }
+
+  async update(
+    id: string,
+    dto: UpdateQuotationDtoType,
+    actor: JWTPayload,
+    actorType: ActorType,
+    ip?: string,
+  ): Promise<IQuotation> {
+    const existing = await this.ensureExists(id);
+    this.assertTechnicianOwns(existing, actor);
+
+    // ACCEPTED (Approved) stays editable until converted to a sales order.
+    // Truly closed quotes cannot be mutated — use Duplicate for a new draft.
+    const lockedStatuses: QuotationStatus[] = [
+      QuotationStatus.REJECTED,
+      QuotationStatus.EXPIRED,
+      QuotationStatus.CONVERTED,
+    ];
+    if (lockedStatuses.includes(existing.status)) {
+      throw new AppError(
+        `Cannot edit a ${existing.status.toLowerCase()} quotation. Duplicate it to create a new draft.`,
+        400,
+      );
+    }
+
+    const pendingApproval = await prisma.quotationApproval.findFirst({
+      where: {
+        quotationId: id,
+        status: QuotationApprovalStatus.PENDING,
+      },
+      select: { id: true },
+    });
+    if (pendingApproval) {
+      throw new AppError(
+        "This quotation has a pending approval request. Cancel or resolve it before editing.",
+        409,
+      );
+    }
+
+    const customerId = dto.customerId ?? existing.customerId;
+    const customer = await this.ensureCustomer(customerId);
+    const addresses = resolveAddresses(
+      {
+        billingCompanyName:
+          dto.billingCompanyName ?? existing.billingCompanyName,
+        billingContactName:
+          dto.billingContactName ?? existing.billingContactName,
+        billingPhone: dto.billingPhone ?? existing.billingPhone,
+        billingAddress: dto.billingAddress ?? existing.billingAddress,
+        billingCity: dto.billingCity ?? existing.billingCity,
+        billingState: dto.billingState ?? existing.billingState,
+        billingPincode: dto.billingPincode ?? existing.billingPincode,
+        billingGstNumber: dto.billingGstNumber ?? existing.billingGstNumber,
+        shippingSameAsBilling:
+          dto.shippingSameAsBilling ?? existing.shippingSameAsBilling,
+        shippingCompanyName:
+          dto.shippingCompanyName ?? existing.shippingCompanyName,
+        shippingContactName:
+          dto.shippingContactName ?? existing.shippingContactName,
+        shippingPhone: dto.shippingPhone ?? existing.shippingPhone,
+        shippingAddress: dto.shippingAddress ?? existing.shippingAddress,
+        shippingCity: dto.shippingCity ?? existing.shippingCity,
+        shippingState: dto.shippingState ?? existing.shippingState,
+        shippingPincode: dto.shippingPincode ?? existing.shippingPincode,
+        shippingGstNumber:
+          dto.shippingGstNumber ?? existing.shippingGstNumber,
+      } as UpdateQuotationDtoType,
+      customer,
+    );
+    const placeOfSupply =
+      dto.placeOfSupply !== undefined
+        ? dto.placeOfSupply
+        : (existing.placeOfSupply ?? addresses.billingState);
+
+    const lineSource = dto.lineItems
+      ? dto.lineItems
+      : existing.lineItems.map((li) => ({
+          lineType: "PRODUCT" as const,
+          description: li.description,
+          sku: li.sku,
+          uom: li.uom,
+          hsnSac: li.hsnSac,
+          quantity: li.quantity,
+          unitPrice: li.unitPrice,
+          discountPercent: li.discountPercent,
+          gstRate: li.gstRate,
+          warrantyMonths: li.warrantyMonths,
+          warrantyNotes: li.warrantyNotes,
+        }));
+
+    const companyGstState =
+      existing.companyGstState?.trim() ||
+      (await quotationSettingsService.resolveCompanyGstState());
+    const settings = await quotationSettingsService.getOrCreate();
+    // Prefer per-quote snapshot so toggling live settings cannot rewrite history.
+    const gstEnabled = existing.gstEnabled !== false;
+    if (gstEnabled && !companyGstState?.trim()) {
+      throw new AppError(
+        "Company GST state is not configured. Set it in Quotation Settings before updating GST quotations.",
+        400,
+      );
+    }
+    const profileContact = await this.loadActorContact(actor, actorType);
+    const fromSignOff = resolveFromSignOff({
+      actor,
+      actorType,
+      body: dto,
+      profileContact,
+      existing: {
+        fromName: existing.fromName,
+        fromTitle: existing.fromTitle,
+        fromPhone: existing.fromPhone,
+        fromEmail: existing.fromEmail,
+      },
+    });
+
+    const lineItemsForTotals = gstEnabled
+      ? lineSource
+      : lineSource.map((li) => ({ ...li, gstRate: 0 }));
+
+    const totals = computeQuotationTotals(lineItemsForTotals, {
+      companyGstState: gstEnabled ? companyGstState : null,
+      customerGstNumber: gstEnabled
+        ? addresses.billingGstNumber ?? customer.gstNumber
+        : null,
+      placeOfSupply: gstEnabled ? placeOfSupply : null,
+      gstEnabled,
+    });
+
+    const nextStatus = dto.status ?? existing.status;
+    if (
+      nextStatus !== QuotationStatus.DRAFT &&
+      lineSource.length < 1
+    ) {
+      throw new AppError(
+        "At least one line item is required before leaving draft",
+        400,
+      );
+    }
+    if (nextStatus !== existing.status) {
+      await assertQuotationStatusTransition(
+        existing.status,
+        nextStatus,
+        actor,
+      );
+    }
+
+    // Merged date validation (partial PATCH may only send one date).
+    const nextIssueDate = dto.issueDate ?? existing.issueDate;
+    const nextValidUntil = dto.validUntil ?? existing.validUntil;
+    if (nextValidUntil < nextIssueDate) {
+      throw new AppError(
+        "Valid until must be on or after issue date",
+        400,
+      );
+    }
+
+    const updated = await prisma.$transaction(async (tx) => {
+      if (dto.lineItems) {
+        await tx.quotationLineItem.deleteMany({ where: { quotationId: id } });
+      }
+
+      if (nextStatus !== existing.status) {
+        await cancelPendingApprovals(
+          id,
+          `Cancelled due to status change to ${nextStatus}`,
+          tx,
+        );
+      }
+
+      return tx.quotation.update({
+        where: { id },
+        data: {
+          customerId,
+          status: nextStatus,
+          issueDate: dto.issueDate ?? existing.issueDate,
+          validUntil: dto.validUntil ?? existing.validUntil,
+          subtotal: totals.subtotal,
+          discountTotal: totals.discountTotal,
+          cgstAmount: totals.cgstAmount,
+          sgstAmount: totals.sgstAmount,
+          igstAmount: totals.igstAmount,
+          taxTotal: totals.taxTotal,
+          grandTotal: totals.grandTotal,
+          placeOfSupply,
+          isInterState: totals.isInterState,
+          ...(!existing.companyGstState && companyGstState
+            ? { companyGstState }
+            : {}),
+          ...addresses,
+          referenceNo:
+            dto.referenceNo !== undefined ? dto.referenceNo : existing.referenceNo,
+          currency: dto.currency !== undefined ? dto.currency : existing.currency,
+          salespersonUserId:
+            dto.salespersonUserId !== undefined
+              ? dto.salespersonUserId
+              : existing.salespersonUserId,
+          terms: dto.terms !== undefined ? dto.terms : existing.terms,
+          notes: dto.notes !== undefined ? dto.notes : existing.notes,
+          fromName: fromSignOff.fromName,
+          fromTitle: fromSignOff.fromTitle,
+          fromPhone: fromSignOff.fromPhone,
+          fromEmail: fromSignOff.fromEmail,
+          ...(dto.lineItems
+            ? {
+                lineItems: {
+                  create: totals.lineItems.map((li) => ({
+                    sortOrder: li.sortOrder,
+                    lineType: "PRODUCT" as const,
+                    description: li.description,
+                    sku: li.sku ?? null,
+                    uom: li.uom ?? null,
+                    hsnSac: li.hsnSac ?? null,
+                    quantity: li.quantity,
+                    unitPrice: li.unitPrice,
+                    discountPercent: li.discountPercent ?? 0,
+                    taxableAmount: li.taxableAmount,
+                    gstRate: li.gstRate,
+                    cgst: li.cgst,
+                    sgst: li.sgst,
+                    igst: li.igst,
+                    lineTotal: li.lineTotal,
+                    warrantyMonths: li.warrantyMonths ?? null,
+                    warrantyNotes: li.warrantyNotes ?? null,
+                  })),
+                },
+              }
+            : {}),
+        },
+        include: quotationInclude,
+      });
+    });
+
+    if (existing.status !== nextStatus) {
+      await quotationWorkflowService.recordStatusChange({
+        quotationId: id,
+        fromStatus: existing.status,
+        toStatus: nextStatus,
+        changedByUserId: actor.id,
+        changedByName: actor.name,
+        note: "Status updated",
+      });
+    }
+
+    await AuditService.log({
+      action: AuditAction.QUOTATION_UPDATED,
+      actorType,
+      ...auditPerformerFields(actor, actorType),
+      actorName: actor.name,
+      entityType: "Quotation",
+      entityId: id,
+      detail: { quoteNo: existing.quoteNo },
+      ipAddress: ip,
+    });
+
+    return mapQuotation(updated);
+  }
+
+  async delete(
+    id: string,
+    actor: JWTPayload,
+    actorType: ActorType,
+    ip?: string,
+  ): Promise<void> {
+    const existing = await this.ensureExists(id);
+    this.assertTechnicianOwns(existing, actor);
+    await prisma.$transaction(async (tx) => {
+      await cancelPendingApprovals(
+        id,
+        "Cancelled due to quotation deletion",
+        tx,
+      );
+      await tx.quotation.update({
+        where: { id },
+        data: { isDeleted: true, deletedAt: new Date() },
+      });
+    });
+    await AuditService.log({
+      action: AuditAction.QUOTATION_DELETED,
+      actorType,
+      ...auditPerformerFields(actor, actorType),
+      actorName: actor.name,
+      entityType: "Quotation",
+      entityId: id,
+      detail: { quoteNo: existing.quoteNo },
+      ipAddress: ip,
+    });
+  }
+
+  async bulkUpdateStatus(
+    dto: BulkStatusDtoType,
+    actor: JWTPayload,
+    actorType: ActorType,
+    ip?: string,
+  ): Promise<{ updated: number }> {
+    let updated = 0;
+    for (const id of dto.ids) {
+      try {
+        await this.update(
+          id,
+          { status: dto.status } as UpdateQuotationDtoType,
+          actor,
+          actorType,
+          ip,
+        );
+        updated += 1;
+      } catch {
+        /* skip missing ids */
+      }
+    }
+    return { updated };
+  }
+
+  async bulkDelete(
+    dto: BulkDeleteDtoType,
+    actor: JWTPayload,
+    actorType: ActorType,
+    ip?: string,
+  ): Promise<{ deleted: number }> {
+    let deleted = 0;
+    for (const id of dto.ids) {
+      try {
+        await this.delete(id, actor, actorType, ip);
+        deleted += 1;
+      } catch {
+        /* skip */
+      }
+    }
+    return { deleted };
+  }
+
+  duplicate = quotationDuplicateService.duplicate.bind(quotationDuplicateService);
+  submitForApproval = quotationApprovalService.submitForApproval.bind(
+    quotationApprovalService,
+  );
+  approve = quotationApprovalService.approve.bind(quotationApprovalService);
+  reject = quotationApprovalService.reject.bind(quotationApprovalService);
+  sendEmail = quotationEmailService.sendQuotationEmail.bind(quotationEmailService);
+  convertToSalesOrder = quotationSalesOrderService.convertToSalesOrder.bind(
+    quotationSalesOrderService,
+  ) as (
+    id: string,
+    actor: JWTPayload,
+    actorType: ActorType,
+    ip?: string,
+  ) => Promise<SalesOrderResult>;
+
+  getComments = quotationWorkflowService.listComments.bind(quotationWorkflowService);
+  addComment = quotationWorkflowService.addComment.bind(quotationWorkflowService);
+  getAttachments = quotationWorkflowService.listAttachments.bind(
+    quotationWorkflowService,
+  );
+  addAttachment = quotationWorkflowService.addAttachment.bind(
+    quotationWorkflowService,
+  );
+  deleteAttachment = quotationWorkflowService.deleteAttachment.bind(
+    quotationWorkflowService,
+  );
+  getHistory = quotationWorkflowService.getStatusHistory.bind(
+    quotationWorkflowService,
+  );
+  autoExpireQuotations = quotationWorkflowService.autoExpireQuotations.bind(
+    quotationWorkflowService,
+  );
+}
+
+export default new QuotationService();

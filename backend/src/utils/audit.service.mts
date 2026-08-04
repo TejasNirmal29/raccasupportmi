@@ -17,6 +17,20 @@ export interface AuditLogInput {
   ticketId?: string;
 }
 
+/** Map JWT actor + ActorType to the correct performedBy* FK fields. */
+export function auditPerformerFields(
+  actor: { id: string },
+  actorType: ActorType,
+): Pick<AuditLogInput, "performedByUserId" | "performedByTechId"> {
+  if (actorType === ActorType.TECHNICIAN) {
+    return { performedByTechId: actor.id };
+  }
+  if (actorType === ActorType.USER) {
+    return { performedByUserId: actor.id };
+  }
+  return {};
+}
+
 // ─── Serialization ────────────────────────────────────────────────────────────
 
 function toJsonObject(

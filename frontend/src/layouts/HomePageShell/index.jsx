@@ -1,17 +1,16 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { Flex, Typography, Grid, Card, Button, Tooltip, Modal } from "antd";
+import { Flex, Typography, Grid, Card, Tooltip, Modal } from "antd";
 import {
-  LogoutOutlined,
   ClockCircleOutlined,
   ExclamationCircleOutlined,
 } from "@ant-design/icons";
 
-const { Text } = Typography;
+const { Text, Link } = Typography;
 const { useBreakpoint } = Grid;
 
-const BRAND = "#701a40";
-const GOLD = "#f5b041";
+const BRAND = "var(--primary)";
+const GOLD = "var(--gold)";
 const STATUS_GREEN = "#10b981";
 const STATUS_RED = "#ef4444";
 
@@ -157,10 +156,43 @@ export function HomePageShell({
           right: isMobile ? 12 : 24,
         }}
       >
-        <Text style={{ fontSize: 11, color: "#bfbfbf" }}>
+        <Text style={{ fontSize: 11, color: "rgba(255,255,255,0.65)" }}>
           Powered by{" "}
           <span style={{ fontWeight: 600, color: GOLD }}>Racca Infotech</span>
         </Text>
+      </div>
+
+      {/* Help and Guidance */}
+      <div
+        style={{
+          position: "absolute",
+          bottom: isMobile ? 12 : 24,
+          left: isMobile ? 12 : 24,
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+          maxWidth: "70%",
+        }}
+      >
+        <Link
+          onClick={() => navigate("/help")}
+          style={{
+            fontSize: 11,
+            color: "rgba(255,255,255,0.88)",
+            fontWeight: 700,
+            textDecoration: "none",
+            cursor: "pointer",
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            padding: "6px 10px",
+            borderRadius: 999,
+            background: "rgba(255,255,255,0.08)",
+            border: "1px solid rgba(255,255,255,0.16)",
+          }}
+        >
+          Help & Guidelines
+        </Link>
       </div>
     </Flex>
   );
@@ -180,6 +212,7 @@ function MenuCard({ item, onClick, clockedIn, clockOutLoading }) {
   return (
     <Card
       hoverable
+      className="home-menu-card"
       onClick={onClick}
       style={{
         borderRadius: isMobile ? 16 : 20,

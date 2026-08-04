@@ -1,0 +1,288 @@
+import type { QuotationStatus } from "@prisma/client.ts";
+
+
+
+export interface QuotationLineItemRow {
+
+  id: string;
+
+  sortOrder: number;
+
+  lineType: string;
+
+  description: string;
+
+  sku: string | null;
+
+  uom: string | null;
+
+  hsnSac: string | null;
+
+  quantity: number;
+
+  unitPrice: number;
+
+  discountPercent: number;
+
+  taxableAmount: number;
+
+  gstRate: number;
+
+  cgst: number;
+
+  sgst: number;
+
+  igst: number;
+
+  lineTotal: number;
+
+  warrantyMonths: number | null;
+
+  warrantyNotes: string | null;
+
+}
+
+
+
+export interface QuotationStatusHistoryRow {
+
+  id: string;
+
+  fromStatus: QuotationStatus | null;
+
+  toStatus: QuotationStatus;
+
+  changedByUserId: string | null;
+
+  changedByName: string | null;
+
+  note: string | null;
+
+  createdAt: Date;
+
+}
+
+
+
+export interface QuotationCommentRow {
+
+  id: string;
+
+  quotationId: string;
+
+  userId: string | null;
+
+  authorName: string | null;
+
+  body: string;
+
+  createdAt: Date;
+
+}
+
+
+
+export interface QuotationAttachmentRow {
+
+  id: string;
+
+  quotationId: string;
+
+  fileName: string;
+
+  filePath: string;
+
+  mimeType: string | null;
+
+  fileSize: number | null;
+
+  uploadedByUserId: string | null;
+
+  createdAt: Date;
+
+}
+
+
+
+export interface IQuotation {
+
+  id: string;
+
+  quoteNo: string;
+
+  customerId: string;
+
+  customer: {
+
+    id: string;
+
+    customerId: string;
+
+    companyName: string;
+
+    pocName: string;
+
+    pocPhone: string;
+
+    gstNumber: string | null;
+
+  };
+
+  status: QuotationStatus;
+
+  issueDate: Date;
+
+  validUntil: Date;
+
+  subtotal: number;
+
+  discountTotal: number;
+
+  cgstAmount: number;
+
+  sgstAmount: number;
+
+  igstAmount: number;
+
+  taxTotal: number;
+
+  grandTotal: number;
+
+  placeOfSupply: string | null;
+
+  isInterState: boolean;
+
+  gstEnabled: boolean;
+
+  companyGstState: string | null;
+
+  billingCompanyName: string | null;
+
+  billingContactName: string | null;
+
+  billingPhone: string | null;
+
+  billingAddress: string | null;
+
+  billingCity: string | null;
+
+  billingState: string | null;
+
+  billingPincode: string | null;
+
+  billingGstNumber: string | null;
+
+  shippingSameAsBilling: boolean;
+
+  shippingCompanyName: string | null;
+
+  shippingContactName: string | null;
+
+  shippingPhone: string | null;
+
+  shippingAddress: string | null;
+
+  shippingCity: string | null;
+
+  shippingState: string | null;
+
+  shippingPincode: string | null;
+
+  shippingGstNumber: string | null;
+
+  terms: string | null;
+
+  notes: string | null;
+
+  fromName: string | null;
+
+  fromTitle: string | null;
+
+  fromPhone: string | null;
+
+  fromEmail: string | null;
+
+  referenceNo: string | null;
+
+  currency: string | null;
+
+  salespersonUserId: string | null;
+
+  approvedAt: Date | null;
+
+  approvedByUserId: string | null;
+
+  sentAt: Date | null;
+
+  emailSentTo: string | null;
+
+  createdByUserId: string | null;
+
+  createdByTechId?: string | null;
+
+  createdByActorName: string | null;
+
+  lineItems: QuotationLineItemRow[];
+
+  statusHistory?: QuotationStatusHistoryRow[];
+
+  comments?: QuotationCommentRow[];
+
+  attachments?: QuotationAttachmentRow[];
+
+  createdAt: Date;
+
+  updatedAt: Date;
+
+}
+
+
+
+export interface QuotationFilters {
+  page: number;
+  limit: number;
+  search?: string;
+  status?: QuotationStatus;
+  customerId?: string;
+  createdByUserId?: string;
+  createdByTechId?: string;
+  dateFrom?: Date;
+  dateTo?: Date;
+}
+
+
+
+export interface PaginatedQuotations {
+
+  data: IQuotation[];
+
+  total: number;
+
+  page: number;
+
+  limit: number;
+
+  totalPages: number;
+
+}
+
+/** Line item shape used by PDF/Excel export builders (CRMMI-compatible alias). */
+export type QuotationLineItemDto = QuotationLineItemRow;
+
+/** Organization block for CRMMI-style PDF export. */
+export interface QuotationPdfOrganization {
+  name: string;
+  logoUrl: string | null;
+  gstState: string | null;
+  settings: Record<string, unknown>;
+}
+
+export interface QuotationPdfContext {
+  quotation: IQuotation;
+  organization: QuotationPdfOrganization;
+}
+
+/** CRMMI-compatible alias used by the Excel/PDF export modules. */
+export type QuotationExportContext = QuotationPdfContext;
+
+

@@ -1,0 +1,816 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Form,
+  Button,
+  Row,
+  Col,
+  Space,
+  Typography,
+  Divider,
+  Spin,
+  Alert,
+  Steps,
+  ConfigProvider,
+} from "antd";
+import {
+  PlusOutlined,
+  FileTextOutlined,
+  EnvironmentOutlined,
+  ShoppingOutlined,
+  ProfileOutlined,
+  UserOutlined,
+} from "@ant-design/icons";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useSelector } from "react-redux";
+import dayjs from "dayjs";
+import customParseFormat from "dayjs/plugin/customParseFormat";
+
+import AppLayout from "@layouts/index";
+import PageShell from "@layouts/PageShell";
+import { useNotifier } from "@components/NotificationProvider";
+import Helpers from "@helpers/common";
+import Constant from "@constants";
+import useQuotationPermissions from "@hooks/useQuotationPermissions";
+import useQuotationBasePath from "@hooks/useQuotationBasePath";
+import {
+  useGetQuotationByIdQuery,
+  useCreateQuotationMutation,
+  useUpdateQuotationMutation,
+  useGetQuotationSettingsQuery,
+} from "@redux/api/quotationApi";
+import {
+  joinProductAndDescription,
+  splitProductAndDescription,
+  quotationToAddressFormValues,
+  parseDefaultWarrantyMonths,
+  previewQuoteTotals,
+  estimateIsInterState,
+  formatQuotationCurrency,
+  toQuotationDatePayload,
+  formatQuotationDate,
+  QUOTATION_DATE_FORMAT,
+  buildFromSignOffDefaults,
+  isQuotationEditable,
+} from "../quotationUtils";
+import { getGstStateName } from "../gstStateCodes";
+import { QuotationModuleShell, Q } from "../design";
+import QuotationAddressSection from "./QuotationAddressSection";
+import FormSection from "./FormSection";
+import LineItemRow, { EMPTY_LINE_ITEM } from "./LineItemRow";
+import QuotationDetailsSection from "./QuotationDetailsSection";
+import QuotationTermsSection from "./QuotationTermsSection";
+import QuotationFromSection from "./QuotationFromSection";
+import QuotationEditHeader from "./QuotationEditHeader";
+import PricingSummary from "./PricingSummary";
+import ReviewStep from "./ReviewStep";
+import { FormActionBar } from "./formUi";
+
+dayjs.extend(customParseFormat);
+const { Text } = Typography;
+
+const WIZARD_STEPS = [
+  { title: "Customer & addresses" },
+  { title: "Products" },
+  { title: "Terms & sign-off" },
+  { title: "Review" },
+];
+
+const BILLING_CORE_FIELDS = [
+  "customerId",
+  "status",
+  "issueDate",
+  "validUntil",
+  "billingCompanyName",
+  "billingAddress",
+  "billingCity",
+  "billingState",
+  "billingGstNumber",
+];
+
+const SHIPPING_CORE_FIELDS = [
+  "shippingCompanyName",
+  "shippingAddress",
+  "shippingCity",
+  "shippingState",
+  "shippingGstNumber",
+];
+
+function parseWizardStep(raw) {
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n < 0 || n > 3) return 0;
+  return Math.floor(n);
+}
+
+function isFilledLineItem(item) {
+  return Boolean(
+    item?.product?.trim() &&
+      item.quantity != null &&
+      item.unitPrice != null,
+  );
+}
+
+function mapLineItemsPayload(values, gstEnabled = true) {
+  return (values.lineItems ?? [])
+    .filter(isFilledLineItem)
+    .map((item, index) => ({
+      sortOrder: index,
+      lineType: "PRODUCT",
+      description: joinProductAndDescription(item.product, item.specifications),
+      sku: item.sku?.trim() || null,
+      uom: item.uom?.trim() || null,
+      hsnSac: item.hsnSac?.trim() || null,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+      discountPercent: item.discountPercent ?? 0,
+      // GST off: never send a rate — backend also zeros tax.
+      gstRate: gstEnabled ? Number(item.gstRate) || 0 : 0,
+      warrantyMonths:
+        item.warrantyMonths != null ? Number(item.warrantyMonths) : null,
+      warrantyNotes: item.warrantyNotes?.trim() || null,
+    }));
+}
+
+function buildQuotationPayload(
+  values,
+  { isEdit, noteOverrideOpen, includeLineItems, gstEnabled = true },
+) {
+  const payload = {
+    customerId: values.customerId,
+    status: isEdit ? values.status : "DRAFT",
+    issueDate: toQuotationDatePayload(values.issueDate),
+    validUntil: toQuotationDatePayload(values.validUntil),
+    placeOfSupply: values.billingState?.trim() || null,
+    terms: noteOverrideOpen
+      ? values.terms?.trim()
+        ? values.terms.trim()
+        : null
+      : null,
+    notes: values.notes?.trim() || null,
+    fromName: values.fromName?.trim() || null,
+    fromTitle: values.fromTitle?.trim() || null,
+    fromPhone: values.fromPhone?.trim() || null,
+    fromEmail: values.fromEmail?.trim() || null,
+    billingCompanyName: values.billingCompanyName?.trim() || null,
+    billingContactName: values.billingContactName?.trim() || null,
+    billingPhone: values.billingPhone?.trim() || null,
+    billingAddress: values.billingAddress?.trim() || null,
+    billingCity: values.billingCity?.trim() || null,
+    billingState: values.billingState?.trim() || null,
+    billingPincode: values.billingPincode?.trim() || null,
+    billingGstNumber: values.billingGstNumber?.trim() || null,
+    shippingSameAsBilling: values.shippingSameAsBilling !== false,
+    shippingCompanyName: values.shippingCompanyName?.trim() || null,
+    shippingContactName: values.shippingContactName?.trim() || null,
+    shippingPhone: values.shippingPhone?.trim() || null,
+    shippingAddress: values.shippingAddress?.trim() || null,
+    shippingCity: values.shippingCity?.trim() || null,
+    shippingState: values.shippingState?.trim() || null,
+    shippingPincode: values.shippingPincode?.trim() || null,
+    shippingGstNumber: values.shippingGstNumber?.trim() || null,
+  };
+
+  if (includeLineItems) {
+    payload.lineItems = mapLineItemsPayload(values, gstEnabled);
+  }
+
+  return payload;
+}
+
+export default function QuotationForm() {
+  const { id } = useParams();
+  const isEdit = Boolean(id);
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [form] = Form.useForm();
+  const notify = useNotifier();
+  const perms = useQuotationPermissions();
+  const base = useQuotationBasePath();
+  const canSave = isEdit ? perms.canEdit : perms.canCreate;
+  const user = useSelector((s) => s.auth?.user);
+  const isTechnician = Helpers.hasRole(user, Constant.Role.TECHNICIAN);
+  const fromRequired = isTechnician;
+  const fromAutofillDone = useRef(false);
+  const formShellRef = useRef(null);
+  const savingRef = useRef(false);
+  const hydratedIdRef = useRef(null);
+
+  // Create flow must always start at step 0 (ignore ?step= deep links).
+  const currentStep = isEdit
+    ? parseWizardStep(searchParams.get("step"))
+    : 0;
+
+  const setWizardStep = (step) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set("step", String(step));
+        return next;
+      },
+      { replace: true },
+    );
+  };
+
+  useEffect(() => {
+    if (isEdit) return;
+    if (searchParams.get("step") && searchParams.get("step") !== "0") {
+      setWizardStep(0);
+    }
+  }, [isEdit, searchParams]);
+
+  const watchedLineItems = Form.useWatch("lineItems", form);
+  const billingState = Form.useWatch("billingState", form);
+  const billingGstNumber = Form.useWatch("billingGstNumber", form);
+  const shippingSameAsBilling = Form.useWatch("shippingSameAsBilling", form);
+  const lineItems = useMemo(() => watchedLineItems ?? [], [watchedLineItems]);
+
+  const { data: existingRes, isFetching: loadingQuotation } =
+    useGetQuotationByIdQuery(id, { skip: !isEdit });
+  const quotation = existingRes?.data;
+  const quoteLocked =
+    isEdit && quotation?.status && !isQuotationEditable(quotation.status);
+  const canSaveUnlocked = canSave && !quoteLocked;
+  const { data: settingsRes } = useGetQuotationSettingsQuery();
+  const settings = settingsRes?.data;
+  const settingsNote = settings?.defaultTerms?.trim() || null;
+  const defaultValidityDays = Number(settings?.defaultValidityDays) || 7;
+  const defaultUom = settings?.defaultUom?.trim() || "Nos.";
+  const defaultWarrantyMonths = parseDefaultWarrantyMonths(settings);
+  const companyName = settings?.companyName?.trim() || "Racca Infotech";
+  const gstEnabled =
+    isEdit && quotation?.gstEnabled != null
+      ? quotation.gstEnabled !== false
+      : settings?.gstEnabled !== false;
+  const defaultGstRate =
+    gstEnabled && settings?.defaultGstRate != null
+      ? Number(settings.defaultGstRate)
+      : gstEnabled
+        ? 18
+        : 0;
+
+  const [noteOverrideOpen, setNoteOverrideOpen] = useState(false);
+  const [selectedCustomer, setSelectedCustomer] = useState(null);
+  const [createQuotation, { isLoading: creating }] = useCreateQuotationMutation();
+  const [updateQuotation, { isLoading: updating }] = useUpdateQuotationMutation();
+  const saving = creating || updating;
+
+  const isInterState = useMemo(
+    () =>
+      gstEnabled
+        ? estimateIsInterState(
+            billingState,
+            (isEdit && quotation?.companyGstState) ||
+              settings?.companyGstState,
+            getGstStateName,
+            billingGstNumber,
+          )
+        : false,
+    [gstEnabled, billingState, billingGstNumber, settings?.companyGstState, quotation?.companyGstState, isEdit],
+  );
+
+  const pricingTotals = useMemo(
+    () => previewQuoteTotals(lineItems, isInterState, gstEnabled),
+    [lineItems, isInterState, gstEnabled],
+  );
+
+  const applyAdminFromDefaults = () => {
+    form.setFieldsValue(buildFromSignOffDefaults(user));
+  };
+
+  useEffect(() => {
+    formShellRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  }, [currentStep]);
+
+  useEffect(() => {
+    if (!quotation) return;
+    if (hydratedIdRef.current === quotation.id) return;
+    hydratedIdRef.current = quotation.id;
+    const hasCustomNote = Boolean(quotation.terms?.trim());
+    setNoteOverrideOpen(hasCustomNote);
+    setSelectedCustomer(quotation.customer ?? null);
+    const mappedLines =
+      quotation.lineItems?.length > 0
+        ? quotation.lineItems.map((item) => {
+            const { product, description } = splitProductAndDescription(
+              item.description,
+            );
+            return {
+              lineType: "PRODUCT",
+              product,
+              specifications: description,
+              sku: item.sku ?? "",
+              uom: item.uom ?? defaultUom,
+              hsnSac: item.hsnSac ?? "",
+              quantity: Number(item.quantity),
+              unitPrice: Number(item.unitPrice),
+              discountPercent: Number(item.discountPercent),
+              gstRate: Number(item.gstRate),
+              warrantyMonths:
+                item.warrantyMonths != null
+                  ? Number(item.warrantyMonths)
+                  : null,
+              warrantyNotes: item.warrantyNotes ?? "",
+            };
+          })
+        : [{ ...EMPTY_LINE_ITEM, uom: defaultUom, gstRate: defaultGstRate }];
+
+    form.setFieldsValue({
+      customerId: quotation.customerId,
+      status: quotation.status,
+      issueDate: dayjs(
+        formatQuotationDate(quotation.issueDate),
+        QUOTATION_DATE_FORMAT,
+      ),
+      validUntil: dayjs(
+        formatQuotationDate(quotation.validUntil),
+        QUOTATION_DATE_FORMAT,
+      ),
+      terms: hasCustomNote ? quotation.terms : undefined,
+      notes: quotation.notes,
+      fromName: quotation.fromName ?? "",
+      fromTitle: quotation.fromTitle ?? "",
+      fromPhone: quotation.fromPhone ?? "",
+      fromEmail: quotation.fromEmail ?? "",
+      ...quotationToAddressFormValues(quotation),
+      lineItems: mappedLines,
+    });
+  }, [quotation, form, defaultUom]);
+
+  useEffect(() => {
+    if (isEdit || !settings) return;
+
+    const items = form.getFieldValue("lineItems") ?? [];
+    const patch = {};
+    if (items.some((item) => !item?.uom?.trim())) {
+      patch.lineItems = items.map((item) => ({
+        ...item,
+        uom: item?.uom?.trim() || defaultUom,
+      }));
+    }
+    if (defaultWarrantyMonths != null) {
+      const nextItems = (patch.lineItems ?? items).map((item) => ({
+        ...item,
+        warrantyMonths: item?.warrantyMonths ?? defaultWarrantyMonths,
+      }));
+      patch.lineItems = nextItems;
+    }
+
+    if (!isTechnician && !fromAutofillDone.current) {
+      Object.assign(patch, buildFromSignOffDefaults(user));
+      fromAutofillDone.current = true;
+    }
+
+    if (Object.keys(patch).length > 0) {
+      form.setFieldsValue(patch);
+    }
+  }, [
+    isEdit,
+    settings,
+    defaultUom,
+    defaultWarrantyMonths,
+    form,
+    isTechnician,
+    user,
+  ]);
+
+  const onCancel = () => {
+    if (isEdit) {
+      navigate(`${base}/${id}`);
+      return;
+    }
+    navigate(base);
+  };
+
+  const getStepValidateFields = (step) => {
+    if (step === 0) {
+      const fields = [...BILLING_CORE_FIELDS];
+      if (shippingSameAsBilling === false) {
+        fields.push(...SHIPPING_CORE_FIELDS);
+      }
+      return fields;
+    }
+    if (step === 1) return ["lineItems"];
+    if (step === 2) {
+      const fields = ["notes", "terms"];
+      if (fromRequired) {
+        fields.push("fromName", "fromTitle", "fromPhone", "fromEmail");
+      }
+      return fields;
+    }
+    return ["lineItems"];
+  };
+
+  const getFieldsThroughStep = (throughStep) => {
+    const fields = [];
+    for (let s = 0; s <= throughStep; s += 1) {
+      fields.push(...getStepValidateFields(s));
+    }
+    return [...new Set(fields)];
+  };
+
+  const saveCurrentStep = async ({ finish = false } = {}) => {
+    if (!canSaveUnlocked || savingRef.current || saving) return;
+    savingRef.current = true;
+    try {
+      const step = finish ? 3 : currentStep;
+
+      // Drop blank placeholder rows so required field rules don't block save.
+      const rawItems = form.getFieldValue("lineItems") ?? [];
+      const filledItems = rawItems.filter(isFilledLineItem);
+      if (rawItems.length !== filledItems.length) {
+        form.setFieldsValue({
+          lineItems:
+            filledItems.length > 0
+              ? filledItems
+              : [{ ...EMPTY_LINE_ITEM, uom: defaultUom, gstRate: defaultGstRate }],
+        });
+      }
+
+      await form.validateFields(
+        finish ? getFieldsThroughStep(3) : getStepValidateFields(step),
+      );
+
+      if (step === 1 || finish) {
+        const filled = (form.getFieldValue("lineItems") ?? []).filter(
+          isFilledLineItem,
+        );
+        if (filled.length < 1) {
+          notify("error", {
+            message: "Add at least one product",
+            description: gstEnabled
+              ? "Complete product name, quantity, price, and GST."
+              : "Complete product name, quantity, and price.",
+          });
+          if (currentStep !== 1) setWizardStep(1);
+          return;
+        }
+      }
+
+      const values = form.getFieldsValue(true);
+      // Create step 0: empty lines. Edit / later steps: always persist form line items
+      // so jumping back to step 0 + Save cannot wipe product edits.
+      const includeLineItems = isEdit || step >= 1 || finish;
+      const payload = buildQuotationPayload(values, {
+        isEdit,
+        noteOverrideOpen,
+        includeLineItems,
+        gstEnabled,
+      });
+
+      if (!isEdit) {
+        payload.lineItems = step >= 1 ? mapLineItemsPayload(values, gstEnabled) : [];
+        const created = await createQuotation(payload).unwrap();
+        const createdId = created.data.id;
+        notify("success", { message: "Draft saved" });
+        if (finish) {
+          navigate(`${base}/${createdId}`);
+          return;
+        }
+        navigate(`${base}/${createdId}/edit?step=${step + 1}`, {
+          replace: true,
+        });
+        return;
+      }
+
+      payload.lineItems = mapLineItemsPayload(values, gstEnabled);
+
+      await updateQuotation({ id, ...payload }).unwrap();
+
+      if (finish) {
+        notify("success", { message: "Quotation updated" });
+        navigate(`${base}/${id}`);
+        return;
+      }
+
+      notify("success", { message: "Draft saved" });
+      setWizardStep(Math.min(step + 1, 3));
+    } catch (err) {
+      if (err?.errorFields) {
+        const first = err.errorFields[0]?.name?.[0];
+        if (
+          finish &&
+          first &&
+          ["customerId", "status", "issueDate", "validUntil", "billingCompanyName", "billingAddress", "billingCity", "billingState"].includes(
+            first,
+          )
+        ) {
+          setWizardStep(0);
+        } else if (
+          finish &&
+          (first === "lineItems" || String(first).startsWith("lineItems"))
+        ) {
+          setWizardStep(1);
+        } else if (
+          finish &&
+          ["fromName", "fromTitle", "fromPhone", "fromEmail", "notes", "terms"].includes(
+            first,
+          )
+        ) {
+          setWizardStep(2);
+        }
+        return;
+      }
+      notify("error", {
+        message: "Save failed",
+        description: Helpers.errorHandler(err),
+      });
+    } finally {
+      savingRef.current = false;
+    }
+  };
+
+  const onBack = () => {
+    if (currentStep <= 0) return;
+    setWizardStep(currentStep - 1);
+  };
+
+  if (isEdit && loadingQuotation) {
+    return (
+      <AppLayout>
+        <PageShell
+          title="Edit Quotation"
+          subtitle="Loading..."
+          roleTag="Sales"
+          backPath={base}
+        >
+          <div style={{ textAlign: "center", padding: 48 }}>
+            <Spin size="large" />
+          </div>
+        </PageShell>
+      </AppLayout>
+    );
+  }
+
+  const isLastStep = currentStep === 3;
+  const showPricingSidebar = currentStep === 1;
+
+  return (
+    <AppLayout>
+      <PageShell
+        title={isEdit ? "Edit Quotation" : "New Quotation"}
+        subtitle={
+          isEdit
+            ? quotation?.quoteNo || "Update quote details"
+            : "Save each step as you go"
+        }
+        roleTag="Sales"
+        backPath={base}
+        extra={<Button onClick={onCancel}>Cancel</Button>}
+      >
+        <QuotationModuleShell>
+          <div ref={formShellRef} />
+          {!canSave && (
+            <Alert
+              type="warning"
+              showIcon
+              style={{ marginBottom: 16 }}
+              message={
+                isEdit
+                  ? "You do not have permission to edit quotations."
+                  : "You do not have permission to create quotations."
+              }
+            />
+          )}
+          {quoteLocked && (
+            <Alert
+              type="info"
+              showIcon
+              style={{ marginBottom: 16 }}
+              message={`This quotation is ${quotation.status} and cannot be edited. Duplicate it to create a new draft.`}
+            />
+          )}
+
+          {isEdit && <QuotationEditHeader quotation={quotation} />}
+
+          <ConfigProvider
+            theme={{
+              token: { colorPrimary: Q.brand },
+              components: {
+                Steps: { colorPrimary: Q.brand },
+              },
+            }}
+          >
+            <Steps
+              current={currentStep}
+              items={WIZARD_STEPS}
+              style={{ marginBottom: 24 }}
+              responsive
+              onChange={async (targetStep) => {
+                // Before first save, stay on step 0 until Save & continue.
+                if (!isEdit) return;
+                if (targetStep === currentStep) return;
+                // Backward jumps are free; forward jumps require prior steps valid.
+                if (targetStep > currentStep) {
+                  try {
+                    const fields = [];
+                    for (let s = 0; s < targetStep; s += 1) {
+                      fields.push(...getStepValidateFields(s));
+                    }
+                    await form.validateFields([...new Set(fields)]);
+                  } catch {
+                    notify("error", {
+                      message: "Complete the current step before continuing",
+                    });
+                    return;
+                  }
+                }
+                setWizardStep(targetStep);
+              }}
+            />
+          </ConfigProvider>
+
+          <Form
+            form={form}
+            layout="vertical"
+            size="large"
+            disabled={!canSaveUnlocked}
+            initialValues={{
+              status: "DRAFT",
+              issueDate: dayjs(),
+              validUntil: dayjs().add(defaultValidityDays, "day"),
+              shippingSameAsBilling: true,
+              lineItems: [{ ...EMPTY_LINE_ITEM, uom: "Nos.", gstRate: defaultGstRate }],
+              fromName: "",
+              fromTitle: "",
+              fromPhone: "",
+              fromEmail: "",
+            }}
+          >
+            <div style={{ display: currentStep === 0 ? "block" : "none" }}>
+              <FormSection
+                title="Quotation details"
+                icon={<FileTextOutlined style={{ color: Q.brand }} />}
+              >
+                <QuotationDetailsSection
+                  form={form}
+                  initialCustomer={quotation?.customer}
+                  selectedCustomer={selectedCustomer}
+                  onCustomerSelect={(_id, customer) =>
+                    setSelectedCustomer(customer)
+                  }
+                  currentStatus={quotation?.status || "DRAFT"}
+                  statusDisabled={!isEdit}
+                />
+              </FormSection>
+
+              <FormSection
+                title="Billing & shipping"
+                icon={<EnvironmentOutlined style={{ color: Q.brand }} />}
+              >
+                <QuotationAddressSection
+                  form={form}
+                  isInterState={isInterState}
+                  gstEnabled={gstEnabled}
+                />
+              </FormSection>
+            </div>
+
+            <div style={{ display: currentStep === 1 ? "block" : "none" }}>
+              <Row gutter={[16, 16]}>
+                <Col xs={24} lg={showPricingSidebar ? 16 : 24}>
+                  <FormSection
+                    title="Products"
+                    icon={<ShoppingOutlined style={{ color: Q.brand }} />}
+                  >
+                    <Form.List
+                      name="lineItems"
+                      rules={[
+                        {
+                          validator: async (_, items) => {
+                            if (currentStep !== 1 && currentStep !== 3) {
+                              return Promise.resolve();
+                            }
+                            const filled = (items ?? []).filter(isFilledLineItem);
+                            if (filled.length < 1) {
+                              return Promise.reject(
+                                new Error("Add at least one product line"),
+                              );
+                            }
+                            return Promise.resolve();
+                          },
+                        },
+                      ]}
+                    >
+                      {(fields, { add, remove }, { errors }) => (
+                        <>
+                          {fields.map(({ key, name, ...restField }, index) => (
+                            <LineItemRow
+                              key={key}
+                              name={name}
+                              restField={restField}
+                              showLabels={index === 0}
+                              canRemove={fields.length > 1}
+                              defaultUom={defaultUom}
+                              defaultWarrantyMonths={defaultWarrantyMonths}
+                              gstEnabled={gstEnabled}
+                              onRemove={() => remove(name)}
+                            />
+                          ))}
+                          <Divider style={{ margin: "12px 0" }} />
+                          <Row
+                            justify="space-between"
+                            align="middle"
+                            gutter={[12, 12]}
+                          >
+                            <Col>
+                              <Button
+                                type="dashed"
+                                size="large"
+                                onClick={() =>
+                                  add({
+                                    ...EMPTY_LINE_ITEM,
+                                    uom: defaultUom,
+                                    gstRate: defaultGstRate,
+                                    warrantyMonths: defaultWarrantyMonths,
+                                  })
+                                }
+                                icon={<PlusOutlined />}
+                              >
+                                Add product
+                              </Button>
+                            </Col>
+                            <Col>
+                              <Space direction="vertical" align="end" size={0}>
+                                <Text type="secondary">
+                                  {gstEnabled
+                                    ? "Quote subtotal (ex-GST)"
+                                    : "Quote subtotal"}
+                                </Text>
+                                <Text strong style={{ fontSize: 16 }}>
+                                  {formatQuotationCurrency(
+                                    pricingTotals.taxableAmount,
+                                  )}
+                                </Text>
+                              </Space>
+                            </Col>
+                          </Row>
+                          <Form.ErrorList errors={errors} />
+                        </>
+                      )}
+                    </Form.List>
+                  </FormSection>
+                </Col>
+                {showPricingSidebar ? (
+                  <Col xs={24} lg={8}>
+                    <PricingSummary
+                      totals={pricingTotals}
+                      isInterState={isInterState}
+                      gstEnabled={gstEnabled}
+                      sticky
+                    />
+                  </Col>
+                ) : null}
+              </Row>
+            </div>
+
+            <div style={{ display: currentStep === 2 ? "block" : "none" }}>
+              <FormSection
+                title="Subject & terms"
+                icon={<ProfileOutlined style={{ color: Q.brand }} />}
+              >
+                <QuotationTermsSection
+                  form={form}
+                  settingsNote={settingsNote}
+                  noteOverrideOpen={noteOverrideOpen}
+                  setNoteOverrideOpen={setNoteOverrideOpen}
+                />
+              </FormSection>
+
+              <FormSection
+                title="From / sign-off"
+                icon={<UserOutlined style={{ color: Q.brand }} />}
+              >
+                <QuotationFromSection
+                  required={fromRequired}
+                  showAutofill={!isTechnician}
+                  onAutofill={applyAdminFromDefaults}
+                  companyName={companyName}
+                />
+              </FormSection>
+            </div>
+
+            <div style={{ display: currentStep === 3 ? "block" : "none" }}>
+              <ReviewStep
+                customer={selectedCustomer || quotation?.customer}
+                totals={pricingTotals}
+                isInterState={isInterState}
+                gstEnabled={gstEnabled}
+              />
+            </div>
+
+            <FormActionBar
+              onCancel={onCancel}
+              onBack={onBack}
+              showBack={currentStep > 0}
+              onPrimary={() => saveCurrentStep({ finish: isLastStep })}
+              primaryLabel={
+                isLastStep ? "Save & finish" : "Save & continue"
+              }
+              loading={saving}
+              disabled={!canSaveUnlocked}
+            />
+          </Form>
+        </QuotationModuleShell>
+      </PageShell>
+    </AppLayout>
+  );
+}

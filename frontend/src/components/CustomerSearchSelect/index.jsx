@@ -8,7 +8,7 @@
 //   - Works as a controlled or uncontrolled Form.Item child
 //   - Calls onSelect(id, customerObject) so parent can use the full record
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { Select, Tag, Typography, Flex, Avatar, Spin } from "antd";
 import { useSelector } from "react-redux";
 import {
@@ -157,6 +157,7 @@ export default function CustomerSearchSelect({
   value,
   onChange,
   onSelect,
+  initialCustomer = null,
   placeholder = "Search by company, POC, phone, email or GST…",
   size = "large",
   disabled = false,
@@ -164,6 +165,7 @@ export default function CustomerSearchSelect({
 }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedQ] = useDebounce(searchTerm, 400);
+  const [selectedCustomer, setSelectedCustomer] = useState(initialCustomer);
 
   const shouldQuery = debouncedQ.length >= 2;
 
@@ -186,24 +188,51 @@ export default function CustomerSearchSelect({
     return Array.isArray(data) ? data : [];
   }, [fullRes.data, liteRes.data, isTechnician]);
 
-  // Build Select options from the result list
-  const options = useMemo(
-    () =>
-      customers.map((c) => ({
+  // Keep selected customer in sync when parent loads edit data
+  useEffect(() => {
+    if (initialCustomer?.id) {
+      setSelectedCustomer(initialCustomer);
+    }
+  }, [initialCustomer?.id]);
+
+  const customerLabel = (c) => {
+    if (!c) return undefined;
+    const code = c.customerId?.trim();
+    const name = c.companyName?.trim();
+    if (name && code) return `${name} (${code})`;
+    return name || code || c.id;
+  };
+
+  // Build Select options from search results + current selection (so edit shows name, not cuid)
+  const options = useMemo(() => {
+    const byId = new Map();
+    if (selectedCustomer?.id) {
+      byId.set(selectedCustomer.id, {
+        value: selectedCustomer.id,
+        label: customerLabel(selectedCustomer),
+        customer: selectedCustomer,
+      });
+    }
+    for (const c of customers) {
+      byId.set(c.id, {
         value: c.id,
-        label: c.companyName, // shown in the input box after selection
-        customer: c, // carried through to optionRender + onSelect
-      })),
-    [customers],
-  );
+        label: customerLabel(c),
+        customer: c,
+      });
+    }
+    return Array.from(byId.values());
+  }, [customers, selectedCustomer]);
 
   const handleSelect = (id, opt) => {
+    const next = opt?.customer ?? null;
+    setSelectedCustomer(next);
     onChange?.(id);
-    onSelect?.(id, opt.customer);
+    onSelect?.(id, next);
   };
 
   const handleClear = () => {
     setSearchTerm("");
+    setSelectedCustomer(null);
     onChange?.(undefined);
     onSelect?.(undefined, null);
   };
@@ -230,7 +259,7 @@ export default function CustomerSearchSelect({
           </Flex>
         ) : searchTerm.length < 2 ? (
           <div style={{ padding: "12px 16px", color: "#9ca3af", fontSize: 13 }}>
-            Type at least 4 characters to search
+            Type at least 2 characters to search
           </div>
         ) : (
           <div style={{ padding: "12px 16px", color: "#9ca3af", fontSize: 13 }}>
@@ -248,7 +277,7 @@ export default function CustomerSearchSelect({
       onClear={handleClear}
       loading={isFetching}
       dropdownStyle={{ padding: "4px 0" }}
-      listHeight={360} // taller dropdown to show rich cards properly
+      listHeight={360}
     />
   );
 }

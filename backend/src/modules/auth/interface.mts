@@ -8,6 +8,13 @@ export interface IAuthUserWithPassword {
   role: Role;
   superAdminLevel: SuperAdminLevel | null;
   isSystemAdmin: boolean;
+  designation?: string | null;
+  quotationCanCreate?: boolean;
+  quotationCanEdit?: boolean;
+  quotationCanApprove?: boolean;
+  quotationCanExport?: boolean;
+  quotationCanDelete?: boolean;
+  quotationViewOnly?: boolean;
   isActive: boolean;
   tokenVersion: number;
   createdAt: Date;
@@ -36,6 +43,9 @@ export interface ITechnicianAuthUserWithPassword {
   updatedAt: Date;
   tokenVersion: number;
   passwordHash: string;
+  quotationCanCreate?: boolean;
+  quotationCanEdit?: boolean;
+  quotationCanExport?: boolean;
 }
 
 export interface TechnicianClockLogResult {
@@ -57,6 +67,9 @@ export interface TechnicianLoginResult {
     techId: string;
     name: string;
     role: string;
+    quotationCanCreate: boolean;
+    quotationCanEdit: boolean;
+    quotationCanExport: boolean;
   };
   clockLog?: TechnicianClockLogResult; // optional, set only by clock-in API
   clockedIn: boolean;

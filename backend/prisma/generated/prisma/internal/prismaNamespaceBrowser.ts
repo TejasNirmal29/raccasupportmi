@@ -69,7 +69,16 @@ export const ModelName = {
   AuditLog: 'AuditLog',
   Notification: 'Notification',
   TechNotification: 'TechNotification',
-  ExpenseReport: 'ExpenseReport'
+  ExpenseReport: 'ExpenseReport',
+  Quotation: 'Quotation',
+  QuotationLineItem: 'QuotationLineItem',
+  QuotationSettings: 'QuotationSettings',
+  QuotationStatusHistory: 'QuotationStatusHistory',
+  QuotationComment: 'QuotationComment',
+  QuotationAttachment: 'QuotationAttachment',
+  QuotationApproval: 'QuotationApproval',
+  SalesOrder: 'SalesOrder',
+  SalesOrderLineItem: 'SalesOrderLineItem'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -105,6 +114,13 @@ export const UserScalarFieldEnum = {
   role: 'role',
   superAdminLevel: 'superAdminLevel',
   isSystemAdmin: 'isSystemAdmin',
+  designation: 'designation',
+  quotationCanCreate: 'quotationCanCreate',
+  quotationCanEdit: 'quotationCanEdit',
+  quotationCanApprove: 'quotationCanApprove',
+  quotationCanExport: 'quotationCanExport',
+  quotationCanDelete: 'quotationCanDelete',
+  quotationViewOnly: 'quotationViewOnly',
   dob: 'dob',
   isActive: 'isActive',
   tokenVersion: 'tokenVersion',
@@ -131,7 +147,10 @@ export const TechnicianScalarFieldEnum = {
   tokenVersion: 'tokenVersion',
   joinDate: 'joinDate',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  quotationCanCreate: 'quotationCanCreate',
+  quotationCanEdit: 'quotationCanEdit',
+  quotationCanExport: 'quotationCanExport'
 } as const
 
 export type TechnicianScalarFieldEnum = (typeof TechnicianScalarFieldEnum)[keyof typeof TechnicianScalarFieldEnum]
@@ -401,6 +420,227 @@ export const ExpenseReportScalarFieldEnum = {
 } as const
 
 export type ExpenseReportScalarFieldEnum = (typeof ExpenseReportScalarFieldEnum)[keyof typeof ExpenseReportScalarFieldEnum]
+
+
+export const QuotationScalarFieldEnum = {
+  id: 'id',
+  quoteNo: 'quoteNo',
+  customerId: 'customerId',
+  status: 'status',
+  issueDate: 'issueDate',
+  validUntil: 'validUntil',
+  subtotal: 'subtotal',
+  discountTotal: 'discountTotal',
+  cgstAmount: 'cgstAmount',
+  sgstAmount: 'sgstAmount',
+  igstAmount: 'igstAmount',
+  taxTotal: 'taxTotal',
+  grandTotal: 'grandTotal',
+  placeOfSupply: 'placeOfSupply',
+  isInterState: 'isInterState',
+  gstEnabled: 'gstEnabled',
+  companyGstState: 'companyGstState',
+  billingCompanyName: 'billingCompanyName',
+  billingContactName: 'billingContactName',
+  billingPhone: 'billingPhone',
+  billingAddress: 'billingAddress',
+  billingCity: 'billingCity',
+  billingState: 'billingState',
+  billingPincode: 'billingPincode',
+  billingGstNumber: 'billingGstNumber',
+  shippingSameAsBilling: 'shippingSameAsBilling',
+  shippingCompanyName: 'shippingCompanyName',
+  shippingContactName: 'shippingContactName',
+  shippingPhone: 'shippingPhone',
+  shippingAddress: 'shippingAddress',
+  shippingCity: 'shippingCity',
+  shippingState: 'shippingState',
+  shippingPincode: 'shippingPincode',
+  shippingGstNumber: 'shippingGstNumber',
+  terms: 'terms',
+  notes: 'notes',
+  fromName: 'fromName',
+  fromTitle: 'fromTitle',
+  fromPhone: 'fromPhone',
+  fromEmail: 'fromEmail',
+  referenceNo: 'referenceNo',
+  currency: 'currency',
+  salespersonUserId: 'salespersonUserId',
+  approvedAt: 'approvedAt',
+  approvedByUserId: 'approvedByUserId',
+  sentAt: 'sentAt',
+  emailSentTo: 'emailSentTo',
+  isDeleted: 'isDeleted',
+  deletedAt: 'deletedAt',
+  createdByUserId: 'createdByUserId',
+  createdByTechId: 'createdByTechId',
+  createdByActorName: 'createdByActorName',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type QuotationScalarFieldEnum = (typeof QuotationScalarFieldEnum)[keyof typeof QuotationScalarFieldEnum]
+
+
+export const QuotationLineItemScalarFieldEnum = {
+  id: 'id',
+  quotationId: 'quotationId',
+  sortOrder: 'sortOrder',
+  lineType: 'lineType',
+  description: 'description',
+  sku: 'sku',
+  uom: 'uom',
+  hsnSac: 'hsnSac',
+  quantity: 'quantity',
+  unitPrice: 'unitPrice',
+  discountPercent: 'discountPercent',
+  taxableAmount: 'taxableAmount',
+  gstRate: 'gstRate',
+  cgst: 'cgst',
+  sgst: 'sgst',
+  igst: 'igst',
+  lineTotal: 'lineTotal',
+  warrantyMonths: 'warrantyMonths',
+  warrantyNotes: 'warrantyNotes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type QuotationLineItemScalarFieldEnum = (typeof QuotationLineItemScalarFieldEnum)[keyof typeof QuotationLineItemScalarFieldEnum]
+
+
+export const QuotationSettingsScalarFieldEnum = {
+  id: 'id',
+  companyName: 'companyName',
+  companyAddress: 'companyAddress',
+  companyCity: 'companyCity',
+  companyState: 'companyState',
+  companyPincode: 'companyPincode',
+  companyPhone: 'companyPhone',
+  companyEmail: 'companyEmail',
+  companyGstin: 'companyGstin',
+  companyGstState: 'companyGstState',
+  pan: 'pan',
+  bankName: 'bankName',
+  bankAccount: 'bankAccount',
+  ifsc: 'ifsc',
+  bankAccounts: 'bankAccounts',
+  defaultTerms: 'defaultTerms',
+  defaultUom: 'defaultUom',
+  defaultValidityDays: 'defaultValidityDays',
+  defaultWarranty: 'defaultWarranty',
+  defaultDelivery: 'defaultDelivery',
+  introText: 'introText',
+  closingText: 'closingText',
+  signatoryName: 'signatoryName',
+  signatoryTitle: 'signatoryTitle',
+  website: 'website',
+  defaultCurrency: 'defaultCurrency',
+  bankBranch: 'bankBranch',
+  bankAccountName: 'bankAccountName',
+  swift: 'swift',
+  upiQrPath: 'upiQrPath',
+  logoPath: 'logoPath',
+  headerBannerPath: 'headerBannerPath',
+  letterheadPath: 'letterheadPath',
+  footerImagePath: 'footerImagePath',
+  signatureImagePath: 'signatureImagePath',
+  stampImagePath: 'stampImagePath',
+  pdfTemplate: 'pdfTemplate',
+  excelTemplate: 'excelTemplate',
+  defaultGstRate: 'defaultGstRate',
+  gstEnabled: 'gstEnabled',
+  reverseCharge: 'reverseCharge',
+  salespersonDefaultId: 'salespersonDefaultId',
+  notificationSettings: 'notificationSettings',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type QuotationSettingsScalarFieldEnum = (typeof QuotationSettingsScalarFieldEnum)[keyof typeof QuotationSettingsScalarFieldEnum]
+
+
+export const QuotationStatusHistoryScalarFieldEnum = {
+  id: 'id',
+  quotationId: 'quotationId',
+  fromStatus: 'fromStatus',
+  toStatus: 'toStatus',
+  changedByUserId: 'changedByUserId',
+  changedByName: 'changedByName',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type QuotationStatusHistoryScalarFieldEnum = (typeof QuotationStatusHistoryScalarFieldEnum)[keyof typeof QuotationStatusHistoryScalarFieldEnum]
+
+
+export const QuotationCommentScalarFieldEnum = {
+  id: 'id',
+  quotationId: 'quotationId',
+  userId: 'userId',
+  authorName: 'authorName',
+  body: 'body',
+  createdAt: 'createdAt'
+} as const
+
+export type QuotationCommentScalarFieldEnum = (typeof QuotationCommentScalarFieldEnum)[keyof typeof QuotationCommentScalarFieldEnum]
+
+
+export const QuotationAttachmentScalarFieldEnum = {
+  id: 'id',
+  quotationId: 'quotationId',
+  fileName: 'fileName',
+  filePath: 'filePath',
+  mimeType: 'mimeType',
+  fileSize: 'fileSize',
+  uploadedByUserId: 'uploadedByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type QuotationAttachmentScalarFieldEnum = (typeof QuotationAttachmentScalarFieldEnum)[keyof typeof QuotationAttachmentScalarFieldEnum]
+
+
+export const QuotationApprovalScalarFieldEnum = {
+  id: 'id',
+  quotationId: 'quotationId',
+  status: 'status',
+  requestedByUserId: 'requestedByUserId',
+  approvedByUserId: 'approvedByUserId',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  resolvedAt: 'resolvedAt'
+} as const
+
+export type QuotationApprovalScalarFieldEnum = (typeof QuotationApprovalScalarFieldEnum)[keyof typeof QuotationApprovalScalarFieldEnum]
+
+
+export const SalesOrderScalarFieldEnum = {
+  id: 'id',
+  orderNo: 'orderNo',
+  quotationId: 'quotationId',
+  customerId: 'customerId',
+  status: 'status',
+  orderDate: 'orderDate',
+  grandTotal: 'grandTotal',
+  currency: 'currency',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SalesOrderScalarFieldEnum = (typeof SalesOrderScalarFieldEnum)[keyof typeof SalesOrderScalarFieldEnum]
+
+
+export const SalesOrderLineItemScalarFieldEnum = {
+  id: 'id',
+  salesOrderId: 'salesOrderId',
+  sortOrder: 'sortOrder',
+  description: 'description',
+  quantity: 'quantity',
+  unitPrice: 'unitPrice',
+  lineTotal: 'lineTotal'
+} as const
+
+export type SalesOrderLineItemScalarFieldEnum = (typeof SalesOrderLineItemScalarFieldEnum)[keyof typeof SalesOrderLineItemScalarFieldEnum]
 
 
 export const SortOrder = {

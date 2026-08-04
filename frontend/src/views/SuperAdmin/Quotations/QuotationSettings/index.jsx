@@ -1,0 +1,807 @@
+import React, { useEffect, useState } from "react";
+import {
+  Form,
+  Input,
+  InputNumber,
+  Button,
+  Card,
+  Row,
+  Col,
+  Typography,
+  Alert,
+  Spin,
+  Space,
+  Upload,
+  Select,
+  Switch,
+  Tabs,
+  Grid,
+  Tag,
+  Flex,
+} from "antd";
+import {
+  SaveOutlined,
+  PictureOutlined,
+  FileTextOutlined,
+  BankOutlined,
+  BuildOutlined,
+  DeleteOutlined,
+  UndoOutlined,
+  CheckCircleOutlined,
+} from "@ant-design/icons";
+import { useSelector } from "react-redux";
+
+import { useNotifier } from "@components/NotificationProvider";
+import Helpers from "@helpers/common";
+import {
+  useGetQuotationSettingsQuery,
+  useRemoveQuotationBrandingMutation,
+  useUpdateQuotationSettingsMutation,
+  useUploadQuotationBrandingMutation,
+} from "@redux/api/quotationApi";
+import {
+  QUOTE_NOTE_SAMPLE,
+  bankAccountsForForm,
+  bankAccountsPayload,
+} from "../quotationUtils";
+import {
+  QUOTATION_FOOTER_SPEC,
+  QUOTATION_LETTERHEAD_SPEC,
+  QUOTATION_LOGO_SPEC,
+} from "../quotationBrandingSpec";
+import { GST_STATE_OPTIONS, getGstStateName } from "../gstStateCodes";
+import { Q } from "../design/tokens";
+import QuotationLayout from "../QuotationLayout";
+
+const { Text, Paragraph } = Typography;
+const { TextArea } = Input;
+const { useBreakpoint } = Grid;
+
+const BRANDING_SLOTS = [
+  {
+    slot: "letterhead",
+    label: "Header letterhead image",
+    field: "letterheadPath",
+    spec: QUOTATION_LETTERHEAD_SPEC,
+    specKind: "letterhead",
+  },
+  {
+    slot: "logo",
+    label: "Company logo (fallback)",
+    field: "logoPath",
+    spec: QUOTATION_LOGO_SPEC,
+    specKind: "logo",
+  },
+  {
+    slot: "footer",
+    label: "Footer image (optional)",
+    field: "footerImagePath",
+    spec: QUOTATION_FOOTER_SPEC,
+    specKind: "footer",
+  },
+];
+
+function readImageDimensions(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve({ width: image.naturalWidth, height: image.naturalHeight });
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("The selected file is not a valid image."));
+    };
+    image.src = url;
+  });
+}
+
+async function validateBrandingFile(file, spec, label) {
+  if (file.size > spec.maxFileMb * 1024 * 1024) {
+    throw new Error(`${label} must be ${spec.maxFileMb} MB or smaller.`);
+  }
+
+  const { width, height } = await readImageDimensions(file);
+  return { width, height };
+}
+
+function brandingFilename(relativePath) {
+  if (!relativePath) return null;
+  return String(relativePath).split(/[/\\]/).pop();
+}
+
+function settingsFormValues(settings) {
+  return {
+    companyName: settings?.companyName,
+    companyAddress: settings?.companyAddress,
+    companyCity: settings?.companyCity,
+    companyPincode: settings?.companyPincode,
+    companyPhone: settings?.companyPhone,
+    companyEmail: settings?.companyEmail,
+    companyGstin: settings?.companyGstin,
+    companyGstState: settings?.companyGstState,
+    pan: settings?.pan,
+    bankAccounts: bankAccountsForForm(settings),
+    defaultTerms: settings?.defaultTerms || QUOTE_NOTE_SAMPLE,
+    defaultUom: settings?.defaultUom || "NOS",
+    defaultValidityDays: settings?.defaultValidityDays ?? 30,
+    defaultWarranty: settings?.defaultWarranty,
+    defaultDelivery: settings?.defaultDelivery,
+    gstEnabled: settings?.gstEnabled !== false,
+    defaultGstRate: settings?.defaultGstRate ?? 18,
+  };
+}
+
+function BrandingUploadField({
+  label,
+  slot,
+  currentPath,
+  disabled,
+  onUpload,
+  onRemove,
+  uploading,
+  removing,
+  spec,
+  specKind = "logo",
+}) {
+  const filename = brandingFilename(currentPath);
+  const uploadHint = `${spec.formats}. Max ${spec.maxFileMb} MB.`;
+  const sizeHint =
+    specKind === "letterhead" ? (
+      <>
+        Recommended slim letterhead size:{" "}
+        <Text strong>
+          {spec.recommendedUploadPx.width} × {spec.recommendedUploadPx.height} px
+        </Text>
+        {" "}({spec.aspectRatio}). Other image dimensions are accepted.
+        <div style={{ marginTop: 6 }}>
+          Saved without modification (no cropping, stretching, or resizing during upload).
+        </div>
+        <div style={{ marginTop: 6 }}>
+          In the PDF it is rendered proportionally across the complete A4 page width using its
+          original aspect ratio.
+        </div>
+      </>
+    ) : specKind === "footer" ? (
+      <>
+        Optional PDF footer banner. Recommended upload:{" "}
+        <Text strong>
+          {spec.recommendedUploadPx.width} × {spec.recommendedUploadPx.height} px
+        </Text>{" "}
+        ({spec.aspectRatio}). Like the header, it spans the complete A4 page width and keeps its
+        original aspect ratio without cropping or stretching.
+      </>
+    ) : (
+      <>
+        Fallback logo slot on PDF:{" "}
+        <Text strong>
+          {spec.pdfDisplayMm.width} × {spec.pdfDisplayMm.height} mm
+        </Text>{" "}
+        ({spec.aspectRatio}). Recommended upload:{" "}
+        <Text strong>
+          {spec.recommendedUploadPx.width} × {spec.recommendedUploadPx.height} px
+        </Text>{" "}
+        for best results. Other image dimensions are accepted.
+      </>
+    );
+
+  return (
+    <Card
+      size="small"
+      style={{
+        marginBottom: 12,
+        borderColor: Q.border,
+        borderRadius: Q.radiusSm,
+      }}
+    >
+      <Flex justify="space-between" align="flex-start" gap={16} wrap="wrap">
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <Space size={8} wrap>
+            <Text strong>{label}</Text>
+            <Tag color={filename ? "success" : "default"}>
+              {filename ? "Configured" : "Not configured"}
+            </Tag>
+          </Space>
+          {filename ? (
+            <Text
+              type="secondary"
+              ellipsis={{ tooltip: filename }}
+              style={{ display: "block", marginTop: 6, maxWidth: 460 }}
+            >
+              {filename}
+            </Text>
+          ) : null}
+          <Text type="secondary" style={{ display: "block", marginTop: 6 }}>
+            {uploadHint}
+          </Text>
+        </div>
+        <Space>
+          <Upload
+            accept="image/png,image/jpeg,image/webp"
+            showUploadList={false}
+            disabled={disabled}
+            beforeUpload={(file) => {
+              void onUpload(slot, file);
+              return false;
+            }}
+          >
+            <Button
+              loading={uploading}
+              icon={<PictureOutlined />}
+              disabled={disabled}
+            >
+              {filename ? "Replace" : "Upload"}
+            </Button>
+          </Upload>
+          {filename ? (
+            <Button
+              danger
+              icon={<DeleteOutlined />}
+              loading={removing}
+              disabled={disabled}
+              onClick={() => onRemove(slot, label)}
+            >
+              Remove
+            </Button>
+          ) : null}
+        </Space>
+      </Flex>
+      <Paragraph type="secondary" style={{ margin: "12px 0 0", fontSize: 12 }}>
+        {sizeHint}
+      </Paragraph>
+    </Card>
+  );
+}
+
+export default function QuotationSettingsPage() {
+  const notify = useNotifier();
+  const user = useSelector((s) => s.auth?.user);
+  const canEdit = Boolean(user?.isSystemAdmin);
+  const [form] = Form.useForm();
+  const screens = useBreakpoint();
+  const [isDirty, setIsDirty] = useState(false);
+
+  const { data: response, isFetching } = useGetQuotationSettingsQuery();
+  const [updateSettings, { isLoading: saving }] =
+    useUpdateQuotationSettingsMutation();
+  const [uploadBranding, { isLoading: uploading }] =
+    useUploadQuotationBrandingMutation();
+  const [removeBranding, { isLoading: removing }] =
+    useRemoveQuotationBrandingMutation();
+
+  const settings = response?.data;
+  const companyGstState = Form.useWatch("companyGstState", form);
+  const gstEnabled = Form.useWatch("gstEnabled", form) !== false;
+  const gstStateLabel = getGstStateName(companyGstState);
+
+  useEffect(() => {
+    if (!settings) return;
+    form.setFieldsValue(settingsFormValues(settings));
+    setIsDirty(false);
+  }, [settings, form]);
+
+  const onFinish = async (values) => {
+    try {
+      // Send only editable settings fields (avoid leftover form noise).
+      await updateSettings({
+        companyName: values.companyName,
+        companyAddress: values.companyAddress,
+        companyCity: values.companyCity,
+        companyPincode: values.companyPincode,
+        companyPhone: values.companyPhone,
+        companyEmail: values.companyEmail,
+        companyGstin: values.companyGstin,
+        companyGstState: values.companyGstState,
+        pan: values.pan,
+        bankAccounts: bankAccountsPayload(values.bankAccounts),
+        defaultTerms: values.defaultTerms,
+        defaultUom: values.defaultUom,
+        defaultValidityDays: values.defaultValidityDays,
+        defaultWarranty: values.defaultWarranty,
+        defaultDelivery: values.defaultDelivery,
+        gstEnabled: values.gstEnabled !== false,
+        defaultGstRate: values.defaultGstRate,
+      }).unwrap();
+      setIsDirty(false);
+      notify("success", { message: "Quotation settings saved" });
+    } catch (err) {
+      notify("error", {
+        message: "Failed to save settings",
+        description: Helpers.errorHandler(err),
+      });
+    }
+  };
+
+  const handleReset = () => {
+    if (!settings) return;
+    form.setFieldsValue(settingsFormValues(settings));
+    setIsDirty(false);
+  };
+
+  const handleBrandingUpload = async (slot, file) => {
+    const definition = BRANDING_SLOTS.find((item) => item.slot === slot);
+    try {
+      const dimensions = await validateBrandingFile(
+        file,
+        definition.spec,
+        definition.label,
+      );
+      await uploadBranding({ slot, file }).unwrap();
+      notify("success", {
+        message: `${definition.label} uploaded`,
+        description:
+          `${dimensions.width} × ${dimensions.height} px accepted and stored without modification.`,
+      });
+    } catch (err) {
+      notify("error", {
+        message: "Upload failed",
+        description:
+          err instanceof Error ? err.message : Helpers.errorHandler(err),
+      });
+    }
+  };
+
+  const handleBrandingRemove = async (slot, label) => {
+    try {
+      await removeBranding(slot).unwrap();
+      notify("success", { message: `${label} removed` });
+    } catch (err) {
+      notify("error", {
+        message: "Remove failed",
+        description: Helpers.errorHandler(err),
+      });
+    }
+  };
+
+  const settingsItems = [
+    {
+      key: "letterhead",
+      label: (
+        <Space>
+          <PictureOutlined />
+          <span>Letterhead &amp; branding</span>
+        </Space>
+      ),
+      children: (
+        <>
+          <Paragraph type="secondary" style={{ marginTop: 0 }}>
+            Upload a full-width <Text strong>header letterhead</Text> for the top of every quote PDF.
+            The image is scaled to fit the printable width with no border or divider line below it. If
+            no header image is set, the company logo below is used instead.
+          </Paragraph>
+          {BRANDING_SLOTS.map(({ slot, label, field, spec, specKind }) => (
+            <BrandingUploadField
+              key={slot}
+              label={label}
+              slot={slot}
+              spec={spec}
+              specKind={specKind}
+              currentPath={settings?.[field]}
+              disabled={!canEdit}
+              uploading={uploading}
+              removing={removing}
+              onUpload={handleBrandingUpload}
+              onRemove={handleBrandingRemove}
+            />
+          ))}
+          <Paragraph type="secondary" style={{ marginBottom: 0 }}>
+            Fallback logo size (when no letterhead): {QUOTATION_LOGO_SPEC.pdfDisplayMm.width} ×{" "}
+            {QUOTATION_LOGO_SPEC.pdfDisplayMm.height} mm — upload{" "}
+            {QUOTATION_LOGO_SPEC.recommendedUploadPx.width} ×{" "}
+            {QUOTATION_LOGO_SPEC.recommendedUploadPx.height} px for best results.
+          </Paragraph>
+        </>
+      ),
+    },
+    {
+      key: "company",
+      label: (
+        <Space>
+          <BuildOutlined />
+          <span>Company details</span>
+        </Space>
+      ),
+      children: (
+        <Row gutter={16}>
+          <Col xs={24} md={12}>
+            <Form.Item
+              name="companyName"
+              label="Company name"
+              rules={[{ required: true, whitespace: true, message: "Enter company name" }]}
+            >
+              <Input placeholder="Racca Infotech Pvt Ltd" />
+            </Form.Item>
+          </Col>
+          <Col xs={24} md={12}>
+            <Form.Item
+              name="companyEmail"
+              label="Email"
+              rules={[{ type: "email", message: "Enter a valid email address" }]}
+            >
+              <Input type="email" />
+            </Form.Item>
+          </Col>
+          <Col span={24}>
+            <Form.Item name="companyAddress" label="Address">
+              <TextArea rows={2} />
+            </Form.Item>
+          </Col>
+          <Col xs={24} md={12}>
+            <Form.Item name="companyCity" label="City">
+              <Input placeholder="Rahata, Maharashtra" />
+            </Form.Item>
+          </Col>
+          <Col xs={24} md={12}>
+            <Form.Item name="companyPincode" label="Pincode">
+              <Input />
+            </Form.Item>
+          </Col>
+          <Col xs={24} md={12}>
+            <Form.Item name="companyPhone" label="Phone">
+              <Input />
+            </Form.Item>
+          </Col>
+          <Col xs={24} md={12}>
+            <Form.Item
+              name="gstEnabled"
+              label="Enable GST on quotations"
+              valuePropName="checked"
+              extra="When off, quotes and PDFs hide GST %, CGST/SGST/IGST, and tax breakdown. GSTIN still shows on addresses."
+            >
+              <Switch checkedChildren="GST on" unCheckedChildren="GST off" />
+            </Form.Item>
+          </Col>
+          {gstEnabled ? (
+            <Col xs={24} md={12}>
+              <Form.Item
+                name="defaultGstRate"
+                label="Default GST %"
+                extra="Pre-filled on new line items."
+              >
+                <InputNumber min={0} max={100} style={{ width: "100%" }} />
+              </Form.Item>
+            </Col>
+          ) : null}
+          <Col xs={24} md={12}>
+            <Form.Item
+              name="companyGstState"
+              label="GST state code"
+              extra="Used for GST/tax calculation and the state name shown on PDF/Excel."
+              rules={
+                gstEnabled
+                  ? [{ required: true, message: "Select a GST state code" }]
+                  : []
+              }
+            >
+              <Select
+                showSearch
+                allowClear
+                placeholder="Select state code"
+                optionFilterProp="label"
+                options={GST_STATE_OPTIONS}
+                disabled={!gstEnabled}
+              />
+            </Form.Item>
+          </Col>
+          {gstEnabled && gstStateLabel && (
+            <Col span={24}>
+              <Alert
+                type="info"
+                showIcon
+                message={`State name: ${gstStateLabel}`}
+                description="Derived automatically from the GST state code and used on quotation PDFs."
+              />
+            </Col>
+          )}
+          <Col xs={24} md={12}>
+            <Form.Item name="companyGstin" label="GSTIN">
+              <Input />
+            </Form.Item>
+          </Col>
+          <Col xs={24} md={12}>
+            <Form.Item name="pan" label="PAN">
+              <Input />
+            </Form.Item>
+          </Col>
+        </Row>
+      ),
+    },
+    {
+      key: "bank",
+      label: (
+        <Space>
+          <BankOutlined />
+          <span>Bank details</span>
+        </Space>
+      ),
+      children: (
+        <>
+          <Paragraph type="secondary" style={{ marginTop: 0 }}>
+            Up to two bank accounts print side-by-side on the PDF. Leave account 2
+            empty for a single full-width bank block.
+          </Paragraph>
+          {[0, 1].map((index) => (
+            <Card
+              key={index}
+              type="inner"
+              size="small"
+              title={`Bank account ${index + 1}${index === 1 ? " (optional)" : ""}`}
+              style={{
+                marginBottom: index === 0 ? 16 : 0,
+                borderColor: Q.border,
+                borderRadius: Q.radiusSm,
+              }}
+            >
+              <Row gutter={16}>
+                <Col xs={24} md={12}>
+                  <Form.Item
+                    name={["bankAccounts", index, "bankName"]}
+                    label="Bank name"
+                  >
+                    <Input placeholder="e.g. State Bank of India" />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} md={12}>
+                  <Form.Item
+                    name={["bankAccounts", index, "bankAccountName"]}
+                    label="Account name"
+                  >
+                    <Input placeholder="As on passbook" />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} md={12}>
+                  <Form.Item
+                    name={["bankAccounts", index, "bankAccount"]}
+                    label="Account number"
+                  >
+                    <Input />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} md={12}>
+                  <Form.Item name={["bankAccounts", index, "ifsc"]} label="IFSC">
+                    <Input placeholder="e.g. SBIN0001234" />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} md={12}>
+                  <Form.Item
+                    name={["bankAccounts", index, "bankBranch"]}
+                    label="Branch"
+                  >
+                    <Input />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} md={12}>
+                  <Form.Item name={["bankAccounts", index, "swift"]} label="SWIFT">
+                    <Input placeholder="Optional" />
+                  </Form.Item>
+                </Col>
+              </Row>
+            </Card>
+          ))}
+        </>
+      ),
+    },
+    {
+      key: "defaults",
+      label: (
+        <Space>
+          <FileTextOutlined />
+          <span>Quote defaults</span>
+        </Space>
+      ),
+      children: (
+        <Row gutter={16}>
+          <Col xs={24} md={8}>
+            <Form.Item
+              name="defaultValidityDays"
+              label="Default validity (days)"
+              rules={[{ required: true, message: "Enter validity days" }]}
+            >
+              <InputNumber min={1} max={365} style={{ width: "100%" }} />
+            </Form.Item>
+          </Col>
+          <Col xs={24} md={8}>
+            <Form.Item
+              name="defaultUom"
+              label="Default UOM"
+              rules={[{ required: true, whitespace: true, message: "Enter default UOM" }]}
+            >
+              <Input placeholder="NOS" />
+            </Form.Item>
+          </Col>
+          <Col xs={24} md={12}>
+            <Form.Item name="defaultDelivery" label="Default delivery">
+              <TextArea rows={2} />
+            </Form.Item>
+          </Col>
+          <Col xs={24} md={12}>
+            <Form.Item name="defaultWarranty" label="Default warranty">
+              <TextArea rows={2} />
+            </Form.Item>
+          </Col>
+        </Row>
+      ),
+    },
+    {
+      key: "terms",
+      label: (
+        <Space>
+          <FileTextOutlined />
+          <span>Terms &amp; Conditions</span>
+        </Space>
+      ),
+      children: (
+        <>
+          <Alert
+            type="info"
+            showIcon
+            style={{ marginBottom: 16 }}
+            message="Standard terms for all quotations"
+            description="These print at the bottom of every PDF. You can override terms per quote."
+          />
+          <Form.Item name="defaultTerms" label="Terms &amp; Conditions">
+            <TextArea rows={10} />
+          </Form.Item>
+        </>
+      ),
+    },
+  ];
+
+  const orderedSettingsItems = [
+    "company",
+    "letterhead",
+    "bank",
+    "defaults",
+    "terms",
+  ]
+    .map((key) => settingsItems.find((item) => item.key === key))
+    .filter(Boolean);
+
+  return (
+    <QuotationLayout
+      title="Quotation Settings"
+      subtitle="Company identity, PDF branding, payment details, and quote defaults"
+      backPath="/super-admin/quotations"
+      extra={
+        canEdit ? (
+          <Button
+            type="primary"
+            icon={<SaveOutlined />}
+            loading={saving}
+            disabled={!isDirty}
+            onClick={() => form.submit()}
+            style={{ background: Q.brand, borderColor: Q.brand }}
+          >
+            Save changes
+          </Button>
+        ) : null
+      }
+    >
+      {!canEdit ? (
+        <Alert
+          type="info"
+          showIcon
+          style={{ marginBottom: 16 }}
+          message="View-only settings"
+          description="Only a System Admin can update quotation configuration."
+        />
+      ) : null}
+
+      <Card
+        bordered={false}
+        style={{
+          marginBottom: 16,
+          border: `1px solid ${Q.border}`,
+          borderRadius: Q.radius,
+          boxShadow: Q.shadow,
+          background: `linear-gradient(135deg, ${Q.white} 0%, ${Q.bg} 100%)`,
+        }}
+        styles={{ body: { padding: 18 } }}
+      >
+        <Flex justify="space-between" align="center" gap={16} wrap="wrap">
+          <div>
+            <Space size={8}>
+              <CheckCircleOutlined style={{ color: Q.success }} />
+              <Text strong>Applied to every new quotation</Text>
+            </Space>
+            <Paragraph type="secondary" style={{ margin: "4px 0 0" }}>
+              Existing quotations keep their saved From details; branding and
+              company settings are used when exports are generated.
+            </Paragraph>
+          </div>
+          <Space>
+            <Tag color={settings?.letterheadPath ? "success" : "default"}>
+              {settings?.letterheadPath ? "Letterhead ready" : "Logo fallback"}
+            </Tag>
+            <Tag color={(settings?.bankAccounts?.length ?? 0) > 0 ? "success" : "warning"}>
+              {(settings?.bankAccounts?.length ?? 0) > 0
+                ? `${settings.bankAccounts.length} bank account${
+                    settings.bankAccounts.length > 1 ? "s" : ""
+                  }`
+                : "Bank details missing"}
+            </Tag>
+          </Space>
+        </Flex>
+      </Card>
+
+      <Spin spinning={isFetching}>
+        <Form
+          form={form}
+          layout="vertical"
+          onFinish={onFinish}
+          onValuesChange={() => setIsDirty(true)}
+          disabled={!canEdit}
+          requiredMark="optional"
+        >
+          <Card
+            bordered={false}
+            style={{
+              border: `1px solid ${Q.border}`,
+              borderRadius: Q.radius,
+              boxShadow: Q.shadow,
+              overflow: "hidden",
+            }}
+            styles={{ body: { padding: 0 } }}
+          >
+            <Tabs
+              items={orderedSettingsItems}
+              tabPosition={screens.md ? "left" : "top"}
+              defaultActiveKey="company"
+              destroyInactiveTabPane={false}
+              style={{ minHeight: 520 }}
+              tabBarStyle={{
+                margin: 0,
+                padding: screens.md ? "12px 0" : "0 12px",
+                background: Q.bg,
+                minWidth: screens.md ? 190 : undefined,
+              }}
+            />
+          </Card>
+
+          {canEdit ? (
+            <Card
+              size="small"
+              bordered={false}
+              style={{
+                position: "sticky",
+                bottom: 0,
+                zIndex: 10,
+                marginTop: 16,
+                border: `1px solid ${Q.border}`,
+                borderRadius: Q.radius,
+                boxShadow: "0 -4px 16px rgba(15, 23, 42, 0.08)",
+              }}
+              styles={{ body: { padding: "12px 16px" } }}
+            >
+              <Flex justify="space-between" align="center" gap={12} wrap="wrap">
+                <Text type="secondary">
+                  {isDirty ? "You have unsaved changes." : "All changes are saved."}
+                </Text>
+                <Space>
+                  <Button
+                    icon={<UndoOutlined />}
+                    disabled={!isDirty || saving}
+                    onClick={handleReset}
+                  >
+                    Discard
+                  </Button>
+                  <Button
+                    type="primary"
+                    htmlType="submit"
+                    icon={<SaveOutlined />}
+                    loading={saving}
+                    disabled={!isDirty}
+                    style={{ background: Q.brand, borderColor: Q.brand }}
+                  >
+                    Save changes
+                  </Button>
+                </Space>
+              </Flex>
+            </Card>
+          ) : null}
+        </Form>
+      </Spin>
+    </QuotationLayout>
+  );
+}

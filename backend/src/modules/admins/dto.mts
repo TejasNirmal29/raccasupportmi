@@ -21,6 +21,12 @@ export const CreateAdminDto = z.object({
   password: passwordField,
   superAdminLevel: z.enum(["LEVEL_1", "LEVEL_2", "LEVEL_3"]),
   isSystemAdmin: z.boolean().optional().default(false),
+  quotationCanCreate: z.boolean().optional().default(true),
+  quotationCanEdit: z.boolean().optional().default(true),
+  quotationCanApprove: z.boolean().optional().default(false),
+  quotationCanExport: z.boolean().optional().default(true),
+  quotationCanDelete: z.boolean().optional().default(false),
+  quotationViewOnly: z.boolean().optional().default(false),
 });
 export type CreateAdminDtoType = z.infer<typeof CreateAdminDto>;
 
@@ -31,8 +37,21 @@ export const UpdateAdminDto = z
     phone: phoneField.optional(),
     // Accept YYYY-MM-DD (preferred) and full ISO datetime (backward compatible)
     dob: z.union([z.iso.date(), z.iso.datetime()]).optional(),
+    designation: z
+      .string()
+      .trim()
+      .max(120)
+      .optional()
+      .nullable()
+      .transform((v) => (v === "" ? null : v)),
     superAdminLevel: z.enum(["LEVEL_1", "LEVEL_2", "LEVEL_3"]).optional(),
     isSystemAdmin: z.boolean().optional(),
+    quotationCanCreate: z.boolean().optional(),
+    quotationCanEdit: z.boolean().optional(),
+    quotationCanApprove: z.boolean().optional(),
+    quotationCanExport: z.boolean().optional(),
+    quotationCanDelete: z.boolean().optional(),
+    quotationViewOnly: z.boolean().optional(),
   })
   .refine(
     (d) =>
@@ -40,8 +59,15 @@ export const UpdateAdminDto = z
       d.email !== undefined ||
       d.phone !== undefined ||
       d.dob !== undefined ||
+      d.designation !== undefined ||
       d.superAdminLevel !== undefined ||
-      d.isSystemAdmin !== undefined,
+      d.isSystemAdmin !== undefined ||
+      d.quotationCanCreate !== undefined ||
+      d.quotationCanEdit !== undefined ||
+      d.quotationCanApprove !== undefined ||
+      d.quotationCanExport !== undefined ||
+      d.quotationCanDelete !== undefined ||
+      d.quotationViewOnly !== undefined,
     { message: "At least one field required" },
   );
 export type UpdateAdminDtoType = z.infer<typeof UpdateAdminDto>;

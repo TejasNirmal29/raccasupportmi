@@ -10,6 +10,25 @@ const BASE_DIR = path.isAbsolute(rawBaseDir)
   ? rawBaseDir
   : path.resolve(process.cwd(), rawBaseDir);
 
+function resolveSafeUploadAbsolutePath(
+  storedPath?: string | null,
+): string | null {
+  if (!storedPath?.trim()) return null;
+  if (storedPath.includes("\0")) return null;
+  const trimmed = storedPath.trim();
+  if (path.isAbsolute(trimmed)) return null;
+  const normalized = trimmed.replace(/\\/g, "/").replace(/^\/+/, "");
+  if (normalized.split("/").some((seg) => seg === ".." || seg === "")) {
+    return null;
+  }
+  const resolved = path.resolve(BASE_DIR, ...normalized.split("/"));
+  const base = path.resolve(BASE_DIR);
+  if (resolved !== base && !resolved.startsWith(base + path.sep)) {
+    return null;
+  }
+  return resolved;
+}
+
 // ─── AppError ─────────────────────────────────────────────────────────────────
 export class AppError extends Error {
   public readonly statusCode: number;
@@ -85,7 +104,9 @@ export const globalErrorHandler = (
 function deleteUploadedPath(storedPath: unknown): void {
   if (typeof storedPath !== "string" || !storedPath) return;
 
-  const absolutePath = path.join(BASE_DIR, storedPath.replace(/\//g, path.sep));
+  const absolutePath = resolveSafeUploadAbsolutePath(storedPath);
+  if (!absolutePath) return;
+
   fs.unlink(absolutePath, (e) => {
     if (e && e.code !== "ENOENT") {
       console.error(

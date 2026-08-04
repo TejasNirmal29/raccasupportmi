@@ -20,6 +20,9 @@ export const technicianSelect = {
   joinDate: true,
   createdAt: true,
   updatedAt: true,
+  quotationCanCreate: true,
+  quotationCanEdit: true,
+  quotationCanExport: true,
 } satisfies Prisma.TechnicianSelect;
 
 class TechnicianRepository {

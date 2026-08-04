@@ -1,0 +1,136 @@
+import React, { useMemo } from "react";
+import { Form, Select, DatePicker, Row, Col } from "antd";
+import {
+  UserOutlined,
+  PhoneOutlined,
+  MailOutlined,
+  EnvironmentOutlined,
+} from "@ant-design/icons";
+import CustomerSearchSelect from "@components/CustomerSearchSelect";
+import {
+  getAllowedStatusOptions,
+  QUOTATION_DATE_FORMAT,
+} from "../quotationUtils";
+import { applyCustomerBillingToForm } from "./QuotationAddressSection";
+import { InfoChip, InfoChipGrid } from "./formUi";
+
+export default function QuotationDetailsSection({
+  form,
+  initialCustomer,
+  selectedCustomer,
+  onCustomerSelect,
+  currentStatus = "DRAFT",
+  statusDisabled = false,
+}) {
+  const customer = selectedCustomer || initialCustomer;
+  const statusOptions = useMemo(
+    () => getAllowedStatusOptions(currentStatus),
+    [currentStatus],
+  );
+
+  const chips = useMemo(() => {
+    if (!customer) return null;
+    return (
+      <InfoChipGrid>
+        <InfoChip
+          icon={<UserOutlined />}
+          label="Company"
+          value={customer.companyName}
+        />
+        <InfoChip
+          icon={<PhoneOutlined />}
+          label="Phone"
+          value={customer.pocPhone}
+        />
+        <InfoChip
+          icon={<MailOutlined />}
+          label="Email"
+          value={customer.pocEmail || customer.email}
+        />
+        <InfoChip
+          icon={<EnvironmentOutlined />}
+          label="Location"
+          value={[customer.city, customer.state].filter(Boolean).join(", ")}
+        />
+      </InfoChipGrid>
+    );
+  }, [customer]);
+
+  return (
+    <>
+      <Row gutter={[16, 0]}>
+        <Col xs={24} lg={12}>
+          <Form.Item
+            name="customerId"
+            label="Bill-to customer"
+            rules={[{ required: true, message: "Select a customer" }]}
+          >
+            <CustomerSearchSelect
+              size="large"
+              initialCustomer={initialCustomer}
+              onSelect={(customerId, nextCustomer) => {
+                applyCustomerBillingToForm(form, nextCustomer);
+                onCustomerSelect?.(customerId, nextCustomer);
+              }}
+            />
+          </Form.Item>
+        </Col>
+        <Col xs={24} sm={8} lg={4}>
+          <Form.Item
+            name="status"
+            label="Status"
+            rules={[{ required: true, message: "Select a status" }]}
+          >
+            <Select
+              size="large"
+              options={statusOptions}
+              disabled={statusDisabled}
+            />
+          </Form.Item>
+        </Col>
+        <Col xs={24} sm={8} lg={4}>
+          <Form.Item
+            name="issueDate"
+            label="Issue date"
+            rules={[{ required: true, message: "Select issue date" }]}
+          >
+            <DatePicker
+              size="large"
+              style={{ width: "100%" }}
+              format={QUOTATION_DATE_FORMAT}
+            />
+          </Form.Item>
+        </Col>
+        <Col xs={24} sm={8} lg={4}>
+          <Form.Item
+            name="validUntil"
+            label="Valid until"
+            dependencies={["issueDate"]}
+            rules={[
+              { required: true, message: "Select valid-until date" },
+              ({ getFieldValue }) => ({
+                validator(_, value) {
+                  const issue = getFieldValue("issueDate");
+                  if (!value || !issue) return Promise.resolve();
+                  if (value.startOf("day").isBefore(issue.startOf("day"))) {
+                    return Promise.reject(
+                      new Error("Valid until must be on or after issue date"),
+                    );
+                  }
+                  return Promise.resolve();
+                },
+              }),
+            ]}
+          >
+            <DatePicker
+              size="large"
+              style={{ width: "100%" }}
+              format={QUOTATION_DATE_FORMAT}
+            />
+          </Form.Item>
+        </Col>
+      </Row>
+      {chips}
+    </>
+  );
+}

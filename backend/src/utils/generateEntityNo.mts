@@ -10,6 +10,10 @@ function todayPrefix(): string {
   return `${yyyy}${mm}${dd}`;
 }
 
+// Distinct advisory lock keys (must not collide with ticket lock 1001).
+const QUOTATION_COUNTER_LOCK = 2001;
+const SALES_ORDER_COUNTER_LOCK = 2002;
+
 // ── Ticket number ─────────────────────────────────────────────────────────────
 
 export async function generateTicketNo(
@@ -31,4 +35,31 @@ export async function generateTicketNo(
   return `TKT-${today}-${String(seq).padStart(3, "0")}`;
 }
 
+/** Next IdCounter value under a transaction-scoped advisory lock. */
+async function nextIdCounter(
+  tx: Prisma.TransactionClient,
+  prefix: string,
+  lockKey: number,
+): Promise<number> {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(${lockKey})`;
+  const counter = await tx.idCounter.upsert({
+    where: { prefix },
+    update: { lastValue: { increment: 1 } },
+    create: { prefix, lastValue: 1 },
+  });
+  return counter.lastValue;
+}
 
+export async function generateQuoteNo(
+  tx: Prisma.TransactionClient,
+): Promise<string> {
+  const n = await nextIdCounter(tx, "QUO", QUOTATION_COUNTER_LOCK);
+  return `QUO-${String(n).padStart(4, "0")}`;
+}
+
+export async function generateSalesOrderNo(
+  tx: Prisma.TransactionClient,
+): Promise<string> {
+  const n = await nextIdCounter(tx, "SO", SALES_ORDER_COUNTER_LOCK);
+  return `SO-${String(n).padStart(4, "0")}`;
+}

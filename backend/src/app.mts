@@ -11,6 +11,10 @@ import {
   startEscalationScheduler,
   stopEscalationScheduler,
 } from "@/utils/escalation.scheduler.mts";
+import {
+  startQuotationExpireScheduler,
+  stopQuotationExpireScheduler,
+} from "@/utils/quotation.scheduler.mts";
 import { getDbStatus, shutdownDb } from "@/lib/prisma.mts";
 import { cleanupUploadOnError } from "@/middlewares/upload.mts";
 import { log } from "console";
@@ -29,8 +33,11 @@ if (isRuntimeSecureEnv && !process.env.CORS_ORIGIN) {
 
 const app = express();
 const { PORT } = Appconfig;
-console.log(`{server} Starting with CORS_ORIGIN: ${process.env.CORS_ORIGIN ?? "*"},${process.env.SMTP_PASS},${process.env.SMTP_USER}`);
+console.log(
+  `[server] Starting with CORS_ORIGIN: ${process.env.CORS_ORIGIN ?? "*"}`,
+);
 
+app.set("trust proxy", 1);
 app.use(helmet());
 app.use(cors({ origin: process.env.CORS_ORIGIN ?? "*" }));
 app.use(express.json({ limit: "1mb" }));
@@ -133,6 +140,8 @@ const server = app.listen(PORT, () => {
   try {
     startEscalationScheduler();
     console.log("[scheduler] Escalation scheduler started.");
+    startQuotationExpireScheduler();
+    console.log("[scheduler] Quotation expire scheduler started.");
   } catch (err) {
     console.error("[scheduler] FATAL — could not start:", err);
     process.exit(1);
@@ -182,6 +191,7 @@ async function handleGracefulShutdown(signal: string): Promise<void> {
   try {
     // Step 1 — Stop background jobs. No new escalation tasks can be queued.
     stopEscalationScheduler();
+    stopQuotationExpireScheduler();
     console.log("[system] Scheduler stopped.");
 
     // Step 2 — Stop accepting new HTTP connections.

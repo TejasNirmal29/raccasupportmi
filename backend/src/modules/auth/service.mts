@@ -30,11 +30,11 @@ import type { JWTPayload } from "@/lib/jwt.mts";
 import { AuditAction, ActorType } from "@prisma/client.ts";
 
 function getResetBaseUrl(): string {
-  return (
-    process.env.FRONTEND_RESET_PASSWORD_URL ||
-    `${process.env.FRONTEND_BASE_URL}/reset-password` ||
-    "https://crm.raccainfotech.com/reset-password"
-  );
+  const explicit = process.env.FRONTEND_RESET_PASSWORD_URL?.trim();
+  if (explicit) return explicit;
+  const base = process.env.FRONTEND_BASE_URL?.trim();
+  if (base) return `${base.replace(/\/$/, "")}/reset-password`;
+  return "https://crm.raccainfotech.com/reset-password";
 }
 
 class AuthService {
@@ -116,6 +116,9 @@ class AuthService {
         techId: tech.techId,
         name: tech.fullName,
         role: tech.role,
+        quotationCanCreate: Boolean(tech.quotationCanCreate),
+        quotationCanEdit: Boolean(tech.quotationCanEdit),
+        quotationCanExport: Boolean(tech.quotationCanExport),
       },
       clockLog: openLog
         ? { id: openLog.id, clockIn: openLog.clockIn, date: openLog.date }
@@ -229,6 +232,9 @@ class AuthService {
         techId: tech.techId,
         name: tech.fullName,
         role: tech.role,
+        quotationCanCreate: Boolean(tech.quotationCanCreate),
+        quotationCanEdit: Boolean(tech.quotationCanEdit),
+        quotationCanExport: Boolean(tech.quotationCanExport),
       },
       clockedIn,
     };
@@ -281,8 +287,8 @@ class AuthService {
     const actor = user ?? tech;
     const isAccountActive = !!actor && actor.isActive;
 
-    if (isAccountActive) {
-      // ✅ Account exists and is active — send reset link
+    // Only mail known active accounts — never relay to attacker-supplied addresses.
+    if (isAccountActive && actor) {
       const isUser = !!user;
       const token = JWTService.signPasswordResetToken({
         userId: actor.id,
@@ -312,47 +318,27 @@ class AuthService {
             `Best regards,\nRacca CRM Support Team`,
         })
         .then(() => {
-          console.log(`[MAIL]  Password reset email sent to ${actor.email}`);
+          console.log(`[MAIL] Password reset email sent to ${actor.email}`);
         })
         .catch((err) =>
           console.error(
-            `[MAIL]  Failed to send password reset email to ${actor.email}:`,
-            err.message,
-          ),
-        );
-    } else {
-      // ❌ Account not found or inactive — send generic message (prevents enumeration)
-      void transporter
-        .sendMail({
-          from: `"Racca CRM" <${process.env.SMTP_USER}>`,
-          to: dto.email,
-          subject: "Password Reset Request — Racca CRM",
-          html: `<p>Hello,</p>
-<p>We received a password reset request for this email address.</p>
-<p>If this email is associated with an account, you will receive a reset link shortly.</p>
-<p>If you did not request this, you can safely ignore this email.</p>
-<p>Best regards,<br/>Racca CRM Support Team</p>`,
-          text:
-            `Hello,\n\n` +
-            `We received a password reset request for this email address.\n\n` +
-            `If this email is associated with an account, you will receive a reset link shortly.\n\n` +
-            `If you did not request this, you can safely ignore this email.\n\n` +
-            `Best regards,\nRacca CRM Support Team`,
-        })
-        .then(() => {
-          console.log(
-            `[MAIL] ℹ️  Password reset confirmation email sent to ${dto.email}`,
-          );
-        })
-        .catch((err) =>
-          console.error(
-            `[MAIL] ❌ Failed to send password reset confirmation to ${dto.email}:`,
+            `[MAIL] Failed to send password reset email to ${actor.email}:`,
             err.message,
           ),
         );
     }
 
     return { message: SAFE_MSG };
+  }
+
+  /** Invalidate the current session by rotating tokenVersion. */
+  async logout(actor: JWTPayload): Promise<{ message: string }> {
+    if (actor.role === "SUPER_ADMIN") {
+      await authRepository.incrementUserTokenVersion(actor.id);
+    } else if (actor.role === "TECHNICIAN") {
+      await authRepository.incrementTechnicianTokenVersion(actor.id);
+    }
+    return { message: "Logged out successfully" };
   }
 
   async resetPassword(dto: ResetPasswordDtoType): Promise<ResetPasswordResult> {

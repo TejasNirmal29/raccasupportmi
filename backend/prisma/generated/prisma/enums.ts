@@ -134,10 +134,44 @@ export const AuditAction = {
   EXPENSE_CREATED: 'EXPENSE_CREATED',
   EXPENSE_UPDATED: 'EXPENSE_UPDATED',
   EXPENSE_APPROVED: 'EXPENSE_APPROVED',
-  EXPENSE_REJECTED: 'EXPENSE_REJECTED'
+  EXPENSE_REJECTED: 'EXPENSE_REJECTED',
+  QUOTATION_CREATED: 'QUOTATION_CREATED',
+  QUOTATION_UPDATED: 'QUOTATION_UPDATED',
+  QUOTATION_DELETED: 'QUOTATION_DELETED',
+  QUOTATION_APPROVED: 'QUOTATION_APPROVED',
+  QUOTATION_REJECTED: 'QUOTATION_REJECTED',
+  QUOTATION_SENT: 'QUOTATION_SENT',
+  QUOTATION_DUPLICATED: 'QUOTATION_DUPLICATED',
+  QUOTATION_CONVERTED: 'QUOTATION_CONVERTED',
+  QUOTATION_EXPIRED: 'QUOTATION_EXPIRED',
+  QUOTATION_EXPORTED: 'QUOTATION_EXPORTED',
+  QUOTATION_SETTINGS_UPDATED: 'QUOTATION_SETTINGS_UPDATED',
+  QUOTATION_COMMENT_ADDED: 'QUOTATION_COMMENT_ADDED',
+  QUOTATION_ATTACHMENT_ADDED: 'QUOTATION_ATTACHMENT_ADDED',
+  QUOTATION_ATTACHMENT_DELETED: 'QUOTATION_ATTACHMENT_DELETED'
 } as const
 
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction]
+
+
+export const QuotationStatus = {
+  DRAFT: 'DRAFT',
+  SENT: 'SENT',
+  ACCEPTED: 'ACCEPTED',
+  REJECTED: 'REJECTED',
+  EXPIRED: 'EXPIRED',
+  CONVERTED: 'CONVERTED'
+} as const
+
+export type QuotationStatus = (typeof QuotationStatus)[keyof typeof QuotationStatus]
+
+
+export const QuotationLineType = {
+  PRODUCT: 'PRODUCT',
+  CONFIG: 'CONFIG'
+} as const
+
+export type QuotationLineType = (typeof QuotationLineType)[keyof typeof QuotationLineType]
 
 
 export const NotificationType = {
@@ -165,3 +199,12 @@ export const ApprovalTakenFromType = {
 } as const
 
 export type ApprovalTakenFromType = (typeof ApprovalTakenFromType)[keyof typeof ApprovalTakenFromType]
+
+
+export const QuotationApprovalStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type QuotationApprovalStatus = (typeof QuotationApprovalStatus)[keyof typeof QuotationApprovalStatus]

@@ -136,3 +136,48 @@ export type TechNotification = Prisma.TechNotificationModel
  * 
  */
 export type ExpenseReport = Prisma.ExpenseReportModel
+/**
+ * Model Quotation
+ * 
+ */
+export type Quotation = Prisma.QuotationModel
+/**
+ * Model QuotationLineItem
+ * 
+ */
+export type QuotationLineItem = Prisma.QuotationLineItemModel
+/**
+ * Model QuotationSettings
+ * 
+ */
+export type QuotationSettings = Prisma.QuotationSettingsModel
+/**
+ * Model QuotationStatusHistory
+ * 
+ */
+export type QuotationStatusHistory = Prisma.QuotationStatusHistoryModel
+/**
+ * Model QuotationComment
+ * 
+ */
+export type QuotationComment = Prisma.QuotationCommentModel
+/**
+ * Model QuotationAttachment
+ * 
+ */
+export type QuotationAttachment = Prisma.QuotationAttachmentModel
+/**
+ * Model QuotationApproval
+ * 
+ */
+export type QuotationApproval = Prisma.QuotationApprovalModel
+/**
+ * Model SalesOrder
+ * 
+ */
+export type SalesOrder = Prisma.SalesOrderModel
+/**
+ * Model SalesOrderLineItem
+ * 
+ */
+export type SalesOrderLineItem = Prisma.SalesOrderLineItemModel

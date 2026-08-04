@@ -69,4 +69,11 @@ router.post(
   asyncHandler(authController.changePassword),
 );
 
+// POST /auth/logout  (protected — rotates tokenVersion)
+router.post(
+  "/logout",
+  authMiddleware,
+  asyncHandler(authController.logout),
+);
+
 export default router;

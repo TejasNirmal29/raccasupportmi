@@ -15,7 +15,8 @@ import {
 } from "antd";
 import dayjs from "dayjs";
 import { useParams, useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
+import authSlice from "@redux/features/auth/slice";
 import PageShell from "@layouts/PageShell";
 import { useGetAdminQuery, useUpdateAdminMutation } from "@redux/api/adminApi";
 import AppLayout from "@layouts/index";
@@ -27,6 +28,7 @@ const { Title } = Typography;
 export default function EditAdmin() {
   const { id: paramId } = useParams();
   const { user: currentUser } = useSelector((state) => state.auth);
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const [form] = Form.useForm();
   const notify = useNotifier();
@@ -45,9 +47,15 @@ export default function EditAdmin() {
         name: admin.name,
         email: admin.email,
         phone: admin.phone,
+        designation: admin.designation ?? "",
         dob: admin.dob ? dayjs(String(admin.dob).slice(0, 10)) : undefined,
         superAdminLevel: admin.superAdminLevel,
         isSystemAdmin: admin.isSystemAdmin,
+        quotationCanCreate: admin.quotationCanCreate ?? true,
+        quotationCanEdit: admin.quotationCanEdit ?? true,
+        quotationCanApprove: admin.quotationCanApprove ?? false,
+        quotationCanExport: admin.quotationCanExport ?? true,
+        quotationViewOnly: admin.quotationViewOnly ?? false,
       });
     }
   }, [data, form]);
@@ -59,14 +67,31 @@ export default function EditAdmin() {
         name: values.name.trim(),
         email: values.email.trim().toLowerCase(),
         phone: values.phone,
+        designation: values.designation?.trim() || null,
         dob: values.dob ? values.dob.format("YYYY-MM-DD") : undefined,
         ...(!isOwnProfile && {
           superAdminLevel: values.superAdminLevel,
           isSystemAdmin: values.isSystemAdmin || false,
+          quotationCanCreate: values.quotationCanCreate ?? true,
+          quotationCanEdit: values.quotationCanEdit ?? true,
+          quotationCanApprove: values.quotationCanApprove ?? false,
+          quotationCanExport: values.quotationCanExport ?? true,
+          quotationViewOnly: values.quotationViewOnly ?? false,
         }),
       };
 
       await updateAdmin(payload).unwrap();
+
+      if (isOwnProfile) {
+        dispatch(
+          authSlice.actions.patchUser({
+            name: payload.name,
+            email: payload.email,
+            phone: payload.phone,
+            designation: payload.designation,
+          }),
+        );
+      }
 
       notify("success", {
         message: "Changes Saved",
@@ -152,6 +177,16 @@ export default function EditAdmin() {
               </Col>
 
               <Col span={12}>
+                <Form.Item
+                  name="designation"
+                  label="Designation"
+                  extra="Optional. Used as the From title on quotations you create."
+                >
+                  <Input placeholder="e.g. Technical Director" allowClear />
+                </Form.Item>
+              </Col>
+
+              <Col span={12}>
                 <Form.Item name="dob" label="Date of Birth">
                   <DatePicker format="YYYY-MM-DD" />
                 </Form.Item>
@@ -185,6 +220,62 @@ export default function EditAdmin() {
                 </Col>
               )}
             </Row>
+
+            {!isOwnProfile && (
+              <>
+                <Title level={5} style={{ marginTop: 8 }}>
+                  Quotation permissions
+                </Title>
+                <Row gutter={16}>
+                  <Col xs={24} sm={12} md={8}>
+                    <Form.Item
+                      name="quotationCanCreate"
+                      label="Can create quotations"
+                      valuePropName="checked"
+                    >
+                      <Switch />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} sm={12} md={8}>
+                    <Form.Item
+                      name="quotationCanEdit"
+                      label="Can edit quotations"
+                      valuePropName="checked"
+                    >
+                      <Switch />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} sm={12} md={8}>
+                    <Form.Item
+                      name="quotationCanApprove"
+                      label="Can approve quotations"
+                      valuePropName="checked"
+                    >
+                      <Switch />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} sm={12} md={8}>
+                    <Form.Item
+                      name="quotationCanExport"
+                      label="Can export PDF/Excel"
+                      valuePropName="checked"
+                    >
+                      <Switch />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} sm={12} md={8}>
+                    <Form.Item
+                      name="quotationViewOnly"
+                      label="View only mode"
+                      valuePropName="checked"
+                      extra="Overrides create/edit/approve/delete; export still allowed if enabled"
+                    >
+                      <Switch />
+                    </Form.Item>
+                  </Col>
+                </Row>
+              </>
+            )}
 
             <Space style={{ marginTop: 20 }}>
               <Button type="primary" htmlType="submit" loading={isUpdating}>

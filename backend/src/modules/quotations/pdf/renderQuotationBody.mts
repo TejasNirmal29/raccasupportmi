@@ -1,0 +1,271 @@
+import { formatTermsDisplayLines, orgSetting } from "../quotation-letter-common.mts";
+import { SPACING } from "./constants/index.mts";
+import { measureAddressCardsHeight, paintAddressCards } from "./components/addressCards.mts";
+import { measureCompactTermsHeight, paintCompactTerms } from "./components/compactTerms.mts";
+import { measureSellerMetaHeight, paintSellerMetaBlock } from "./components/invoiceSellerMeta.mts";
+import {
+  drawInvoiceTable,
+  measureAmountInWordsHeight,
+  measureInvoiceTableHeight,
+  paintAmountInWords,
+} from "./components/invoiceTable.mts";
+import { measureInlineSubjectHeight, paintInlineSubject } from "./components/inlineSubject.mts";
+import { measureQuoteFooterHeight, paintQuoteFooter } from "./components/quoteFooter.mts";
+import {
+  buildAddressCards,
+  buildQuoteMetaCells,
+  buildQuotationSellerLines,
+  isGstEnabledForQuote,
+} from "../export-dataBuilders.mts";
+import {
+  buildBankDetailRowsForAccount,
+  resolveBankAccounts,
+  type FromSignOff,
+} from "../from-signoff.mts";
+import { contentBottom } from "./utils/pagination.mts";
+import { createLayoutState, renderBlock } from "./utils/sectionRenderer.mts";
+import type { PDFDoc, PdfContext } from "./types.mts";
+
+const COMPACT_BLOCK_GAP = 3;
+
+function quotationFromSignOff(
+  quotation: PdfContext["quotation"],
+): FromSignOff {
+  return {
+    fromName: quotation.fromName ?? null,
+    fromTitle: quotation.fromTitle ?? null,
+    fromPhone: quotation.fromPhone ?? null,
+    fromEmail: quotation.fromEmail ?? null,
+  };
+}
+
+function estimateBodyHeight(
+  doc: PDFDoc,
+  ctx: PdfContext,
+  blockGap: number,
+  termLines: string[],
+  hasFooter: boolean,
+  leftBankRows: ReturnType<typeof buildBankDetailRowsForAccount>,
+  rightBankRows: ReturnType<typeof buildBankDetailRowsForAccount>,
+  pan: string,
+  companyName: string,
+  from: FromSignOff,
+): number {
+  const { pageW, quotation, organization, settings, customerLines, letter } = ctx;
+  const gstEnabled = isGstEnabledForQuote(quotation, settings);
+  const sellerLines = buildQuotationSellerLines(organization, settings);
+  const metaCells = buildQuoteMetaCells(quotation, { gstEnabled });
+  const addressCards = buildAddressCards(quotation, customerLines, gstEnabled);
+  const subject = letter.subject?.trim().replace(/\s+/g, " ");
+
+  let total = measureSellerMetaHeight(doc, pageW, sellerLines, metaCells) + blockGap;
+  total += measureAddressCardsHeight(doc, pageW, addressCards) + blockGap;
+
+  if (subject) {
+    total += measureInlineSubjectHeight(doc, pageW, subject) + blockGap;
+  }
+
+  total +=
+    measureInvoiceTableHeight(
+      doc,
+      pageW,
+      quotation,
+      letter.defaultUom,
+      gstEnabled,
+    ) + blockGap;
+  total += measureAmountInWordsHeight(doc, pageW, quotation.grandTotal) + blockGap;
+
+  if (termLines.length > 0) {
+    total += measureCompactTermsHeight(doc, pageW, termLines) + blockGap;
+  }
+
+  if (hasFooter) {
+    total += measureQuoteFooterHeight(
+      doc,
+      pageW,
+      leftBankRows,
+      rightBankRows,
+      pan,
+      companyName,
+      from,
+    );
+  }
+
+  return total;
+}
+
+function resolveBlockGap(doc: PDFDoc, ctx: PdfContext, startY: number): number {
+  const { settings, quotation, organization } = ctx;
+  const termsText =
+    quotation.terms?.trim() || orgSetting(settings, "quotationDefaultTerms") || "";
+  const termLines = formatTermsDisplayLines(termsText);
+  const accounts = resolveBankAccounts(settings);
+  const leftBankRows = accounts[0] ? buildBankDetailRowsForAccount(accounts[0]) : [];
+  const rightBankRows = accounts[1] ? buildBankDetailRowsForAccount(accounts[1]) : [];
+  const pan = orgSetting(settings, "pan");
+  const from = quotationFromSignOff(quotation);
+  const companyName = organization.name?.trim() || "Racca Infotech";
+  const hasFooter =
+    leftBankRows.length > 0 || rightBankRows.length > 0 || Boolean(pan) || Boolean(from.fromName);
+
+  const normalGap = SPACING.blockGap;
+  const available = contentBottom(doc) - startY;
+  const normalHeight = estimateBodyHeight(
+    doc,
+    ctx,
+    normalGap,
+    termLines,
+    hasFooter,
+    leftBankRows,
+    rightBankRows,
+    pan,
+    companyName,
+    from,
+  );
+
+  if (normalHeight <= available) return normalGap;
+  return COMPACT_BLOCK_GAP;
+}
+
+export function renderQuotationBody(ctx: PdfContext): void {
+  const {
+    doc,
+    pageW,
+    quotation,
+    organization,
+    letter,
+    redrawPageTop,
+    customerLines,
+    settings,
+  } = ctx;
+
+  const startY = redrawPageTop();
+  const gstEnabled = isGstEnabledForQuote(quotation, settings);
+  const blockGap =
+    quotation.lineItems.length >= 10
+      ? COMPACT_BLOCK_GAP
+      : resolveBlockGap(doc, ctx, startY);
+  let state = createLayoutState(doc, startY, pageW, redrawPageTop);
+
+  const sellerLines = buildQuotationSellerLines(organization, settings);
+  const metaCells = buildQuoteMetaCells(quotation, { gstEnabled });
+  state = renderBlock(
+    state,
+    (d) => measureSellerMetaHeight(d, pageW, sellerLines, metaCells),
+    (d, y) => paintSellerMetaBlock(d, y, pageW, sellerLines, metaCells),
+    blockGap,
+  );
+
+  const addressCards = buildAddressCards(quotation, customerLines, gstEnabled);
+  state = renderBlock(
+    state,
+    (d) => measureAddressCardsHeight(d, pageW, addressCards),
+    (d, y) => paintAddressCards(d, y, pageW, addressCards),
+    blockGap,
+  );
+
+  const subject = letter.subject?.trim().replace(/\s+/g, " ");
+  if (subject) {
+    state = renderBlock(
+      state,
+      (d) => measureInlineSubjectHeight(d, pageW, subject),
+      (d, y) => paintInlineSubject(d, y, pageW, subject),
+      blockGap,
+    );
+  }
+
+  {
+    let y = state.y;
+    y = drawInvoiceTable(
+      doc,
+      y,
+      pageW,
+      quotation,
+      redrawPageTop,
+      letter.defaultUom,
+      gstEnabled,
+    );
+    state = { ...state, y: y + blockGap };
+  }
+
+  state = renderBlock(
+    state,
+    (d) => measureAmountInWordsHeight(d, pageW, quotation.grandTotal),
+    (d, y) => paintAmountInWords(d, y, pageW, quotation.grandTotal),
+    blockGap,
+  );
+
+  const termsText =
+    quotation.terms?.trim() || orgSetting(settings, "quotationDefaultTerms") || "";
+  const termLines = formatTermsDisplayLines(termsText);
+  const accounts = resolveBankAccounts(settings);
+  const leftBankRows = accounts[0] ? buildBankDetailRowsForAccount(accounts[0]) : [];
+  const rightBankRows = accounts[1] ? buildBankDetailRowsForAccount(accounts[1]) : [];
+  const pan = orgSetting(settings, "pan");
+  const from = quotationFromSignOff(quotation);
+  const companyName = organization.name?.trim() || "Racca Infotech";
+  const hasFooter =
+    leftBankRows.length > 0 ||
+    rightBankRows.length > 0 ||
+    Boolean(pan) ||
+    Boolean(from.fromName || from.fromTitle || from.fromPhone || from.fromEmail);
+
+  const termsHeight =
+    termLines.length > 0
+      ? measureCompactTermsHeight(doc, pageW, termLines)
+      : 0;
+  const footerHeight = hasFooter
+    ? measureQuoteFooterHeight(
+        doc,
+        pageW,
+        leftBankRows,
+        rightBankRows,
+        pan,
+        companyName,
+        from,
+      )
+    : 0;
+  const closingGap = termLines.length > 0 && hasFooter ? blockGap : 0;
+  const closingHeight = termsHeight + closingGap + footerHeight;
+  const freshPageCapacity = contentBottom(doc) - startY;
+
+  // Avoid an orphan bank/sign-off block on an otherwise empty continuation page.
+  // If the complete closing section fits on a fresh page, move Terms with it.
+  if (
+    closingHeight > 0 &&
+    closingHeight <= freshPageCapacity &&
+    state.y + closingHeight > contentBottom(doc)
+  ) {
+    doc.addPage();
+    state = { ...state, y: redrawPageTop() };
+  }
+
+  if (termLines.length > 0) {
+    state = renderBlock(
+      state,
+      () => termsHeight,
+      (d, y) => paintCompactTerms(d, y, pageW, termLines),
+      hasFooter ? blockGap : 0,
+    );
+  }
+
+  if (hasFooter) {
+    state = renderBlock(
+      state,
+      () => footerHeight,
+      (d, y) =>
+        paintQuoteFooter(
+          d,
+          y,
+          pageW,
+          leftBankRows,
+          rightBankRows,
+          pan,
+          companyName,
+          from,
+          redrawPageTop,
+        ),
+      0,
+    );
+  }
+}

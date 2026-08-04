@@ -27,6 +27,9 @@ const authSlice = createSlice({
       state.error = null;
       state.success = null;
     },
+    patchUser: (state, action) => {
+      state.user = { ...state.user, ...action.payload };
+    },
   },
   extraReducers: (builder) => {
     const handlePending = (state) => {
@@ -123,4 +126,4 @@ export const clockOutTechnician = createAsyncThunk(
 );
 
 export default authSlice;
-export const { logout } = authSlice.actions;
+export const { logout, patchUser } = authSlice.actions;

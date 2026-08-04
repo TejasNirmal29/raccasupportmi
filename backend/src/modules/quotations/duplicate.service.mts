@@ -1,0 +1,166 @@
+import { AuditAction, ActorType, QuotationStatus } from "@prisma/client.ts";
+import { prisma } from "@/lib/prisma.mts";
+import { AppError } from "@/middlewares/error.middleware.mts";
+import AuditService, {
+  auditPerformerFields,
+} from "@/utils/audit.service.mts";
+import { generateQuoteNo } from "@/utils/generateEntityNo.mts";
+import type { JWTPayload } from "@/lib/jwt.mts";
+import quotationRepository, {
+  quotationInclude,
+  mapQuotation,
+} from "./repository.mts";
+import type { IQuotation } from "./interface.mts";
+import workflowService from "./workflow.service.mts";
+import { computeQuotationTotals } from "./gst.mts";
+import quotationSettingsService from "./settings.service.mts";
+
+class QuotationDuplicateService {
+  async duplicate(
+    id: string,
+    actor: JWTPayload,
+    actorType: ActorType,
+    ip?: string,
+  ): Promise<IQuotation> {
+    const source = await quotationRepository.findById(id);
+    if (!source) throw new AppError("Quotation not found", 404);
+    if (
+      actor.role === "TECHNICIAN" &&
+      source.createdByTechId !== actor.id
+    ) {
+      throw new AppError("Quotation not found", 404);
+    }
+
+    const settings = await quotationSettingsService.getOrCreate();
+    const companyGstState =
+      await quotationSettingsService.resolveCompanyGstState();
+    const gstEnabled = settings.gstEnabled !== false;
+    if (gstEnabled && !companyGstState?.trim()) {
+      throw new AppError(
+        "Company GST state is not configured. Set it in Quotation Settings before duplicating GST quotations.",
+        400,
+      );
+    }
+
+    const totals = computeQuotationTotals(
+      source.lineItems.map((li) => ({
+        lineType: "PRODUCT" as const,
+        description: li.description,
+        sku: li.sku,
+        uom: li.uom,
+        hsnSac: li.hsnSac,
+        quantity: li.quantity,
+        unitPrice: li.unitPrice,
+        discountPercent: li.discountPercent,
+        gstRate: li.gstRate,
+        warrantyMonths: li.warrantyMonths,
+        warrantyNotes: li.warrantyNotes,
+      })),
+      {
+        companyGstState: gstEnabled ? companyGstState : null,
+        customerGstNumber: source.billingGstNumber,
+        placeOfSupply: source.placeOfSupply ?? source.billingState,
+        gstEnabled,
+      },
+    );
+
+    const created = await prisma.$transaction(async (tx) => {
+      const quoteNo = await generateQuoteNo(tx);
+      return tx.quotation.create({
+        data: {
+          quoteNo,
+          customerId: source.customerId,
+          status: QuotationStatus.DRAFT,
+          issueDate: source.issueDate,
+          validUntil: source.validUntil,
+          subtotal: totals.subtotal,
+          discountTotal: totals.discountTotal,
+          cgstAmount: totals.cgstAmount,
+          sgstAmount: totals.sgstAmount,
+          igstAmount: totals.igstAmount,
+          taxTotal: totals.taxTotal,
+          grandTotal: totals.grandTotal,
+          placeOfSupply: source.placeOfSupply ?? source.billingState,
+          isInterState: totals.isInterState,
+          gstEnabled,
+          companyGstState: gstEnabled ? companyGstState : null,
+          billingCompanyName: source.billingCompanyName,
+          billingContactName: source.billingContactName,
+          billingPhone: source.billingPhone,
+          billingAddress: source.billingAddress,
+          billingCity: source.billingCity,
+          billingState: source.billingState,
+          billingPincode: source.billingPincode,
+          billingGstNumber: source.billingGstNumber,
+          shippingSameAsBilling: source.shippingSameAsBilling,
+          shippingCompanyName: source.shippingCompanyName,
+          shippingContactName: source.shippingContactName,
+          shippingPhone: source.shippingPhone,
+          shippingAddress: source.shippingAddress,
+          shippingCity: source.shippingCity,
+          shippingState: source.shippingState,
+          shippingPincode: source.shippingPincode,
+          shippingGstNumber: source.shippingGstNumber,
+          terms: source.terms,
+          notes: source.notes,
+          fromName: source.fromName,
+          fromTitle: source.fromTitle,
+          fromPhone: source.fromPhone,
+          fromEmail: source.fromEmail,
+          referenceNo: source.referenceNo,
+          currency: source.currency,
+          salespersonUserId: source.salespersonUserId,
+          createdByUserId: actor.role === "SUPER_ADMIN" ? actor.id : null,
+          createdByTechId: actor.role === "TECHNICIAN" ? actor.id : null,
+          createdByActorName: actor.name,
+          lineItems: {
+            create: totals.lineItems.map((li) => ({
+              sortOrder: li.sortOrder,
+              lineType: (li.lineType as "PRODUCT" | "CONFIG") || "PRODUCT",
+              description: li.description,
+              sku: li.sku ?? null,
+              uom: li.uom ?? null,
+              hsnSac: li.hsnSac ?? null,
+              quantity: li.quantity,
+              unitPrice: li.unitPrice,
+              discountPercent: li.discountPercent ?? 0,
+              taxableAmount: li.taxableAmount,
+              gstRate: li.gstRate,
+              cgst: li.cgst,
+              sgst: li.sgst,
+              igst: li.igst,
+              lineTotal: li.lineTotal,
+              warrantyMonths: li.warrantyMonths ?? null,
+              warrantyNotes: li.warrantyNotes ?? null,
+            })),
+          },
+        },
+        include: quotationInclude,
+      });
+    });
+
+    await workflowService.recordStatusChange({
+      quotationId: created.id,
+      fromStatus: null,
+      toStatus: QuotationStatus.DRAFT,
+      changedByUserId: actor.id,
+      changedByName: actor.name,
+      note: `Duplicated from ${source.quoteNo}`,
+    });
+
+    await AuditService.log({
+      action: AuditAction.QUOTATION_DUPLICATED,
+      actorType,
+      ...auditPerformerFields(actor, actorType),
+      actorName: actor.name,
+      entityType: "Quotation",
+      entityId: created.id,
+      detail: { sourceQuoteNo: source.quoteNo, quoteNo: created.quoteNo },
+      ipAddress: ip,
+    });
+
+    return mapQuotation(created);
+  }
+}
+
+export default new QuotationDuplicateService();

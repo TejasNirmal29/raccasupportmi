@@ -16,6 +16,7 @@ import {
   Avatar,
   Badge,
   Divider,
+  Tabs,
 } from "antd";
 import {
   EditOutlined,
@@ -43,6 +44,7 @@ import {
 } from "@redux/api/customerApi";
 import { useSelector } from "react-redux";
 import Services from "@services/index";
+import CustomerQuotationsTab from "./CustomerQuotationsTab";
 
 const { Title, Text } = Typography;
 const BRAND = "#701a40";
@@ -239,6 +241,13 @@ const CustomerView = () => {
         {isLoading ? (
           <Skeleton active paragraph={{ rows: 14 }} />
         ) : (
+          <Tabs
+            defaultActiveKey="overview"
+            items={[
+              {
+                key: "overview",
+                label: "Overview",
+                children: (
           <Row gutter={[20, 20]}>
             {/* ── Left: Main Content ──────────────────────────────────── */}
             <Col xs={24} lg={16}>
@@ -505,6 +514,19 @@ const CustomerView = () => {
               </Flex>
             </Col>
           </Row>
+                ),
+              },
+              {
+                key: "quotations",
+                label: "Quotations",
+                children: (
+                  <Card style={{ borderRadius: 12 }}>
+                    <CustomerQuotationsTab customerId={id} />
+                  </Card>
+                ),
+              },
+            ]}
+          />
         )}
       </PageShell>
     </AppLayout>

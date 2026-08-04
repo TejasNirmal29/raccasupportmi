@@ -51,6 +51,9 @@ export type TechnicianMinAggregateOutputType = {
   joinDate: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  quotationCanCreate: boolean | null
+  quotationCanEdit: boolean | null
+  quotationCanExport: boolean | null
 }
 
 export type TechnicianMaxAggregateOutputType = {
@@ -70,6 +73,9 @@ export type TechnicianMaxAggregateOutputType = {
   joinDate: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  quotationCanCreate: boolean | null
+  quotationCanEdit: boolean | null
+  quotationCanExport: boolean | null
 }
 
 export type TechnicianCountAggregateOutputType = {
@@ -89,6 +95,9 @@ export type TechnicianCountAggregateOutputType = {
   joinDate: number
   createdAt: number
   updatedAt: number
+  quotationCanCreate: number
+  quotationCanEdit: number
+  quotationCanExport: number
   _all: number
 }
 
@@ -118,6 +127,9 @@ export type TechnicianMinAggregateInputType = {
   joinDate?: true
   createdAt?: true
   updatedAt?: true
+  quotationCanCreate?: true
+  quotationCanEdit?: true
+  quotationCanExport?: true
 }
 
 export type TechnicianMaxAggregateInputType = {
@@ -137,6 +149,9 @@ export type TechnicianMaxAggregateInputType = {
   joinDate?: true
   createdAt?: true
   updatedAt?: true
+  quotationCanCreate?: true
+  quotationCanEdit?: true
+  quotationCanExport?: true
 }
 
 export type TechnicianCountAggregateInputType = {
@@ -156,6 +171,9 @@ export type TechnicianCountAggregateInputType = {
   joinDate?: true
   createdAt?: true
   updatedAt?: true
+  quotationCanCreate?: true
+  quotationCanEdit?: true
+  quotationCanExport?: true
   _all?: true
 }
 
@@ -262,6 +280,9 @@ export type TechnicianGroupByOutputType = {
   joinDate: Date
   createdAt: Date
   updatedAt: Date
+  quotationCanCreate: boolean
+  quotationCanEdit: boolean
+  quotationCanExport: boolean
   _count: TechnicianCountAggregateOutputType | null
   _avg: TechnicianAvgAggregateOutputType | null
   _sum: TechnicianSumAggregateOutputType | null
@@ -304,6 +325,9 @@ export type TechnicianWhereInput = {
   joinDate?: Prisma.DateTimeFilter<"Technician"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Technician"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Technician"> | Date | string
+  quotationCanCreate?: Prisma.BoolFilter<"Technician"> | boolean
+  quotationCanEdit?: Prisma.BoolFilter<"Technician"> | boolean
+  quotationCanExport?: Prisma.BoolFilter<"Technician"> | boolean
   assignedTickets?: Prisma.TicketListRelationFilter
   ticketAssignments?: Prisma.TicketAssignmentListRelationFilter
   createdTickets?: Prisma.TicketListRelationFilter
@@ -312,6 +336,7 @@ export type TechnicianWhereInput = {
   auditLogs?: Prisma.AuditLogListRelationFilter
   notifications?: Prisma.TechNotificationListRelationFilter
   submittedExpenses?: Prisma.ExpenseReportListRelationFilter
+  createdQuotations?: Prisma.QuotationListRelationFilter
 }
 
 export type TechnicianOrderByWithRelationInput = {
@@ -331,6 +356,9 @@ export type TechnicianOrderByWithRelationInput = {
   joinDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  quotationCanCreate?: Prisma.SortOrder
+  quotationCanEdit?: Prisma.SortOrder
+  quotationCanExport?: Prisma.SortOrder
   assignedTickets?: Prisma.TicketOrderByRelationAggregateInput
   ticketAssignments?: Prisma.TicketAssignmentOrderByRelationAggregateInput
   createdTickets?: Prisma.TicketOrderByRelationAggregateInput
@@ -339,6 +367,7 @@ export type TechnicianOrderByWithRelationInput = {
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
   notifications?: Prisma.TechNotificationOrderByRelationAggregateInput
   submittedExpenses?: Prisma.ExpenseReportOrderByRelationAggregateInput
+  createdQuotations?: Prisma.QuotationOrderByRelationAggregateInput
 }
 
 export type TechnicianWhereUniqueInput = Prisma.AtLeast<{
@@ -361,6 +390,9 @@ export type TechnicianWhereUniqueInput = Prisma.AtLeast<{
   joinDate?: Prisma.DateTimeFilter<"Technician"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Technician"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Technician"> | Date | string
+  quotationCanCreate?: Prisma.BoolFilter<"Technician"> | boolean
+  quotationCanEdit?: Prisma.BoolFilter<"Technician"> | boolean
+  quotationCanExport?: Prisma.BoolFilter<"Technician"> | boolean
   assignedTickets?: Prisma.TicketListRelationFilter
   ticketAssignments?: Prisma.TicketAssignmentListRelationFilter
   createdTickets?: Prisma.TicketListRelationFilter
@@ -369,6 +401,7 @@ export type TechnicianWhereUniqueInput = Prisma.AtLeast<{
   auditLogs?: Prisma.AuditLogListRelationFilter
   notifications?: Prisma.TechNotificationListRelationFilter
   submittedExpenses?: Prisma.ExpenseReportListRelationFilter
+  createdQuotations?: Prisma.QuotationListRelationFilter
 }, "id" | "techId" | "phone" | "email" | "panNumber">
 
 export type TechnicianOrderByWithAggregationInput = {
@@ -388,6 +421,9 @@ export type TechnicianOrderByWithAggregationInput = {
   joinDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  quotationCanCreate?: Prisma.SortOrder
+  quotationCanEdit?: Prisma.SortOrder
+  quotationCanExport?: Prisma.SortOrder
   _count?: Prisma.TechnicianCountOrderByAggregateInput
   _avg?: Prisma.TechnicianAvgOrderByAggregateInput
   _max?: Prisma.TechnicianMaxOrderByAggregateInput
@@ -415,6 +451,9 @@ export type TechnicianScalarWhereWithAggregatesInput = {
   joinDate?: Prisma.DateTimeWithAggregatesFilter<"Technician"> | Date | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Technician"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Technician"> | Date | string
+  quotationCanCreate?: Prisma.BoolWithAggregatesFilter<"Technician"> | boolean
+  quotationCanEdit?: Prisma.BoolWithAggregatesFilter<"Technician"> | boolean
+  quotationCanExport?: Prisma.BoolWithAggregatesFilter<"Technician"> | boolean
 }
 
 export type TechnicianCreateInput = {
@@ -434,6 +473,9 @@ export type TechnicianCreateInput = {
   joinDate?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutTechnicianInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTechnicianInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
@@ -442,6 +484,7 @@ export type TechnicianCreateInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
 }
 
 export type TechnicianUncheckedCreateInput = {
@@ -461,6 +504,9 @@ export type TechnicianUncheckedCreateInput = {
   joinDate?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutTechnicianInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTechnicianInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
@@ -469,6 +515,7 @@ export type TechnicianUncheckedCreateInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
 }
 
 export type TechnicianUpdateInput = {
@@ -488,6 +535,9 @@ export type TechnicianUpdateInput = {
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   assignedTickets?: Prisma.TicketUpdateManyWithoutTechnicianNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTechnicianNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
@@ -496,6 +546,7 @@ export type TechnicianUpdateInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
 }
 
 export type TechnicianUncheckedUpdateInput = {
@@ -515,6 +566,9 @@ export type TechnicianUncheckedUpdateInput = {
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutTechnicianNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTechnicianNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
@@ -523,6 +577,7 @@ export type TechnicianUncheckedUpdateInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
 }
 
 export type TechnicianCreateManyInput = {
@@ -542,6 +597,9 @@ export type TechnicianCreateManyInput = {
   joinDate?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
 }
 
 export type TechnicianUpdateManyMutationInput = {
@@ -561,6 +619,9 @@ export type TechnicianUpdateManyMutationInput = {
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type TechnicianUncheckedUpdateManyInput = {
@@ -580,6 +641,9 @@ export type TechnicianUncheckedUpdateManyInput = {
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type TechnicianCountOrderByAggregateInput = {
@@ -599,6 +663,9 @@ export type TechnicianCountOrderByAggregateInput = {
   joinDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  quotationCanCreate?: Prisma.SortOrder
+  quotationCanEdit?: Prisma.SortOrder
+  quotationCanExport?: Prisma.SortOrder
 }
 
 export type TechnicianAvgOrderByAggregateInput = {
@@ -622,6 +689,9 @@ export type TechnicianMaxOrderByAggregateInput = {
   joinDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  quotationCanCreate?: Prisma.SortOrder
+  quotationCanEdit?: Prisma.SortOrder
+  quotationCanExport?: Prisma.SortOrder
 }
 
 export type TechnicianMinOrderByAggregateInput = {
@@ -641,6 +711,9 @@ export type TechnicianMinOrderByAggregateInput = {
   joinDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  quotationCanCreate?: Prisma.SortOrder
+  quotationCanEdit?: Prisma.SortOrder
+  quotationCanExport?: Prisma.SortOrder
 }
 
 export type TechnicianSumOrderByAggregateInput = {
@@ -655,10 +728,6 @@ export type TechnicianScalarRelationFilter = {
 export type TechnicianNullableScalarRelationFilter = {
   is?: Prisma.TechnicianWhereInput | null
   isNot?: Prisma.TechnicianWhereInput | null
-}
-
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
 }
 
 export type TechnicianCreateNestedOneWithoutClockLogsInput = {
@@ -783,6 +852,22 @@ export type TechnicianUpdateOneWithoutSubmittedExpensesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TechnicianUpdateToOneWithWhereWithoutSubmittedExpensesInput, Prisma.TechnicianUpdateWithoutSubmittedExpensesInput>, Prisma.TechnicianUncheckedUpdateWithoutSubmittedExpensesInput>
 }
 
+export type TechnicianCreateNestedOneWithoutCreatedQuotationsInput = {
+  create?: Prisma.XOR<Prisma.TechnicianCreateWithoutCreatedQuotationsInput, Prisma.TechnicianUncheckedCreateWithoutCreatedQuotationsInput>
+  connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutCreatedQuotationsInput
+  connect?: Prisma.TechnicianWhereUniqueInput
+}
+
+export type TechnicianUpdateOneWithoutCreatedQuotationsNestedInput = {
+  create?: Prisma.XOR<Prisma.TechnicianCreateWithoutCreatedQuotationsInput, Prisma.TechnicianUncheckedCreateWithoutCreatedQuotationsInput>
+  connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutCreatedQuotationsInput
+  upsert?: Prisma.TechnicianUpsertWithoutCreatedQuotationsInput
+  disconnect?: Prisma.TechnicianWhereInput | boolean
+  delete?: Prisma.TechnicianWhereInput | boolean
+  connect?: Prisma.TechnicianWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TechnicianUpdateToOneWithWhereWithoutCreatedQuotationsInput, Prisma.TechnicianUpdateWithoutCreatedQuotationsInput>, Prisma.TechnicianUncheckedUpdateWithoutCreatedQuotationsInput>
+}
+
 export type TechnicianCreateWithoutClockLogsInput = {
   id?: string
   techId: string
@@ -800,6 +885,9 @@ export type TechnicianCreateWithoutClockLogsInput = {
   joinDate?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutTechnicianInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTechnicianInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
@@ -807,6 +895,7 @@ export type TechnicianCreateWithoutClockLogsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
 }
 
 export type TechnicianUncheckedCreateWithoutClockLogsInput = {
@@ -826,6 +915,9 @@ export type TechnicianUncheckedCreateWithoutClockLogsInput = {
   joinDate?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutTechnicianInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTechnicianInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
@@ -833,6 +925,7 @@ export type TechnicianUncheckedCreateWithoutClockLogsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
 }
 
 export type TechnicianCreateOrConnectWithoutClockLogsInput = {
@@ -868,6 +961,9 @@ export type TechnicianUpdateWithoutClockLogsInput = {
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   assignedTickets?: Prisma.TicketUpdateManyWithoutTechnicianNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTechnicianNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
@@ -875,6 +971,7 @@ export type TechnicianUpdateWithoutClockLogsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
 }
 
 export type TechnicianUncheckedUpdateWithoutClockLogsInput = {
@@ -894,6 +991,9 @@ export type TechnicianUncheckedUpdateWithoutClockLogsInput = {
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutTechnicianNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTechnicianNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
@@ -901,6 +1001,7 @@ export type TechnicianUncheckedUpdateWithoutClockLogsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
 }
 
 export type TechnicianCreateWithoutCreatedWarrantiesInput = {
@@ -920,6 +1021,9 @@ export type TechnicianCreateWithoutCreatedWarrantiesInput = {
   joinDate?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutTechnicianInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTechnicianInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
@@ -927,6 +1031,7 @@ export type TechnicianCreateWithoutCreatedWarrantiesInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
 }
 
 export type TechnicianUncheckedCreateWithoutCreatedWarrantiesInput = {
@@ -946,6 +1051,9 @@ export type TechnicianUncheckedCreateWithoutCreatedWarrantiesInput = {
   joinDate?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutTechnicianInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTechnicianInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
@@ -953,6 +1061,7 @@ export type TechnicianUncheckedCreateWithoutCreatedWarrantiesInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
 }
 
 export type TechnicianCreateOrConnectWithoutCreatedWarrantiesInput = {
@@ -988,6 +1097,9 @@ export type TechnicianUpdateWithoutCreatedWarrantiesInput = {
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   assignedTickets?: Prisma.TicketUpdateManyWithoutTechnicianNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTechnicianNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
@@ -995,6 +1107,7 @@ export type TechnicianUpdateWithoutCreatedWarrantiesInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
 }
 
 export type TechnicianUncheckedUpdateWithoutCreatedWarrantiesInput = {
@@ -1014,6 +1127,9 @@ export type TechnicianUncheckedUpdateWithoutCreatedWarrantiesInput = {
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutTechnicianNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTechnicianNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
@@ -1021,6 +1137,7 @@ export type TechnicianUncheckedUpdateWithoutCreatedWarrantiesInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
 }
 
 export type TechnicianCreateWithoutAssignedTicketsInput = {
@@ -1040,6 +1157,9 @@ export type TechnicianCreateWithoutAssignedTicketsInput = {
   joinDate?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTechnicianInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
@@ -1047,6 +1167,7 @@ export type TechnicianCreateWithoutAssignedTicketsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
 }
 
 export type TechnicianUncheckedCreateWithoutAssignedTicketsInput = {
@@ -1066,6 +1187,9 @@ export type TechnicianUncheckedCreateWithoutAssignedTicketsInput = {
   joinDate?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTechnicianInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
@@ -1073,6 +1197,7 @@ export type TechnicianUncheckedCreateWithoutAssignedTicketsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
 }
 
 export type TechnicianCreateOrConnectWithoutAssignedTicketsInput = {
@@ -1097,6 +1222,9 @@ export type TechnicianCreateWithoutCreatedTicketsInput = {
   joinDate?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutTechnicianInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTechnicianInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
@@ -1104,6 +1232,7 @@ export type TechnicianCreateWithoutCreatedTicketsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
 }
 
 export type TechnicianUncheckedCreateWithoutCreatedTicketsInput = {
@@ -1123,6 +1252,9 @@ export type TechnicianUncheckedCreateWithoutCreatedTicketsInput = {
   joinDate?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutTechnicianInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTechnicianInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
@@ -1130,6 +1262,7 @@ export type TechnicianUncheckedCreateWithoutCreatedTicketsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
 }
 
 export type TechnicianCreateOrConnectWithoutCreatedTicketsInput = {
@@ -1165,6 +1298,9 @@ export type TechnicianUpdateWithoutAssignedTicketsInput = {
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTechnicianNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
@@ -1172,6 +1308,7 @@ export type TechnicianUpdateWithoutAssignedTicketsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
 }
 
 export type TechnicianUncheckedUpdateWithoutAssignedTicketsInput = {
@@ -1191,6 +1328,9 @@ export type TechnicianUncheckedUpdateWithoutAssignedTicketsInput = {
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTechnicianNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
@@ -1198,6 +1338,7 @@ export type TechnicianUncheckedUpdateWithoutAssignedTicketsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
 }
 
 export type TechnicianUpsertWithoutCreatedTicketsInput = {
@@ -1228,6 +1369,9 @@ export type TechnicianUpdateWithoutCreatedTicketsInput = {
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   assignedTickets?: Prisma.TicketUpdateManyWithoutTechnicianNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTechnicianNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
@@ -1235,6 +1379,7 @@ export type TechnicianUpdateWithoutCreatedTicketsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
 }
 
 export type TechnicianUncheckedUpdateWithoutCreatedTicketsInput = {
@@ -1254,6 +1399,9 @@ export type TechnicianUncheckedUpdateWithoutCreatedTicketsInput = {
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutTechnicianNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTechnicianNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
@@ -1261,6 +1409,7 @@ export type TechnicianUncheckedUpdateWithoutCreatedTicketsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
 }
 
 export type TechnicianCreateWithoutTicketAssignmentsInput = {
@@ -1280,6 +1429,9 @@ export type TechnicianCreateWithoutTicketAssignmentsInput = {
   joinDate?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutTechnicianInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
@@ -1287,6 +1439,7 @@ export type TechnicianCreateWithoutTicketAssignmentsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
 }
 
 export type TechnicianUncheckedCreateWithoutTicketAssignmentsInput = {
@@ -1306,6 +1459,9 @@ export type TechnicianUncheckedCreateWithoutTicketAssignmentsInput = {
   joinDate?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutTechnicianInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
@@ -1313,6 +1469,7 @@ export type TechnicianUncheckedCreateWithoutTicketAssignmentsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
 }
 
 export type TechnicianCreateOrConnectWithoutTicketAssignmentsInput = {
@@ -1348,6 +1505,9 @@ export type TechnicianUpdateWithoutTicketAssignmentsInput = {
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   assignedTickets?: Prisma.TicketUpdateManyWithoutTechnicianNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
@@ -1355,6 +1515,7 @@ export type TechnicianUpdateWithoutTicketAssignmentsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
 }
 
 export type TechnicianUncheckedUpdateWithoutTicketAssignmentsInput = {
@@ -1374,6 +1535,9 @@ export type TechnicianUncheckedUpdateWithoutTicketAssignmentsInput = {
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutTechnicianNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
@@ -1381,6 +1545,7 @@ export type TechnicianUncheckedUpdateWithoutTicketAssignmentsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
 }
 
 export type TechnicianCreateWithoutAuditLogsInput = {
@@ -1400,6 +1565,9 @@ export type TechnicianCreateWithoutAuditLogsInput = {
   joinDate?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutTechnicianInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTechnicianInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
@@ -1407,6 +1575,7 @@ export type TechnicianCreateWithoutAuditLogsInput = {
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
 }
 
 export type TechnicianUncheckedCreateWithoutAuditLogsInput = {
@@ -1426,6 +1595,9 @@ export type TechnicianUncheckedCreateWithoutAuditLogsInput = {
   joinDate?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutTechnicianInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTechnicianInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
@@ -1433,6 +1605,7 @@ export type TechnicianUncheckedCreateWithoutAuditLogsInput = {
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
 }
 
 export type TechnicianCreateOrConnectWithoutAuditLogsInput = {
@@ -1468,6 +1641,9 @@ export type TechnicianUpdateWithoutAuditLogsInput = {
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   assignedTickets?: Prisma.TicketUpdateManyWithoutTechnicianNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTechnicianNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
@@ -1475,6 +1651,7 @@ export type TechnicianUpdateWithoutAuditLogsInput = {
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
 }
 
 export type TechnicianUncheckedUpdateWithoutAuditLogsInput = {
@@ -1494,6 +1671,9 @@ export type TechnicianUncheckedUpdateWithoutAuditLogsInput = {
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutTechnicianNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTechnicianNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
@@ -1501,6 +1681,7 @@ export type TechnicianUncheckedUpdateWithoutAuditLogsInput = {
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
 }
 
 export type TechnicianCreateWithoutNotificationsInput = {
@@ -1520,6 +1701,9 @@ export type TechnicianCreateWithoutNotificationsInput = {
   joinDate?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutTechnicianInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTechnicianInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
@@ -1527,6 +1711,7 @@ export type TechnicianCreateWithoutNotificationsInput = {
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
 }
 
 export type TechnicianUncheckedCreateWithoutNotificationsInput = {
@@ -1546,6 +1731,9 @@ export type TechnicianUncheckedCreateWithoutNotificationsInput = {
   joinDate?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutTechnicianInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTechnicianInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
@@ -1553,6 +1741,7 @@ export type TechnicianUncheckedCreateWithoutNotificationsInput = {
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
 }
 
 export type TechnicianCreateOrConnectWithoutNotificationsInput = {
@@ -1588,6 +1777,9 @@ export type TechnicianUpdateWithoutNotificationsInput = {
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   assignedTickets?: Prisma.TicketUpdateManyWithoutTechnicianNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTechnicianNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
@@ -1595,6 +1787,7 @@ export type TechnicianUpdateWithoutNotificationsInput = {
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
 }
 
 export type TechnicianUncheckedUpdateWithoutNotificationsInput = {
@@ -1614,6 +1807,9 @@ export type TechnicianUncheckedUpdateWithoutNotificationsInput = {
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutTechnicianNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTechnicianNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
@@ -1621,6 +1817,7 @@ export type TechnicianUncheckedUpdateWithoutNotificationsInput = {
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
 }
 
 export type TechnicianCreateWithoutSubmittedExpensesInput = {
@@ -1640,6 +1837,9 @@ export type TechnicianCreateWithoutSubmittedExpensesInput = {
   joinDate?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutTechnicianInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTechnicianInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
@@ -1647,6 +1847,7 @@ export type TechnicianCreateWithoutSubmittedExpensesInput = {
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
 }
 
 export type TechnicianUncheckedCreateWithoutSubmittedExpensesInput = {
@@ -1666,6 +1867,9 @@ export type TechnicianUncheckedCreateWithoutSubmittedExpensesInput = {
   joinDate?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutTechnicianInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTechnicianInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
@@ -1673,6 +1877,7 @@ export type TechnicianUncheckedCreateWithoutSubmittedExpensesInput = {
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
 }
 
 export type TechnicianCreateOrConnectWithoutSubmittedExpensesInput = {
@@ -1708,6 +1913,9 @@ export type TechnicianUpdateWithoutSubmittedExpensesInput = {
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   assignedTickets?: Prisma.TicketUpdateManyWithoutTechnicianNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTechnicianNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
@@ -1715,6 +1923,7 @@ export type TechnicianUpdateWithoutSubmittedExpensesInput = {
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
 }
 
 export type TechnicianUncheckedUpdateWithoutSubmittedExpensesInput = {
@@ -1734,6 +1943,9 @@ export type TechnicianUncheckedUpdateWithoutSubmittedExpensesInput = {
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutTechnicianNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTechnicianNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
@@ -1741,6 +1953,143 @@ export type TechnicianUncheckedUpdateWithoutSubmittedExpensesInput = {
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
+}
+
+export type TechnicianCreateWithoutCreatedQuotationsInput = {
+  id?: string
+  techId: string
+  fullName: string
+  role?: $Enums.Role
+  phone: string
+  email: string
+  city: string
+  panNumber?: string | null
+  address?: string | null
+  passwordHash: string
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  joinDate?: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutTechnicianInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTechnicianInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
+  clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
+  notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+}
+
+export type TechnicianUncheckedCreateWithoutCreatedQuotationsInput = {
+  id?: string
+  techId: string
+  fullName: string
+  role?: $Enums.Role
+  phone: string
+  email: string
+  city: string
+  panNumber?: string | null
+  address?: string | null
+  passwordHash: string
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  joinDate?: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutTechnicianInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTechnicianInput
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
+  clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
+  notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+}
+
+export type TechnicianCreateOrConnectWithoutCreatedQuotationsInput = {
+  where: Prisma.TechnicianWhereUniqueInput
+  create: Prisma.XOR<Prisma.TechnicianCreateWithoutCreatedQuotationsInput, Prisma.TechnicianUncheckedCreateWithoutCreatedQuotationsInput>
+}
+
+export type TechnicianUpsertWithoutCreatedQuotationsInput = {
+  update: Prisma.XOR<Prisma.TechnicianUpdateWithoutCreatedQuotationsInput, Prisma.TechnicianUncheckedUpdateWithoutCreatedQuotationsInput>
+  create: Prisma.XOR<Prisma.TechnicianCreateWithoutCreatedQuotationsInput, Prisma.TechnicianUncheckedCreateWithoutCreatedQuotationsInput>
+  where?: Prisma.TechnicianWhereInput
+}
+
+export type TechnicianUpdateToOneWithWhereWithoutCreatedQuotationsInput = {
+  where?: Prisma.TechnicianWhereInput
+  data: Prisma.XOR<Prisma.TechnicianUpdateWithoutCreatedQuotationsInput, Prisma.TechnicianUncheckedUpdateWithoutCreatedQuotationsInput>
+}
+
+export type TechnicianUpdateWithoutCreatedQuotationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  techId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assignedTickets?: Prisma.TicketUpdateManyWithoutTechnicianNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTechnicianNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
+  clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
+  notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+}
+
+export type TechnicianUncheckedUpdateWithoutCreatedQuotationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  techId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutTechnicianNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTechnicianNestedInput
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
+  notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
 }
 
 
@@ -1757,6 +2106,7 @@ export type TechnicianCountOutputType = {
   auditLogs: number
   notifications: number
   submittedExpenses: number
+  createdQuotations: number
 }
 
 export type TechnicianCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1768,6 +2118,7 @@ export type TechnicianCountOutputTypeSelect<ExtArgs extends runtime.Types.Extens
   auditLogs?: boolean | TechnicianCountOutputTypeCountAuditLogsArgs
   notifications?: boolean | TechnicianCountOutputTypeCountNotificationsArgs
   submittedExpenses?: boolean | TechnicianCountOutputTypeCountSubmittedExpensesArgs
+  createdQuotations?: boolean | TechnicianCountOutputTypeCountCreatedQuotationsArgs
 }
 
 /**
@@ -1836,6 +2187,13 @@ export type TechnicianCountOutputTypeCountSubmittedExpensesArgs<ExtArgs extends 
   where?: Prisma.ExpenseReportWhereInput
 }
 
+/**
+ * TechnicianCountOutputType without action
+ */
+export type TechnicianCountOutputTypeCountCreatedQuotationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.QuotationWhereInput
+}
+
 
 export type TechnicianSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1854,6 +2212,9 @@ export type TechnicianSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   joinDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
   assignedTickets?: boolean | Prisma.Technician$assignedTicketsArgs<ExtArgs>
   ticketAssignments?: boolean | Prisma.Technician$ticketAssignmentsArgs<ExtArgs>
   createdTickets?: boolean | Prisma.Technician$createdTicketsArgs<ExtArgs>
@@ -1862,6 +2223,7 @@ export type TechnicianSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   auditLogs?: boolean | Prisma.Technician$auditLogsArgs<ExtArgs>
   notifications?: boolean | Prisma.Technician$notificationsArgs<ExtArgs>
   submittedExpenses?: boolean | Prisma.Technician$submittedExpensesArgs<ExtArgs>
+  createdQuotations?: boolean | Prisma.Technician$createdQuotationsArgs<ExtArgs>
   _count?: boolean | Prisma.TechnicianCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["technician"]>
 
@@ -1882,6 +2244,9 @@ export type TechnicianSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   joinDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
 }, ExtArgs["result"]["technician"]>
 
 export type TechnicianSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1901,6 +2266,9 @@ export type TechnicianSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   joinDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
 }, ExtArgs["result"]["technician"]>
 
 export type TechnicianSelectScalar = {
@@ -1920,9 +2288,12 @@ export type TechnicianSelectScalar = {
   joinDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
 }
 
-export type TechnicianOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "techId" | "fullName" | "role" | "phone" | "email" | "city" | "panNumber" | "address" | "passwordHash" | "dob" | "isActive" | "tokenVersion" | "joinDate" | "createdAt" | "updatedAt", ExtArgs["result"]["technician"]>
+export type TechnicianOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "techId" | "fullName" | "role" | "phone" | "email" | "city" | "panNumber" | "address" | "passwordHash" | "dob" | "isActive" | "tokenVersion" | "joinDate" | "createdAt" | "updatedAt" | "quotationCanCreate" | "quotationCanEdit" | "quotationCanExport", ExtArgs["result"]["technician"]>
 export type TechnicianInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   assignedTickets?: boolean | Prisma.Technician$assignedTicketsArgs<ExtArgs>
   ticketAssignments?: boolean | Prisma.Technician$ticketAssignmentsArgs<ExtArgs>
@@ -1932,6 +2303,7 @@ export type TechnicianInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   auditLogs?: boolean | Prisma.Technician$auditLogsArgs<ExtArgs>
   notifications?: boolean | Prisma.Technician$notificationsArgs<ExtArgs>
   submittedExpenses?: boolean | Prisma.Technician$submittedExpensesArgs<ExtArgs>
+  createdQuotations?: boolean | Prisma.Technician$createdQuotationsArgs<ExtArgs>
   _count?: boolean | Prisma.TechnicianCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TechnicianIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1948,6 +2320,7 @@ export type $TechnicianPayload<ExtArgs extends runtime.Types.Extensions.Internal
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
     notifications: Prisma.$TechNotificationPayload<ExtArgs>[]
     submittedExpenses: Prisma.$ExpenseReportPayload<ExtArgs>[]
+    createdQuotations: Prisma.$QuotationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1966,6 +2339,9 @@ export type $TechnicianPayload<ExtArgs extends runtime.Types.Extensions.Internal
     joinDate: Date
     createdAt: Date
     updatedAt: Date
+    quotationCanCreate: boolean
+    quotationCanEdit: boolean
+    quotationCanExport: boolean
   }, ExtArgs["result"]["technician"]>
   composites: {}
 }
@@ -2368,6 +2744,7 @@ export interface Prisma__TechnicianClient<T, Null = never, ExtArgs extends runti
   auditLogs<T extends Prisma.Technician$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifications<T extends Prisma.Technician$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TechNotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   submittedExpenses<T extends Prisma.Technician$submittedExpensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$submittedExpensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdQuotations<T extends Prisma.Technician$createdQuotationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$createdQuotationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuotationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2413,6 +2790,9 @@ export interface TechnicianFieldRefs {
   readonly joinDate: Prisma.FieldRef<"Technician", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Technician", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Technician", 'DateTime'>
+  readonly quotationCanCreate: Prisma.FieldRef<"Technician", 'Boolean'>
+  readonly quotationCanEdit: Prisma.FieldRef<"Technician", 'Boolean'>
+  readonly quotationCanExport: Prisma.FieldRef<"Technician", 'Boolean'>
 }
     
 
@@ -2995,6 +3375,30 @@ export type Technician$submittedExpensesArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.ExpenseReportScalarFieldEnum | Prisma.ExpenseReportScalarFieldEnum[]
+}
+
+/**
+ * Technician.createdQuotations
+ */
+export type Technician$createdQuotationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Quotation
+   */
+  select?: Prisma.QuotationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Quotation
+   */
+  omit?: Prisma.QuotationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QuotationInclude<ExtArgs> | null
+  where?: Prisma.QuotationWhereInput
+  orderBy?: Prisma.QuotationOrderByWithRelationInput | Prisma.QuotationOrderByWithRelationInput[]
+  cursor?: Prisma.QuotationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.QuotationScalarFieldEnum | Prisma.QuotationScalarFieldEnum[]
 }
 
 /**

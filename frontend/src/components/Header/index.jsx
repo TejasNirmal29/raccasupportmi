@@ -21,6 +21,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { NAV_CONFIG } from "@components/NavigationConfig";
 import Logo from "@components/Logo";
+import useQuotationPermissions from "@hooks/useQuotationPermissions";
 
 // CHANGE: was React.lazy(() => import("@views/Notifications"))
 // React.lazy causes the bell to suspend and fully remount on every navigation,
@@ -44,11 +45,16 @@ const AppHeader = () => {
 
   const isMobile = !screens.md;
   const headerHeight = isMobile ? 72 : 64;
+  const quotationPerms = useQuotationPermissions();
 
   const role = location.pathname.startsWith("/super-admin")
     ? "superadmin"
     : "technician";
   const config = NAV_CONFIG[role];
+  const drawerItems = (config?.items || []).filter((item) => {
+    if (item.quotationAccessOnly) return quotationPerms.canView;
+    return true;
+  });
   const displayRole = config?.label || "Portal";
   const displayName = user?.name || "User";
 
@@ -204,7 +210,7 @@ const AppHeader = () => {
               icon: <HomeOutlined />,
               label: "Dashboard",
             },
-            ...(config?.items?.map((item) => ({
+            ...(drawerItems.map((item) => ({
               key: item.path,
               icon: item.icon,
               label: item.label,

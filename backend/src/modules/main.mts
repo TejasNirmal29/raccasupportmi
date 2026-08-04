@@ -11,6 +11,7 @@ import reminderRouter from "@/modules/reminders/router.mts";
 import warrantyRouter from "@/modules/warranty/router.mts";
 import expenseRouter from "@/modules/expense/router.mts";
 import auditRouter from "@/modules/audit/router.mts";
+import quotationRouter from "@/modules/quotations/router.mts";
 import BulkCustomer from "@/modules/BulkCustomer/router.mts";
 import {
   productCategoryRouter,
@@ -33,6 +34,7 @@ const routes: Record<string, Router> = {
   reports: reportsRouter,
   expenses: expenseRouter,
   audit: auditRouter,
+  quotations: quotationRouter,
   productCategories: productCategoryRouter,
   issueTypes: issueTypeRouter,
   customerCategories: customerCategoryRouter,

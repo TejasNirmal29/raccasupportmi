@@ -52,9 +52,11 @@ function resolveConfig(): { secret: string; expiresIn: string } {
 }
 
 function resolvePasswordResetConfig(): { secret: string; expiresIn: string } {
-  const secret = process.env.JWT_SECRET;
-  if (!secret)
+  const secret =
+    process.env.PASSWORD_RESET_SECRET?.trim() || process.env.JWT_SECRET;
+  if (!secret) {
     throw new Error("PASSWORD_RESET_SECRET or JWT_SECRET is not defined.");
+  }
 
   const expiresIn = process.env.PASSWORD_RESET_EXPIRATION ?? "5m";
   if (!/^\d+$/.test(expiresIn) && !/^\d+\s*(s|m|h|d|w|y)$/.test(expiresIn)) {

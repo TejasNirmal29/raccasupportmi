@@ -3,7 +3,8 @@ import { prisma } from "@/lib/prisma.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import AuditService from "@/utils/audit.service.mts";
 import customerRepository from "./repository.mts";
-import { deleteGstFile } from "@/middlewares/upload.mts";
+import { deleteGstFile, resolveSafeUploadAbsolutePath, BASE_DIR } from "@/middlewares/upload.mts";
+import path from "path";
 import type {
   ICustomer,
   PaginatedCustomers,
@@ -18,6 +19,21 @@ import type {
 } from "./dto.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 import { AuditAction, ActorType } from "@prisma/client.ts";
+
+/** Only accept GST image paths written under the customers upload tree. */
+function sanitizeGstImageUrl(
+  raw?: string | null,
+): string | undefined {
+  if (!raw?.trim()) return undefined;
+  const absolute = resolveSafeUploadAbsolutePath(raw);
+  if (!absolute) return undefined;
+  const rel = path
+    .relative(BASE_DIR, absolute)
+    .split(path.sep)
+    .join("/");
+  if (!rel.startsWith("customers/")) return undefined;
+  return rel;
+}
 
 class CustomerService {
   // ─── Search ───────────────────────────────────────────────────────────────
@@ -125,7 +141,7 @@ class CustomerService {
       address: dto.address,
       gmapLink: dto.gmapLink,
       gstNumber: dto.gstNumber,
-      gstImageUrl: dto.gstImageUrl,
+      gstImageUrl: sanitizeGstImageUrl(dto.gstImageUrl),
       categoryId: dto.categoryId,
       customerTypeId: dto.customerTypeId,
       productCategoryIds,
@@ -184,10 +200,15 @@ class CustomerService {
       productCategoryIds = undefined;
     }
 
+    const nextGstImageUrl =
+      dto.gstImageUrl !== undefined
+        ? sanitizeGstImageUrl(dto.gstImageUrl)
+        : undefined;
+
     const gstFileWillChange =
-      !!dto.gstImageUrl &&
+      !!nextGstImageUrl &&
       !!existing.gstImageUrl &&
-      dto.gstImageUrl !== existing.gstImageUrl;
+      nextGstImageUrl !== existing.gstImageUrl;
 
     const updated = await customerRepository.update(id, {
       companyName: dto.companyName,
@@ -199,7 +220,7 @@ class CustomerService {
       gmapLink: dto.gmapLink,
       portalEnabled: dto.portalEnabled,
       gstNumber: dto.gstNumber,
-      gstImageUrl: dto.gstImageUrl,
+      gstImageUrl: nextGstImageUrl,
       isActive: dto.isActive,
       categoryId: dto.categoryId,
       customerTypeId: dto.customerTypeId,

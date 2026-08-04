@@ -59,7 +59,10 @@ class TechnicianService {
           address: dto.address,
           passwordHash,
           joinDate: dto.joinDate,
-          dob: dto.dob, // ← add this
+          dob: dto.dob,
+          quotationCanCreate: dto.quotationCanCreate ?? false,
+          quotationCanEdit: dto.quotationCanEdit ?? false,
+          quotationCanExport: dto.quotationCanExport ?? false,
         },
       });
     });
@@ -103,11 +106,28 @@ class TechnicianService {
       ...(dto.address !== undefined && { address: dto.address ?? null }),
       ...(dto.joinDate !== undefined && { joinDate: dto.joinDate }),
       ...(dto.dob !== undefined && { dob: dto.dob ?? null }),
+      ...(dto.quotationCanCreate !== undefined && {
+        quotationCanCreate: dto.quotationCanCreate,
+      }),
+      ...(dto.quotationCanEdit !== undefined && {
+        quotationCanEdit: dto.quotationCanEdit,
+      }),
+      ...(dto.quotationCanExport !== undefined && {
+        quotationCanExport: dto.quotationCanExport,
+      }),
     };
 
     if (dto.password) {
       updateData.passwordHash = await BcryptService.hashPassword(dto.password);
       // Rotate tokenVersion on password change to invalidate existing sessions
+      updateData.tokenVersion = { increment: 1 };
+    }
+
+    const privilegeChanged =
+      dto.quotationCanCreate !== undefined ||
+      dto.quotationCanEdit !== undefined ||
+      dto.quotationCanExport !== undefined;
+    if (privilegeChanged) {
       updateData.tokenVersion = { increment: 1 };
     }
 

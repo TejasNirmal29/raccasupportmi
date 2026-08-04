@@ -1,0 +1,204 @@
+import { z } from "zod";
+import { QuotationStatus } from "@prisma/client.ts";
+import { parseQuotationDate } from "./quotation-date.mts";
+
+const quotationDateField = z
+  .union([z.string(), z.date(), z.number()])
+  .transform((value, ctx) => {
+    try {
+      return parseQuotationDate(value);
+    } catch {
+      ctx.addIssue({
+        code: "custom",
+        message: "Date must be DD/MM/YYYY",
+      });
+      return z.NEVER;
+    }
+  });
+
+const decimalField = (label: string, min = 0) =>
+  z.coerce
+    .number({ error: `${label} is required` })
+    .min(min, `${label} must be >= ${min}`);
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .nullable()
+    .transform((v) => (v === "" ? null : v));
+
+const createAddressFields = {
+  billingCompanyName: optionalText(200),
+  billingContactName: optionalText(120),
+  billingPhone: optionalText(30),
+  billingAddress: optionalText(500),
+  billingCity: optionalText(100),
+  billingState: optionalText(100),
+  billingPincode: optionalText(12),
+  billingGstNumber: optionalText(20),
+  shippingSameAsBilling: z.boolean().optional().default(true),
+  shippingCompanyName: optionalText(200),
+  shippingContactName: optionalText(120),
+  shippingPhone: optionalText(30),
+  shippingAddress: optionalText(500),
+  shippingCity: optionalText(100),
+  shippingState: optionalText(100),
+  shippingPincode: optionalText(12),
+  shippingGstNumber: optionalText(20),
+};
+
+/** Update must not default shippingSameAsBilling — omitted means keep existing. */
+const updateAddressFields = {
+  ...createAddressFields,
+  shippingSameAsBilling: z.boolean().optional(),
+};
+
+const lineItemSchema = z.object({
+  sortOrder: z.coerce.number().int().min(0).optional(),
+  lineType: z.enum(["PRODUCT", "CONFIG"]).default("PRODUCT"),
+  description: z.string().trim().min(1).max(10000),
+  sku: optionalText(50),
+  uom: optionalText(20),
+  hsnSac: optionalText(20),
+  quantity: decimalField("Quantity", 0.01),
+  unitPrice: decimalField("Unit price"),
+  discountPercent: decimalField("Discount percent").max(100).default(0),
+  gstRate: decimalField("GST rate").max(100).optional().default(0),
+  warrantyMonths: z.coerce.number().int().min(1).max(120).optional().nullable(),
+  warrantyNotes: optionalText(500),
+});
+
+export const CreateQuotationDto = z.object({
+  customerId: z.string().cuid("Invalid customer ID"),
+  // Status is forced to DRAFT in the service; clients may omit this field.
+  status: z.literal(QuotationStatus.DRAFT).optional().default(QuotationStatus.DRAFT),
+  issueDate: quotationDateField,
+  validUntil: quotationDateField,
+  placeOfSupply: optionalText(100),
+  referenceNo: optionalText(80),
+  currency: optionalText(10),
+  salespersonUserId: z.string().cuid().optional().nullable(),
+  terms: optionalText(12000),
+  notes: optionalText(2000),
+  fromName: optionalText(120),
+  fromTitle: optionalText(120),
+  fromPhone: optionalText(30),
+  fromEmail: optionalText(120),
+  ...createAddressFields,
+  // Empty allowed for incomplete DRAFT wizard saves (status forced to DRAFT in service).
+  lineItems: z
+    .array(lineItemSchema)
+    .default([])
+    .refine((items) => items.every((item) => item.lineType === "PRODUCT"), {
+      message: "Only product line items are allowed",
+    }),
+}).refine((data) => data.validUntil >= data.issueDate, {
+  message: "Valid until must be on or after issue date",
+  path: ["validUntil"],
+});
+
+export const UpdateQuotationDto = z
+  .object({
+    customerId: z.string().cuid("Invalid customer ID").optional(),
+    status: z.nativeEnum(QuotationStatus).optional(),
+    issueDate: quotationDateField.optional(),
+    validUntil: quotationDateField.optional(),
+    placeOfSupply: optionalText(100),
+    referenceNo: optionalText(80),
+    currency: optionalText(10),
+    salespersonUserId: z.string().cuid().optional().nullable(),
+    terms: optionalText(12000),
+    notes: optionalText(2000),
+    fromName: optionalText(120),
+    fromTitle: optionalText(120),
+    fromPhone: optionalText(30),
+    fromEmail: optionalText(120),
+    ...updateAddressFields,
+    // Empty allowed while staying DRAFT; service enforces ≥1 when leaving DRAFT.
+    lineItems: z
+      .array(lineItemSchema)
+      .refine((items) => items.every((item) => item.lineType === "PRODUCT"), {
+        message: "Only product line items are allowed",
+      })
+      .optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "At least one field must be provided",
+  })
+  .refine(
+    (data) => {
+      if (data.issueDate == null || data.validUntil == null) return true;
+      return data.validUntil >= data.issueDate;
+    },
+    {
+      message: "Valid until must be on or after issue date",
+      path: ["validUntil"],
+    },
+  );
+
+export const QuotationListQueryDto = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(25),
+  search: z.string().trim().optional(),
+  status: z.nativeEnum(QuotationStatus).optional(),
+  customerId: z.string().cuid().optional(),
+  createdByUserId: z.string().cuid().optional(),
+  dateFrom: quotationDateField.optional(),
+  dateTo: quotationDateField.optional(),
+});
+
+export const QuotationStatsQueryDto = z.object({
+  dateFrom: quotationDateField.optional(),
+  dateTo: quotationDateField.optional(),
+});
+
+export const IdParamDto = z.object({ id: z.string().cuid("Invalid ID") });
+
+export const AttachmentIdParamDto = z.object({
+  id: z.string().cuid("Invalid ID"),
+  attachmentId: z.string().cuid("Invalid attachment ID"),
+});
+
+export const BrandingSlotParamDto = z.object({
+  slot: z.enum(["logo", "letterhead", "footer"]),
+});
+
+export const BulkStatusDto = z.object({
+  ids: z.array(z.string().cuid()).min(1).max(100),
+  status: z.nativeEnum(QuotationStatus),
+  note: optionalText(500),
+});
+
+export const BulkDeleteDto = z.object({
+  ids: z.array(z.string().cuid()).min(1).max(100),
+});
+
+export const CreateCommentDto = z.object({
+  body: z.string().trim().min(1).max(5000),
+});
+
+export const ApprovalNotesDto = z.object({
+  notes: optionalText(2000),
+});
+
+export const SendEmailDto = z.object({
+  to: z.string().email("Invalid recipient email"),
+  subject: optionalText(200),
+  message: optionalText(8000),
+});
+
+export type CreateQuotationDtoType = z.infer<typeof CreateQuotationDto>;
+export type UpdateQuotationDtoType = z.infer<typeof UpdateQuotationDto>;
+export type QuotationListQueryDtoType = z.infer<typeof QuotationListQueryDto>;
+export type QuotationStatsQueryDtoType = z.infer<typeof QuotationStatsQueryDto>;
+export type IdParamDtoType = z.infer<typeof IdParamDto>;
+export type AttachmentIdParamDtoType = z.infer<typeof AttachmentIdParamDto>;
+export type BrandingSlotParamDtoType = z.infer<typeof BrandingSlotParamDto>;
+export type BulkStatusDtoType = z.infer<typeof BulkStatusDto>;
+export type BulkDeleteDtoType = z.infer<typeof BulkDeleteDto>;
+export type CreateCommentDtoType = z.infer<typeof CreateCommentDto>;
+export type ApprovalNotesDtoType = z.infer<typeof ApprovalNotesDto>;
+export type SendEmailDtoType = z.infer<typeof SendEmailDto>;

@@ -8,6 +8,13 @@ export interface IAdmin {
   role: Role;
   superAdminLevel: SuperAdminLevel | null;
   isSystemAdmin: boolean;
+  designation: string | null;
+  quotationCanCreate: boolean;
+  quotationCanEdit: boolean;
+  quotationCanApprove: boolean;
+  quotationCanExport: boolean;
+  quotationCanDelete: boolean;
+  quotationViewOnly: boolean;
   dob: Date | null;
   isActive: boolean;
   createdAt: Date;

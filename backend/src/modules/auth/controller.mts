@@ -64,6 +64,11 @@ class AuthController {
     );
     HttpResponse.ok(res, null, result.message);
   };
+
+  logout = async (req: Request, res: Response) => {
+    const result = await authService.logout((req as AuthRequest).user);
+    HttpResponse.ok(res, null, result.message);
+  };
 }
 
 export default new AuthController();

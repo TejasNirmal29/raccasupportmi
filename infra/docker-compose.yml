@@ -145,6 +145,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: 8000
+      TZ: Asia/Kolkata
       DATABASE_URL: "postgresql://${DB_USER}:${DB_PASSWORD}@racca_database:5432/${DB_NAME}"
       UPLOAD_BASE_DIR: /app/data/uploads
     volumes:
@@ -215,7 +216,7 @@ services:
   racca_backup:
     container_name: racca_backup
     image: postgres:16-alpine
-    restart: "no"
+    restart: unless-stopped
     user: root
     env_file:
       - .env.production

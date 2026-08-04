@@ -15,6 +15,13 @@ const authUserSelect = {
   dob: true,
   isActive: true,
   isSystemAdmin: true,
+  designation: true,
+  quotationCanCreate: true,
+  quotationCanEdit: true,
+  quotationCanApprove: true,
+  quotationCanExport: true,
+  quotationCanDelete: true,
+  quotationViewOnly: true,
   tokenVersion: true,
   passwordHash: true,
   createdAt: true,
@@ -38,6 +45,9 @@ const technicianAuthSelect = {
   tokenVersion: true,
   passwordHash: true,
   dob: true,
+  quotationCanCreate: true,
+  quotationCanEdit: true,
+  quotationCanExport: true,
 };
 
 class AuthRepository {

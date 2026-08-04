@@ -19,6 +19,7 @@ class Services {
     https.post("/auth/reset-password", payload);
   static changePassword = (payload) =>
     https.post("/auth/change-password", payload);
+  static logout = () => https.post("/auth/logout");
   static downloadFile = ({ type, filename }) =>
     https.get(`/uploads/${type}/${filename}`, {
       responseType: "blob",

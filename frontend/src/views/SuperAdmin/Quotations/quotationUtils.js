@@ -1,0 +1,418 @@
+export const QUOTATION_STATUS_COLORS = {
+  DRAFT: "default",
+  SENT: "processing",
+  ACCEPTED: "success",
+  REJECTED: "error",
+  EXPIRED: "warning",
+  CONVERTED: "purple",
+};
+
+/** Statuses that cannot be edited (must Duplicate). ACCEPTED stays editable until convert. */
+export const QUOTATION_LOCKED_STATUSES = ["REJECTED", "EXPIRED", "CONVERTED"];
+
+export function isQuotationEditable(status) {
+  return Boolean(status) && !QUOTATION_LOCKED_STATUSES.includes(status);
+}
+
+/** Editor transitions (no approve permission required). */
+const EDIT_STATUS_TRANSITIONS = {
+  DRAFT: ["SENT"],
+  SENT: ["DRAFT"],
+};
+
+/**
+ * Status Select options for the quotation form — editor transitions only.
+ * ACCEPTED / REJECTED go through View Approve/Reject actions (not PATCH).
+ */
+export function getAllowedStatusOptions(currentStatus) {
+  const current = currentStatus || "DRAFT";
+  const allowed = new Set([current]);
+  for (const s of EDIT_STATUS_TRANSITIONS[current] || []) allowed.add(s);
+  return [...allowed].map((value) => ({ value, label: value }));
+}
+
+export const QUOTATION_STATUS_OPTIONS = [
+  ...Object.keys(QUOTATION_STATUS_COLORS)
+    .filter((s) => s !== "CONVERTED" && s !== "EXPIRED")
+    .map((s) => ({ value: s, label: s })),
+];
+
+/** Canonical quotation date format (UI + API payload). */
+export const QUOTATION_DATE_FORMAT = "DD/MM/YYYY";
+
+const DMY_RE = /^(\d{2})\/(\d{2})\/(\d{4})$/;
+const YMD_RE = /^(\d{4})-(\d{2})-(\d{2})/;
+
+/** Format any API/date value as DD/MM/YYYY (UTC date parts for @db.Date). */
+export function formatQuotationDate(value) {
+  if (!value) return "—";
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (DMY_RE.test(trimmed)) return trimmed;
+    const ymd = YMD_RE.exec(trimmed);
+    if (ymd) return `${ymd[3]}/${ymd[2]}/${ymd[1]}`;
+  }
+  const d = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(d.getTime())) return "—";
+  const day = String(d.getUTCDate()).padStart(2, "0");
+  const month = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const year = d.getUTCFullYear();
+  return `${day}/${month}/${year}`;
+}
+
+/** dayjs → DD/MM/YYYY string for create/update API. */
+export function toQuotationDatePayload(dayjsValue) {
+  if (!dayjsValue) return null;
+  return dayjsValue.format(QUOTATION_DATE_FORMAT);
+}
+
+export function formatQuotationCurrency(value) {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 2,
+  }).format(Number(value) || 0);
+}
+
+/** Client-side line preview (estimate only — final tax is computed on save). */
+export function computeLinePreview(lineItem, gstEnabled = true) {
+  const qty = Number(lineItem?.quantity) || 0;
+  const price = Number(lineItem?.unitPrice) || 0;
+  const disc = Number(lineItem?.discountPercent) || 0;
+  const gst = gstEnabled ? Number(lineItem?.gstRate) || 0 : 0;
+  const lineSub = qty * price;
+  const lineDisc = lineSub * (Math.min(100, Math.max(0, disc)) / 100);
+  const taxable = lineSub - lineDisc;
+  const tax = taxable * (gst / 100);
+  return {
+    lineSub,
+    lineDisc,
+    taxable,
+    tax,
+    lineTotal: taxable + tax,
+  };
+}
+
+/** Client-side quote totals preview for the pricing sidebar. */
+export function previewQuoteTotals(lineItems, isInterState = false, gstEnabled = true) {
+  let subtotal = 0;
+  let discountTotal = 0;
+  let cgst = 0;
+  let sgst = 0;
+  let igst = 0;
+
+  const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+
+  for (const li of lineItems || []) {
+    const { lineSub, lineDisc, taxable } = computeLinePreview(li, gstEnabled);
+    const gstRate = gstEnabled ? Number(li?.gstRate) || 0 : 0;
+    const tax = round2(taxable * (gstRate / 100));
+    subtotal += lineSub;
+    discountTotal += lineDisc;
+    if (gstEnabled) {
+      if (isInterState) {
+        igst += tax;
+      } else {
+        const half = round2(tax / 2);
+        cgst += half;
+        sgst += round2(tax - half);
+      }
+    }
+  }
+
+  const taxTotal = round2(cgst + sgst + igst);
+  return {
+    subtotal: round2(subtotal),
+    discountTotal: round2(discountTotal),
+    taxableAmount: round2(subtotal - discountTotal),
+    cgst: round2(cgst),
+    sgst: round2(sgst),
+    igst: round2(igst),
+    taxTotal,
+    grandTotal: round2(subtotal - discountTotal + taxTotal),
+  };
+}
+
+/**
+ * Estimate inter-state for UI preview (mirrors backend resolveIsInterState).
+ * Prefer billing GSTIN state code; else compare billing state name to company GST code name.
+ */
+export function estimateIsInterState(
+  billingState,
+  companyGstStateCode,
+  getStateName,
+  billingGstNumber,
+) {
+  const companyCode = String(companyGstStateCode ?? "").trim();
+  if (!companyCode) return false;
+
+  const gstin = String(billingGstNumber ?? "").trim();
+  if (gstin.length >= 2 && /^\d{2}/.test(gstin)) {
+    return companyCode !== gstin.slice(0, 2);
+  }
+
+  const place = String(billingState ?? "").trim();
+  if (!place) return false;
+  if (/^\d{2}$/.test(place)) {
+    return companyCode !== place;
+  }
+
+  const companyName = getStateName ? getStateName(companyCode) : null;
+  if (!companyName) return false;
+
+  const norm = (v) =>
+    String(v)
+      .trim()
+      .toLowerCase()
+      .replace(/&/g, " and ")
+      .replace(/[^a-z0-9]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+  return norm(place) !== norm(companyName);
+}
+
+export const LINE_ITEM_LIMITS = {
+  sku: 50,
+  uom: 20,
+  hsnSac: 20,
+  product: 200,
+  description: 10000,
+  warrantyNotes: 500,
+};
+
+export function parseDefaultWarrantyMonths(settings) {
+  const raw = settings?.defaultWarranty?.trim();
+  if (!raw) return null;
+  const monthMatch = raw.match(/(\d+)\s*month/i);
+  if (monthMatch) return Number(monthMatch[1]);
+  const yearMatch = raw.match(/(\d+)\s*year/i);
+  if (yearMatch) return Number(yearMatch[1]) * 12;
+  return null;
+}
+
+export function splitProductAndDescription(combined = "") {
+  const lines = combined.split(/\r?\n/);
+  const product = lines[0]?.trim() ?? "";
+  const description = lines.slice(1).join("\n").trim();
+  return { product, description };
+}
+
+export function joinProductAndDescription(product, description) {
+  const title = String(product ?? "").trim();
+  const specs = String(description ?? "").trim();
+  if (!title) return specs;
+  if (!specs) return title;
+  return `${title}\n${specs}`;
+}
+
+export const QUOTE_NOTE_SAMPLE = `Terms of Sale
+
+(1) Pricing is valid until the expiry date shown on this quote unless otherwise stated.
+(2) GST is applicable as per government regulations.
+(3) Delivery is subject to product availability and agreed shipping terms.
+(4) Payment terms are as agreed between the parties.
+(5) Warranty and support are as per manufacturer / supplier policy.
+(6) Title and risk pass to the buyer upon delivery to the agreed ship-to address.`;
+
+export function isHtmlContent(text = "") {
+  return /<[a-z][\s\S]*>/i.test(String(text));
+}
+
+/** Strip tags for safe display — never render raw HTML from quotation terms. */
+export function toPlainTextContent(text = "") {
+  const raw = String(text ?? "");
+  if (!raw) return "";
+  if (typeof document !== "undefined") {
+    const el = document.createElement("div");
+    el.innerHTML = raw;
+    return (el.textContent || el.innerText || "").trim();
+  }
+  return raw.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+export function buildQuotationExportFilename(
+  customerName,
+  issueDate,
+  ext = "pdf",
+) {
+  const safe = (customerName || "Quotation")
+    .replace(/[/\\:*?"<>|]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 120);
+  const datePart = formatQuotationDate(issueDate ?? new Date()).replace(
+    /\//g,
+    "-",
+  );
+  return `${safe} Quote ${datePart}.${ext}`;
+}
+
+export async function validateExportBlob(blob) {
+  if (!blob || !(blob instanceof Blob)) {
+    throw new Error("Export returned an invalid file");
+  }
+  if (blob.size === 0) {
+    throw new Error("Export returned an empty file");
+  }
+  if (
+    blob.type?.includes("application/json") ||
+    blob.type?.includes("text/plain")
+  ) {
+    const text = await blob.text();
+    let message = "Export failed";
+    try {
+      const parsed = JSON.parse(text);
+      message =
+        parsed?.message ||
+        parsed?.messages?.[0] ||
+        parsed?.error ||
+        message;
+    } catch {
+      if (text) message = text.slice(0, 200);
+    }
+    throw new Error(message);
+  }
+  return blob;
+}
+
+export const QUOTATION_ADDRESS_LIMITS = {
+  companyName: 200,
+  contactName: 120,
+  phone: 30,
+  address: 500,
+  city: 100,
+  state: 100,
+  pincode: 12,
+  gstNumber: 20,
+};
+
+const BILLING_KEYS = [
+  "billingCompanyName",
+  "billingContactName",
+  "billingPhone",
+  "billingAddress",
+  "billingCity",
+  "billingState",
+  "billingPincode",
+  "billingGstNumber",
+];
+
+const SHIPPING_KEYS = [
+  "shippingCompanyName",
+  "shippingContactName",
+  "shippingPhone",
+  "shippingAddress",
+  "shippingCity",
+  "shippingState",
+  "shippingPincode",
+  "shippingGstNumber",
+];
+
+export function customerToBillingFormValues(customer) {
+  if (!customer) return {};
+  return {
+    billingCompanyName: customer.companyName ?? "",
+    billingContactName: customer.pocName ?? "",
+    billingPhone: customer.pocPhone ?? "",
+    billingAddress: customer.address ?? "",
+    billingCity: customer.city ?? "",
+    billingState: customer.state ?? "",
+    billingPincode: customer.pincode ?? "",
+    billingGstNumber: customer.gstNumber ?? "",
+  };
+}
+
+export function billingValuesToShipping(billing = {}) {
+  return {
+    shippingCompanyName: billing.billingCompanyName ?? "",
+    shippingContactName: billing.billingContactName ?? "",
+    shippingPhone: billing.billingPhone ?? "",
+    shippingAddress: billing.billingAddress ?? "",
+    shippingCity: billing.billingCity ?? "",
+    shippingState: billing.billingState ?? "",
+    shippingPincode: billing.billingPincode ?? "",
+    shippingGstNumber: billing.billingGstNumber ?? "",
+  };
+}
+
+export function quotationToAddressFormValues(quotation) {
+  if (!quotation) return { shippingSameAsBilling: true };
+  const billingDefaults = customerToBillingFormValues(quotation.customer);
+  const billing = Object.fromEntries(
+    BILLING_KEYS.map((key) => [
+      key,
+      quotation[key] ?? billingDefaults[key] ?? "",
+    ]),
+  );
+  const shippingSameAsBilling = quotation.shippingSameAsBilling !== false;
+  const shipping = shippingSameAsBilling
+    ? billingValuesToShipping(billing)
+    : Object.fromEntries(
+        SHIPPING_KEYS.map((key) => [
+          key,
+          quotation[key] ?? billing[key.replace("shipping", "billing")] ?? "",
+        ]),
+      );
+  return {
+    shippingSameAsBilling,
+    ...billing,
+    ...shipping,
+  };
+}
+
+export const EMPTY_BANK_ACCOUNT = {
+  bankName: "",
+  bankAccountName: "",
+  bankAccount: "",
+  ifsc: "",
+  bankBranch: "",
+  swift: "",
+};
+
+/** Normalize settings banks into exactly two form slots (legacy scalars → bank 1). */
+export function bankAccountsForForm(settings) {
+  const accounts = Array.isArray(settings?.bankAccounts)
+    ? settings.bankAccounts
+    : [];
+  const bank0 = accounts[0]
+    ? { ...EMPTY_BANK_ACCOUNT, ...accounts[0] }
+    : {
+        ...EMPTY_BANK_ACCOUNT,
+        bankName: settings?.bankName || "",
+        bankAccountName: settings?.bankAccountName || "",
+        bankAccount: settings?.bankAccount || "",
+        ifsc: settings?.ifsc || "",
+        bankBranch: settings?.bankBranch || "",
+        swift: settings?.swift || "",
+      };
+  const bank1 = accounts[1]
+    ? { ...EMPTY_BANK_ACCOUNT, ...accounts[1] }
+    : { ...EMPTY_BANK_ACCOUNT };
+  return [bank0, bank1];
+}
+
+/** Build API payload for up to 2 bank accounts (drops empty slots). */
+export function bankAccountsPayload(accounts) {
+  return (accounts || [])
+    .slice(0, 2)
+    .map((a) => ({
+      bankName: a?.bankName?.trim() || null,
+      bankAccountName: a?.bankAccountName?.trim() || null,
+      bankAccount: a?.bankAccount?.trim() || null,
+      ifsc: a?.ifsc?.trim() || null,
+      bankBranch: a?.bankBranch?.trim() || null,
+      swift: a?.swift?.trim() || null,
+    }))
+    .filter((a) => Object.values(a).some((v) => typeof v === "string" && v.length > 0));
+}
+
+/** Admin create defaults from logged-in profile (designation optional). */
+export function buildFromSignOffDefaults(user) {
+  return {
+    fromName: user?.name?.trim() || "",
+    fromTitle: user?.designation?.trim() || "",
+    fromPhone: user?.phone?.trim() || "",
+    fromEmail: user?.email?.trim() || "",
+  };
+}

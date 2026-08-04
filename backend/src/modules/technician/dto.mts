@@ -41,6 +41,9 @@ export const CreateTechnicianDto = z.object({
     .optional()
     .nullable()
     .transform((v) => v ?? undefined),
+  quotationCanCreate: z.boolean().optional().default(false),
+  quotationCanEdit: z.boolean().optional().default(false),
+  quotationCanExport: z.boolean().optional().default(false),
 });
 
 export type CreateTechnicianDtoType = z.infer<typeof CreateTechnicianDto>;
@@ -57,6 +60,9 @@ export const UpdateTechnicianDto = z
     address: optionalString,
     joinDate: z.coerce.date().optional(),
     dob: z.coerce.date().optional().nullable(),
+    quotationCanCreate: z.boolean().optional(),
+    quotationCanEdit: z.boolean().optional(),
+    quotationCanExport: z.boolean().optional(),
   })
   .refine((d) => Object.values(d).some((v) => v !== undefined), {
     message: "At least one field must be provided",

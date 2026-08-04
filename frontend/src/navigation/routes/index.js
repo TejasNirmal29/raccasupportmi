@@ -16,8 +16,11 @@ import superAdminReportRoutes from "./SuperAdmin/report";
 import superAdminAuditRoutes from "./SuperAdmin/audit";
 import reminderRoutes from "./Technician/reminder";
 import warrantyRoutes from "./SuperAdmin/warranty.";
+import quotationRoutes from "./SuperAdmin/quotation";
+import technicianQuotationRoutes from "./Technician/quotation";
 import technicianExpenseRoutes from "./Technician/expense";
 import technicianProfileRoutes from "./Technician/profile";
+import helpRoutes from "./help";
 
 const routes = [
   ...pagesRoutes,
@@ -37,8 +40,11 @@ const routes = [
   ...superAdminAuditRoutes,
   ...reminderRoutes,
   ...warrantyRoutes,
+  ...quotationRoutes,
+  ...technicianQuotationRoutes,
   ...technicianExpenseRoutes,
   ...technicianProfileRoutes,
+  ...helpRoutes,
   ...superAdminExpenseRoutes,
 ];
 

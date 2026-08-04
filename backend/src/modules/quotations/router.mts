@@ -1,0 +1,234 @@
+import { Router } from "express";
+import controller from "./controller.mts";
+import authMiddleware, {
+  requireRole,
+  requireQuotationPermission,
+  requireQuotationDelete,
+} from "@/middlewares/authMiddleware.mts";
+import { validate } from "@/lib/validator.mts";
+import asyncHandler from "@/lib/asyncHandler.mts";
+import {
+  CreateQuotationDto,
+  UpdateQuotationDto,
+  QuotationListQueryDto,
+  QuotationStatsQueryDto,
+  IdParamDto,
+  AttachmentIdParamDto,
+  BrandingSlotParamDto,
+  BulkStatusDto,
+  BulkDeleteDto,
+  CreateCommentDto,
+  ApprovalNotesDto,
+  // SendEmailDto — re-enable with POST /:id/send-email when UI ships
+} from "./dto.mts";
+import { UpdateQuotationSettingsDto } from "./settings.dto.mts";
+import { brandingUploadMiddleware, quotationAttachmentUploadMiddleware } from "./branding-upload.mts";
+
+const router = Router();
+router.use(authMiddleware);
+router.use(requireRole("SUPER_ADMIN", "TECHNICIAN"));
+
+router.get(
+  "/",
+  requireQuotationPermission("view"),
+  validate(QuotationListQueryDto, "query"),
+  asyncHandler(controller.getAll),
+);
+
+router.get(
+  "/stats",
+  requireQuotationPermission("view"),
+  validate(QuotationStatsQueryDto, "query"),
+  asyncHandler(controller.getStats),
+);
+
+// Settings read — admins and technicians with quotation access (form defaults / export).
+// Mutations / branding — admins only.
+router.get(
+  "/settings",
+  requireQuotationPermission("view"),
+  asyncHandler(controller.getSettings),
+);
+
+router.patch(
+  "/settings",
+  requireRole("SUPER_ADMIN"),
+  requireQuotationPermission("edit"),
+  validate(UpdateQuotationSettingsDto),
+  asyncHandler(controller.updateSettings),
+);
+
+router.post(
+  "/settings/branding/:slot",
+  requireRole("SUPER_ADMIN"),
+  requireQuotationPermission("edit"),
+  validate(BrandingSlotParamDto, "params"),
+  brandingUploadMiddleware(),
+  asyncHandler(controller.uploadBranding),
+);
+
+router.delete(
+  "/settings/branding/:slot",
+  requireRole("SUPER_ADMIN"),
+  requireQuotationPermission("edit"),
+  validate(BrandingSlotParamDto, "params"),
+  asyncHandler(controller.removeBranding),
+);
+
+router.get(
+  "/preview/pdf",
+  requireQuotationPermission("export"),
+  asyncHandler(controller.previewPdf),
+);
+
+router.post(
+  "/bulk/status",
+  requireQuotationPermission("edit"),
+  validate(BulkStatusDto),
+  asyncHandler(controller.bulkStatus),
+);
+
+router.post(
+  "/bulk/delete",
+  requireQuotationDelete,
+  validate(BulkDeleteDto),
+  asyncHandler(controller.bulkDelete),
+);
+
+router.post(
+  "/",
+  requireQuotationPermission("create"),
+  validate(CreateQuotationDto),
+  asyncHandler(controller.create),
+);
+
+router.get(
+  "/:id/export/pdf",
+  requireQuotationPermission("export"),
+  validate(IdParamDto, "params"),
+  asyncHandler(controller.exportPdf),
+);
+
+// Excel export disabled for now — re-enable when Excel layout is finalized.
+// router.get(
+//   "/:id/export/excel",
+//   requireQuotationPermission("export"),
+//   validate(IdParamDto, "params"),
+//   asyncHandler(controller.exportExcel),
+// );
+
+router.post(
+  "/:id/duplicate",
+  requireQuotationPermission("create"),
+  validate(IdParamDto, "params"),
+  asyncHandler(controller.duplicate),
+);
+
+router.post(
+  "/:id/submit-for-approval",
+  requireQuotationPermission("edit"),
+  validate(IdParamDto, "params"),
+  validate(ApprovalNotesDto),
+  asyncHandler(controller.submitForApproval),
+);
+
+router.post(
+  "/:id/approve",
+  requireQuotationPermission("approve"),
+  validate(IdParamDto, "params"),
+  validate(ApprovalNotesDto),
+  asyncHandler(controller.approve),
+);
+
+router.post(
+  "/:id/reject",
+  requireQuotationPermission("approve"),
+  validate(IdParamDto, "params"),
+  validate(ApprovalNotesDto),
+  asyncHandler(controller.reject),
+);
+
+// Future: send quotation PDF by email (see email.service.mts + controller.sendEmail).
+// Re-enable when the quotations UI adds a Send Email action.
+// router.post(
+//   "/:id/send-email",
+//   requireQuotationPermission("export"),
+//   validate(IdParamDto, "params"),
+//   validate(SendEmailDto),
+//   asyncHandler(controller.sendEmail),
+// );
+
+router.get(
+  "/:id/comments",
+  requireQuotationPermission("view"),
+  validate(IdParamDto, "params"),
+  asyncHandler(controller.getComments),
+);
+
+router.post(
+  "/:id/comments",
+  requireQuotationPermission("edit"),
+  validate(IdParamDto, "params"),
+  validate(CreateCommentDto),
+  asyncHandler(controller.addComment),
+);
+
+router.get(
+  "/:id/attachments",
+  requireQuotationPermission("view"),
+  validate(IdParamDto, "params"),
+  asyncHandler(controller.getAttachments),
+);
+
+router.post(
+  "/:id/attachments",
+  requireQuotationPermission("edit"),
+  validate(IdParamDto, "params"),
+  quotationAttachmentUploadMiddleware(),
+  asyncHandler(controller.addAttachment),
+);
+
+router.delete(
+  "/:id/attachments/:attachmentId",
+  requireQuotationPermission("edit"),
+  validate(AttachmentIdParamDto, "params"),
+  asyncHandler(controller.deleteAttachment),
+);
+
+router.get(
+  "/:id/history",
+  requireQuotationPermission("view"),
+  validate(IdParamDto, "params"),
+  asyncHandler(controller.getHistory),
+);
+
+router.post(
+  "/:id/convert-to-sales-order",
+  requireQuotationPermission("approve"),
+  validate(IdParamDto, "params"),
+  asyncHandler(controller.convertToSalesOrder),
+);
+
+router.get(
+  "/:id",
+  requireQuotationPermission("view"),
+  validate(IdParamDto, "params"),
+  asyncHandler(controller.getById),
+);
+
+router.patch(
+  "/:id",
+  requireQuotationPermission("edit"),
+  validate(IdParamDto, "params"),
+  validate(UpdateQuotationDto),
+  asyncHandler(controller.update),
+);
+
+router.delete(
+  "/:id",
+  requireQuotationDelete,
+  validate(IdParamDto, "params"),
+  asyncHandler(controller.delete),
+);
+
+export default router;

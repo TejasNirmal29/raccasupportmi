@@ -14,6 +14,9 @@ export interface ITechnician {
   joinDate: Date;
   createdAt: Date;
   updatedAt: Date;
+  quotationCanCreate: boolean;
+  quotationCanEdit: boolean;
+  quotationCanExport: boolean;
 }
 
 export interface TechnicianFilters {

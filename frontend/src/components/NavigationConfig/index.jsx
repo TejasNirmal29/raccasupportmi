@@ -11,6 +11,7 @@ import {
   CheckCircleOutlined,
   AppstoreOutlined,
   AuditOutlined,
+  FileTextOutlined,
   UserOutlined,
 } from "@ant-design/icons";
 
@@ -77,13 +78,13 @@ export const NAV_CONFIG = {
         color: "#312e81",
       },
 
-      // {
-      //   key: "enquiry",
-      //   label: "Sale Enquiry",
-      //   icon: <SolutionOutlined />,
-      //   path: "/super-admin/enquiry",
-      //   color: "#7c3aed",
-      // },
+      {
+        key: "quotations",
+        label: "Quotations",
+        icon: <SolutionOutlined />,
+        path: "/super-admin/quotations",
+        color: "#7c3aed",
+      },
       {
         key: "performance",
         label: "Performance",
@@ -149,6 +150,14 @@ export const NAV_CONFIG = {
         label: "Expenses",
         icon: <ShopOutlined />,
         color: "#db2777",
+      },
+      {
+        key: "quotations",
+        label: "Quotations",
+        icon: <FileTextOutlined />,
+        path: "/technician/quotations",
+        color: "#0f766e",
+        quotationAccessOnly: true,
       },
       {
         key: "end-of-day",

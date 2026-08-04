@@ -124,6 +124,20 @@ const AuditTrailPage = () => {
     "EXPENSE_UPDATED",
     "EXPENSE_APPROVED",
     "EXPENSE_REJECTED",
+    "QUOTATION_CREATED",
+    "QUOTATION_UPDATED",
+    "QUOTATION_DELETED",
+    "QUOTATION_APPROVED",
+    "QUOTATION_REJECTED",
+    "QUOTATION_SENT",
+    "QUOTATION_DUPLICATED",
+    "QUOTATION_CONVERTED",
+    "QUOTATION_EXPIRED",
+    "QUOTATION_EXPORTED",
+    "QUOTATION_SETTINGS_UPDATED",
+    "QUOTATION_COMMENT_ADDED",
+    "QUOTATION_ATTACHMENT_ADDED",
+    "QUOTATION_ATTACHMENT_DELETED",
   ];
 
   const actionOptions = useMemo(() => {
@@ -388,7 +402,12 @@ const AuditTrailPage = () => {
   if (!isSystemAdmin) {
     return (
       <AppLayout>
-        <PageShell title="Audit Trail" subtitle="System admin only" roleTag="Super Admin">
+        <PageShell
+          title="Audit Trail"
+          subtitle="System admin only"
+          roleTag="Super Admin"
+          backPath="/super-admin/home"
+        >
           <Card>
             <Text type="secondary">Access restricted to system administrators.</Text>
           </Card>
@@ -403,6 +422,7 @@ const AuditTrailPage = () => {
         title="Audit Trail"
         subtitle="Append-only action history for the platform"
         roleTag="Super Admin"
+        backPath="/super-admin/home"
       >
         <DataTable
           dataSource={rows}

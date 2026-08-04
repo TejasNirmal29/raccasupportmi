@@ -32,6 +32,8 @@
     "db:setup:production": "dotenv -e .env.production -- prisma migrate deploy && dotenv -e .env.production -- prisma generate && dotenv -e .env.production -- prisma db seed",
     "start:docker": "prisma migrate deploy && node dist/index.mjs",
     "seed": "node dist/seed.mjs",
+    "seed:quotations": "dotenv -e .env.development -- tsx prisma/seed-quotations.mts",
+    "test": "tsx --test tests/**/*.test.mts",
     "backfill:ticket-assignments:dev": "dotenv -e .env.development -- node dist/backfill-ticket-assignments.mjs",
     "backfill:ticket-assignments:dev:dry": "dotenv -e .env.development -- node dist/backfill-ticket-assignments.mjs --dry-run",
     "backfill:ticket-assignments:staging": "dotenv -e .env.staging -- node dist/backfill-ticket-assignments.mjs",

@@ -5,7 +5,7 @@ import JWTService, {
   TokenInvalidAuthError,
 } from "@/lib/jwt.mts";
 import { prisma } from "@/lib/prisma.mts";
-import type { Role } from "@prisma/client.ts";
+import type { Role, SuperAdminLevel } from "@prisma/client.ts";
 
 // ─── Augment Express Request ──────────────────────────────────────────────────
 declare global {
@@ -88,15 +88,24 @@ const authMiddleware = async (
   //   • deleted / deactivated accounts from using old valid JWTs
   //   • token reuse after logout (tokenVersion rotation)
   //   • a TECHNICIAN token being accepted as a SUPER_ADMIN (different tables)
+  //   • stale isSystemAdmin claims after demotion
   let dbTokenVersion: number | null = null;
+  let dbIsSystemAdmin: boolean | undefined;
+  let dbSuperAdminLevel: SuperAdminLevel | null | undefined;
 
   try {
     if (decoded.role === "SUPER_ADMIN") {
       const user = await prisma.user.findFirst({
         where: { id: decoded.id, isActive: true },
-        select: { tokenVersion: true },
+        select: {
+          tokenVersion: true,
+          isSystemAdmin: true,
+          superAdminLevel: true,
+        },
       });
       dbTokenVersion = user?.tokenVersion ?? null;
+      dbIsSystemAdmin = user?.isSystemAdmin;
+      dbSuperAdminLevel = user?.superAdminLevel ?? null;
     } else if (decoded.role === "TECHNICIAN") {
       const technician = await prisma.technician.findFirst({
         where: { id: decoded.id, isActive: true },
@@ -127,8 +136,17 @@ const authMiddleware = async (
     return;
   }
 
-  // ── 6. Attach decoded payload and continue ─────────────────────────────────
-  (req as AuthRequest).user = decoded;
+  // ── 6. Attach payload; always prefer DB privilege flags over JWT claims ───
+  const user: JWTPayload = {
+    ...decoded,
+    isSystemAdmin:
+      decoded.role === "SUPER_ADMIN"
+        ? Boolean(dbIsSystemAdmin)
+        : false,
+    superAdminLevel:
+      decoded.role === "SUPER_ADMIN" ? (dbSuperAdminLevel ?? null) : null,
+  };
+  (req as AuthRequest).user = user;
   next();
 };
 
@@ -163,11 +181,11 @@ export const requireRole =
 // ─── System Admin Guard ───────────────────────────────────────────────────────
 // Use after authMiddleware. Only Users with isSystemAdmin: true may proceed.
 // Technicians can never pass this guard (they have no isSystemAdmin field).
-export const requireSystemAdmin = (
+export const requireSystemAdmin = async (
   req: Request,
   res: Response,
   next: NextFunction,
-): void => {
+): Promise<void> => {
   const user = (req as AuthRequest).user;
 
   if (!user) {
@@ -175,13 +193,32 @@ export const requireSystemAdmin = (
     return;
   }
 
-  // Technicians do not have isSystemAdmin — reject explicitly
-  if (user.role !== "SUPER_ADMIN" || !user.isSystemAdmin) {
+  if (user.role !== "SUPER_ADMIN") {
     res
       .status(403)
       .json({ success: false, message: "Forbidden: System admin only" });
     return;
   }
 
-  next();
+  try {
+    const dbUser = await prisma.user.findFirst({
+      where: { id: user.id, isActive: true },
+      select: { isSystemAdmin: true },
+    });
+    if (!dbUser?.isSystemAdmin) {
+      res
+        .status(403)
+        .json({ success: false, message: "Forbidden: System admin only" });
+      return;
+    }
+    user.isSystemAdmin = true;
+    next();
+  } catch (err) {
+    next(err);
+  }
 };
+
+export {
+  requireQuotationPermission,
+  requireQuotationDelete,
+} from "@/modules/quotations/permissions.mts";

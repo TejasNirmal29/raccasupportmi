@@ -17,10 +17,34 @@ permissions:
   contents: read
 
 jobs:
+  test:
+    name: Build & Typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/package-lock.json
+
+      - name: Frontend — install & build
+        working-directory: ./frontend
+        run: npm ci && npm run build
+
+      - name: Backend — install, typecheck, test & build
+        working-directory: ./backend
+        run: npm ci && npm run typecheck && npm test && npm run build
+
   build:
     name: Build & Push Staging Images
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    needs: test
     permissions:
       contents: read
       packages: write
@@ -71,6 +95,30 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
+      - name: Verify required secrets
+        run: |
+          FAIL=0
+          check() {
+            local name="$1"
+            local val="$2"
+            if [ -z "$val" ]; then
+              echo "  ❌ secret $name is empty or missing"
+              FAIL=1
+            else
+              echo "  ✅ $name"
+            fi
+          }
+          check STAGING_JWT_SECRET "$JWT_SECRET"
+          check STAGING_PASSWORD_RESET_SECRET "$PASSWORD_RESET_SECRET"
+          check COMPANY_GST_STATE "$COMPANY_GST_STATE"
+          check STAGING_DB_PASSWORD "$DB_PASSWORD"
+          [ "$FAIL" -eq 0 ] || exit 1
+        env:
+          JWT_SECRET: ${{ secrets.STAGING_JWT_SECRET }}
+          PASSWORD_RESET_SECRET: ${{ secrets.STAGING_PASSWORD_RESET_SECRET }}
+          COMPANY_GST_STATE: ${{ secrets.COMPANY_GST_STATE }}
+          DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+
       - name: Write .env.staging
         run: |
           mkdir -p .deploy
@@ -87,7 +135,9 @@ jobs:
 
           JWT_SECRET="$JWT_SECRET"
           JWT_EXPIRATION=1d
+          PASSWORD_RESET_SECRET="$PASSWORD_RESET_SECRET"
           PASSWORD_RESET_EXPIRATION=15m
+          TZ=Asia/Kolkata
 
           CORS_ORIGIN="$CORS_ORIGIN"
           FRONTEND_RESET_PASSWORD_URL="$FRONTEND_RESET_PASSWORD_URL"
@@ -101,6 +151,8 @@ jobs:
           SMTP_USER="$STAGING_SMTP_USER"
           SMTP_PASS="$STAGING_SMTP_PASS"
 
+          COMPANY_GST_STATE="$COMPANY_GST_STATE"
+
           RATE_LIMIT_MAX=500
           AUTH_RATE_LIMIT_MAX=250
 
@@ -108,13 +160,14 @@ jobs:
 
           GITHUB_REPOSITORY_OWNER="$OWNER_LOWER"
           ENVEOF
-          chmod 644 .deploy/.env.staging
+          chmod 600 .deploy/.env.staging
         env:
           OWNER_LOWER: ${{ needs.build.outputs.owner_lower }}
           DB_NAME: ${{ secrets.STAGING_DB_NAME }}
           DB_USER: ${{ secrets.STAGING_DB_USER }}
           DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
           JWT_SECRET: ${{ secrets.STAGING_JWT_SECRET }}
+          PASSWORD_RESET_SECRET: ${{ secrets.STAGING_PASSWORD_RESET_SECRET }}
           CORS_ORIGIN: https://iravya.tejasnirmal.dev
           FRONTEND_RESET_PASSWORD_URL: https://iravya.tejasnirmal.dev/reset-password
           VITE_BASE_URL_STAGING: ${{ secrets.VITE_BASE_URL_STAGING }}
@@ -123,6 +176,7 @@ jobs:
           SMTP_SECURE: ${{ secrets.SMTP_SECURE }}
           STAGING_SMTP_USER: ${{ secrets.STAGING_SMTP_USER }}
           STAGING_SMTP_PASS: ${{ secrets.STAGING_SMTP_PASS }}
+          COMPANY_GST_STATE: ${{ secrets.COMPANY_GST_STATE }}
 
       - name: Ensure staging app directory exists on server
         uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262

@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { useDispatch } from "react-redux";
 import authSlice from "@redux/features/auth/slice";
+import Services from "@services";
 import Loading from "@components/Loading";
 import { Flex } from "antd";
 import Wrapper from "@components/Wrapper";
@@ -10,11 +11,24 @@ function Logout() {
   const AuthActions = authSlice.actions;
 
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      dispatch(AuthActions.logout());
-    }, 3000);
-    return () => clearTimeout(timeout);
-  }, []);
+    let cancelled = false;
+    const run = async () => {
+      try {
+        await Services.logout();
+      } catch {
+        /* still clear local session */
+      } finally {
+        if (!cancelled) {
+          dispatch(AuthActions.logout());
+        }
+      }
+    };
+    void run();
+    return () => {
+      cancelled = true;
+    };
+  }, [dispatch]);
+
   return (
     <Flex
       align="center"

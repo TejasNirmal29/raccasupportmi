@@ -1,0 +1,23 @@
+import type PDFDocument from "pdfkit";
+import type { QuotationPdfContext } from "../interface.mts";
+import type { resolveLetterContent } from "../quotation-letter-common.mts";
+
+export type PDFDoc = InstanceType<typeof PDFDocument>;
+export type ColAlign = "left" | "right" | "center";
+export type TableCol = { text: string; width: number; align?: ColAlign };
+export type KvRow = { label: string; value: string };
+export type RedrawPageTop = () => number;
+export type AddressCardData = { title: string; lines: string[] };
+
+export type LetterContent = ReturnType<typeof resolveLetterContent>;
+
+export type PdfContext = {
+  doc: PDFDoc;
+  pageW: number;
+  quotation: QuotationPdfContext["quotation"];
+  organization: QuotationPdfContext["organization"];
+  settings: Record<string, unknown>;
+  letter: LetterContent;
+  redrawPageTop: RedrawPageTop;
+  customerLines: string[];
+};

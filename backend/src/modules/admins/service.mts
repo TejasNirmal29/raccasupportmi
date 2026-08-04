@@ -37,6 +37,12 @@ class AdminService {
       role: Role.SUPER_ADMIN,
       superAdminLevel: dto.superAdminLevel,
       isSystemAdmin: dto.isSystemAdmin,
+      quotationCanCreate: dto.quotationCanCreate,
+      quotationCanEdit: dto.quotationCanEdit,
+      quotationCanApprove: dto.quotationCanApprove,
+      quotationCanExport: dto.quotationCanExport,
+      quotationCanDelete: dto.quotationCanDelete,
+      quotationViewOnly: dto.quotationViewOnly,
       isActive: true,
     });
 
@@ -85,10 +91,17 @@ class AdminService {
     // Only system admins can change privilege-related fields.
     if (
       !actor.isSystemAdmin &&
-      (dto.superAdminLevel !== undefined || dto.isSystemAdmin !== undefined)
+      (dto.superAdminLevel !== undefined ||
+        dto.isSystemAdmin !== undefined ||
+        dto.quotationCanCreate !== undefined ||
+        dto.quotationCanEdit !== undefined ||
+        dto.quotationCanApprove !== undefined ||
+        dto.quotationCanExport !== undefined ||
+        dto.quotationCanDelete !== undefined ||
+        dto.quotationViewOnly !== undefined)
     ) {
       throw new AppError(
-        "Only system admins can update level or system admin",
+        "Only system admins can update level, system admin, or quotation permissions",
         403,
       );
     }
@@ -109,13 +122,50 @@ class AdminService {
       ...(dto.dob !== undefined && {
         dob: dto.dob ? parseDobToDate(dto.dob) : null,
       }),
+      ...(dto.designation !== undefined && {
+        designation: dto.designation,
+      }),
       ...(dto.superAdminLevel !== undefined && {
         superAdminLevel: dto.superAdminLevel,
       }),
       ...(dto.isSystemAdmin !== undefined && {
         isSystemAdmin: dto.isSystemAdmin,
       }),
+      ...(dto.quotationCanCreate !== undefined && {
+        quotationCanCreate: dto.quotationCanCreate,
+      }),
+      ...(dto.quotationCanEdit !== undefined && {
+        quotationCanEdit: dto.quotationCanEdit,
+      }),
+      ...(dto.quotationCanApprove !== undefined && {
+        quotationCanApprove: dto.quotationCanApprove,
+      }),
+      ...(dto.quotationCanExport !== undefined && {
+        quotationCanExport: dto.quotationCanExport,
+      }),
+      ...(dto.quotationCanDelete !== undefined && {
+        quotationCanDelete: dto.quotationCanDelete,
+      }),
+      ...(dto.quotationViewOnly !== undefined && {
+        quotationViewOnly: dto.quotationViewOnly,
+      }),
     };
+
+    // Privilege changes must invalidate existing sessions.
+    const privilegeChanged =
+      (dto.isSystemAdmin !== undefined &&
+        dto.isSystemAdmin !== admin.isSystemAdmin) ||
+      dto.superAdminLevel !== undefined ||
+      dto.quotationCanCreate !== undefined ||
+      dto.quotationCanEdit !== undefined ||
+      dto.quotationCanApprove !== undefined ||
+      dto.quotationCanExport !== undefined ||
+      dto.quotationCanDelete !== undefined ||
+      dto.quotationViewOnly !== undefined;
+
+    if (privilegeChanged) {
+      updateData.tokenVersion = { increment: 1 };
+    }
 
     const updated = await adminRepository.update(id, updateData);
 
@@ -145,6 +195,8 @@ class AdminService {
 
     const updated = await adminRepository.update(id, {
       isActive: !admin.isActive,
+      // Deactivate/reactivate must revoke outstanding sessions.
+      tokenVersion: { increment: 1 },
     });
 
     void AuditService.log({

@@ -12,6 +12,7 @@ import {
   Spin,
   Flex,
   DatePicker,
+  Switch,
 } from "antd";
 import { SaveOutlined } from "@ant-design/icons";
 import { useParams, useNavigate } from "react-router-dom";
@@ -49,6 +50,9 @@ export default function EditTechnician() {
         address: technician.address,
         joinDate: technician.joinDate ? dayjs(technician.joinDate) : undefined,
         dob: technician.dob ? dayjs(technician.dob) : undefined,
+        quotationCanCreate: technician.quotationCanCreate ?? false,
+        quotationCanEdit: technician.quotationCanEdit ?? false,
+        quotationCanExport: technician.quotationCanExport ?? false,
       });
     }
   }, [technician, form]);
@@ -69,6 +73,9 @@ export default function EditTechnician() {
         // Coerce date for backend
         joinDate: values.joinDate ? dayjs(values.joinDate) : undefined,
         dob: values.dob ? dayjs(values.dob) : undefined,
+        quotationCanCreate: values.quotationCanCreate ?? false,
+        quotationCanEdit: values.quotationCanEdit ?? false,
+        quotationCanExport: values.quotationCanExport ?? false,
       };
 
       // Remove undefined keys so we don't send empty fields to the partial update DTO
@@ -204,6 +211,43 @@ export default function EditTechnician() {
                     rows={2}
                     placeholder="Building, Street, Area..."
                   />
+                </Form.Item>
+              </Col>
+            </Row>
+
+            <Title level={5} style={{ marginTop: 8 }}>
+              Quotation access
+            </Title>
+            <Typography.Paragraph type="secondary" style={{ marginTop: 0 }}>
+              Technicians with access can create quotations as Draft only, and
+              edit/export when enabled. Settings and delete stay admin-only.
+            </Typography.Paragraph>
+            <Row gutter={16}>
+              <Col xs={24} sm={8}>
+                <Form.Item
+                  name="quotationCanCreate"
+                  label="Can create (Draft only)"
+                  valuePropName="checked"
+                >
+                  <Switch />
+                </Form.Item>
+              </Col>
+              <Col xs={24} sm={8}>
+                <Form.Item
+                  name="quotationCanEdit"
+                  label="Can edit quotations"
+                  valuePropName="checked"
+                >
+                  <Switch />
+                </Form.Item>
+              </Col>
+              <Col xs={24} sm={8}>
+                <Form.Item
+                  name="quotationCanExport"
+                  label="Can export PDF/Excel"
+                  valuePropName="checked"
+                >
+                  <Switch />
                 </Form.Item>
               </Col>
             </Row>
