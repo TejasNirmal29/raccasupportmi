@@ -1,9 +1,17 @@
 /**
  * Seed org-chart departments, roles, and permission matrix.
  *
- * Usage:
- *   dotenv -e .env.development -- tsx scripts/seed-org-chart.mts
+ * Local:
  *   npm run seed:org-chart
+ *
+ * Production (image includes dist/seed-org-chart.mjs after next deploy):
+ *   docker exec -w /app racca_backend node dist/seed-org-chart.mjs
+ *
+ * One-off against running DB (before image has the bundle):
+ *   docker run --rm --network racca_racca_backend_net \
+ *     -e DATABASE_URL=postgresql://USER:PASS@racca_database:5432/DB \
+ *     -w /app -v /path/to/seed-org-chart.mjs:/app/seed-org-chart.mjs:ro \
+ *     --entrypoint node IMAGE /app/seed-org-chart.mjs
  */
 import { prisma } from "../src/lib/prisma.mts";
 import {

@@ -5,8 +5,9 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "build": "esbuild src/index.mts --bundle --platform=node --format=esm --target=node20 --packages=external --sourcemap --outfile=dist/index.mjs && esbuild prisma/seed.mts --bundle --platform=node --format=esm --target=node20 --packages=external --outfile=dist/seed.mjs && esbuild prisma/backfill-ticket-assignments.mts --bundle --platform=node --format=esm --target=node20 --packages=external --outfile=dist/backfill-ticket-assignments.mjs",
-    "build:production": "esbuild src/index.mts --bundle --platform=node --format=esm --target=node20 --packages=external --minify --outfile=dist/index.mjs && esbuild prisma/seed.mts --bundle --platform=node --format=esm --target=node20 --packages=external --minify --outfile=dist/seed.mjs && esbuild prisma/backfill-ticket-assignments.mts --bundle --platform=node --format=esm --target=node20 --packages=external --minify --outfile=dist/backfill-ticket-assignments.mjs",
+    "build": "esbuild src/index.mts --bundle --platform=node --format=esm --target=node20 --packages=external --sourcemap --outfile=dist/index.mjs && esbuild prisma/seed.mts --bundle --platform=node --format=esm --target=node20 --packages=external --outfile=dist/seed.mjs && esbuild prisma/backfill-ticket-assignments.mts --bundle --platform=node --format=esm --target=node20 --packages=external --outfile=dist/backfill-ticket-assignments.mjs && esbuild scripts/seed-org-chart.mts --bundle --platform=node --format=esm --target=node20 --packages=external --outfile=dist/seed-org-chart.mjs",
+    "build:production": "esbuild src/index.mts --bundle --platform=node --format=esm --target=node20 --packages=external --minify --outfile=dist/index.mjs && esbuild prisma/seed.mts --bundle --platform=node --format=esm --target=node20 --packages=external --minify --outfile=dist/seed.mjs && esbuild prisma/backfill-ticket-assignments.mts --bundle --platform=node --format=esm --target=node20 --packages=external --minify --outfile=dist/backfill-ticket-assignments.mjs && esbuild scripts/seed-org-chart.mts --bundle --platform=node --format=esm --target=node20 --packages=external --minify --outfile=dist/seed-org-chart.mjs",
+    "seed:org-chart:prod": "node dist/seed-org-chart.mjs",
     "typecheck": "tsc --noEmit",
     "dev": "nodemon",
     "start": "node dist/index.mjs",

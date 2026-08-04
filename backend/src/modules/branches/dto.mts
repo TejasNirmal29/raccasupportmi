@@ -54,7 +54,10 @@ export const BranchListQueryDto = z.object({
 });
 export type BranchListQueryDtoType = z.infer<typeof BranchListQueryDto>;
 
-export const IdParamDto = z.object({ id: z.string().cuid("Invalid ID") });
+// Accept cuid() ids and the migration-seeded Main branch (`branch_main_default`).
+export const IdParamDto = z.object({
+  id: z.string().trim().min(1, "Invalid ID").max(64, "Invalid ID"),
+});
 export type IdParamDtoType = z.infer<typeof IdParamDto>;
 
 export const UserIdParamDto = z.object({

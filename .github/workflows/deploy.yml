@@ -194,7 +194,7 @@ jobs:
           MFA_ENCRYPTION_KEY="$MFA_ENCRYPTION_KEY"
           MFA_CHALLENGE_SECRET="$MFA_CHALLENGE_SECRET"
           MFA_CHALLENGE_EXPIRATION=5m
-          MFA_ISSUER=Racca SupportMi
+          MFA_ISSUER="Racca SupportMi"
           TZ=Asia/Kolkata
 
           CORS_ORIGIN="$CORS_ORIGIN"
