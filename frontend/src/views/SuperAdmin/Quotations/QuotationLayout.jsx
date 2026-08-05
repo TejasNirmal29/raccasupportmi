@@ -1,8 +1,8 @@
-import React from "react";
+import React, { useMemo } from "react";
+import { useSelector } from "react-redux";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import { QuotationModuleShell } from "./design";
-import useQuotationBasePath from "@hooks/useQuotationBasePath";
 
 export default function QuotationLayout({
   title,
@@ -12,14 +12,19 @@ export default function QuotationLayout({
   children,
   hero,
 }) {
-  const quotationBase = useQuotationBasePath();
+  const role = useSelector((s) => s.auth?.user?.role);
+  const homePath = useMemo(
+    () => (role === "TECHNICIAN" ? "/technician/home" : "/super-admin/home"),
+    [role],
+  );
+
   return (
     <AppLayout>
       <QuotationModuleShell>
         <PageShell
           title={title}
           subtitle={subtitle}
-          backPath={backPath ?? quotationBase}
+          backPath={backPath ?? homePath}
           extra={extra}
         >
           {hero}

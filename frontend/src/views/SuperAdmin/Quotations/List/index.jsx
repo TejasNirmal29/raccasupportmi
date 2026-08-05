@@ -377,16 +377,16 @@ export default function QuotationList() {
       filteredValue: status ? [status] : null,
       render: (s) => <QuotationStatusBadge status={s} />,
     },
-    {
-      title: "Subtotal",
-      dataIndex: "subtotal",
-      key: "subtotal",
-      align: "right",
-      width: 120,
-      render: formatInr,
-    },
     ...(gstEnabled
       ? [
+          {
+            title: "Subtotal",
+            dataIndex: "subtotal",
+            key: "subtotal",
+            align: "right",
+            width: 120,
+            render: formatInr,
+          },
           {
             title: "GST",
             dataIndex: "taxTotal",
@@ -395,16 +395,25 @@ export default function QuotationList() {
             width: 110,
             render: formatInr,
           },
+          {
+            title: "Grand Total",
+            dataIndex: "grandTotal",
+            key: "grandTotal",
+            align: "right",
+            width: 130,
+            render: formatInr,
+          },
         ]
-      : []),
-    {
-      title: "Grand Total",
-      dataIndex: "grandTotal",
-      key: "grandTotal",
-      align: "right",
-      width: 130,
-      render: formatInr,
-    },
+      : [
+          {
+            title: "Total",
+            dataIndex: "grandTotal",
+            key: "grandTotal",
+            align: "right",
+            width: 130,
+            render: formatInr,
+          },
+        ]),
     {
       title: "Updated",
       dataIndex: "updatedAt",

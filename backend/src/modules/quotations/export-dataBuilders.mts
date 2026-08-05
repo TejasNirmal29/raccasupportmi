@@ -15,23 +15,9 @@ import { formatQuotationCurrency, pdfCurrencyLabel } from "./export-currency.mts
 import { formatQuotationStatusLabel, QUOTATION_EXPORT_SECTIONS } from "./export-sections.mts";
 import { productDescriptionForPdf } from "./line-item-warranty.mts";
 import type { AddressCardData } from "./pdf/types.mts";
+import { isGstEnabled } from "./gst-enabled.mts";
 
-/** Settings flag for optional GST (default true). */
-export function isGstEnabled(settings: Record<string, unknown> | null | undefined): boolean {
-  if (!settings) return true;
-  return settings.gstEnabled !== false && settings.gstEnabled !== "false";
-}
-
-/** Prefer per-quote GST snapshot; fall back to live settings for legacy rows. */
-export function isGstEnabledForQuote(
-  quotation: { gstEnabled?: boolean | null } | null | undefined,
-  settings?: Record<string, unknown> | null,
-): boolean {
-  if (quotation && typeof quotation.gstEnabled === "boolean") {
-    return quotation.gstEnabled;
-  }
-  return isGstEnabled(settings);
-}
+export { isGstEnabled, isGstEnabledForQuote } from "./gst-enabled.mts";
 
 function formatPlaceOfSupply(
   quotation: QuotationPdfContext["quotation"],
@@ -97,6 +83,7 @@ export function buildAddressCards(
 export function buildQuotationSellerLines(
   organization: QuotationPdfContext["organization"],
   settings: Record<string, unknown>,
+  gstEnabled = isGstEnabled(settings),
 ): string[] {
   const lines: string[] = [];
   if (organization.name?.trim()) lines.push(organization.name.trim());
@@ -109,7 +96,7 @@ export function buildQuotationSellerLines(
   const cityLine = [city, pincode].filter(Boolean).join(" - ");
   if (cityLine) lines.push(cityLine);
 
-  if (isGstEnabled(settings)) {
+  if (gstEnabled) {
     const stateCode = organization.gstState?.trim() || "";
     const stateName = resolveGstStateName(stateCode, settings);
     if (stateName || stateCode) {

@@ -39,13 +39,23 @@ function labeledTax(
 
 /**
  * Tax/subtotal rows for PDF + Excel.
- * When gstEnabled is false, only commercial totals (no tax lines).
+ * When gstEnabled is false: discount (if any) + single Total (no tax / no duplicate subtotal).
  * When enabled: destination-based GST — only IGST or CGST+SGST.
  */
 export function buildInvoiceSummaryRows(
   quotation: QuotationPdfContext["quotation"],
   gstEnabled = true,
 ): InvoiceSummaryRow[] {
+  if (!gstEnabled) {
+    const rows: InvoiceSummaryRow[] = [];
+    if (quotation.discountTotal > 0) {
+      rows.push({ label: "Subtotal", amount: quotation.subtotal });
+      rows.push({ label: "Discount", amount: quotation.discountTotal });
+    }
+    rows.push({ label: "Total", amount: quotation.grandTotal, bold: true });
+    return rows;
+  }
+
   const rows: InvoiceSummaryRow[] = [
     { label: "Subtotal", amount: quotation.subtotal },
   ];
@@ -54,39 +64,37 @@ export function buildInvoiceSummaryRows(
     rows.push({ label: "Discount", amount: quotation.discountTotal });
   }
 
-  if (gstEnabled) {
-    const taxableAmount = round2(
-      Number(quotation.subtotal) - Number(quotation.discountTotal),
-    );
-    const rates = uniqueGstRates(quotation);
-    const hasGst =
-      Number(quotation.taxTotal) > 0 ||
-      rates.length > 0 ||
-      Number(quotation.cgstAmount) > 0 ||
-      Number(quotation.sgstAmount) > 0 ||
-      Number(quotation.igstAmount) > 0;
+  const taxableAmount = round2(
+    Number(quotation.subtotal) - Number(quotation.discountTotal),
+  );
+  const rates = uniqueGstRates(quotation);
+  const hasGst =
+    Number(quotation.taxTotal) > 0 ||
+    rates.length > 0 ||
+    Number(quotation.cgstAmount) > 0 ||
+    Number(quotation.sgstAmount) > 0 ||
+    Number(quotation.igstAmount) > 0;
 
-    if (hasGst) {
-      rows.push({ label: "Taxable Amount", amount: taxableAmount });
+  if (hasGst) {
+    rows.push({ label: "Taxable Amount", amount: taxableAmount });
 
-      if (quotation.isInterState) {
-        rows.push({
-          label: labeledTax("IGST", rates, false),
-          amount: quotation.igstAmount,
-        });
-      } else {
-        rows.push({
-          label: labeledTax("CGST", rates, true),
-          amount: quotation.cgstAmount,
-        });
-        rows.push({
-          label: labeledTax("SGST", rates, true),
-          amount: quotation.sgstAmount,
-        });
-      }
-
-      rows.push({ label: "Total Tax", amount: quotation.taxTotal });
+    if (quotation.isInterState) {
+      rows.push({
+        label: labeledTax("IGST", rates, false),
+        amount: quotation.igstAmount,
+      });
+    } else {
+      rows.push({
+        label: labeledTax("CGST", rates, true),
+        amount: quotation.cgstAmount,
+      });
+      rows.push({
+        label: labeledTax("SGST", rates, true),
+        amount: quotation.sgstAmount,
+      });
     }
+
+    rows.push({ label: "Total Tax", amount: quotation.taxTotal });
   }
 
   rows.push({ label: "Grand Total", amount: quotation.grandTotal, bold: true });

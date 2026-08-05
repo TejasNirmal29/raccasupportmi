@@ -143,7 +143,7 @@ export function renderExcelSheet(wb: ExcelJS.Workbook, prepared: ExcelPreparedCo
   sectionTitle(ws, r, "Seller", colLast);
   r += 1;
   const sellerStart = r;
-  for (const line of buildQuotationSellerLines(organization, settings)) {
+  for (const line of buildQuotationSellerLines(organization, settings, gstEnabled)) {
     ws.getCell(r, 1).value = line;
     ws.getCell(r, 1).font = cellFont(false, 11);
     ws.mergeCells(r, 1, r, 4);

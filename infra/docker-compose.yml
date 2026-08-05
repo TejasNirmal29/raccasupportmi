@@ -150,6 +150,8 @@ services:
       UPLOAD_BASE_DIR: /app/data/uploads
     volumes:
       - ${DATA_ROOT}/uploads:/app/data/uploads
+      # Quotation PDF fonts (TeX Gyre Termes); also baked into image on next backend build
+      - ${DATA_ROOT}/fonts:/app/dist/fonts:ro
     networks:
       - racca_backend_net
     ports:

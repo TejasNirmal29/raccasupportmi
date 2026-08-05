@@ -245,10 +245,11 @@ export default function QuotationForm() {
   const defaultUom = settings?.defaultUom?.trim() || "Nos.";
   const defaultWarrantyMonths = parseDefaultWarrantyMonths(settings);
   const companyName = settings?.companyName?.trim() || "Racca Infotech";
+  // DRAFT follows live settings (prep). Sent/locked quotes keep their GST snapshot.
   const gstEnabled =
-    isEdit && quotation?.gstEnabled != null
-      ? quotation.gstEnabled !== false
-      : settings?.gstEnabled !== false;
+    !isEdit || quotation?.status === "DRAFT"
+      ? settings?.gstEnabled !== false
+      : quotation?.gstEnabled !== false;
   const defaultGstRate =
     gstEnabled && settings?.defaultGstRate != null
       ? Number(settings.defaultGstRate)

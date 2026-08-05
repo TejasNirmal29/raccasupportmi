@@ -53,7 +53,7 @@ function estimateBodyHeight(
 ): number {
   const { pageW, quotation, organization, settings, customerLines, letter } = ctx;
   const gstEnabled = isGstEnabledForQuote(quotation, settings);
-  const sellerLines = buildQuotationSellerLines(organization, settings);
+  const sellerLines = buildQuotationSellerLines(organization, settings, gstEnabled);
   const metaCells = buildQuoteMetaCells(quotation, { gstEnabled });
   const addressCards = buildAddressCards(quotation, customerLines, gstEnabled);
   const subject = letter.subject?.trim().replace(/\s+/g, " ");
@@ -147,7 +147,7 @@ export function renderQuotationBody(ctx: PdfContext): void {
       : resolveBlockGap(doc, ctx, startY);
   let state = createLayoutState(doc, startY, pageW, redrawPageTop);
 
-  const sellerLines = buildQuotationSellerLines(organization, settings);
+  const sellerLines = buildQuotationSellerLines(organization, settings, gstEnabled);
   const metaCells = buildQuoteMetaCells(quotation, { gstEnabled });
   state = renderBlock(
     state,

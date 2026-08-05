@@ -177,6 +177,7 @@ services:
       UPLOAD_BASE_DIR: /app/data/uploads
     volumes:
       - ${DATA_ROOT}/uploads:/app/data/uploads
+      - ${DATA_ROOT}/fonts:/app/dist/fonts:ro
     networks:
       - staging_backend_net
     ports:

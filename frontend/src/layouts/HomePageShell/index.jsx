@@ -1,9 +1,10 @@
-import React from "react";
+import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Flex, Typography, Grid, Card, Tooltip, Modal } from "antd";
+import { Flex, Typography, Grid, Card, Tooltip, Modal, Input } from "antd";
 import {
   ClockCircleOutlined,
   ExclamationCircleOutlined,
+  SearchOutlined,
 } from "@ant-design/icons";
 
 const { Text, Link } = Typography;
@@ -23,11 +24,24 @@ export function HomePageShell({
   role,
 }) {
   const [modal, contextHolder] = Modal.useModal();
+  const [search, setSearch] = useState("");
   const screens = useBreakpoint();
   const navigate = useNavigate();
 
   // 4 icons per row on all breakpoints; cards shrink on mobile
   const cols = 4;
+
+  const filteredItems = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter((item) => {
+      const hay = [item.label, item.desc, item.key]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(q);
+    });
+  }, [items, search]);
 
   const handleCardClick = (item) => {
     if (item.key === "end-of-day") {
@@ -82,6 +96,7 @@ export function HomePageShell({
             display: "flex",
             alignItems: "center",
             gap: 10,
+            zIndex: 2,
           }}
         >
           <Tooltip
@@ -121,6 +136,41 @@ export function HomePageShell({
           </Tooltip>
         </div>
       )}
+
+      {/* Top search — long glass bar, white text */}
+      <div
+        style={{
+          width: "100%",
+          maxWidth: isMobile ? "100%" : 920,
+          marginTop: role !== "superadmin" ? (isMobile ? 28 : 8) : 0,
+          marginBottom: isMobile ? 4 : 8,
+          flexShrink: 0,
+        }}
+      >
+        <Input
+          allowClear
+          size={isMobile ? "middle" : "large"}
+          prefix={
+            <SearchOutlined style={{ color: "rgba(255,255,255,0.75)" }} />
+          }
+          placeholder="Search modules…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          aria-label="Search home modules"
+          className="home-search-bar"
+          style={{
+            width: "100%",
+            borderRadius: 999,
+            background: "rgba(255,255,255,0.12)",
+            border: "1px solid rgba(255,255,255,0.28)",
+            color: "#fff",
+            boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
+            backdropFilter: "blur(10px)",
+            WebkitBackdropFilter: "blur(10px)",
+          }}
+        />
+      </div>
+
       {/* Card grid — 4 equal columns, centered */}
       <div
         style={{
@@ -135,15 +185,29 @@ export function HomePageShell({
           boxSizing: "border-box",
         }}
       >
-        {items.map((item) => (
-          <MenuCard
-            key={item.key}
-            item={item}
-            clockedIn={clockedIn}
-            clockOutLoading={clockOutLoading}
-            onClick={() => handleCardClick(item)}
-          />
-        ))}
+        {filteredItems.length === 0 ? (
+          <div
+            style={{
+              gridColumn: "1 / -1",
+              textAlign: "center",
+              padding: "24px 12px",
+              color: "rgba(255,255,255,0.85)",
+              fontSize: isMobile ? 13 : 15,
+            }}
+          >
+            No modules match “{search.trim()}”
+          </div>
+        ) : (
+          filteredItems.map((item) => (
+            <MenuCard
+              key={item.key}
+              item={item}
+              clockedIn={clockedIn}
+              clockOutLoading={clockOutLoading}
+              onClick={() => handleCardClick(item)}
+            />
+          ))
+        )}
       </div>
 
       {/* Powered by */}

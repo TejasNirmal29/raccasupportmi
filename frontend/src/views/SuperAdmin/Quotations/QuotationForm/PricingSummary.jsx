@@ -67,12 +67,12 @@ export default function PricingSummary({
       }}
     >
       <Flex vertical gap={10}>
-        <Row label="Subtotal" value={safe.subtotal} />
-        {safe.discountTotal > 0 && (
-          <Row label="Discount" value={safe.discountTotal} />
-        )}
         {gstEnabled ? (
           <>
+            <Row label="Subtotal" value={safe.subtotal} />
+            {safe.discountTotal > 0 && (
+              <Row label="Discount" value={safe.discountTotal} />
+            )}
             <Row label="Taxable amount" value={safe.taxableAmount} />
             {isInterState ? (
               <Row label="IGST (est.)" value={safe.igst} />
@@ -83,26 +83,41 @@ export default function PricingSummary({
               </>
             )}
             <Row label="Total tax (est.)" value={safe.taxTotal} />
+            <Divider style={{ margin: "4px 0" }} />
+            <Flex justify="space-between" align="baseline">
+              <Title level={5} style={{ margin: 0, color: Q.brand }}>
+                Grand Total
+              </Title>
+              <Title level={5} style={{ margin: 0, color: Q.brand }}>
+                {formatQuotationCurrency(safe.grandTotal)}
+              </Title>
+            </Flex>
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              Same state as company → CGST+SGST; different state → IGST. Place of
+              supply is the bill-to state. Final amounts lock on save.
+            </Text>
           </>
-        ) : null}
-        <Divider style={{ margin: "4px 0" }} />
-        <Flex justify="space-between" align="baseline">
-          <Title level={5} style={{ margin: 0, color: Q.brand }}>
-            Grand Total
-          </Title>
-          <Title level={5} style={{ margin: 0, color: Q.brand }}>
-            {formatQuotationCurrency(safe.grandTotal)}
-          </Title>
-        </Flex>
-        {gstEnabled ? (
-          <Text type="secondary" style={{ fontSize: 12 }}>
-            Same state as company → CGST+SGST; different state → IGST. Place of
-            supply is the bill-to state. Final amounts lock on save.
-          </Text>
         ) : (
-          <Text type="secondary" style={{ fontSize: 12 }}>
-            GST is disabled in Quotation Settings. Totals exclude tax.
-          </Text>
+          <>
+            {safe.discountTotal > 0 && (
+              <>
+                <Row label="Subtotal" value={safe.subtotal} />
+                <Row label="Discount" value={safe.discountTotal} />
+                <Divider style={{ margin: "4px 0" }} />
+              </>
+            )}
+            <Flex justify="space-between" align="baseline">
+              <Title level={5} style={{ margin: 0, color: Q.brand }}>
+                Total
+              </Title>
+              <Title level={5} style={{ margin: 0, color: Q.brand }}>
+                {formatQuotationCurrency(safe.grandTotal)}
+              </Title>
+            </Flex>
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              GST is disabled. No tax is calculated or shown.
+            </Text>
+          </>
         )}
       </Flex>
     </Card>

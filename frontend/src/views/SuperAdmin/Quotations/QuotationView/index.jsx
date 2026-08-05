@@ -112,9 +112,11 @@ export default function QuotationView() {
   const quotation = response?.data;
   const settings = settingsRes?.data;
   const gstEnabled =
-    quotation?.gstEnabled != null
-      ? quotation.gstEnabled !== false
-      : settings?.gstEnabled !== false;
+    quotation?.status === "DRAFT"
+      ? settings?.gstEnabled !== false
+      : quotation?.gstEnabled != null
+        ? quotation.gstEnabled !== false
+        : settings?.gstEnabled !== false;
   const templateNote = settings?.defaultTerms?.trim() || null;
   const displayNote = quotation?.terms?.trim() || templateNote;
   const noteIsTemplateDefault = !quotation?.terms?.trim() && Boolean(templateNote);
@@ -521,7 +523,7 @@ export default function QuotationView() {
                       </Descriptions.Item>
                     </>
                   ) : null}
-                  <Descriptions.Item label="Grand total">
+                  <Descriptions.Item label={gstEnabled ? "Grand total" : "Total"}>
                     <Text strong>
                       {formatQuotationCurrency(quotation.grandTotal)}
                     </Text>

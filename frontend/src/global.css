@@ -94,3 +94,27 @@ a {
 .text-center {
   text-align: center;
 }
+
+/* Home module search — glass bar over branded background */
+.home-search-bar.ant-input-affix-wrapper,
+.home-search-bar.ant-input-affix-wrapper-focused,
+.home-search-bar.ant-input-affix-wrapper:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.32) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
+}
+.home-search-bar .ant-input {
+  background: transparent !important;
+  color: #fff !important;
+  caret-color: #fff;
+}
+.home-search-bar .ant-input::placeholder {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+.home-search-bar .ant-input-clear-icon {
+  color: rgba(255, 255, 255, 0.75) !important;
+}
+.home-search-bar .ant-input-clear-icon:hover {
+  color: #fff !important;
+}
+

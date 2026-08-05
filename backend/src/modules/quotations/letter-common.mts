@@ -2,6 +2,7 @@ import type { IQuotation } from "./interface.mts";
 import type { IQuotationSettings } from "./settings.service.mts";
 import { DEFAULT_INTRO } from "./settings.service.mts";
 import { formatQuotationDateFile } from "./quotation-date.mts";
+import { withExportGstTotals } from "./export-gst-totals.mts";
 
 export interface QuotationLetterContent {
   companyName: string;
@@ -107,7 +108,10 @@ export function buildExportContext(
   settings: IQuotationSettings,
 ): QuotationExportContext {
   return {
-    quotation,
+    quotation: withExportGstTotals(
+      quotation,
+      settings as unknown as Record<string, unknown>,
+    ),
     settings,
     letter: resolveLetterContent(settings),
   };

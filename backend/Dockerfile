@@ -65,6 +65,9 @@ COPY --from=pruner /app/node_modules  ./node_modules
 COPY --from=pruner /app/dist          ./dist
 COPY --from=pruner /app/prisma        ./prisma
 COPY --from=pruner /app/prisma.config.ts ./prisma.config.ts
+# Quotation PDF fonts (TeX Gyre Termes); required on Linux — see src/fonts/README.md
+COPY --from=pruner /app/src/fonts     ./dist/fonts
+COPY --from=pruner /app/src/fonts     ./src/fonts
 
 # ── Runtime directories (owned before dropping privileges) ───────────────────
 RUN mkdir -p /app/data/uploads /app/logs

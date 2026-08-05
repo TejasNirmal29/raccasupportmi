@@ -613,8 +613,12 @@ class QuotationService {
       existing.companyGstState?.trim() ||
       (await quotationSettingsService.resolveCompanyGstState());
     const settings = await quotationSettingsService.getOrCreate();
-    // Prefer per-quote snapshot so toggling live settings cannot rewrite history.
-    const gstEnabled = existing.gstEnabled !== false;
+    // DRAFT (prep) follows live settings so toggling GST off hides tax on editable quotes.
+    // Non-draft keeps the per-quote snapshot so history is not rewritten.
+    const gstEnabled =
+      existing.status === QuotationStatus.DRAFT
+        ? settings.gstEnabled !== false
+        : existing.gstEnabled !== false;
     if (gstEnabled && !companyGstState?.trim()) {
       throw new AppError(
         "Company GST state is not configured. Set it in Quotation Settings before updating GST quotations.",
@@ -705,9 +709,14 @@ class QuotationService {
           grandTotal: totals.grandTotal,
           placeOfSupply,
           isInterState: totals.isInterState,
-          ...(!existing.companyGstState && companyGstState
-            ? { companyGstState }
-            : {}),
+          ...(existing.status === QuotationStatus.DRAFT
+            ? {
+                gstEnabled,
+                companyGstState: gstEnabled ? companyGstState : null,
+              }
+            : !existing.companyGstState && companyGstState
+              ? { companyGstState }
+              : {}),
           ...addresses,
           referenceNo:
             dto.referenceNo !== undefined ? dto.referenceNo : existing.referenceNo,
