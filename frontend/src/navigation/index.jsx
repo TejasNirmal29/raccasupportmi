@@ -94,7 +94,7 @@ function QuotationPermissionGate({ permission, children }) {
 }
 
 function ModulePermissionGate({ module, action = "view", children }) {
-  const { can, isSystemAdmin, permissionsReady, permissionsLoading } =
+  const { can, isSystemAdmin, permissionsReady } =
     useModulePermission();
   const user = useSelector((s) => s.auth?.user);
   const homePath =
@@ -102,7 +102,9 @@ function ModulePermissionGate({ module, action = "view", children }) {
 
   if (!module) return children;
   if (isSystemAdmin) return children;
-  if (!permissionsReady || permissionsLoading) {
+  // Gate only until first permissions load. Background focus refreshes must
+  // not remount the route (that wiped Close/Partial modals after file pick).
+  if (!permissionsReady) {
     return (
       <div style={{ padding: 48, textAlign: "center" }}>
         <Spin size="large" tip="Checking permissions…" />

@@ -1,5 +1,5 @@
 // src/components/PartialDoneModal.jsx
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Modal,
   Form,
@@ -10,6 +10,7 @@ import {
   Flex,
   message,
   Tag,
+  Button,
 } from "antd";
 import {
   SyncOutlined,
@@ -25,17 +26,68 @@ const BRAND = "#701a40";
 const CYAN = "#0891b2";
 const MAX_FILES = 5;
 
+function isAllowedImage(file) {
+  return ["image/jpeg", "image/png"].includes(file.type);
+}
+
 export default function PartialDoneModal({ ticket, onClose, role }) {
   const notify = useNotifier();
   const [form] = Form.useForm();
   const [fileList, setFileList] = useState([]);
+  const [previews, setPreviews] = useState({});
+  // Native file dialog blurs the window; ghost clicks after focus must not close.
+  // Only arm from Upload onClick (dialog open) — not from drag-drop onChange.
+  const pickingFile = useRef(false);
+  const releasePickTimer = useRef(null);
 
   const isTechnician = role === "TECHNICIAN";
 
   const [updateStatus, { isLoading }] = useUpdateTicketStatusMutation();
 
+  useEffect(() => {
+    const next = {};
+    for (const f of fileList) {
+      const raw = f.originFileObj;
+      if (raw) next[f.uid] = URL.createObjectURL(raw);
+    }
+    setPreviews(next);
+    return () => {
+      Object.values(next).forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [fileList]);
+
+  const clearPickGuard = (delayMs = 0) => {
+    if (releasePickTimer.current) window.clearTimeout(releasePickTimer.current);
+    releasePickTimer.current = window.setTimeout(() => {
+      pickingFile.current = false;
+      releasePickTimer.current = null;
+    }, delayMs);
+  };
+
+  useEffect(() => {
+    const onWindowFocus = () => {
+      if (!pickingFile.current) return;
+      clearPickGuard(750);
+    };
+    window.addEventListener("focus", onWindowFocus);
+    return () => {
+      window.removeEventListener("focus", onWindowFocus);
+      if (releasePickTimer.current) window.clearTimeout(releasePickTimer.current);
+    };
+  }, []);
+
+  const armFilePick = () => {
+    pickingFile.current = true;
+    // If the window never blurs (or focus is missed), do not leave Cancel stuck.
+    clearPickGuard(120_000);
+  };
+
+  const safeClose = () => {
+    if (pickingFile.current) return;
+    onClose();
+  };
+
   const onFinish = async (values) => {
-    // Extra guard — should not reach submit if technician has no photos
     if (isTechnician && fileList.length === 0) {
       notify("error", { message: "At least one progress photo is required." });
       return;
@@ -70,24 +122,29 @@ export default function PartialDoneModal({ ticket, onClose, role }) {
     fileList,
     showUploadList: false,
     beforeUpload: (file) => {
-      if (fileList.length >= MAX_FILES) {
-        notify("warning", { message: `Max ${MAX_FILES} photos allowed` });
-        return Upload.LIST_IGNORE;
-      }
-      if (!["image/jpeg", "image/png"].includes(file.type)) {
+      if (!isAllowedImage(file)) {
         notify("error", { message: "JPG/PNG only" });
         return Upload.LIST_IGNORE;
       }
-      setFileList((p) => [
-        ...p,
-        { uid: file.uid, originFileObj: file, name: file.name, status: "done" },
-      ]);
+      if (file.size > 10 * 1024 * 1024) {
+        message.error("Each image must be <= 10 MB");
+        return Upload.LIST_IGNORE;
+      }
       return false;
+    },
+    onChange: ({ fileList: next }) => {
+      const cleaned = next
+        .filter((f) => f.status !== "error")
+        .filter((f) => !f.originFileObj || isAllowedImage(f.originFileObj))
+        .slice(0, MAX_FILES);
+      if (next.length > MAX_FILES) {
+        notify("warning", { message: `Max ${MAX_FILES} photos allowed` });
+      }
+      setFileList(cleaned);
     },
     onRemove: (file) => setFileList((p) => p.filter((f) => f.uid !== file.uid)),
   };
 
-  // Validate photo requirement on submit attempt
   const handleOk = () => {
     if (isTechnician && fileList.length === 0) {
       notify("error", { message: "At least one progress photo is required." });
@@ -101,21 +158,37 @@ export default function PartialDoneModal({ ticket, onClose, role }) {
       open
       centered
       width={480}
-      onCancel={onClose}
-      onOk={handleOk}
-      okText="Mark Partial Done"
-      confirmLoading={isLoading}
-      okButtonProps={{
-        style: {
-          background: CYAN,
-          borderColor: CYAN,
-          height: 38,
-          borderRadius: 8,
-          fontWeight: 600,
-        },
-        icon: <SyncOutlined />,
-      }}
-      cancelButtonProps={{ style: { height: 38, borderRadius: 8 } }}
+      closable={false}
+      maskClosable={false}
+      keyboard={false}
+      destroyOnClose={false}
+      getContainer={() => document.body}
+      onCancel={() => {}}
+      footer={[
+        <Button
+          key="cancel"
+          style={{ height: 38, borderRadius: 8 }}
+          onClick={safeClose}
+        >
+          Cancel
+        </Button>,
+        <Button
+          key="ok"
+          type="primary"
+          loading={isLoading}
+          icon={<SyncOutlined />}
+          style={{
+            background: CYAN,
+            borderColor: CYAN,
+            height: 38,
+            borderRadius: 8,
+            fontWeight: 600,
+          }}
+          onClick={handleOk}
+        >
+          Mark Partial Done
+        </Button>,
+      ]}
       title={
         <Flex align="center" gap={12} style={{ padding: "4px 0" }}>
           <div
@@ -228,10 +301,6 @@ export default function PartialDoneModal({ ticket, onClose, role }) {
               )}
             </Flex>
           }
-          // Custom validation message shown below the upload area when technician has no photos
-          validateStatus={
-            isTechnician && fileList.length === 0 ? undefined : undefined
-          }
           help={
             isTechnician && fileList.length === 0 ? (
               <Text style={{ fontSize: 11, color: "#9ca3af" }}>
@@ -243,6 +312,8 @@ export default function PartialDoneModal({ ticket, onClose, role }) {
           {fileList.length < MAX_FILES && (
             <Upload.Dragger
               {...uploadProps}
+              openFileDialogOnClick
+              onClick={armFilePick}
               style={{
                 borderRadius: 10,
                 borderColor:
@@ -280,17 +351,19 @@ export default function PartialDoneModal({ ticket, onClose, role }) {
             <Flex gap={8} wrap="wrap" style={{ marginTop: 10 }}>
               {fileList.map((f) => (
                 <div key={f.uid} style={{ position: "relative" }}>
-                  <img
-                    src={URL.createObjectURL(f.originFileObj ?? f)}
-                    alt={f.name}
-                    style={{
-                      width: 72,
-                      height: 72,
-                      objectFit: "cover",
-                      borderRadius: 8,
-                      border: "1.5px solid #f0f0f0",
-                    }}
-                  />
+                  {previews[f.uid] ? (
+                    <img
+                      src={previews[f.uid]}
+                      alt={f.name}
+                      style={{
+                        width: 72,
+                        height: 72,
+                        objectFit: "cover",
+                        borderRadius: 8,
+                        border: "1.5px solid #f0f0f0",
+                      }}
+                    />
+                  ) : null}
                   <button
                     type="button"
                     onClick={() =>

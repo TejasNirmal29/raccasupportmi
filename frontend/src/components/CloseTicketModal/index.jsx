@@ -1,6 +1,6 @@
 // src/components/CloseTicketModal.jsx
 // Shared by Admin + Technician — isAdmin prop controls label & button color
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Modal,
   Form,
@@ -11,6 +11,7 @@ import {
   Flex,
   message,
   Tag,
+  Button,
 } from "antd";
 import {
   CheckCircleOutlined,
@@ -27,20 +28,76 @@ const BRAND = "#701a40";
 const SUCCESS = "#3B6D11";
 const MAX_FILES = 5;
 
+function isAllowedImage(file) {
+  return ["image/jpeg", "image/png"].includes(file.type);
+}
+
 export default function CloseTicketModal({ ticket, onClose, isAdmin = false }) {
   const notify = useNotifier();
   const [form] = Form.useForm();
   const [fileList, setFileList] = useState([]);
+  const [previews, setPreviews] = useState({});
+  // Native file dialog blurs the window; ghost clicks after focus must not close.
+  // Only arm from Upload onClick (dialog open) — not from drag-drop onChange.
+  const pickingFile = useRef(false);
+  const releasePickTimer = useRef(null);
 
   const [closeTicket, { isLoading }] = useCloseTicketMutation();
 
+  useEffect(() => {
+    const next = {};
+    for (const f of fileList) {
+      const raw = f.originFileObj;
+      if (raw) next[f.uid] = URL.createObjectURL(raw);
+    }
+    setPreviews(next);
+    return () => {
+      Object.values(next).forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [fileList]);
+
+  const clearPickGuard = (delayMs = 0) => {
+    if (releasePickTimer.current) window.clearTimeout(releasePickTimer.current);
+    releasePickTimer.current = window.setTimeout(() => {
+      pickingFile.current = false;
+      releasePickTimer.current = null;
+    }, delayMs);
+  };
+
+  useEffect(() => {
+    const onWindowFocus = () => {
+      if (!pickingFile.current) return;
+      // Absorb the synthetic click that lands on Cancel after the OS dialog closes.
+      clearPickGuard(750);
+    };
+    window.addEventListener("focus", onWindowFocus);
+    return () => {
+      window.removeEventListener("focus", onWindowFocus);
+      if (releasePickTimer.current) window.clearTimeout(releasePickTimer.current);
+    };
+  }, []);
+
+  const armFilePick = () => {
+    pickingFile.current = true;
+    // If the window never blurs (or focus is missed), do not leave Cancel stuck.
+    clearPickGuard(120_000);
+  };
+
+  const safeClose = () => {
+    if (pickingFile.current) return;
+    onClose();
+  };
+
   const onFinish = async (values) => {
+    if (!isAdmin && fileList.length === 0) {
+      notify("error", { message: "At least 1 proof photo is required" });
+      return;
+    }
     try {
       const formData = new FormData();
       formData.append("callOutcome", values.callOutcome);
       formData.append("workNotes", values.workNotes);
       if (values.note) formData.append("note", values.note);
-      // Backend: proofPhotoUrls[] — multer picks these up as "proofPhotos"
       fileList.forEach(
         (f) =>
           f.originFileObj && formData.append("proofPhotos", f.originFileObj),
@@ -63,11 +120,7 @@ export default function CloseTicketModal({ ticket, onClose, isAdmin = false }) {
     fileList,
     showUploadList: false,
     beforeUpload: (file) => {
-      if (fileList.length >= MAX_FILES) {
-        notify("warning", { message: `Max ${MAX_FILES} images` });
-        return Upload.LIST_IGNORE;
-      }
-      if (!["image/jpeg", "image/png"].includes(file.type)) {
+      if (!isAllowedImage(file)) {
         notify("error", { message: "JPG / PNG only" });
         return Upload.LIST_IGNORE;
       }
@@ -75,11 +128,17 @@ export default function CloseTicketModal({ ticket, onClose, isAdmin = false }) {
         message.error("Each image must be <= 10 MB");
         return Upload.LIST_IGNORE;
       }
-      setFileList((p) => [
-        ...p,
-        { uid: file.uid, originFileObj: file, name: file.name, status: "done" },
-      ]);
-      return false;
+      return false; // keep local — submit with FormData
+    },
+    onChange: ({ fileList: next }) => {
+      const cleaned = next
+        .filter((f) => f.status !== "error")
+        .filter((f) => !f.originFileObj || isAllowedImage(f.originFileObj))
+        .slice(0, MAX_FILES);
+      if (next.length > MAX_FILES) {
+        notify("warning", { message: `Max ${MAX_FILES} images` });
+      }
+      setFileList(cleaned);
     },
     onRemove: (file) => setFileList((p) => p.filter((f) => f.uid !== file.uid)),
   };
@@ -89,21 +148,37 @@ export default function CloseTicketModal({ ticket, onClose, isAdmin = false }) {
       open
       centered
       width={540}
-      onCancel={onClose}
-      onOk={() => form.submit()}
-      okText={isAdmin ? "Force Close" : "Submit & Close"}
-      cancelText="Cancel"
-      confirmLoading={isLoading}
-      okButtonProps={{
-        style: {
-          background: isAdmin ? "#cf1322" : SUCCESS,
-          borderColor: isAdmin ? "#cf1322" : SUCCESS,
-          height: 38,
-          borderRadius: 8,
-          fontWeight: 600,
-        },
-      }}
-      cancelButtonProps={{ style: { height: 38, borderRadius: 8 } }}
+      closable={false}
+      maskClosable={false}
+      keyboard={false}
+      destroyOnClose={false}
+      getContainer={() => document.body}
+      // Never close from Ant Design chrome — only via footer Cancel / success.
+      onCancel={() => {}}
+      footer={[
+        <Button
+          key="cancel"
+          style={{ height: 38, borderRadius: 8 }}
+          onClick={safeClose}
+        >
+          Cancel
+        </Button>,
+        <Button
+          key="ok"
+          type="primary"
+          loading={isLoading}
+          style={{
+            background: isAdmin ? "#cf1322" : SUCCESS,
+            borderColor: isAdmin ? "#cf1322" : SUCCESS,
+            height: 38,
+            borderRadius: 8,
+            fontWeight: 600,
+          }}
+          onClick={() => form.submit()}
+        >
+          {isAdmin ? "Force Close" : "Submit & Close"}
+        </Button>,
+      ]}
       title={
         <Flex align="center" gap={12} style={{ padding: "4px 0" }}>
           <div
@@ -213,7 +288,6 @@ export default function CloseTicketModal({ ticket, onClose, isAdmin = false }) {
           />
         </Form.Item>
 
-        {/* Proof photos: required for tech, optional for admin */}
         <Form.Item
           label={
             <Flex align="center" gap={8}>
@@ -227,22 +301,12 @@ export default function CloseTicketModal({ ticket, onClose, isAdmin = false }) {
               </Text>
             </Flex>
           }
-          rules={
-            !isAdmin
-              ? [
-                  {
-                    validator: () =>
-                      fileList.length > 0
-                        ? Promise.resolve()
-                        : Promise.reject("At least 1 photo required"),
-                  },
-                ]
-              : []
-          }
         >
           {fileList.length < MAX_FILES && (
             <Upload.Dragger
               {...uploadProps}
+              openFileDialogOnClick
+              onClick={armFilePick}
               style={{ borderRadius: 10, borderColor: `${BRAND}55` }}
             >
               <InboxOutlined style={{ color: BRAND, fontSize: 28 }} />
@@ -265,17 +329,19 @@ export default function CloseTicketModal({ ticket, onClose, isAdmin = false }) {
             <Flex gap={8} wrap="wrap" style={{ marginTop: 10 }}>
               {fileList.map((f) => (
                 <div key={f.uid} style={{ position: "relative" }}>
-                  <img
-                    src={URL.createObjectURL(f.originFileObj ?? f)}
-                    alt={f.name}
-                    style={{
-                      width: 72,
-                      height: 72,
-                      objectFit: "cover",
-                      borderRadius: 8,
-                      border: "1.5px solid #f0f0f0",
-                    }}
-                  />
+                  {previews[f.uid] ? (
+                    <img
+                      src={previews[f.uid]}
+                      alt={f.name}
+                      style={{
+                        width: 72,
+                        height: 72,
+                        objectFit: "cover",
+                        borderRadius: 8,
+                        border: "1.5px solid #f0f0f0",
+                      }}
+                    />
+                  ) : null}
                   <button
                     type="button"
                     onClick={() =>

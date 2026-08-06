@@ -44,15 +44,11 @@ import {
 import Helpers from "@helpers/common";
 import { useBranch } from "@contexts/BranchContext";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
+import CloseTicketModal from "@components/CloseTicketModal";
+import PartialDoneModal from "@components/PartialDoneModal";
 
 const AssignTechnicianModal = React.lazy(
   () => import("./AssignTechnicianModal"),
-);
-const CloseTicketModal = React.lazy(
-  () => import("@components/CloseTicketModal"),
-);
-const PartialDoneModal = React.lazy(
-  () => import("@components/PartialDoneModal"),
 );
 
 const { Text } = Typography;
@@ -529,32 +525,32 @@ export default function AdminTicketList() {
           </Card>
         )}
 
+        {partialTarget && (
+          <PartialDoneModal
+            ticket={partialTarget}
+            onClose={() => {
+              setPartialTarget(null);
+              refetch();
+            }}
+            role="SUPER_ADMIN"
+          />
+        )}
+        {closeTarget && (
+          <CloseTicketModal
+            ticket={closeTarget}
+            isAdmin
+            onClose={() => {
+              setCloseTarget(null);
+              refetch();
+            }}
+          />
+        )}
         <Suspense fallback={<Spin fullscreen />}>
-          {partialTarget && (
-            <PartialDoneModal
-              ticket={partialTarget}
-              onClose={() => {
-                setPartialTarget(null);
-                refetch();
-              }}
-              role="SUPER_ADMIN"
-            />
-          )}
           {assignTarget && (
             <AssignTechnicianModal
               ticket={assignTarget}
               onClose={() => {
                 setAssignTarget(null);
-                refetch();
-              }}
-            />
-          )}
-          {closeTarget && (
-            <CloseTicketModal
-              ticket={closeTarget}
-              isAdmin
-              onClose={() => {
-                setCloseTarget(null);
                 refetch();
               }}
             />

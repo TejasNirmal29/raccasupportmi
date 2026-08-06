@@ -109,8 +109,13 @@ export default function useModulePermission() {
       if (inFlight.current) return;
       if (!force && user?.modulePermissions != null) return;
 
+      // Only block the route spinner on the first load. Focus/visibility refreshes
+      // (e.g. after a native file picker) must stay silent — otherwise Navigation
+      // unmounts the page and any open modal state is lost.
+      const blockUi = user?.modulePermissions == null;
+
       inFlight.current = true;
-      setPermissionsLoading(true);
+      if (blockUi) setPermissionsLoading(true);
       try {
         const res = await fetchPermissions().unwrap();
         const data = res?.data ?? res;
@@ -143,7 +148,7 @@ export default function useModulePermission() {
         /* empty grants until retry */
       } finally {
         inFlight.current = false;
-        setPermissionsLoading(false);
+        if (blockUi) setPermissionsLoading(false);
       }
     },
     [

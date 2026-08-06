@@ -1,5 +1,5 @@
 // src/views/Technician/Tickets/TicketList.jsx
-import React, { useState, useMemo, Suspense } from "react";
+import React, { useState, useMemo } from "react";
 import {
   Input,
   Button,
@@ -9,7 +9,6 @@ import {
   Tag,
   DatePicker,
   Tooltip,
-  Spin,
   Select,
   Dropdown,
   Empty,
@@ -35,17 +34,12 @@ import PageShell from "@layouts/PageShell";
 import DataTable from "@components/DataTable";
 import FilterBar from "@components/FilterBar";
 import PageActionBar from "@components/PageActionBar";
+import CloseTicketModal from "@components/CloseTicketModal";
+import PartialDoneModal from "@components/PartialDoneModal";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 import { useListTicketsQuery } from "@redux/api/ticketApi";
 import Helpers from "@helpers/common";
 import { useBranch } from "@contexts/BranchContext";
-
-const CloseTicketModal = React.lazy(
-  () => import("@components/CloseTicketModal"),
-);
-const PartialDoneModal = React.lazy(
-  () => import("@components/PartialDoneModal"),
-);
 
 const { Text } = Typography;
 const { RangePicker } = DatePicker;
@@ -464,28 +458,26 @@ export default function TechnicianTicketList() {
           </Card>
         )}
 
-        <Suspense fallback={<Spin fullscreen />}>
-          {partialTarget && (
-            <PartialDoneModal
-              ticket={partialTarget}
-              onClose={() => {
-                setPartialTarget(null);
-                refetch();
-              }}
-              role="TECHNICIAN"
-            />
-          )}
-          {closeTarget && (
-            <CloseTicketModal
-              ticket={closeTarget}
-              isAdmin={false}
-              onClose={() => {
-                setCloseTarget(null);
-                refetch();
-              }}
-            />
-          )}
-        </Suspense>
+        {partialTarget && (
+          <PartialDoneModal
+            ticket={partialTarget}
+            onClose={() => {
+              setPartialTarget(null);
+              refetch();
+            }}
+            role="TECHNICIAN"
+          />
+        )}
+        {closeTarget && (
+          <CloseTicketModal
+            ticket={closeTarget}
+            isAdmin={false}
+            onClose={() => {
+              setCloseTarget(null);
+              refetch();
+            }}
+          />
+        )}
       </PageShell>
     </AppLayout>
   );
