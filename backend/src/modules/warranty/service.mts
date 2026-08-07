@@ -189,9 +189,6 @@ class WarrantyService {
     ip?: string,
   ): Promise<IWarranty> {
     const existing = await this.ensureExists(id);
-    if (dto.customerId) {
-      await assertActorCanAccessCustomer(actor, dto.customerId);
-    }
 
     const startDate = dto.startDate ?? existing.startDate;
     const years = dto.periodYears ?? existing.periodYears;
