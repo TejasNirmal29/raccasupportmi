@@ -114,7 +114,6 @@ export default function RegisterSaleModal({ itemId, serials, open, onClose }) {
         >
           <CustomerSearchSelect
             size="middle"
-            branchId={createBranchId || undefined}
           />
         </Form.Item>
         <Form.Item

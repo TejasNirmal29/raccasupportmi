@@ -21,7 +21,6 @@ export default function QuotationDetailsSection({
   onCustomerSelect,
   currentStatus = "DRAFT",
   statusDisabled = false,
-  branchId,
 }) {
   const customer = selectedCustomer || initialCustomer;
   const statusOptions = useMemo(
@@ -68,7 +67,6 @@ export default function QuotationDetailsSection({
           >
             <CustomerSearchSelect
               size="large"
-              branchId={branchId || undefined}
               initialCustomer={initialCustomer}
               onSelect={(customerId, nextCustomer) => {
                 applyCustomerBillingToForm(form, nextCustomer);

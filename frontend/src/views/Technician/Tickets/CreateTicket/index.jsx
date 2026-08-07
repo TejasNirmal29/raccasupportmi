@@ -395,7 +395,6 @@ export default function TechnicianCreateTicket() {
               rules={[{ required: true, message: "Required" }]}
             >
               <CustomerSearchSelect
-                branchId={createBranchId || undefined}
                 onSelect={(id, customer) => {
                   setSelectedCustomer(customer);
                   if (serial) setWarrantyResult(null);

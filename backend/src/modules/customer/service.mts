@@ -43,31 +43,25 @@ function sanitizeGstImageUrl(
 
 class CustomerService {
   // ─── Search ───────────────────────────────────────────────────────────────
+  // Customer typeahead is intentionally NOT branch-scoped — any authenticated
+  // actor with search permission can find customers from every branch.
   async searchCustomers(
     q: string,
     limit: number,
-    actor: JWTPayload,
-    branchIdQuery?: string | null,
+    _actor: JWTPayload,
+    _branchIdQuery?: string | null,
   ): Promise<ICustomerSearchResult[]> {
-    const homeBranchFilter = await resolveHomeBranchFilter(
-      actor,
-      branchIdQuery,
-    );
-    return customerRepository.searchCustomers(q, limit, homeBranchFilter);
+    return customerRepository.searchCustomers(q, limit, {});
   }
 
   // Lightweight search for technicians: only id + companyName
   async searchCustomersLite(
     q: string,
     limit: number,
-    actor: JWTPayload,
-    branchIdQuery?: string | null,
+    _actor: JWTPayload,
+    _branchIdQuery?: string | null,
   ): Promise<{ id: string; companyName: string }[]> {
-    const homeBranchFilter = await resolveHomeBranchFilter(
-      actor,
-      branchIdQuery,
-    );
-    return customerRepository.searchCustomersLite(q, limit, homeBranchFilter);
+    return customerRepository.searchCustomersLite(q, limit, {});
   }
 
   // ─── Helpers ──────────────────────────────────────────────────────────────
@@ -202,6 +196,7 @@ class CustomerService {
       customerTypeId: dto.customerTypeId,
       productCategoryIds,
       homeBranchId,
+      isActive: dto.isActive ?? true,
     });
 
     void AuditService.log({

@@ -74,6 +74,7 @@ export interface CreateCustomerData {
   // Only populated when customerType.allowsProductCategory = true
   productCategoryIds?: string[];
   homeBranchId?: string | null;
+  isActive?: boolean;
 }
 
 export interface UpdateCustomerData {

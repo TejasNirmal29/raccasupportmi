@@ -1,5 +1,15 @@
 import React, { useState, useEffect } from "react";
 import {
+  InboxOutlined,
+  PlusOutlined,
+  InfoCircleOutlined,
+  UserOutlined,
+  FileProtectOutlined,
+  AppstoreOutlined,
+  EnvironmentOutlined,
+  TagsOutlined,
+} from "@ant-design/icons";
+import {
   Form,
   Input,
   Button,
@@ -13,17 +23,8 @@ import {
   Space,
   Flex,
   Alert,
+  Switch,
 } from "antd";
-import {
-  InboxOutlined,
-  PlusOutlined,
-  InfoCircleOutlined,
-  UserOutlined,
-  FileProtectOutlined,
-  AppstoreOutlined,
-  EnvironmentOutlined,
-  TagsOutlined,
-} from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
@@ -95,6 +96,7 @@ export default function CreateCustomer() {
     if (values.homeBranchId) {
       formData.append("homeBranchId", values.homeBranchId);
     }
+    formData.append("isActive", values.isActive !== false ? "true" : "false");
 
     // Optional text fields
     if (values.address) formData.append("address", values.address);
@@ -140,7 +142,10 @@ export default function CreateCustomer() {
           layout="vertical"
           onFinish={onFinish}
           size="large"
-          initialValues={{ homeBranchId: createBranchId || undefined }}
+          initialValues={{
+            homeBranchId: createBranchId || undefined,
+            isActive: true,
+          }}
         >
           <Row gutter={[24, 24]}>
             {/* ── Left: Main Content ──────────────────────────────────── */}
@@ -347,6 +352,28 @@ export default function CreateCustomer() {
                       />
                     </>
                   )}
+                </Card>
+
+                <Card
+                  title={
+                    <Space>
+                      <AppstoreOutlined /> Status
+                    </Space>
+                  }
+                  bordered={false}
+                  style={{ borderRadius: 12 }}
+                >
+                  <Form.Item
+                    name="isActive"
+                    label="Customer status"
+                    valuePropName="checked"
+                    extra="Keep Active so this customer appears in search and can be used on tickets, quotations, and POs."
+                  >
+                    <Switch
+                      checkedChildren="Active"
+                      unCheckedChildren="Disabled"
+                    />
+                  </Form.Item>
                 </Card>
 
                 {/* Compliance */}

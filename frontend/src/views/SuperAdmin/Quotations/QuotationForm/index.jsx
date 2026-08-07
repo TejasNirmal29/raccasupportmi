@@ -685,7 +685,6 @@ export default function QuotationForm() {
                   }
                   currentStatus={quotation?.status || "DRAFT"}
                   statusDisabled={!isEdit}
-                  branchId={createBranchId}
                 />
               </FormSection>
 

@@ -66,6 +66,7 @@ export const CreateCustomerDto = z.object({
     .min(1, "Invalid home branch ID")
     .optional()
     .nullable(),
+  isActive: booleanField.optional().default(true),
 });
 
 export type CreateCustomerDtoType = z.infer<typeof CreateCustomerDto>;

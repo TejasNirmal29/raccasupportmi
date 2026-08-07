@@ -174,8 +174,13 @@ export default function EditCustomer() {
     });
 
     // Booleans — must send as strings for multipart
-    formData.append("isActive", values.isActive ? "true" : "false");
-    formData.append("portalEnabled", values.portalEnabled ? "true" : "false");
+    formData.append("isActive", values.isActive !== false ? "true" : "false");
+    if (values.portalEnabled !== undefined) {
+      formData.append(
+        "portalEnabled",
+        values.portalEnabled ? "true" : "false",
+      );
+    }
 
     // Product categories — only append if there are items to send
     // This handles set semantics: existing items are replaced, or cleared if array is empty
@@ -402,6 +407,18 @@ export default function EditCustomer() {
                   )}
 
                   <Divider />
+
+                  <Form.Item
+                    name="isActive"
+                    label="Status"
+                    valuePropName="checked"
+                    extra="Inactive customers are hidden from search and cannot be linked to new tickets or quotations."
+                  >
+                    <Switch
+                      checkedChildren="Active"
+                      unCheckedChildren="Disabled"
+                    />
+                  </Form.Item>
                 </Card>
 
                 {/* Compliance */}

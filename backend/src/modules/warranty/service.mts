@@ -22,8 +22,7 @@ import type {
 } from "./dto.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 import {
-  assertUserCanAccessBranch,
-  canViewAllBranches,
+  assertActorCanAccessCustomer,
   resolveHomeBranchFilter,
 } from "@/lib/branch-scope.mts";
 
@@ -41,34 +40,6 @@ class WarrantyService {
     return w;
   }
 
-  private async assertCanAccessWarranty(
-    warranty: IWarranty,
-    actor: JWTPayload,
-  ): Promise<void> {
-    if (await canViewAllBranches(actor)) return;
-    const homeBranchId = warranty.customer?.homeBranchId;
-    if (!homeBranchId) {
-      throw new AppError("Warranty not found", 404);
-    }
-    await assertUserCanAccessBranch(actor, homeBranchId);
-  }
-
-  private async assertCanAccessCustomerId(
-    customerId: string,
-    actor: JWTPayload,
-  ): Promise<void> {
-    if (await canViewAllBranches(actor)) return;
-    const customer = await prisma.customer.findUnique({
-      where: { id: customerId },
-      select: { homeBranchId: true },
-    });
-    if (!customer) throw new AppError("Customer not found", 404);
-    if (!customer.homeBranchId) {
-      throw new AppError("You do not have access to this customer", 403);
-    }
-    await assertUserCanAccessBranch(actor, customer.homeBranchId);
-  }
-
   async getAll(
     q: WarrantyListQueryDtoType,
     actor: JWTPayload,
@@ -81,10 +52,8 @@ class WarrantyService {
     });
   }
 
-  async getById(id: string, actor: JWTPayload): Promise<IWarranty> {
-    const w = await this.ensureExists(id);
-    await this.assertCanAccessWarranty(w, actor);
-    return w;
+  async getById(id: string, _actor: JWTPayload): Promise<IWarranty> {
+    return this.ensureExists(id);
   }
 
   async lookup(
@@ -93,7 +62,7 @@ class WarrantyService {
     actor?: JWTPayload,
   ): Promise<WarrantyLookupResult | null> {
     if (actor) {
-      await this.assertCanAccessCustomerId(customerId, actor);
+      await assertActorCanAccessCustomer(actor, customerId);
     }
     return warrantyRepository.lookupBySerial(serialNumber, customerId);
   }
@@ -142,7 +111,7 @@ class WarrantyService {
     actorType: ActorType,
     ip?: string,
   ): Promise<IWarranty> {
-    await this.assertCanAccessCustomerId(dto.customerId, actor);
+    await assertActorCanAccessCustomer(actor, dto.customerId);
 
     if (
       await warrantyRepository.existsBySerialAndCustomer(
@@ -220,7 +189,9 @@ class WarrantyService {
     ip?: string,
   ): Promise<IWarranty> {
     const existing = await this.ensureExists(id);
-    await this.assertCanAccessWarranty(existing, actor);
+    if (dto.customerId) {
+      await assertActorCanAccessCustomer(actor, dto.customerId);
+    }
 
     const startDate = dto.startDate ?? existing.startDate;
     const years = dto.periodYears ?? existing.periodYears;
@@ -261,7 +232,6 @@ class WarrantyService {
     ip?: string,
   ): Promise<void> {
     const existing = await this.ensureExists(id);
-    await this.assertCanAccessWarranty(existing, actor);
 
     const linked = await warrantyRepository.countLinkedTickets(id);
     if (linked > 0)
@@ -298,7 +268,6 @@ class WarrantyService {
     actor: JWTPayload,
   ): Promise<{ warranty: IWarranty; tickets: any }> {
     const warranty = await this.ensureExists(id);
-    await this.assertCanAccessWarranty(warranty, actor);
     const tickets = await warrantyRepository.findLinkedTickets(
       id,
       ticketPage,

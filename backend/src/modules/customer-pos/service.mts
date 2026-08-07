@@ -13,6 +13,7 @@ import { AppError } from "@/middlewares/error.middleware.mts";
 import { BASE_DIR } from "@/middlewares/upload.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 import {
+  assertActorCanAccessCustomer,
   assertUserCanAccessBranch,
   resolveBranchFilter,
   resolveCreateBranchId,
@@ -107,11 +108,7 @@ class CustomerPoService {
   ): Promise<ICustomerPurchaseOrder> {
     const branchId = await resolveCreateBranchId(actor, dto.branchId);
 
-    const customer = await prisma.customer.findFirst({
-      where: { id: dto.customerId },
-      select: { id: true },
-    });
-    if (!customer) throw new AppError("Customer not found", 404);
+    await assertActorCanAccessCustomer(actor, dto.customerId);
 
     if (dto.quotationId) {
       const quotation = await prisma.quotation.findFirst({
@@ -166,11 +163,7 @@ class CustomerPoService {
     }
 
     if (dto.customerId) {
-      const customer = await prisma.customer.findFirst({
-        where: { id: dto.customerId },
-        select: { id: true },
-      });
-      if (!customer) throw new AppError("Customer not found", 404);
+      await assertActorCanAccessCustomer(actor, dto.customerId);
     }
 
     if (dto.quotationId) {

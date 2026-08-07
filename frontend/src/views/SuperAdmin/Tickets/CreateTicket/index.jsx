@@ -420,7 +420,6 @@ export default function AdminCreateTicket() {
               rules={[{ required: true, message: "Required" }]}
             >
               <CustomerSearchSelect
-                branchId={createBranchId || undefined}
                 onSelect={(id, customer) => {
                   setSelectedCustomer(customer);
                   form.setFieldValue("serviceLocation", customer?.city || "");

@@ -188,7 +188,6 @@ export default function WarrantyCreate() {
               rules={[{ required: true, message: "Please select a customer" }]}
             >
               <CustomerSearchSelect
-                branchId={createBranchId || undefined}
                 onSelect={(id, customer) => setSelectedCustomer(customer)}
               />
             </Form.Item>

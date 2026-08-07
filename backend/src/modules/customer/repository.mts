@@ -240,7 +240,7 @@ class CustomerRepository implements ICustomerRepository {
         gstNumber: data.gstNumber,
         gstImageUrl: data.gstImageUrl,
 
-        isActive: true,
+        isActive: data.isActive ?? true,
         category: { connect: { id: data.categoryId } },
         customerType: { connect: { id: data.customerTypeId } },
         ...(data.homeBranchId
@@ -276,9 +276,6 @@ class CustomerRepository implements ICustomerRepository {
       where: { id },
       data: {
         ...scalarData,
-        // Ensure customer remains active when not explicitly changed
-        isActive:
-          scalarData.isActive !== undefined ? scalarData.isActive : true,
         ...(categoryId ? { category: { connect: { id: categoryId } } } : {}),
         ...(customerTypeId
           ? { customerType: { connect: { id: customerTypeId } } }

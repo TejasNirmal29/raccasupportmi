@@ -143,14 +143,11 @@ export default function CustomerPoCreateEdit() {
   };
 
   const onBranchChange = () => {
-    // Branch-scoped fields must not carry over.
+    // Quotation list is still branch-scoped; customer search is global.
     form.setFieldsValue({
       quotationId: undefined,
-      customerId: undefined,
     });
     syncStatusWithQuotation(undefined);
-    setCustomerSeed(null);
-    setCustomerSelectKey((k) => k + 1);
     setQuoteSearch("");
   };
 
@@ -348,7 +345,6 @@ export default function CustomerPoCreateEdit() {
                   <CustomerSearchSelect
                     key={customerSelectKey}
                     initialCustomer={customerSeed}
-                    branchId={quoteBranchId}
                   />
                 </Form.Item>
               </Col>
