@@ -14,6 +14,7 @@ import {
 import {
   DeleteOutlined,
   DownloadOutlined,
+  EditOutlined,
   ExportOutlined,
   FilePdfOutlined,
   PictureOutlined,
@@ -62,6 +63,7 @@ export default function CustomerPoDetail() {
   const notify = useNotifier();
   const { can, isSystemAdmin } = useModulePermission();
   const canView = can(MODULE.CUSTOMER_POS, "view");
+  const canEdit = can(MODULE.CUSTOMER_POS, "edit");
 
   const {
     data: response,
@@ -227,6 +229,17 @@ export default function CustomerPoDetail() {
         backPath="/super-admin/customer-pos"
         extra={
           <PageActionBar>
+            {canEdit && (
+              <Button
+                type="primary"
+                icon={<EditOutlined />}
+                style={{ background: BRAND, borderColor: BRAND }}
+                aria-label="Edit customer PO"
+                onClick={() => navigate(`/super-admin/customer-pos/${id}/edit`)}
+              >
+                Edit
+              </Button>
+            )}
             {hasFile && (
               <>
                 <Button

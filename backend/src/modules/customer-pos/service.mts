@@ -183,9 +183,19 @@ class CustomerPoService {
 
     const nextQuotationId =
       dto.quotationId !== undefined ? dto.quotationId : existing.quotationId;
-    const nextStatus =
+
+    let nextStatus =
       dto.status ??
-      (nextQuotationId ? CustomerPoStatus.LINKED : existing.status);
+      (dto.quotationId !== undefined
+        ? nextQuotationId
+          ? CustomerPoStatus.LINKED
+          : CustomerPoStatus.RECEIVED
+        : existing.status);
+
+    // LINKED without a quotation is invalid (form may still send status: LINKED).
+    if (!nextQuotationId && nextStatus === CustomerPoStatus.LINKED) {
+      nextStatus = CustomerPoStatus.RECEIVED;
+    }
 
     const row = await prisma.customerPurchaseOrder.update({
       where: { id },

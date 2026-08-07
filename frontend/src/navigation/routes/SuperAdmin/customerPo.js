@@ -20,6 +20,14 @@ const customerPoRoutes = [
     moduleAction: "create",
   },
   {
+    path: "/super-admin/customer-pos/:id/edit",
+    component: lazy(() => import("@views/SuperAdmin/CustomerPos/Create")),
+    protected: true,
+    role: Constants.Role.SUPER_ADMIN,
+    module: "CUSTOMER_POS",
+    moduleAction: "edit",
+  },
+  {
     path: "/super-admin/customer-pos/:id",
     component: lazy(() => import("@views/SuperAdmin/CustomerPos/Detail")),
     protected: true,

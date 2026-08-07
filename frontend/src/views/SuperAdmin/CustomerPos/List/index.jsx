@@ -6,6 +6,7 @@ import {
   DeleteOutlined,
   ClearOutlined,
   EyeOutlined,
+  EditOutlined,
   FilePdfOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
@@ -28,6 +29,7 @@ import {
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 
 const BRAND = "var(--brand, #9333ea)";
+const EMPTY = "\u2014";
 
 const STATUS_COLORS = {
   RECEIVED: "processing",
@@ -40,6 +42,7 @@ export default function CustomerPoList() {
   const notify = useNotifier();
   const { can, isSystemAdmin } = useModulePermission();
   const canCreate = can(MODULE.CUSTOMER_POS, "create");
+  const canEdit = can(MODULE.CUSTOMER_POS, "edit");
   const { branchQueryParam, membershipError } = useBranch();
 
   const [search, setSearch] = useState("");
@@ -100,26 +103,26 @@ export default function CustomerPoList() {
       title: "Customer",
       key: "customer",
       render: (_, row) =>
-        row.customer?.companyName || row.customer?.pocName || "â€”",
+        row.customer?.companyName || row.customer?.pocName || EMPTY,
     },
     {
       title: "Quotation",
       key: "quotation",
       width: 140,
-      render: (_, row) => row.quotation?.quoteNo || "â€”",
+      render: (_, row) => row.quotation?.quoteNo || EMPTY,
     },
     {
       title: "Branch",
       key: "branch",
       width: 140,
-      render: (_, row) => row.branch?.name || "â€”",
+      render: (_, row) => row.branch?.name || EMPTY,
     },
     {
       title: "Received",
       dataIndex: "receivedDate",
       key: "receivedDate",
       width: 120,
-      render: (v) => (v ? dayjs(v).format("DD-MMM-YYYY") : "â€”"),
+      render: (v) => (v ? dayjs(v).format("DD-MMM-YYYY") : EMPTY),
     },
     {
       title: "Status",
@@ -152,13 +155,13 @@ export default function CustomerPoList() {
             </span>
           </Space>
         ) : (
-          "â€”"
+          EMPTY
         ),
     },
     {
       title: "Actions",
       key: "actions",
-      width: 100,
+      width: 120,
       fixed: "right",
       onCell: () => ({ onClick: (e) => e.stopPropagation() }),
       render: (_, row) => (
@@ -172,6 +175,19 @@ export default function CustomerPoList() {
               onClick={() => openDetail(row.id)}
             />
           </Tooltip>
+          {canEdit ? (
+            <Tooltip title="Edit">
+              <Button
+                type="text"
+                size="small"
+                icon={<EditOutlined />}
+                aria-label="Edit customer PO"
+                onClick={() =>
+                  navigate(`/super-admin/customer-pos/${row.id}/edit`)
+                }
+              />
+            </Tooltip>
+          ) : null}
           {isSystemAdmin ? (
             <Popconfirm
               title="Delete this customer PO?"
@@ -225,7 +241,7 @@ export default function CustomerPoList() {
           }
         >
           <Input
-            placeholder="Search PO numberâ€¦"
+            placeholder="Search PO number..."
             prefix={<SearchOutlined />}
             allowClear
             style={{ width: 260 }}
@@ -279,5 +295,3 @@ export default function CustomerPoList() {
     </AppLayout>
   );
 }
-
-
