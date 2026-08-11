@@ -112,17 +112,6 @@ export const ticketApi = baseApi.injectEndpoints({
       query: (id) => ({ url: `/tickets/${id}`, method: "DELETE" }),
       invalidatesTags: ["Tickets"],
     }),
-
-    // ── Export ────────────────────────────────────────────────────────────────
-    // GET /tickets/export/excel | csv | pdf
-    exportTickets: builder.query({
-      query: ({ format, ...params }) => ({
-        url: `/tickets/export/${format}`,
-        method: "GET",
-        params,
-        responseType: "blob",
-      }),
-    }),
   }),
 });
 
@@ -137,5 +126,4 @@ export const {
   useUpdateTicketStatusMutation,
   useCloseTicketMutation,
   useDeleteTicketMutation,
-  useExportTicketsQuery,
 } = ticketApi;

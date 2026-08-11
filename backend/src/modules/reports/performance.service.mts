@@ -4,10 +4,21 @@ import { LeaveStatus, Prisma } from "@prisma/client.ts";
 import { prisma } from "@/lib/prisma.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 import { resolveBranchFilter } from "@/lib/branch-scope.mts";
-import { startOfMonth, endOfMonth, eachDayOfInterval, isWeekend } from "date-fns";
+import {
+  startOfMonth,
+  endOfMonth,
+  eachDayOfInterval,
+  isWeekend,
+  startOfDay,
+  endOfDay,
+} from "date-fns";
+import { resolvePreset } from "./dto.mts";
 
 export type PerformanceCockpitQuery = {
   branchId?: string;
+  preset?: string;
+  from?: Date;
+  to?: Date;
 };
 
 function branchWhere(
@@ -17,39 +28,55 @@ function branchWhere(
   return filter.branchId;
 }
 
+function resolvePeriod(query: PerformanceCockpitQuery): { from: Date; to: Date } {
+  if (query.from && query.to) {
+    return { from: startOfDay(query.from), to: endOfDay(query.to) };
+  }
+  if (query.preset) return resolvePreset(query.preset);
+  return { from: startOfMonth(new Date()), to: endOfMonth(new Date()) };
+}
+
 class PerformanceCockpitService {
   async getCockpit(query: PerformanceCockpitQuery, actor: JWTPayload) {
     const branchFilter = await resolveBranchFilter(actor, query.branchId);
     const branchId = branchWhere(branchFilter);
+    const { from: periodStart, to: periodEnd } = resolvePeriod(query);
+
+    const createdInPeriod = {
+      createdAt: { gte: periodStart, lte: periodEnd },
+    };
 
     const ticketWhere: Prisma.TicketWhereInput = {
       ...(branchId ? { branchId } : {}),
+      ...createdInPeriod,
     };
     const quotationWhere: Prisma.QuotationWhereInput = {
       isDeleted: false,
       ...(branchId ? { branchId } : {}),
+      ...createdInPeriod,
     };
     const poWhere: Prisma.PurchaseOrderWhereInput = {
       isDeleted: false,
       ...(branchId ? { branchId } : {}),
+      ...createdInPeriod,
     };
     const customerPoWhere: Prisma.CustomerPurchaseOrderWhereInput = {
       isDeleted: false,
       ...(branchId ? { branchId } : {}),
+      ...createdInPeriod,
     };
     const movementWhere: Prisma.InventoryMovementWhereInput = {
       ...(branchId ? { branchId } : {}),
+      ...createdInPeriod,
     };
     const expenseWhere: Prisma.ExpenseReportWhereInput = {
       ...(branchId ? { branchId } : {}),
+      ...createdInPeriod,
     };
     const leaveWhere: Prisma.LeaveRequestWhereInput = {
       status: LeaveStatus.PENDING,
       ...(branchId ? { branchId } : {}),
     };
-
-    const monthStart = startOfMonth(new Date());
-    const monthEnd = endOfMonth(new Date());
 
     const [
       ticketsByStatus,
@@ -92,7 +119,7 @@ class PerformanceCockpitService {
       prisma.clockLog.groupBy({
         by: ["technicianId"],
         where: {
-          date: { gte: monthStart, lte: monthEnd },
+          date: { gte: periodStart, lte: periodEnd },
           ...(branchId ? { branchId } : {}),
         },
         _count: { _all: true },
@@ -117,8 +144,8 @@ class PerformanceCockpitService {
     ]);
 
     const workingDays = eachDayOfInterval({
-      start: monthStart,
-      end: monthEnd > new Date() ? new Date() : monthEnd,
+      start: periodStart,
+      end: periodEnd > new Date() ? new Date() : periodEnd,
     }).filter((d) => !isWeekend(d)).length;
 
     const totalPossible =
@@ -144,6 +171,10 @@ class PerformanceCockpitService {
 
     return {
       branchId: typeof branchId === "string" ? branchId : null,
+      period: {
+        from: periodStart.toISOString(),
+        to: periodEnd.toISOString(),
+      },
       tickets: {
         byStatus: toMap(ticketsByStatus),
         total: ticketsByStatus.reduce((s, r) => s + r._count._all, 0),

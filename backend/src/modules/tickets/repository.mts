@@ -150,7 +150,7 @@ class TicketRepository implements ITicketRepository {
       ? { AND: whereParts }
       : {};
 
-    const [data, total] = await prisma.$transaction([
+    const [data, total] = await Promise.all([
       prisma.ticket.findMany({
         where,
         select: ticketListSelect,

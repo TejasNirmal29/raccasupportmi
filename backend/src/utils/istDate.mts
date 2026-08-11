@@ -1,6 +1,6 @@
 /** India Standard Time helpers for calendar dates and wall-clock times. */
 
-export const IST_TIME_ZONE = "Asia/Kolkata";
+const IST_TIME_ZONE = "Asia/Kolkata";
 
 /**
  * Today's calendar date in IST as UTC midnight Date
@@ -44,6 +44,6 @@ export function istYear(date: Date): number {
 }
 
 /** Parse YYYY-MM-DD into a UTC-midnight Date for `@db.Date` fields. */
-export function utcMidnightFromYmd(ymd: string): Date {
+function utcMidnightFromYmd(ymd: string): Date {
   return new Date(`${ymd}T00:00:00.000Z`);
 }

@@ -92,7 +92,7 @@ class ProductCategoryRepository {
       ...(f.search && { name: { contains: f.search, mode: "insensitive" } }),
     };
 
-    const [data, total] = await prisma.$transaction([
+    const [data, total] = await Promise.all([
       prisma.productCategory.findMany({
         where,
         select: productCategorySelect,
@@ -178,7 +178,7 @@ class IssueTypeRepository {
       ...(f.productCategoryId && { productCategoryId: f.productCategoryId }),
     };
 
-    const [data, total] = await prisma.$transaction([
+    const [data, total] = await Promise.all([
       prisma.issueType.findMany({
         where,
         select: issueTypeSelect,
@@ -275,7 +275,7 @@ class JobTypeRepository {
       ...(f.search && { name: { contains: f.search, mode: "insensitive" } }),
     };
 
-    const [data, total] = await prisma.$transaction([
+    const [data, total] = await Promise.all([
       prisma.jobType.findMany({
         where,
         select: jobTypeSelect,
@@ -350,7 +350,7 @@ class CustomerCategoryRepository {
       ...(f.search && { name: { contains: f.search, mode: "insensitive" } }),
     };
 
-    const [data, total] = await prisma.$transaction([
+    const [data, total] = await Promise.all([
       prisma.customerCategory.findMany({
         where,
         select: customerCategorySelect,
@@ -433,7 +433,7 @@ class CustomerTypeRepository {
       ...(f.search && { name: { contains: f.search, mode: "insensitive" } }),
     };
 
-    const [data, total] = await prisma.$transaction([
+    const [data, total] = await Promise.all([
       prisma.customerType.findMany({
         where,
         select: customerTypeSelect,

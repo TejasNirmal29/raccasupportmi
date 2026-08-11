@@ -202,15 +202,6 @@ export const expenseApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: mutationTags,
     }),
-
-    exportExpenses: builder.query({
-      query: ({ format, ...params }) => ({
-        url: `/expenses/export/${format}`,
-        method: "GET",
-        params,
-        responseType: "blob",
-      }),
-    }),
   }),
 });
 
@@ -236,5 +227,4 @@ export const {
   useAddExpenseCommentMutation,
   useAddExpenseAttachmentsMutation,
   useDeleteExpenseMutation,
-  useExportExpensesQuery,
 } = expenseApi;

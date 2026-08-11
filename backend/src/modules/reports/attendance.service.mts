@@ -11,6 +11,8 @@ import {
   parseSpreadsheetBuffer,
 } from "@/utils/spreadsheetImport.mts";
 import { istYmd } from "@/utils/istDate.mts";
+import { BRAND, XL, buildCsv, fmtDate } from "@/utils/exportTheme.mts";
+import ExcelJS from "exceljs";
 import type {
   AttendanceListQueryDtoType,
   BulkAttendanceCreateResult,
@@ -139,13 +141,12 @@ function ymdFromCell(raw: string): string | null {
 }
 
 class AttendanceReportService {
-  async list(query: AttendanceListQueryDtoType, actor: JWTPayload) {
+  private async buildListWhere(
+    query: AttendanceListQueryDtoType,
+    actor: JWTPayload,
+  ): Promise<Prisma.ClockLogWhereInput> {
     const branchFilter = await resolveBranchFilter(actor, query.branchId);
-    const page = query.page;
-    const limit = query.limit;
-    const skip = (page - 1) * limit;
-
-    const where: Prisma.ClockLogWhereInput = {
+    return {
       ...("branchId" in branchFilter ? { branchId: branchFilter.branchId } : {}),
       ...(query.technicianId ? { technicianId: query.technicianId } : {}),
       ...(query.status === "open"
@@ -182,17 +183,93 @@ class AttendanceReportService {
           }
         : {}),
     };
+  }
 
-    const [rows, total] = await prisma.$transaction([
-      prisma.clockLog.findMany({
-        where,
-        include: attendanceInclude,
-        orderBy: [{ date: "desc" }, { clockIn: "desc" }],
-        skip,
-        take: limit,
-      }),
-      prisma.clockLog.count({ where }),
-    ]);
+  private flattenExportRow(
+    row: ReturnType<typeof mapAttendanceRow>,
+  ): Record<string, string | number | null> {
+    const fmtTime = (d: Date | string | null | undefined) => {
+      if (!d) return "";
+      return new Date(d).toLocaleTimeString("en-IN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+        timeZone: "Asia/Kolkata",
+      });
+    };
+    const loc = (
+      p: {
+        latitude: number;
+        longitude: number;
+        accuracy: number | null;
+      } | null,
+    ) =>
+      p
+        ? `${p.latitude.toFixed(6)}, ${p.longitude.toFixed(6)}${
+            p.accuracy != null ? ` (±${Math.round(p.accuracy)}m)` : ""
+          }`
+        : "";
+
+    return {
+      Date: String(row.date).slice(0, 10),
+      "Tech ID": row.technician?.techId ?? "",
+      Technician: row.technician?.fullName ?? "",
+      City: row.technician?.city ?? "",
+      Branch: row.branch?.name ?? "",
+      "Branch Code": row.branch?.code ?? "",
+      "Clock In": fmtTime(row.clockIn),
+      "Clock Out": fmtTime(row.clockOut),
+      Hours: row.hoursWorked ?? "",
+      Status: row.isOpen ? "Open" : "Closed",
+      "In Location": loc(row.clockInLocation),
+      "Out Location": loc(row.clockOutLocation),
+      "Clock In (ISO)": row.clockIn ? new Date(row.clockIn).toISOString() : "",
+      "Clock Out (ISO)": row.clockOut
+        ? new Date(row.clockOut).toISOString()
+        : "",
+    };
+  }
+
+  async list(query: AttendanceListQueryDtoType, actor: JWTPayload) {
+    const page = query.page;
+    const limit = query.limit;
+    const skip = (page - 1) * limit;
+    const where = await this.buildListWhere(query, actor);
+
+    const [rows, total, openCount, closedCount, techGroups] =
+      await Promise.all([
+        prisma.clockLog.findMany({
+          where,
+          include: attendanceInclude,
+          orderBy: [{ date: "desc" }, { clockIn: "desc" }],
+          skip,
+          take: limit,
+        }),
+        prisma.clockLog.count({ where }),
+        prisma.clockLog.count({ where: { ...where, isOpen: true } }),
+        prisma.clockLog.count({ where: { ...where, isOpen: false } }),
+        prisma.clockLog.groupBy({
+          by: ["technicianId"],
+          where,
+          _count: { _all: true },
+          orderBy: { technicianId: "asc" },
+        }),
+      ]);
+
+    // Exact hours for closed sessions in the filtered set (UI always date-scoped).
+    const closedForHours = await prisma.clockLog.findMany({
+      where: { ...where, isOpen: false, clockOut: { not: null } },
+      select: { clockIn: true, clockOut: true },
+    });
+    const totalHours =
+      Math.round(
+        closedForHours.reduce((sum, row) => {
+          if (!row.clockOut) return sum;
+          return (
+            sum + (row.clockOut.getTime() - row.clockIn.getTime()) / 3_600_000
+          );
+        }, 0) * 10,
+      ) / 10;
 
     return {
       data: rows.map(mapAttendanceRow),
@@ -202,7 +279,129 @@ class AttendanceReportService {
         limit,
         totalPages: Math.ceil(total / limit) || 1,
       },
+      summary: {
+        total,
+        open: openCount,
+        closed: closedCount,
+        totalHours,
+        uniqueTechnicians: techGroups.length,
+      },
     };
+  }
+
+  async listForExport(query: AttendanceListQueryDtoType, actor: JWTPayload) {
+    const where = await this.buildListWhere(query, actor);
+    const total = await prisma.clockLog.count({ where });
+    if (total > 5000) {
+      throw new AppError(
+        "Too many rows to export (max 5000). Narrow the date range or filters.",
+        400,
+      );
+    }
+    const rows = await prisma.clockLog.findMany({
+      where,
+      include: attendanceInclude,
+      orderBy: [{ date: "desc" }, { clockIn: "desc" }],
+      take: 5000,
+    });
+    return rows.map(mapAttendanceRow);
+  }
+
+  async exportToExcel(
+    query: AttendanceListQueryDtoType,
+    actor: JWTPayload,
+  ): Promise<Buffer> {
+    const rows = await this.listForExport(query, actor);
+    const flat = rows.map((r) => this.flattenExportRow(r));
+    const headers = [
+      "Date",
+      "Tech ID",
+      "Technician",
+      "City",
+      "Branch",
+      "Branch Code",
+      "Clock In",
+      "Clock Out",
+      "Hours",
+      "Status",
+      "In Location",
+      "Out Location",
+    ];
+
+    const wb = new ExcelJS.Workbook();
+    wb.creator = "Racca CRM";
+    wb.created = new Date();
+    const ws = wb.addWorksheet("Attendance", {
+      properties: { tabColor: { argb: BRAND.primary } },
+    });
+    ws.columns = headers.map((h) => ({
+      header: h,
+      key: h,
+      width: Math.max(12, h.length + 2),
+    }));
+
+    ws.mergeCells(1, 1, 1, headers.length);
+    const title = ws.getCell("A1");
+    title.value = `Attendance export · ${fmtDate(new Date())}`;
+    title.font = {
+      bold: true,
+      size: 11,
+      color: { argb: BRAND.headerFg },
+      name: "Calibri",
+    };
+    title.fill = {
+      type: "pattern",
+      pattern: "solid",
+      fgColor: { argb: BRAND.primary },
+    };
+    title.alignment = { vertical: "middle", indent: 1 };
+    ws.getRow(1).height = 24;
+
+    const headerRow = ws.getRow(2);
+    headerRow.values = headers;
+    headerRow.eachCell((c) => XL.applyHeader(c));
+    headerRow.height = 22;
+
+    if (!flat.length) {
+      const empty = ws.addRow(
+        Object.fromEntries(headers.map((h) => [h, h === "Date" ? "No rows" : ""])),
+      );
+      empty.eachCell((c) => XL.applyDataCell(c, false));
+    } else {
+      flat.forEach((row, i) => {
+        const r = ws.addRow(headers.map((h) => row[h] ?? ""));
+        r.eachCell((c) => XL.applyDataCell(c, i % 2 === 1));
+        r.height = 18;
+      });
+    }
+
+    const ab = await wb.xlsx.writeBuffer();
+    return Buffer.from(ab);
+  }
+
+  async exportToCsv(
+    query: AttendanceListQueryDtoType,
+    actor: JWTPayload,
+  ): Promise<string> {
+    const rows = await this.listForExport(query, actor);
+    const flat = rows.map((r) => this.flattenExportRow(r));
+    const headers = [
+      "Date",
+      "Tech ID",
+      "Technician",
+      "City",
+      "Branch",
+      "Branch Code",
+      "Clock In",
+      "Clock Out",
+      "Hours",
+      "Status",
+      "In Location",
+      "Out Location",
+      "Clock In (ISO)",
+      "Clock Out (ISO)",
+    ];
+    return buildCsv(headers, flat);
   }
 
   async update(

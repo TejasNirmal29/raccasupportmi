@@ -549,13 +549,17 @@ const recentTicketCols = [
   },
 ];
 
-function CockpitPanel() {
+function CockpitPanel({ preset, from, to }) {
   const { branchQueryParam, membershipError } = useBranch();
 
   const params = useMemo(() => {
-    if (!branchQueryParam || branchQueryParam === "all") return {};
-    return { branchId: branchQueryParam };
-  }, [branchQueryParam]);
+    const base =
+      !branchQueryParam || branchQueryParam === "all"
+        ? {}
+        : { branchId: branchQueryParam };
+    if (from && to) return { ...base, from, to };
+    return { ...base, preset: preset || "this_month" };
+  }, [branchQueryParam, preset, from, to]);
 
   const { data: res, isLoading, isFetching } = useGetPerformanceCockpitQuery(
     params,
@@ -1560,7 +1564,7 @@ export default function SuperAdminReports() {
           Performance Cockpit
         </Space>
       ),
-      children: <CockpitPanel />,
+      children: <CockpitPanel preset={preset} from={from} to={to} />,
     },
     {
       key: "overview",

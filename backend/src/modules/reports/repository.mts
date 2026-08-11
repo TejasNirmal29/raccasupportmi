@@ -485,7 +485,7 @@ class ReportsRepository {
       }),
     };
 
-    const [technicians, total] = await prisma.$transaction([
+    const [technicians, total] = await Promise.all([
       prisma.technician.findMany({
         where,
         select: {
@@ -811,7 +811,7 @@ class ReportsRepository {
       }),
     };
 
-    const [customers, total] = await prisma.$transaction([
+    const [customers, total] = await Promise.all([
       prisma.customer.findMany({
         where,
         select: {

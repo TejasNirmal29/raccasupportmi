@@ -30,8 +30,6 @@ class Services {
   static mfaDisable = (payload) => https.post("/auth/mfa/disable", payload);
   static mfaRegenerateBackup = (payload) =>
     https.post("/auth/mfa/backup-codes/regenerate", payload);
-  static mfaAdminReset = (payload) =>
-    https.post("/auth/mfa/admin-reset", payload);
 
   static downloadFile = ({ type, filename }) =>
     https.get(`/uploads/${type}/${filename}`, {

@@ -436,18 +436,36 @@ export default function AdminTicketList() {
     ],
   );
 
-  const handleTableChange = (pagination, filters) => {
+  const handleTableChange = (pagination, filters, extra) => {
     setPage(pagination.current);
     setLimit(pagination.pageSize);
 
-    // Filter mapping - takes the first value from AntD's selection array
-    if (filters.createdAt) setDateRange(filters.createdAt[0] || []);
-    else setDateRange([]);
+    // Mobile / paginate / sort: do not wipe column filters
+    if (
+      !filters ||
+      typeof filters !== "object" ||
+      extra?.action === "paginate" ||
+      extra?.action === "sort"
+    ) {
+      return;
+    }
 
-    setStatusFilter(filters.status?.[0]);
-    setPriorityFilter(filters.priority?.[0]);
-    setCategoryFilter(filters.productCategoryId?.[0]);
-    setJobTypeFilter(filters.jobTypeId?.[0]);
+    if (Object.prototype.hasOwnProperty.call(filters, "createdAt")) {
+      setDateRange(filters.createdAt?.[0] || []);
+    }
+    if (Object.prototype.hasOwnProperty.call(filters, "status")) {
+      setStatusFilter(filters.status?.[0]);
+    }
+    if (Object.prototype.hasOwnProperty.call(filters, "priority")) {
+      setPriorityFilter(filters.priority?.[0]);
+    }
+    if (Object.prototype.hasOwnProperty.call(filters, "productCategoryId")) {
+      setCategoryFilter(filters.productCategoryId?.[0]);
+    }
+    if (Object.prototype.hasOwnProperty.call(filters, "jobTypeId")) {
+      setJobTypeFilter(filters.jobTypeId?.[0]);
+    }
+    setPage(1);
   };
 
   return (
@@ -514,8 +532,8 @@ export default function AdminTicketList() {
               dataSource={response?.data?.data ?? []}
               loading={isFetching}
               meta={response?.data?.meta}
-              onChange={(cp, ps, filters) =>
-                handleTableChange({ current: cp, pageSize: ps }, filters)
+              onChange={(cp, ps, filters, _sorter, extra) =>
+                handleTableChange({ current: cp, pageSize: ps }, filters, extra)
               }
               onRow={(record) => ({
                 onClick: () => navigate(`/super-admin/all-calls/${record.id}`),

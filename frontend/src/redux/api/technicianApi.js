@@ -79,17 +79,6 @@ export const technicianApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["AUTH"],
     }),
-
-    // ── Export ────────────────────────────────────────────────────────────────
-    // GET /technicians/export/excel | csv | pdf
-    exportTechnicians: builder.query({
-      query: ({ format, ...params }) => ({
-        url: `/technicians/export/${format}`,
-        method: "GET",
-        params,
-        responseType: "blob",
-      }),
-    }),
   }),
 });
 
@@ -102,5 +91,4 @@ export const {
   useUpdateTechnicianMutation,
   useDeleteTechnicianMutation,
   useUpdateProfileMutation,
-  useExportTechniciansQuery,
 } = technicianApi;

@@ -561,9 +561,6 @@ class AuthService {
             `This link expires in 15 minutes. If you did not request this, please ignore this email.\n\n` +
             `Best regards,\nRacca CRM Support Team`,
         })
-        .then(() => {
-          console.log(`[MAIL] Password reset email sent to ${actor.email}`);
-        })
         .catch((err) =>
           console.error(
             `[MAIL] Failed to send password reset email to ${actor.email}:`,
@@ -658,12 +655,6 @@ class AuthService {
     ip?: string,
   ): Promise<ChangePasswordResult> {
     const isTechnician = actor.role === "TECHNICIAN";
-    console.log(
-      "Changing password for",
-      actor.name,
-      "as",
-      isTechnician ? "TECHNICIAN" : "USER",
-    );
 
     if (isTechnician) {
       const tech = await authRepository.findTechnicianById(actor.id);

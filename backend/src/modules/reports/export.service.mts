@@ -337,13 +337,6 @@ export async function exportLeaderboardToExcel(
   return workbookToBuffer(wb);
 }
 
-export function exportLeaderboardToCsv(data: LeaderboardEntry[]): string {
-  return buildCsv(
-    LB_COLS.map((c) => c.header),
-    data.map(flattenLeaderboardEntry) as unknown as Record<string, unknown>[],
-  );
-}
-
 export const SO_COLS = [
   { header: "Company Name", key: "companyName", width: 26 },
   { header: "City", key: "city", width: 14 },
@@ -442,13 +435,6 @@ export async function exportSiteOverviewToExcel(
   ]);
 
   return workbookToBuffer(wb);
-}
-
-export function exportSiteOverviewToCsv(report: SiteOverviewReport): string {
-  return buildCsv(
-    SO_COLS.map((c) => c.header),
-    report.sites.map(flattenSiteEntry) as unknown as Record<string, unknown>[],
-  );
 }
 
 export async function exportTechnicianDetailToExcel(

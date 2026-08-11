@@ -91,17 +91,6 @@ export const customerApi = baseApi.injectEndpoints({
     // Template: GET /bulkCustomers/template
     // Upload:   POST /bulkCustomers/upload (multipart field: file)
     // Handled via BulkImportModal + https directly for blob/FormData simplicity.
-
-    // ── Export ────────────────────────────────────────────────────────────────
-    // GET /customers/export/excel | csv | pdf
-    exportCustomers: builder.query({
-      query: ({ format, ...params }) => ({
-        url: `/customers/export/${format}`,
-        method: "GET",
-        params,
-        responseType: "blob",
-      }),
-    }),
   }),
 });
 

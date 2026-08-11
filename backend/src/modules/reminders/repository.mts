@@ -41,7 +41,7 @@ class ReminderRepository {
         : {}),
     };
 
-    const [rows, total] = await prisma.$transaction([
+    const [rows, total] = await Promise.all([
       prisma.ticket.findMany({
         where,
         orderBy: { createdAt: "asc" }, // oldest first — most urgent

@@ -372,15 +372,30 @@ export default function TechnicianTicketList() {
     [navigate, statusFilter, priorityFilter, dateRange],
   );
 
-  const handleTableChange = (pagination, filters) => {
+  const handleTableChange = (pagination, filters, extra) => {
     setPage(pagination.current);
     setLimit(pagination.pageSize);
 
-    if (filters.createdAt) setDateRange(filters.createdAt[0] || []);
-    else setDateRange([]);
+    // Mobile / paginate / sort: do not wipe column filters
+    if (
+      !filters ||
+      typeof filters !== "object" ||
+      extra?.action === "paginate" ||
+      extra?.action === "sort"
+    ) {
+      return;
+    }
 
-    setStatusFilter(filters.status?.[0]);
-    setPriorityFilter(filters.priority?.[0]);
+    if (Object.prototype.hasOwnProperty.call(filters, "createdAt")) {
+      setDateRange(filters.createdAt?.[0] || []);
+    }
+    if (Object.prototype.hasOwnProperty.call(filters, "status")) {
+      setStatusFilter(filters.status?.[0]);
+    }
+    if (Object.prototype.hasOwnProperty.call(filters, "priority")) {
+      setPriorityFilter(filters.priority?.[0]);
+    }
+    setPage(1);
   };
 
   return (
@@ -447,8 +462,8 @@ export default function TechnicianTicketList() {
               dataSource={response?.data?.data ?? []}
               loading={isFetching}
               meta={response?.data?.meta}
-              onChange={(cp, ps, filters) =>
-                handleTableChange({ current: cp, pageSize: ps }, filters)
+              onChange={(cp, ps, filters, _sorter, extra) =>
+                handleTableChange({ current: cp, pageSize: ps }, filters, extra)
               }
               onRow={(record) => ({
                 onClick: () => navigate(`/technician/all-calls/${record.id}`),

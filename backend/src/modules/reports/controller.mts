@@ -39,6 +39,44 @@ class ReportsController {
     HttpResponse.ok(res, result, "Attendance fetched successfully");
   };
 
+  exportAttendanceExcel = async (
+    req: Request,
+    res: Response,
+  ): Promise<void> => {
+    const query = parsedQuery<AttendanceListQueryDtoType>(req);
+    const buffer = await attendanceReportService.exportToExcel(
+      query,
+      (req as AuthRequest).user,
+    );
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="Attendance_${timestamp}.xlsx"`,
+    );
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader("Content-Length", buffer.length);
+    res.send(buffer);
+  };
+
+  exportAttendanceCsv = async (req: Request, res: Response): Promise<void> => {
+    const query = parsedQuery<AttendanceListQueryDtoType>(req);
+    const csv = await attendanceReportService.exportToCsv(
+      query,
+      (req as AuthRequest).user,
+    );
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="attendance_${timestamp}.csv"`,
+    );
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Length", Buffer.byteLength(csv, "utf8"));
+    res.send(csv);
+  };
+
   updateAttendance = async (req: Request, res: Response): Promise<void> => {
     const { id } = parsedParams<{ id: string }>(req);
     const result = await attendanceReportService.update(

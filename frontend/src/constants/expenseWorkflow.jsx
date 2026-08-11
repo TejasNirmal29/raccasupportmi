@@ -36,6 +36,7 @@ export const EXPENSE_STATUS_COLORS = {
 export const EXPENSE_STATUS_FILTER_OPTIONS = [
   { label: "Draft", value: "DRAFT" },
   { label: "Pending assignee", value: "PENDING_ASSIGNEE" },
+  { label: "Query raised", value: "QUERY_RAISED" },
   { label: "Pending payment", value: "PENDING_PAYMENT" },
   { label: "Paid", value: "PAID" },
   { label: "Rejected", value: "REJECTED" },

@@ -86,7 +86,7 @@ class WarrantyRepository {
     const where: Prisma.WarrantyWhereInput = whereParts.length
       ? { AND: whereParts }
       : {};
-    const [data, total] = await prisma.$transaction([
+    const [data, total] = await Promise.all([
       prisma.warranty.findMany({
         where,
         select: warrantySelect,
@@ -196,7 +196,7 @@ class WarrantyRepository {
   }> {
     const skip = (page - 1) * limit;
     const where = { warrantyId };
-    const [data, total] = await prisma.$transaction([
+    const [data, total] = await Promise.all([
       prisma.ticket.findMany({
         where,
         skip,

@@ -52,37 +52,6 @@ export const reportsApi = baseApi.injectEndpoints({
       }),
       providesTags: ["PerformanceCockpit"],
     }),
-
-    // ── Export ────────────────────────────────────────────────────────────────
-    // GET /reports/export/leaderboard/{excel|csv}
-    exportLeaderboard: builder.query({
-      query: ({ format, ...params }) => ({
-        url: `/reports/export/leaderboard/${format}`,
-        method: "GET",
-        params,
-        responseType: "blob",
-      }),
-    }),
-
-    // GET /reports/export/site-overview/{excel|csv}
-    exportSiteOverview: builder.query({
-      query: ({ format, ...params }) => ({
-        url: `/reports/export/site-overview/${format}`,
-        method: "GET",
-        params,
-        responseType: "blob",
-      }),
-    }),
-
-    // GET /reports/export/technician-detail/{excel|csv}
-    exportTechnicianDetail: builder.query({
-      query: ({ format, ...params }) => ({
-        url: `/reports/export/technician-detail/${format}`,
-        method: "GET",
-        params,
-        responseType: "blob",
-      }),
-    }),
   }),
 });
 
@@ -94,7 +63,4 @@ export const {
   useGetAttendanceQuery,
   useUpdateAttendanceMutation,
   useGetPerformanceCockpitQuery,
-  useExportLeaderboardQuery,
-  useExportSiteOverviewQuery,
-  useExportTechnicianDetailQuery,
 } = reportsApi;

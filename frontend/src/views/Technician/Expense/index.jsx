@@ -141,7 +141,7 @@ export default function TechnicianExpenseList() {
       status: statusFilter || undefined,
       category: categoryFilter || undefined,
       dateFrom: dateRange?.[0]
-        ? dayjs(dateRange[0]).startOf("day").format("YYYY-MM-DD")
+        ? dayjs(dateRange[0]).startOf("day").toISOString()
         : undefined,
       dateTo: dateRange?.[1]
         ? dayjs(dateRange[1]).endOf("day").toISOString()
@@ -309,22 +309,37 @@ export default function TechnicianExpenseList() {
     [navigate, statusFilter, categoryFilter, dateRange],
   );
 
-  const handleTableChange = (currentPage, pageSize, filters) => {
-    setPage(currentPage);
+  const handleTableChange = (
+    currentPage,
+    pageSize,
+    filters,
+    _sorter,
+    extra,
+  ) => {
     setLimit(pageSize);
-    if (!filters) return;
+
+    // Mobile pagination: onChange(page, pageSize) with no filters object
+    if (filters == null || typeof filters !== "object") {
+      setPage(currentPage);
+      return;
+    }
+
+    // Paginate/sort must not reset page or clear column filters
+    if (extra?.action === "paginate" || extra?.action === "sort") {
+      setPage(currentPage);
+      return;
+    }
+
     if (Object.prototype.hasOwnProperty.call(filters, "spentAt")) {
       setDateRange(filters.spentAt?.[0] || []);
-      setPage(1);
     }
     if (Object.prototype.hasOwnProperty.call(filters, "status")) {
       setStatus(filters.status?.[0] || undefined);
-      setPage(1);
     }
     if (Object.prototype.hasOwnProperty.call(filters, "category")) {
       setCategory(filters.category?.[0] || undefined);
-      setPage(1);
     }
+    setPage(1);
   };
 
   return (
@@ -397,6 +412,14 @@ export default function TechnicianExpenseList() {
               label,
               value,
             }))}
+          />
+          <RangePicker
+            value={dateRange?.length ? dateRange : null}
+            onChange={(val) => {
+              setDateRange(val || []);
+              setPage(1);
+            }}
+            style={{ borderRadius: 8 }}
           />
           <Checkbox
             checked={pendingMyAction}

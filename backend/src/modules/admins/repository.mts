@@ -49,7 +49,7 @@ class AdminRepository {
       }),
     };
 
-    const [data, total] = await prisma.$transaction([
+    const [data, total] = await Promise.all([
       prisma.user.findMany({
         where,
         select: adminSelect,

@@ -35,6 +35,22 @@ router.get(
 );
 
 router.get(
+  "/attendance/export/excel",
+  adminOnly,
+  requireModulePermission(AppModule.ATTENDANCE, "view"),
+  validate(AttendanceListQueryDto, "query"),
+  asyncHandler(reportsController.exportAttendanceExcel),
+);
+
+router.get(
+  "/attendance/export/csv",
+  adminOnly,
+  requireModulePermission(AppModule.ATTENDANCE, "view"),
+  validate(AttendanceListQueryDto, "query"),
+  asyncHandler(reportsController.exportAttendanceCsv),
+);
+
+router.get(
   "/attendance/template",
   adminOnly,
   requireModulePermission(AppModule.ATTENDANCE, "edit"),

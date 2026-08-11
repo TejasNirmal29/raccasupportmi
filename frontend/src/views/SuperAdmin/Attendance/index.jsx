@@ -3,10 +3,13 @@ import {
   Avatar,
   Button,
   Card,
+  Col,
   DatePicker,
+  Flex,
   Form,
   Input,
   Modal,
+  Row,
   Select,
   Space,
   Tag,
@@ -16,9 +19,12 @@ import {
 } from "antd";
 import {
   ClearOutlined,
+  ClockCircleOutlined,
   EditOutlined,
   EnvironmentOutlined,
+  FieldTimeOutlined,
   SearchOutlined,
+  TeamOutlined,
   UploadOutlined,
   UserOutlined,
 } from "@ant-design/icons";
@@ -42,13 +48,97 @@ import {
   useUpdateAttendanceMutation,
 } from "@redux/api/reportApi";
 import { useGetTechnicianOptionsQuery } from "@redux/api/technicianApi";
+import AttendanceExportButton from "./ExportButton";
 
 const { Text } = Typography;
 const { RangePicker } = DatePicker;
-const BRAND = "var(--brand, #701a40)";
+const BRAND = "#701a40";
 
-function monthRange() {
-  return [dayjs().startOf("month"), dayjs().endOf("month")];
+const DATE_PRESETS = [
+  { label: "Today", value: "today" },
+  { label: "Yesterday", value: "yesterday" },
+  { label: "This week", value: "this_week" },
+  { label: "Last week", value: "last_week" },
+  { label: "This month", value: "this_month" },
+  { label: "Last month", value: "last_month" },
+  { label: "Custom", value: "custom" },
+];
+
+function rangeFromPreset(preset) {
+  const now = dayjs();
+  const mondayOf = (d) => {
+    const day = d.day(); // 0 = Sun
+    const offset = day === 0 ? -6 : 1 - day;
+    return d.add(offset, "day").startOf("day");
+  };
+  switch (preset) {
+    case "today":
+      return [now.startOf("day"), now.endOf("day")];
+    case "yesterday": {
+      const d = now.subtract(1, "day");
+      return [d.startOf("day"), d.endOf("day")];
+    }
+    case "this_week":
+      return [mondayOf(now), now.endOf("day")];
+    case "last_week": {
+      const start = mondayOf(now).subtract(7, "day");
+      return [start, start.add(6, "day").endOf("day")];
+    }
+    case "this_month":
+      return [now.startOf("month"), now.endOf("month")];
+    case "last_month": {
+      const d = now.subtract(1, "month");
+      return [d.startOf("month"), d.endOf("month")];
+    }
+    default:
+      return [now.startOf("month"), now.endOf("month")];
+  }
+}
+
+function SummaryCard({ icon, label, value, color = BRAND, sub }) {
+  return (
+    <Card
+      size="small"
+      style={{
+        borderRadius: 12,
+        border: "1px solid #e2e8f0",
+        height: "100%",
+      }}
+      styles={{ body: { padding: "14px 16px" } }}
+    >
+      <Flex gap={12} align="flex-start">
+        <div
+          style={{
+            width: 40,
+            height: 40,
+            borderRadius: 10,
+            background: `${color}14`,
+            color,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: 18,
+            flexShrink: 0,
+          }}
+        >
+          {icon}
+        </div>
+        <div style={{ minWidth: 0 }}>
+          <Text type="secondary" style={{ fontSize: 12, display: "block" }}>
+            {label}
+          </Text>
+          <Text strong style={{ fontSize: 22, lineHeight: 1.2, color }}>
+            {value}
+          </Text>
+          {sub ? (
+            <Text type="secondary" style={{ fontSize: 11, display: "block" }}>
+              {sub}
+            </Text>
+          ) : null}
+        </div>
+      </Flex>
+    </Card>
+  );
 }
 
 export default function AttendanceList() {
@@ -61,7 +151,8 @@ export default function AttendanceList() {
   const [debouncedSearch] = useDebounce(search, 400);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
-  const [range, setRange] = useState(() => monthRange());
+  const [preset, setPreset] = useState("this_month");
+  const [range, setRange] = useState(() => rangeFromPreset("this_month"));
   const [status, setStatus] = useState(undefined);
   const [technicianId, setTechnicianId] = useState(undefined);
   const [editRow, setEditRow] = useState(null);
@@ -91,9 +182,7 @@ export default function AttendanceList() {
     search ||
       status ||
       technicianId ||
-      !range ||
-      !range?.[0]?.isSame(dayjs().startOf("month"), "day") ||
-      !range?.[1]?.isSame(dayjs().endOf("month"), "day"),
+      preset !== "this_month",
   );
 
   const params = useMemo(
@@ -127,13 +216,27 @@ export default function AttendanceList() {
 
   const rows = response?.data?.data ?? [];
   const meta = response?.data?.meta;
+  const summary = response?.data?.summary ?? {};
+  const emptyFiltered =
+    !isFetching && (meta?.total ?? 0) === 0 && hasFilters;
+  const emptyUnfiltered =
+    !isFetching && (meta?.total ?? 0) === 0 && !hasFilters;
 
   const handleReset = () => {
     setSearch("");
-    setRange(monthRange());
+    setPreset("this_month");
+    setRange(rangeFromPreset("this_month"));
     setStatus(undefined);
     setTechnicianId(undefined);
     setPage(1);
+  };
+
+  const applyPreset = (value) => {
+    setPreset(value);
+    setPage(1);
+    if (value !== "custom") {
+      setRange(rangeFromPreset(value));
+    }
   };
 
   const openEdit = (row) => {
@@ -152,7 +255,6 @@ export default function AttendanceList() {
       const values = await form.validateFields();
       if (!editRow || !values.clockIn) return;
 
-      // Attendance date is YYYY-MM-DD (UTC midnight from API) — don't use local dayjs.
       const ymd = editRow.date
         ? String(editRow.date).slice(0, 10)
         : new Intl.DateTimeFormat("en-CA", {
@@ -202,7 +304,7 @@ export default function AttendanceList() {
       dataIndex: "date",
       key: "date",
       width: 120,
-      render: (v) => (v ? dayjs(v).format("DD MMM YYYY") : "—"),
+      render: (v) => (v ? dayjs(String(v).slice(0, 10)).format("DD MMM YYYY") : "—"),
     },
     {
       title: "Technician",
@@ -329,21 +431,31 @@ export default function AttendanceList() {
   return (
     <AppLayout>
       <PageShell
-        title="Attendance"
-        subtitle="Branch-wise technician clock-in / clock-out"
+        title="Attendance report"
+        subtitle="Branch-wise technician clock-in / clock-out with filters"
         roleTag="HR"
         backPath="/super-admin/home"
         extra={
-          canEdit ? (
-            <PageActionBar>
+          <PageActionBar>
+            <AttendanceExportButton
+              filters={{
+                branchId: branchQueryParam,
+                search: debouncedSearch || undefined,
+                dateFrom: range?.[0]?.format("YYYY-MM-DD"),
+                dateTo: range?.[1]?.format("YYYY-MM-DD"),
+                status,
+                technicianId,
+              }}
+            />
+            {canEdit ? (
               <Button
                 icon={<UploadOutlined />}
                 onClick={() => setBulkOpen(true)}
               >
                 Bulk upload
               </Button>
-            </PageActionBar>
-          ) : null
+            ) : null}
+          </PageActionBar>
         }
       >
         {membershipError ? (
@@ -366,13 +478,23 @@ export default function AttendanceList() {
                 ) : null
               }
             >
+              <Select
+                value={preset}
+                options={DATE_PRESETS}
+                style={{ width: 140 }}
+                onChange={applyPreset}
+              />
               <RangePicker
-                allowClear
+                allowClear={false}
                 value={range}
                 format="DD-MMM-YYYY"
+                style={{ width: 260 }}
                 onChange={(v) => {
-                  setRange(v);
-                  setPage(1);
+                  if (v?.[0] && v?.[1]) {
+                    setRange(v);
+                    setPreset("custom");
+                    setPage(1);
+                  }
                 }}
               />
               <Select
@@ -415,19 +537,78 @@ export default function AttendanceList() {
               />
             </FilterBar>
 
-            <Card className="page-table-card" styles={{ body: { padding: 0 } }}>
-              <DataTable
-                rowKey="id"
-                loading={isFetching}
-                columns={columns}
-                dataSource={rows}
-                meta={meta}
-                onChange={(p, ps) => {
-                  setPage(p);
-                  setLimit(ps);
-                }}
+            <Row gutter={[12, 12]} style={{ marginBottom: 16 }}>
+              <Col xs={12} sm={8} md={6}>
+                <SummaryCard
+                  icon={<FieldTimeOutlined />}
+                  label="Sessions"
+                  value={summary.total ?? meta?.total ?? 0}
+                  sub={
+                    range?.[0] && range?.[1]
+                      ? `${range[0].format("DD MMM")} – ${range[1].format("DD MMM")}`
+                      : undefined
+                  }
+                />
+              </Col>
+              <Col xs={12} sm={8} md={6}>
+                <SummaryCard
+                  icon={<ClockCircleOutlined />}
+                  label="Still open"
+                  value={summary.open ?? 0}
+                  color="#0284c7"
+                />
+              </Col>
+              <Col xs={12} sm={8} md={6}>
+                <SummaryCard
+                  icon={<ClockCircleOutlined />}
+                  label="Closed"
+                  value={summary.closed ?? 0}
+                  color="#15803d"
+                />
+              </Col>
+              <Col xs={12} sm={8} md={6}>
+                <SummaryCard
+                  icon={<TeamOutlined />}
+                  label="Technicians"
+                  value={summary.uniqueTechnicians ?? 0}
+                  sub={
+                    summary.totalHours != null
+                      ? `${Number(summary.totalHours).toFixed(1)} hrs logged`
+                      : undefined
+                  }
+                  color="#7c3aed"
+                />
+              </Col>
+            </Row>
+
+            {emptyUnfiltered ? (
+              <PageEmpty
+                title="No attendance in this period"
+                description="Try another date range, or wait for technicians to clock in."
               />
-            </Card>
+            ) : emptyFiltered ? (
+              <PageEmpty
+                title="No matching attendance"
+                description="Try clearing filters or widening the date range."
+                actionLabel="Reset filters"
+                onAction={handleReset}
+              />
+            ) : (
+              <Card className="page-table-card" styles={{ body: { padding: 0 } }}>
+                <DataTable
+                  rowKey="id"
+                  loading={isFetching}
+                  columns={columns}
+                  dataSource={rows}
+                  meta={meta}
+                  scroll={{ x: 1100 }}
+                  onChange={(p, ps) => {
+                    setPage(p);
+                    setLimit(ps);
+                  }}
+                />
+              </Card>
+            )}
           </>
         )}
 
@@ -452,7 +633,7 @@ export default function AttendanceList() {
               <Text type="secondary">
                 Date:{" "}
                 {editRow.date
-                  ? dayjs(editRow.date).format("DD MMM YYYY")
+                  ? dayjs(String(editRow.date).slice(0, 10)).format("DD MMM YYYY")
                   : "—"}
               </Text>
               <Text type="secondary">

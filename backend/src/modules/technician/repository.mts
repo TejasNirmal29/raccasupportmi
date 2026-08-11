@@ -111,7 +111,7 @@ class TechnicianRepository {
     const skip = (page - 1) * limit;
     const where = buildWhere(filters);
 
-    const [rows, total] = await prisma.$transaction([
+    const [rows, total] = await Promise.all([
       prisma.technician.findMany({
         where,
         select: technicianSelect,

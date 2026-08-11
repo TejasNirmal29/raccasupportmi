@@ -400,7 +400,7 @@ class HrFormService {
       ...(query.status ? { status: query.status } : {}),
     };
     const skip = (query.page - 1) * query.limit;
-    const [total, data] = await prisma.$transaction([
+    const [total, data] = await Promise.all([
       prisma.hrFormSubmission.count({ where }),
       prisma.hrFormSubmission.findMany({
         where,

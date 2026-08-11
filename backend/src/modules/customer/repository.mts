@@ -174,7 +174,7 @@ class CustomerRepository implements ICustomerRepository {
     const skip = (page - 1) * limit;
     const where = buildWhere(filters);
 
-    const [data, total] = await prisma.$transaction([
+    const [data, total] = await Promise.all([
       prisma.customer.findMany({
         where,
         select: customerSelect,

@@ -231,7 +231,7 @@ export default function QuotationList() {
     ),
   });
 
-  const handleTableChange = (page, limit, filters) => {
+  const handleTableChange = (page, limit, filters, _sorter, extra) => {
     // Mobile pagination calls onChange(page, limit) with no filters — keep
     // existing status/date filters instead of treating omission as clear.
     if (filters == null || typeof filters !== "object") {
@@ -239,9 +239,10 @@ export default function QuotationList() {
       return;
     }
 
-    const filterTouched =
-      Object.prototype.hasOwnProperty.call(filters, "status") ||
-      Object.prototype.hasOwnProperty.call(filters, "issueDate");
+    if (extra?.action === "paginate" || extra?.action === "sort") {
+      setPagination({ page, limit });
+      return;
+    }
 
     if (Object.prototype.hasOwnProperty.call(filters, "status")) {
       setStatus(filters.status?.[0] || undefined);
@@ -251,11 +252,8 @@ export default function QuotationList() {
     }
 
     // Column filter Apply/Reset: always return to page 1.
-    setPagination({
-      page: filterTouched ? 1 : page,
-      limit,
-    });
-    if (filterTouched) setSelectedRowKeys([]);
+    setPagination({ page: 1, limit });
+    setSelectedRowKeys([]);
   };
 
   const rowActions = (row) => ({

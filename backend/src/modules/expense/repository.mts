@@ -287,10 +287,27 @@ function statusWhere(
   status: ExpenseFilters["status"],
 ): Prisma.ExpenseReportWhereInput["status"] {
   if (!status) return undefined;
-  if (status === "PENDING" || status === "PENDING_BRANCH_HEAD") {
-    return { in: ["PENDING", "PENDING_BRANCH_HEAD", "PENDING_ASSIGNEE"] };
+  // UI "Pending assignee" — legacy pending + resubmitted (shown as pending assignee).
+  // Do not include QUERY_RAISED (separate filter / label).
+  if (
+    status === "PENDING" ||
+    status === "PENDING_BRANCH_HEAD" ||
+    status === "PENDING_SUPER_ADMIN" ||
+    status === "PENDING_ASSIGNEE" ||
+    status === "RESUBMITTED"
+  ) {
+    return {
+      in: [
+        "PENDING",
+        "PENDING_BRANCH_HEAD",
+        "PENDING_SUPER_ADMIN",
+        "PENDING_ASSIGNEE",
+        "RESUBMITTED",
+      ],
+    };
   }
-  if (status === "APPROVED") {
+  // UI "Pending payment" — include legacy APPROVED
+  if (status === "APPROVED" || status === "PENDING_PAYMENT") {
     return { in: ["APPROVED", "PENDING_PAYMENT"] };
   }
   return status;
@@ -442,7 +459,7 @@ class ExpenseRepository implements IExpenseRepository {
     const skip = (page - 1) * limit;
     const where = buildWhere(filters);
 
-    const [data, total] = await prisma.$transaction([
+    const [data, total] = await Promise.all([
       prisma.expenseReport.findMany({
         where,
         select: expenseSelect,
@@ -507,7 +524,7 @@ class ExpenseRepository implements IExpenseRepository {
       ],
     };
 
-    const [data, total] = await prisma.$transaction([
+    const [data, total] = await Promise.all([
       prisma.expenseReport.findMany({
         where,
         select: expenseSelect,

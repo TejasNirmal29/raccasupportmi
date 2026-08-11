@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import { Modal, DatePicker, Space, Input } from "antd";
-import { SearchOutlined } from "@ant-design/icons";
+import { Modal, DatePicker, Space } from "antd";
 import dayjs from "dayjs";
 
 const PURPLE = "#7F77DD";
@@ -31,29 +30,14 @@ const PRESET_LABELS = {
  *   format       – "excel" | "csv" | "pdf"
  *   onConfirm    – (dateRange) => void
  *   onCancel     – () => void
- *   showLocation – boolean  (show city filter for attendance exports)
- *   cities       – string[] (list of available city names)
  */
-const ExportDateModal = ({
-  open,
-  format,
-  onConfirm,
-  onCancel,
-  showLocation = false,
-  cities = [],
-}) => {
+const ExportDateModal = ({ open, format, onConfirm, onCancel }) => {
   const [dateMode, setDateMode] = useState("preset");
   const [preset, setPreset] = useState("this_month");
   const [customRange, setCustomRange] = useState([
     dayjs().startOf("month"),
     dayjs(),
   ]);
-  const [citySearch, setCitySearch] = useState("");
-  const [selectedCity, setSelectedCity] = useState("all");
-
-  const filteredCities = cities.filter((c) =>
-    c.toLowerCase().includes(citySearch.toLowerCase()),
-  );
 
   const handleConfirm = () => {
     const dateRange =
@@ -70,10 +54,7 @@ const ExportDateModal = ({
               : null,
           };
 
-    onConfirm({
-      ...dateRange,
-      city: selectedCity === "all" ? undefined : selectedCity,
-    });
+    onConfirm(dateRange);
   };
 
   const summaryLabel =
@@ -85,18 +66,13 @@ const ExportDateModal = ({
 
   const formatLabel = format ? format.toUpperCase() : "";
   const formatIcon =
-    format === "pdf"
-      ? "📄"
-      : format === "excel"
-        ? "📊"
-        : "📃";
+    format === "pdf" ? "📄" : format === "excel" ? "📊" : "📃";
 
   return (
     <Modal
       title={
         <span style={{ fontSize: 15, fontWeight: 500 }}>
           Export as {formatLabel}
-          {showLocation ? " — attendance by location" : ""}
         </span>
       }
       open={open}
@@ -106,8 +82,6 @@ const ExportDateModal = ({
       styles={{ body: { paddingTop: 4 } }}
     >
       <Space direction="vertical" size={16} style={{ width: "100%" }}>
-
-        {/* Mode toggle */}
         <div
           style={{
             display: "flex",
@@ -139,7 +113,6 @@ const ExportDateModal = ({
           ))}
         </div>
 
-        {/* Preset grid */}
         {dateMode === "preset" && (
           <div
             style={{
@@ -178,7 +151,6 @@ const ExportDateModal = ({
           </div>
         )}
 
-        {/* Custom range picker */}
         {dateMode === "custom" && (
           <div>
             <p
@@ -201,92 +173,6 @@ const ExportDateModal = ({
           </div>
         )}
 
-        {/* Location filter (attendance export only) */}
-        {showLocation && (
-          <div>
-            <p
-              style={{
-                fontSize: 12,
-                color: "#888",
-                margin: "0 0 8px",
-                fontWeight: 500,
-              }}
-            >
-              Filter by location
-            </p>
-            <Input
-              prefix={<SearchOutlined style={{ color: "#bbb" }} />}
-              placeholder="Search city…"
-              value={citySearch}
-              onChange={(e) => setCitySearch(e.target.value)}
-              allowClear
-              style={{ marginBottom: 8 }}
-            />
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: 6,
-              }}
-            >
-              {/* "All" pill */}
-              <button
-                onClick={() => setSelectedCity("all")}
-                style={{
-                  padding: "4px 12px",
-                  borderRadius: 99,
-                  border:
-                    selectedCity === "all"
-                      ? `1.5px solid ${PURPLE}`
-                      : "0.5px solid #e2e2e2",
-                  background:
-                    selectedCity === "all" ? PURPLE_LIGHT : "#fafafa",
-                  color:
-                    selectedCity === "all" ? PURPLE_DARK : "#555",
-                  fontSize: 12,
-                  fontWeight: selectedCity === "all" ? 500 : 400,
-                  cursor: "pointer",
-                  transition: "all 0.15s",
-                }}
-              >
-                All locations
-              </button>
-
-              {filteredCities.map((city) => {
-                const active = selectedCity === city;
-                return (
-                  <button
-                    key={city}
-                    onClick={() => setSelectedCity(city)}
-                    style={{
-                      padding: "4px 12px",
-                      borderRadius: 99,
-                      border: active
-                        ? `1.5px solid ${PURPLE}`
-                        : "0.5px solid #e2e2e2",
-                      background: active ? PURPLE_LIGHT : "#fafafa",
-                      color: active ? PURPLE_DARK : "#555",
-                      fontSize: 12,
-                      fontWeight: active ? 500 : 400,
-                      cursor: "pointer",
-                      transition: "all 0.15s",
-                    }}
-                  >
-                    {city}
-                  </button>
-                );
-              })}
-
-              {cities.length === 0 && (
-                <span style={{ fontSize: 12, color: "#aaa" }}>
-                  No cities available
-                </span>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Summary chip */}
         <div
           style={{
             padding: "9px 14px",
@@ -301,21 +187,8 @@ const ExportDateModal = ({
           <span style={{ fontSize: 13, color: PURPLE_DARK, fontWeight: 500 }}>
             {summaryLabel}
           </span>
-          {showLocation && selectedCity !== "all" && (
-            <span
-              style={{
-                marginLeft: "auto",
-                fontSize: 12,
-                color: PURPLE,
-                fontWeight: 500,
-              }}
-            >
-              📍 {selectedCity}
-            </span>
-          )}
         </div>
 
-        {/* Action buttons */}
         <div style={{ display: "flex", gap: 8 }}>
           <button
             onClick={onCancel}

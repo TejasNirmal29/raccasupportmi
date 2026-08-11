@@ -30,8 +30,6 @@ const FORMAT_COLORS = {
  *   loading       – boolean
  *   error         – string | null
  *   showDateModal – boolean
- *   showLocation  – boolean  (pass through to ExportDateModal)
- *   cities        – string[] (pass through to ExportDateModal)
  *   formats       – string[]  allowed formats (default: all)
  *   accentColor   – optional CSS color string for the button accent dot
  */
@@ -41,8 +39,6 @@ const ExportButton = ({
   loading = false,
   error = null,
   showDateModal = false,
-  showLocation = false,
-  cities = [],
   formats = Object.keys(FORMAT_COLORS),
   accentColor,
 }) => {
@@ -149,8 +145,6 @@ const ExportButton = ({
         format={pendingFormat}
         onConfirm={handleModalConfirm}
         onCancel={handleModalCancel}
-        showLocation={showLocation}
-        cities={cities}
       />
     </>
   );

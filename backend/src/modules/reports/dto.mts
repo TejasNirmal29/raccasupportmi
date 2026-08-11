@@ -111,14 +111,14 @@ export type TechReportQueryDtoType = z.infer<typeof TechReportQueryDto>;
 
 // ─── Overview Query ───────────────────────────────────────────────────────────
 
-   export const OverviewQueryDto = z.object({
-    preset: z.string().optional(),
-    from:   z.coerce.date().optional(),
-    to:     z.coerce.date().optional(),
-    date:   z.string().optional(),
-    city:   z.string().optional(),
-    branchId: z.string().trim().optional(),
-  })
+export const OverviewQueryDto = z.object({
+  preset: z.string().optional(),
+  from: z.coerce.date().optional(),
+  to: z.coerce.date().optional(),
+  date: z.string().optional(),
+  city: z.string().optional(),
+  branchId: z.string().trim().optional(),
+})
   .refine((d) => !(d.from && d.to && d.from > d.to), {
     message: "'from' must be before 'to'",
     path: ["from"],
@@ -148,9 +148,17 @@ export const CustomerReportQueryDto = z
 
 export type CustomerReportQueryDtoType = z.infer<typeof CustomerReportQueryDto>;
 
-export const PerformanceCockpitQueryDto = z.object({
-  branchId: z.string().min(1).optional(),
-});
+export const PerformanceCockpitQueryDto = z
+  .object({
+    branchId: z.string().min(1).optional(),
+    preset: PresetEnum,
+    from: z.coerce.date().optional(),
+    to: z.coerce.date().optional(),
+  })
+  .refine((d) => !(d.from && d.to && d.from > d.to), {
+    message: "'from' must be before 'to'",
+    path: ["from"],
+  });
 export type PerformanceCockpitQueryDtoType = z.infer<
   typeof PerformanceCockpitQueryDto
 >;

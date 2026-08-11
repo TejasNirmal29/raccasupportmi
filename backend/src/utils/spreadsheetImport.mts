@@ -4,7 +4,7 @@ import { AppError } from "@/middlewares/error.middleware.mts";
 import { istHm, istYmd, istYear } from "@/utils/istDate.mts";
 
 /** Normalize spreadsheet header → key used for alias lookup. */
-export function normalizeHeader(raw: unknown): string {
+function normalizeHeader(raw: unknown): string {
   return String(raw ?? "")
     .replace(/^\uFEFF/, "")
     .trim()
@@ -14,7 +14,7 @@ export function normalizeHeader(raw: unknown): string {
 }
 
 /** Map of known header aliases → canonical field key. */
-export function mapHeader(
+function mapHeader(
   raw: unknown,
   aliases: Record<string, string>,
 ): string | null {
