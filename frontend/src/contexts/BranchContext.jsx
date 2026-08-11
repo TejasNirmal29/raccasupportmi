@@ -14,6 +14,7 @@ import React, {
   useState,
 } from "react";
 import { useSelector } from "react-redux";
+import { useLocation } from "react-router-dom";
 import { useGetMyBranchesQuery } from "@redux/api/branchesApi";
 
 const BranchContext = createContext(null);
@@ -22,16 +23,21 @@ const STORAGE_KEY = "raccasupportmi:branch";
 
 export function BranchProvider({ children }) {
   const { token, user } = useSelector((state) => state.auth ?? {});
+  const { pathname } = useLocation();
   const isAuthenticated = Boolean(token && user);
+  const isPublicForm = pathname.startsWith("/forms/");
 
   const { data: response, isLoading, isFetching, refetch } =
-    useGetMyBranchesQuery(undefined, { skip: !isAuthenticated });
+    useGetMyBranchesQuery(undefined, {
+      skip: !isAuthenticated || isPublicForm,
+    });
 
   const meData = response?.data;
   const branches = meData?.branches ?? [];
   const canViewAll = Boolean(meData?.canViewAll);
   const primaryBranchId = meData?.primaryBranchId ?? null;
   const defaultBranchId = meData?.defaultBranchId ?? null;
+  const membershipBranchIds = meData?.membershipBranchIds ?? [];
 
   const [selectedBranchId, setSelectedBranchIdState] = useState(null);
   const [hydrated, setHydrated] = useState(false);
@@ -113,6 +119,7 @@ export function BranchProvider({ children }) {
       canViewAll,
       primaryBranchId,
       defaultBranchId,
+      membershipBranchIds,
       branchQueryParam,
       createBranchId,
       hydrated,
@@ -128,6 +135,7 @@ export function BranchProvider({ children }) {
       canViewAll,
       primaryBranchId,
       defaultBranchId,
+      membershipBranchIds,
       branchQueryParam,
       createBranchId,
       hydrated,
@@ -154,6 +162,7 @@ export function useBranch() {
       canViewAll: false,
       primaryBranchId: null,
       defaultBranchId: null,
+      membershipBranchIds: [],
       branchQueryParam: undefined,
       createBranchId: null,
       hydrated: false,

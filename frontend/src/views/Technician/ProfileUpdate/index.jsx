@@ -106,7 +106,7 @@ export default function TechnicianProfileUpdate() {
       await updateProfile(payload).unwrap();
       notify("success", {
         message: "Profile updated successfully",
-        description: "Redirecting to home...",
+        description: "Your profile has been updated.",
       });
 
       // merge and show updated details locally
@@ -120,8 +120,7 @@ export default function TechnicianProfileUpdate() {
         joinDate: toDateObject(merged.joinDate),
       });
 
-      // navigate after success
-      navigate("/technician/home");
+      navigate("/technician/settings");
     } catch (err) {
       notify("error", {
         message: "Failed to update profile",
@@ -133,9 +132,9 @@ export default function TechnicianProfileUpdate() {
   return (
     <AppLayout>
       <PageShell
-        title="Settings"
-        subtitle="Picture, name, address, contact, and documents"
-        backPath="/"
+        title="My profile"
+        subtitle="Name, address, contact, and documents"
+        backPath="/technician/settings"
       >
         <Form form={form} layout="vertical" onFinish={handleSubmit}>
           <Divider style={{ margin: "12px 0 16px 0" }} />

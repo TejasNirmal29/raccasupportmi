@@ -252,13 +252,13 @@ export default function EditAdmin() {
   return (
     <AppLayout>
       <PageShell
-        title={isOwnProfile ? "Settings" : "Edit Administrator"}
+        title={isOwnProfile ? "My profile" : "Edit Administrator"}
         subtitle={
           isOwnProfile
-            ? "Picture, name, address, contact, email, and documents"
+            ? "Name, contact, and account details"
             : "Modify administrator details"
         }
-        backPath={isOwnProfile ? "/super-admin/home" : "/super-admin/admins"}
+        backPath={isOwnProfile ? "/super-admin/settings" : "/super-admin/admins"}
       >
         <Card>
           <Form form={form} layout="vertical" onFinish={onFinish}>
@@ -329,6 +329,9 @@ export default function EditAdmin() {
                       <Select.Option value="LEVEL_3">Level 3</Select.Option>
                     </Select>
                   </Form.Item>
+                  <Text type="secondary" style={{ fontSize: 12, display: "block", marginTop: -12, marginBottom: 16 }}>
+                    Label only. Access is org role + System Admin, not Level.
+                  </Text>
                 </Col>
               )}
 

@@ -23,6 +23,7 @@ import {
   VendorIdParamDto,
   VendorListQueryDto,
 } from "./dto.mts";
+import { spreadsheetUploadMiddleware } from "@/middlewares/upload.mts";
 
 const router = Router();
 router.use(authMiddleware);
@@ -34,6 +35,19 @@ router.get(
   requireModulePermission(AppModule.VENDORS, "view"),
   validate(VendorListQueryDto, "query"),
   asyncHandler(controller.listVendors),
+);
+
+router.get(
+  "/vendors/template",
+  requireModulePermission(AppModule.VENDORS, "create"),
+  asyncHandler(controller.downloadVendorTemplate),
+);
+
+router.post(
+  "/vendors/upload",
+  requireModulePermission(AppModule.VENDORS, "create"),
+  spreadsheetUploadMiddleware(),
+  asyncHandler(controller.uploadVendorsSheet),
 );
 
 router.post(

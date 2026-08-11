@@ -819,14 +819,6 @@ export type EnumQuotationLineTypeFieldUpdateOperationsInput = {
   set?: $Enums.QuotationLineType
 }
 
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type QuotationLineItemCreateWithoutQuotationInput = {
   id?: string
   sortOrder?: number

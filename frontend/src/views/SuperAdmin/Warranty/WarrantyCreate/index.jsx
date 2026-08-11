@@ -30,8 +30,6 @@ import { useNotifier } from "@components/NotificationProvider";
 import CustomerSearchSelect from "@components/CustomerSearchSelect";
 import { useCreateWarrantyMutation } from "@redux/api/warrantyApi";
 import { useGetProductCategoryOptionsQuery } from "@redux/api/serviceApi";
-import { useBranch } from "@contexts/BranchContext";
-import BranchCreateBanner from "@components/BranchCreateBanner";
 import { computeWarrantyExpiry } from "../warrantyUtils";
 import dayjs from "dayjs";
 
@@ -109,7 +107,6 @@ export default function WarrantyCreate() {
   const navigate = useNavigate();
   const [form] = Form.useForm();
   const notify = useNotifier();
-  const { createBranchId } = useBranch();
 
   const [selectedCustomer, setSelectedCustomer] = useState(null);
 
@@ -164,7 +161,6 @@ export default function WarrantyCreate() {
         subtitle="Create a new product warranty record"
         backPath="/super-admin/warranty"
       >
-        <BranchCreateBanner style={{ marginBottom: 16 }} />
         <Form
           form={form}
           layout="vertical"

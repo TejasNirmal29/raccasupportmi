@@ -132,6 +132,7 @@ export default function useModulePermission() {
           patchUser({
             departmentId: data.departmentId ?? user?.departmentId ?? null,
             orgRoleId: data.orgRoleId ?? user?.orgRoleId ?? null,
+            orgRoleCode: data.orgRoleCode ?? user?.orgRoleCode ?? null,
             orgRoleName: data.orgRoleName ?? user?.orgRoleName ?? null,
             selfScoped: data.selfScoped ?? isTechnician,
             modulePermissions,

@@ -3,6 +3,7 @@ import PDFDocument from "pdfkit";
 import type { IExpenseReport } from "./interface.mts";
 
 interface ExpenseExportRow {
+  "Expense No": string;
   Category: string;
   "Other Category": string | null;
   "Spent At": string;
@@ -14,10 +15,18 @@ interface ExpenseExportRow {
   Status: string;
   "Submitted By": string;
   "Submitted By Type": string;
+  Assignee: string | null;
   "Approval Taken From": string;
   "Approved By": string | null;
   "Approval Date": string | null;
   "Rejection Reason": string | null;
+  "Transaction Tracking ID": string | null;
+  "Paid At": string | null;
+  "Paid Amount": number | null;
+  "Payment Method": string | null;
+  "Payment Note": string | null;
+  "Paid By": string | null;
+  "Close Reason": string | null;
   "Created At": string;
   "Updated At": string;
 }
@@ -49,7 +58,12 @@ class ExpenseExportService {
   }
 
   private flattenExpenseToRow(expense: IExpenseReport): ExpenseExportRow {
+    const assignee =
+      expense.assigneeUser?.name ??
+      expense.assigneeTech?.fullName ??
+      null;
     return {
+      "Expense No": expense.expenseNo,
       Category: expense.category,
       "Other Category": expense.otherCategory,
       "Spent At": new Date(expense.spentAt).toLocaleDateString("en-IN"),
@@ -61,13 +75,21 @@ class ExpenseExportService {
       Status: expense.status,
       "Submitted By": expense.submittedByActorName,
       "Submitted By Type": expense.submittedByActorType,
+      Assignee: assignee,
       "Approval Taken From":
         expense.approvalTakenFromType === "ADMIN"
           ? (expense.approvalTakenFrom?.name ?? "N/A")
           : (expense.approvalTakenFromName ?? "N/A"),
-      "Approved By": expense.approver?.name ?? null,
+      "Approved By": expense.approver?.name ?? expense.approvedByName,
       "Approval Date": this.formatDate(expense.approvedAt),
       "Rejection Reason": expense.rejectionReason,
+      "Transaction Tracking ID": expense.paymentRef,
+      "Paid At": this.formatDate(expense.paidAt),
+      "Paid Amount": expense.paidAmount,
+      "Payment Method": expense.paymentMethod,
+      "Payment Note": expense.paymentNote,
+      "Paid By": expense.paidByName,
+      "Close Reason": expense.closeReason,
       "Created At": this.formatDate(expense.createdAt),
       "Updated At": this.formatDate(expense.updatedAt),
     };
@@ -78,6 +100,7 @@ class ExpenseExportService {
 
     if (rows.length === 0) {
       const emptyRow: ExpenseExportRow = {
+        "Expense No": "",
         Category: "",
         "Other Category": "",
         "Spent At": "",
@@ -89,10 +112,18 @@ class ExpenseExportService {
         Status: "",
         "Submitted By": "",
         "Submitted By Type": "",
+        Assignee: "",
         "Approval Taken From": "",
         "Approved By": "",
         "Approval Date": "",
         "Rejection Reason": "",
+        "Transaction Tracking ID": "",
+        "Paid At": "",
+        "Paid Amount": null,
+        "Payment Method": "",
+        "Payment Note": "",
+        "Paid By": "",
+        "Close Reason": "",
         "Created At": "",
         "Updated At": "",
       };

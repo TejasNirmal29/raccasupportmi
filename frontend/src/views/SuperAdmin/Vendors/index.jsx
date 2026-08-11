@@ -31,6 +31,7 @@ import {
   MoreOutlined,
   StopOutlined,
   CheckCircleOutlined,
+  UploadOutlined,
 } from "@ant-design/icons";
 import { useDebounce } from "use-debounce";
 import { useNavigate } from "react-router-dom";
@@ -40,6 +41,7 @@ import PageShell from "@layouts/PageShell";
 import DataTable from "@components/DataTable";
 import FilterBar from "@components/FilterBar";
 import PageActionBar from "@components/PageActionBar";
+import BulkImportModal from "@components/BulkImportModal";
 import {
   useListVendorsQuery,
   useUpdateVendorMutation,
@@ -64,6 +66,7 @@ export default function VendorsList() {
   const notify = useNotifier();
   const { can, isSystemAdmin } = useModulePermission();
   const canCreate = can(MODULE.VENDORS, "create");
+  const [bulkOpen, setBulkOpen] = useState(false);
 
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebounce(search, 400);
@@ -87,7 +90,7 @@ export default function VendorsList() {
     };
   }, [page, limit, debouncedSearch, statusFilter]);
 
-  const { data: response, isFetching } = useListVendorsQuery(params);
+  const { data: response, isFetching, refetch } = useListVendorsQuery(params);
   const [updateVendor, { isLoading: isUpdating }] = useUpdateVendorMutation();
   const [deleteVendor, { isLoading: isDeleting }] = useDeleteVendorMutation();
 
@@ -393,6 +396,11 @@ export default function VendorsList() {
               Purchase Orders
             </Button>
             {canCreate && (
+              <Button icon={<UploadOutlined />} onClick={() => setBulkOpen(true)}>
+                Bulk upload
+              </Button>
+            )}
+            {canCreate && (
               <Button
                 type="primary"
                 icon={<PlusOutlined />}
@@ -564,6 +572,34 @@ export default function VendorsList() {
           )}
         </Drawer>
       </PageShell>
+
+      <BulkImportModal
+        open={bulkOpen}
+        onClose={() => setBulkOpen(false)}
+        title="Bulk upload vendors"
+        templateUrl="/purchase-orders/vendors/template"
+        uploadUrl="/purchase-orders/vendors/upload"
+        templateFilename="vendor-bulk-template.xlsx"
+        entityLabel="vendors"
+        accent={BRAND}
+        requiredFields={["Vendor Name"]}
+        optionalFields={[
+          "Contact Person",
+          "Phone",
+          "Email",
+          "GST Number",
+          "City",
+          "State",
+          "Address",
+          "PIN Code",
+        ]}
+        tips={[
+          "Fill only tab 1_Fill_Vendors. Vendor code is auto-created.",
+          "Only Vendor Name is required. Keep the blue header row.",
+          "Upload the whole .xlsx — help tabs are ignored automatically.",
+        ]}
+        onSuccess={() => refetch()}
+      />
     </AppLayout>
   );
 }

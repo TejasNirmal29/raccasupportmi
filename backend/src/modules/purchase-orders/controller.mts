@@ -160,6 +160,57 @@ class PurchaseOrderController {
     HttpResponse.created(res, data, "Vendor created");
   };
 
+  downloadVendorTemplate = async (
+    _req: Request,
+    res: Response,
+  ): Promise<void> => {
+    const buffer = await vendorService.buildBulkTemplate();
+    sendDownload(
+      res,
+      buffer,
+      "vendor-bulk-template.xlsx",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+  };
+
+  uploadVendorsSheet = async (req: Request, res: Response): Promise<void> => {
+    const file = (
+      req as AuthRequest & {
+        uploadedSpreadsheet?: { buffer: Buffer; fileName: string };
+      }
+    ).uploadedSpreadsheet;
+    if (!file) {
+      HttpResponse.badRequest(res, "No file uploaded");
+      return;
+    }
+    const result = await vendorService.bulkCreateFromSheet(
+      file.buffer,
+      file.fileName,
+      (req as AuthRequest).user,
+    );
+    if (result.totalCreated === 0) {
+      res.status(200).json({
+        success: false,
+        message: "No vendors could be created",
+        data: result,
+      });
+      return;
+    }
+    if (result.totalFailed > 0) {
+      res.status(207).json({
+        success: true,
+        message: `${result.totalCreated} vendor(s) created, ${result.totalFailed} failed`,
+        data: result,
+      });
+      return;
+    }
+    HttpResponse.created(
+      res,
+      result,
+      `${result.totalCreated} vendor(s) created successfully`,
+    );
+  };
+
   updateVendor = async (req: Request, res: Response): Promise<void> => {
     const { id } = getParsedParams<VendorIdParamDtoType>(req);
     const data = await vendorService.update(

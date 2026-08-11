@@ -67,9 +67,18 @@ let https = axios.create({
   },
 });
 
+function isPublicHrFormRequest(config) {
+  const url = `${config?.url || ""}`;
+  return url.includes("/hr-forms/public");
+}
+
 // request header
 https.interceptors.request.use(
   (config) => {
+    if (isPublicHrFormRequest(config)) {
+      return config;
+    }
+
     const state = store.getState();
     const token = state.auth?.token;
 
@@ -92,7 +101,7 @@ https.interceptors.response.use(
   (error) => {
     const status = error?.response?.status;
 
-    if (status === 401) {
+    if (status === 401 && !isPublicHrFormRequest(error?.config)) {
       localStorage.clear();
       store.dispatch(logout());
       return parseError(error?.response?.data || "Unauthorized");

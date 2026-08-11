@@ -62,3 +62,38 @@ export const UpdateAttendanceDto = z
   });
 
 export type UpdateAttendanceDtoType = z.infer<typeof UpdateAttendanceDto>;
+
+/** Spreadsheet row aliases for bulk attendance import. */
+export const ATTENDANCE_SHEET_ALIASES: Record<string, string> = {
+  techid: "techId",
+  employeeid: "techId",
+  technicianid: "techId",
+  empid: "techId",
+  date: "date",
+  attendancedate: "date",
+  clockin: "clockIn",
+  clockintime: "clockIn",
+  intimetime: "clockIn",
+  in: "clockIn",
+  clockout: "clockOut",
+  clockouttime: "clockOut",
+  out: "clockOut",
+};
+
+export interface BulkAttendanceRowError {
+  index: number;
+  /** 1-based Excel row number when available. */
+  excelRow?: number;
+  techId: string | null;
+  errors: string[];
+}
+
+export interface BulkAttendanceCreateResult {
+  totalSubmitted: number;
+  totalCreated: number;
+  totalUpdated: number;
+  totalFailed: number;
+  created: Array<{ id: string; techId: string; date: string }>;
+  updated: Array<{ id: string; techId: string; date: string }>;
+  failed: BulkAttendanceRowError[];
+}

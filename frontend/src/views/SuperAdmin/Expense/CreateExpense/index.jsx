@@ -4,6 +4,8 @@
 // No primaryColor prop — ExpenseForm has its own default; pass only to override.
 
 import React from "react";
+import { Form } from "antd";
+import { useNavigate } from "react-router-dom";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import ExpenseForm from "@components/ExpenseForm";
@@ -16,16 +18,28 @@ const BRAND = "#1a3a70";
 
 export default function AdminCreateExpense() {
   const notify = useNotifier();
+  const navigate = useNavigate();
   const { createBranchId } = useBranch();
+  const [form] = Form.useForm();
   const [createExpense, { isLoading }] = useCreateExpenseMutation();
 
-  const handleSubmit = async (formData) => {
+  const handleSubmit = async (formData, { asDraft } = {}) => {
     try {
       await createExpense(formData).unwrap();
-      notify("success", {
-        message: "Expense Recorded",
-        description: "Internal expense submitted and is now pending review.",
-      });
+      if (asDraft) {
+        notify("success", {
+          message: "Draft saved",
+          description: "You can open it from the expense list and submit later.",
+        });
+      } else {
+        notify("success", {
+          message: "Expense Recorded",
+          description:
+            "Routed to the first person you selected. System Admin final-approves, then Accounts or SA pay-close.",
+        });
+      }
+      form.resetFields();
+      navigate("/super-admin/expenses");
     } catch (err) {
       notify("error", {
         message: "Submission Failed",
@@ -38,10 +52,13 @@ export default function AdminCreateExpense() {
     <AppLayout>
       <PageShell
         title="Submit Admin Expense"
-        subtitle="Log an internal operational expense with receipts and pre-approval details"
+        subtitle="Choose first reviewer; System Admin gives final approval, then payment"
         backPath="/super-admin/expenses"
       >
         <ExpenseForm
+          form={form}
+          allowDraft
+          cancelPath="/super-admin/expenses"
           onSubmit={handleSubmit}
           loading={isLoading}
           primaryColor={BRAND}

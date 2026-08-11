@@ -8,6 +8,7 @@ import AuthAPI from "@redux/features/auth/api";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import useModulePermission from "@hooks/useModulePermission";
+import { getClockLocation } from "@utils/geolocation";
 
 export default function ManagerHome() {
   const config = NAV_CONFIG.technician;
@@ -21,7 +22,7 @@ export default function ManagerHome() {
 
   const visibleItems = useMemo(() => {
     return config.items.filter((item) => {
-      if (item.key === "end-of-day") return true;
+      if (item.key === "end-of-day" || item.alwaysShow) return true;
       if (item.module && !can(item.module, item.moduleAction || "view")) {
         return false;
       }
@@ -31,12 +32,13 @@ export default function ManagerHome() {
 
   const handleClockOut = useCallback(async () => {
     try {
-      await dispatch(AuthAPI.clockOutTechnician()).unwrap();
+      const location = await getClockLocation();
+      await dispatch(AuthAPI.clockOutTechnician({ location })).unwrap();
       navigate("/auth/logout");
     } catch (error) {
       notify("error", {
         message: "Clock-out failed",
-        description: Helpers.errorHandler(error),
+        description: error?.message || Helpers.errorHandler(error),
       });
     }
   }, [dispatch, navigate, notify]);

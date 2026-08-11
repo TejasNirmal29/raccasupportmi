@@ -662,7 +662,7 @@ export default function QuotationSettingsPage() {
     <QuotationLayout
       title="Quotation Settings"
       subtitle="Company identity, PDF branding, payment details, and quote defaults"
-      backPath="/super-admin/quotations"
+      backPath="/super-admin/settings"
       extra={
         canEdit ? (
           <Button

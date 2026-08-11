@@ -36,7 +36,6 @@ import {
 import { useNotifier } from "@components/NotificationProvider";
 import GstDownloadButton from "@components/GstDownloadButton";
 import WarrantyExportButton from "./ExportButton";
-import { useBranch } from "@contexts/BranchContext";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 import {
   WARRANTY_STATUS_COLORS,
@@ -50,7 +49,6 @@ const BRAND = "var(--brand, #701a40)";
 export default function WarrantyList() {
   const navigate = useNavigate();
   const notify = useNotifier();
-  const { branchQueryParam, membershipError } = useBranch();
   const { can, isSystemAdmin } = useModulePermission();
   const canCreate = can(MODULE.WARRANTY, "create");
   const canEdit = can(MODULE.WARRANTY, "edit");
@@ -69,14 +67,11 @@ export default function WarrantyList() {
       status,
       page,
       limit,
-      branchId: branchQueryParam,
     }),
-    [debouncedSearch, status, page, limit, branchQueryParam],
+    [debouncedSearch, status, page, limit],
   );
 
-  const { data: response, isFetching } = useListWarrantiesQuery(queryParams, {
-    skip: branchQueryParam === undefined || membershipError,
-  });
+  const { data: response, isFetching } = useListWarrantiesQuery(queryParams);
 
   const [deleteWarranty] = useDeleteWarrantyMutation();
   const rows = response?.data?.data || [];
@@ -233,13 +228,11 @@ export default function WarrantyList() {
 
   const emptyList =
     !isFetching &&
-    !membershipError &&
     rows.length === 0 &&
     !hasFilters &&
     (meta?.total ?? 0) === 0;
 
-  const emptyFiltered =
-    !isFetching && !membershipError && rows.length === 0 && hasFilters;
+  const emptyFiltered = !isFetching && rows.length === 0 && hasFilters;
 
   return (
     <AppLayout>
@@ -254,7 +247,6 @@ export default function WarrantyList() {
               filters={{
                 search: debouncedSearch || undefined,
                 status,
-                branchId: branchQueryParam,
               }}
             />
             {canCreate && (
@@ -270,13 +262,7 @@ export default function WarrantyList() {
           </PageActionBar>
         }
       >
-        {membershipError ? (
-          <PageEmpty
-            title="No branch assigned"
-            description="Contact an administrator to get branch access."
-          />
-        ) : (
-          <Flex vertical gap="middle">
+        <Flex vertical gap="middle">
             <FilterBar
               extra={
                 hasFilters ? (
@@ -341,7 +327,7 @@ export default function WarrantyList() {
                   dataSource={rows}
                   columns={columns}
                   meta={meta}
-                  loading={isFetching || branchQueryParam === undefined}
+                  loading={isFetching}
                   rowKey="id"
                   onChange={(p, l) => {
                     setPage(p);
@@ -356,7 +342,6 @@ export default function WarrantyList() {
               </Card>
             )}
           </Flex>
-        )}
       </PageShell>
     </AppLayout>
   );

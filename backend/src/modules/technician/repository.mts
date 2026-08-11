@@ -19,6 +19,7 @@ export const technicianSelect = {
   address: true,
   isActive: true,
   joinDate: true,
+  exitDate: true,
   createdAt: true,
   updatedAt: true,
   quotationCanCreate: true,
@@ -52,9 +53,11 @@ function mapTechnician(
 }
 
 function buildWhere(filters: TechnicianFilters): Prisma.TechnicianWhereInput {
-  const { search, city, isActive, branchId, orgRoleId } = filters;
+  const { search, city, isActive, hasExitDate, branchId, orgRoleId } = filters;
   return {
     ...(isActive !== undefined && { isActive }),
+    ...(hasExitDate === true && { exitDate: { not: null } }),
+    ...(hasExitDate === false && { exitDate: null }),
     ...(city && { city: { contains: city, mode: "insensitive" } }),
     ...(orgRoleId && { orgRoleId }),
     ...(branchId !== undefined && {

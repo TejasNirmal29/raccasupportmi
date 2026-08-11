@@ -34,13 +34,9 @@ export function HomePageShell({
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return items;
-    return items.filter((item) => {
-      const hay = [item.label, item.desc, item.key]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
-      return hay.includes(q);
-    });
+    return items.filter((item) =>
+      [item.label, item.key].filter(Boolean).join(" ").toLowerCase().includes(q),
+    );
   }, [items, search]);
 
   const handleCardClick = (item) => {
@@ -49,7 +45,7 @@ export function HomePageShell({
         title: "End of Day",
         icon: <ExclamationCircleOutlined />,
         content: clockedIn
-          ? "This will clock you out and log you out. Are you sure?"
+          ? "This will clock you out using your GPS location, then log you out. Allow location if asked."
           : "You are not clocked in. Do you still want to log out?",
         okText: clockedIn ? "Clock Out & Logout" : "Logout",
         okButtonProps: { danger: true },
@@ -73,30 +69,34 @@ export function HomePageShell({
     <Flex
       vertical
       align="center"
-      justify="center"
-      className="full-height"
+      justify="flex-start"
+      className="full-height-with-header"
       style={{
         padding: isMobile
-          ? "56px var(--space-4, 16px) 64px"
-          : "var(--space-6, 32px) var(--space-5, 24px) 72px",
+          ? "56px var(--space-4, 16px) 80px"
+          : "var(--space-6, 32px) var(--space-5, 24px) 88px",
         position: "relative",
         boxSizing: "border-box",
         gap: "var(--space-4, 16px)",
+        height: "calc(100dvh - var(--header-height))",
+        maxHeight: "calc(100dvh - var(--header-height))",
+        overflowY: "auto",
       }}
     >
       {contextHolder}
 
-      {/* Top-right: clock status pill */}
+      {/* Top-right: clock status pill — sticky inside home, never over header */}
       {role !== "superadmin" && (
         <div
           style={{
-            position: "absolute",
-            top: isMobile ? 28 : 24,
-            right: isMobile ? 12 : 24,
+            position: "sticky",
+            top: isMobile ? 8 : 12,
+            alignSelf: "flex-end",
             display: "flex",
             alignItems: "center",
             gap: 10,
-            zIndex: 2,
+            zIndex: 1,
+            flexShrink: 0,
           }}
         >
           <Tooltip
@@ -142,7 +142,7 @@ export function HomePageShell({
         style={{
           width: "100%",
           maxWidth: isMobile ? "100%" : 920,
-          marginTop: role !== "superadmin" ? (isMobile ? 28 : 8) : 0,
+          marginTop: 0,
           marginBottom: isMobile ? 4 : 8,
           flexShrink: 0,
         }}
@@ -171,14 +171,8 @@ export function HomePageShell({
         />
       </div>
 
-      {/* Card grid — 4 equal columns, centered */}
       <div
         style={{
-          display: "grid",
-          gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-          gap: isMobile ? 10 : screens.lg ? 24 : 16,
-          justifyContent: "center",
-          alignItems: "stretch",
           width: "100%",
           maxWidth: isMobile ? "100%" : 920,
           margin: isMobile ? "8px auto 24px" : "12px auto 32px",
@@ -188,7 +182,6 @@ export function HomePageShell({
         {filteredItems.length === 0 ? (
           <div
             style={{
-              gridColumn: "1 / -1",
               textAlign: "center",
               padding: "24px 12px",
               color: "rgba(255,255,255,0.85)",
@@ -198,42 +191,37 @@ export function HomePageShell({
             No modules match “{search.trim()}”
           </div>
         ) : (
-          filteredItems.map((item) => (
-            <MenuCard
-              key={item.key}
-              item={item}
-              clockedIn={clockedIn}
-              clockOutLoading={clockOutLoading}
-              onClick={() => handleCardClick(item)}
-            />
-          ))
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+              gap: isMobile ? 10 : screens.lg ? 24 : 16,
+              alignItems: "stretch",
+            }}
+          >
+            {filteredItems.map((item) => (
+              <MenuCard
+                key={item.key}
+                item={item}
+                clockedIn={clockedIn}
+                clockOutLoading={clockOutLoading}
+                onClick={() => handleCardClick(item)}
+              />
+            ))}
+          </div>
         )}
       </div>
 
-      {/* Powered by */}
-      <div
+      <Flex
+        justify="space-between"
+        align="center"
+        wrap="wrap"
+        gap={8}
         style={{
-          position: "absolute",
-          bottom: isMobile ? 20 : 32,
-          right: isMobile ? 12 : 24,
-        }}
-      >
-        <Text style={{ fontSize: 11, color: "rgba(255,255,255,0.65)" }}>
-          Powered by{" "}
-          <span style={{ fontWeight: 600, color: GOLD }}>Racca Infotech</span>
-        </Text>
-      </div>
-
-      {/* Help and Guidance */}
-      <div
-        style={{
-          position: "absolute",
-          bottom: isMobile ? 20 : 32,
-          left: isMobile ? 12 : 24,
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-          maxWidth: "70%",
+          width: "100%",
+          maxWidth: isMobile ? "100%" : 920,
+          marginTop: "auto",
+          paddingTop: 8,
         }}
       >
         <Link
@@ -255,7 +243,11 @@ export function HomePageShell({
         >
           Help & Guidelines
         </Link>
-      </div>
+        <Text style={{ fontSize: 11, color: "rgba(255,255,255,0.65)" }}>
+          Powered by{" "}
+          <span style={{ fontWeight: 600, color: GOLD }}>Racca Infotech</span>
+        </Text>
+      </Flex>
     </Flex>
   );
 }
@@ -434,25 +426,7 @@ function MenuCard({ item, onClick, clockedIn, clockOutLoading }) {
                   ? "Tap to clock out"
                   : "Tap to logout"}
             </Text>
-          ) : (
-            !isMobile &&
-            item.desc && (
-              <Text
-                style={{
-                  fontSize: isCompact ? 11 : 12,
-                  color: "#888",
-                  lineHeight: 1.2,
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
-                  maxWidth: "100%",
-                  textAlign: "center",
-                }}
-              >
-                {item.desc}
-              </Text>
-            )
-          )}
+          ) : null}
         </Flex>
       </Flex>
     </Card>

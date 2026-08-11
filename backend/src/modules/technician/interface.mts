@@ -19,6 +19,7 @@ export interface ITechnician {
   address: string | null;
   isActive: boolean;
   joinDate: Date;
+  exitDate?: Date | null;
   createdAt: Date;
   updatedAt: Date;
   quotationCanCreate: boolean;
@@ -41,6 +42,8 @@ export interface TechnicianFilters {
   search?: string;
   city?: string;
   isActive?: boolean;
+  /** true = exitDate set (retired); false = exitDate null (inactive without exit) */
+  hasExitDate?: boolean;
   orgRoleId?: string;
   /** From resolveBranchFilter — scopes via TechnicianBranch membership. */
   branchId?: string | { in: string[] };

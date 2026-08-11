@@ -10,8 +10,9 @@ class Services {
   static clockInTechnician = (payload) =>
     https.post("/auth/technician/clock-in", payload);
 
-  // Protected clock-out endpoint
-  static clockOutTechnician = () => https.post("/auth/technician/clock-out");
+  // Protected clock-out endpoint (body: { location })
+  static clockOutTechnician = (payload) =>
+    https.post("/auth/technician/clock-out", payload);
 
   static forgotPassword = (payload) =>
     https.post("/auth/forgot-password", payload);

@@ -96,13 +96,56 @@ enum ExpenseCategory {
 }
 
 // Approval workflow lifecycle for expense reports
-// PENDING  = submitted, awaiting Level 2 admin review
-// APPROVED = Level 2 admin confirmed the expense
-// REJECTED = Level 2 admin declined; rejectionReason must be populated at app layer
+// PENDING                 = legacy submitted (migrated to PENDING_BRANCH_HEAD)
+// DRAFT                   = saved, not submitted
+// PENDING_ASSIGNEE        = with current Tech/Admin owner (forward chain)
+// PENDING_PAYMENT         = SA final-approved; awaiting pay-close
+// PAID                    = paid with transaction tracking ID
+// CLOSED                  = System Admin cancel-close
+// Legacy: PENDING / PENDING_BRANCH_HEAD / PENDING_SUPER_ADMIN / QUERY_* / APPROVED / CANCELLED
 enum ExpenseStatus {
   PENDING
+  DRAFT
+  PENDING_BRANCH_HEAD
+  PENDING_SUPER_ADMIN
+  QUERY_RAISED
+  RESUBMITTED
   APPROVED
   REJECTED
+  CANCELLED
+  PENDING_ASSIGNEE
+  PENDING_PAYMENT
+  PAID
+  CLOSED
+}
+
+enum ExpenseQueryTarget {
+  EMPLOYEE
+  BRANCH_HEAD
+}
+
+enum ExpenseAttachmentKind {
+  ORIGINAL
+  ADDITIONAL
+}
+
+enum ExpensePaymentMethod {
+  BANK_TRANSFER
+  UPI
+  CHEQUE
+  CASH
+  OTHER
+}
+
+enum ExpenseAssignmentAction {
+  ASSIGN
+  ACCEPT
+  FORWARD
+  REJECT
+  FINAL_APPROVE
+  SEND_TO_SA
+  PAYMENT_CLOSE
+  CANCEL_CLOSE
 }
 
 // Every significant action in the system gets logged
@@ -149,6 +192,10 @@ enum AuditAction {
   EXPENSE_UPDATED
   EXPENSE_APPROVED
   EXPENSE_REJECTED
+  EXPENSE_QUERY_RAISED
+  EXPENSE_RESUBMITTED
+  EXPENSE_COMMENT_ADDED
+  EXPENSE_DOCUMENT_REQUESTED
   QUOTATION_CREATED
   QUOTATION_UPDATED
   QUOTATION_DELETED
@@ -199,6 +246,21 @@ enum AuditAction {
   LEAVE_REJECTED
   LEAVE_CANCELLED
   PURCHASE_ORDER_RECEIVED
+}
+
+enum HrFormKind {
+  ONBOARDING
+  RETIREMENT
+}
+
+enum HrFormSubmissionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum HrFormAttachmentDirection {
+  HR_RETURN
 }
 
 enum InventorySerialStatus {
@@ -308,6 +370,14 @@ enum NotificationType {
   TICKET_CLOSED
   TICKET_ESCALATION
   TECHNICIAN_ASSIGNED
+  EXPENSE_SUBMITTED
+  EXPENSE_PENDING_APPROVAL
+  EXPENSE_QUERY_RAISED
+  EXPENSE_DOCS_REQUESTED
+  EXPENSE_COMMENT
+  EXPENSE_APPROVED
+  EXPENSE_REJECTED
+  EXPENSE_RESUBMITTED
 }
 
 // Who performed an action — used in audit logs, status history, and ticket close tracking
@@ -397,6 +467,15 @@ model User {
   submittedExpenses     ExpenseReport[] @relation("ExpenseSubmittedByUser")
   approvedExpenses      ExpenseReport[] @relation("ExpenseApprovedBy")
   approvalGivenExpenses ExpenseReport[] @relation("ExpenseApprovalTakenFrom")
+  assignedExpenses      ExpenseReport[] @relation("ExpenseAssigneeUser")
+  paidExpenses          ExpenseReport[] @relation("ExpensePaidBy")
+  closedExpenses        ExpenseReport[] @relation("ExpenseClosedBy")
+  expenseComments       ExpenseComment[] @relation("ExpenseCommentByUser")
+  expenseStatusChanges  ExpenseStatusHistory[] @relation("ExpenseStatusChangedByUser")
+  expenseAttachments    ExpenseAttachment[] @relation("ExpenseAttachmentByUser")
+  expenseAssignmentEventsActor ExpenseAssignmentEvent[] @relation("ExpenseAssignmentActorUser")
+  expenseAssignmentEventsFrom  ExpenseAssignmentEvent[] @relation("ExpenseAssignmentFromUser")
+  expenseAssignmentEventsTo    ExpenseAssignmentEvent[] @relation("ExpenseAssignmentToUser")
   createdPurchaseOrders PurchaseOrder[] @relation("PurchaseOrderCreatedByUser")
   approvedPurchaseOrders PurchaseOrder[] @relation("PurchaseOrderApprovedBy")
   leaveRequests         LeaveRequest[]  @relation("LeaveRequestedByUser")
@@ -404,6 +483,8 @@ model User {
   createdEnquiries      PurchaseEnquiry[] @relation("EnquiryCreatedByUser")
   createdCustomerPos    CustomerPurchaseOrder[] @relation("CustomerPoCreatedByUser")
   permissionOverrides   ActorPermissionOverride[]
+  hrFormReviews         HrFormSubmission[] @relation("HrFormReviewedBy")
+  hrFormAttachments     HrFormAttachment[] @relation("HrFormAttachmentUploadedBy")
 
   @@index([email])
   @@index([phone])
@@ -441,6 +522,7 @@ model Technician {
   mfaBackupCodesJson         String?   // JSON array of bcrypt hashes
   mfaEnabledAt               DateTime?
   joinDate     DateTime  @default(now())
+  exitDate     DateTime? @db.Date
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
@@ -463,16 +545,97 @@ model Technician {
 
   // Expense relation — technicians can submit expenses for their own account
   submittedExpenses ExpenseReport[] @relation("ExpenseSubmittedByTech")
+  assignedExpenses  ExpenseReport[] @relation("ExpenseAssigneeTech")
+  expenseComments   ExpenseComment[] @relation("ExpenseCommentByTech")
+  expenseStatusChanges ExpenseStatusHistory[] @relation("ExpenseStatusChangedByTech")
+  expenseAttachments ExpenseAttachment[] @relation("ExpenseAttachmentByTech")
+  expenseAssignmentEventsActor ExpenseAssignmentEvent[] @relation("ExpenseAssignmentActorTech")
+  expenseAssignmentEventsFrom  ExpenseAssignmentEvent[] @relation("ExpenseAssignmentFromTech")
+  expenseAssignmentEventsTo    ExpenseAssignmentEvent[] @relation("ExpenseAssignmentToTech")
   createdQuotations Quotation[] @relation("QuotationCreatedByTech")
   technicianBranches TechnicianBranch[]
   leaveRequests LeaveRequest[] @relation("LeaveRequestedByTech")
   permissionOverrides ActorPermissionOverride[]
+  hrFormSubmissions HrFormSubmission[]
 
   @@index([email])
   @@index([phone])
   @@index([isActive])
   @@index([orgRoleId])
   @@map("technicians")
+}
+
+// Shareable onboarding / retirement form links + inbound submissions
+model HrFormLink {
+  id        String     @id @default(cuid())
+  kind      HrFormKind @unique
+  token     String     @unique
+  isActive  Boolean    @default(true)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@map("hr_form_links")
+}
+
+model HrFormSubmission {
+  id     String                 @id @default(cuid())
+  kind   HrFormKind
+  status HrFormSubmissionStatus @default(PENDING)
+
+  fullName  String?
+  email     String?
+  phone     String?
+  city      String?
+  address   String?
+  panNumber String?
+  dob       DateTime? @db.Date
+  joinDate  DateTime? @db.Date
+
+  techId          String?
+  technicianId    String?
+  lastWorkingDate DateTime? @db.Date
+  reason          String?
+  remarks         String?
+
+  /// Snapshot of public form-link token at submit (status portal URL stays valid if link is regenerated)
+  formLinkToken       String?
+  publicAccessToken   String?  @unique
+  requestedReturnDocs String[] @default([])
+  returnDocsNote      String?
+
+  reviewedById String?
+  reviewedAt   DateTime?
+  reviewNote   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  technician  Technician?         @relation(fields: [technicianId], references: [id], onDelete: SetNull)
+  reviewedBy  User?               @relation("HrFormReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  attachments HrFormAttachment[]
+
+  @@index([kind, status])
+  @@index([createdAt])
+  @@index([technicianId])
+  @@map("hr_form_submissions")
+}
+
+model HrFormAttachment {
+  id           String                     @id @default(cuid())
+  submissionId String
+  submission   HrFormSubmission           @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  direction    HrFormAttachmentDirection  @default(HR_RETURN)
+  docType      String
+  fileName     String
+  filePath     String
+  mimeType     String?
+  fileSize     Int?
+  uploadedById String?
+  uploadedBy   User?                      @relation("HrFormAttachmentUploadedBy", fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime                   @default(now())
+
+  @@index([submissionId])
+  @@map("hr_form_attachments")
 }
 
 // ─── Branch (company location) ────────────────────────────────────────────────
@@ -549,6 +712,14 @@ model ClockLog {
   clockOut DateTime? // null = technician is still clocked in
   isOpen   Boolean   @default(true) // true = active session; false = clocked out
   date     DateTime  @db.Date // calendar date of the shift (UTC midnight)
+
+  // GPS captured at clock-in / clock-out (required by app; nullable for legacy rows)
+  clockInLat       Float?
+  clockInLng       Float?
+  clockInAccuracy  Float?
+  clockOutLat      Float?
+  clockOutLng      Float?
+  clockOutAccuracy Float?
 
   technician   Technician @relation(fields: [technicianId], references: [id], onDelete: Cascade)
   technicianId String
@@ -1064,6 +1235,8 @@ model TechNotification {
 model ExpenseReport {
   id String @id @default(cuid())
 
+  expenseNo String @unique // e.g. EXP-00001
+
   // Core Fields
   category      ExpenseCategory
   otherCategory String?
@@ -1078,7 +1251,7 @@ model ExpenseReport {
   // Receipts
   receiptUrl String[] @default([])
 
-  // Approval Taken From (Pre-Approval)
+  // Approval Taken From (offline / optional label — routing uses assignee)
   approvalTakenFromType ApprovalTakenFromType
 
   approvalTakenFromId String?
@@ -1086,15 +1259,40 @@ model ExpenseReport {
 
   approvalTakenFromName String?
 
-  // Final Approval (System)
-  status          ExpenseStatus @default(PENDING)
+  // Workflow
+  status          ExpenseStatus @default(DRAFT)
   rejectionReason String?
+  queryTarget     ExpenseQueryTarget?
+  currentLevel    Int               @default(0)
+
+  // Current assignee (exactly one when PENDING_ASSIGNEE)
+  assigneeUserId String?
+  assigneeUser   User?   @relation("ExpenseAssigneeUser", fields: [assigneeUserId], references: [id], onDelete: SetNull)
+  assigneeTechId String?
+  assigneeTech   Technician? @relation("ExpenseAssigneeTech", fields: [assigneeTechId], references: [id], onDelete: SetNull)
 
   approvedById String?
   approvedBy   User?   @relation("ExpenseApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
 
   approvedByName String?
   approvedAt     DateTime?
+
+  // Payment (pay-close)
+  paymentRef     String?
+  paidAt         DateTime?
+  paidAmount     Decimal?             @db.Decimal(10, 2)
+  paymentMethod  ExpensePaymentMethod?
+  paymentNote    String?
+  paidById       String?
+  paidBy         User?                @relation("ExpensePaidBy", fields: [paidById], references: [id], onDelete: SetNull)
+  paidByName     String?
+
+  // System Admin cancel-close
+  closedAt     DateTime?
+  closedById   String?
+  closedBy     User?     @relation("ExpenseClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
+  closedByName String?
+  closeReason  String?
 
   // Submitter
   submittedByUserId String?
@@ -1109,6 +1307,11 @@ model ExpenseReport {
   branchId String
   branch   Branch @relation(fields: [branchId], references: [id], onDelete: Restrict)
 
+  statusHistory     ExpenseStatusHistory[]
+  comments          ExpenseComment[]
+  attachments       ExpenseAttachment[]
+  assignmentEvents  ExpenseAssignmentEvent[]
+
   // Timestamps
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1117,8 +1320,12 @@ model ExpenseReport {
   @@index([status])
   @@index([category])
   @@index([spentAt])
+  @@index([expenseNo])
+  @@index([paymentRef])
   @@index([approvedById])
   @@index([approvalTakenFromId])
+  @@index([assigneeUserId, status])
+  @@index([assigneeTechId, status])
   @@index([submittedByUserId])
   @@index([submittedByTechId])
   @@index([status, createdAt(sort: Desc)])
@@ -1127,6 +1334,92 @@ model ExpenseReport {
   @@index([branchId, createdAt(sort: Desc)])
   @@index([branchId, status, createdAt(sort: Desc)])
   @@map("expense_reports")
+}
+
+model ExpenseAssignmentEvent {
+  id        String                  @id @default(cuid())
+  expenseId String
+  expense   ExpenseReport           @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  action    ExpenseAssignmentAction
+  note      String?
+
+  actorUserId String?
+  actorUser   User?       @relation("ExpenseAssignmentActorUser", fields: [actorUserId], references: [id], onDelete: SetNull)
+  actorTechId String?
+  actorTech   Technician? @relation("ExpenseAssignmentActorTech", fields: [actorTechId], references: [id], onDelete: SetNull)
+  actorName   String?
+
+  fromUserId String?
+  fromUser   User?       @relation("ExpenseAssignmentFromUser", fields: [fromUserId], references: [id], onDelete: SetNull)
+  fromTechId String?
+  fromTech   Technician? @relation("ExpenseAssignmentFromTech", fields: [fromTechId], references: [id], onDelete: SetNull)
+
+  toUserId String?
+  toUser   User?       @relation("ExpenseAssignmentToUser", fields: [toUserId], references: [id], onDelete: SetNull)
+  toTechId String?
+  toTech   Technician? @relation("ExpenseAssignmentToTech", fields: [toTechId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([expenseId, createdAt])
+  @@map("expense_assignment_events")
+}
+
+model ExpenseStatusHistory {
+  id                 String         @id @default(cuid())
+  expenseId          String
+  expense            ExpenseReport  @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  fromStatus         ExpenseStatus?
+  toStatus           ExpenseStatus
+  changedByUserId    String?
+  changedByUser      User?          @relation("ExpenseStatusChangedByUser", fields: [changedByUserId], references: [id], onDelete: SetNull)
+  changedByTechId    String?
+  changedByTech      Technician?    @relation("ExpenseStatusChangedByTech", fields: [changedByTechId], references: [id], onDelete: SetNull)
+  changedByName      String?
+  note               String?
+  createdAt          DateTime       @default(now())
+
+  @@index([expenseId, createdAt])
+  @@map("expense_status_history")
+}
+
+model ExpenseComment {
+  id          String        @id @default(cuid())
+  expenseId   String
+  expense     ExpenseReport @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  userId      String?
+  user        User?         @relation("ExpenseCommentByUser", fields: [userId], references: [id], onDelete: SetNull)
+  techId      String?
+  technician  Technician?   @relation("ExpenseCommentByTech", fields: [techId], references: [id], onDelete: SetNull)
+  authorName  String?
+  authorRole  String?
+  body        String
+  createdAt   DateTime      @default(now())
+  attachments ExpenseAttachment[]
+
+  @@index([expenseId, createdAt])
+  @@map("expense_comments")
+}
+
+model ExpenseAttachment {
+  id               String                @id @default(cuid())
+  expenseId        String
+  expense          ExpenseReport         @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  commentId        String?
+  comment          ExpenseComment?       @relation(fields: [commentId], references: [id], onDelete: SetNull)
+  kind             ExpenseAttachmentKind @default(ORIGINAL)
+  fileName         String
+  filePath         String
+  mimeType         String?
+  fileSize         Int?
+  uploadedByUserId String?
+  uploadedByUser   User?                 @relation("ExpenseAttachmentByUser", fields: [uploadedByUserId], references: [id], onDelete: SetNull)
+  uploadedByTechId String?
+  uploadedByTech   Technician?           @relation("ExpenseAttachmentByTech", fields: [uploadedByTechId], references: [id], onDelete: SetNull)
+  createdAt        DateTime              @default(now())
+
+  @@index([expenseId])
+  @@map("expense_attachments")
 }
 
 // ─── Quotation (Sales) ────────────────────────────────────────────────────────

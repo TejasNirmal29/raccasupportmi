@@ -1,19 +1,6 @@
-// src/modules/customer/bulk/dto.mts
-//
-// Bulk import accepts an array of 1–500 customer objects in a single JSON body.
-// Each row is validated individually so the caller gets per-row error detail
-// instead of a single top-level failure.
-//
-// IMPORTANT — uniqueness rules as of current schema:
-//   • pocPhone  — NOT unique. Multiple customers may share a phone number
-//                 (e.g. branch offices, group companies with one contact).
-//   • pocEmail  — NOT unique. Same reason as above.
-//   • gstNumber — STILL unique (one GST per legal entity). Duplicate GST is
-//                 still rejected both intra-payload and against the DB.
-//
+// Bulk customer import — JSON body or spreadsheet (.xlsx / .csv).
+// Spreadsheet rows use category / customerType **names** (see template).
 import { z } from "zod";
-
-// ─── Reusable field builders ──────────────────────────────────────────────────
 
 const nameField = (label: string) =>
   z
@@ -22,12 +9,10 @@ const nameField = (label: string) =>
     .max(100)
     .trim();
 
-// Validates format only — uniqueness is NOT enforced (schema has no @unique)
 const phoneField = z
   .string()
   .regex(/^[6-9]\d{9}$/, "Must be a valid 10-digit Indian mobile number");
 
-// Validates format only — uniqueness is NOT enforced (schema has no @unique)
 const emailField = z.string().email("Invalid email").toLowerCase().trim();
 
 const gstNumberField = z
@@ -48,7 +33,7 @@ const gmapLinkField = z
     "Must be a Google Maps link",
   );
 
-// ─── Single row schema ────────────────────────────────────────────────────────
+/** Internal create shape (after name → id resolution for sheet uploads). */
 export const BulkCustomerRowSchema = z.object({
   companyName: nameField("Company name"),
   pocName: nameField("POC name"),
@@ -57,7 +42,7 @@ export const BulkCustomerRowSchema = z.object({
   city: nameField("City"),
   address: z.string().min(2).max(300).trim().optional(),
   gmapLink: gmapLinkField.optional(),
-  gstNumber: gstNumberField.optional(), // still unique in DB — duplicate rejected in service
+  gstNumber: gstNumberField.optional(),
   categoryId: z.string().cuid("Invalid category ID"),
   customerTypeId: z.string().cuid("Invalid customer type ID"),
   productCategoryIds: z
@@ -67,7 +52,21 @@ export const BulkCustomerRowSchema = z.object({
 
 export type BulkCustomerRowType = z.infer<typeof BulkCustomerRowSchema>;
 
-// ─── Bulk payload schema ──────────────────────────────────────────────────────
+/** Spreadsheet / template row — minimum required + a few optional fields. */
+export const BulkCustomerSheetRowSchema = z.object({
+  companyName: nameField("Company name"),
+  pocName: nameField("POC name"),
+  pocPhone: phoneField,
+  pocEmail: emailField,
+  city: nameField("City"),
+  category: nameField("Category"),
+  customerType: nameField("Customer type"),
+  address: z.string().min(2).max(300).trim().optional(),
+  gstNumber: gstNumberField.optional(),
+});
+
+export type BulkCustomerSheetRowType = z.infer<typeof BulkCustomerSheetRowSchema>;
+
 export const BulkCreateCustomerDto = z.object({
   customers: z
     .array(z.unknown())
@@ -77,12 +76,43 @@ export const BulkCreateCustomerDto = z.object({
 
 export type BulkCreateCustomerDtoType = z.infer<typeof BulkCreateCustomerDto>;
 
-// ─── Response shapes ──────────────────────────────────────────────────────────
+export const CUSTOMER_SHEET_ALIASES: Record<string, string> = {
+  companyname: "companyName",
+  company: "companyName",
+  companynamecompany: "companyName",
+  companynameregistered: "companyName",
+  pocname: "pocName",
+  contactname: "pocName",
+  contactperson: "pocName",
+  contactpersonname: "pocName",
+  pointofcontact: "pocName",
+  pocphone: "pocPhone",
+  phone: "pocPhone",
+  mobile: "pocPhone",
+  mobilenumber: "pocPhone",
+  contactphone: "pocPhone",
+  phonenumber: "pocPhone",
+  pocemail: "pocEmail",
+  email: "pocEmail",
+  contactemail: "pocEmail",
+  emailaddress: "pocEmail",
+  city: "city",
+  category: "category",
+  categoryname: "category",
+  customercategory: "category",
+  customertype: "customerType",
+  type: "customerType",
+  customertypename: "customerType",
+  address: "address",
+  gstnumber: "gstNumber",
+  gst: "gstNumber",
+  gstin: "gstNumber",
+};
 
 export interface BulkRowError {
-  /** 0-based index in the submitted array */
   index: number;
-  /** companyName from the raw payload (best-effort, may be missing) */
+  /** 1-based Excel row number when available. */
+  excelRow?: number;
   company: string | null;
   errors: string[];
 }

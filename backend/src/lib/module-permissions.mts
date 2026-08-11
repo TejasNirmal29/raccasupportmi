@@ -951,14 +951,14 @@ export async function loadPermissionsForActor(
   if (actor.role === "TECHNICIAN") {
     return (await resolveTechnicianPermissions(actor.id)).grants;
   }
-  return emptyMap();
-}
+    return emptyMap();
+  }
 
 export async function loadResolvedForActor(
   actor: JWTPayload,
 ): Promise<ResolvedPermissions> {
   if (actor.role === "SUPER_ADMIN") {
-    if (actor.isSystemAdmin) {
+  if (actor.isSystemAdmin) {
       return {
         grants: fullPermissionsMap(),
         orgRoleId: null,

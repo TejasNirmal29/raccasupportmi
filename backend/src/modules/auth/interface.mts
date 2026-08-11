@@ -68,6 +68,8 @@ export interface TechnicianClockLogResult {
   id: string;
   clockIn: Date;
   date: Date;
+  /** True when a new open clock log was created for today (IST). */
+  created?: boolean;
 }
 
 export interface LoginResult {

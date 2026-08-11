@@ -46,8 +46,12 @@ const ENTITY_PATHS = {
   SUPER_ADMIN: {
     Ticket: (id) => `/super-admin/all-calls/${id}`,
     Enquiry: (id) => `/super-admin/enquiry/${id}`,
+    ExpenseReport: (id) => `/super-admin/expenses/${id}`,
   },
-  TECHNICIAN: { Ticket: (id) => `/technician/all-calls/${id}` },
+  TECHNICIAN: {
+    Ticket: (id) => `/technician/all-calls/${id}`,
+    ExpenseReport: (id) => `/technician/expenses/${id}`,
+  },
 };
 function getEntityPath(role, entityType, entityId) {
   if (!entityId || !entityType) return null;
@@ -79,6 +83,70 @@ const BASE_META = {
     tagColor: "#3C3489",
     label: "Assigned",
     icon: <UserOutlined />,
+  },
+  EXPENSE_SUBMITTED: {
+    color: "#0F766E",
+    bg: "#CCFBF1",
+    tagBg: "#99F6E4",
+    tagColor: "#115E59",
+    label: "Expense",
+    icon: <PlusCircleOutlined />,
+  },
+  EXPENSE_PENDING_APPROVAL: {
+    color: "#1D4ED8",
+    bg: "#DBEAFE",
+    tagBg: "#BFDBFE",
+    tagColor: "#1E3A8A",
+    label: "Expense review",
+    icon: <ClockCircleOutlined />,
+  },
+  EXPENSE_QUERY_RAISED: {
+    color: "#C2410C",
+    bg: "#FFEDD5",
+    tagBg: "#FED7AA",
+    tagColor: "#9A3412",
+    label: "Expense query",
+    icon: <WarningOutlined />,
+  },
+  EXPENSE_DOCS_REQUESTED: {
+    color: "#B45309",
+    bg: "#FEF3C7",
+    tagBg: "#FDE68A",
+    tagColor: "#92400E",
+    label: "Docs needed",
+    icon: <WarningOutlined />,
+  },
+  EXPENSE_COMMENT: {
+    color: "#4338CA",
+    bg: "#E0E7FF",
+    tagBg: "#C7D2FE",
+    tagColor: "#312E81",
+    label: "Expense message",
+    icon: <UserOutlined />,
+  },
+  EXPENSE_APPROVED: {
+    color: "#15803D",
+    bg: "#DCFCE7",
+    tagBg: "#BBF7D0",
+    tagColor: "#166534",
+    label: "Expense approved",
+    icon: <CheckOutlined />,
+  },
+  EXPENSE_REJECTED: {
+    color: "#B91C1C",
+    bg: "#FEE2E2",
+    tagBg: "#FECACA",
+    tagColor: "#991B1B",
+    label: "Expense rejected",
+    icon: <WarningOutlined />,
+  },
+  EXPENSE_RESUBMITTED: {
+    color: "#0369A1",
+    bg: "#E0F2FE",
+    tagBg: "#BAE6FD",
+    tagColor: "#0C4A6E",
+    label: "Expense resubmitted",
+    icon: <ClockCircleOutlined />,
   },
 };
 function getTypeMeta(type, title = "") {

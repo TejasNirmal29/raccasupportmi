@@ -8,6 +8,7 @@ import {
   getTechnicianPrimaryBranchId,
 } from "@/lib/branch-scope.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
+import { istTodayUtcMidnight } from "@/utils/istDate.mts";
 
 const authUserSelect = {
   id: true,
@@ -265,8 +266,13 @@ class AuthRepository {
 
   async upsertTodayClockLog(
     technicianId: string,
+    location: {
+      latitude: number;
+      longitude: number;
+      accuracy?: number | null;
+    },
   ): Promise<TechnicianClockLogResult> {
-    const today = new Date(new Date().toISOString().slice(0, 10));
+    const today = istTodayUtcMidnight();
     const branchId = await getTechnicianPrimaryBranchId(technicianId);
     if (!branchId) {
       throw new AppError(
@@ -274,36 +280,73 @@ class AuthRepository {
         400,
       );
     }
-    return prisma.clockLog.upsert({
+
+    // Block a second open session (e.g. after IST midnight while yesterday is still open).
+    const openAny = await this.findOpenClockLog(technicianId);
+    if (openAny) {
+      return { ...openAny, created: false };
+    }
+
+    const existingToday = await prisma.clockLog.findUnique({
       where: { technicianId_date: { technicianId, date: today } },
-      update: {},
-      create: {
+      select: { id: true, clockIn: true, date: true, clockOut: true },
+    });
+
+    if (existingToday) {
+      // Already have a row for today (usually already clocked out) — do not overwrite.
+      return {
+        id: existingToday.id,
+        clockIn: existingToday.clockIn,
+        date: existingToday.date,
+        created: false,
+      };
+    }
+
+    const created = await prisma.clockLog.create({
+      data: {
         technicianId,
         date: today,
         clockIn: new Date(),
         isOpen: true,
         branchId,
+        clockInLat: location.latitude,
+        clockInLng: location.longitude,
+        clockInAccuracy: location.accuracy ?? null,
       },
       select: { id: true, clockIn: true, date: true },
     });
+
+    return { ...created, created: true };
   }
 
-  async findOpenClockLogForToday(
+  /** Any still-open clock session for this technician (not limited to IST today). */
+  async findOpenClockLog(
     technicianId: string,
   ): Promise<{ id: string; clockIn: Date; date: Date } | null> {
-    const today = new Date(new Date().toISOString().slice(0, 10));
     return prisma.clockLog.findFirst({
-      where: { technicianId, date: today, clockOut: null },
+      where: { technicianId, clockOut: null, isOpen: true },
+      orderBy: { date: "desc" },
       select: { id: true, clockIn: true, date: true },
     });
   }
 
   async setClockOut(
     clockLogId: string,
+    location: {
+      latitude: number;
+      longitude: number;
+      accuracy?: number | null;
+    },
   ): Promise<{ clockIn: Date; clockOut: Date }> {
     return prisma.clockLog.update({
       where: { id: clockLogId },
-      data: { clockOut: new Date(), isOpen: false },
+      data: {
+        clockOut: new Date(),
+        isOpen: false,
+        clockOutLat: location.latitude,
+        clockOutLng: location.longitude,
+        clockOutAccuracy: location.accuracy ?? null,
+      },
       select: { clockIn: true, clockOut: true },
     }) as Promise<{ clockIn: Date; clockOut: Date }>;
   }

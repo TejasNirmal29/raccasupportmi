@@ -10,7 +10,7 @@ import {
   SwapOutlined,
   AuditOutlined,
 } from "@ant-design/icons";
-import { PlusOutlined, SettingOutlined } from "@ant-design/icons";
+import { PlusOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 import {
@@ -112,11 +112,6 @@ export default function QuotationDashboard() {
         kpiStrip={!statsLoading ? kpiRow : null}
         extra={
           <Flex gap={8} wrap="wrap">
-            {perms.isSystemAdmin && (
-              <Button icon={<SettingOutlined />} onClick={() => navigate("/super-admin/quotations/settings")}>
-                Settings
-              </Button>
-            )}
             {perms.canCreate && (
               <Button
                 type="primary"

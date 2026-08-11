@@ -21,6 +21,7 @@ import {
   ClearOutlined,
   PhoneOutlined,
   UserOutlined,
+  UploadOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { useDebounce } from "use-debounce";
@@ -29,6 +30,7 @@ import PageShell from "@layouts/PageShell";
 import DataTable from "@components/DataTable";
 import FilterBar from "@components/FilterBar";
 import PageActionBar from "@components/PageActionBar";
+import BulkImportModal from "@components/BulkImportModal";
 import ExportButton from "./ExportButton";
 import {
   useListCustomersQuery,
@@ -39,7 +41,6 @@ import {
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import GstDownloadButton from "@components/GstDownloadButton";
-import { useBranch } from "@contexts/BranchContext";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 
 const { Text } = Typography;
@@ -50,6 +51,7 @@ export default function CustomerList() {
   const notify = useNotifier();
   const { can, isSystemAdmin } = useModulePermission();
   const canCreate = can(MODULE.CUSTOMERS, "create");
+  const [bulkOpen, setBulkOpen] = useState(false);
 
   const [filters, setFilters] = useState({
     search: "",
@@ -59,7 +61,6 @@ export default function CustomerList() {
   const [debouncedSearch] = useDebounce(filters.search, 500);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
-  const { branchQueryParam, membershipError } = useBranch();
 
   const { data: catRes } = useGetCustomerCategoryOptionsQuery();
   const { data: typeRes } = useGetCustomerTypeOptionsQuery();
@@ -68,24 +69,14 @@ export default function CustomerList() {
     () => ({
       page,
       limit,
-      branchId: branchQueryParam,
       ...(debouncedSearch && { search: debouncedSearch }),
       ...(filters.categoryId && { categoryId: filters.categoryId }),
       ...(filters.customerTypeId && { customerTypeId: filters.customerTypeId }),
     }),
-    [
-      page,
-      limit,
-      branchQueryParam,
-      debouncedSearch,
-      filters.categoryId,
-      filters.customerTypeId,
-    ],
+    [page, limit, debouncedSearch, filters.categoryId, filters.customerTypeId],
   );
 
-  const { data: response, isFetching } = useListCustomersQuery(queryParams, {
-    skip: branchQueryParam === undefined || membershipError,
-  });
+  const { data: response, isFetching, refetch } = useListCustomersQuery(queryParams);
 
   const [deleteCustomer, { isLoading: isDeleting }] =
     useDeleteCustomerMutation();
@@ -367,6 +358,11 @@ export default function CustomerList() {
               }}
             />
             {canCreate && (
+              <Button icon={<UploadOutlined />} onClick={() => setBulkOpen(true)}>
+                Bulk upload
+              </Button>
+            )}
+            {canCreate && (
               <Button
                 type="primary"
                 icon={<PlusOutlined />}
@@ -450,6 +446,33 @@ export default function CustomerList() {
           </Card>
         </Flex>
       </PageShell>
+
+      <BulkImportModal
+        open={bulkOpen}
+        onClose={() => setBulkOpen(false)}
+        title="Bulk upload customers"
+        templateUrl="/bulkCustomers/template"
+        uploadUrl="/bulkCustomers/upload"
+        templateFilename="customer-bulk-template.xlsx"
+        entityLabel="customers"
+        accent={PRIMARY_COLOR}
+        requiredFields={[
+          "Company Name",
+          "Contact Person",
+          "Phone",
+          "Email",
+          "City",
+          "Category",
+          "Customer Type",
+        ]}
+        optionalFields={["Address", "GST Number"]}
+        tips={[
+          "Fill only tab 1_Fill_Customers. Use Category / Customer Type dropdowns.",
+          "Phone: 10 digits starting with 6–9. Keep the blue header row.",
+          "Upload the whole .xlsx — other tabs are lists/help only.",
+        ]}
+        onSuccess={() => refetch()}
+      />
     </AppLayout>
   );
 }

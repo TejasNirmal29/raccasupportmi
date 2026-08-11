@@ -10,7 +10,7 @@ export default function SuperAdminHome() {
 
   const visibleItems = useMemo(() => {
     return config.items.filter((item) => {
-      if (item.key === "super-admin" && !isSystemAdmin) return false;
+      if (item.alwaysShow) return true;
       if (item.systemAdminOnly && !isSystemAdmin) return false;
       if (item.module && !can(item.module, item.moduleAction || "view")) {
         return false;

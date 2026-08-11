@@ -19,6 +19,14 @@ const technicianExpenseRoutes = [
     moduleAction: "create",
   },
   {
+    path: "/technician/expenses/:id/edit",
+    component: lazy(() => import("@views/Technician/Expense/EditExpense")),
+    protected: true,
+    role: Constants.Role.TECHNICIAN,
+    module: "EXPENSES",
+    moduleAction: "view",
+  },
+  {
     path: "/technician/expenses/:id",
     component: lazy(() => import("@views/Technician/Expense/Technicianexpenseview")),
     protected: true,

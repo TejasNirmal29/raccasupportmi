@@ -27,6 +27,14 @@ const expenseRoutes = [
     moduleAction: "create",
   },
   {
+    path: "/super-admin/expenses/:id/edit",
+    component: lazy(() => import("@views/SuperAdmin/Expense/EditExpense")),
+    protected: true,
+    role: Constants.Role.SUPER_ADMIN,
+    module: "EXPENSES",
+    moduleAction: "view",
+  },
+  {
     path: "/super-admin/expenses/:id",
     component: lazy(() => import("@views/SuperAdmin/Expense/ExpenseDetail")),
     protected: true,

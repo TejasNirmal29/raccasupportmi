@@ -6,6 +6,26 @@ export const LoginDto = z.object({
 });
 export type LoginDtoType = z.infer<typeof LoginDto>;
 
+/** GPS fix from the device at clock-in / clock-out. */
+export const ClockLocationDto = z.object({
+  latitude: z.coerce.number().min(-90).max(90),
+  longitude: z.coerce.number().min(-180).max(180),
+  accuracy: z.coerce.number().min(0).max(50_000).optional().nullable(),
+});
+export type ClockLocationDtoType = z.infer<typeof ClockLocationDto>;
+
+/** Express Clock In — credentials + current GPS location (required). */
+export const ClockInDto = LoginDto.extend({
+  location: ClockLocationDto,
+});
+export type ClockInDtoType = z.infer<typeof ClockInDto>;
+
+/** Clock Out — GPS location required. */
+export const ClockOutDto = z.object({
+  location: ClockLocationDto,
+});
+export type ClockOutDtoType = z.infer<typeof ClockOutDto>;
+
 export const ForgotPasswordDto = z.object({
   email: z.string().email("Invalid email").toLowerCase().trim(),
 });
@@ -45,6 +65,8 @@ export const MfaVerifyDto = z.object({
     .min(6)
     .max(16)
     .regex(/^[A-Za-z0-9\s-]+$/, "Invalid code"),
+  /** Required when completing a clock_in MFA challenge. */
+  location: ClockLocationDto.optional(),
 });
 export type MfaVerifyDtoType = z.infer<typeof MfaVerifyDto>;
 

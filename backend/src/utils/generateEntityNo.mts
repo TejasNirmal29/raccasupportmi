@@ -15,6 +15,7 @@ const QUOTATION_COUNTER_LOCK = 2001;
 const PURCHASE_ORDER_COUNTER_LOCK = 2003;
 const VENDOR_COUNTER_LOCK = 2004;
 const ENQUIRY_COUNTER_LOCK = 2005;
+const EXPENSE_COUNTER_LOCK = 2006;
 
 // ── Ticket number ─────────────────────────────────────────────────────────────
 
@@ -78,4 +79,11 @@ export async function generateEnquiryNo(
 ): Promise<string> {
   const n = await nextIdCounter(tx, "ENQ", ENQUIRY_COUNTER_LOCK);
   return `ENQ-${String(n).padStart(4, "0")}`;
+}
+
+export async function generateExpenseNo(
+  tx: Prisma.TransactionClient,
+): Promise<string> {
+  const n = await nextIdCounter(tx, "EXP", EXPENSE_COUNTER_LOCK);
+  return `EXP-${String(n).padStart(5, "0")}`;
 }

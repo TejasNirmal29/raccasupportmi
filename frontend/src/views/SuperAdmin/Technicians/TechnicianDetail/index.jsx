@@ -72,7 +72,13 @@ export default function TechnicianDetails() {
       children: (
         <Badge
           status={tech?.isActive ? "success" : "error"}
-          text={tech?.isActive ? "Active Account" : "Inactive"}
+          text={
+            tech?.isActive
+              ? "Active Account"
+              : tech?.exitDate
+                ? "Retired"
+                : "Inactive"
+          }
         />
       ),
     },
@@ -142,6 +148,13 @@ export default function TechnicianDetails() {
         : "—",
     },
     {
+      key: "exitDate",
+      label: "Last working day",
+      children: tech?.exitDate
+        ? dayjs(tech.exitDate).format("DD MMMM YYYY")
+        : "—",
+    },
+    {
       key: "9",
       label: "Date of Birth",
       children: tech?.dob ? dayjs(tech.dob).format("DD MMMM YYYY") : "—",
@@ -164,7 +177,7 @@ export default function TechnicianDetails() {
       <PageShell
         title="Technician Profile"
         subtitle="Comprehensive view of service staff details"
-        backPath="/super-admin/technicians"
+        backPath="/super-admin/technicians?tab=current"
         extra={[
           <Button
             key="edit"

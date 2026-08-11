@@ -16,7 +16,6 @@ import {
   SearchOutlined,
   PlusOutlined,
   MoreOutlined,
-  SettingOutlined,
   FilterFilled,
   ClearOutlined,
 } from "@ant-design/icons";
@@ -459,14 +458,6 @@ export default function QuotationList() {
       }
       extra={
         <PageActionBar>
-          {perms.isSystemAdmin && (
-            <Button
-              icon={<SettingOutlined />}
-              onClick={() => navigate(`${base}/settings`)}
-            >
-              Settings
-            </Button>
-          )}
           {perms.canCreate && (
             <Button
               type="primary"

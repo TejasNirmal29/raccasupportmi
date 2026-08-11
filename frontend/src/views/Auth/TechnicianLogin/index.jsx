@@ -6,6 +6,7 @@ import {
   UserOutlined,
   LockOutlined,
   ClockCircleOutlined,
+  EnvironmentOutlined,
 } from "@ant-design/icons";
 import Constant from "@constants";
 import Logo from "@components/Logo";
@@ -13,6 +14,7 @@ import MfaChallengeForm from "@components/MfaChallengeForm";
 import AuthAPI from "@redux/features/auth/api";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
+import { getClockLocation } from "@utils/geolocation";
 
 const { Text, Title } = Typography;
 
@@ -30,6 +32,7 @@ export default function TechnicianLogin() {
   const [clockInLoading, setClockInLoading] = useState(false);
   const [mfaToken, setMfaToken] = useState(null);
   const [mfaAction, setMfaAction] = useState(null); // login | clockin
+  const [pendingLocation, setPendingLocation] = useState(null);
   const [mfaVerifying, setMfaVerifying] = useState(false);
 
   const { token, user } = useSelector((state) => state.auth);
@@ -54,6 +57,7 @@ export default function TechnicianLogin() {
         if (res?.data?.mfaRequired) {
           setMfaToken(res.data.mfaToken);
           setMfaAction("login");
+          setPendingLocation(null);
           return;
         }
         notify("success", {
@@ -62,15 +66,19 @@ export default function TechnicianLogin() {
         });
       } else {
         setClockInLoading(true);
-        const res = await dispatch(AuthAPI.clockInTechnician(values)).unwrap();
+        const location = await getClockLocation();
+        const res = await dispatch(
+          AuthAPI.clockInTechnician({ ...values, location }),
+        ).unwrap();
         if (res?.data?.mfaRequired) {
           setMfaToken(res.data.mfaToken);
           setMfaAction("clockin");
+          setPendingLocation(location);
           return;
         }
         notify("success", {
           message: "Shift Started",
-          description: "Clock-in successful",
+          description: "Clock-in recorded with your location",
         });
       }
 
@@ -79,7 +87,7 @@ export default function TechnicianLogin() {
       if (!err.errorFields) {
         notify("error", {
           message: actionType === "login" ? "Login Failed" : "Clock-in Failed",
-          description: Helpers.errorHandler(err),
+          description: err?.message || Helpers.errorHandler(err),
         });
       }
     } finally {
@@ -91,23 +99,32 @@ export default function TechnicianLogin() {
   const onMfaVerify = async (code) => {
     setMfaVerifying(true);
     try {
+      let location = pendingLocation;
+      if (mfaAction === "clockin" && !location) {
+        location = await getClockLocation();
+      }
       const res = await dispatch(
-        AuthAPI.verifyMfa({ mfaToken, code }),
+        AuthAPI.verifyMfa({
+          mfaToken,
+          code,
+          ...(mfaAction === "clockin" ? { location } : {}),
+        }),
       ).unwrap();
       notify("success", {
         message: mfaAction === "clockin" ? "Shift Started" : "Login Successful",
         description:
           mfaAction === "clockin"
-            ? "Clock-in successful"
+            ? "Clock-in recorded with your location"
             : res?.data?.greeting || "Welcome to the portal",
       });
       setMfaToken(null);
       setMfaAction(null);
+      setPendingLocation(null);
       navigate("/technician/home");
     } catch (err) {
       notify("error", {
         message: "Verification failed",
-        description: Helpers.errorHandler(err),
+        description: err?.message || Helpers.errorHandler(err),
       });
     } finally {
       setMfaVerifying(false);
@@ -142,6 +159,7 @@ export default function TechnicianLogin() {
             onBack={() => {
               setMfaToken(null);
               setMfaAction(null);
+              setPendingLocation(null);
             }}
           />
         ) : (
@@ -247,6 +265,12 @@ export default function TechnicianLogin() {
                 >
                   Express Clock In
                 </Button>
+                <Text
+                  type="secondary"
+                  style={{ fontSize: 11, textAlign: "center" }}
+                >
+                  <EnvironmentOutlined /> Uses your GPS location
+                </Text>
               </Flex>
 
               <Flex justify="center" style={{ marginTop: 24 }}>

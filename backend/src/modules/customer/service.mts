@@ -19,12 +19,6 @@ import type {
 } from "./dto.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 import { AuditAction, ActorType } from "@prisma/client.ts";
-import {
-  assertUserCanAccessBranch,
-  canViewAllBranches,
-  resolveCreateBranchId,
-  resolveHomeBranchFilter,
-} from "@/lib/branch-scope.mts";
 
 /** Only accept GST image paths written under the customers upload tree. */
 function sanitizeGstImageUrl(
@@ -71,17 +65,6 @@ class CustomerService {
     return customer;
   }
 
-  private async assertCanAccessCustomer(
-    customer: ICustomer,
-    actor: JWTPayload,
-  ): Promise<void> {
-    if (await canViewAllBranches(actor)) return;
-    if (!customer.homeBranchId) {
-      throw new AppError("You do not have access to this customer", 403);
-    }
-    await assertUserCanAccessBranch(actor, customer.homeBranchId);
-  }
-
   private async ensureCategoryExists(categoryId: string): Promise<string> {
     const cat = await prisma.customerCategory.findUnique({
       where: { id: categoryId },
@@ -115,12 +98,8 @@ class CustomerService {
   // ─── List ─────────────────────────────────────────────────────────────────
   async getAllCustomers(
     query: CustomerListQueryDtoType,
-    actor: JWTPayload,
+    _actor: JWTPayload,
   ): Promise<PaginatedCustomers> {
-    const homeBranchFilter = await resolveHomeBranchFilter(
-      actor,
-      query.branchId,
-    );
     return customerRepository.findAll({
       page: query.page,
       limit: query.limit,
@@ -129,23 +108,18 @@ class CustomerService {
       categoryId: query.categoryId,
       customerTypeId: query.customerTypeId,
       isActive: query.isActive,
-      // ADD:
       pocPhone: query.pocPhone,
       pocEmail: query.pocEmail,
       gstNumber: query.gstNumber,
-      homeBranchFilter,
     });
   }
 
-  async getCustomerOptions(actor: JWTPayload): Promise<CustomerOption[]> {
-    const homeBranchFilter = await resolveHomeBranchFilter(actor);
-    return customerRepository.findOptions(homeBranchFilter);
+  async getCustomerOptions(_actor: JWTPayload): Promise<CustomerOption[]> {
+    return customerRepository.findOptions();
   }
 
-  async getCustomerById(id: string, actor: JWTPayload): Promise<ICustomer> {
-    const customer = await this.ensureExists(id);
-    await this.assertCanAccessCustomer(customer, actor);
-    return customer;
+  async getCustomerById(id: string, _actor?: JWTPayload): Promise<ICustomer> {
+    return this.ensureExists(id);
   }
 
   // ─── Create ──────────────────────────────────────────────────────────────
@@ -163,24 +137,6 @@ class CustomerService {
       ? (dto.productCategoryIds ?? [])
       : [];
 
-    let homeBranchId: string | null | undefined;
-    if (dto.homeBranchId !== undefined) {
-      if (dto.homeBranchId) {
-        await assertUserCanAccessBranch(actor, dto.homeBranchId);
-        homeBranchId = dto.homeBranchId;
-      } else {
-        if (!(await canViewAllBranches(actor))) {
-          throw new AppError(
-            "Clearing home branch requires view-all branch access",
-            403,
-          );
-        }
-        homeBranchId = null;
-      }
-    } else {
-      homeBranchId = await resolveCreateBranchId(actor, null);
-    }
-
     const customer = await customerRepository.create({
       customerId,
       companyName: dto.companyName,
@@ -195,7 +151,7 @@ class CustomerService {
       categoryId: dto.categoryId,
       customerTypeId: dto.customerTypeId,
       productCategoryIds,
-      homeBranchId,
+      homeBranchId: null,
       isActive: dto.isActive ?? true,
     });
 
@@ -225,7 +181,6 @@ class CustomerService {
     ip?: string,
   ): Promise<ICustomer> {
     const existing = await this.ensureExists(id);
-    await this.assertCanAccessCustomer(existing, actor);
 
     if (dto.categoryId) await this.ensureCategoryExists(dto.categoryId);
 
@@ -263,17 +218,6 @@ class CustomerService {
       !!existing.gstImageUrl &&
       nextGstImageUrl !== existing.gstImageUrl;
 
-    if (dto.homeBranchId !== undefined) {
-      if (dto.homeBranchId) {
-        await assertUserCanAccessBranch(actor, dto.homeBranchId);
-      } else if (!(await canViewAllBranches(actor))) {
-        throw new AppError(
-          "Clearing home branch requires view-all branch access",
-          403,
-        );
-      }
-    }
-
     const updated = await customerRepository.update(id, {
       companyName: dto.companyName,
       pocName: dto.pocName,
@@ -289,9 +233,6 @@ class CustomerService {
       categoryId: dto.categoryId,
       customerTypeId: dto.customerTypeId,
       productCategoryIds,
-      ...(dto.homeBranchId !== undefined
-        ? { homeBranchId: dto.homeBranchId }
-        : {}),
     });
 
     if (gstFileWillChange) deleteGstFile(existing.gstImageUrl!);
@@ -354,12 +295,8 @@ class CustomerService {
   // ─── Export all customers ────────────────────────────────────────────────────
   async exportAllCustomers(
     filters: Omit<CustomerFilters, "page" | "limit"> | undefined,
-    actor: JWTPayload,
+    _actor: JWTPayload,
   ): Promise<ICustomer[]> {
-    const queryBranchId =
-      (filters as { branchId?: string } | undefined)?.branchId ?? undefined;
-    const homeBranchFilter = await resolveHomeBranchFilter(actor, queryBranchId);
-
     const {
       search,
       city,
@@ -382,7 +319,6 @@ class CustomerService {
         ...(pocPhone !== undefined && { pocPhone }),
         ...(pocEmail !== undefined && { pocEmail }),
         ...(gstNumber !== undefined && { gstNumber }),
-        homeBranchFilter,
       })
       .then((result) => result.data);
   }

@@ -55,6 +55,7 @@ export type TechnicianMinAggregateOutputType = {
   mfaBackupCodesJson: string | null
   mfaEnabledAt: Date | null
   joinDate: Date | null
+  exitDate: Date | null
   createdAt: Date | null
   updatedAt: Date | null
   quotationCanCreate: boolean | null
@@ -84,6 +85,7 @@ export type TechnicianMaxAggregateOutputType = {
   mfaBackupCodesJson: string | null
   mfaEnabledAt: Date | null
   joinDate: Date | null
+  exitDate: Date | null
   createdAt: Date | null
   updatedAt: Date | null
   quotationCanCreate: boolean | null
@@ -113,6 +115,7 @@ export type TechnicianCountAggregateOutputType = {
   mfaBackupCodesJson: number
   mfaEnabledAt: number
   joinDate: number
+  exitDate: number
   createdAt: number
   updatedAt: number
   quotationCanCreate: number
@@ -152,6 +155,7 @@ export type TechnicianMinAggregateInputType = {
   mfaBackupCodesJson?: true
   mfaEnabledAt?: true
   joinDate?: true
+  exitDate?: true
   createdAt?: true
   updatedAt?: true
   quotationCanCreate?: true
@@ -181,6 +185,7 @@ export type TechnicianMaxAggregateInputType = {
   mfaBackupCodesJson?: true
   mfaEnabledAt?: true
   joinDate?: true
+  exitDate?: true
   createdAt?: true
   updatedAt?: true
   quotationCanCreate?: true
@@ -210,6 +215,7 @@ export type TechnicianCountAggregateInputType = {
   mfaBackupCodesJson?: true
   mfaEnabledAt?: true
   joinDate?: true
+  exitDate?: true
   createdAt?: true
   updatedAt?: true
   quotationCanCreate?: true
@@ -326,6 +332,7 @@ export type TechnicianGroupByOutputType = {
   mfaBackupCodesJson: string | null
   mfaEnabledAt: Date | null
   joinDate: Date
+  exitDate: Date | null
   createdAt: Date
   updatedAt: Date
   quotationCanCreate: boolean
@@ -378,6 +385,7 @@ export type TechnicianWhereInput = {
   mfaBackupCodesJson?: Prisma.StringNullableFilter<"Technician"> | string | null
   mfaEnabledAt?: Prisma.DateTimeNullableFilter<"Technician"> | Date | string | null
   joinDate?: Prisma.DateTimeFilter<"Technician"> | Date | string
+  exitDate?: Prisma.DateTimeNullableFilter<"Technician"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Technician"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Technician"> | Date | string
   quotationCanCreate?: Prisma.BoolFilter<"Technician"> | boolean
@@ -393,10 +401,18 @@ export type TechnicianWhereInput = {
   auditLogs?: Prisma.AuditLogListRelationFilter
   notifications?: Prisma.TechNotificationListRelationFilter
   submittedExpenses?: Prisma.ExpenseReportListRelationFilter
+  assignedExpenses?: Prisma.ExpenseReportListRelationFilter
+  expenseComments?: Prisma.ExpenseCommentListRelationFilter
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryListRelationFilter
+  expenseAttachments?: Prisma.ExpenseAttachmentListRelationFilter
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventListRelationFilter
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventListRelationFilter
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventListRelationFilter
   createdQuotations?: Prisma.QuotationListRelationFilter
   technicianBranches?: Prisma.TechnicianBranchListRelationFilter
   leaveRequests?: Prisma.LeaveRequestListRelationFilter
   permissionOverrides?: Prisma.ActorPermissionOverrideListRelationFilter
+  hrFormSubmissions?: Prisma.HrFormSubmissionListRelationFilter
 }
 
 export type TechnicianOrderByWithRelationInput = {
@@ -420,6 +436,7 @@ export type TechnicianOrderByWithRelationInput = {
   mfaBackupCodesJson?: Prisma.SortOrderInput | Prisma.SortOrder
   mfaEnabledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   joinDate?: Prisma.SortOrder
+  exitDate?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   quotationCanCreate?: Prisma.SortOrder
@@ -435,10 +452,18 @@ export type TechnicianOrderByWithRelationInput = {
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
   notifications?: Prisma.TechNotificationOrderByRelationAggregateInput
   submittedExpenses?: Prisma.ExpenseReportOrderByRelationAggregateInput
+  assignedExpenses?: Prisma.ExpenseReportOrderByRelationAggregateInput
+  expenseComments?: Prisma.ExpenseCommentOrderByRelationAggregateInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryOrderByRelationAggregateInput
+  expenseAttachments?: Prisma.ExpenseAttachmentOrderByRelationAggregateInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventOrderByRelationAggregateInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventOrderByRelationAggregateInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventOrderByRelationAggregateInput
   createdQuotations?: Prisma.QuotationOrderByRelationAggregateInput
   technicianBranches?: Prisma.TechnicianBranchOrderByRelationAggregateInput
   leaveRequests?: Prisma.LeaveRequestOrderByRelationAggregateInput
   permissionOverrides?: Prisma.ActorPermissionOverrideOrderByRelationAggregateInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionOrderByRelationAggregateInput
 }
 
 export type TechnicianWhereUniqueInput = Prisma.AtLeast<{
@@ -465,6 +490,7 @@ export type TechnicianWhereUniqueInput = Prisma.AtLeast<{
   mfaBackupCodesJson?: Prisma.StringNullableFilter<"Technician"> | string | null
   mfaEnabledAt?: Prisma.DateTimeNullableFilter<"Technician"> | Date | string | null
   joinDate?: Prisma.DateTimeFilter<"Technician"> | Date | string
+  exitDate?: Prisma.DateTimeNullableFilter<"Technician"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Technician"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Technician"> | Date | string
   quotationCanCreate?: Prisma.BoolFilter<"Technician"> | boolean
@@ -480,10 +506,18 @@ export type TechnicianWhereUniqueInput = Prisma.AtLeast<{
   auditLogs?: Prisma.AuditLogListRelationFilter
   notifications?: Prisma.TechNotificationListRelationFilter
   submittedExpenses?: Prisma.ExpenseReportListRelationFilter
+  assignedExpenses?: Prisma.ExpenseReportListRelationFilter
+  expenseComments?: Prisma.ExpenseCommentListRelationFilter
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryListRelationFilter
+  expenseAttachments?: Prisma.ExpenseAttachmentListRelationFilter
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventListRelationFilter
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventListRelationFilter
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventListRelationFilter
   createdQuotations?: Prisma.QuotationListRelationFilter
   technicianBranches?: Prisma.TechnicianBranchListRelationFilter
   leaveRequests?: Prisma.LeaveRequestListRelationFilter
   permissionOverrides?: Prisma.ActorPermissionOverrideListRelationFilter
+  hrFormSubmissions?: Prisma.HrFormSubmissionListRelationFilter
 }, "id" | "techId" | "phone" | "email" | "panNumber">
 
 export type TechnicianOrderByWithAggregationInput = {
@@ -507,6 +541,7 @@ export type TechnicianOrderByWithAggregationInput = {
   mfaBackupCodesJson?: Prisma.SortOrderInput | Prisma.SortOrder
   mfaEnabledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   joinDate?: Prisma.SortOrder
+  exitDate?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   quotationCanCreate?: Prisma.SortOrder
@@ -544,6 +579,7 @@ export type TechnicianScalarWhereWithAggregatesInput = {
   mfaBackupCodesJson?: Prisma.StringNullableWithAggregatesFilter<"Technician"> | string | null
   mfaEnabledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Technician"> | Date | string | null
   joinDate?: Prisma.DateTimeWithAggregatesFilter<"Technician"> | Date | string
+  exitDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Technician"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Technician"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Technician"> | Date | string
   quotationCanCreate?: Prisma.BoolWithAggregatesFilter<"Technician"> | boolean
@@ -573,6 +609,7 @@ export type TechnicianCreateInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -587,10 +624,18 @@ export type TechnicianCreateInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianUncheckedCreateInput = {
@@ -614,6 +659,7 @@ export type TechnicianUncheckedCreateInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -628,10 +674,18 @@ export type TechnicianUncheckedCreateInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianUpdateInput = {
@@ -655,6 +709,7 @@ export type TechnicianUpdateInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -669,10 +724,18 @@ export type TechnicianUpdateInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianUncheckedUpdateInput = {
@@ -696,6 +759,7 @@ export type TechnicianUncheckedUpdateInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -710,10 +774,18 @@ export type TechnicianUncheckedUpdateInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianCreateManyInput = {
@@ -737,6 +809,7 @@ export type TechnicianCreateManyInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -766,6 +839,7 @@ export type TechnicianUpdateManyMutationInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -794,6 +868,7 @@ export type TechnicianUncheckedUpdateManyInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -823,6 +898,7 @@ export type TechnicianCountOrderByAggregateInput = {
   mfaBackupCodesJson?: Prisma.SortOrder
   mfaEnabledAt?: Prisma.SortOrder
   joinDate?: Prisma.SortOrder
+  exitDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   quotationCanCreate?: Prisma.SortOrder
@@ -856,6 +932,7 @@ export type TechnicianMaxOrderByAggregateInput = {
   mfaBackupCodesJson?: Prisma.SortOrder
   mfaEnabledAt?: Prisma.SortOrder
   joinDate?: Prisma.SortOrder
+  exitDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   quotationCanCreate?: Prisma.SortOrder
@@ -885,6 +962,7 @@ export type TechnicianMinOrderByAggregateInput = {
   mfaBackupCodesJson?: Prisma.SortOrder
   mfaEnabledAt?: Prisma.SortOrder
   joinDate?: Prisma.SortOrder
+  exitDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   quotationCanCreate?: Prisma.SortOrder
@@ -897,14 +975,14 @@ export type TechnicianSumOrderByAggregateInput = {
   tokenVersion?: Prisma.SortOrder
 }
 
-export type TechnicianScalarRelationFilter = {
-  is?: Prisma.TechnicianWhereInput
-  isNot?: Prisma.TechnicianWhereInput
-}
-
 export type TechnicianNullableScalarRelationFilter = {
   is?: Prisma.TechnicianWhereInput | null
   isNot?: Prisma.TechnicianWhereInput | null
+}
+
+export type TechnicianScalarRelationFilter = {
+  is?: Prisma.TechnicianWhereInput
+  isNot?: Prisma.TechnicianWhereInput
 }
 
 export type TechnicianListRelationFilter = {
@@ -915,6 +993,22 @@ export type TechnicianListRelationFilter = {
 
 export type TechnicianOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type TechnicianCreateNestedOneWithoutHrFormSubmissionsInput = {
+  create?: Prisma.XOR<Prisma.TechnicianCreateWithoutHrFormSubmissionsInput, Prisma.TechnicianUncheckedCreateWithoutHrFormSubmissionsInput>
+  connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutHrFormSubmissionsInput
+  connect?: Prisma.TechnicianWhereUniqueInput
+}
+
+export type TechnicianUpdateOneWithoutHrFormSubmissionsNestedInput = {
+  create?: Prisma.XOR<Prisma.TechnicianCreateWithoutHrFormSubmissionsInput, Prisma.TechnicianUncheckedCreateWithoutHrFormSubmissionsInput>
+  connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutHrFormSubmissionsInput
+  upsert?: Prisma.TechnicianUpsertWithoutHrFormSubmissionsInput
+  disconnect?: Prisma.TechnicianWhereInput | boolean
+  delete?: Prisma.TechnicianWhereInput | boolean
+  connect?: Prisma.TechnicianWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TechnicianUpdateToOneWithWhereWithoutHrFormSubmissionsInput, Prisma.TechnicianUpdateWithoutHrFormSubmissionsInput>, Prisma.TechnicianUncheckedUpdateWithoutHrFormSubmissionsInput>
 }
 
 export type TechnicianCreateNestedOneWithoutTechnicianBranchesInput = {
@@ -1037,10 +1131,26 @@ export type TechnicianUpdateOneRequiredWithoutNotificationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TechnicianUpdateToOneWithWhereWithoutNotificationsInput, Prisma.TechnicianUpdateWithoutNotificationsInput>, Prisma.TechnicianUncheckedUpdateWithoutNotificationsInput>
 }
 
+export type TechnicianCreateNestedOneWithoutAssignedExpensesInput = {
+  create?: Prisma.XOR<Prisma.TechnicianCreateWithoutAssignedExpensesInput, Prisma.TechnicianUncheckedCreateWithoutAssignedExpensesInput>
+  connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutAssignedExpensesInput
+  connect?: Prisma.TechnicianWhereUniqueInput
+}
+
 export type TechnicianCreateNestedOneWithoutSubmittedExpensesInput = {
   create?: Prisma.XOR<Prisma.TechnicianCreateWithoutSubmittedExpensesInput, Prisma.TechnicianUncheckedCreateWithoutSubmittedExpensesInput>
   connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutSubmittedExpensesInput
   connect?: Prisma.TechnicianWhereUniqueInput
+}
+
+export type TechnicianUpdateOneWithoutAssignedExpensesNestedInput = {
+  create?: Prisma.XOR<Prisma.TechnicianCreateWithoutAssignedExpensesInput, Prisma.TechnicianUncheckedCreateWithoutAssignedExpensesInput>
+  connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutAssignedExpensesInput
+  upsert?: Prisma.TechnicianUpsertWithoutAssignedExpensesInput
+  disconnect?: Prisma.TechnicianWhereInput | boolean
+  delete?: Prisma.TechnicianWhereInput | boolean
+  connect?: Prisma.TechnicianWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TechnicianUpdateToOneWithWhereWithoutAssignedExpensesInput, Prisma.TechnicianUpdateWithoutAssignedExpensesInput>, Prisma.TechnicianUncheckedUpdateWithoutAssignedExpensesInput>
 }
 
 export type TechnicianUpdateOneWithoutSubmittedExpensesNestedInput = {
@@ -1051,6 +1161,102 @@ export type TechnicianUpdateOneWithoutSubmittedExpensesNestedInput = {
   delete?: Prisma.TechnicianWhereInput | boolean
   connect?: Prisma.TechnicianWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.TechnicianUpdateToOneWithWhereWithoutSubmittedExpensesInput, Prisma.TechnicianUpdateWithoutSubmittedExpensesInput>, Prisma.TechnicianUncheckedUpdateWithoutSubmittedExpensesInput>
+}
+
+export type TechnicianCreateNestedOneWithoutExpenseAssignmentEventsActorInput = {
+  create?: Prisma.XOR<Prisma.TechnicianCreateWithoutExpenseAssignmentEventsActorInput, Prisma.TechnicianUncheckedCreateWithoutExpenseAssignmentEventsActorInput>
+  connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutExpenseAssignmentEventsActorInput
+  connect?: Prisma.TechnicianWhereUniqueInput
+}
+
+export type TechnicianCreateNestedOneWithoutExpenseAssignmentEventsFromInput = {
+  create?: Prisma.XOR<Prisma.TechnicianCreateWithoutExpenseAssignmentEventsFromInput, Prisma.TechnicianUncheckedCreateWithoutExpenseAssignmentEventsFromInput>
+  connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutExpenseAssignmentEventsFromInput
+  connect?: Prisma.TechnicianWhereUniqueInput
+}
+
+export type TechnicianCreateNestedOneWithoutExpenseAssignmentEventsToInput = {
+  create?: Prisma.XOR<Prisma.TechnicianCreateWithoutExpenseAssignmentEventsToInput, Prisma.TechnicianUncheckedCreateWithoutExpenseAssignmentEventsToInput>
+  connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutExpenseAssignmentEventsToInput
+  connect?: Prisma.TechnicianWhereUniqueInput
+}
+
+export type TechnicianUpdateOneWithoutExpenseAssignmentEventsActorNestedInput = {
+  create?: Prisma.XOR<Prisma.TechnicianCreateWithoutExpenseAssignmentEventsActorInput, Prisma.TechnicianUncheckedCreateWithoutExpenseAssignmentEventsActorInput>
+  connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutExpenseAssignmentEventsActorInput
+  upsert?: Prisma.TechnicianUpsertWithoutExpenseAssignmentEventsActorInput
+  disconnect?: Prisma.TechnicianWhereInput | boolean
+  delete?: Prisma.TechnicianWhereInput | boolean
+  connect?: Prisma.TechnicianWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TechnicianUpdateToOneWithWhereWithoutExpenseAssignmentEventsActorInput, Prisma.TechnicianUpdateWithoutExpenseAssignmentEventsActorInput>, Prisma.TechnicianUncheckedUpdateWithoutExpenseAssignmentEventsActorInput>
+}
+
+export type TechnicianUpdateOneWithoutExpenseAssignmentEventsFromNestedInput = {
+  create?: Prisma.XOR<Prisma.TechnicianCreateWithoutExpenseAssignmentEventsFromInput, Prisma.TechnicianUncheckedCreateWithoutExpenseAssignmentEventsFromInput>
+  connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutExpenseAssignmentEventsFromInput
+  upsert?: Prisma.TechnicianUpsertWithoutExpenseAssignmentEventsFromInput
+  disconnect?: Prisma.TechnicianWhereInput | boolean
+  delete?: Prisma.TechnicianWhereInput | boolean
+  connect?: Prisma.TechnicianWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TechnicianUpdateToOneWithWhereWithoutExpenseAssignmentEventsFromInput, Prisma.TechnicianUpdateWithoutExpenseAssignmentEventsFromInput>, Prisma.TechnicianUncheckedUpdateWithoutExpenseAssignmentEventsFromInput>
+}
+
+export type TechnicianUpdateOneWithoutExpenseAssignmentEventsToNestedInput = {
+  create?: Prisma.XOR<Prisma.TechnicianCreateWithoutExpenseAssignmentEventsToInput, Prisma.TechnicianUncheckedCreateWithoutExpenseAssignmentEventsToInput>
+  connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutExpenseAssignmentEventsToInput
+  upsert?: Prisma.TechnicianUpsertWithoutExpenseAssignmentEventsToInput
+  disconnect?: Prisma.TechnicianWhereInput | boolean
+  delete?: Prisma.TechnicianWhereInput | boolean
+  connect?: Prisma.TechnicianWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TechnicianUpdateToOneWithWhereWithoutExpenseAssignmentEventsToInput, Prisma.TechnicianUpdateWithoutExpenseAssignmentEventsToInput>, Prisma.TechnicianUncheckedUpdateWithoutExpenseAssignmentEventsToInput>
+}
+
+export type TechnicianCreateNestedOneWithoutExpenseStatusChangesInput = {
+  create?: Prisma.XOR<Prisma.TechnicianCreateWithoutExpenseStatusChangesInput, Prisma.TechnicianUncheckedCreateWithoutExpenseStatusChangesInput>
+  connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutExpenseStatusChangesInput
+  connect?: Prisma.TechnicianWhereUniqueInput
+}
+
+export type TechnicianUpdateOneWithoutExpenseStatusChangesNestedInput = {
+  create?: Prisma.XOR<Prisma.TechnicianCreateWithoutExpenseStatusChangesInput, Prisma.TechnicianUncheckedCreateWithoutExpenseStatusChangesInput>
+  connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutExpenseStatusChangesInput
+  upsert?: Prisma.TechnicianUpsertWithoutExpenseStatusChangesInput
+  disconnect?: Prisma.TechnicianWhereInput | boolean
+  delete?: Prisma.TechnicianWhereInput | boolean
+  connect?: Prisma.TechnicianWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TechnicianUpdateToOneWithWhereWithoutExpenseStatusChangesInput, Prisma.TechnicianUpdateWithoutExpenseStatusChangesInput>, Prisma.TechnicianUncheckedUpdateWithoutExpenseStatusChangesInput>
+}
+
+export type TechnicianCreateNestedOneWithoutExpenseCommentsInput = {
+  create?: Prisma.XOR<Prisma.TechnicianCreateWithoutExpenseCommentsInput, Prisma.TechnicianUncheckedCreateWithoutExpenseCommentsInput>
+  connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutExpenseCommentsInput
+  connect?: Prisma.TechnicianWhereUniqueInput
+}
+
+export type TechnicianUpdateOneWithoutExpenseCommentsNestedInput = {
+  create?: Prisma.XOR<Prisma.TechnicianCreateWithoutExpenseCommentsInput, Prisma.TechnicianUncheckedCreateWithoutExpenseCommentsInput>
+  connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutExpenseCommentsInput
+  upsert?: Prisma.TechnicianUpsertWithoutExpenseCommentsInput
+  disconnect?: Prisma.TechnicianWhereInput | boolean
+  delete?: Prisma.TechnicianWhereInput | boolean
+  connect?: Prisma.TechnicianWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TechnicianUpdateToOneWithWhereWithoutExpenseCommentsInput, Prisma.TechnicianUpdateWithoutExpenseCommentsInput>, Prisma.TechnicianUncheckedUpdateWithoutExpenseCommentsInput>
+}
+
+export type TechnicianCreateNestedOneWithoutExpenseAttachmentsInput = {
+  create?: Prisma.XOR<Prisma.TechnicianCreateWithoutExpenseAttachmentsInput, Prisma.TechnicianUncheckedCreateWithoutExpenseAttachmentsInput>
+  connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutExpenseAttachmentsInput
+  connect?: Prisma.TechnicianWhereUniqueInput
+}
+
+export type TechnicianUpdateOneWithoutExpenseAttachmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.TechnicianCreateWithoutExpenseAttachmentsInput, Prisma.TechnicianUncheckedCreateWithoutExpenseAttachmentsInput>
+  connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutExpenseAttachmentsInput
+  upsert?: Prisma.TechnicianUpsertWithoutExpenseAttachmentsInput
+  disconnect?: Prisma.TechnicianWhereInput | boolean
+  delete?: Prisma.TechnicianWhereInput | boolean
+  connect?: Prisma.TechnicianWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TechnicianUpdateToOneWithWhereWithoutExpenseAttachmentsInput, Prisma.TechnicianUpdateWithoutExpenseAttachmentsInput>, Prisma.TechnicianUncheckedUpdateWithoutExpenseAttachmentsInput>
 }
 
 export type TechnicianCreateNestedOneWithoutCreatedQuotationsInput = {
@@ -1143,6 +1349,218 @@ export type TechnicianUpdateOneWithoutLeaveRequestsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TechnicianUpdateToOneWithWhereWithoutLeaveRequestsInput, Prisma.TechnicianUpdateWithoutLeaveRequestsInput>, Prisma.TechnicianUncheckedUpdateWithoutLeaveRequestsInput>
 }
 
+export type TechnicianCreateWithoutHrFormSubmissionsInput = {
+  id?: string
+  techId: string
+  fullName: string
+  role?: $Enums.Role
+  phone: string
+  email: string
+  city: string
+  panNumber?: string | null
+  address?: string | null
+  passwordHash: string
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  canViewAllBranches?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  joinDate?: Date | string
+  exitDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutTechniciansInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutTechnicianInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTechnicianInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
+  clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
+  notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
+  technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
+}
+
+export type TechnicianUncheckedCreateWithoutHrFormSubmissionsInput = {
+  id?: string
+  techId: string
+  fullName: string
+  role?: $Enums.Role
+  phone: string
+  email: string
+  city: string
+  panNumber?: string | null
+  address?: string | null
+  passwordHash: string
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  canViewAllBranches?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  joinDate?: Date | string
+  exitDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
+  orgRoleId?: string | null
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutTechnicianInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTechnicianInput
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
+  clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
+  notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
+  technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
+}
+
+export type TechnicianCreateOrConnectWithoutHrFormSubmissionsInput = {
+  where: Prisma.TechnicianWhereUniqueInput
+  create: Prisma.XOR<Prisma.TechnicianCreateWithoutHrFormSubmissionsInput, Prisma.TechnicianUncheckedCreateWithoutHrFormSubmissionsInput>
+}
+
+export type TechnicianUpsertWithoutHrFormSubmissionsInput = {
+  update: Prisma.XOR<Prisma.TechnicianUpdateWithoutHrFormSubmissionsInput, Prisma.TechnicianUncheckedUpdateWithoutHrFormSubmissionsInput>
+  create: Prisma.XOR<Prisma.TechnicianCreateWithoutHrFormSubmissionsInput, Prisma.TechnicianUncheckedCreateWithoutHrFormSubmissionsInput>
+  where?: Prisma.TechnicianWhereInput
+}
+
+export type TechnicianUpdateToOneWithWhereWithoutHrFormSubmissionsInput = {
+  where?: Prisma.TechnicianWhereInput
+  data: Prisma.XOR<Prisma.TechnicianUpdateWithoutHrFormSubmissionsInput, Prisma.TechnicianUncheckedUpdateWithoutHrFormSubmissionsInput>
+}
+
+export type TechnicianUpdateWithoutHrFormSubmissionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  techId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutTechniciansNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutTechnicianNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTechnicianNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
+  clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
+  notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
+  technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
+}
+
+export type TechnicianUncheckedUpdateWithoutHrFormSubmissionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  techId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutTechnicianNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTechnicianNestedInput
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
+  notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
+}
+
 export type TechnicianCreateWithoutTechnicianBranchesInput = {
   id?: string
   techId: string
@@ -1164,6 +1582,7 @@ export type TechnicianCreateWithoutTechnicianBranchesInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -1178,9 +1597,17 @@ export type TechnicianCreateWithoutTechnicianBranchesInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianUncheckedCreateWithoutTechnicianBranchesInput = {
@@ -1204,6 +1631,7 @@ export type TechnicianUncheckedCreateWithoutTechnicianBranchesInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -1218,9 +1646,17 @@ export type TechnicianUncheckedCreateWithoutTechnicianBranchesInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianCreateOrConnectWithoutTechnicianBranchesInput = {
@@ -1260,6 +1696,7 @@ export type TechnicianUpdateWithoutTechnicianBranchesInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1274,9 +1711,17 @@ export type TechnicianUpdateWithoutTechnicianBranchesInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianUncheckedUpdateWithoutTechnicianBranchesInput = {
@@ -1300,6 +1745,7 @@ export type TechnicianUncheckedUpdateWithoutTechnicianBranchesInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1314,9 +1760,17 @@ export type TechnicianUncheckedUpdateWithoutTechnicianBranchesInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianCreateWithoutClockLogsInput = {
@@ -1340,6 +1794,7 @@ export type TechnicianCreateWithoutClockLogsInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -1353,10 +1808,18 @@ export type TechnicianCreateWithoutClockLogsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianUncheckedCreateWithoutClockLogsInput = {
@@ -1380,6 +1843,7 @@ export type TechnicianUncheckedCreateWithoutClockLogsInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -1393,10 +1857,18 @@ export type TechnicianUncheckedCreateWithoutClockLogsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianCreateOrConnectWithoutClockLogsInput = {
@@ -1436,6 +1908,7 @@ export type TechnicianUpdateWithoutClockLogsInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1449,10 +1922,18 @@ export type TechnicianUpdateWithoutClockLogsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianUncheckedUpdateWithoutClockLogsInput = {
@@ -1476,6 +1957,7 @@ export type TechnicianUncheckedUpdateWithoutClockLogsInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1489,10 +1971,18 @@ export type TechnicianUncheckedUpdateWithoutClockLogsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianCreateWithoutCreatedWarrantiesInput = {
@@ -1516,6 +2006,7 @@ export type TechnicianCreateWithoutCreatedWarrantiesInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -1529,10 +2020,18 @@ export type TechnicianCreateWithoutCreatedWarrantiesInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianUncheckedCreateWithoutCreatedWarrantiesInput = {
@@ -1556,6 +2055,7 @@ export type TechnicianUncheckedCreateWithoutCreatedWarrantiesInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -1569,10 +2069,18 @@ export type TechnicianUncheckedCreateWithoutCreatedWarrantiesInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianCreateOrConnectWithoutCreatedWarrantiesInput = {
@@ -1612,6 +2120,7 @@ export type TechnicianUpdateWithoutCreatedWarrantiesInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1625,10 +2134,18 @@ export type TechnicianUpdateWithoutCreatedWarrantiesInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianUncheckedUpdateWithoutCreatedWarrantiesInput = {
@@ -1652,6 +2169,7 @@ export type TechnicianUncheckedUpdateWithoutCreatedWarrantiesInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1665,10 +2183,18 @@ export type TechnicianUncheckedUpdateWithoutCreatedWarrantiesInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianCreateWithoutAssignedTicketsInput = {
@@ -1692,6 +2218,7 @@ export type TechnicianCreateWithoutAssignedTicketsInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -1705,10 +2232,18 @@ export type TechnicianCreateWithoutAssignedTicketsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianUncheckedCreateWithoutAssignedTicketsInput = {
@@ -1732,6 +2267,7 @@ export type TechnicianUncheckedCreateWithoutAssignedTicketsInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -1745,10 +2281,18 @@ export type TechnicianUncheckedCreateWithoutAssignedTicketsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianCreateOrConnectWithoutAssignedTicketsInput = {
@@ -1777,6 +2321,7 @@ export type TechnicianCreateWithoutCreatedTicketsInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -1790,10 +2335,18 @@ export type TechnicianCreateWithoutCreatedTicketsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianUncheckedCreateWithoutCreatedTicketsInput = {
@@ -1817,6 +2370,7 @@ export type TechnicianUncheckedCreateWithoutCreatedTicketsInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -1830,10 +2384,18 @@ export type TechnicianUncheckedCreateWithoutCreatedTicketsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianCreateOrConnectWithoutCreatedTicketsInput = {
@@ -1873,6 +2435,7 @@ export type TechnicianUpdateWithoutAssignedTicketsInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1886,10 +2449,18 @@ export type TechnicianUpdateWithoutAssignedTicketsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianUncheckedUpdateWithoutAssignedTicketsInput = {
@@ -1913,6 +2484,7 @@ export type TechnicianUncheckedUpdateWithoutAssignedTicketsInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1926,10 +2498,18 @@ export type TechnicianUncheckedUpdateWithoutAssignedTicketsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianUpsertWithoutCreatedTicketsInput = {
@@ -1964,6 +2544,7 @@ export type TechnicianUpdateWithoutCreatedTicketsInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1977,10 +2558,18 @@ export type TechnicianUpdateWithoutCreatedTicketsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianUncheckedUpdateWithoutCreatedTicketsInput = {
@@ -2004,6 +2593,7 @@ export type TechnicianUncheckedUpdateWithoutCreatedTicketsInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2017,10 +2607,18 @@ export type TechnicianUncheckedUpdateWithoutCreatedTicketsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianCreateWithoutTicketAssignmentsInput = {
@@ -2044,6 +2642,7 @@ export type TechnicianCreateWithoutTicketAssignmentsInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -2057,10 +2656,18 @@ export type TechnicianCreateWithoutTicketAssignmentsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianUncheckedCreateWithoutTicketAssignmentsInput = {
@@ -2084,6 +2691,7 @@ export type TechnicianUncheckedCreateWithoutTicketAssignmentsInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -2097,10 +2705,18 @@ export type TechnicianUncheckedCreateWithoutTicketAssignmentsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianCreateOrConnectWithoutTicketAssignmentsInput = {
@@ -2140,6 +2756,7 @@ export type TechnicianUpdateWithoutTicketAssignmentsInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2153,10 +2770,18 @@ export type TechnicianUpdateWithoutTicketAssignmentsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianUncheckedUpdateWithoutTicketAssignmentsInput = {
@@ -2180,6 +2805,7 @@ export type TechnicianUncheckedUpdateWithoutTicketAssignmentsInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2193,10 +2819,18 @@ export type TechnicianUncheckedUpdateWithoutTicketAssignmentsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianCreateWithoutAuditLogsInput = {
@@ -2220,6 +2854,7 @@ export type TechnicianCreateWithoutAuditLogsInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -2233,10 +2868,18 @@ export type TechnicianCreateWithoutAuditLogsInput = {
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianUncheckedCreateWithoutAuditLogsInput = {
@@ -2260,6 +2903,7 @@ export type TechnicianUncheckedCreateWithoutAuditLogsInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -2273,10 +2917,18 @@ export type TechnicianUncheckedCreateWithoutAuditLogsInput = {
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianCreateOrConnectWithoutAuditLogsInput = {
@@ -2316,6 +2968,7 @@ export type TechnicianUpdateWithoutAuditLogsInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2329,10 +2982,18 @@ export type TechnicianUpdateWithoutAuditLogsInput = {
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianUncheckedUpdateWithoutAuditLogsInput = {
@@ -2356,6 +3017,7 @@ export type TechnicianUncheckedUpdateWithoutAuditLogsInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2369,10 +3031,18 @@ export type TechnicianUncheckedUpdateWithoutAuditLogsInput = {
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianCreateWithoutNotificationsInput = {
@@ -2396,6 +3066,7 @@ export type TechnicianCreateWithoutNotificationsInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -2409,10 +3080,18 @@ export type TechnicianCreateWithoutNotificationsInput = {
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianUncheckedCreateWithoutNotificationsInput = {
@@ -2436,6 +3115,7 @@ export type TechnicianUncheckedCreateWithoutNotificationsInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -2449,10 +3129,18 @@ export type TechnicianUncheckedCreateWithoutNotificationsInput = {
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianCreateOrConnectWithoutNotificationsInput = {
@@ -2492,6 +3180,7 @@ export type TechnicianUpdateWithoutNotificationsInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2505,10 +3194,18 @@ export type TechnicianUpdateWithoutNotificationsInput = {
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianUncheckedUpdateWithoutNotificationsInput = {
@@ -2532,6 +3229,7 @@ export type TechnicianUncheckedUpdateWithoutNotificationsInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2545,10 +3243,121 @@ export type TechnicianUncheckedUpdateWithoutNotificationsInput = {
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
+}
+
+export type TechnicianCreateWithoutAssignedExpensesInput = {
+  id?: string
+  techId: string
+  fullName: string
+  role?: $Enums.Role
+  phone: string
+  email: string
+  city: string
+  panNumber?: string | null
+  address?: string | null
+  passwordHash: string
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  canViewAllBranches?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  joinDate?: Date | string
+  exitDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutTechniciansInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutTechnicianInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTechnicianInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
+  clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
+  notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
+  technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
+}
+
+export type TechnicianUncheckedCreateWithoutAssignedExpensesInput = {
+  id?: string
+  techId: string
+  fullName: string
+  role?: $Enums.Role
+  phone: string
+  email: string
+  city: string
+  panNumber?: string | null
+  address?: string | null
+  passwordHash: string
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  canViewAllBranches?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  joinDate?: Date | string
+  exitDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
+  orgRoleId?: string | null
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutTechnicianInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTechnicianInput
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
+  clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
+  notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
+  technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
+}
+
+export type TechnicianCreateOrConnectWithoutAssignedExpensesInput = {
+  where: Prisma.TechnicianWhereUniqueInput
+  create: Prisma.XOR<Prisma.TechnicianCreateWithoutAssignedExpensesInput, Prisma.TechnicianUncheckedCreateWithoutAssignedExpensesInput>
 }
 
 export type TechnicianCreateWithoutSubmittedExpensesInput = {
@@ -2572,6 +3381,7 @@ export type TechnicianCreateWithoutSubmittedExpensesInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -2585,10 +3395,18 @@ export type TechnicianCreateWithoutSubmittedExpensesInput = {
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianUncheckedCreateWithoutSubmittedExpensesInput = {
@@ -2612,6 +3430,7 @@ export type TechnicianUncheckedCreateWithoutSubmittedExpensesInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -2625,15 +3444,132 @@ export type TechnicianUncheckedCreateWithoutSubmittedExpensesInput = {
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianCreateOrConnectWithoutSubmittedExpensesInput = {
   where: Prisma.TechnicianWhereUniqueInput
   create: Prisma.XOR<Prisma.TechnicianCreateWithoutSubmittedExpensesInput, Prisma.TechnicianUncheckedCreateWithoutSubmittedExpensesInput>
+}
+
+export type TechnicianUpsertWithoutAssignedExpensesInput = {
+  update: Prisma.XOR<Prisma.TechnicianUpdateWithoutAssignedExpensesInput, Prisma.TechnicianUncheckedUpdateWithoutAssignedExpensesInput>
+  create: Prisma.XOR<Prisma.TechnicianCreateWithoutAssignedExpensesInput, Prisma.TechnicianUncheckedCreateWithoutAssignedExpensesInput>
+  where?: Prisma.TechnicianWhereInput
+}
+
+export type TechnicianUpdateToOneWithWhereWithoutAssignedExpensesInput = {
+  where?: Prisma.TechnicianWhereInput
+  data: Prisma.XOR<Prisma.TechnicianUpdateWithoutAssignedExpensesInput, Prisma.TechnicianUncheckedUpdateWithoutAssignedExpensesInput>
+}
+
+export type TechnicianUpdateWithoutAssignedExpensesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  techId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutTechniciansNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutTechnicianNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTechnicianNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
+  clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
+  notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
+  technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
+}
+
+export type TechnicianUncheckedUpdateWithoutAssignedExpensesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  techId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutTechnicianNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTechnicianNestedInput
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
+  notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianUpsertWithoutSubmittedExpensesInput = {
@@ -2668,6 +3604,7 @@ export type TechnicianUpdateWithoutSubmittedExpensesInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2681,10 +3618,18 @@ export type TechnicianUpdateWithoutSubmittedExpensesInput = {
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianUncheckedUpdateWithoutSubmittedExpensesInput = {
@@ -2708,6 +3653,7 @@ export type TechnicianUncheckedUpdateWithoutSubmittedExpensesInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2721,10 +3667,1290 @@ export type TechnicianUncheckedUpdateWithoutSubmittedExpensesInput = {
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
+}
+
+export type TechnicianCreateWithoutExpenseAssignmentEventsActorInput = {
+  id?: string
+  techId: string
+  fullName: string
+  role?: $Enums.Role
+  phone: string
+  email: string
+  city: string
+  panNumber?: string | null
+  address?: string | null
+  passwordHash: string
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  canViewAllBranches?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  joinDate?: Date | string
+  exitDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutTechniciansInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutTechnicianInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTechnicianInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
+  clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
+  notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
+  technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
+}
+
+export type TechnicianUncheckedCreateWithoutExpenseAssignmentEventsActorInput = {
+  id?: string
+  techId: string
+  fullName: string
+  role?: $Enums.Role
+  phone: string
+  email: string
+  city: string
+  panNumber?: string | null
+  address?: string | null
+  passwordHash: string
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  canViewAllBranches?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  joinDate?: Date | string
+  exitDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
+  orgRoleId?: string | null
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutTechnicianInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTechnicianInput
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
+  clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
+  notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
+  technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
+}
+
+export type TechnicianCreateOrConnectWithoutExpenseAssignmentEventsActorInput = {
+  where: Prisma.TechnicianWhereUniqueInput
+  create: Prisma.XOR<Prisma.TechnicianCreateWithoutExpenseAssignmentEventsActorInput, Prisma.TechnicianUncheckedCreateWithoutExpenseAssignmentEventsActorInput>
+}
+
+export type TechnicianCreateWithoutExpenseAssignmentEventsFromInput = {
+  id?: string
+  techId: string
+  fullName: string
+  role?: $Enums.Role
+  phone: string
+  email: string
+  city: string
+  panNumber?: string | null
+  address?: string | null
+  passwordHash: string
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  canViewAllBranches?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  joinDate?: Date | string
+  exitDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutTechniciansInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutTechnicianInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTechnicianInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
+  clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
+  notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
+  technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
+}
+
+export type TechnicianUncheckedCreateWithoutExpenseAssignmentEventsFromInput = {
+  id?: string
+  techId: string
+  fullName: string
+  role?: $Enums.Role
+  phone: string
+  email: string
+  city: string
+  panNumber?: string | null
+  address?: string | null
+  passwordHash: string
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  canViewAllBranches?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  joinDate?: Date | string
+  exitDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
+  orgRoleId?: string | null
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutTechnicianInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTechnicianInput
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
+  clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
+  notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
+  technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
+}
+
+export type TechnicianCreateOrConnectWithoutExpenseAssignmentEventsFromInput = {
+  where: Prisma.TechnicianWhereUniqueInput
+  create: Prisma.XOR<Prisma.TechnicianCreateWithoutExpenseAssignmentEventsFromInput, Prisma.TechnicianUncheckedCreateWithoutExpenseAssignmentEventsFromInput>
+}
+
+export type TechnicianCreateWithoutExpenseAssignmentEventsToInput = {
+  id?: string
+  techId: string
+  fullName: string
+  role?: $Enums.Role
+  phone: string
+  email: string
+  city: string
+  panNumber?: string | null
+  address?: string | null
+  passwordHash: string
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  canViewAllBranches?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  joinDate?: Date | string
+  exitDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutTechniciansInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutTechnicianInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTechnicianInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
+  clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
+  notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
+  technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
+}
+
+export type TechnicianUncheckedCreateWithoutExpenseAssignmentEventsToInput = {
+  id?: string
+  techId: string
+  fullName: string
+  role?: $Enums.Role
+  phone: string
+  email: string
+  city: string
+  panNumber?: string | null
+  address?: string | null
+  passwordHash: string
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  canViewAllBranches?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  joinDate?: Date | string
+  exitDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
+  orgRoleId?: string | null
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutTechnicianInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTechnicianInput
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
+  clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
+  notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
+  technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
+}
+
+export type TechnicianCreateOrConnectWithoutExpenseAssignmentEventsToInput = {
+  where: Prisma.TechnicianWhereUniqueInput
+  create: Prisma.XOR<Prisma.TechnicianCreateWithoutExpenseAssignmentEventsToInput, Prisma.TechnicianUncheckedCreateWithoutExpenseAssignmentEventsToInput>
+}
+
+export type TechnicianUpsertWithoutExpenseAssignmentEventsActorInput = {
+  update: Prisma.XOR<Prisma.TechnicianUpdateWithoutExpenseAssignmentEventsActorInput, Prisma.TechnicianUncheckedUpdateWithoutExpenseAssignmentEventsActorInput>
+  create: Prisma.XOR<Prisma.TechnicianCreateWithoutExpenseAssignmentEventsActorInput, Prisma.TechnicianUncheckedCreateWithoutExpenseAssignmentEventsActorInput>
+  where?: Prisma.TechnicianWhereInput
+}
+
+export type TechnicianUpdateToOneWithWhereWithoutExpenseAssignmentEventsActorInput = {
+  where?: Prisma.TechnicianWhereInput
+  data: Prisma.XOR<Prisma.TechnicianUpdateWithoutExpenseAssignmentEventsActorInput, Prisma.TechnicianUncheckedUpdateWithoutExpenseAssignmentEventsActorInput>
+}
+
+export type TechnicianUpdateWithoutExpenseAssignmentEventsActorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  techId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutTechniciansNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutTechnicianNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTechnicianNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
+  clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
+  notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
+  technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
+}
+
+export type TechnicianUncheckedUpdateWithoutExpenseAssignmentEventsActorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  techId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutTechnicianNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTechnicianNestedInput
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
+  notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
+}
+
+export type TechnicianUpsertWithoutExpenseAssignmentEventsFromInput = {
+  update: Prisma.XOR<Prisma.TechnicianUpdateWithoutExpenseAssignmentEventsFromInput, Prisma.TechnicianUncheckedUpdateWithoutExpenseAssignmentEventsFromInput>
+  create: Prisma.XOR<Prisma.TechnicianCreateWithoutExpenseAssignmentEventsFromInput, Prisma.TechnicianUncheckedCreateWithoutExpenseAssignmentEventsFromInput>
+  where?: Prisma.TechnicianWhereInput
+}
+
+export type TechnicianUpdateToOneWithWhereWithoutExpenseAssignmentEventsFromInput = {
+  where?: Prisma.TechnicianWhereInput
+  data: Prisma.XOR<Prisma.TechnicianUpdateWithoutExpenseAssignmentEventsFromInput, Prisma.TechnicianUncheckedUpdateWithoutExpenseAssignmentEventsFromInput>
+}
+
+export type TechnicianUpdateWithoutExpenseAssignmentEventsFromInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  techId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutTechniciansNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutTechnicianNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTechnicianNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
+  clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
+  notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
+  technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
+}
+
+export type TechnicianUncheckedUpdateWithoutExpenseAssignmentEventsFromInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  techId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutTechnicianNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTechnicianNestedInput
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
+  notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
+}
+
+export type TechnicianUpsertWithoutExpenseAssignmentEventsToInput = {
+  update: Prisma.XOR<Prisma.TechnicianUpdateWithoutExpenseAssignmentEventsToInput, Prisma.TechnicianUncheckedUpdateWithoutExpenseAssignmentEventsToInput>
+  create: Prisma.XOR<Prisma.TechnicianCreateWithoutExpenseAssignmentEventsToInput, Prisma.TechnicianUncheckedCreateWithoutExpenseAssignmentEventsToInput>
+  where?: Prisma.TechnicianWhereInput
+}
+
+export type TechnicianUpdateToOneWithWhereWithoutExpenseAssignmentEventsToInput = {
+  where?: Prisma.TechnicianWhereInput
+  data: Prisma.XOR<Prisma.TechnicianUpdateWithoutExpenseAssignmentEventsToInput, Prisma.TechnicianUncheckedUpdateWithoutExpenseAssignmentEventsToInput>
+}
+
+export type TechnicianUpdateWithoutExpenseAssignmentEventsToInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  techId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutTechniciansNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutTechnicianNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTechnicianNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
+  clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
+  notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
+  technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
+}
+
+export type TechnicianUncheckedUpdateWithoutExpenseAssignmentEventsToInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  techId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutTechnicianNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTechnicianNestedInput
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
+  notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
+}
+
+export type TechnicianCreateWithoutExpenseStatusChangesInput = {
+  id?: string
+  techId: string
+  fullName: string
+  role?: $Enums.Role
+  phone: string
+  email: string
+  city: string
+  panNumber?: string | null
+  address?: string | null
+  passwordHash: string
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  canViewAllBranches?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  joinDate?: Date | string
+  exitDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutTechniciansInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutTechnicianInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTechnicianInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
+  clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
+  notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutTechnicianInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
+  technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
+}
+
+export type TechnicianUncheckedCreateWithoutExpenseStatusChangesInput = {
+  id?: string
+  techId: string
+  fullName: string
+  role?: $Enums.Role
+  phone: string
+  email: string
+  city: string
+  panNumber?: string | null
+  address?: string | null
+  passwordHash: string
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  canViewAllBranches?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  joinDate?: Date | string
+  exitDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
+  orgRoleId?: string | null
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutTechnicianInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTechnicianInput
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
+  clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
+  notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutTechnicianInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
+  technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
+}
+
+export type TechnicianCreateOrConnectWithoutExpenseStatusChangesInput = {
+  where: Prisma.TechnicianWhereUniqueInput
+  create: Prisma.XOR<Prisma.TechnicianCreateWithoutExpenseStatusChangesInput, Prisma.TechnicianUncheckedCreateWithoutExpenseStatusChangesInput>
+}
+
+export type TechnicianUpsertWithoutExpenseStatusChangesInput = {
+  update: Prisma.XOR<Prisma.TechnicianUpdateWithoutExpenseStatusChangesInput, Prisma.TechnicianUncheckedUpdateWithoutExpenseStatusChangesInput>
+  create: Prisma.XOR<Prisma.TechnicianCreateWithoutExpenseStatusChangesInput, Prisma.TechnicianUncheckedCreateWithoutExpenseStatusChangesInput>
+  where?: Prisma.TechnicianWhereInput
+}
+
+export type TechnicianUpdateToOneWithWhereWithoutExpenseStatusChangesInput = {
+  where?: Prisma.TechnicianWhereInput
+  data: Prisma.XOR<Prisma.TechnicianUpdateWithoutExpenseStatusChangesInput, Prisma.TechnicianUncheckedUpdateWithoutExpenseStatusChangesInput>
+}
+
+export type TechnicianUpdateWithoutExpenseStatusChangesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  techId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutTechniciansNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutTechnicianNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTechnicianNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
+  clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
+  notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutTechnicianNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
+  technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
+}
+
+export type TechnicianUncheckedUpdateWithoutExpenseStatusChangesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  techId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutTechnicianNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTechnicianNestedInput
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
+  notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutTechnicianNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
+}
+
+export type TechnicianCreateWithoutExpenseCommentsInput = {
+  id?: string
+  techId: string
+  fullName: string
+  role?: $Enums.Role
+  phone: string
+  email: string
+  city: string
+  panNumber?: string | null
+  address?: string | null
+  passwordHash: string
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  canViewAllBranches?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  joinDate?: Date | string
+  exitDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutTechniciansInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutTechnicianInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTechnicianInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
+  clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
+  notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
+  technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
+}
+
+export type TechnicianUncheckedCreateWithoutExpenseCommentsInput = {
+  id?: string
+  techId: string
+  fullName: string
+  role?: $Enums.Role
+  phone: string
+  email: string
+  city: string
+  panNumber?: string | null
+  address?: string | null
+  passwordHash: string
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  canViewAllBranches?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  joinDate?: Date | string
+  exitDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
+  orgRoleId?: string | null
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutTechnicianInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTechnicianInput
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
+  clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
+  notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
+  technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
+}
+
+export type TechnicianCreateOrConnectWithoutExpenseCommentsInput = {
+  where: Prisma.TechnicianWhereUniqueInput
+  create: Prisma.XOR<Prisma.TechnicianCreateWithoutExpenseCommentsInput, Prisma.TechnicianUncheckedCreateWithoutExpenseCommentsInput>
+}
+
+export type TechnicianUpsertWithoutExpenseCommentsInput = {
+  update: Prisma.XOR<Prisma.TechnicianUpdateWithoutExpenseCommentsInput, Prisma.TechnicianUncheckedUpdateWithoutExpenseCommentsInput>
+  create: Prisma.XOR<Prisma.TechnicianCreateWithoutExpenseCommentsInput, Prisma.TechnicianUncheckedCreateWithoutExpenseCommentsInput>
+  where?: Prisma.TechnicianWhereInput
+}
+
+export type TechnicianUpdateToOneWithWhereWithoutExpenseCommentsInput = {
+  where?: Prisma.TechnicianWhereInput
+  data: Prisma.XOR<Prisma.TechnicianUpdateWithoutExpenseCommentsInput, Prisma.TechnicianUncheckedUpdateWithoutExpenseCommentsInput>
+}
+
+export type TechnicianUpdateWithoutExpenseCommentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  techId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutTechniciansNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutTechnicianNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTechnicianNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
+  clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
+  notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
+  technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
+}
+
+export type TechnicianUncheckedUpdateWithoutExpenseCommentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  techId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutTechnicianNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTechnicianNestedInput
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
+  notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
+}
+
+export type TechnicianCreateWithoutExpenseAttachmentsInput = {
+  id?: string
+  techId: string
+  fullName: string
+  role?: $Enums.Role
+  phone: string
+  email: string
+  city: string
+  panNumber?: string | null
+  address?: string | null
+  passwordHash: string
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  canViewAllBranches?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  joinDate?: Date | string
+  exitDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutTechniciansInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutTechnicianInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTechnicianInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
+  clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
+  notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
+  technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
+}
+
+export type TechnicianUncheckedCreateWithoutExpenseAttachmentsInput = {
+  id?: string
+  techId: string
+  fullName: string
+  role?: $Enums.Role
+  phone: string
+  email: string
+  city: string
+  panNumber?: string | null
+  address?: string | null
+  passwordHash: string
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  canViewAllBranches?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  joinDate?: Date | string
+  exitDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
+  orgRoleId?: string | null
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutTechnicianInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTechnicianInput
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
+  clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
+  notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
+  technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
+}
+
+export type TechnicianCreateOrConnectWithoutExpenseAttachmentsInput = {
+  where: Prisma.TechnicianWhereUniqueInput
+  create: Prisma.XOR<Prisma.TechnicianCreateWithoutExpenseAttachmentsInput, Prisma.TechnicianUncheckedCreateWithoutExpenseAttachmentsInput>
+}
+
+export type TechnicianUpsertWithoutExpenseAttachmentsInput = {
+  update: Prisma.XOR<Prisma.TechnicianUpdateWithoutExpenseAttachmentsInput, Prisma.TechnicianUncheckedUpdateWithoutExpenseAttachmentsInput>
+  create: Prisma.XOR<Prisma.TechnicianCreateWithoutExpenseAttachmentsInput, Prisma.TechnicianUncheckedCreateWithoutExpenseAttachmentsInput>
+  where?: Prisma.TechnicianWhereInput
+}
+
+export type TechnicianUpdateToOneWithWhereWithoutExpenseAttachmentsInput = {
+  where?: Prisma.TechnicianWhereInput
+  data: Prisma.XOR<Prisma.TechnicianUpdateWithoutExpenseAttachmentsInput, Prisma.TechnicianUncheckedUpdateWithoutExpenseAttachmentsInput>
+}
+
+export type TechnicianUpdateWithoutExpenseAttachmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  techId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutTechniciansNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutTechnicianNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTechnicianNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
+  clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
+  notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
+  technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
+}
+
+export type TechnicianUncheckedUpdateWithoutExpenseAttachmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  techId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutTechnicianNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTechnicianNestedInput
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
+  notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianCreateWithoutCreatedQuotationsInput = {
@@ -2748,6 +4974,7 @@ export type TechnicianCreateWithoutCreatedQuotationsInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -2762,9 +4989,17 @@ export type TechnicianCreateWithoutCreatedQuotationsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianUncheckedCreateWithoutCreatedQuotationsInput = {
@@ -2788,6 +5023,7 @@ export type TechnicianUncheckedCreateWithoutCreatedQuotationsInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -2802,9 +5038,17 @@ export type TechnicianUncheckedCreateWithoutCreatedQuotationsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianCreateOrConnectWithoutCreatedQuotationsInput = {
@@ -2844,6 +5088,7 @@ export type TechnicianUpdateWithoutCreatedQuotationsInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2858,9 +5103,17 @@ export type TechnicianUpdateWithoutCreatedQuotationsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianUncheckedUpdateWithoutCreatedQuotationsInput = {
@@ -2884,6 +5137,7 @@ export type TechnicianUncheckedUpdateWithoutCreatedQuotationsInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2898,9 +5152,17 @@ export type TechnicianUncheckedUpdateWithoutCreatedQuotationsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianCreateWithoutOrgRoleInput = {
@@ -2924,6 +5186,7 @@ export type TechnicianCreateWithoutOrgRoleInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -2937,10 +5200,18 @@ export type TechnicianCreateWithoutOrgRoleInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianUncheckedCreateWithoutOrgRoleInput = {
@@ -2964,6 +5235,7 @@ export type TechnicianUncheckedCreateWithoutOrgRoleInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -2977,10 +5249,18 @@ export type TechnicianUncheckedCreateWithoutOrgRoleInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianCreateOrConnectWithoutOrgRoleInput = {
@@ -3033,6 +5313,7 @@ export type TechnicianScalarWhereInput = {
   mfaBackupCodesJson?: Prisma.StringNullableFilter<"Technician"> | string | null
   mfaEnabledAt?: Prisma.DateTimeNullableFilter<"Technician"> | Date | string | null
   joinDate?: Prisma.DateTimeFilter<"Technician"> | Date | string
+  exitDate?: Prisma.DateTimeNullableFilter<"Technician"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Technician"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Technician"> | Date | string
   quotationCanCreate?: Prisma.BoolFilter<"Technician"> | boolean
@@ -3062,6 +5343,7 @@ export type TechnicianCreateWithoutPermissionOverridesInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -3076,9 +5358,17 @@ export type TechnicianCreateWithoutPermissionOverridesInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianUncheckedCreateWithoutPermissionOverridesInput = {
@@ -3102,6 +5392,7 @@ export type TechnicianUncheckedCreateWithoutPermissionOverridesInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -3116,9 +5407,17 @@ export type TechnicianUncheckedCreateWithoutPermissionOverridesInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianCreateOrConnectWithoutPermissionOverridesInput = {
@@ -3158,6 +5457,7 @@ export type TechnicianUpdateWithoutPermissionOverridesInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3172,9 +5472,17 @@ export type TechnicianUpdateWithoutPermissionOverridesInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianUncheckedUpdateWithoutPermissionOverridesInput = {
@@ -3198,6 +5506,7 @@ export type TechnicianUncheckedUpdateWithoutPermissionOverridesInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3212,9 +5521,17 @@ export type TechnicianUncheckedUpdateWithoutPermissionOverridesInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianCreateWithoutLeaveRequestsInput = {
@@ -3238,6 +5555,7 @@ export type TechnicianCreateWithoutLeaveRequestsInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -3252,9 +5570,17 @@ export type TechnicianCreateWithoutLeaveRequestsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianUncheckedCreateWithoutLeaveRequestsInput = {
@@ -3278,6 +5604,7 @@ export type TechnicianUncheckedCreateWithoutLeaveRequestsInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -3292,9 +5619,17 @@ export type TechnicianUncheckedCreateWithoutLeaveRequestsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
 }
 
 export type TechnicianCreateOrConnectWithoutLeaveRequestsInput = {
@@ -3334,6 +5669,7 @@ export type TechnicianUpdateWithoutLeaveRequestsInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3348,9 +5684,17 @@ export type TechnicianUpdateWithoutLeaveRequestsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianUncheckedUpdateWithoutLeaveRequestsInput = {
@@ -3374,6 +5718,7 @@ export type TechnicianUncheckedUpdateWithoutLeaveRequestsInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3388,9 +5733,17 @@ export type TechnicianUncheckedUpdateWithoutLeaveRequestsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianCreateManyOrgRoleInput = {
@@ -3414,6 +5767,7 @@ export type TechnicianCreateManyOrgRoleInput = {
   mfaBackupCodesJson?: string | null
   mfaEnabledAt?: Date | string | null
   joinDate?: Date | string
+  exitDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotationCanCreate?: boolean
@@ -3442,6 +5796,7 @@ export type TechnicianUpdateWithoutOrgRoleInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3455,10 +5810,18 @@ export type TechnicianUpdateWithoutOrgRoleInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianUncheckedUpdateWithoutOrgRoleInput = {
@@ -3482,6 +5845,7 @@ export type TechnicianUncheckedUpdateWithoutOrgRoleInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3495,10 +5859,18 @@ export type TechnicianUncheckedUpdateWithoutOrgRoleInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
 }
 
 export type TechnicianUncheckedUpdateManyWithoutOrgRoleInput = {
@@ -3522,6 +5894,7 @@ export type TechnicianUncheckedUpdateManyWithoutOrgRoleInput = {
   mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3543,10 +5916,18 @@ export type TechnicianCountOutputType = {
   auditLogs: number
   notifications: number
   submittedExpenses: number
+  assignedExpenses: number
+  expenseComments: number
+  expenseStatusChanges: number
+  expenseAttachments: number
+  expenseAssignmentEventsActor: number
+  expenseAssignmentEventsFrom: number
+  expenseAssignmentEventsTo: number
   createdQuotations: number
   technicianBranches: number
   leaveRequests: number
   permissionOverrides: number
+  hrFormSubmissions: number
 }
 
 export type TechnicianCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3558,10 +5939,18 @@ export type TechnicianCountOutputTypeSelect<ExtArgs extends runtime.Types.Extens
   auditLogs?: boolean | TechnicianCountOutputTypeCountAuditLogsArgs
   notifications?: boolean | TechnicianCountOutputTypeCountNotificationsArgs
   submittedExpenses?: boolean | TechnicianCountOutputTypeCountSubmittedExpensesArgs
+  assignedExpenses?: boolean | TechnicianCountOutputTypeCountAssignedExpensesArgs
+  expenseComments?: boolean | TechnicianCountOutputTypeCountExpenseCommentsArgs
+  expenseStatusChanges?: boolean | TechnicianCountOutputTypeCountExpenseStatusChangesArgs
+  expenseAttachments?: boolean | TechnicianCountOutputTypeCountExpenseAttachmentsArgs
+  expenseAssignmentEventsActor?: boolean | TechnicianCountOutputTypeCountExpenseAssignmentEventsActorArgs
+  expenseAssignmentEventsFrom?: boolean | TechnicianCountOutputTypeCountExpenseAssignmentEventsFromArgs
+  expenseAssignmentEventsTo?: boolean | TechnicianCountOutputTypeCountExpenseAssignmentEventsToArgs
   createdQuotations?: boolean | TechnicianCountOutputTypeCountCreatedQuotationsArgs
   technicianBranches?: boolean | TechnicianCountOutputTypeCountTechnicianBranchesArgs
   leaveRequests?: boolean | TechnicianCountOutputTypeCountLeaveRequestsArgs
   permissionOverrides?: boolean | TechnicianCountOutputTypeCountPermissionOverridesArgs
+  hrFormSubmissions?: boolean | TechnicianCountOutputTypeCountHrFormSubmissionsArgs
 }
 
 /**
@@ -3633,6 +6022,55 @@ export type TechnicianCountOutputTypeCountSubmittedExpensesArgs<ExtArgs extends 
 /**
  * TechnicianCountOutputType without action
  */
+export type TechnicianCountOutputTypeCountAssignedExpensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExpenseReportWhereInput
+}
+
+/**
+ * TechnicianCountOutputType without action
+ */
+export type TechnicianCountOutputTypeCountExpenseCommentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExpenseCommentWhereInput
+}
+
+/**
+ * TechnicianCountOutputType without action
+ */
+export type TechnicianCountOutputTypeCountExpenseStatusChangesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExpenseStatusHistoryWhereInput
+}
+
+/**
+ * TechnicianCountOutputType without action
+ */
+export type TechnicianCountOutputTypeCountExpenseAttachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExpenseAttachmentWhereInput
+}
+
+/**
+ * TechnicianCountOutputType without action
+ */
+export type TechnicianCountOutputTypeCountExpenseAssignmentEventsActorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExpenseAssignmentEventWhereInput
+}
+
+/**
+ * TechnicianCountOutputType without action
+ */
+export type TechnicianCountOutputTypeCountExpenseAssignmentEventsFromArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExpenseAssignmentEventWhereInput
+}
+
+/**
+ * TechnicianCountOutputType without action
+ */
+export type TechnicianCountOutputTypeCountExpenseAssignmentEventsToArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExpenseAssignmentEventWhereInput
+}
+
+/**
+ * TechnicianCountOutputType without action
+ */
 export type TechnicianCountOutputTypeCountCreatedQuotationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.QuotationWhereInput
 }
@@ -3658,6 +6096,13 @@ export type TechnicianCountOutputTypeCountPermissionOverridesArgs<ExtArgs extend
   where?: Prisma.ActorPermissionOverrideWhereInput
 }
 
+/**
+ * TechnicianCountOutputType without action
+ */
+export type TechnicianCountOutputTypeCountHrFormSubmissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.HrFormSubmissionWhereInput
+}
+
 
 export type TechnicianSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3680,6 +6125,7 @@ export type TechnicianSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   mfaBackupCodesJson?: boolean
   mfaEnabledAt?: boolean
   joinDate?: boolean
+  exitDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   quotationCanCreate?: boolean
@@ -3695,10 +6141,18 @@ export type TechnicianSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   auditLogs?: boolean | Prisma.Technician$auditLogsArgs<ExtArgs>
   notifications?: boolean | Prisma.Technician$notificationsArgs<ExtArgs>
   submittedExpenses?: boolean | Prisma.Technician$submittedExpensesArgs<ExtArgs>
+  assignedExpenses?: boolean | Prisma.Technician$assignedExpensesArgs<ExtArgs>
+  expenseComments?: boolean | Prisma.Technician$expenseCommentsArgs<ExtArgs>
+  expenseStatusChanges?: boolean | Prisma.Technician$expenseStatusChangesArgs<ExtArgs>
+  expenseAttachments?: boolean | Prisma.Technician$expenseAttachmentsArgs<ExtArgs>
+  expenseAssignmentEventsActor?: boolean | Prisma.Technician$expenseAssignmentEventsActorArgs<ExtArgs>
+  expenseAssignmentEventsFrom?: boolean | Prisma.Technician$expenseAssignmentEventsFromArgs<ExtArgs>
+  expenseAssignmentEventsTo?: boolean | Prisma.Technician$expenseAssignmentEventsToArgs<ExtArgs>
   createdQuotations?: boolean | Prisma.Technician$createdQuotationsArgs<ExtArgs>
   technicianBranches?: boolean | Prisma.Technician$technicianBranchesArgs<ExtArgs>
   leaveRequests?: boolean | Prisma.Technician$leaveRequestsArgs<ExtArgs>
   permissionOverrides?: boolean | Prisma.Technician$permissionOverridesArgs<ExtArgs>
+  hrFormSubmissions?: boolean | Prisma.Technician$hrFormSubmissionsArgs<ExtArgs>
   _count?: boolean | Prisma.TechnicianCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["technician"]>
 
@@ -3723,6 +6177,7 @@ export type TechnicianSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   mfaBackupCodesJson?: boolean
   mfaEnabledAt?: boolean
   joinDate?: boolean
+  exitDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   quotationCanCreate?: boolean
@@ -3753,6 +6208,7 @@ export type TechnicianSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   mfaBackupCodesJson?: boolean
   mfaEnabledAt?: boolean
   joinDate?: boolean
+  exitDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   quotationCanCreate?: boolean
@@ -3783,6 +6239,7 @@ export type TechnicianSelectScalar = {
   mfaBackupCodesJson?: boolean
   mfaEnabledAt?: boolean
   joinDate?: boolean
+  exitDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   quotationCanCreate?: boolean
@@ -3791,7 +6248,7 @@ export type TechnicianSelectScalar = {
   orgRoleId?: boolean
 }
 
-export type TechnicianOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "techId" | "fullName" | "role" | "phone" | "email" | "city" | "panNumber" | "address" | "passwordHash" | "dob" | "isActive" | "tokenVersion" | "canViewAllBranches" | "mfaEnabled" | "totpSecretEncrypted" | "mfaPendingSecretEncrypted" | "mfaBackupCodesJson" | "mfaEnabledAt" | "joinDate" | "createdAt" | "updatedAt" | "quotationCanCreate" | "quotationCanEdit" | "quotationCanExport" | "orgRoleId", ExtArgs["result"]["technician"]>
+export type TechnicianOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "techId" | "fullName" | "role" | "phone" | "email" | "city" | "panNumber" | "address" | "passwordHash" | "dob" | "isActive" | "tokenVersion" | "canViewAllBranches" | "mfaEnabled" | "totpSecretEncrypted" | "mfaPendingSecretEncrypted" | "mfaBackupCodesJson" | "mfaEnabledAt" | "joinDate" | "exitDate" | "createdAt" | "updatedAt" | "quotationCanCreate" | "quotationCanEdit" | "quotationCanExport" | "orgRoleId", ExtArgs["result"]["technician"]>
 export type TechnicianInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   orgRole?: boolean | Prisma.Technician$orgRoleArgs<ExtArgs>
   assignedTickets?: boolean | Prisma.Technician$assignedTicketsArgs<ExtArgs>
@@ -3802,10 +6259,18 @@ export type TechnicianInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   auditLogs?: boolean | Prisma.Technician$auditLogsArgs<ExtArgs>
   notifications?: boolean | Prisma.Technician$notificationsArgs<ExtArgs>
   submittedExpenses?: boolean | Prisma.Technician$submittedExpensesArgs<ExtArgs>
+  assignedExpenses?: boolean | Prisma.Technician$assignedExpensesArgs<ExtArgs>
+  expenseComments?: boolean | Prisma.Technician$expenseCommentsArgs<ExtArgs>
+  expenseStatusChanges?: boolean | Prisma.Technician$expenseStatusChangesArgs<ExtArgs>
+  expenseAttachments?: boolean | Prisma.Technician$expenseAttachmentsArgs<ExtArgs>
+  expenseAssignmentEventsActor?: boolean | Prisma.Technician$expenseAssignmentEventsActorArgs<ExtArgs>
+  expenseAssignmentEventsFrom?: boolean | Prisma.Technician$expenseAssignmentEventsFromArgs<ExtArgs>
+  expenseAssignmentEventsTo?: boolean | Prisma.Technician$expenseAssignmentEventsToArgs<ExtArgs>
   createdQuotations?: boolean | Prisma.Technician$createdQuotationsArgs<ExtArgs>
   technicianBranches?: boolean | Prisma.Technician$technicianBranchesArgs<ExtArgs>
   leaveRequests?: boolean | Prisma.Technician$leaveRequestsArgs<ExtArgs>
   permissionOverrides?: boolean | Prisma.Technician$permissionOverridesArgs<ExtArgs>
+  hrFormSubmissions?: boolean | Prisma.Technician$hrFormSubmissionsArgs<ExtArgs>
   _count?: boolean | Prisma.TechnicianCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TechnicianIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3827,10 +6292,18 @@ export type $TechnicianPayload<ExtArgs extends runtime.Types.Extensions.Internal
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
     notifications: Prisma.$TechNotificationPayload<ExtArgs>[]
     submittedExpenses: Prisma.$ExpenseReportPayload<ExtArgs>[]
+    assignedExpenses: Prisma.$ExpenseReportPayload<ExtArgs>[]
+    expenseComments: Prisma.$ExpenseCommentPayload<ExtArgs>[]
+    expenseStatusChanges: Prisma.$ExpenseStatusHistoryPayload<ExtArgs>[]
+    expenseAttachments: Prisma.$ExpenseAttachmentPayload<ExtArgs>[]
+    expenseAssignmentEventsActor: Prisma.$ExpenseAssignmentEventPayload<ExtArgs>[]
+    expenseAssignmentEventsFrom: Prisma.$ExpenseAssignmentEventPayload<ExtArgs>[]
+    expenseAssignmentEventsTo: Prisma.$ExpenseAssignmentEventPayload<ExtArgs>[]
     createdQuotations: Prisma.$QuotationPayload<ExtArgs>[]
     technicianBranches: Prisma.$TechnicianBranchPayload<ExtArgs>[]
     leaveRequests: Prisma.$LeaveRequestPayload<ExtArgs>[]
     permissionOverrides: Prisma.$ActorPermissionOverridePayload<ExtArgs>[]
+    hrFormSubmissions: Prisma.$HrFormSubmissionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3856,6 +6329,7 @@ export type $TechnicianPayload<ExtArgs extends runtime.Types.Extensions.Internal
     mfaBackupCodesJson: string | null
     mfaEnabledAt: Date | null
     joinDate: Date
+    exitDate: Date | null
     createdAt: Date
     updatedAt: Date
     quotationCanCreate: boolean
@@ -4265,10 +6739,18 @@ export interface Prisma__TechnicianClient<T, Null = never, ExtArgs extends runti
   auditLogs<T extends Prisma.Technician$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifications<T extends Prisma.Technician$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TechNotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   submittedExpenses<T extends Prisma.Technician$submittedExpensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$submittedExpensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assignedExpenses<T extends Prisma.Technician$assignedExpensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$assignedExpensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  expenseComments<T extends Prisma.Technician$expenseCommentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$expenseCommentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseCommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  expenseStatusChanges<T extends Prisma.Technician$expenseStatusChangesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$expenseStatusChangesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseStatusHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  expenseAttachments<T extends Prisma.Technician$expenseAttachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$expenseAttachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseAttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  expenseAssignmentEventsActor<T extends Prisma.Technician$expenseAssignmentEventsActorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$expenseAssignmentEventsActorArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseAssignmentEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  expenseAssignmentEventsFrom<T extends Prisma.Technician$expenseAssignmentEventsFromArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$expenseAssignmentEventsFromArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseAssignmentEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  expenseAssignmentEventsTo<T extends Prisma.Technician$expenseAssignmentEventsToArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$expenseAssignmentEventsToArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseAssignmentEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdQuotations<T extends Prisma.Technician$createdQuotationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$createdQuotationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuotationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   technicianBranches<T extends Prisma.Technician$technicianBranchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$technicianBranchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TechnicianBranchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   leaveRequests<T extends Prisma.Technician$leaveRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$leaveRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   permissionOverrides<T extends Prisma.Technician$permissionOverridesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$permissionOverridesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActorPermissionOverridePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  hrFormSubmissions<T extends Prisma.Technician$hrFormSubmissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$hrFormSubmissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HrFormSubmissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4318,6 +6800,7 @@ export interface TechnicianFieldRefs {
   readonly mfaBackupCodesJson: Prisma.FieldRef<"Technician", 'String'>
   readonly mfaEnabledAt: Prisma.FieldRef<"Technician", 'DateTime'>
   readonly joinDate: Prisma.FieldRef<"Technician", 'DateTime'>
+  readonly exitDate: Prisma.FieldRef<"Technician", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Technician", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Technician", 'DateTime'>
   readonly quotationCanCreate: Prisma.FieldRef<"Technician", 'Boolean'>
@@ -4936,6 +7419,174 @@ export type Technician$submittedExpensesArgs<ExtArgs extends runtime.Types.Exten
 }
 
 /**
+ * Technician.assignedExpenses
+ */
+export type Technician$assignedExpensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExpenseReport
+   */
+  select?: Prisma.ExpenseReportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExpenseReport
+   */
+  omit?: Prisma.ExpenseReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseReportInclude<ExtArgs> | null
+  where?: Prisma.ExpenseReportWhereInput
+  orderBy?: Prisma.ExpenseReportOrderByWithRelationInput | Prisma.ExpenseReportOrderByWithRelationInput[]
+  cursor?: Prisma.ExpenseReportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExpenseReportScalarFieldEnum | Prisma.ExpenseReportScalarFieldEnum[]
+}
+
+/**
+ * Technician.expenseComments
+ */
+export type Technician$expenseCommentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExpenseComment
+   */
+  select?: Prisma.ExpenseCommentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExpenseComment
+   */
+  omit?: Prisma.ExpenseCommentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseCommentInclude<ExtArgs> | null
+  where?: Prisma.ExpenseCommentWhereInput
+  orderBy?: Prisma.ExpenseCommentOrderByWithRelationInput | Prisma.ExpenseCommentOrderByWithRelationInput[]
+  cursor?: Prisma.ExpenseCommentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExpenseCommentScalarFieldEnum | Prisma.ExpenseCommentScalarFieldEnum[]
+}
+
+/**
+ * Technician.expenseStatusChanges
+ */
+export type Technician$expenseStatusChangesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExpenseStatusHistory
+   */
+  select?: Prisma.ExpenseStatusHistorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExpenseStatusHistory
+   */
+  omit?: Prisma.ExpenseStatusHistoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseStatusHistoryInclude<ExtArgs> | null
+  where?: Prisma.ExpenseStatusHistoryWhereInput
+  orderBy?: Prisma.ExpenseStatusHistoryOrderByWithRelationInput | Prisma.ExpenseStatusHistoryOrderByWithRelationInput[]
+  cursor?: Prisma.ExpenseStatusHistoryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExpenseStatusHistoryScalarFieldEnum | Prisma.ExpenseStatusHistoryScalarFieldEnum[]
+}
+
+/**
+ * Technician.expenseAttachments
+ */
+export type Technician$expenseAttachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExpenseAttachment
+   */
+  select?: Prisma.ExpenseAttachmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExpenseAttachment
+   */
+  omit?: Prisma.ExpenseAttachmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseAttachmentInclude<ExtArgs> | null
+  where?: Prisma.ExpenseAttachmentWhereInput
+  orderBy?: Prisma.ExpenseAttachmentOrderByWithRelationInput | Prisma.ExpenseAttachmentOrderByWithRelationInput[]
+  cursor?: Prisma.ExpenseAttachmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExpenseAttachmentScalarFieldEnum | Prisma.ExpenseAttachmentScalarFieldEnum[]
+}
+
+/**
+ * Technician.expenseAssignmentEventsActor
+ */
+export type Technician$expenseAssignmentEventsActorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExpenseAssignmentEvent
+   */
+  select?: Prisma.ExpenseAssignmentEventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExpenseAssignmentEvent
+   */
+  omit?: Prisma.ExpenseAssignmentEventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseAssignmentEventInclude<ExtArgs> | null
+  where?: Prisma.ExpenseAssignmentEventWhereInput
+  orderBy?: Prisma.ExpenseAssignmentEventOrderByWithRelationInput | Prisma.ExpenseAssignmentEventOrderByWithRelationInput[]
+  cursor?: Prisma.ExpenseAssignmentEventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExpenseAssignmentEventScalarFieldEnum | Prisma.ExpenseAssignmentEventScalarFieldEnum[]
+}
+
+/**
+ * Technician.expenseAssignmentEventsFrom
+ */
+export type Technician$expenseAssignmentEventsFromArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExpenseAssignmentEvent
+   */
+  select?: Prisma.ExpenseAssignmentEventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExpenseAssignmentEvent
+   */
+  omit?: Prisma.ExpenseAssignmentEventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseAssignmentEventInclude<ExtArgs> | null
+  where?: Prisma.ExpenseAssignmentEventWhereInput
+  orderBy?: Prisma.ExpenseAssignmentEventOrderByWithRelationInput | Prisma.ExpenseAssignmentEventOrderByWithRelationInput[]
+  cursor?: Prisma.ExpenseAssignmentEventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExpenseAssignmentEventScalarFieldEnum | Prisma.ExpenseAssignmentEventScalarFieldEnum[]
+}
+
+/**
+ * Technician.expenseAssignmentEventsTo
+ */
+export type Technician$expenseAssignmentEventsToArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExpenseAssignmentEvent
+   */
+  select?: Prisma.ExpenseAssignmentEventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExpenseAssignmentEvent
+   */
+  omit?: Prisma.ExpenseAssignmentEventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseAssignmentEventInclude<ExtArgs> | null
+  where?: Prisma.ExpenseAssignmentEventWhereInput
+  orderBy?: Prisma.ExpenseAssignmentEventOrderByWithRelationInput | Prisma.ExpenseAssignmentEventOrderByWithRelationInput[]
+  cursor?: Prisma.ExpenseAssignmentEventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExpenseAssignmentEventScalarFieldEnum | Prisma.ExpenseAssignmentEventScalarFieldEnum[]
+}
+
+/**
  * Technician.createdQuotations
  */
 export type Technician$createdQuotationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -5029,6 +7680,30 @@ export type Technician$permissionOverridesArgs<ExtArgs extends runtime.Types.Ext
   take?: number
   skip?: number
   distinct?: Prisma.ActorPermissionOverrideScalarFieldEnum | Prisma.ActorPermissionOverrideScalarFieldEnum[]
+}
+
+/**
+ * Technician.hrFormSubmissions
+ */
+export type Technician$hrFormSubmissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the HrFormSubmission
+   */
+  select?: Prisma.HrFormSubmissionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the HrFormSubmission
+   */
+  omit?: Prisma.HrFormSubmissionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.HrFormSubmissionInclude<ExtArgs> | null
+  where?: Prisma.HrFormSubmissionWhereInput
+  orderBy?: Prisma.HrFormSubmissionOrderByWithRelationInput | Prisma.HrFormSubmissionOrderByWithRelationInput[]
+  cursor?: Prisma.HrFormSubmissionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.HrFormSubmissionScalarFieldEnum | Prisma.HrFormSubmissionScalarFieldEnum[]
 }
 
 /**

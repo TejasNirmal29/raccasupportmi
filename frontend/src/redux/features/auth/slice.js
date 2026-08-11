@@ -138,9 +138,9 @@ export const verifyMfa = createAsyncThunk(
 
 export const clockOutTechnician = createAsyncThunk(
   "auth/clockOutTechnician",
-  async (_, { rejectWithValue }) => {
+  async (payload, { rejectWithValue }) => {
     try {
-      const res = await Services.clockOutTechnician();
+      const res = await Services.clockOutTechnician(payload);
       return res;
     } catch (error) {
       return rejectWithValue(error);

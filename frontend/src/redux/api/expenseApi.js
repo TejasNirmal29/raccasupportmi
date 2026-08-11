@@ -1,10 +1,30 @@
-// src/redux/api/expenseApi.ts (or wherever your API slices are located)
+// src/redux/api/expenseApi.js
 
 import { baseApi } from "@redux/api/baseApi";
 
+function listTags(result) {
+  const page = result?.data?.data ?? result?.data ?? [];
+  const items = Array.isArray(page) ? page : [];
+  return [
+    { type: "Expenses", id: "LIST" },
+    ...items.map((row) => ({ type: "Expenses", id: row.id })),
+  ];
+}
+
+function mutationTags(_result, _error, arg) {
+  const id = typeof arg === "string" ? arg : arg?.id;
+  return [
+    { type: "Expenses", id: "LIST" },
+    ...(id ? [{ type: "Expenses", id }] : []),
+    { type: "UnreadCount" },
+    { type: "NotificationCount" },
+    { type: "Notifications", id: "LIST" },
+  ];
+}
+
 export const expenseApi = baseApi.injectEndpoints({
+  overrideExisting: true,
   endpoints: (builder) => ({
-    // GET /expenses/approval-admin-options
     getApprovalAdminOptions: builder.query({
       query: () => ({
         url: "/expenses/approval-admin-options",
@@ -13,99 +33,176 @@ export const expenseApi = baseApi.injectEndpoints({
       providesTags: [{ type: "Expenses", id: "OPTIONS" }],
     }),
 
-    // GET /expenses/my
+    searchExpenseAssignees: builder.query({
+      query: (params) => ({
+        url: "/expenses/assignee-options",
+        method: "GET",
+        params,
+      }),
+    }),
+
     listMyExpenses: builder.query({
       query: (params) => ({
         url: "/expenses/my",
         method: "GET",
         params,
       }),
-      providesTags: ["Expenses"],
+      providesTags: listTags,
+      refetchOnMountOrArgChange: true,
     }),
 
-    // GET /expenses
     listAllExpenses: builder.query({
       query: (params) => ({
         url: "/expenses",
         method: "GET",
         params,
       }),
-      providesTags: ["Expenses"],
+      providesTags: listTags,
+      refetchOnMountOrArgChange: true,
     }),
 
-    // GET /expenses/:id
     getExpense: builder.query({
       query: (id) => `/expenses/${id}`,
-      // Adjust transformResponse if your backend wrapper structure differs
       transformResponse: (response) => response.data || response,
-      providesTags: (result, error, id) => [{ type: "Expenses", id }],
+      providesTags: (result, error, id) => [
+        { type: "Expenses", id },
+        { type: "Expenses", id: "LIST" },
+      ],
     }),
 
-    // POST /expenses
     createExpense: builder.mutation({
-      // Note: 'body' might be FormData here due to receiptUploadMiddleware
       query: (body) => ({
         url: "/expenses",
         method: "POST",
         body,
       }),
-      invalidatesTags: ["Expenses"],
+      invalidatesTags: mutationTags,
     }),
 
-    // PATCH /expenses/:id
     updateExpense: builder.mutation({
-      // Note: 'payload' might be FormData here due to receiptUploadMiddleware
-      query: ({ id, ...payload }) => ({
+      query: ({ id, body }) => ({
         url: `/expenses/${id}`,
         method: "PATCH",
-        body: payload,
+        body,
       }),
-      invalidatesTags: (result, error, { id }) => [
-        "Expenses",
-        { type: "Expenses", id },
-      ],
+      invalidatesTags: mutationTags,
     }),
 
-    // PATCH /expenses/:id/approve
-    approveExpense: builder.mutation({
+    submitExpense: builder.mutation({
       query: ({ id, ...payload }) => ({
-        url: `/expenses/${id}/approve`,
-        method: "PATCH",
+        url: `/expenses/${id}/submit`,
+        method: "POST",
         body: payload,
       }),
-      invalidatesTags: (result, error, { id }) => [
-        "Expenses",
-        { type: "Expenses", id },
-      ],
+      invalidatesTags: mutationTags,
     }),
 
-    // PATCH /expenses/:id/reject (alias via approval endpoint payload)
-    rejectExpense: builder.mutation({
-      query: ({ id, rejectionReason }) => ({
-        url: `/expenses/${id}/approve`,
-        method: "PATCH",
-        body: {
-          status: "REJECTED",
-          rejectionReason,
-        },
+    cancelExpense: builder.mutation({
+      query: (id) => ({
+        url: `/expenses/${id}/cancel`,
+        method: "POST",
       }),
-      invalidatesTags: (result, error, { id }) => [
-        "Expenses",
-        { type: "Expenses", id },
-      ],
+      invalidatesTags: mutationTags,
     }),
 
-    // DELETE /expenses/:id
+    acceptExpense: builder.mutation({
+      query: ({ id, ...payload }) => ({
+        url: `/expenses/${id}/accept`,
+        method: "POST",
+        body: payload,
+      }),
+      invalidatesTags: mutationTags,
+    }),
+
+    forwardExpense: builder.mutation({
+      query: ({ id, ...payload }) => ({
+        url: `/expenses/${id}/forward`,
+        method: "POST",
+        body: payload,
+      }),
+      invalidatesTags: mutationTags,
+    }),
+
+    rejectReviewExpense: builder.mutation({
+      query: ({ id, ...payload }) => ({
+        url: `/expenses/${id}/reject-review`,
+        method: "POST",
+        body: payload,
+      }),
+      invalidatesTags: mutationTags,
+    }),
+
+    finalApproveExpense: builder.mutation({
+      query: ({ id, ...payload }) => ({
+        url: `/expenses/${id}/final-approve`,
+        method: "POST",
+        body: payload,
+      }),
+      invalidatesTags: mutationTags,
+    }),
+
+    paymentCloseExpense: builder.mutation({
+      query: ({ id, ...payload }) => ({
+        url: `/expenses/${id}/payment-close`,
+        method: "POST",
+        body: payload,
+      }),
+      invalidatesTags: mutationTags,
+    }),
+
+    assignPaymentExpense: builder.mutation({
+      query: ({ id, ...payload }) => ({
+        url: `/expenses/${id}/assign-payment`,
+        method: "POST",
+        body: payload,
+      }),
+      invalidatesTags: mutationTags,
+    }),
+
+    sendExpenseToSa: builder.mutation({
+      query: ({ id, ...payload }) => ({
+        url: `/expenses/${id}/send-to-sa`,
+        method: "POST",
+        body: payload,
+      }),
+      invalidatesTags: mutationTags,
+    }),
+
+    cancelCloseExpense: builder.mutation({
+      query: ({ id, ...payload }) => ({
+        url: `/expenses/${id}/cancel-close`,
+        method: "POST",
+        body: payload,
+      }),
+      invalidatesTags: mutationTags,
+    }),
+
+    addExpenseComment: builder.mutation({
+      query: ({ id, body }) => ({
+        url: `/expenses/${id}/comments`,
+        method: "POST",
+        body: { body },
+      }),
+      invalidatesTags: mutationTags,
+    }),
+
+    addExpenseAttachments: builder.mutation({
+      query: ({ id, formData }) => ({
+        url: `/expenses/${id}/attachments`,
+        method: "POST",
+        body: formData,
+      }),
+      invalidatesTags: mutationTags,
+    }),
+
     deleteExpense: builder.mutation({
       query: (id) => ({
         url: `/expenses/${id}`,
         method: "DELETE",
       }),
-      invalidatesTags: ["Expenses"],
+      invalidatesTags: mutationTags,
     }),
 
-    // ── Export ────────────────────────────────────────────────────────────────
-    // GET /expenses/export/excel | csv | pdf
     exportExpenses: builder.query({
       query: ({ format, ...params }) => ({
         url: `/expenses/export/${format}`,
@@ -119,13 +216,25 @@ export const expenseApi = baseApi.injectEndpoints({
 
 export const {
   useGetApprovalAdminOptionsQuery,
+  useSearchExpenseAssigneesQuery,
+  useLazySearchExpenseAssigneesQuery,
   useListMyExpensesQuery,
   useListAllExpensesQuery,
   useGetExpenseQuery,
   useCreateExpenseMutation,
   useUpdateExpenseMutation,
-  useApproveExpenseMutation,
-  useRejectExpenseMutation,
+  useSubmitExpenseMutation,
+  useCancelExpenseMutation,
+  useAcceptExpenseMutation,
+  useForwardExpenseMutation,
+  useRejectReviewExpenseMutation,
+  useFinalApproveExpenseMutation,
+  usePaymentCloseExpenseMutation,
+  useAssignPaymentExpenseMutation,
+  useSendExpenseToSaMutation,
+  useCancelCloseExpenseMutation,
+  useAddExpenseCommentMutation,
+  useAddExpenseAttachmentsMutation,
   useDeleteExpenseMutation,
   useExportExpensesQuery,
 } = expenseApi;

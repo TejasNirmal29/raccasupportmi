@@ -9,6 +9,8 @@ import { authRateLimiter } from "@/middlewares/rate-limit.middleware.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
 import {
   LoginDto,
+  ClockInDto,
+  ClockOutDto,
   ForgotPasswordDto,
   ResetPasswordDto,
   ChangePasswordDto,
@@ -36,11 +38,11 @@ router.post(
   validate(LoginDto),
   asyncHandler(authController.loginAsTechnician),
 );
-// POST /auth/technician/clock-in  (public, accepts credentials)
+// POST /auth/technician/clock-in  (public, accepts credentials + GPS)
 router.post(
   "/technician/clock-in",
   authRateLimiter,
-  validate(LoginDto),
+  validate(ClockInDto),
   asyncHandler(authController.clockInTechnician),
 );
 
@@ -99,11 +101,12 @@ router.post(
   asyncHandler(authController.mfaAdminReset),
 );
 
-// POST /auth/technician/clock-out  (protected — technician JWT)
+// POST /auth/technician/clock-out  (protected — technician JWT + GPS)
 router.post(
   "/technician/clock-out",
   authMiddleware,
   requireRole("TECHNICIAN"),
+  validate(ClockOutDto),
   asyncHandler(authController.clockOutTechnician),
 );
 

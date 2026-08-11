@@ -13,22 +13,15 @@ import {
 import {
   MenuOutlined,
   LogoutOutlined,
-  UserOutlined,
   SettingOutlined,
   HomeOutlined,
 } from "@ant-design/icons";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { NAV_CONFIG } from "@components/NavigationConfig";
+import { NAV_CONFIG, isBranchScopedPath } from "@components/NavigationConfig";
 import Logo from "@components/Logo";
-import useQuotationPermissions from "@hooks/useQuotationPermissions";
 import useModulePermission from "@hooks/useModulePermission";
 import BranchSwitcher from "@components/BranchSwitcher";
-
-// CHANGE: was React.lazy(() => import("@views/Notifications"))
-// React.lazy causes the bell to suspend and fully remount on every navigation,
-// which destroyed the unread count each time the route changed.
-// A normal import keeps the component alive for the lifetime of AppHeader.
 import NotificationBell from "@views/Notifications";
 
 const { Header } = Layout;
@@ -46,8 +39,6 @@ const AppHeader = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const isMobile = !screens.md;
-  const headerHeight = isMobile ? 72 : 64;
-  const quotationPerms = useQuotationPermissions();
   const { can, isSystemAdmin } = useModulePermission();
 
   const role = location.pathname.startsWith("/super-admin")
@@ -55,8 +46,7 @@ const AppHeader = () => {
     : "technician";
   const config = NAV_CONFIG[role];
   const drawerItems = (config?.items || []).filter((item) => {
-    if (item.key === "end-of-day") return true;
-    if (item.quotationAccessOnly) return quotationPerms.canView;
+    if (item.key === "end-of-day" || item.alwaysShow) return true;
     if (item.systemAdminOnly && !isSystemAdmin) return false;
     if (item.module && !can(item.module, item.moduleAction || "view")) {
       return false;
@@ -71,23 +61,33 @@ const AppHeader = () => {
   }, [navigate]);
 
   const isSuperAdmin = role === "superadmin";
-  const profilePath = isSuperAdmin
-    ? "/super-admin/profile"
-    : "/technician/profile";
+  const showBranchSwitcher = isBranchScopedPath(location.pathname);
+
+  const drawerMenuItems = [
+    {
+      key: config?.homePath || "/",
+      icon: <HomeOutlined />,
+      label: "Dashboard",
+    },
+    ...drawerItems
+      .filter((item) => item.path)
+      .map((item) => ({
+        key: item.path,
+        icon: item.icon,
+        label: item.label,
+      })),
+  ];
 
   const userDropdown = {
     items: [
       {
-        key: "profile",
-        icon: <UserOutlined />,
-        label: "Settings",
-        onClick: () => navigate(profilePath),
-      },
-      {
         key: "settings",
         icon: <SettingOutlined />,
-        label: "Change Password",
-        onClick: () => navigate("/auth/change-password"),
+        label: "Settings",
+        onClick: () =>
+          navigate(
+            isSuperAdmin ? "/super-admin/settings" : "/technician/settings",
+          ),
       },
       { type: "divider" },
       {
@@ -108,8 +108,8 @@ const AppHeader = () => {
           backgroundColor: "#ffffff",
           boxShadow: "0 2px 8px rgba(0, 0, 0, 0.08)",
           padding: "0 24px",
-          height: headerHeight,
-          lineHeight: `${headerHeight}px`,
+          height: "var(--header-height)",
+          lineHeight: "var(--header-height)",
         }}
       >
         <Flex
@@ -119,20 +119,19 @@ const AppHeader = () => {
           onClick={() => navigate(config?.homePath || "/")}
         >
           <Logo
-            size={isMobile ? "large" : "large"}
+            size="large"
             variant={isMobile ? "icon" : "full"}
           />
         </Flex>
 
-        {/* Right Section */}
         <Flex align="center" gap={isMobile ? 10 : 16}>
-          {/* CHANGE: NotificationBell is now a plain import — no Suspense needed,
-              no remount on navigation, unread count stays intact */}
           <NotificationBell />
 
-          <BranchSwitcher
-            style={isMobile ? { minWidth: 110, maxWidth: 130 } : undefined}
-          />
+          {showBranchSwitcher ? (
+            <BranchSwitcher
+              style={isMobile ? { minWidth: 110, maxWidth: 130 } : undefined}
+            />
+          ) : null}
 
           {screens.md && (
             <Flex vertical align="flex-end" style={{ marginRight: 8 }}>
@@ -208,9 +207,11 @@ const AppHeader = () => {
           </Text>
         </div>
 
-        <div style={{ padding: "0 16px 16px" }}>
-          <BranchSwitcher style={{ width: "100%", maxWidth: "100%" }} />
-        </div>
+        {showBranchSwitcher ? (
+          <div style={{ padding: "0 16px 16px" }}>
+            <BranchSwitcher style={{ width: "100%", maxWidth: "100%" }} />
+          </div>
+        ) : null}
 
         <Menu
           mode="inline"
@@ -220,18 +221,7 @@ const AppHeader = () => {
             navigate(key);
             setMobileOpen(false);
           }}
-          items={[
-            {
-              key: config?.homePath || "/",
-              icon: <HomeOutlined />,
-              label: "Dashboard",
-            },
-            ...(drawerItems.map((item) => ({
-              key: item.path,
-              icon: item.icon,
-              label: item.label,
-            })) || []),
-          ]}
+          items={drawerMenuItems}
         />
 
         <div style={{ padding: "16px", marginTop: "auto" }}>
@@ -254,7 +244,7 @@ const AppHeader = () => {
       </Drawer>
 
       {/* Top Spacer */}
-      <div style={{ height: headerHeight }} />
+      <div style={{ height: "var(--header-height)" }} />
     </>
   );
 };

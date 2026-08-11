@@ -1,383 +1,80 @@
-import React, { useMemo, useState, useCallback } from "react";
+import React, { useMemo } from "react";
+import { Tabs } from "antd";
 import {
-  Input,
-  Button,
-  Card,
-  Flex,
-  Typography,
-  Tag,
-  Popconfirm,
-  Tooltip,
-  Alert,
-  Select,
-} from "antd";
-import {
-  SearchOutlined,
-  PlusOutlined,
-  EditOutlined,
-  DeleteOutlined,
+  LinkOutlined,
+  TeamOutlined,
+  UserDeleteOutlined,
 } from "@ant-design/icons";
-import { useNavigate } from "react-router-dom";
-import { useDebounce } from "use-debounce";
+import { useSearchParams } from "react-router-dom";
 
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
-import DataTable from "@components/DataTable";
-import FilterBar from "@components/FilterBar";
-import PageActionBar from "@components/PageActionBar";
-import TechniciansExportButton from "./ExportButton";
-import {
-  useListTechniciansQuery,
-  useDeleteTechnicianMutation,
-} from "@redux/api/technicianApi";
-import { useListOrgRolesQuery } from "@redux/api/orgRoleApi";
-import { useNotifier } from "@components/NotificationProvider";
-import Helper from "@helpers/common.js";
-import { useBranch } from "@contexts/BranchContext";
-import useModulePermission, { MODULE } from "@hooks/useModulePermission";
+import CurrentEmployeesTab from "./tabs/CurrentEmployeesTab";
+import FormLinkTab from "./tabs/FormLinkTab";
 
-const { Text } = Typography;
+const TAB_KEYS = ["current", "onboarding", "retirement"];
 
-const THEME = {
-  primary: "#701a40",
-  danger: "#ff4d4f",
-  borderRadius: 12,
-  innerRadius: 8,
-};
+export default function TechnicianList() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = TAB_KEYS.includes(searchParams.get("tab"))
+    ? searchParams.get("tab")
+    : "current";
 
-const TechnicianList = () => {
-  const navigate = useNavigate();
-  const notify = useNotifier();
-  const { branchQueryParam, membershipError } = useBranch();
-  const { can, isSystemAdmin } = useModulePermission();
-  const canCreate = can(MODULE.TECHNICIANS, "create");
-  const canEdit = can(MODULE.TECHNICIANS, "edit");
-
-  const [search, setSearch] = useState("");
-  const [orgRoleId, setOrgRoleId] = useState(undefined);
-  const [debouncedSearch] = useDebounce(search, 600);
-  const [pagination, setPagination] = useState({ page: 1, limit: 10 });
-
-  const { data: rolesRes } = useListOrgRolesQuery({
-    page: 1,
-    limit: 100,
-    isActive: true,
-    audience: "TECHNICIAN",
-  });
-  const roleFilterOptions = useMemo(
-    () =>
-      (rolesRes?.data?.data ?? []).map((r) => ({
-        value: r.id,
-        label: r.code ? `${r.name} (${r.code})` : r.name,
-      })),
-    [rolesRes],
-  );
-
-  const queryParams = useMemo(
-    () => ({
-      search: debouncedSearch || undefined,
-      page: pagination.page,
-      limit: pagination.limit,
-      branchId: branchQueryParam,
-      orgRoleId: orgRoleId || undefined,
-    }),
-    [
-      debouncedSearch,
-      pagination.page,
-      pagination.limit,
-      branchQueryParam,
-      orgRoleId,
-    ],
-  );
-
-  const { data: response, isFetching } = useListTechniciansQuery(queryParams, {
-    skip: branchQueryParam === undefined || membershipError,
-  });
-
-  const [deleteTechnician] = useDeleteTechnicianMutation();
-
-  const handleDelete = useCallback(
-    async (id) => {
-      try {
-        await deleteTechnician(id).unwrap();
-        notify("success", {
-          message: "Technician Deleted",
-          description: "The technician record has been removed successfully.",
-        });
-      } catch (error) {
-        notify("error", {
-          message: "Delete Failed",
-          description: Helper.errorHandler(error),
-        });
-      }
-    },
-    [deleteTechnician, notify],
-  );
-
-  const handleSearchChange = (e) => {
-    setSearch(e.target.value);
-    setPagination((prev) => ({ ...prev, page: 1 }));
-  };
-
-  const columns = useMemo(
+  const items = useMemo(
     () => [
       {
-        title: "Tech ID",
-        dataIndex: "techId",
-        key: "techId",
-        fixed: "left",
-        width: 100,
-        render: (id) => <Text strong>{id}</Text>,
-      },
-      {
-        title: "Full Name",
-        dataIndex: "fullName",
-        key: "fullName",
-        width: 160,
-        render: (name) => <Text style={{ fontSize: "13px" }}>{name}</Text>,
-      },
-      {
-        title: "Role",
-        key: "orgRole",
-        width: 160,
-        render: (_, row) =>
-          row.orgRole ? (
-            <Tag color="purple" style={{ borderRadius: 4, margin: 0 }}>
-              {row.orgRole.name}
-            </Tag>
-          ) : (
-            <Text type="secondary" style={{ fontSize: 12 }}>
-              No role
-            </Text>
-          ),
-      },
-      {
-        title: "Phone",
-        dataIndex: "phone",
-        key: "phone",
-        width: 120,
-        responsive: ["md"],
-        render: (phone) => <Text style={{ fontSize: "13px" }}>{phone}</Text>,
-      },
-      {
-        title: "Email",
-        dataIndex: "email",
-        key: "email",
-        width: 180,
-        responsive: ["lg"],
-        render: (email) => (
-          <Text style={{ fontSize: "13px" }} type="secondary">
-            {email}
-          </Text>
+        key: "current",
+        label: (
+          <span>
+            <TeamOutlined /> Current Employees
+          </span>
         ),
+        children: <CurrentEmployeesTab />,
       },
       {
-        title: "City",
-        dataIndex: "city",
-        key: "city",
-        width: 110,
-        render: (city) => <Text type="secondary">{city}</Text>,
-      },
-      {
-        title: "Branches",
-        dataIndex: "branches",
-        key: "branches",
-        width: 180,
-        render: (branches) => {
-          if (!branches?.length) {
-            return (
-              <Text type="secondary" style={{ fontSize: 12 }}>
-                —
-              </Text>
-            );
-          }
-          return (
-            <Flex gap={4} wrap="wrap">
-              {branches.map((b) => (
-                <Tag
-                  key={b.id}
-                  color={b.isPrimary ? "purple" : "default"}
-                  style={{ marginInlineEnd: 0, borderRadius: 4 }}
-                >
-                  {b.code || b.name}
-                  {b.isPrimary ? " ★" : ""}
-                </Tag>
-              ))}
-            </Flex>
-          );
-        },
-      },
-      {
-        title: "Access",
-        key: "access",
-        width: 120,
-        responsive: ["xl"],
-        render: (_, row) => {
-          if (row.quotationCanCreate || row.quotationCanEdit || row.quotationCanExport) {
-            return (
-              <Tag color="geekblue" style={{ borderRadius: 4 }}>
-                Quotes
-              </Tag>
-            );
-          }
-          return (
-            <Text type="secondary" style={{ fontSize: 12 }}>
-              Field
-            </Text>
-          );
-        },
-      },
-      {
-        title: "Status",
-        dataIndex: "isActive",
-        key: "status",
-        width: 100,
-        align: "center",
-        render: (active) => (
-          <Tag color={active ? "green" : "red"} style={{ borderRadius: 4 }}>
-            {active ? "ACTIVE" : "INACTIVE"}
-          </Tag>
+        key: "onboarding",
+        label: (
+          <span>
+            <LinkOutlined /> Onboarding form link
+          </span>
         ),
+        children: <FormLinkTab kind="ONBOARDING" />,
       },
       {
-        title: "Actions",
-        key: "actions",
-        fixed: "right",
-        width: 100,
-        align: "center",
-        render: (_, row) => (
-          <Flex gap={16} justify="center">
-            {canEdit && (
-              <Tooltip title="Edit">
-                <EditOutlined
-                  style={{
-                    color: THEME.primary,
-                    cursor: "pointer",
-                    fontSize: 16,
-                  }}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    navigate(`/super-admin/technicians/edit/${row.id}`);
-                  }}
-                />
-              </Tooltip>
-            )}
-
-            {isSystemAdmin && (
-              <Popconfirm
-                title="Delete Technician"
-                description="Are you sure you want to delete this technician permanently?"
-                onConfirm={() => handleDelete(row.id)}
-                onCancel={(e) => e.stopPropagation()}
-                okText="Yes, Delete"
-                cancelText="No"
-                okButtonProps={{ danger: true }}
-              >
-                <Tooltip title="Delete">
-                  <DeleteOutlined
-                    style={{
-                      color: THEME.danger,
-                      cursor: "pointer",
-                      fontSize: 16,
-                    }}
-                    onClick={(e) => e.stopPropagation()}
-                  />
-                </Tooltip>
-              </Popconfirm>
-            )}
-          </Flex>
+        key: "retirement",
+        label: (
+          <span>
+            <UserDeleteOutlined /> Retirement form link
+          </span>
         ),
+        children: <FormLinkTab kind="RETIREMENT" />,
       },
     ],
-    [navigate, handleDelete, canEdit, isSystemAdmin],
+    [],
   );
 
   return (
     <AppLayout>
       <PageShell
         title="Technicians / Employees"
-        subtitle="Directory, role groups, and branch access for field staff"
+        subtitle="Current staff directory, plus shareable onboarding and retirement forms"
         backPath="/super-admin/home"
-        extra={
-          <PageActionBar>
-            <TechniciansExportButton
-              filters={{
-                search: debouncedSearch || undefined,
-                branchId: branchQueryParam,
-                orgRoleId: orgRoleId || undefined,
-              }}
-            />
-            {canCreate && (
-              <Button
-                type="primary"
-                icon={<PlusOutlined />}
-                onClick={() => navigate("/super-admin/technicians/create")}
-                style={{
-                  background: THEME.primary,
-                  borderRadius: THEME.innerRadius,
-                  height: 34,
-                  paddingInline: 20,
-                  border: "none",
-                }}
-              >
-                Add New
-              </Button>
-            )}
-          </PageActionBar>
-        }
       >
-        {membershipError ? (
-          <Alert
-            type="warning"
-            showIcon
-            style={{ marginBottom: 16 }}
-            message="No branch access"
-            description="You are not assigned to any branch. Contact a system administrator."
-          />
-        ) : null}
-        <FilterBar>
-          <Input
-            placeholder="Search name, email, phone, tech ID, city, role"
-            prefix={<SearchOutlined style={{ color: "#bfbfbf" }} />}
-            style={{ width: 320, borderRadius: THEME.innerRadius }}
-            onChange={handleSearchChange}
-            value={search}
-            allowClear
-          />
-          <Select
-            allowClear
-            placeholder="Filter by role"
-            style={{ width: 220 }}
-            options={roleFilterOptions}
-            value={orgRoleId}
-            onChange={(v) => {
-              setOrgRoleId(v);
-              setPagination((p) => ({ ...p, page: 1 }));
-            }}
-          />
-        </FilterBar>
-
-        <Card className="page-table-card" styles={{ body: { padding: 0 } }}>
-          <DataTable
-            dataSource={response?.data?.data || []}
-            columns={columns}
-            meta={response?.data?.meta}
-            loading={isFetching || branchQueryParam === undefined}
-            rowKey="id"
-            scroll={{ x: 1200 }}
-            onChange={(p, l) => setPagination({ page: p, limit: l })}
-            onRow={(record) => ({
-              onClick: (e) => {
-                if (e.defaultPrevented) return;
-                navigate(`/super-admin/technicians/${record.id}`);
-              },
-              style: { cursor: "pointer" },
-            })}
-          />
-        </Card>
+        <Tabs
+          activeKey={tab}
+          onChange={(key) => setSearchParams(key === "current" ? {} : { tab: key })}
+          type="line"
+          size="middle"
+          items={items}
+          destroyInactiveTabPane={false}
+          style={{
+            background: "#fff",
+            borderRadius: 12,
+            padding: "0 16px 16px",
+          }}
+          tabBarStyle={{ marginBottom: 20, paddingTop: 4 }}
+        />
       </PageShell>
     </AppLayout>
   );
-};
-
-export default TechnicianList;
+}

@@ -1,0 +1,7 @@
+-- Location capture for technician clock-in / clock-out
+ALTER TABLE "clock_logs" ADD COLUMN IF NOT EXISTS "clockInLat" DOUBLE PRECISION;
+ALTER TABLE "clock_logs" ADD COLUMN IF NOT EXISTS "clockInLng" DOUBLE PRECISION;
+ALTER TABLE "clock_logs" ADD COLUMN IF NOT EXISTS "clockInAccuracy" DOUBLE PRECISION;
+ALTER TABLE "clock_logs" ADD COLUMN IF NOT EXISTS "clockOutLat" DOUBLE PRECISION;
+ALTER TABLE "clock_logs" ADD COLUMN IF NOT EXISTS "clockOutLng" DOUBLE PRECISION;
+ALTER TABLE "clock_logs" ADD COLUMN IF NOT EXISTS "clockOutAccuracy" DOUBLE PRECISION;

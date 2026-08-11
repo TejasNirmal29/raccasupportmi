@@ -61,6 +61,7 @@ const UPLOAD_DIRS = {
   ticketProof: path.join(BASE_DIR, "tickets", "proofs"),
   warrantyInvoice: path.join(BASE_DIR, "warranties", "invoices"),
   expense: path.join(BASE_DIR, "expenses", "receipts"),
+  hrForms: path.join(BASE_DIR, "hr-forms", "return-docs"),
   temp: path.join(BASE_DIR, "_tmp"),
 } as const;
 
@@ -297,6 +298,32 @@ const uploadReceiptsToTemp = multer({
   },
 }).array("receipts", MAX_RECEIPT_FILES);
 
+const uploadExpenseDocsToTemp = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, UPLOAD_DIRS.temp),
+    filename: (_req, file, cb) => {
+      const ext = path.extname(file.originalname).toLowerCase();
+      cb(
+        null,
+        `tmp-expense-doc-${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`,
+      );
+    },
+  }),
+  fileFilter: gstFileFilter,
+  limits: {
+    fileSize: RECEIPT_SIZE_LIMIT,
+    files: MAX_RECEIPT_FILES,
+    fields: 20,
+  },
+}).array("files", MAX_RECEIPT_FILES);
+
+export interface UploadedExpenseDocument {
+  fileName: string;
+  filePath: string;
+  mimeType: string;
+  fileSize: number;
+}
+
 // ─── Sharp compression ────────────────────────────────────────────────────────
 //
 // Strategy: quality first, size second.
@@ -528,6 +555,98 @@ export function ticketProofUploadMiddleware() {
 //
 // Pipeline per file:
 //   temp disk → content validate → AV scan → Sharp compress → final dir → delete temp
+
+/**
+ * Additional expense documents (PDF + images). Append-only.
+ * Field name: files (array, max 10)
+ * Writes: req.uploadedExpenseDocs
+ */
+export function expenseDocumentUploadMiddleware() {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    uploadExpenseDocsToTemp(req, res, async (err: unknown) => {
+      if (err instanceof multer.MulterError) {
+        const tempFiles =
+          (req.files as Express.Multer.File[] | undefined) ?? [];
+        tempFiles.forEach((file) => {
+          if (file.path) _deleteFile(file.path);
+        });
+        if (err.code === "LIMIT_FILE_SIZE")
+          return next(
+            new AppError("Each file must be smaller than 10 MB.", 400),
+          );
+        if (err.code === "LIMIT_FILE_COUNT")
+          return next(
+            new AppError(
+              `Maximum ${MAX_RECEIPT_FILES} files per request.`,
+              400,
+            ),
+          );
+        return next(new AppError(`Upload error: ${err.message}`, 400));
+      }
+      if (err instanceof Error) return next(new AppError(err.message, 400));
+
+      const files = (req.files as Express.Multer.File[] | undefined) ?? [];
+      if (files.length === 0) {
+        return next(new AppError("No file uploaded", 400));
+      }
+
+      try {
+        const docs: UploadedExpenseDocument[] = [];
+        for (const file of files) {
+          const ext = path.extname(file.originalname).toLowerCase();
+          if (ext === ".pdf") {
+            await _scanFileForVirus(file.path);
+            await _assertSafeAndValidDocument({
+              filePath: file.path,
+              originalName: file.originalname,
+              mimeType: file.mimetype,
+              allowPdf: true,
+            });
+            const outPath = _buildShardedOutputPath(
+              UPLOAD_DIRS.expense,
+              "expense-doc",
+              ext,
+            );
+            fs.renameSync(file.path, outPath);
+            docs.push({
+              fileName: file.originalname,
+              filePath: path
+                .relative(BASE_DIR, outPath)
+                .split(path.sep)
+                .join("/"),
+              mimeType: file.mimetype,
+              fileSize: file.size,
+            });
+          } else {
+            const filePath = await _compressReceipt(file);
+            docs.push({
+              fileName: file.originalname,
+              filePath,
+              mimeType: file.mimetype,
+              fileSize: file.size,
+            });
+          }
+        }
+        (
+          req as Request & { uploadedExpenseDocs?: UploadedExpenseDocument[] }
+        ).uploadedExpenseDocs = docs;
+        next();
+      } catch (e) {
+        files.forEach((f) => {
+          if (f.path) _deleteFile(f.path);
+        });
+        return next(
+          e instanceof AppError
+            ? e
+            : new AppError(
+                `Document processing failed: ${(e as Error).message}`,
+                500,
+              ),
+        );
+      }
+    });
+  };
+}
 
 export function receiptUploadMiddleware() {
   return (req: Request, res: Response, next: NextFunction): void => {
@@ -825,3 +944,192 @@ async function _assertSafeAndValidDocument(params: {
     throw new AppError("MIME type does not match file content.", 400);
   }
 }
+
+const MAX_HR_FORM_FILES = 10;
+
+const uploadHrFormDocsToTemp = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, UPLOAD_DIRS.temp),
+    filename: (_req, file, cb) => {
+      const ext = path.extname(file.originalname).toLowerCase();
+      cb(
+        null,
+        `tmp-hr-doc-${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`,
+      );
+    },
+  }),
+  fileFilter: gstFileFilter,
+  limits: {
+    fileSize: RECEIPT_SIZE_LIMIT,
+    files: MAX_HR_FORM_FILES,
+    fields: 30,
+  },
+}).array("files", MAX_HR_FORM_FILES);
+
+export interface UploadedHrFormDocument {
+  fileName: string;
+  filePath: string;
+  mimeType?: string | null;
+  fileSize?: number | null;
+}
+
+/**
+ * HR return documents for retirement submissions (PDF + images).
+ * Field name: files (array, max 10)
+ * Writes: req.uploadedHrFormDocs
+ */
+export function hrFormDocumentUploadMiddleware() {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    uploadHrFormDocsToTemp(req, res, async (err: unknown) => {
+      if (err instanceof multer.MulterError) {
+        const tempFiles =
+          (req.files as Express.Multer.File[] | undefined) ?? [];
+        tempFiles.forEach((file) => {
+          if (file.path) _deleteFile(file.path);
+        });
+        if (err.code === "LIMIT_FILE_SIZE")
+          return next(
+            new AppError("Each file must be smaller than 10 MB.", 400),
+          );
+        if (err.code === "LIMIT_FILE_COUNT")
+          return next(
+            new AppError(
+              `Maximum ${MAX_HR_FORM_FILES} files per request.`,
+              400,
+            ),
+          );
+        return next(new AppError(`Upload error: ${err.message}`, 400));
+      }
+      if (err instanceof Error) return next(new AppError(err.message, 400));
+
+      const files = (req.files as Express.Multer.File[] | undefined) ?? [];
+      if (files.length === 0) {
+        return next(new AppError("No file uploaded", 400));
+      }
+
+      try {
+        const docs: UploadedHrFormDocument[] = [];
+        for (const file of files) {
+          const ext = path.extname(file.originalname).toLowerCase();
+          if (ext === ".pdf") {
+            await _scanFileForVirus(file.path);
+            await _assertSafeAndValidDocument({
+              filePath: file.path,
+              originalName: file.originalname,
+              mimeType: file.mimetype,
+              allowPdf: true,
+            });
+            const outPath = _buildShardedOutputPath(
+              UPLOAD_DIRS.hrForms,
+              "hr-return",
+              ext,
+            );
+            fs.renameSync(file.path, outPath);
+            docs.push({
+              fileName: file.originalname,
+              filePath: path
+                .relative(BASE_DIR, outPath)
+                .split(path.sep)
+                .join("/"),
+              mimeType: file.mimetype,
+              fileSize: file.size,
+            });
+          } else {
+            await _scanFileForVirus(file.path);
+            await _assertSafeAndValidDocument({
+              filePath: file.path,
+              originalName: file.originalname,
+              mimeType: file.mimetype,
+              allowPdf: false,
+            });
+            const outPath = _buildShardedOutputPath(
+              UPLOAD_DIRS.hrForms,
+              "hr-return",
+              ext,
+            );
+            fs.renameSync(file.path, outPath);
+            docs.push({
+              fileName: file.originalname,
+              filePath: path
+                .relative(BASE_DIR, outPath)
+                .split(path.sep)
+                .join("/"),
+              mimeType: file.mimetype,
+              fileSize: file.size,
+            });
+          }
+        }
+        (
+          req as Request & { uploadedHrFormDocs?: UploadedHrFormDocument[] }
+        ).uploadedHrFormDocs = docs;
+        next();
+      } catch (e) {
+        files.forEach((f) => {
+          if (f.path) _deleteFile(f.path);
+        });
+        return next(
+          e instanceof AppError
+            ? e
+            : new AppError(
+                `Document processing failed: ${(e as Error).message}`,
+                500,
+              ),
+        );
+      }
+    });
+  };
+}
+
+/** Resolve a stored relative upload path to an absolute filesystem path. */
+export function resolveUploadAbsolutePath(relativePath: string): string {
+  return path.join(BASE_DIR, ...relativePath.split("/"));
+}
+
+const SPREADSHEET_SIZE_LIMIT = 5 * 1024 * 1024; // 5 MB
+
+const uploadSpreadsheetMemory = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: SPREADSHEET_SIZE_LIMIT, files: 1 },
+  fileFilter: (_req, file, cb) => {
+    const name = file.originalname.toLowerCase();
+    if (!name.endsWith(".xlsx") && !name.endsWith(".csv")) {
+      cb(new Error("Only .xlsx or .csv files are allowed"));
+      return;
+    }
+    cb(null, true);
+  },
+}).single("file");
+
+export interface UploadedSpreadsheet {
+  buffer: Buffer;
+  fileName: string;
+}
+
+/**
+ * Bulk import spreadsheet (.xlsx / .csv), field name: file
+ * Writes: req.uploadedSpreadsheet
+ */
+export function spreadsheetUploadMiddleware() {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    uploadSpreadsheetMemory(req, res, (err: unknown) => {
+      if (err instanceof multer.MulterError) {
+        if (err.code === "LIMIT_FILE_SIZE") {
+          return next(new AppError("File must be smaller than 5 MB.", 400));
+        }
+        return next(new AppError(`Upload error: ${err.message}`, 400));
+      }
+      if (err instanceof Error) return next(new AppError(err.message, 400));
+      if (!req.file?.buffer?.length) {
+        return next(new AppError("No file uploaded", 400));
+      }
+      (
+        req as Request & { uploadedSpreadsheet?: UploadedSpreadsheet }
+      ).uploadedSpreadsheet = {
+        buffer: req.file.buffer,
+        fileName: req.file.originalname,
+      };
+      next();
+    });
+  };
+}
+

@@ -160,6 +160,57 @@ export const CreateVendorDto = z.object({
 });
 export type CreateVendorDtoType = z.infer<typeof CreateVendorDto>;
 
+/** Spreadsheet row — only `name` is required. Code is always auto-generated. */
+export const BulkVendorSheetRowSchema = z.object({
+  name: z.string().trim().min(1).max(200),
+  contactName: optionalText(120),
+  phone: optionalText(30),
+  email: optionalText(120),
+  gstNumber: optionalText(20),
+  address: optionalText(500),
+  city: optionalText(100),
+  state: optionalText(100),
+  pincode: optionalText(12),
+});
+export type BulkVendorSheetRowType = z.infer<typeof BulkVendorSheetRowSchema>;
+
+export const VENDOR_SHEET_ALIASES: Record<string, string> = {
+  name: "name",
+  vendorname: "name",
+  vendor: "name",
+  contactname: "contactName",
+  contact: "contactName",
+  contactperson: "contactName",
+  phone: "phone",
+  mobile: "phone",
+  email: "email",
+  gstnumber: "gstNumber",
+  gst: "gstNumber",
+  gstin: "gstNumber",
+  address: "address",
+  city: "city",
+  state: "state",
+  pincode: "pincode",
+  pin: "pincode",
+  pincodezip: "pincode",
+};
+
+export interface BulkVendorRowError {
+  index: number;
+  /** 1-based Excel row number when available. */
+  excelRow?: number;
+  name: string | null;
+  errors: string[];
+}
+
+export interface BulkVendorCreateResult {
+  totalSubmitted: number;
+  totalCreated: number;
+  totalFailed: number;
+  created: Array<{ id: string; name: string; code: string | null }>;
+  failed: BulkVendorRowError[];
+}
+
 export const UpdateVendorDto = z.object({
   name: z.string().trim().min(1).max(200).optional(),
   contactName: optionalText(120),

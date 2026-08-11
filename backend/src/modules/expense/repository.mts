@@ -1,7 +1,9 @@
 // src/modules/expense/repository.mts
 
+import path from "node:path";
 import { prisma } from "@/lib/prisma.mts";
 import { Prisma } from "@prisma/client.ts";
+import { generateExpenseNo } from "@/utils/generateEntityNo.mts";
 import type {
   IExpenseRepository,
   IExpenseReport,
@@ -11,12 +13,12 @@ import type {
   ExpenseFilters,
   PaginatedExpenses,
   ApprovalAdminOption,
+  ExpenseAssigneeOption,
 } from "./interface.mts";
-
-// ─── Shared select ────────────────────────────────────────────────────────────
 
 const expenseSelect = {
   id: true,
+  expenseNo: true,
   category: true,
   otherCategory: true,
   spentAt: true,
@@ -27,7 +29,6 @@ const expenseSelect = {
   receiptUrl: true,
   branchId: true,
 
-  // Pre-approval
   approvalTakenFromType: true,
   approvalTakenFromId: true,
   approvalTakenFromName: true,
@@ -35,9 +36,20 @@ const expenseSelect = {
     select: { id: true, name: true, superAdminLevel: true },
   },
 
-  // Final system approval
   status: true,
+  queryTarget: true,
+  currentLevel: true,
   rejectionReason: true,
+
+  assigneeUserId: true,
+  assigneeTechId: true,
+  assigneeUser: {
+    select: { id: true, name: true, role: true },
+  },
+  assigneeTech: {
+    select: { id: true, fullName: true, role: true },
+  },
+
   approvedById: true,
   approvedByName: true,
   approvedAt: true,
@@ -45,7 +57,19 @@ const expenseSelect = {
     select: { id: true, name: true, superAdminLevel: true },
   },
 
-  // Submitter
+  paymentRef: true,
+  paidAt: true,
+  paidAmount: true,
+  paymentMethod: true,
+  paymentNote: true,
+  paidById: true,
+  paidByName: true,
+
+  closedAt: true,
+  closedById: true,
+  closedByName: true,
+  closeReason: true,
+
   submittedByUserId: true,
   submittedByTechId: true,
   submittedByActorName: true,
@@ -61,13 +85,103 @@ const expenseSelect = {
   updatedAt: true,
 } satisfies Prisma.ExpenseReportSelect;
 
+const expenseDetailSelect = {
+  ...expenseSelect,
+  statusHistory: {
+    orderBy: { createdAt: "asc" as const },
+    select: {
+      id: true,
+      fromStatus: true,
+      toStatus: true,
+      changedByUserId: true,
+      changedByTechId: true,
+      changedByName: true,
+      note: true,
+      createdAt: true,
+    },
+  },
+  assignmentEvents: {
+    orderBy: { createdAt: "asc" as const },
+    select: {
+      id: true,
+      action: true,
+      note: true,
+      actorUserId: true,
+      actorTechId: true,
+      actorName: true,
+      fromUserId: true,
+      fromTechId: true,
+      toUserId: true,
+      toTechId: true,
+      createdAt: true,
+      toUser: { select: { id: true, name: true } },
+      toTech: { select: { id: true, fullName: true } },
+      fromUser: { select: { id: true, name: true } },
+      fromTech: { select: { id: true, fullName: true } },
+    },
+  },
+  comments: {
+    orderBy: { createdAt: "asc" as const },
+    select: {
+      id: true,
+      userId: true,
+      techId: true,
+      authorName: true,
+      authorRole: true,
+      body: true,
+      createdAt: true,
+      attachments: {
+        orderBy: { createdAt: "asc" as const },
+        select: {
+          id: true,
+          commentId: true,
+          kind: true,
+          fileName: true,
+          filePath: true,
+          mimeType: true,
+          fileSize: true,
+          uploadedByUserId: true,
+          uploadedByTechId: true,
+          createdAt: true,
+        },
+      },
+    },
+  },
+  attachments: {
+    orderBy: { createdAt: "asc" as const },
+    select: {
+      id: true,
+      commentId: true,
+      kind: true,
+      fileName: true,
+      filePath: true,
+      mimeType: true,
+      fileSize: true,
+      uploadedByUserId: true,
+      uploadedByTechId: true,
+      createdAt: true,
+    },
+  },
+} satisfies Prisma.ExpenseReportSelect;
+
 type ExpenseRow = Prisma.ExpenseReportGetPayload<{
   select: typeof expenseSelect;
 }>;
+type ExpenseDetailRow = Prisma.ExpenseReportGetPayload<{
+  select: typeof expenseDetailSelect;
+}>;
 
-function mapExpense(raw: ExpenseRow): IExpenseReport {
+type MappableExpense = ExpenseRow & {
+  statusHistory?: ExpenseDetailRow["statusHistory"];
+  assignmentEvents?: ExpenseDetailRow["assignmentEvents"];
+  comments?: ExpenseDetailRow["comments"];
+  attachments?: ExpenseDetailRow["attachments"];
+};
+
+function mapExpense(raw: MappableExpense): IExpenseReport {
   return {
     id: raw.id,
+    expenseNo: raw.expenseNo,
     category: raw.category,
     otherCategory: raw.otherCategory,
     spentAt: raw.spentAt,
@@ -78,7 +192,6 @@ function mapExpense(raw: ExpenseRow): IExpenseReport {
     poNumber: raw.poNumber,
     receiptUrl: raw.receiptUrl,
 
-    // Pre-approval
     approvalTakenFromType: raw.approvalTakenFromType,
     approvalTakenFromId: raw.approvalTakenFromId,
     approvalTakenFromName: raw.approvalTakenFromName,
@@ -90,9 +203,28 @@ function mapExpense(raw: ExpenseRow): IExpenseReport {
         }
       : null,
 
-    // Final system approval
     status: raw.status,
+    queryTarget: raw.queryTarget ?? null,
+    currentLevel: raw.currentLevel ?? 0,
     rejectionReason: raw.rejectionReason,
+
+    assigneeUserId: raw.assigneeUserId,
+    assigneeTechId: raw.assigneeTechId,
+    assigneeUser: raw.assigneeUser
+      ? {
+          id: raw.assigneeUser.id,
+          name: raw.assigneeUser.name,
+          role: raw.assigneeUser.role,
+        }
+      : null,
+    assigneeTech: raw.assigneeTech
+      ? {
+          id: raw.assigneeTech.id,
+          fullName: raw.assigneeTech.fullName,
+          role: raw.assigneeTech.role,
+        }
+      : null,
+
     approvedById: raw.approvedById,
     approvedByName: raw.approvedByName,
     approvedAt: raw.approvedAt,
@@ -104,7 +236,19 @@ function mapExpense(raw: ExpenseRow): IExpenseReport {
         }
       : null,
 
-    // Submitter
+    paymentRef: raw.paymentRef,
+    paidAt: raw.paidAt,
+    paidAmount: raw.paidAmount != null ? Number(raw.paidAmount) : null,
+    paymentMethod: raw.paymentMethod,
+    paymentNote: raw.paymentNote,
+    paidById: raw.paidById,
+    paidByName: raw.paidByName,
+
+    closedAt: raw.closedAt,
+    closedById: raw.closedById,
+    closedByName: raw.closedByName,
+    closeReason: raw.closeReason,
+
     submittedByUserId: raw.submittedByUserId,
     submittedByTechId: raw.submittedByTechId,
     submittedByActorName: raw.submittedByActorName,
@@ -123,16 +267,88 @@ function mapExpense(raw: ExpenseRow): IExpenseReport {
           }
         : null,
 
+    ...("statusHistory" in raw && raw.statusHistory
+      ? { statusHistory: raw.statusHistory }
+      : {}),
+    ...("assignmentEvents" in raw && raw.assignmentEvents
+      ? { assignmentEvents: raw.assignmentEvents }
+      : {}),
+    ...("comments" in raw && raw.comments ? { comments: raw.comments } : {}),
+    ...("attachments" in raw && raw.attachments
+      ? { attachments: raw.attachments }
+      : {}),
+
     createdAt: raw.createdAt,
     updatedAt: raw.updatedAt,
   };
 }
 
-// ─── Where builder ────────────────────────────────────────────────────────────
+function statusWhere(
+  status: ExpenseFilters["status"],
+): Prisma.ExpenseReportWhereInput["status"] {
+  if (!status) return undefined;
+  if (status === "PENDING" || status === "PENDING_BRANCH_HEAD") {
+    return { in: ["PENDING", "PENDING_BRANCH_HEAD", "PENDING_ASSIGNEE"] };
+  }
+  if (status === "APPROVED") {
+    return { in: ["APPROVED", "PENDING_PAYMENT"] };
+  }
+  return status;
+}
+
+function pendingClauseWhere(
+  clauses: NonNullable<ExpenseFilters["pendingClauses"]>,
+): Prisma.ExpenseReportWhereInput {
+  return {
+    OR: clauses.map((clause) => ({
+      status: Array.isArray(clause.status)
+        ? { in: clause.status }
+        : clause.status,
+      ...(clause.queryTarget ? { queryTarget: clause.queryTarget } : {}),
+      ...(clause.approvalTakenFromId !== undefined
+        ? { approvalTakenFromId: clause.approvalTakenFromId }
+        : {}),
+      ...(clause.branchId !== undefined ? { branchId: clause.branchId } : {}),
+      ...(clause.assigneeUserId !== undefined
+        ? { assigneeUserId: clause.assigneeUserId }
+        : {}),
+      ...(clause.assigneeTechId !== undefined
+        ? { assigneeTechId: clause.assigneeTechId }
+        : {}),
+    })),
+  };
+}
+
+function searchOr(search: string): Prisma.ExpenseReportWhereInput["OR"] {
+  return [
+    { expenseNo: { contains: search, mode: "insensitive" } },
+    { paymentRef: { contains: search, mode: "insensitive" } },
+    {
+      submittedByActorName: {
+        contains: search,
+        mode: "insensitive",
+      },
+    },
+    { customerName: { contains: search, mode: "insensitive" } },
+    { poNumber: { contains: search, mode: "insensitive" } },
+    { description: { contains: search, mode: "insensitive" } },
+    { otherCategory: { contains: search, mode: "insensitive" } },
+    {
+      approvalTakenFromName: {
+        contains: search,
+        mode: "insensitive",
+      },
+    },
+  ];
+}
 
 function buildWhere(filters: ExpenseFilters): Prisma.ExpenseReportWhereInput {
+  const status = statusWhere(filters.status);
   return {
-    ...(filters.status && { status: filters.status }),
+    ...(status && { status }),
+    ...(filters.pendingClauses?.length
+      ? pendingClauseWhere(filters.pendingClauses)
+      : {}),
     ...(filters.category && { category: filters.category }),
     ...(filters.branchId && { branchId: filters.branchId }),
     ...(filters.approvalTakenFromType && {
@@ -158,34 +374,68 @@ function buildWhere(filters: ExpenseFilters): Prisma.ExpenseReportWhereInput {
           },
         }
       : {}),
-    ...(filters.search && {
-      OR: [
-        {
-          submittedByActorName: {
-            contains: filters.search,
-            mode: "insensitive",
-          },
-        },
-        { customerName: { contains: filters.search, mode: "insensitive" } },
-        { poNumber: { contains: filters.search, mode: "insensitive" } },
-        { description: { contains: filters.search, mode: "insensitive" } },
-        { otherCategory: { contains: filters.search, mode: "insensitive" } },
-        {
-          approvalTakenFromName: {
-            contains: filters.search,
-            mode: "insensitive",
-          },
-        },
-      ],
-    }),
+    ...(filters.search && { OR: searchOr(filters.search) }),
   };
 }
 
-// ─── Repository ───────────────────────────────────────────────────────────────
+function workflowPatch(data: ApproveExpenseData | UpdateExpenseData) {
+  return {
+    ...(data.status !== undefined && { status: data.status }),
+    ...(data.currentLevel !== undefined && {
+      currentLevel: data.currentLevel,
+    }),
+    ...(data.queryTarget !== undefined && {
+      queryTarget: data.queryTarget,
+    }),
+    ...(data.rejectionReason !== undefined && {
+      rejectionReason: data.rejectionReason,
+    }),
+    ...(data.approvedById !== undefined
+      ? data.approvedById
+        ? { approvedBy: { connect: { id: data.approvedById } } }
+        : { approvedBy: { disconnect: true } }
+      : {}),
+    ...(data.approvedByName !== undefined && {
+      approvedByName: data.approvedByName,
+    }),
+    ...(data.approvedAt !== undefined && { approvedAt: data.approvedAt }),
+    ...(data.assigneeUserId !== undefined
+      ? data.assigneeUserId
+        ? { assigneeUser: { connect: { id: data.assigneeUserId } } }
+        : { assigneeUser: { disconnect: true } }
+      : {}),
+    ...(data.assigneeTechId !== undefined
+      ? data.assigneeTechId
+        ? { assigneeTech: { connect: { id: data.assigneeTechId } } }
+        : { assigneeTech: { disconnect: true } }
+      : {}),
+    ...(data.paymentRef !== undefined && { paymentRef: data.paymentRef }),
+    ...(data.paidAt !== undefined && { paidAt: data.paidAt }),
+    ...(data.paidAmount !== undefined && { paidAmount: data.paidAmount }),
+    ...(data.paymentMethod !== undefined && {
+      paymentMethod: data.paymentMethod,
+    }),
+    ...(data.paymentNote !== undefined && { paymentNote: data.paymentNote }),
+    ...(data.paidById !== undefined
+      ? data.paidById
+        ? { paidBy: { connect: { id: data.paidById } } }
+        : { paidBy: { disconnect: true } }
+      : {}),
+    ...(data.paidByName !== undefined && { paidByName: data.paidByName }),
+    ...(data.closedAt !== undefined && { closedAt: data.closedAt }),
+    ...(data.closedById !== undefined
+      ? data.closedById
+        ? { closedBy: { connect: { id: data.closedById } } }
+        : { closedBy: { disconnect: true } }
+      : {}),
+    ...(data.closedByName !== undefined && {
+      closedByName: data.closedByName,
+    }),
+    ...(data.closeReason !== undefined && { closeReason: data.closeReason }),
+  };
+}
 
 class ExpenseRepository implements IExpenseRepository {
-  // ─── Find all (admin — sees everything) ───────────────────────────────────
-
   async findAll(filters: ExpenseFilters): Promise<PaginatedExpenses> {
     const page = Math.max(filters.page, 1);
     const limit = Math.max(filters.limit, 1);
@@ -209,8 +459,6 @@ class ExpenseRepository implements IExpenseRepository {
     };
   }
 
-  // ─── Find own expenses (submitter-scoped) ─────────────────────────────────
-
   async findMyExpenses(
     actorId: string,
     actorType: "USER" | "TECHNICIAN",
@@ -220,44 +468,43 @@ class ExpenseRepository implements IExpenseRepository {
     const limit = Math.max(filters.limit, 1);
     const skip = (page - 1) * limit;
 
-    const baseWhere: Prisma.ExpenseReportWhereInput =
+    const ownership: Prisma.ExpenseReportWhereInput =
       actorType === "USER"
-        ? { submittedByUserId: actorId }
-        : { submittedByTechId: actorId };
-
-    const where: Prisma.ExpenseReportWhereInput = {
-      ...baseWhere,
-      ...(filters.status && { status: filters.status }),
-      ...(filters.category && { category: filters.category }),
-      ...(filters.branchId && { branchId: filters.branchId }),
-      ...(filters.search && {
-        OR: [
-          {
-            submittedByActorName: {
-              contains: filters.search,
-              mode: "insensitive",
-            },
-          },
-          { customerName: { contains: filters.search, mode: "insensitive" } },
-          { poNumber: { contains: filters.search, mode: "insensitive" } },
-          { description: { contains: filters.search, mode: "insensitive" } },
-          { otherCategory: { contains: filters.search, mode: "insensitive" } },
-          {
-            approvalTakenFromName: {
-              contains: filters.search,
-              mode: "insensitive",
-            },
-          },
-        ],
-      }),
-      ...(filters.dateFrom || filters.dateTo
         ? {
-            spentAt: {
-              ...(filters.dateFrom && { gte: filters.dateFrom }),
-              ...(filters.dateTo && { lte: filters.dateTo }),
-            },
+            OR: [
+              { submittedByUserId: actorId },
+              { assigneeUserId: actorId },
+            ],
           }
-        : {}),
+        : {
+            OR: [
+              { submittedByTechId: actorId },
+              { assigneeTechId: actorId },
+            ],
+          };
+
+    const status = statusWhere(filters.status);
+    const where: Prisma.ExpenseReportWhereInput = {
+      AND: [
+        ownership,
+        {
+          ...(status && { status }),
+          ...(filters.pendingClauses?.length
+            ? pendingClauseWhere(filters.pendingClauses)
+            : {}),
+          ...(filters.category && { category: filters.category }),
+          ...(filters.branchId && { branchId: filters.branchId }),
+          ...(filters.search && { OR: searchOr(filters.search) }),
+          ...(filters.dateFrom || filters.dateTo
+            ? {
+                spentAt: {
+                  ...(filters.dateFrom && { gte: filters.dateFrom }),
+                  ...(filters.dateTo && { lte: filters.dateTo }),
+                },
+              }
+            : {}),
+        },
+      ],
     };
 
     const [data, total] = await prisma.$transaction([
@@ -277,58 +524,86 @@ class ExpenseRepository implements IExpenseRepository {
     };
   }
 
-  // ─── Find by ID ───────────────────────────────────────────────────────────
-
-  async findById(id: string): Promise<IExpenseReport | null> {
+  async findById(
+    id: string,
+    detail = false,
+  ): Promise<IExpenseReport | null> {
     const raw = await prisma.expenseReport.findUnique({
       where: { id },
-      select: expenseSelect,
+      select: detail ? expenseDetailSelect : expenseSelect,
     });
-    return raw ? mapExpense(raw) : null;
+    return raw ? mapExpense(raw as MappableExpense) : null;
   }
 
-  // ─── Create ───────────────────────────────────────────────────────────────
-
   async create(data: CreateExpenseData): Promise<IExpenseReport> {
-    const raw = await prisma.expenseReport.create({
-      data: {
-        category: data.category,
-        otherCategory: data.otherCategory ?? null,
-        spentAt: data.spentAt,
-        amount: data.amount,
-        description: data.description ?? null,
-        customerName: data.customerName ?? null,
-        poNumber: data.poNumber ?? null,
-        receiptUrl: data.receiptUrl, // ← correct field, direct array
+    const raw = await prisma.$transaction(async (tx) => {
+      const expenseNo = data.expenseNo ?? (await generateExpenseNo(tx));
+      return tx.expenseReport.create({
+        data: {
+          expenseNo,
+          category: data.category,
+          otherCategory: data.otherCategory ?? null,
+          spentAt: data.spentAt,
+          amount: data.amount,
+          description: data.description ?? null,
+          customerName: data.customerName ?? null,
+          poNumber: data.poNumber ?? null,
+          receiptUrl: data.receiptUrl,
+          status: data.status ?? "DRAFT",
+          currentLevel: data.currentLevel ?? 0,
+          queryTarget: data.queryTarget ?? null,
 
-        // Pre-approval
-        approvalTakenFromType: data.approvalTakenFromType,
-        approvalTakenFromName: data.approvalTakenFromName ?? null,
-        ...(data.approvalTakenFromId
-          ? {
-              approvalTakenFrom: {
-                connect: { id: data.approvalTakenFromId },
-              },
-            }
-          : {}),
+          approvalTakenFromType: data.approvalTakenFromType,
+          approvalTakenFromName:
+            data.approvalTakenFromName ??
+            (data.approvalTakenFromType === "OTHER" ? "Not specified" : null),
+          ...(data.approvalTakenFromId
+            ? {
+                approvalTakenFrom: {
+                  connect: { id: data.approvalTakenFromId },
+                },
+              }
+            : {}),
 
-        // Submitter
-        submittedByActorName: data.submittedByActorName,
-        submittedByActorType: data.submittedByActorType,
-        ...(data.submittedByUserId
-          ? { submittedByUser: { connect: { id: data.submittedByUserId } } }
-          : {}),
-        ...(data.submittedByTechId
-          ? { submittedByTech: { connect: { id: data.submittedByTechId } } }
-          : {}),
-        branch: { connect: { id: data.branchId } },
-      },
-      select: expenseSelect,
+          ...(data.assigneeUserId
+            ? { assigneeUser: { connect: { id: data.assigneeUserId } } }
+            : {}),
+          ...(data.assigneeTechId
+            ? { assigneeTech: { connect: { id: data.assigneeTechId } } }
+            : {}),
+
+          submittedByActorName: data.submittedByActorName,
+          submittedByActorType: data.submittedByActorType,
+          ...(data.submittedByUserId
+            ? { submittedByUser: { connect: { id: data.submittedByUserId } } }
+            : {}),
+          ...(data.submittedByTechId
+            ? { submittedByTech: { connect: { id: data.submittedByTechId } } }
+            : {}),
+          branch: { connect: { id: data.branchId } },
+          ...(data.receiptUrl.length
+            ? {
+                attachments: {
+                  create: data.receiptUrl.map((filePath) => ({
+                    kind: "ORIGINAL" as const,
+                    fileName: path.basename(filePath.replace(/\\/g, "/")),
+                    filePath,
+                    ...(data.submittedByUserId
+                      ? { uploadedByUserId: data.submittedByUserId }
+                      : {}),
+                    ...(data.submittedByTechId
+                      ? { uploadedByTechId: data.submittedByTechId }
+                      : {}),
+                  })),
+                },
+              }
+            : {}),
+        },
+        select: expenseSelect,
+      });
     });
     return mapExpense(raw);
   }
-
-  // ─── Update ───────────────────────────────────────────────────────────────
 
   async update(id: string, data: UpdateExpenseData): Promise<IExpenseReport> {
     const raw = await prisma.expenseReport.update({
@@ -348,17 +623,16 @@ class ExpenseRepository implements IExpenseRepository {
         }),
         ...(data.poNumber !== undefined && { poNumber: data.poNumber }),
         ...(data.receiptUrl !== undefined && {
-          receiptUrl: data.receiptUrl, // ← correct field
+          receiptUrl: data.receiptUrl,
         }),
+        ...workflowPatch(data),
 
-        // Pre-approval update
         ...(data.approvalTakenFromType !== undefined && {
           approvalTakenFromType: data.approvalTakenFromType,
         }),
         ...(data.approvalTakenFromName !== undefined && {
           approvalTakenFromName: data.approvalTakenFromName,
         }),
-        // Handle FK connect / disconnect
         ...(data.approvalTakenFromId !== undefined
           ? data.approvalTakenFromId
             ? {
@@ -368,47 +642,30 @@ class ExpenseRepository implements IExpenseRepository {
               }
             : { approvalTakenFrom: { disconnect: true } }
           : {}),
-      },
+      } as Prisma.ExpenseReportUpdateInput,
       select: expenseSelect,
     });
     return mapExpense(raw);
   }
-
-  // ─── Approve / Reject ─────────────────────────────────────────────────────
 
   async approve(id: string, data: ApproveExpenseData): Promise<IExpenseReport> {
     const raw = await prisma.expenseReport.update({
       where: { id },
-      data: {
-        status: data.status,
-        rejectionReason: data.rejectionReason ?? null,
-        approvedById: data.approvedById,
-        approvedByName: data.approvedByName,
-        approvedAt: data.approvedAt,
-      },
+      data: workflowPatch(data) as Prisma.ExpenseReportUpdateInput,
       select: expenseSelect,
     });
     return mapExpense(raw);
   }
-
-  // ─── Hard delete ──────────────────────────────────────────────────────────
 
   async hardDelete(id: string): Promise<void> {
     await prisma.expenseReport.delete({ where: { id } });
   }
 
-  // ─── Level-1 admin dropdown ───────────────────────────────────────────────
-  //
-  // Returns all active LEVEL_1 Super Admins.  This list is used for:
-  //   (a) the "Approval Taken From" dropdown when submitting an expense
-  //   (b) confirming the approver's identity before final system approval
-  //
   async findApprovalAdminOptions(): Promise<ApprovalAdminOption[]> {
     return prisma.user.findMany({
       where: {
         isActive: true,
         role: "SUPER_ADMIN",
-        superAdminLevel: "LEVEL_1",
       },
       select: {
         id: true,
@@ -418,6 +675,87 @@ class ExpenseRepository implements IExpenseRepository {
       },
       orderBy: { name: "asc" },
     }) as Promise<ApprovalAdminOption[]>;
+  }
+
+  async searchAssigneeOptions(
+    q: string | undefined,
+    limit: number,
+  ): Promise<ExpenseAssigneeOption[]> {
+    const term = q?.trim();
+    const take = Math.min(Math.max(limit, 1), 50);
+    const nameFilter = term
+      ? { contains: term, mode: "insensitive" as const }
+      : undefined;
+
+    const [admins, techs] = await Promise.all([
+      prisma.user.findMany({
+        where: {
+          isActive: true,
+          role: "SUPER_ADMIN",
+          ...(nameFilter
+            ? {
+                OR: [
+                  { name: nameFilter },
+                  { email: nameFilter },
+                ],
+              }
+            : {}),
+        },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          isSystemAdmin: true,
+          orgRole: { select: { code: true } },
+        },
+        orderBy: { name: "asc" },
+        take,
+      }),
+      prisma.technician.findMany({
+        where: {
+          isActive: true,
+          ...(nameFilter
+            ? {
+                OR: [
+                  { fullName: nameFilter },
+                  { email: nameFilter },
+                ],
+              }
+            : {}),
+        },
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          orgRole: { select: { code: true } },
+        },
+        orderBy: { fullName: "asc" },
+        take,
+      }),
+    ]);
+
+    const adminOpts: ExpenseAssigneeOption[] = admins.map((u) => ({
+      id: u.id,
+      name: u.name,
+      email: u.email,
+      type: "USER",
+      label: `${u.name} (Admin${u.isSystemAdmin ? " · System Admin" : ""})`,
+      isSystemAdmin: u.isSystemAdmin,
+      orgRoleCode: u.orgRole?.code ?? null,
+    }));
+
+    const techOpts: ExpenseAssigneeOption[] = techs.map((t) => ({
+      id: t.id,
+      name: t.fullName,
+      email: t.email,
+      type: "TECHNICIAN",
+      label: `${t.fullName} (Technician)`,
+      orgRoleCode: t.orgRole?.code ?? null,
+    }));
+
+    return [...adminOpts, ...techOpts]
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .slice(0, take);
   }
 }
 

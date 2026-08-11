@@ -13,7 +13,6 @@ import type {
   IWarranty,
   PaginatedWarranties,
   WarrantyLookupResult,
-  WarrantyFilters,
 } from "./interface.mts";
 import type {
   CreateWarrantyDtoType,
@@ -21,10 +20,7 @@ import type {
   WarrantyListQueryDtoType,
 } from "./dto.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
-import {
-  assertActorCanAccessCustomer,
-  resolveHomeBranchFilter,
-} from "@/lib/branch-scope.mts";
+import { assertActorCanAccessCustomer } from "@/lib/branch-scope.mts";
 
 function computeExpiresAt(start: Date, years: number, months: number): Date {
   const d = new Date(start);
@@ -42,14 +38,10 @@ class WarrantyService {
 
   async getAll(
     q: WarrantyListQueryDtoType,
-    actor: JWTPayload,
+    _actor: JWTPayload,
   ): Promise<PaginatedWarranties> {
-    const homeBranchFilter = await resolveHomeBranchFilter(actor, q.branchId);
     const { branchId: _ignored, ...rest } = q;
-    return warrantyRepository.findAll({
-      ...rest,
-      homeBranchFilter,
-    });
+    return warrantyRepository.findAll(rest);
   }
 
   async getById(id: string, _actor: JWTPayload): Promise<IWarranty> {
@@ -276,19 +268,14 @@ class WarrantyService {
   // ─── Export all warranties ───────────────────────────────────────────────────
   async exportAllWarranties(
     filters: Omit<WarrantyListQueryDtoType, "page" | "limit"> | undefined,
-    actor: JWTPayload,
+    _actor: JWTPayload,
   ): Promise<IWarranty[]> {
-    const homeBranchFilter = await resolveHomeBranchFilter(
-      actor,
-      filters?.branchId,
-    );
     const { branchId: _ignored, ...rest } = filters ?? {};
     return warrantyRepository
       .findAll({
         page: 1,
         limit: 999999,
         ...rest,
-        homeBranchFilter,
       })
       .then((result) => result.data);
   }

@@ -19,6 +19,7 @@ import {
   AttendanceListQueryDto,
   UpdateAttendanceDto,
 } from "./attendance.dto.mts";
+import { spreadsheetUploadMiddleware } from "@/middlewares/upload.mts";
 
 const router = Router();
 router.use(authMiddleware);
@@ -31,6 +32,21 @@ router.get(
   requireModulePermission(AppModule.ATTENDANCE, "view"),
   validate(AttendanceListQueryDto, "query"),
   asyncHandler(reportsController.getAttendance),
+);
+
+router.get(
+  "/attendance/template",
+  adminOnly,
+  requireModulePermission(AppModule.ATTENDANCE, "edit"),
+  asyncHandler(reportsController.downloadAttendanceTemplate),
+);
+
+router.post(
+  "/attendance/upload",
+  adminOnly,
+  requireModulePermission(AppModule.ATTENDANCE, "edit"),
+  spreadsheetUploadMiddleware(),
+  asyncHandler(reportsController.uploadAttendanceSheet),
 );
 
 router.patch(

@@ -1,6 +1,7 @@
 // src/views/Technician/Expenses/TechnicianCreateExpense.jsx
 
 import React from "react";
+import { Form } from "antd";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import ExpenseForm from "@components/ExpenseForm";
@@ -15,16 +16,26 @@ const BRAND = "#0f766e";
 export default function TechnicianCreateExpense() {
   const notify = useNotifier();
   const { createBranchId } = useBranch();
+  const [form] = Form.useForm();
   const [createExpense, { isLoading }] = useCreateExpenseMutation();
   const navigate = useNavigate();
 
-  const handleSubmit = async (formData) => {
+  const handleSubmit = async (formData, { asDraft } = {}) => {
     try {
       await createExpense(formData).unwrap();
-      notify("success", {
-        message: "Expense Submitted",
-        description: "Your expense is pending Level 1 admin review.",
-      });
+      if (asDraft) {
+        notify("success", {
+          message: "Draft saved",
+          description: "You can open it from the expense list and submit later.",
+        });
+      } else {
+        notify("success", {
+          message: "Expense Submitted",
+          description:
+            "Routed to the first person you selected. System Admin final-approves, then Accounts or SA pay-close.",
+        });
+      }
+      form.resetFields();
       navigate("/technician/expenses");
     } catch (err) {
       notify("error", {
@@ -38,10 +49,13 @@ export default function TechnicianCreateExpense() {
     <AppLayout>
       <PageShell
         title="Submit Expense"
-        subtitle="Log your work-related expense with receipts and pre-approval details"
+        subtitle="Choose first reviewer; System Admin gives final approval, then payment"
         backPath="/technician/expenses"
       >
         <ExpenseForm
+          form={form}
+          allowDraft
+          cancelPath="/technician/expenses"
           onSubmit={handleSubmit}
           loading={isLoading}
           primaryColor={BRAND}

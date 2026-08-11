@@ -10,15 +10,13 @@ import {
   DatePicker,
   Tooltip,
   Select,
-  Dropdown,
-  Empty,
+  Checkbox,
 } from "antd";
 import {
   SearchOutlined,
   PlusOutlined,
   ClearOutlined,
   FilterFilled,
-  MoreOutlined,
   EyeOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
@@ -27,9 +25,16 @@ import dayjs from "dayjs";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import DataTable from "@components/DataTable";
+import FilterBar from "@components/FilterBar";
+import PageActionBar from "@components/PageActionBar";
+import { PageEmpty } from "@components/PageStates";
 import { useListMyExpensesQuery } from "@redux/api/expenseApi";
 import Helpers from "@helpers/common";
-import { useBranch } from "@contexts/BranchContext";
+import useModulePermission, { MODULE } from "@hooks/useModulePermission";
+import {
+  EXPENSE_STATUS_FILTER_OPTIONS,
+  ExpenseStatusTag,
+} from "@constants/expenseWorkflow";
 
 const { Text } = Typography;
 const { RangePicker } = DatePicker;
@@ -42,12 +47,6 @@ const CATEGORY_MAP = {
   FOOD: { label: "Food / Meals", color: "orange" },
   STAY: { label: "Stay", color: "gold" },
   OTHER: { label: "Other", color: "default" },
-};
-
-const STATUS_MAP = {
-  PENDING: { color: "orange", label: "Pending" },
-  APPROVED: { color: "green", label: "Approved" },
-  REJECTED: { color: "red", label: "Rejected" },
 };
 
 // Inline column filter dropdown — mirrors TicketList pattern exactly
@@ -122,7 +121,8 @@ function colFilter(type, options = []) {
 
 export default function TechnicianExpenseList() {
   const navigate = useNavigate();
-  const { branchQueryParam, membershipError } = useBranch();
+  const { can } = useModulePermission();
+  const canCreate = can(MODULE.EXPENSES, "create");
 
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebounce(search, 500);
@@ -131,21 +131,22 @@ export default function TechnicianExpenseList() {
   const [dateRange, setDateRange] = useState([]);
   const [statusFilter, setStatus] = useState(undefined);
   const [categoryFilter, setCategory] = useState(undefined);
+  const [pendingMyAction, setPendingMyAction] = useState(false);
 
   const params = useMemo(
     () => ({
       page,
       limit,
       search: debouncedSearch || undefined,
-      status: statusFilter,
-      category: categoryFilter,
+      status: statusFilter || undefined,
+      category: categoryFilter || undefined,
       dateFrom: dateRange?.[0]
-        ? dayjs(dateRange[0]).format("YYYY-MM-DD")
+        ? dayjs(dateRange[0]).startOf("day").format("YYYY-MM-DD")
         : undefined,
       dateTo: dateRange?.[1]
-        ? dayjs(dateRange[1]).format("YYYY-MM-DD")
+        ? dayjs(dateRange[1]).endOf("day").toISOString()
         : undefined,
-      branchId: branchQueryParam,
+      pendingMyAction: pendingMyAction || undefined,
     }),
     [
       page,
@@ -154,33 +155,48 @@ export default function TechnicianExpenseList() {
       statusFilter,
       categoryFilter,
       dateRange,
-      branchQueryParam,
+      pendingMyAction,
     ],
   );
 
-  const { data: response, isFetching } = useListMyExpensesQuery(params, {
-    skip: branchQueryParam === undefined || membershipError,
-  });
+  const { data: response, isFetching } = useListMyExpensesQuery(params);
 
   const resetFilters = () => {
     setSearch("");
     setDateRange([]);
     setStatus(undefined);
     setCategory(undefined);
+    setPendingMyAction(false);
     setPage(1);
   };
   const hasFilters =
-    search || dateRange.length || statusFilter || categoryFilter;
+    search ||
+    dateRange.length ||
+    statusFilter ||
+    categoryFilter ||
+    pendingMyAction;
+
+  const rows = response?.data?.data ?? [];
+  const emptyUnfiltered =
+    !isFetching && !hasFilters && rows.length === 0;
+  const emptyFiltered =
+    !isFetching && hasFilters && rows.length === 0;
 
   const columns = useMemo(
     () => [
+      {
+        title: "Expense No",
+        dataIndex: "expenseNo",
+        width: 120,
+        render: (v) => v || "—",
+      },
       {
         title: "Date Spent",
         dataIndex: "spentAt",
         width: 130,
         ...colFilter("date"),
         filteredValue: dateRange.length ? [dateRange] : null,
-        onFilter: () => true, // filtering is server-side; always pass
+        onFilter: () => true,
         render: (d) => (
           <Text type="secondary" style={{ fontSize: 12 }}>
             {d
@@ -243,45 +259,22 @@ export default function TechnicianExpenseList() {
         ),
       },
       {
-        title: "Approval From",
-        dataIndex: "approvalTakenFromType",
-        width: 175,
-        render: (type, row) => {
-          const name =
-            type === "ADMIN"
-              ? (row.approvalTakenFrom?.name ?? "Admin")
-              : (row.approvalTakenFromName ?? "—");
-          return (
-            <div>
-              <Text style={{ fontSize: 12, display: "block", marginTop: 2 }}>
-                {name}
-              </Text>
-            </div>
-          );
-        },
+        title: "With",
+        key: "assignee",
+        width: 160,
+        render: (_, row) =>
+          row.assigneeUser?.name ||
+          row.assigneeTech?.fullName ||
+          "—",
       },
       {
         title: "Status",
         dataIndex: "status",
-        width: 120,
-        ...colFilter("select", [
-          { label: "Pending", value: "PENDING" },
-          { label: "Approved", value: "APPROVED" },
-          { label: "Rejected", value: "REJECTED" },
-        ]),
+        width: 180,
+        ...colFilter("select", EXPENSE_STATUS_FILTER_OPTIONS),
         filteredValue: statusFilter ? [statusFilter] : null,
         onFilter: () => true,
-        render: (s) => {
-          const m = STATUS_MAP[s] ?? { color: "default", label: s };
-          return (
-            <Tag
-              color={m.color}
-              style={{ borderRadius: 12, padding: "2px 10px" }}
-            >
-              {m.label}
-            </Tag>
-          );
-        },
+        render: (s) => <ExpenseStatusTag status={s} />,
       },
       {
         title: "Submitted",
@@ -299,77 +292,65 @@ export default function TechnicianExpenseList() {
         width: 80,
         fixed: "right",
         render: (_, row) => (
-          <Dropdown
-            trigger={["click"]}
-            menu={{
-              items: [
-                {
-                  key: "view",
-                  label: "View Expense",
-                  icon: <EyeOutlined />,
-                  onClick: ({ domEvent }) => {
-                    domEvent.stopPropagation();
-                    navigate(`/technician/expenses/${row.id}`);
-                  },
-                },
-              ],
-            }}
-          >
+          <Tooltip title="View">
             <Button
               type="text"
-              icon={<MoreOutlined />}
-              onClick={(e) => e.stopPropagation()}
+              shape="circle"
+              icon={<EyeOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`/technician/expenses/${row.id}`);
+              }}
             />
-          </Dropdown>
+          </Tooltip>
         ),
       },
     ],
     [navigate, statusFilter, categoryFilter, dateRange],
   );
 
-  // DataTable calls onChange(currentPage, pageSize, filters)
   const handleTableChange = (currentPage, pageSize, filters) => {
     setPage(currentPage);
     setLimit(pageSize);
-    // Column filter state drives server params — read from inline filter
-    if (filters?.spentAt) setDateRange(filters.spentAt[0] || []);
-    else setDateRange([]);
-    setStatus(filters?.status?.[0]);
-    setCategory(filters?.category?.[0]);
+    if (!filters) return;
+    if (Object.prototype.hasOwnProperty.call(filters, "spentAt")) {
+      setDateRange(filters.spentAt?.[0] || []);
+      setPage(1);
+    }
+    if (Object.prototype.hasOwnProperty.call(filters, "status")) {
+      setStatus(filters.status?.[0] || undefined);
+      setPage(1);
+    }
+    if (Object.prototype.hasOwnProperty.call(filters, "category")) {
+      setCategory(filters.category?.[0] || undefined);
+      setPage(1);
+    }
   };
 
   return (
     <AppLayout>
       <PageShell
         title="Expenses"
-        subtitle="Track and manage your submitted expense reports"
+        subtitle="Claims you submitted or that were forwarded to you"
         backPath="/technician/home"
         extra={
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            style={{ background: BRAND, borderRadius: 8 }}
-            onClick={() => navigate("/technician/expenses/create")}
-          >
-            New Expense
-          </Button>
+          canCreate ? (
+            <PageActionBar>
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                style={{ background: BRAND, borderRadius: 8 }}
+                onClick={() => navigate("/technician/expenses/create")}
+              >
+                New Expense
+              </Button>
+            </PageActionBar>
+          ) : null
         }
       >
-        {/* Filter bar */}
-        <Card style={{ marginBottom: 14, borderRadius: 12 }}>
-          <Flex justify="space-between" align="center">
-            <Input
-              placeholder="Search by category, approver…"
-              prefix={<SearchOutlined />}
-              allowClear
-              style={{ width: 320, borderRadius: 8 }}
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-            />
-            {hasFilters && (
+        <FilterBar
+          extra={
+            hasFilters ? (
               <Button
                 type="link"
                 danger
@@ -378,24 +359,80 @@ export default function TechnicianExpenseList() {
               >
                 Clear All
               </Button>
-            )}
-          </Flex>
-        </Card>
-
-        {/* Table */}
-        {membershipError ? (
-          <Card style={{ borderRadius: 12 }}>
-            <Empty description="No branch assigned. Contact an admin." />
-          </Card>
-        ) : (
-          <Card
-            styles={{ body: { padding: 0 } }}
-            style={{ borderRadius: 12, overflow: "hidden" }}
+            ) : null
+          }
+        >
+          <Input
+            placeholder="Search EXP-…, description, PO…"
+            prefix={<SearchOutlined />}
+            allowClear
+            style={{ width: 280, borderRadius: 8 }}
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+          />
+          <Select
+            allowClear
+            placeholder="Status"
+            style={{ width: 200 }}
+            value={statusFilter || undefined}
+            onChange={(v) => {
+              setStatus(v || undefined);
+              setPage(1);
+            }}
+            options={EXPENSE_STATUS_FILTER_OPTIONS}
+          />
+          <Select
+            allowClear
+            placeholder="Category"
+            style={{ width: 180 }}
+            value={categoryFilter || undefined}
+            onChange={(v) => {
+              setCategory(v || undefined);
+              setPage(1);
+            }}
+            options={Object.entries(CATEGORY_MAP).map(([value, { label }]) => ({
+              label,
+              value,
+            }))}
+          />
+          <Checkbox
+            checked={pendingMyAction}
+            onChange={(e) => {
+              setPendingMyAction(e.target.checked);
+              setPage(1);
+            }}
           >
+            Pending my action
+          </Checkbox>
+        </FilterBar>
+
+        {emptyUnfiltered ? (
+          <PageEmpty
+            title="No expenses yet"
+            description="Submit an expense to track approval status here."
+            actionLabel={canCreate ? "New Expense" : undefined}
+            onAction={
+              canCreate
+                ? () => navigate("/technician/expenses/create")
+                : undefined
+            }
+          />
+        ) : emptyFiltered ? (
+          <PageEmpty
+            title="No matching expenses"
+            description="Try clearing filters or adjusting your search."
+            actionLabel="Reset filters"
+            onAction={resetFilters}
+          />
+        ) : (
+          <Card className="page-table-card" styles={{ body: { padding: 0 } }}>
             <DataTable
               rowKey="id"
               columns={columns}
-              dataSource={response?.data?.data ?? []}
+              dataSource={rows}
               loading={isFetching}
               meta={response?.data?.meta}
               onChange={handleTableChange}

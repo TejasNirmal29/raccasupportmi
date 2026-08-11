@@ -1,45 +1,36 @@
-// Matches TicketView pattern. Approve/Reject gated by EXPENSES approve grant.
+// Matches TicketView pattern. Workflow actions gated by assignee / System Admin / Accounts.
 
-import React, { useState } from "react";
+import React from "react";
 import {
-  Row, Col, Typography, Tag, Space, Button, Flex,
-  Avatar, Card, Result, Alert, Modal, Form, Input,
+  Row, Col, Typography, Tag, Space, Flex,
+  Avatar, Card, Alert, Button,
 } from "antd";
 import {
-  ArrowLeftOutlined, UserOutlined,
-  CheckCircleOutlined, CloseCircleOutlined, ClockCircleOutlined,
-  FileImageOutlined, SolutionOutlined, FileProtectOutlined,
+  UserOutlined,
+  SolutionOutlined, FileProtectOutlined,
   DollarOutlined, CalendarOutlined, AuditOutlined,
+  EditOutlined,
 } from "@ant-design/icons";
 import { useParams, useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import PageActionBar from "@components/PageActionBar";
-import { PageLoading } from "@components/PageStates";
-import GstDownloadButton from "@components/GstDownloadButton";
-import { useGetExpenseQuery, useApproveExpenseMutation } from "@redux/api/expenseApi";
-import { useNotifier } from "@components/NotificationProvider";
-import Helpers from "@helpers/common";
+import { PageLoading, PageEmpty } from "@components/PageStates";
+import { useGetExpenseQuery } from "@redux/api/expenseApi";
+import ExpenseWorkflowPanel, {
+  ExpenseWorkflowActions,
+} from "@components/ExpenseWorkflowPanel";
+import { ExpenseStatusTag, canEditExpense, normalizeExpenseStatus } from "@constants/expenseWorkflow";
+import {
+  EXPENSE_CATEGORY_MAP,
+  formatExpenseDate,
+  formatExpenseINR,
+} from "@constants/expenseCategories";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 
 const { Text, Paragraph } = Typography;
-const { TextArea }         = Input;
 const BRAND                = "#1a3a70";
-
-const CATEGORY_MAP = {
-  LOGISTICS:  { label: "Logistics",         color: "geekblue" },
-  STATIONARY: { label: "Office Stationary", color: "purple"   },
-  TRAVEL:     { label: "Travel",            color: "cyan"     },
-  FOOD:       { label: "Food / Meals",      color: "orange"   },
-  STAY:       { label: "Stay",              color: "gold"     },
-  OTHER:      { label: "Other",             color: "default"  },
-};
-
-const STATUS_CONFIG = {
-  PENDING:  { color: "orange", label: "Pending",  icon: <ClockCircleOutlined />  },
-  APPROVED: { color: "green",  label: "Approved", icon: <CheckCircleOutlined />  },
-  REJECTED: { color: "red",    label: "Rejected", icon: <CloseCircleOutlined />  },
-};
 
 // ── Shared UI pieces (mirrors TicketView) ─────────────────────────────────────
 function KV({ label, value }) {
@@ -76,87 +67,68 @@ function SCard({ title, icon, children, extra, style }) {
   );
 }
 
-function formatINR(amount) {
-  return `₹${Number(amount).toLocaleString("en-IN", { minimumFractionDigits: 2 })}`;
-}
-
-function formatDate(d) {
-  if (!d) return "—";
-  return new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-}
-
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default function AdminExpenseDetail() {
   const { id }   = useParams();
   const navigate = useNavigate();
-  const notify   = useNotifier();
+  const user = useSelector((s) => s.auth?.user);
   const { can } = useModulePermission();
-  const canApproveExpense = can(MODULE.EXPENSES, "approve");
+  const canEditModule =
+    can(MODULE.EXPENSES, "edit") || can(MODULE.EXPENSES, "create");
 
-  const [rejectOpen, setRejectOpen] = useState(false);
-  const [form]                       = Form.useForm();
-
-  const { data: expense, isLoading, isError } = useGetExpenseQuery(id);
-  const [approveExpense, { isLoading: isActing }]    = useApproveExpenseMutation();
+  const { data: expense, isLoading, isError } = useGetExpenseQuery(id, {
+    refetchOnMountOrArgChange: true,
+  });
 
   if (isLoading) {
     return (
       <AppLayout>
-        <PageLoading tip="Loading expense…" />
+        <PageShell
+          title="Expense"
+          subtitle="Loading…"
+          backPath="/super-admin/expenses"
+        >
+          <PageLoading tip="Loading expense…" />
+        </PageShell>
       </AppLayout>
     );
   }
   if (isError || !expense) {
     return (
       <AppLayout>
-        <Result
-          status="404"
-          title="Expense Not Found"
-          extra={<Button icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)}>Go Back</Button>}
-        />
+        <PageShell
+          title="Expense"
+          subtitle="Not found"
+          backPath="/super-admin/expenses"
+        >
+          <PageEmpty
+            title="Expense not found"
+            description="This expense could not be loaded."
+            actionLabel="Back to list"
+            onAction={() => navigate("/super-admin/expenses")}
+          />
+        </PageShell>
       </AppLayout>
     );
   }
 
-  const catCfg    = CATEGORY_MAP[expense.category]  ?? { label: expense.category, color: "default" };
-  const statusCfg = STATUS_CONFIG[expense.status]   ?? STATUS_CONFIG.PENDING;
-  const isRejected = expense.status === "REJECTED";
-  const isApproved = expense.status === "APPROVED";
-  const isPending  = expense.status === "PENDING";
-
-  const receiptFiles = Array.isArray(expense.receiptUrl)
-    ? expense.receiptUrl
-    : expense.receiptUrl ? [expense.receiptUrl] : [];
-
-  const onApprove = async () => {
-    try {
-      await approveExpense({ id: expense.id, status: "APPROVED" }).unwrap();
-      notify("success", { message: "Expense Approved" });
-    } catch (err) {
-      notify("error", { message: "Approval Failed", description: Helpers.errorHandler(err) });
-    }
-  };
-
-  const onReject = async () => {
-    try {
-      const { reason } = await form.validateFields();
-      await approveExpense({ id: expense.id, status: "REJECTED", rejectionReason: reason }).unwrap();
-      notify("success", { message: "Expense Rejected" });
-      setRejectOpen(false);
-      form.resetFields();
-    } catch (err) {
-      if (err?.errorFields) return;   // Ant Design validation error — stay open
-      notify("error", { message: "Rejection Failed", description: Helpers.errorHandler(err) });
-    }
-  };
+  const catCfg    = EXPENSE_CATEGORY_MAP[expense.category]  ?? { label: expense.category, color: "default" };
+  const status = normalizeExpenseStatus(expense.status);
+  const isRejected = status === "REJECTED";
+  const isApproved =
+    status === "PENDING_PAYMENT" || status === "PAID";
+  const showEdit = canEditModule && canEditExpense(expense, user);
 
   return (
     <AppLayout>
       <PageShell
         title={
           <Flex align="center" gap={12}>
+            <span style={{ fontSize: 16, fontWeight: 700, color: BRAND }}>
+              {expense.expenseNo || "Expense"}
+            </span>
             <span style={{ fontSize: 18, fontWeight: 700, color: BRAND }}>
-              {formatINR(expense.amount)}
+              {formatExpenseINR(expense.amount)}
             </span>
             <Tag color={catCfg.color} style={{ borderRadius: 20, fontWeight: 600, fontSize: 12 }}>
               {catCfg.label}
@@ -165,40 +137,31 @@ export default function AdminExpenseDetail() {
         }
         subtitle={
           <Flex align="center" gap={8} wrap="wrap" style={{ marginTop: 4 }}>
-            <Tag color={statusCfg.color} icon={statusCfg.icon} style={{ borderRadius: 20, fontWeight: 600, fontSize: 12 }}>
-              {statusCfg.label}
-            </Tag>
+            <ExpenseStatusTag status={expense.status} />
             <Text type="secondary" style={{ fontSize: 12 }}>
               <CalendarOutlined style={{ marginRight: 4 }} />
-              Spent on {formatDate(expense.spentAt)}
+              Spent on {formatExpenseDate(expense.spentAt)}
             </Text>
           </Flex>
         }
         backPath="/super-admin/expenses"
         extra={
-          isPending && canApproveExpense ? (
-            <PageActionBar>
+          <PageActionBar>
+            {showEdit && (
               <Button
-                danger
-                icon={<CloseCircleOutlined />}
-                onClick={() => setRejectOpen(true)}
+                icon={<EditOutlined />}
+                onClick={() => navigate(`/super-admin/expenses/${expense.id}/edit`)}
               >
-                Reject
+                Edit
               </Button>
-              <Button
-                type="primary"
-                icon={<CheckCircleOutlined />}
-                loading={isActing}
-                style={{ background: "#16a34a", borderColor: "#16a34a" }}
-                onClick={onApprove}
-              >
-                Approve
-              </Button>
-            </PageActionBar>
-          ) : null
+            )}
+            <ExpenseWorkflowActions
+              expense={expense}
+              brand={BRAND}
+            />
+          </PageActionBar>
         }
       >
-        {/* Rejection banner */}
         {isRejected && expense.rejectionReason && (
           <Alert
             type="error"
@@ -231,10 +194,10 @@ export default function AdminExpenseDetail() {
                   )}
                   <KV
                     label="Amount"
-                    value={<Text strong style={{ color: BRAND, fontSize: 15 }}>{formatINR(expense.amount)}</Text>}
+                    value={<Text strong style={{ color: BRAND, fontSize: 15 }}>{formatExpenseINR(expense.amount)}</Text>}
                   />
-                  <KV label="Date Spent" value={formatDate(expense.spentAt)} />
-                  <KV label="Submitted"  value={formatDate(expense.createdAt)} />
+                  <KV label="Date Spent" value={formatExpenseDate(expense.spentAt)} />
+                  <KV label="Submitted"  value={formatExpenseDate(expense.createdAt)} />
                 </div>
                 {expense.description && (
                   <div style={{ marginTop: 12, padding: "10px 14px", background: "#f9fafb", borderRadius: 8, borderLeft: `3px solid ${BRAND}55` }}>
@@ -258,18 +221,10 @@ export default function AdminExpenseDetail() {
                 </SCard>
               )}
 
-              {/* Receipts */}
-              <SCard icon={<FileImageOutlined />} title={`Receipts (${receiptFiles.length})`}>
-                {receiptFiles.length > 0 ? (
-                  <Flex gap={10} wrap="wrap" style={{ paddingTop: 8 }}>
-                    {receiptFiles.map((url, i) => (
-                      <GstDownloadButton key={i} storedPath={url} type="expense" notify={notify} />
-                    ))}
-                  </Flex>
-                ) : (
-                  <Text type="secondary" style={{ fontSize: 12 }}>No receipt uploaded.</Text>
-                )}
-              </SCard>
+              <ExpenseWorkflowPanel
+                expense={expense}
+                brand={BRAND}
+              />
 
             </Space>
           </Col>
@@ -310,14 +265,10 @@ export default function AdminExpenseDetail() {
                   <div style={{ padding: "8px 0" }}>
                     <KV
                       label="Decision"
-                      value={
-                        <Tag color={statusCfg.color} icon={statusCfg.icon} style={{ borderRadius: 20, fontSize: 11, margin: 0 }}>
-                          {statusCfg.label}
-                        </Tag>
-                      }
+                      value={<ExpenseStatusTag status={expense.status} />}
                     />
                     <KV label="Reviewed By" value={expense.approvedByName} />
-                    <KV label="Reviewed On" value={formatDate(expense.approvedAt)} />
+                    <KV label="Reviewed On" value={formatExpenseDate(expense.approvedAt)} />
                     {isRejected && expense.rejectionReason && (
                       <KV label="Reason" value={expense.rejectionReason} />
                     )}
@@ -345,31 +296,6 @@ export default function AdminExpenseDetail() {
             </Space>
           </Col>
         </Row>
-
-        {/* Reject modal */}
-        <Modal
-          open={rejectOpen}
-          title="Reject Expense"
-          okText="Reject"
-          okButtonProps={{ danger: true, loading: isActing }}
-          onOk={onReject}
-          onCancel={() => { setRejectOpen(false); form.resetFields(); }}
-          destroyOnClose
-        >
-          <Form form={form} layout="vertical" style={{ marginTop: 12 }}>
-            <Form.Item
-              name="reason"
-              label="Rejection Reason"
-              rules={[
-                { required: true, message: "Please provide a reason"          },
-                { min: 5,         message: "At least 5 characters"            },
-                { max: 500,       message: "Max 500 characters"               },
-              ]}
-            >
-              <TextArea rows={4} maxLength={500} showCount placeholder="Why is this expense being rejected?" />
-            </Form.Item>
-          </Form>
-        </Modal>
 
       </PageShell>
     </AppLayout>

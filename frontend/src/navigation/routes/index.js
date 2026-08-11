@@ -33,10 +33,14 @@ import purchaseEnquiryRoutes from "./SuperAdmin/purchaseEnquiry";
 import customerPoRoutes from "./SuperAdmin/customerPo";
 import leaveRoutes from "./SuperAdmin/leave";
 import technicianLeaveRoutes from "./Technician/leave";
+import superAdminSettingsRoutes from "./SuperAdmin/settings";
+import technicianSettingsRoutes from "./Technician/settings";
+import formRoutes from "./forms";
 
 const routes = [
   ...pagesRoutes,
   ...authRoutes,
+  ...formRoutes,
   ...superAdminHomeRoutes,
   ...technicianHomeRoutes,
   ...superAdminAdminRoutes,
@@ -70,6 +74,8 @@ const routes = [
   ...customerPoRoutes,
   ...leaveRoutes,
   ...technicianLeaveRoutes,
+  ...superAdminSettingsRoutes,
+  ...technicianSettingsRoutes,
 ];
 
 export default routes;

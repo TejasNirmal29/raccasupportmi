@@ -28,14 +28,19 @@ export type AggregateExpenseReport = {
 
 export type ExpenseReportAvgAggregateOutputType = {
   amount: runtime.Decimal | null
+  currentLevel: number | null
+  paidAmount: runtime.Decimal | null
 }
 
 export type ExpenseReportSumAggregateOutputType = {
   amount: runtime.Decimal | null
+  currentLevel: number | null
+  paidAmount: runtime.Decimal | null
 }
 
 export type ExpenseReportMinAggregateOutputType = {
   id: string | null
+  expenseNo: string | null
   category: $Enums.ExpenseCategory | null
   otherCategory: string | null
   spentAt: Date | null
@@ -48,9 +53,24 @@ export type ExpenseReportMinAggregateOutputType = {
   approvalTakenFromName: string | null
   status: $Enums.ExpenseStatus | null
   rejectionReason: string | null
+  queryTarget: $Enums.ExpenseQueryTarget | null
+  currentLevel: number | null
+  assigneeUserId: string | null
+  assigneeTechId: string | null
   approvedById: string | null
   approvedByName: string | null
   approvedAt: Date | null
+  paymentRef: string | null
+  paidAt: Date | null
+  paidAmount: runtime.Decimal | null
+  paymentMethod: $Enums.ExpensePaymentMethod | null
+  paymentNote: string | null
+  paidById: string | null
+  paidByName: string | null
+  closedAt: Date | null
+  closedById: string | null
+  closedByName: string | null
+  closeReason: string | null
   submittedByUserId: string | null
   submittedByTechId: string | null
   submittedByActorName: string | null
@@ -62,6 +82,7 @@ export type ExpenseReportMinAggregateOutputType = {
 
 export type ExpenseReportMaxAggregateOutputType = {
   id: string | null
+  expenseNo: string | null
   category: $Enums.ExpenseCategory | null
   otherCategory: string | null
   spentAt: Date | null
@@ -74,9 +95,24 @@ export type ExpenseReportMaxAggregateOutputType = {
   approvalTakenFromName: string | null
   status: $Enums.ExpenseStatus | null
   rejectionReason: string | null
+  queryTarget: $Enums.ExpenseQueryTarget | null
+  currentLevel: number | null
+  assigneeUserId: string | null
+  assigneeTechId: string | null
   approvedById: string | null
   approvedByName: string | null
   approvedAt: Date | null
+  paymentRef: string | null
+  paidAt: Date | null
+  paidAmount: runtime.Decimal | null
+  paymentMethod: $Enums.ExpensePaymentMethod | null
+  paymentNote: string | null
+  paidById: string | null
+  paidByName: string | null
+  closedAt: Date | null
+  closedById: string | null
+  closedByName: string | null
+  closeReason: string | null
   submittedByUserId: string | null
   submittedByTechId: string | null
   submittedByActorName: string | null
@@ -88,6 +124,7 @@ export type ExpenseReportMaxAggregateOutputType = {
 
 export type ExpenseReportCountAggregateOutputType = {
   id: number
+  expenseNo: number
   category: number
   otherCategory: number
   spentAt: number
@@ -101,9 +138,24 @@ export type ExpenseReportCountAggregateOutputType = {
   approvalTakenFromName: number
   status: number
   rejectionReason: number
+  queryTarget: number
+  currentLevel: number
+  assigneeUserId: number
+  assigneeTechId: number
   approvedById: number
   approvedByName: number
   approvedAt: number
+  paymentRef: number
+  paidAt: number
+  paidAmount: number
+  paymentMethod: number
+  paymentNote: number
+  paidById: number
+  paidByName: number
+  closedAt: number
+  closedById: number
+  closedByName: number
+  closeReason: number
   submittedByUserId: number
   submittedByTechId: number
   submittedByActorName: number
@@ -117,14 +169,19 @@ export type ExpenseReportCountAggregateOutputType = {
 
 export type ExpenseReportAvgAggregateInputType = {
   amount?: true
+  currentLevel?: true
+  paidAmount?: true
 }
 
 export type ExpenseReportSumAggregateInputType = {
   amount?: true
+  currentLevel?: true
+  paidAmount?: true
 }
 
 export type ExpenseReportMinAggregateInputType = {
   id?: true
+  expenseNo?: true
   category?: true
   otherCategory?: true
   spentAt?: true
@@ -137,9 +194,24 @@ export type ExpenseReportMinAggregateInputType = {
   approvalTakenFromName?: true
   status?: true
   rejectionReason?: true
+  queryTarget?: true
+  currentLevel?: true
+  assigneeUserId?: true
+  assigneeTechId?: true
   approvedById?: true
   approvedByName?: true
   approvedAt?: true
+  paymentRef?: true
+  paidAt?: true
+  paidAmount?: true
+  paymentMethod?: true
+  paymentNote?: true
+  paidById?: true
+  paidByName?: true
+  closedAt?: true
+  closedById?: true
+  closedByName?: true
+  closeReason?: true
   submittedByUserId?: true
   submittedByTechId?: true
   submittedByActorName?: true
@@ -151,6 +223,7 @@ export type ExpenseReportMinAggregateInputType = {
 
 export type ExpenseReportMaxAggregateInputType = {
   id?: true
+  expenseNo?: true
   category?: true
   otherCategory?: true
   spentAt?: true
@@ -163,9 +236,24 @@ export type ExpenseReportMaxAggregateInputType = {
   approvalTakenFromName?: true
   status?: true
   rejectionReason?: true
+  queryTarget?: true
+  currentLevel?: true
+  assigneeUserId?: true
+  assigneeTechId?: true
   approvedById?: true
   approvedByName?: true
   approvedAt?: true
+  paymentRef?: true
+  paidAt?: true
+  paidAmount?: true
+  paymentMethod?: true
+  paymentNote?: true
+  paidById?: true
+  paidByName?: true
+  closedAt?: true
+  closedById?: true
+  closedByName?: true
+  closeReason?: true
   submittedByUserId?: true
   submittedByTechId?: true
   submittedByActorName?: true
@@ -177,6 +265,7 @@ export type ExpenseReportMaxAggregateInputType = {
 
 export type ExpenseReportCountAggregateInputType = {
   id?: true
+  expenseNo?: true
   category?: true
   otherCategory?: true
   spentAt?: true
@@ -190,9 +279,24 @@ export type ExpenseReportCountAggregateInputType = {
   approvalTakenFromName?: true
   status?: true
   rejectionReason?: true
+  queryTarget?: true
+  currentLevel?: true
+  assigneeUserId?: true
+  assigneeTechId?: true
   approvedById?: true
   approvedByName?: true
   approvedAt?: true
+  paymentRef?: true
+  paidAt?: true
+  paidAmount?: true
+  paymentMethod?: true
+  paymentNote?: true
+  paidById?: true
+  paidByName?: true
+  closedAt?: true
+  closedById?: true
+  closedByName?: true
+  closeReason?: true
   submittedByUserId?: true
   submittedByTechId?: true
   submittedByActorName?: true
@@ -291,6 +395,7 @@ export type ExpenseReportGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 
 export type ExpenseReportGroupByOutputType = {
   id: string
+  expenseNo: string
   category: $Enums.ExpenseCategory
   otherCategory: string | null
   spentAt: Date
@@ -304,9 +409,24 @@ export type ExpenseReportGroupByOutputType = {
   approvalTakenFromName: string | null
   status: $Enums.ExpenseStatus
   rejectionReason: string | null
+  queryTarget: $Enums.ExpenseQueryTarget | null
+  currentLevel: number
+  assigneeUserId: string | null
+  assigneeTechId: string | null
   approvedById: string | null
   approvedByName: string | null
   approvedAt: Date | null
+  paymentRef: string | null
+  paidAt: Date | null
+  paidAmount: runtime.Decimal | null
+  paymentMethod: $Enums.ExpensePaymentMethod | null
+  paymentNote: string | null
+  paidById: string | null
+  paidByName: string | null
+  closedAt: Date | null
+  closedById: string | null
+  closedByName: string | null
+  closeReason: string | null
   submittedByUserId: string | null
   submittedByTechId: string | null
   submittedByActorName: string
@@ -341,6 +461,7 @@ export type ExpenseReportWhereInput = {
   OR?: Prisma.ExpenseReportWhereInput[]
   NOT?: Prisma.ExpenseReportWhereInput | Prisma.ExpenseReportWhereInput[]
   id?: Prisma.StringFilter<"ExpenseReport"> | string
+  expenseNo?: Prisma.StringFilter<"ExpenseReport"> | string
   category?: Prisma.EnumExpenseCategoryFilter<"ExpenseReport"> | $Enums.ExpenseCategory
   otherCategory?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   spentAt?: Prisma.DateTimeFilter<"ExpenseReport"> | Date | string
@@ -354,9 +475,24 @@ export type ExpenseReportWhereInput = {
   approvalTakenFromName?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   status?: Prisma.EnumExpenseStatusFilter<"ExpenseReport"> | $Enums.ExpenseStatus
   rejectionReason?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
+  queryTarget?: Prisma.EnumExpenseQueryTargetNullableFilter<"ExpenseReport"> | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFilter<"ExpenseReport"> | number
+  assigneeUserId?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
+  assigneeTechId?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   approvedById?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   approvedByName?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   approvedAt?: Prisma.DateTimeNullableFilter<"ExpenseReport"> | Date | string | null
+  paymentRef?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
+  paidAt?: Prisma.DateTimeNullableFilter<"ExpenseReport"> | Date | string | null
+  paidAmount?: Prisma.DecimalNullableFilter<"ExpenseReport"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.EnumExpensePaymentMethodNullableFilter<"ExpenseReport"> | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
+  paidById?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
+  paidByName?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
+  closedAt?: Prisma.DateTimeNullableFilter<"ExpenseReport"> | Date | string | null
+  closedById?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
+  closedByName?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
+  closeReason?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   submittedByUserId?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   submittedByTechId?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   submittedByActorName?: Prisma.StringFilter<"ExpenseReport"> | string
@@ -365,14 +501,23 @@ export type ExpenseReportWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"ExpenseReport"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ExpenseReport"> | Date | string
   approvalTakenFrom?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  assigneeUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  assigneeTech?: Prisma.XOR<Prisma.TechnicianNullableScalarRelationFilter, Prisma.TechnicianWhereInput> | null
   approvedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  paidBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  closedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   submittedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   submittedByTech?: Prisma.XOR<Prisma.TechnicianNullableScalarRelationFilter, Prisma.TechnicianWhereInput> | null
   branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
+  statusHistory?: Prisma.ExpenseStatusHistoryListRelationFilter
+  comments?: Prisma.ExpenseCommentListRelationFilter
+  attachments?: Prisma.ExpenseAttachmentListRelationFilter
+  assignmentEvents?: Prisma.ExpenseAssignmentEventListRelationFilter
 }
 
 export type ExpenseReportOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  expenseNo?: Prisma.SortOrder
   category?: Prisma.SortOrder
   otherCategory?: Prisma.SortOrderInput | Prisma.SortOrder
   spentAt?: Prisma.SortOrder
@@ -386,9 +531,24 @@ export type ExpenseReportOrderByWithRelationInput = {
   approvalTakenFromName?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  queryTarget?: Prisma.SortOrderInput | Prisma.SortOrder
+  currentLevel?: Prisma.SortOrder
+  assigneeUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  assigneeTechId?: Prisma.SortOrderInput | Prisma.SortOrder
   approvedById?: Prisma.SortOrderInput | Prisma.SortOrder
   approvedByName?: Prisma.SortOrderInput | Prisma.SortOrder
   approvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentRef?: Prisma.SortOrderInput | Prisma.SortOrder
+  paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  paidAmount?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  paidById?: Prisma.SortOrderInput | Prisma.SortOrder
+  paidByName?: Prisma.SortOrderInput | Prisma.SortOrder
+  closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  closedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  closedByName?: Prisma.SortOrderInput | Prisma.SortOrder
+  closeReason?: Prisma.SortOrderInput | Prisma.SortOrder
   submittedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   submittedByTechId?: Prisma.SortOrderInput | Prisma.SortOrder
   submittedByActorName?: Prisma.SortOrder
@@ -397,14 +557,23 @@ export type ExpenseReportOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   approvalTakenFrom?: Prisma.UserOrderByWithRelationInput
+  assigneeUser?: Prisma.UserOrderByWithRelationInput
+  assigneeTech?: Prisma.TechnicianOrderByWithRelationInput
   approvedBy?: Prisma.UserOrderByWithRelationInput
+  paidBy?: Prisma.UserOrderByWithRelationInput
+  closedBy?: Prisma.UserOrderByWithRelationInput
   submittedByUser?: Prisma.UserOrderByWithRelationInput
   submittedByTech?: Prisma.TechnicianOrderByWithRelationInput
   branch?: Prisma.BranchOrderByWithRelationInput
+  statusHistory?: Prisma.ExpenseStatusHistoryOrderByRelationAggregateInput
+  comments?: Prisma.ExpenseCommentOrderByRelationAggregateInput
+  attachments?: Prisma.ExpenseAttachmentOrderByRelationAggregateInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventOrderByRelationAggregateInput
 }
 
 export type ExpenseReportWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  expenseNo?: string
   AND?: Prisma.ExpenseReportWhereInput | Prisma.ExpenseReportWhereInput[]
   OR?: Prisma.ExpenseReportWhereInput[]
   NOT?: Prisma.ExpenseReportWhereInput | Prisma.ExpenseReportWhereInput[]
@@ -421,9 +590,24 @@ export type ExpenseReportWhereUniqueInput = Prisma.AtLeast<{
   approvalTakenFromName?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   status?: Prisma.EnumExpenseStatusFilter<"ExpenseReport"> | $Enums.ExpenseStatus
   rejectionReason?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
+  queryTarget?: Prisma.EnumExpenseQueryTargetNullableFilter<"ExpenseReport"> | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFilter<"ExpenseReport"> | number
+  assigneeUserId?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
+  assigneeTechId?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   approvedById?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   approvedByName?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   approvedAt?: Prisma.DateTimeNullableFilter<"ExpenseReport"> | Date | string | null
+  paymentRef?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
+  paidAt?: Prisma.DateTimeNullableFilter<"ExpenseReport"> | Date | string | null
+  paidAmount?: Prisma.DecimalNullableFilter<"ExpenseReport"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.EnumExpensePaymentMethodNullableFilter<"ExpenseReport"> | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
+  paidById?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
+  paidByName?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
+  closedAt?: Prisma.DateTimeNullableFilter<"ExpenseReport"> | Date | string | null
+  closedById?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
+  closedByName?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
+  closeReason?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   submittedByUserId?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   submittedByTechId?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   submittedByActorName?: Prisma.StringFilter<"ExpenseReport"> | string
@@ -432,14 +616,23 @@ export type ExpenseReportWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"ExpenseReport"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ExpenseReport"> | Date | string
   approvalTakenFrom?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  assigneeUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  assigneeTech?: Prisma.XOR<Prisma.TechnicianNullableScalarRelationFilter, Prisma.TechnicianWhereInput> | null
   approvedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  paidBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  closedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   submittedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   submittedByTech?: Prisma.XOR<Prisma.TechnicianNullableScalarRelationFilter, Prisma.TechnicianWhereInput> | null
   branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
-}, "id">
+  statusHistory?: Prisma.ExpenseStatusHistoryListRelationFilter
+  comments?: Prisma.ExpenseCommentListRelationFilter
+  attachments?: Prisma.ExpenseAttachmentListRelationFilter
+  assignmentEvents?: Prisma.ExpenseAssignmentEventListRelationFilter
+}, "id" | "expenseNo">
 
 export type ExpenseReportOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  expenseNo?: Prisma.SortOrder
   category?: Prisma.SortOrder
   otherCategory?: Prisma.SortOrderInput | Prisma.SortOrder
   spentAt?: Prisma.SortOrder
@@ -453,9 +646,24 @@ export type ExpenseReportOrderByWithAggregationInput = {
   approvalTakenFromName?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  queryTarget?: Prisma.SortOrderInput | Prisma.SortOrder
+  currentLevel?: Prisma.SortOrder
+  assigneeUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  assigneeTechId?: Prisma.SortOrderInput | Prisma.SortOrder
   approvedById?: Prisma.SortOrderInput | Prisma.SortOrder
   approvedByName?: Prisma.SortOrderInput | Prisma.SortOrder
   approvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentRef?: Prisma.SortOrderInput | Prisma.SortOrder
+  paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  paidAmount?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  paidById?: Prisma.SortOrderInput | Prisma.SortOrder
+  paidByName?: Prisma.SortOrderInput | Prisma.SortOrder
+  closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  closedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  closedByName?: Prisma.SortOrderInput | Prisma.SortOrder
+  closeReason?: Prisma.SortOrderInput | Prisma.SortOrder
   submittedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   submittedByTechId?: Prisma.SortOrderInput | Prisma.SortOrder
   submittedByActorName?: Prisma.SortOrder
@@ -475,6 +683,7 @@ export type ExpenseReportScalarWhereWithAggregatesInput = {
   OR?: Prisma.ExpenseReportScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ExpenseReportScalarWhereWithAggregatesInput | Prisma.ExpenseReportScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"ExpenseReport"> | string
+  expenseNo?: Prisma.StringWithAggregatesFilter<"ExpenseReport"> | string
   category?: Prisma.EnumExpenseCategoryWithAggregatesFilter<"ExpenseReport"> | $Enums.ExpenseCategory
   otherCategory?: Prisma.StringNullableWithAggregatesFilter<"ExpenseReport"> | string | null
   spentAt?: Prisma.DateTimeWithAggregatesFilter<"ExpenseReport"> | Date | string
@@ -488,9 +697,24 @@ export type ExpenseReportScalarWhereWithAggregatesInput = {
   approvalTakenFromName?: Prisma.StringNullableWithAggregatesFilter<"ExpenseReport"> | string | null
   status?: Prisma.EnumExpenseStatusWithAggregatesFilter<"ExpenseReport"> | $Enums.ExpenseStatus
   rejectionReason?: Prisma.StringNullableWithAggregatesFilter<"ExpenseReport"> | string | null
+  queryTarget?: Prisma.EnumExpenseQueryTargetNullableWithAggregatesFilter<"ExpenseReport"> | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntWithAggregatesFilter<"ExpenseReport"> | number
+  assigneeUserId?: Prisma.StringNullableWithAggregatesFilter<"ExpenseReport"> | string | null
+  assigneeTechId?: Prisma.StringNullableWithAggregatesFilter<"ExpenseReport"> | string | null
   approvedById?: Prisma.StringNullableWithAggregatesFilter<"ExpenseReport"> | string | null
   approvedByName?: Prisma.StringNullableWithAggregatesFilter<"ExpenseReport"> | string | null
   approvedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ExpenseReport"> | Date | string | null
+  paymentRef?: Prisma.StringNullableWithAggregatesFilter<"ExpenseReport"> | string | null
+  paidAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ExpenseReport"> | Date | string | null
+  paidAmount?: Prisma.DecimalNullableWithAggregatesFilter<"ExpenseReport"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.EnumExpensePaymentMethodNullableWithAggregatesFilter<"ExpenseReport"> | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.StringNullableWithAggregatesFilter<"ExpenseReport"> | string | null
+  paidById?: Prisma.StringNullableWithAggregatesFilter<"ExpenseReport"> | string | null
+  paidByName?: Prisma.StringNullableWithAggregatesFilter<"ExpenseReport"> | string | null
+  closedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ExpenseReport"> | Date | string | null
+  closedById?: Prisma.StringNullableWithAggregatesFilter<"ExpenseReport"> | string | null
+  closedByName?: Prisma.StringNullableWithAggregatesFilter<"ExpenseReport"> | string | null
+  closeReason?: Prisma.StringNullableWithAggregatesFilter<"ExpenseReport"> | string | null
   submittedByUserId?: Prisma.StringNullableWithAggregatesFilter<"ExpenseReport"> | string | null
   submittedByTechId?: Prisma.StringNullableWithAggregatesFilter<"ExpenseReport"> | string | null
   submittedByActorName?: Prisma.StringWithAggregatesFilter<"ExpenseReport"> | string
@@ -502,6 +726,7 @@ export type ExpenseReportScalarWhereWithAggregatesInput = {
 
 export type ExpenseReportCreateInput = {
   id?: string
+  expenseNo: string
   category: $Enums.ExpenseCategory
   otherCategory?: string | null
   spentAt: Date | string
@@ -514,21 +739,41 @@ export type ExpenseReportCreateInput = {
   approvalTakenFromName?: string | null
   status?: $Enums.ExpenseStatus
   rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
   approvedByName?: string | null
   approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedByName?: string | null
+  closeReason?: string | null
   submittedByActorName: string
   submittedByActorType: $Enums.ActorType
   createdAt?: Date | string
   updatedAt?: Date | string
   approvalTakenFrom?: Prisma.UserCreateNestedOneWithoutApprovalGivenExpensesInput
+  assigneeUser?: Prisma.UserCreateNestedOneWithoutAssignedExpensesInput
+  assigneeTech?: Prisma.TechnicianCreateNestedOneWithoutAssignedExpensesInput
   approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedExpensesInput
+  paidBy?: Prisma.UserCreateNestedOneWithoutPaidExpensesInput
+  closedBy?: Prisma.UserCreateNestedOneWithoutClosedExpensesInput
   submittedByUser?: Prisma.UserCreateNestedOneWithoutSubmittedExpensesInput
   submittedByTech?: Prisma.TechnicianCreateNestedOneWithoutSubmittedExpensesInput
   branch: Prisma.BranchCreateNestedOneWithoutExpenseReportsInput
+  statusHistory?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutExpenseInput
+  comments?: Prisma.ExpenseCommentCreateNestedManyWithoutExpenseInput
+  attachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutExpenseInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutExpenseInput
 }
 
 export type ExpenseReportUncheckedCreateInput = {
   id?: string
+  expenseNo: string
   category: $Enums.ExpenseCategory
   otherCategory?: string | null
   spentAt: Date | string
@@ -542,9 +787,24 @@ export type ExpenseReportUncheckedCreateInput = {
   approvalTakenFromName?: string | null
   status?: $Enums.ExpenseStatus
   rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  assigneeUserId?: string | null
+  assigneeTechId?: string | null
   approvedById?: string | null
   approvedByName?: string | null
   approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidById?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedById?: string | null
+  closedByName?: string | null
+  closeReason?: string | null
   submittedByUserId?: string | null
   submittedByTechId?: string | null
   submittedByActorName: string
@@ -552,10 +812,15 @@ export type ExpenseReportUncheckedCreateInput = {
   branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  statusHistory?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutExpenseInput
+  comments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutExpenseInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutExpenseInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutExpenseInput
 }
 
 export type ExpenseReportUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -568,21 +833,41 @@ export type ExpenseReportUpdateInput = {
   approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
   approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   approvalTakenFrom?: Prisma.UserUpdateOneWithoutApprovalGivenExpensesNestedInput
+  assigneeUser?: Prisma.UserUpdateOneWithoutAssignedExpensesNestedInput
+  assigneeTech?: Prisma.TechnicianUpdateOneWithoutAssignedExpensesNestedInput
   approvedBy?: Prisma.UserUpdateOneWithoutApprovedExpensesNestedInput
+  paidBy?: Prisma.UserUpdateOneWithoutPaidExpensesNestedInput
+  closedBy?: Prisma.UserUpdateOneWithoutClosedExpensesNestedInput
   submittedByUser?: Prisma.UserUpdateOneWithoutSubmittedExpensesNestedInput
   submittedByTech?: Prisma.TechnicianUpdateOneWithoutSubmittedExpensesNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutExpenseReportsNestedInput
+  statusHistory?: Prisma.ExpenseStatusHistoryUpdateManyWithoutExpenseNestedInput
+  comments?: Prisma.ExpenseCommentUpdateManyWithoutExpenseNestedInput
+  attachments?: Prisma.ExpenseAttachmentUpdateManyWithoutExpenseNestedInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUpdateManyWithoutExpenseNestedInput
 }
 
 export type ExpenseReportUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -596,9 +881,24 @@ export type ExpenseReportUncheckedUpdateInput = {
   approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -606,10 +906,15 @@ export type ExpenseReportUncheckedUpdateInput = {
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusHistory?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutExpenseNestedInput
+  comments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutExpenseNestedInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutExpenseNestedInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutExpenseNestedInput
 }
 
 export type ExpenseReportCreateManyInput = {
   id?: string
+  expenseNo: string
   category: $Enums.ExpenseCategory
   otherCategory?: string | null
   spentAt: Date | string
@@ -623,9 +928,24 @@ export type ExpenseReportCreateManyInput = {
   approvalTakenFromName?: string | null
   status?: $Enums.ExpenseStatus
   rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  assigneeUserId?: string | null
+  assigneeTechId?: string | null
   approvedById?: string | null
   approvedByName?: string | null
   approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidById?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedById?: string | null
+  closedByName?: string | null
+  closeReason?: string | null
   submittedByUserId?: string | null
   submittedByTechId?: string | null
   submittedByActorName: string
@@ -637,6 +957,7 @@ export type ExpenseReportCreateManyInput = {
 
 export type ExpenseReportUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -649,8 +970,19 @@ export type ExpenseReportUpdateManyMutationInput = {
   approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
   approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -659,6 +991,7 @@ export type ExpenseReportUpdateManyMutationInput = {
 
 export type ExpenseReportUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -672,9 +1005,24 @@ export type ExpenseReportUncheckedUpdateManyInput = {
   approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -696,6 +1044,7 @@ export type ExpenseReportOrderByRelationAggregateInput = {
 
 export type ExpenseReportCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  expenseNo?: Prisma.SortOrder
   category?: Prisma.SortOrder
   otherCategory?: Prisma.SortOrder
   spentAt?: Prisma.SortOrder
@@ -709,9 +1058,24 @@ export type ExpenseReportCountOrderByAggregateInput = {
   approvalTakenFromName?: Prisma.SortOrder
   status?: Prisma.SortOrder
   rejectionReason?: Prisma.SortOrder
+  queryTarget?: Prisma.SortOrder
+  currentLevel?: Prisma.SortOrder
+  assigneeUserId?: Prisma.SortOrder
+  assigneeTechId?: Prisma.SortOrder
   approvedById?: Prisma.SortOrder
   approvedByName?: Prisma.SortOrder
   approvedAt?: Prisma.SortOrder
+  paymentRef?: Prisma.SortOrder
+  paidAt?: Prisma.SortOrder
+  paidAmount?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrder
+  paymentNote?: Prisma.SortOrder
+  paidById?: Prisma.SortOrder
+  paidByName?: Prisma.SortOrder
+  closedAt?: Prisma.SortOrder
+  closedById?: Prisma.SortOrder
+  closedByName?: Prisma.SortOrder
+  closeReason?: Prisma.SortOrder
   submittedByUserId?: Prisma.SortOrder
   submittedByTechId?: Prisma.SortOrder
   submittedByActorName?: Prisma.SortOrder
@@ -723,10 +1087,13 @@ export type ExpenseReportCountOrderByAggregateInput = {
 
 export type ExpenseReportAvgOrderByAggregateInput = {
   amount?: Prisma.SortOrder
+  currentLevel?: Prisma.SortOrder
+  paidAmount?: Prisma.SortOrder
 }
 
 export type ExpenseReportMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  expenseNo?: Prisma.SortOrder
   category?: Prisma.SortOrder
   otherCategory?: Prisma.SortOrder
   spentAt?: Prisma.SortOrder
@@ -739,9 +1106,24 @@ export type ExpenseReportMaxOrderByAggregateInput = {
   approvalTakenFromName?: Prisma.SortOrder
   status?: Prisma.SortOrder
   rejectionReason?: Prisma.SortOrder
+  queryTarget?: Prisma.SortOrder
+  currentLevel?: Prisma.SortOrder
+  assigneeUserId?: Prisma.SortOrder
+  assigneeTechId?: Prisma.SortOrder
   approvedById?: Prisma.SortOrder
   approvedByName?: Prisma.SortOrder
   approvedAt?: Prisma.SortOrder
+  paymentRef?: Prisma.SortOrder
+  paidAt?: Prisma.SortOrder
+  paidAmount?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrder
+  paymentNote?: Prisma.SortOrder
+  paidById?: Prisma.SortOrder
+  paidByName?: Prisma.SortOrder
+  closedAt?: Prisma.SortOrder
+  closedById?: Prisma.SortOrder
+  closedByName?: Prisma.SortOrder
+  closeReason?: Prisma.SortOrder
   submittedByUserId?: Prisma.SortOrder
   submittedByTechId?: Prisma.SortOrder
   submittedByActorName?: Prisma.SortOrder
@@ -753,6 +1135,7 @@ export type ExpenseReportMaxOrderByAggregateInput = {
 
 export type ExpenseReportMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  expenseNo?: Prisma.SortOrder
   category?: Prisma.SortOrder
   otherCategory?: Prisma.SortOrder
   spentAt?: Prisma.SortOrder
@@ -765,9 +1148,24 @@ export type ExpenseReportMinOrderByAggregateInput = {
   approvalTakenFromName?: Prisma.SortOrder
   status?: Prisma.SortOrder
   rejectionReason?: Prisma.SortOrder
+  queryTarget?: Prisma.SortOrder
+  currentLevel?: Prisma.SortOrder
+  assigneeUserId?: Prisma.SortOrder
+  assigneeTechId?: Prisma.SortOrder
   approvedById?: Prisma.SortOrder
   approvedByName?: Prisma.SortOrder
   approvedAt?: Prisma.SortOrder
+  paymentRef?: Prisma.SortOrder
+  paidAt?: Prisma.SortOrder
+  paidAmount?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrder
+  paymentNote?: Prisma.SortOrder
+  paidById?: Prisma.SortOrder
+  paidByName?: Prisma.SortOrder
+  closedAt?: Prisma.SortOrder
+  closedById?: Prisma.SortOrder
+  closedByName?: Prisma.SortOrder
+  closeReason?: Prisma.SortOrder
   submittedByUserId?: Prisma.SortOrder
   submittedByTechId?: Prisma.SortOrder
   submittedByActorName?: Prisma.SortOrder
@@ -779,6 +1177,13 @@ export type ExpenseReportMinOrderByAggregateInput = {
 
 export type ExpenseReportSumOrderByAggregateInput = {
   amount?: Prisma.SortOrder
+  currentLevel?: Prisma.SortOrder
+  paidAmount?: Prisma.SortOrder
+}
+
+export type ExpenseReportScalarRelationFilter = {
+  is?: Prisma.ExpenseReportWhereInput
+  isNot?: Prisma.ExpenseReportWhereInput
 }
 
 export type ExpenseReportCreateNestedManyWithoutSubmittedByUserInput = {
@@ -802,6 +1207,27 @@ export type ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput = {
   connect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
 }
 
+export type ExpenseReportCreateNestedManyWithoutAssigneeUserInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutAssigneeUserInput, Prisma.ExpenseReportUncheckedCreateWithoutAssigneeUserInput> | Prisma.ExpenseReportCreateWithoutAssigneeUserInput[] | Prisma.ExpenseReportUncheckedCreateWithoutAssigneeUserInput[]
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutAssigneeUserInput | Prisma.ExpenseReportCreateOrConnectWithoutAssigneeUserInput[]
+  createMany?: Prisma.ExpenseReportCreateManyAssigneeUserInputEnvelope
+  connect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+}
+
+export type ExpenseReportCreateNestedManyWithoutPaidByInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutPaidByInput, Prisma.ExpenseReportUncheckedCreateWithoutPaidByInput> | Prisma.ExpenseReportCreateWithoutPaidByInput[] | Prisma.ExpenseReportUncheckedCreateWithoutPaidByInput[]
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutPaidByInput | Prisma.ExpenseReportCreateOrConnectWithoutPaidByInput[]
+  createMany?: Prisma.ExpenseReportCreateManyPaidByInputEnvelope
+  connect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+}
+
+export type ExpenseReportCreateNestedManyWithoutClosedByInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutClosedByInput, Prisma.ExpenseReportUncheckedCreateWithoutClosedByInput> | Prisma.ExpenseReportCreateWithoutClosedByInput[] | Prisma.ExpenseReportUncheckedCreateWithoutClosedByInput[]
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutClosedByInput | Prisma.ExpenseReportCreateOrConnectWithoutClosedByInput[]
+  createMany?: Prisma.ExpenseReportCreateManyClosedByInputEnvelope
+  connect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+}
+
 export type ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput = {
   create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutSubmittedByUserInput, Prisma.ExpenseReportUncheckedCreateWithoutSubmittedByUserInput> | Prisma.ExpenseReportCreateWithoutSubmittedByUserInput[] | Prisma.ExpenseReportUncheckedCreateWithoutSubmittedByUserInput[]
   connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutSubmittedByUserInput | Prisma.ExpenseReportCreateOrConnectWithoutSubmittedByUserInput[]
@@ -820,6 +1246,27 @@ export type ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput 
   create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutApprovalTakenFromInput, Prisma.ExpenseReportUncheckedCreateWithoutApprovalTakenFromInput> | Prisma.ExpenseReportCreateWithoutApprovalTakenFromInput[] | Prisma.ExpenseReportUncheckedCreateWithoutApprovalTakenFromInput[]
   connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutApprovalTakenFromInput | Prisma.ExpenseReportCreateOrConnectWithoutApprovalTakenFromInput[]
   createMany?: Prisma.ExpenseReportCreateManyApprovalTakenFromInputEnvelope
+  connect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+}
+
+export type ExpenseReportUncheckedCreateNestedManyWithoutAssigneeUserInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutAssigneeUserInput, Prisma.ExpenseReportUncheckedCreateWithoutAssigneeUserInput> | Prisma.ExpenseReportCreateWithoutAssigneeUserInput[] | Prisma.ExpenseReportUncheckedCreateWithoutAssigneeUserInput[]
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutAssigneeUserInput | Prisma.ExpenseReportCreateOrConnectWithoutAssigneeUserInput[]
+  createMany?: Prisma.ExpenseReportCreateManyAssigneeUserInputEnvelope
+  connect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+}
+
+export type ExpenseReportUncheckedCreateNestedManyWithoutPaidByInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutPaidByInput, Prisma.ExpenseReportUncheckedCreateWithoutPaidByInput> | Prisma.ExpenseReportCreateWithoutPaidByInput[] | Prisma.ExpenseReportUncheckedCreateWithoutPaidByInput[]
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutPaidByInput | Prisma.ExpenseReportCreateOrConnectWithoutPaidByInput[]
+  createMany?: Prisma.ExpenseReportCreateManyPaidByInputEnvelope
+  connect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+}
+
+export type ExpenseReportUncheckedCreateNestedManyWithoutClosedByInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutClosedByInput, Prisma.ExpenseReportUncheckedCreateWithoutClosedByInput> | Prisma.ExpenseReportCreateWithoutClosedByInput[] | Prisma.ExpenseReportUncheckedCreateWithoutClosedByInput[]
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutClosedByInput | Prisma.ExpenseReportCreateOrConnectWithoutClosedByInput[]
+  createMany?: Prisma.ExpenseReportCreateManyClosedByInputEnvelope
   connect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
 }
 
@@ -865,6 +1312,48 @@ export type ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput = {
   deleteMany?: Prisma.ExpenseReportScalarWhereInput | Prisma.ExpenseReportScalarWhereInput[]
 }
 
+export type ExpenseReportUpdateManyWithoutAssigneeUserNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutAssigneeUserInput, Prisma.ExpenseReportUncheckedCreateWithoutAssigneeUserInput> | Prisma.ExpenseReportCreateWithoutAssigneeUserInput[] | Prisma.ExpenseReportUncheckedCreateWithoutAssigneeUserInput[]
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutAssigneeUserInput | Prisma.ExpenseReportCreateOrConnectWithoutAssigneeUserInput[]
+  upsert?: Prisma.ExpenseReportUpsertWithWhereUniqueWithoutAssigneeUserInput | Prisma.ExpenseReportUpsertWithWhereUniqueWithoutAssigneeUserInput[]
+  createMany?: Prisma.ExpenseReportCreateManyAssigneeUserInputEnvelope
+  set?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  disconnect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  delete?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  connect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  update?: Prisma.ExpenseReportUpdateWithWhereUniqueWithoutAssigneeUserInput | Prisma.ExpenseReportUpdateWithWhereUniqueWithoutAssigneeUserInput[]
+  updateMany?: Prisma.ExpenseReportUpdateManyWithWhereWithoutAssigneeUserInput | Prisma.ExpenseReportUpdateManyWithWhereWithoutAssigneeUserInput[]
+  deleteMany?: Prisma.ExpenseReportScalarWhereInput | Prisma.ExpenseReportScalarWhereInput[]
+}
+
+export type ExpenseReportUpdateManyWithoutPaidByNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutPaidByInput, Prisma.ExpenseReportUncheckedCreateWithoutPaidByInput> | Prisma.ExpenseReportCreateWithoutPaidByInput[] | Prisma.ExpenseReportUncheckedCreateWithoutPaidByInput[]
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutPaidByInput | Prisma.ExpenseReportCreateOrConnectWithoutPaidByInput[]
+  upsert?: Prisma.ExpenseReportUpsertWithWhereUniqueWithoutPaidByInput | Prisma.ExpenseReportUpsertWithWhereUniqueWithoutPaidByInput[]
+  createMany?: Prisma.ExpenseReportCreateManyPaidByInputEnvelope
+  set?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  disconnect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  delete?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  connect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  update?: Prisma.ExpenseReportUpdateWithWhereUniqueWithoutPaidByInput | Prisma.ExpenseReportUpdateWithWhereUniqueWithoutPaidByInput[]
+  updateMany?: Prisma.ExpenseReportUpdateManyWithWhereWithoutPaidByInput | Prisma.ExpenseReportUpdateManyWithWhereWithoutPaidByInput[]
+  deleteMany?: Prisma.ExpenseReportScalarWhereInput | Prisma.ExpenseReportScalarWhereInput[]
+}
+
+export type ExpenseReportUpdateManyWithoutClosedByNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutClosedByInput, Prisma.ExpenseReportUncheckedCreateWithoutClosedByInput> | Prisma.ExpenseReportCreateWithoutClosedByInput[] | Prisma.ExpenseReportUncheckedCreateWithoutClosedByInput[]
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutClosedByInput | Prisma.ExpenseReportCreateOrConnectWithoutClosedByInput[]
+  upsert?: Prisma.ExpenseReportUpsertWithWhereUniqueWithoutClosedByInput | Prisma.ExpenseReportUpsertWithWhereUniqueWithoutClosedByInput[]
+  createMany?: Prisma.ExpenseReportCreateManyClosedByInputEnvelope
+  set?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  disconnect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  delete?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  connect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  update?: Prisma.ExpenseReportUpdateWithWhereUniqueWithoutClosedByInput | Prisma.ExpenseReportUpdateWithWhereUniqueWithoutClosedByInput[]
+  updateMany?: Prisma.ExpenseReportUpdateManyWithWhereWithoutClosedByInput | Prisma.ExpenseReportUpdateManyWithWhereWithoutClosedByInput[]
+  deleteMany?: Prisma.ExpenseReportScalarWhereInput | Prisma.ExpenseReportScalarWhereInput[]
+}
+
 export type ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput = {
   create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutSubmittedByUserInput, Prisma.ExpenseReportUncheckedCreateWithoutSubmittedByUserInput> | Prisma.ExpenseReportCreateWithoutSubmittedByUserInput[] | Prisma.ExpenseReportUncheckedCreateWithoutSubmittedByUserInput[]
   connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutSubmittedByUserInput | Prisma.ExpenseReportCreateOrConnectWithoutSubmittedByUserInput[]
@@ -907,6 +1396,48 @@ export type ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput 
   deleteMany?: Prisma.ExpenseReportScalarWhereInput | Prisma.ExpenseReportScalarWhereInput[]
 }
 
+export type ExpenseReportUncheckedUpdateManyWithoutAssigneeUserNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutAssigneeUserInput, Prisma.ExpenseReportUncheckedCreateWithoutAssigneeUserInput> | Prisma.ExpenseReportCreateWithoutAssigneeUserInput[] | Prisma.ExpenseReportUncheckedCreateWithoutAssigneeUserInput[]
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutAssigneeUserInput | Prisma.ExpenseReportCreateOrConnectWithoutAssigneeUserInput[]
+  upsert?: Prisma.ExpenseReportUpsertWithWhereUniqueWithoutAssigneeUserInput | Prisma.ExpenseReportUpsertWithWhereUniqueWithoutAssigneeUserInput[]
+  createMany?: Prisma.ExpenseReportCreateManyAssigneeUserInputEnvelope
+  set?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  disconnect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  delete?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  connect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  update?: Prisma.ExpenseReportUpdateWithWhereUniqueWithoutAssigneeUserInput | Prisma.ExpenseReportUpdateWithWhereUniqueWithoutAssigneeUserInput[]
+  updateMany?: Prisma.ExpenseReportUpdateManyWithWhereWithoutAssigneeUserInput | Prisma.ExpenseReportUpdateManyWithWhereWithoutAssigneeUserInput[]
+  deleteMany?: Prisma.ExpenseReportScalarWhereInput | Prisma.ExpenseReportScalarWhereInput[]
+}
+
+export type ExpenseReportUncheckedUpdateManyWithoutPaidByNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutPaidByInput, Prisma.ExpenseReportUncheckedCreateWithoutPaidByInput> | Prisma.ExpenseReportCreateWithoutPaidByInput[] | Prisma.ExpenseReportUncheckedCreateWithoutPaidByInput[]
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutPaidByInput | Prisma.ExpenseReportCreateOrConnectWithoutPaidByInput[]
+  upsert?: Prisma.ExpenseReportUpsertWithWhereUniqueWithoutPaidByInput | Prisma.ExpenseReportUpsertWithWhereUniqueWithoutPaidByInput[]
+  createMany?: Prisma.ExpenseReportCreateManyPaidByInputEnvelope
+  set?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  disconnect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  delete?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  connect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  update?: Prisma.ExpenseReportUpdateWithWhereUniqueWithoutPaidByInput | Prisma.ExpenseReportUpdateWithWhereUniqueWithoutPaidByInput[]
+  updateMany?: Prisma.ExpenseReportUpdateManyWithWhereWithoutPaidByInput | Prisma.ExpenseReportUpdateManyWithWhereWithoutPaidByInput[]
+  deleteMany?: Prisma.ExpenseReportScalarWhereInput | Prisma.ExpenseReportScalarWhereInput[]
+}
+
+export type ExpenseReportUncheckedUpdateManyWithoutClosedByNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutClosedByInput, Prisma.ExpenseReportUncheckedCreateWithoutClosedByInput> | Prisma.ExpenseReportCreateWithoutClosedByInput[] | Prisma.ExpenseReportUncheckedCreateWithoutClosedByInput[]
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutClosedByInput | Prisma.ExpenseReportCreateOrConnectWithoutClosedByInput[]
+  upsert?: Prisma.ExpenseReportUpsertWithWhereUniqueWithoutClosedByInput | Prisma.ExpenseReportUpsertWithWhereUniqueWithoutClosedByInput[]
+  createMany?: Prisma.ExpenseReportCreateManyClosedByInputEnvelope
+  set?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  disconnect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  delete?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  connect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  update?: Prisma.ExpenseReportUpdateWithWhereUniqueWithoutClosedByInput | Prisma.ExpenseReportUpdateWithWhereUniqueWithoutClosedByInput[]
+  updateMany?: Prisma.ExpenseReportUpdateManyWithWhereWithoutClosedByInput | Prisma.ExpenseReportUpdateManyWithWhereWithoutClosedByInput[]
+  deleteMany?: Prisma.ExpenseReportScalarWhereInput | Prisma.ExpenseReportScalarWhereInput[]
+}
+
 export type ExpenseReportCreateNestedManyWithoutSubmittedByTechInput = {
   create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutSubmittedByTechInput, Prisma.ExpenseReportUncheckedCreateWithoutSubmittedByTechInput> | Prisma.ExpenseReportCreateWithoutSubmittedByTechInput[] | Prisma.ExpenseReportUncheckedCreateWithoutSubmittedByTechInput[]
   connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutSubmittedByTechInput | Prisma.ExpenseReportCreateOrConnectWithoutSubmittedByTechInput[]
@@ -914,10 +1445,24 @@ export type ExpenseReportCreateNestedManyWithoutSubmittedByTechInput = {
   connect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
 }
 
+export type ExpenseReportCreateNestedManyWithoutAssigneeTechInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutAssigneeTechInput, Prisma.ExpenseReportUncheckedCreateWithoutAssigneeTechInput> | Prisma.ExpenseReportCreateWithoutAssigneeTechInput[] | Prisma.ExpenseReportUncheckedCreateWithoutAssigneeTechInput[]
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutAssigneeTechInput | Prisma.ExpenseReportCreateOrConnectWithoutAssigneeTechInput[]
+  createMany?: Prisma.ExpenseReportCreateManyAssigneeTechInputEnvelope
+  connect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+}
+
 export type ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput = {
   create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutSubmittedByTechInput, Prisma.ExpenseReportUncheckedCreateWithoutSubmittedByTechInput> | Prisma.ExpenseReportCreateWithoutSubmittedByTechInput[] | Prisma.ExpenseReportUncheckedCreateWithoutSubmittedByTechInput[]
   connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutSubmittedByTechInput | Prisma.ExpenseReportCreateOrConnectWithoutSubmittedByTechInput[]
   createMany?: Prisma.ExpenseReportCreateManySubmittedByTechInputEnvelope
+  connect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+}
+
+export type ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutAssigneeTechInput, Prisma.ExpenseReportUncheckedCreateWithoutAssigneeTechInput> | Prisma.ExpenseReportCreateWithoutAssigneeTechInput[] | Prisma.ExpenseReportUncheckedCreateWithoutAssigneeTechInput[]
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutAssigneeTechInput | Prisma.ExpenseReportCreateOrConnectWithoutAssigneeTechInput[]
+  createMany?: Prisma.ExpenseReportCreateManyAssigneeTechInputEnvelope
   connect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
 }
 
@@ -935,6 +1480,20 @@ export type ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput = {
   deleteMany?: Prisma.ExpenseReportScalarWhereInput | Prisma.ExpenseReportScalarWhereInput[]
 }
 
+export type ExpenseReportUpdateManyWithoutAssigneeTechNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutAssigneeTechInput, Prisma.ExpenseReportUncheckedCreateWithoutAssigneeTechInput> | Prisma.ExpenseReportCreateWithoutAssigneeTechInput[] | Prisma.ExpenseReportUncheckedCreateWithoutAssigneeTechInput[]
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutAssigneeTechInput | Prisma.ExpenseReportCreateOrConnectWithoutAssigneeTechInput[]
+  upsert?: Prisma.ExpenseReportUpsertWithWhereUniqueWithoutAssigneeTechInput | Prisma.ExpenseReportUpsertWithWhereUniqueWithoutAssigneeTechInput[]
+  createMany?: Prisma.ExpenseReportCreateManyAssigneeTechInputEnvelope
+  set?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  disconnect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  delete?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  connect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  update?: Prisma.ExpenseReportUpdateWithWhereUniqueWithoutAssigneeTechInput | Prisma.ExpenseReportUpdateWithWhereUniqueWithoutAssigneeTechInput[]
+  updateMany?: Prisma.ExpenseReportUpdateManyWithWhereWithoutAssigneeTechInput | Prisma.ExpenseReportUpdateManyWithWhereWithoutAssigneeTechInput[]
+  deleteMany?: Prisma.ExpenseReportScalarWhereInput | Prisma.ExpenseReportScalarWhereInput[]
+}
+
 export type ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput = {
   create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutSubmittedByTechInput, Prisma.ExpenseReportUncheckedCreateWithoutSubmittedByTechInput> | Prisma.ExpenseReportCreateWithoutSubmittedByTechInput[] | Prisma.ExpenseReportUncheckedCreateWithoutSubmittedByTechInput[]
   connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutSubmittedByTechInput | Prisma.ExpenseReportCreateOrConnectWithoutSubmittedByTechInput[]
@@ -946,6 +1505,20 @@ export type ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput = 
   connect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
   update?: Prisma.ExpenseReportUpdateWithWhereUniqueWithoutSubmittedByTechInput | Prisma.ExpenseReportUpdateWithWhereUniqueWithoutSubmittedByTechInput[]
   updateMany?: Prisma.ExpenseReportUpdateManyWithWhereWithoutSubmittedByTechInput | Prisma.ExpenseReportUpdateManyWithWhereWithoutSubmittedByTechInput[]
+  deleteMany?: Prisma.ExpenseReportScalarWhereInput | Prisma.ExpenseReportScalarWhereInput[]
+}
+
+export type ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutAssigneeTechInput, Prisma.ExpenseReportUncheckedCreateWithoutAssigneeTechInput> | Prisma.ExpenseReportCreateWithoutAssigneeTechInput[] | Prisma.ExpenseReportUncheckedCreateWithoutAssigneeTechInput[]
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutAssigneeTechInput | Prisma.ExpenseReportCreateOrConnectWithoutAssigneeTechInput[]
+  upsert?: Prisma.ExpenseReportUpsertWithWhereUniqueWithoutAssigneeTechInput | Prisma.ExpenseReportUpsertWithWhereUniqueWithoutAssigneeTechInput[]
+  createMany?: Prisma.ExpenseReportCreateManyAssigneeTechInputEnvelope
+  set?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  disconnect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  delete?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  connect?: Prisma.ExpenseReportWhereUniqueInput | Prisma.ExpenseReportWhereUniqueInput[]
+  update?: Prisma.ExpenseReportUpdateWithWhereUniqueWithoutAssigneeTechInput | Prisma.ExpenseReportUpdateWithWhereUniqueWithoutAssigneeTechInput[]
+  updateMany?: Prisma.ExpenseReportUpdateManyWithWhereWithoutAssigneeTechInput | Prisma.ExpenseReportUpdateManyWithWhereWithoutAssigneeTechInput[]
   deleteMany?: Prisma.ExpenseReportScalarWhereInput | Prisma.ExpenseReportScalarWhereInput[]
 }
 
@@ -1020,8 +1593,81 @@ export type EnumExpenseStatusFieldUpdateOperationsInput = {
   set?: $Enums.ExpenseStatus
 }
 
+export type NullableEnumExpenseQueryTargetFieldUpdateOperationsInput = {
+  set?: $Enums.ExpenseQueryTarget | null
+}
+
+export type NullableDecimalFieldUpdateOperationsInput = {
+  set?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
+}
+
+export type NullableEnumExpensePaymentMethodFieldUpdateOperationsInput = {
+  set?: $Enums.ExpensePaymentMethod | null
+}
+
+export type ExpenseReportCreateNestedOneWithoutAssignmentEventsInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutAssignmentEventsInput, Prisma.ExpenseReportUncheckedCreateWithoutAssignmentEventsInput>
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutAssignmentEventsInput
+  connect?: Prisma.ExpenseReportWhereUniqueInput
+}
+
+export type ExpenseReportUpdateOneRequiredWithoutAssignmentEventsNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutAssignmentEventsInput, Prisma.ExpenseReportUncheckedCreateWithoutAssignmentEventsInput>
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutAssignmentEventsInput
+  upsert?: Prisma.ExpenseReportUpsertWithoutAssignmentEventsInput
+  connect?: Prisma.ExpenseReportWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ExpenseReportUpdateToOneWithWhereWithoutAssignmentEventsInput, Prisma.ExpenseReportUpdateWithoutAssignmentEventsInput>, Prisma.ExpenseReportUncheckedUpdateWithoutAssignmentEventsInput>
+}
+
+export type ExpenseReportCreateNestedOneWithoutStatusHistoryInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutStatusHistoryInput, Prisma.ExpenseReportUncheckedCreateWithoutStatusHistoryInput>
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutStatusHistoryInput
+  connect?: Prisma.ExpenseReportWhereUniqueInput
+}
+
+export type ExpenseReportUpdateOneRequiredWithoutStatusHistoryNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutStatusHistoryInput, Prisma.ExpenseReportUncheckedCreateWithoutStatusHistoryInput>
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutStatusHistoryInput
+  upsert?: Prisma.ExpenseReportUpsertWithoutStatusHistoryInput
+  connect?: Prisma.ExpenseReportWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ExpenseReportUpdateToOneWithWhereWithoutStatusHistoryInput, Prisma.ExpenseReportUpdateWithoutStatusHistoryInput>, Prisma.ExpenseReportUncheckedUpdateWithoutStatusHistoryInput>
+}
+
+export type ExpenseReportCreateNestedOneWithoutCommentsInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutCommentsInput, Prisma.ExpenseReportUncheckedCreateWithoutCommentsInput>
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutCommentsInput
+  connect?: Prisma.ExpenseReportWhereUniqueInput
+}
+
+export type ExpenseReportUpdateOneRequiredWithoutCommentsNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutCommentsInput, Prisma.ExpenseReportUncheckedCreateWithoutCommentsInput>
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutCommentsInput
+  upsert?: Prisma.ExpenseReportUpsertWithoutCommentsInput
+  connect?: Prisma.ExpenseReportWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ExpenseReportUpdateToOneWithWhereWithoutCommentsInput, Prisma.ExpenseReportUpdateWithoutCommentsInput>, Prisma.ExpenseReportUncheckedUpdateWithoutCommentsInput>
+}
+
+export type ExpenseReportCreateNestedOneWithoutAttachmentsInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutAttachmentsInput, Prisma.ExpenseReportUncheckedCreateWithoutAttachmentsInput>
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutAttachmentsInput
+  connect?: Prisma.ExpenseReportWhereUniqueInput
+}
+
+export type ExpenseReportUpdateOneRequiredWithoutAttachmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseReportCreateWithoutAttachmentsInput, Prisma.ExpenseReportUncheckedCreateWithoutAttachmentsInput>
+  connectOrCreate?: Prisma.ExpenseReportCreateOrConnectWithoutAttachmentsInput
+  upsert?: Prisma.ExpenseReportUpsertWithoutAttachmentsInput
+  connect?: Prisma.ExpenseReportWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ExpenseReportUpdateToOneWithWhereWithoutAttachmentsInput, Prisma.ExpenseReportUpdateWithoutAttachmentsInput>, Prisma.ExpenseReportUncheckedUpdateWithoutAttachmentsInput>
+}
+
 export type ExpenseReportCreateWithoutSubmittedByUserInput = {
   id?: string
+  expenseNo: string
   category: $Enums.ExpenseCategory
   otherCategory?: string | null
   spentAt: Date | string
@@ -1034,20 +1680,40 @@ export type ExpenseReportCreateWithoutSubmittedByUserInput = {
   approvalTakenFromName?: string | null
   status?: $Enums.ExpenseStatus
   rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
   approvedByName?: string | null
   approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedByName?: string | null
+  closeReason?: string | null
   submittedByActorName: string
   submittedByActorType: $Enums.ActorType
   createdAt?: Date | string
   updatedAt?: Date | string
   approvalTakenFrom?: Prisma.UserCreateNestedOneWithoutApprovalGivenExpensesInput
+  assigneeUser?: Prisma.UserCreateNestedOneWithoutAssignedExpensesInput
+  assigneeTech?: Prisma.TechnicianCreateNestedOneWithoutAssignedExpensesInput
   approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedExpensesInput
+  paidBy?: Prisma.UserCreateNestedOneWithoutPaidExpensesInput
+  closedBy?: Prisma.UserCreateNestedOneWithoutClosedExpensesInput
   submittedByTech?: Prisma.TechnicianCreateNestedOneWithoutSubmittedExpensesInput
   branch: Prisma.BranchCreateNestedOneWithoutExpenseReportsInput
+  statusHistory?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutExpenseInput
+  comments?: Prisma.ExpenseCommentCreateNestedManyWithoutExpenseInput
+  attachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutExpenseInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutExpenseInput
 }
 
 export type ExpenseReportUncheckedCreateWithoutSubmittedByUserInput = {
   id?: string
+  expenseNo: string
   category: $Enums.ExpenseCategory
   otherCategory?: string | null
   spentAt: Date | string
@@ -1061,15 +1727,34 @@ export type ExpenseReportUncheckedCreateWithoutSubmittedByUserInput = {
   approvalTakenFromName?: string | null
   status?: $Enums.ExpenseStatus
   rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  assigneeUserId?: string | null
+  assigneeTechId?: string | null
   approvedById?: string | null
   approvedByName?: string | null
   approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidById?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedById?: string | null
+  closedByName?: string | null
+  closeReason?: string | null
   submittedByTechId?: string | null
   submittedByActorName: string
   submittedByActorType: $Enums.ActorType
   branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  statusHistory?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutExpenseInput
+  comments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutExpenseInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutExpenseInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutExpenseInput
 }
 
 export type ExpenseReportCreateOrConnectWithoutSubmittedByUserInput = {
@@ -1084,6 +1769,7 @@ export type ExpenseReportCreateManySubmittedByUserInputEnvelope = {
 
 export type ExpenseReportCreateWithoutApprovedByInput = {
   id?: string
+  expenseNo: string
   category: $Enums.ExpenseCategory
   otherCategory?: string | null
   spentAt: Date | string
@@ -1096,20 +1782,40 @@ export type ExpenseReportCreateWithoutApprovedByInput = {
   approvalTakenFromName?: string | null
   status?: $Enums.ExpenseStatus
   rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
   approvedByName?: string | null
   approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedByName?: string | null
+  closeReason?: string | null
   submittedByActorName: string
   submittedByActorType: $Enums.ActorType
   createdAt?: Date | string
   updatedAt?: Date | string
   approvalTakenFrom?: Prisma.UserCreateNestedOneWithoutApprovalGivenExpensesInput
+  assigneeUser?: Prisma.UserCreateNestedOneWithoutAssignedExpensesInput
+  assigneeTech?: Prisma.TechnicianCreateNestedOneWithoutAssignedExpensesInput
+  paidBy?: Prisma.UserCreateNestedOneWithoutPaidExpensesInput
+  closedBy?: Prisma.UserCreateNestedOneWithoutClosedExpensesInput
   submittedByUser?: Prisma.UserCreateNestedOneWithoutSubmittedExpensesInput
   submittedByTech?: Prisma.TechnicianCreateNestedOneWithoutSubmittedExpensesInput
   branch: Prisma.BranchCreateNestedOneWithoutExpenseReportsInput
+  statusHistory?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutExpenseInput
+  comments?: Prisma.ExpenseCommentCreateNestedManyWithoutExpenseInput
+  attachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutExpenseInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutExpenseInput
 }
 
 export type ExpenseReportUncheckedCreateWithoutApprovedByInput = {
   id?: string
+  expenseNo: string
   category: $Enums.ExpenseCategory
   otherCategory?: string | null
   spentAt: Date | string
@@ -1123,8 +1829,23 @@ export type ExpenseReportUncheckedCreateWithoutApprovedByInput = {
   approvalTakenFromName?: string | null
   status?: $Enums.ExpenseStatus
   rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  assigneeUserId?: string | null
+  assigneeTechId?: string | null
   approvedByName?: string | null
   approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidById?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedById?: string | null
+  closedByName?: string | null
+  closeReason?: string | null
   submittedByUserId?: string | null
   submittedByTechId?: string | null
   submittedByActorName: string
@@ -1132,6 +1853,10 @@ export type ExpenseReportUncheckedCreateWithoutApprovedByInput = {
   branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  statusHistory?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutExpenseInput
+  comments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutExpenseInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutExpenseInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutExpenseInput
 }
 
 export type ExpenseReportCreateOrConnectWithoutApprovedByInput = {
@@ -1146,6 +1871,7 @@ export type ExpenseReportCreateManyApprovedByInputEnvelope = {
 
 export type ExpenseReportCreateWithoutApprovalTakenFromInput = {
   id?: string
+  expenseNo: string
   category: $Enums.ExpenseCategory
   otherCategory?: string | null
   spentAt: Date | string
@@ -1158,20 +1884,40 @@ export type ExpenseReportCreateWithoutApprovalTakenFromInput = {
   approvalTakenFromName?: string | null
   status?: $Enums.ExpenseStatus
   rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
   approvedByName?: string | null
   approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedByName?: string | null
+  closeReason?: string | null
   submittedByActorName: string
   submittedByActorType: $Enums.ActorType
   createdAt?: Date | string
   updatedAt?: Date | string
+  assigneeUser?: Prisma.UserCreateNestedOneWithoutAssignedExpensesInput
+  assigneeTech?: Prisma.TechnicianCreateNestedOneWithoutAssignedExpensesInput
   approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedExpensesInput
+  paidBy?: Prisma.UserCreateNestedOneWithoutPaidExpensesInput
+  closedBy?: Prisma.UserCreateNestedOneWithoutClosedExpensesInput
   submittedByUser?: Prisma.UserCreateNestedOneWithoutSubmittedExpensesInput
   submittedByTech?: Prisma.TechnicianCreateNestedOneWithoutSubmittedExpensesInput
   branch: Prisma.BranchCreateNestedOneWithoutExpenseReportsInput
+  statusHistory?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutExpenseInput
+  comments?: Prisma.ExpenseCommentCreateNestedManyWithoutExpenseInput
+  attachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutExpenseInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutExpenseInput
 }
 
 export type ExpenseReportUncheckedCreateWithoutApprovalTakenFromInput = {
   id?: string
+  expenseNo: string
   category: $Enums.ExpenseCategory
   otherCategory?: string | null
   spentAt: Date | string
@@ -1184,9 +1930,24 @@ export type ExpenseReportUncheckedCreateWithoutApprovalTakenFromInput = {
   approvalTakenFromName?: string | null
   status?: $Enums.ExpenseStatus
   rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  assigneeUserId?: string | null
+  assigneeTechId?: string | null
   approvedById?: string | null
   approvedByName?: string | null
   approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidById?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedById?: string | null
+  closedByName?: string | null
+  closeReason?: string | null
   submittedByUserId?: string | null
   submittedByTechId?: string | null
   submittedByActorName: string
@@ -1194,6 +1955,10 @@ export type ExpenseReportUncheckedCreateWithoutApprovalTakenFromInput = {
   branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  statusHistory?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutExpenseInput
+  comments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutExpenseInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutExpenseInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutExpenseInput
 }
 
 export type ExpenseReportCreateOrConnectWithoutApprovalTakenFromInput = {
@@ -1203,6 +1968,312 @@ export type ExpenseReportCreateOrConnectWithoutApprovalTakenFromInput = {
 
 export type ExpenseReportCreateManyApprovalTakenFromInputEnvelope = {
   data: Prisma.ExpenseReportCreateManyApprovalTakenFromInput | Prisma.ExpenseReportCreateManyApprovalTakenFromInput[]
+  skipDuplicates?: boolean
+}
+
+export type ExpenseReportCreateWithoutAssigneeUserInput = {
+  id?: string
+  expenseNo: string
+  category: $Enums.ExpenseCategory
+  otherCategory?: string | null
+  spentAt: Date | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: string | null
+  customerName?: string | null
+  poNumber?: string | null
+  receiptUrl?: Prisma.ExpenseReportCreatereceiptUrlInput | string[]
+  approvalTakenFromType: $Enums.ApprovalTakenFromType
+  approvalTakenFromName?: string | null
+  status?: $Enums.ExpenseStatus
+  rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  approvedByName?: string | null
+  approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedByName?: string | null
+  closeReason?: string | null
+  submittedByActorName: string
+  submittedByActorType: $Enums.ActorType
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  approvalTakenFrom?: Prisma.UserCreateNestedOneWithoutApprovalGivenExpensesInput
+  assigneeTech?: Prisma.TechnicianCreateNestedOneWithoutAssignedExpensesInput
+  approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedExpensesInput
+  paidBy?: Prisma.UserCreateNestedOneWithoutPaidExpensesInput
+  closedBy?: Prisma.UserCreateNestedOneWithoutClosedExpensesInput
+  submittedByUser?: Prisma.UserCreateNestedOneWithoutSubmittedExpensesInput
+  submittedByTech?: Prisma.TechnicianCreateNestedOneWithoutSubmittedExpensesInput
+  branch: Prisma.BranchCreateNestedOneWithoutExpenseReportsInput
+  statusHistory?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutExpenseInput
+  comments?: Prisma.ExpenseCommentCreateNestedManyWithoutExpenseInput
+  attachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutExpenseInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutExpenseInput
+}
+
+export type ExpenseReportUncheckedCreateWithoutAssigneeUserInput = {
+  id?: string
+  expenseNo: string
+  category: $Enums.ExpenseCategory
+  otherCategory?: string | null
+  spentAt: Date | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: string | null
+  customerName?: string | null
+  poNumber?: string | null
+  receiptUrl?: Prisma.ExpenseReportCreatereceiptUrlInput | string[]
+  approvalTakenFromType: $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: string | null
+  approvalTakenFromName?: string | null
+  status?: $Enums.ExpenseStatus
+  rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  assigneeTechId?: string | null
+  approvedById?: string | null
+  approvedByName?: string | null
+  approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidById?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedById?: string | null
+  closedByName?: string | null
+  closeReason?: string | null
+  submittedByUserId?: string | null
+  submittedByTechId?: string | null
+  submittedByActorName: string
+  submittedByActorType: $Enums.ActorType
+  branchId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  statusHistory?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutExpenseInput
+  comments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutExpenseInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutExpenseInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutExpenseInput
+}
+
+export type ExpenseReportCreateOrConnectWithoutAssigneeUserInput = {
+  where: Prisma.ExpenseReportWhereUniqueInput
+  create: Prisma.XOR<Prisma.ExpenseReportCreateWithoutAssigneeUserInput, Prisma.ExpenseReportUncheckedCreateWithoutAssigneeUserInput>
+}
+
+export type ExpenseReportCreateManyAssigneeUserInputEnvelope = {
+  data: Prisma.ExpenseReportCreateManyAssigneeUserInput | Prisma.ExpenseReportCreateManyAssigneeUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type ExpenseReportCreateWithoutPaidByInput = {
+  id?: string
+  expenseNo: string
+  category: $Enums.ExpenseCategory
+  otherCategory?: string | null
+  spentAt: Date | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: string | null
+  customerName?: string | null
+  poNumber?: string | null
+  receiptUrl?: Prisma.ExpenseReportCreatereceiptUrlInput | string[]
+  approvalTakenFromType: $Enums.ApprovalTakenFromType
+  approvalTakenFromName?: string | null
+  status?: $Enums.ExpenseStatus
+  rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  approvedByName?: string | null
+  approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedByName?: string | null
+  closeReason?: string | null
+  submittedByActorName: string
+  submittedByActorType: $Enums.ActorType
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  approvalTakenFrom?: Prisma.UserCreateNestedOneWithoutApprovalGivenExpensesInput
+  assigneeUser?: Prisma.UserCreateNestedOneWithoutAssignedExpensesInput
+  assigneeTech?: Prisma.TechnicianCreateNestedOneWithoutAssignedExpensesInput
+  approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedExpensesInput
+  closedBy?: Prisma.UserCreateNestedOneWithoutClosedExpensesInput
+  submittedByUser?: Prisma.UserCreateNestedOneWithoutSubmittedExpensesInput
+  submittedByTech?: Prisma.TechnicianCreateNestedOneWithoutSubmittedExpensesInput
+  branch: Prisma.BranchCreateNestedOneWithoutExpenseReportsInput
+  statusHistory?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutExpenseInput
+  comments?: Prisma.ExpenseCommentCreateNestedManyWithoutExpenseInput
+  attachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutExpenseInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutExpenseInput
+}
+
+export type ExpenseReportUncheckedCreateWithoutPaidByInput = {
+  id?: string
+  expenseNo: string
+  category: $Enums.ExpenseCategory
+  otherCategory?: string | null
+  spentAt: Date | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: string | null
+  customerName?: string | null
+  poNumber?: string | null
+  receiptUrl?: Prisma.ExpenseReportCreatereceiptUrlInput | string[]
+  approvalTakenFromType: $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: string | null
+  approvalTakenFromName?: string | null
+  status?: $Enums.ExpenseStatus
+  rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  assigneeUserId?: string | null
+  assigneeTechId?: string | null
+  approvedById?: string | null
+  approvedByName?: string | null
+  approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedById?: string | null
+  closedByName?: string | null
+  closeReason?: string | null
+  submittedByUserId?: string | null
+  submittedByTechId?: string | null
+  submittedByActorName: string
+  submittedByActorType: $Enums.ActorType
+  branchId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  statusHistory?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutExpenseInput
+  comments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutExpenseInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutExpenseInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutExpenseInput
+}
+
+export type ExpenseReportCreateOrConnectWithoutPaidByInput = {
+  where: Prisma.ExpenseReportWhereUniqueInput
+  create: Prisma.XOR<Prisma.ExpenseReportCreateWithoutPaidByInput, Prisma.ExpenseReportUncheckedCreateWithoutPaidByInput>
+}
+
+export type ExpenseReportCreateManyPaidByInputEnvelope = {
+  data: Prisma.ExpenseReportCreateManyPaidByInput | Prisma.ExpenseReportCreateManyPaidByInput[]
+  skipDuplicates?: boolean
+}
+
+export type ExpenseReportCreateWithoutClosedByInput = {
+  id?: string
+  expenseNo: string
+  category: $Enums.ExpenseCategory
+  otherCategory?: string | null
+  spentAt: Date | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: string | null
+  customerName?: string | null
+  poNumber?: string | null
+  receiptUrl?: Prisma.ExpenseReportCreatereceiptUrlInput | string[]
+  approvalTakenFromType: $Enums.ApprovalTakenFromType
+  approvalTakenFromName?: string | null
+  status?: $Enums.ExpenseStatus
+  rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  approvedByName?: string | null
+  approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedByName?: string | null
+  closeReason?: string | null
+  submittedByActorName: string
+  submittedByActorType: $Enums.ActorType
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  approvalTakenFrom?: Prisma.UserCreateNestedOneWithoutApprovalGivenExpensesInput
+  assigneeUser?: Prisma.UserCreateNestedOneWithoutAssignedExpensesInput
+  assigneeTech?: Prisma.TechnicianCreateNestedOneWithoutAssignedExpensesInput
+  approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedExpensesInput
+  paidBy?: Prisma.UserCreateNestedOneWithoutPaidExpensesInput
+  submittedByUser?: Prisma.UserCreateNestedOneWithoutSubmittedExpensesInput
+  submittedByTech?: Prisma.TechnicianCreateNestedOneWithoutSubmittedExpensesInput
+  branch: Prisma.BranchCreateNestedOneWithoutExpenseReportsInput
+  statusHistory?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutExpenseInput
+  comments?: Prisma.ExpenseCommentCreateNestedManyWithoutExpenseInput
+  attachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutExpenseInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutExpenseInput
+}
+
+export type ExpenseReportUncheckedCreateWithoutClosedByInput = {
+  id?: string
+  expenseNo: string
+  category: $Enums.ExpenseCategory
+  otherCategory?: string | null
+  spentAt: Date | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: string | null
+  customerName?: string | null
+  poNumber?: string | null
+  receiptUrl?: Prisma.ExpenseReportCreatereceiptUrlInput | string[]
+  approvalTakenFromType: $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: string | null
+  approvalTakenFromName?: string | null
+  status?: $Enums.ExpenseStatus
+  rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  assigneeUserId?: string | null
+  assigneeTechId?: string | null
+  approvedById?: string | null
+  approvedByName?: string | null
+  approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidById?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedByName?: string | null
+  closeReason?: string | null
+  submittedByUserId?: string | null
+  submittedByTechId?: string | null
+  submittedByActorName: string
+  submittedByActorType: $Enums.ActorType
+  branchId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  statusHistory?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutExpenseInput
+  comments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutExpenseInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutExpenseInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutExpenseInput
+}
+
+export type ExpenseReportCreateOrConnectWithoutClosedByInput = {
+  where: Prisma.ExpenseReportWhereUniqueInput
+  create: Prisma.XOR<Prisma.ExpenseReportCreateWithoutClosedByInput, Prisma.ExpenseReportUncheckedCreateWithoutClosedByInput>
+}
+
+export type ExpenseReportCreateManyClosedByInputEnvelope = {
+  data: Prisma.ExpenseReportCreateManyClosedByInput | Prisma.ExpenseReportCreateManyClosedByInput[]
   skipDuplicates?: boolean
 }
 
@@ -1227,6 +2298,7 @@ export type ExpenseReportScalarWhereInput = {
   OR?: Prisma.ExpenseReportScalarWhereInput[]
   NOT?: Prisma.ExpenseReportScalarWhereInput | Prisma.ExpenseReportScalarWhereInput[]
   id?: Prisma.StringFilter<"ExpenseReport"> | string
+  expenseNo?: Prisma.StringFilter<"ExpenseReport"> | string
   category?: Prisma.EnumExpenseCategoryFilter<"ExpenseReport"> | $Enums.ExpenseCategory
   otherCategory?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   spentAt?: Prisma.DateTimeFilter<"ExpenseReport"> | Date | string
@@ -1240,9 +2312,24 @@ export type ExpenseReportScalarWhereInput = {
   approvalTakenFromName?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   status?: Prisma.EnumExpenseStatusFilter<"ExpenseReport"> | $Enums.ExpenseStatus
   rejectionReason?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
+  queryTarget?: Prisma.EnumExpenseQueryTargetNullableFilter<"ExpenseReport"> | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFilter<"ExpenseReport"> | number
+  assigneeUserId?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
+  assigneeTechId?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   approvedById?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   approvedByName?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   approvedAt?: Prisma.DateTimeNullableFilter<"ExpenseReport"> | Date | string | null
+  paymentRef?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
+  paidAt?: Prisma.DateTimeNullableFilter<"ExpenseReport"> | Date | string | null
+  paidAmount?: Prisma.DecimalNullableFilter<"ExpenseReport"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.EnumExpensePaymentMethodNullableFilter<"ExpenseReport"> | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
+  paidById?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
+  paidByName?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
+  closedAt?: Prisma.DateTimeNullableFilter<"ExpenseReport"> | Date | string | null
+  closedById?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
+  closedByName?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
+  closeReason?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   submittedByUserId?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   submittedByTechId?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   submittedByActorName?: Prisma.StringFilter<"ExpenseReport"> | string
@@ -1284,8 +2371,57 @@ export type ExpenseReportUpdateManyWithWhereWithoutApprovalTakenFromInput = {
   data: Prisma.XOR<Prisma.ExpenseReportUpdateManyMutationInput, Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromInput>
 }
 
+export type ExpenseReportUpsertWithWhereUniqueWithoutAssigneeUserInput = {
+  where: Prisma.ExpenseReportWhereUniqueInput
+  update: Prisma.XOR<Prisma.ExpenseReportUpdateWithoutAssigneeUserInput, Prisma.ExpenseReportUncheckedUpdateWithoutAssigneeUserInput>
+  create: Prisma.XOR<Prisma.ExpenseReportCreateWithoutAssigneeUserInput, Prisma.ExpenseReportUncheckedCreateWithoutAssigneeUserInput>
+}
+
+export type ExpenseReportUpdateWithWhereUniqueWithoutAssigneeUserInput = {
+  where: Prisma.ExpenseReportWhereUniqueInput
+  data: Prisma.XOR<Prisma.ExpenseReportUpdateWithoutAssigneeUserInput, Prisma.ExpenseReportUncheckedUpdateWithoutAssigneeUserInput>
+}
+
+export type ExpenseReportUpdateManyWithWhereWithoutAssigneeUserInput = {
+  where: Prisma.ExpenseReportScalarWhereInput
+  data: Prisma.XOR<Prisma.ExpenseReportUpdateManyMutationInput, Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeUserInput>
+}
+
+export type ExpenseReportUpsertWithWhereUniqueWithoutPaidByInput = {
+  where: Prisma.ExpenseReportWhereUniqueInput
+  update: Prisma.XOR<Prisma.ExpenseReportUpdateWithoutPaidByInput, Prisma.ExpenseReportUncheckedUpdateWithoutPaidByInput>
+  create: Prisma.XOR<Prisma.ExpenseReportCreateWithoutPaidByInput, Prisma.ExpenseReportUncheckedCreateWithoutPaidByInput>
+}
+
+export type ExpenseReportUpdateWithWhereUniqueWithoutPaidByInput = {
+  where: Prisma.ExpenseReportWhereUniqueInput
+  data: Prisma.XOR<Prisma.ExpenseReportUpdateWithoutPaidByInput, Prisma.ExpenseReportUncheckedUpdateWithoutPaidByInput>
+}
+
+export type ExpenseReportUpdateManyWithWhereWithoutPaidByInput = {
+  where: Prisma.ExpenseReportScalarWhereInput
+  data: Prisma.XOR<Prisma.ExpenseReportUpdateManyMutationInput, Prisma.ExpenseReportUncheckedUpdateManyWithoutPaidByInput>
+}
+
+export type ExpenseReportUpsertWithWhereUniqueWithoutClosedByInput = {
+  where: Prisma.ExpenseReportWhereUniqueInput
+  update: Prisma.XOR<Prisma.ExpenseReportUpdateWithoutClosedByInput, Prisma.ExpenseReportUncheckedUpdateWithoutClosedByInput>
+  create: Prisma.XOR<Prisma.ExpenseReportCreateWithoutClosedByInput, Prisma.ExpenseReportUncheckedCreateWithoutClosedByInput>
+}
+
+export type ExpenseReportUpdateWithWhereUniqueWithoutClosedByInput = {
+  where: Prisma.ExpenseReportWhereUniqueInput
+  data: Prisma.XOR<Prisma.ExpenseReportUpdateWithoutClosedByInput, Prisma.ExpenseReportUncheckedUpdateWithoutClosedByInput>
+}
+
+export type ExpenseReportUpdateManyWithWhereWithoutClosedByInput = {
+  where: Prisma.ExpenseReportScalarWhereInput
+  data: Prisma.XOR<Prisma.ExpenseReportUpdateManyMutationInput, Prisma.ExpenseReportUncheckedUpdateManyWithoutClosedByInput>
+}
+
 export type ExpenseReportCreateWithoutSubmittedByTechInput = {
   id?: string
+  expenseNo: string
   category: $Enums.ExpenseCategory
   otherCategory?: string | null
   spentAt: Date | string
@@ -1298,20 +2434,40 @@ export type ExpenseReportCreateWithoutSubmittedByTechInput = {
   approvalTakenFromName?: string | null
   status?: $Enums.ExpenseStatus
   rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
   approvedByName?: string | null
   approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedByName?: string | null
+  closeReason?: string | null
   submittedByActorName: string
   submittedByActorType: $Enums.ActorType
   createdAt?: Date | string
   updatedAt?: Date | string
   approvalTakenFrom?: Prisma.UserCreateNestedOneWithoutApprovalGivenExpensesInput
+  assigneeUser?: Prisma.UserCreateNestedOneWithoutAssignedExpensesInput
+  assigneeTech?: Prisma.TechnicianCreateNestedOneWithoutAssignedExpensesInput
   approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedExpensesInput
+  paidBy?: Prisma.UserCreateNestedOneWithoutPaidExpensesInput
+  closedBy?: Prisma.UserCreateNestedOneWithoutClosedExpensesInput
   submittedByUser?: Prisma.UserCreateNestedOneWithoutSubmittedExpensesInput
   branch: Prisma.BranchCreateNestedOneWithoutExpenseReportsInput
+  statusHistory?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutExpenseInput
+  comments?: Prisma.ExpenseCommentCreateNestedManyWithoutExpenseInput
+  attachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutExpenseInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutExpenseInput
 }
 
 export type ExpenseReportUncheckedCreateWithoutSubmittedByTechInput = {
   id?: string
+  expenseNo: string
   category: $Enums.ExpenseCategory
   otherCategory?: string | null
   spentAt: Date | string
@@ -1325,15 +2481,34 @@ export type ExpenseReportUncheckedCreateWithoutSubmittedByTechInput = {
   approvalTakenFromName?: string | null
   status?: $Enums.ExpenseStatus
   rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  assigneeUserId?: string | null
+  assigneeTechId?: string | null
   approvedById?: string | null
   approvedByName?: string | null
   approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidById?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedById?: string | null
+  closedByName?: string | null
+  closeReason?: string | null
   submittedByUserId?: string | null
   submittedByActorName: string
   submittedByActorType: $Enums.ActorType
   branchId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  statusHistory?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutExpenseInput
+  comments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutExpenseInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutExpenseInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutExpenseInput
 }
 
 export type ExpenseReportCreateOrConnectWithoutSubmittedByTechInput = {
@@ -1343,6 +2518,108 @@ export type ExpenseReportCreateOrConnectWithoutSubmittedByTechInput = {
 
 export type ExpenseReportCreateManySubmittedByTechInputEnvelope = {
   data: Prisma.ExpenseReportCreateManySubmittedByTechInput | Prisma.ExpenseReportCreateManySubmittedByTechInput[]
+  skipDuplicates?: boolean
+}
+
+export type ExpenseReportCreateWithoutAssigneeTechInput = {
+  id?: string
+  expenseNo: string
+  category: $Enums.ExpenseCategory
+  otherCategory?: string | null
+  spentAt: Date | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: string | null
+  customerName?: string | null
+  poNumber?: string | null
+  receiptUrl?: Prisma.ExpenseReportCreatereceiptUrlInput | string[]
+  approvalTakenFromType: $Enums.ApprovalTakenFromType
+  approvalTakenFromName?: string | null
+  status?: $Enums.ExpenseStatus
+  rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  approvedByName?: string | null
+  approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedByName?: string | null
+  closeReason?: string | null
+  submittedByActorName: string
+  submittedByActorType: $Enums.ActorType
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  approvalTakenFrom?: Prisma.UserCreateNestedOneWithoutApprovalGivenExpensesInput
+  assigneeUser?: Prisma.UserCreateNestedOneWithoutAssignedExpensesInput
+  approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedExpensesInput
+  paidBy?: Prisma.UserCreateNestedOneWithoutPaidExpensesInput
+  closedBy?: Prisma.UserCreateNestedOneWithoutClosedExpensesInput
+  submittedByUser?: Prisma.UserCreateNestedOneWithoutSubmittedExpensesInput
+  submittedByTech?: Prisma.TechnicianCreateNestedOneWithoutSubmittedExpensesInput
+  branch: Prisma.BranchCreateNestedOneWithoutExpenseReportsInput
+  statusHistory?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutExpenseInput
+  comments?: Prisma.ExpenseCommentCreateNestedManyWithoutExpenseInput
+  attachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutExpenseInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutExpenseInput
+}
+
+export type ExpenseReportUncheckedCreateWithoutAssigneeTechInput = {
+  id?: string
+  expenseNo: string
+  category: $Enums.ExpenseCategory
+  otherCategory?: string | null
+  spentAt: Date | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: string | null
+  customerName?: string | null
+  poNumber?: string | null
+  receiptUrl?: Prisma.ExpenseReportCreatereceiptUrlInput | string[]
+  approvalTakenFromType: $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: string | null
+  approvalTakenFromName?: string | null
+  status?: $Enums.ExpenseStatus
+  rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  assigneeUserId?: string | null
+  approvedById?: string | null
+  approvedByName?: string | null
+  approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidById?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedById?: string | null
+  closedByName?: string | null
+  closeReason?: string | null
+  submittedByUserId?: string | null
+  submittedByTechId?: string | null
+  submittedByActorName: string
+  submittedByActorType: $Enums.ActorType
+  branchId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  statusHistory?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutExpenseInput
+  comments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutExpenseInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutExpenseInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutExpenseInput
+}
+
+export type ExpenseReportCreateOrConnectWithoutAssigneeTechInput = {
+  where: Prisma.ExpenseReportWhereUniqueInput
+  create: Prisma.XOR<Prisma.ExpenseReportCreateWithoutAssigneeTechInput, Prisma.ExpenseReportUncheckedCreateWithoutAssigneeTechInput>
+}
+
+export type ExpenseReportCreateManyAssigneeTechInputEnvelope = {
+  data: Prisma.ExpenseReportCreateManyAssigneeTechInput | Prisma.ExpenseReportCreateManyAssigneeTechInput[]
   skipDuplicates?: boolean
 }
 
@@ -1362,8 +2639,25 @@ export type ExpenseReportUpdateManyWithWhereWithoutSubmittedByTechInput = {
   data: Prisma.XOR<Prisma.ExpenseReportUpdateManyMutationInput, Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechInput>
 }
 
+export type ExpenseReportUpsertWithWhereUniqueWithoutAssigneeTechInput = {
+  where: Prisma.ExpenseReportWhereUniqueInput
+  update: Prisma.XOR<Prisma.ExpenseReportUpdateWithoutAssigneeTechInput, Prisma.ExpenseReportUncheckedUpdateWithoutAssigneeTechInput>
+  create: Prisma.XOR<Prisma.ExpenseReportCreateWithoutAssigneeTechInput, Prisma.ExpenseReportUncheckedCreateWithoutAssigneeTechInput>
+}
+
+export type ExpenseReportUpdateWithWhereUniqueWithoutAssigneeTechInput = {
+  where: Prisma.ExpenseReportWhereUniqueInput
+  data: Prisma.XOR<Prisma.ExpenseReportUpdateWithoutAssigneeTechInput, Prisma.ExpenseReportUncheckedUpdateWithoutAssigneeTechInput>
+}
+
+export type ExpenseReportUpdateManyWithWhereWithoutAssigneeTechInput = {
+  where: Prisma.ExpenseReportScalarWhereInput
+  data: Prisma.XOR<Prisma.ExpenseReportUpdateManyMutationInput, Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechInput>
+}
+
 export type ExpenseReportCreateWithoutBranchInput = {
   id?: string
+  expenseNo: string
   category: $Enums.ExpenseCategory
   otherCategory?: string | null
   spentAt: Date | string
@@ -1376,20 +2670,40 @@ export type ExpenseReportCreateWithoutBranchInput = {
   approvalTakenFromName?: string | null
   status?: $Enums.ExpenseStatus
   rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
   approvedByName?: string | null
   approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedByName?: string | null
+  closeReason?: string | null
   submittedByActorName: string
   submittedByActorType: $Enums.ActorType
   createdAt?: Date | string
   updatedAt?: Date | string
   approvalTakenFrom?: Prisma.UserCreateNestedOneWithoutApprovalGivenExpensesInput
+  assigneeUser?: Prisma.UserCreateNestedOneWithoutAssignedExpensesInput
+  assigneeTech?: Prisma.TechnicianCreateNestedOneWithoutAssignedExpensesInput
   approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedExpensesInput
+  paidBy?: Prisma.UserCreateNestedOneWithoutPaidExpensesInput
+  closedBy?: Prisma.UserCreateNestedOneWithoutClosedExpensesInput
   submittedByUser?: Prisma.UserCreateNestedOneWithoutSubmittedExpensesInput
   submittedByTech?: Prisma.TechnicianCreateNestedOneWithoutSubmittedExpensesInput
+  statusHistory?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutExpenseInput
+  comments?: Prisma.ExpenseCommentCreateNestedManyWithoutExpenseInput
+  attachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutExpenseInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutExpenseInput
 }
 
 export type ExpenseReportUncheckedCreateWithoutBranchInput = {
   id?: string
+  expenseNo: string
   category: $Enums.ExpenseCategory
   otherCategory?: string | null
   spentAt: Date | string
@@ -1403,15 +2717,34 @@ export type ExpenseReportUncheckedCreateWithoutBranchInput = {
   approvalTakenFromName?: string | null
   status?: $Enums.ExpenseStatus
   rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  assigneeUserId?: string | null
+  assigneeTechId?: string | null
   approvedById?: string | null
   approvedByName?: string | null
   approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidById?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedById?: string | null
+  closedByName?: string | null
+  closeReason?: string | null
   submittedByUserId?: string | null
   submittedByTechId?: string | null
   submittedByActorName: string
   submittedByActorType: $Enums.ActorType
   createdAt?: Date | string
   updatedAt?: Date | string
+  statusHistory?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutExpenseInput
+  comments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutExpenseInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutExpenseInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutExpenseInput
 }
 
 export type ExpenseReportCreateOrConnectWithoutBranchInput = {
@@ -1440,8 +2773,55 @@ export type ExpenseReportUpdateManyWithWhereWithoutBranchInput = {
   data: Prisma.XOR<Prisma.ExpenseReportUpdateManyMutationInput, Prisma.ExpenseReportUncheckedUpdateManyWithoutBranchInput>
 }
 
-export type ExpenseReportCreateManySubmittedByUserInput = {
+export type ExpenseReportCreateWithoutAssignmentEventsInput = {
   id?: string
+  expenseNo: string
+  category: $Enums.ExpenseCategory
+  otherCategory?: string | null
+  spentAt: Date | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: string | null
+  customerName?: string | null
+  poNumber?: string | null
+  receiptUrl?: Prisma.ExpenseReportCreatereceiptUrlInput | string[]
+  approvalTakenFromType: $Enums.ApprovalTakenFromType
+  approvalTakenFromName?: string | null
+  status?: $Enums.ExpenseStatus
+  rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  approvedByName?: string | null
+  approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedByName?: string | null
+  closeReason?: string | null
+  submittedByActorName: string
+  submittedByActorType: $Enums.ActorType
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  approvalTakenFrom?: Prisma.UserCreateNestedOneWithoutApprovalGivenExpensesInput
+  assigneeUser?: Prisma.UserCreateNestedOneWithoutAssignedExpensesInput
+  assigneeTech?: Prisma.TechnicianCreateNestedOneWithoutAssignedExpensesInput
+  approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedExpensesInput
+  paidBy?: Prisma.UserCreateNestedOneWithoutPaidExpensesInput
+  closedBy?: Prisma.UserCreateNestedOneWithoutClosedExpensesInput
+  submittedByUser?: Prisma.UserCreateNestedOneWithoutSubmittedExpensesInput
+  submittedByTech?: Prisma.TechnicianCreateNestedOneWithoutSubmittedExpensesInput
+  branch: Prisma.BranchCreateNestedOneWithoutExpenseReportsInput
+  statusHistory?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutExpenseInput
+  comments?: Prisma.ExpenseCommentCreateNestedManyWithoutExpenseInput
+  attachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutExpenseInput
+}
+
+export type ExpenseReportUncheckedCreateWithoutAssignmentEventsInput = {
+  id?: string
+  expenseNo: string
   category: $Enums.ExpenseCategory
   otherCategory?: string | null
   spentAt: Date | string
@@ -1455,9 +2835,778 @@ export type ExpenseReportCreateManySubmittedByUserInput = {
   approvalTakenFromName?: string | null
   status?: $Enums.ExpenseStatus
   rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  assigneeUserId?: string | null
+  assigneeTechId?: string | null
   approvedById?: string | null
   approvedByName?: string | null
   approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidById?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedById?: string | null
+  closedByName?: string | null
+  closeReason?: string | null
+  submittedByUserId?: string | null
+  submittedByTechId?: string | null
+  submittedByActorName: string
+  submittedByActorType: $Enums.ActorType
+  branchId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  statusHistory?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutExpenseInput
+  comments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutExpenseInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutExpenseInput
+}
+
+export type ExpenseReportCreateOrConnectWithoutAssignmentEventsInput = {
+  where: Prisma.ExpenseReportWhereUniqueInput
+  create: Prisma.XOR<Prisma.ExpenseReportCreateWithoutAssignmentEventsInput, Prisma.ExpenseReportUncheckedCreateWithoutAssignmentEventsInput>
+}
+
+export type ExpenseReportUpsertWithoutAssignmentEventsInput = {
+  update: Prisma.XOR<Prisma.ExpenseReportUpdateWithoutAssignmentEventsInput, Prisma.ExpenseReportUncheckedUpdateWithoutAssignmentEventsInput>
+  create: Prisma.XOR<Prisma.ExpenseReportCreateWithoutAssignmentEventsInput, Prisma.ExpenseReportUncheckedCreateWithoutAssignmentEventsInput>
+  where?: Prisma.ExpenseReportWhereInput
+}
+
+export type ExpenseReportUpdateToOneWithWhereWithoutAssignmentEventsInput = {
+  where?: Prisma.ExpenseReportWhereInput
+  data: Prisma.XOR<Prisma.ExpenseReportUpdateWithoutAssignmentEventsInput, Prisma.ExpenseReportUncheckedUpdateWithoutAssignmentEventsInput>
+}
+
+export type ExpenseReportUpdateWithoutAssignmentEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
+  otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.ExpenseReportUpdatereceiptUrlInput | string[]
+  approvalTakenFromType?: Prisma.EnumApprovalTakenFromTypeFieldUpdateOperationsInput | $Enums.ApprovalTakenFromType
+  approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  approvalTakenFrom?: Prisma.UserUpdateOneWithoutApprovalGivenExpensesNestedInput
+  assigneeUser?: Prisma.UserUpdateOneWithoutAssignedExpensesNestedInput
+  assigneeTech?: Prisma.TechnicianUpdateOneWithoutAssignedExpensesNestedInput
+  approvedBy?: Prisma.UserUpdateOneWithoutApprovedExpensesNestedInput
+  paidBy?: Prisma.UserUpdateOneWithoutPaidExpensesNestedInput
+  closedBy?: Prisma.UserUpdateOneWithoutClosedExpensesNestedInput
+  submittedByUser?: Prisma.UserUpdateOneWithoutSubmittedExpensesNestedInput
+  submittedByTech?: Prisma.TechnicianUpdateOneWithoutSubmittedExpensesNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutExpenseReportsNestedInput
+  statusHistory?: Prisma.ExpenseStatusHistoryUpdateManyWithoutExpenseNestedInput
+  comments?: Prisma.ExpenseCommentUpdateManyWithoutExpenseNestedInput
+  attachments?: Prisma.ExpenseAttachmentUpdateManyWithoutExpenseNestedInput
+}
+
+export type ExpenseReportUncheckedUpdateWithoutAssignmentEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
+  otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.ExpenseReportUpdatereceiptUrlInput | string[]
+  approvalTakenFromType?: Prisma.EnumApprovalTakenFromTypeFieldUpdateOperationsInput | $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusHistory?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutExpenseNestedInput
+  comments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutExpenseNestedInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutExpenseNestedInput
+}
+
+export type ExpenseReportCreateWithoutStatusHistoryInput = {
+  id?: string
+  expenseNo: string
+  category: $Enums.ExpenseCategory
+  otherCategory?: string | null
+  spentAt: Date | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: string | null
+  customerName?: string | null
+  poNumber?: string | null
+  receiptUrl?: Prisma.ExpenseReportCreatereceiptUrlInput | string[]
+  approvalTakenFromType: $Enums.ApprovalTakenFromType
+  approvalTakenFromName?: string | null
+  status?: $Enums.ExpenseStatus
+  rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  approvedByName?: string | null
+  approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedByName?: string | null
+  closeReason?: string | null
+  submittedByActorName: string
+  submittedByActorType: $Enums.ActorType
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  approvalTakenFrom?: Prisma.UserCreateNestedOneWithoutApprovalGivenExpensesInput
+  assigneeUser?: Prisma.UserCreateNestedOneWithoutAssignedExpensesInput
+  assigneeTech?: Prisma.TechnicianCreateNestedOneWithoutAssignedExpensesInput
+  approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedExpensesInput
+  paidBy?: Prisma.UserCreateNestedOneWithoutPaidExpensesInput
+  closedBy?: Prisma.UserCreateNestedOneWithoutClosedExpensesInput
+  submittedByUser?: Prisma.UserCreateNestedOneWithoutSubmittedExpensesInput
+  submittedByTech?: Prisma.TechnicianCreateNestedOneWithoutSubmittedExpensesInput
+  branch: Prisma.BranchCreateNestedOneWithoutExpenseReportsInput
+  comments?: Prisma.ExpenseCommentCreateNestedManyWithoutExpenseInput
+  attachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutExpenseInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutExpenseInput
+}
+
+export type ExpenseReportUncheckedCreateWithoutStatusHistoryInput = {
+  id?: string
+  expenseNo: string
+  category: $Enums.ExpenseCategory
+  otherCategory?: string | null
+  spentAt: Date | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: string | null
+  customerName?: string | null
+  poNumber?: string | null
+  receiptUrl?: Prisma.ExpenseReportCreatereceiptUrlInput | string[]
+  approvalTakenFromType: $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: string | null
+  approvalTakenFromName?: string | null
+  status?: $Enums.ExpenseStatus
+  rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  assigneeUserId?: string | null
+  assigneeTechId?: string | null
+  approvedById?: string | null
+  approvedByName?: string | null
+  approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidById?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedById?: string | null
+  closedByName?: string | null
+  closeReason?: string | null
+  submittedByUserId?: string | null
+  submittedByTechId?: string | null
+  submittedByActorName: string
+  submittedByActorType: $Enums.ActorType
+  branchId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  comments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutExpenseInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutExpenseInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutExpenseInput
+}
+
+export type ExpenseReportCreateOrConnectWithoutStatusHistoryInput = {
+  where: Prisma.ExpenseReportWhereUniqueInput
+  create: Prisma.XOR<Prisma.ExpenseReportCreateWithoutStatusHistoryInput, Prisma.ExpenseReportUncheckedCreateWithoutStatusHistoryInput>
+}
+
+export type ExpenseReportUpsertWithoutStatusHistoryInput = {
+  update: Prisma.XOR<Prisma.ExpenseReportUpdateWithoutStatusHistoryInput, Prisma.ExpenseReportUncheckedUpdateWithoutStatusHistoryInput>
+  create: Prisma.XOR<Prisma.ExpenseReportCreateWithoutStatusHistoryInput, Prisma.ExpenseReportUncheckedCreateWithoutStatusHistoryInput>
+  where?: Prisma.ExpenseReportWhereInput
+}
+
+export type ExpenseReportUpdateToOneWithWhereWithoutStatusHistoryInput = {
+  where?: Prisma.ExpenseReportWhereInput
+  data: Prisma.XOR<Prisma.ExpenseReportUpdateWithoutStatusHistoryInput, Prisma.ExpenseReportUncheckedUpdateWithoutStatusHistoryInput>
+}
+
+export type ExpenseReportUpdateWithoutStatusHistoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
+  otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.ExpenseReportUpdatereceiptUrlInput | string[]
+  approvalTakenFromType?: Prisma.EnumApprovalTakenFromTypeFieldUpdateOperationsInput | $Enums.ApprovalTakenFromType
+  approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  approvalTakenFrom?: Prisma.UserUpdateOneWithoutApprovalGivenExpensesNestedInput
+  assigneeUser?: Prisma.UserUpdateOneWithoutAssignedExpensesNestedInput
+  assigneeTech?: Prisma.TechnicianUpdateOneWithoutAssignedExpensesNestedInput
+  approvedBy?: Prisma.UserUpdateOneWithoutApprovedExpensesNestedInput
+  paidBy?: Prisma.UserUpdateOneWithoutPaidExpensesNestedInput
+  closedBy?: Prisma.UserUpdateOneWithoutClosedExpensesNestedInput
+  submittedByUser?: Prisma.UserUpdateOneWithoutSubmittedExpensesNestedInput
+  submittedByTech?: Prisma.TechnicianUpdateOneWithoutSubmittedExpensesNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutExpenseReportsNestedInput
+  comments?: Prisma.ExpenseCommentUpdateManyWithoutExpenseNestedInput
+  attachments?: Prisma.ExpenseAttachmentUpdateManyWithoutExpenseNestedInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUpdateManyWithoutExpenseNestedInput
+}
+
+export type ExpenseReportUncheckedUpdateWithoutStatusHistoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
+  otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.ExpenseReportUpdatereceiptUrlInput | string[]
+  approvalTakenFromType?: Prisma.EnumApprovalTakenFromTypeFieldUpdateOperationsInput | $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  comments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutExpenseNestedInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutExpenseNestedInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutExpenseNestedInput
+}
+
+export type ExpenseReportCreateWithoutCommentsInput = {
+  id?: string
+  expenseNo: string
+  category: $Enums.ExpenseCategory
+  otherCategory?: string | null
+  spentAt: Date | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: string | null
+  customerName?: string | null
+  poNumber?: string | null
+  receiptUrl?: Prisma.ExpenseReportCreatereceiptUrlInput | string[]
+  approvalTakenFromType: $Enums.ApprovalTakenFromType
+  approvalTakenFromName?: string | null
+  status?: $Enums.ExpenseStatus
+  rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  approvedByName?: string | null
+  approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedByName?: string | null
+  closeReason?: string | null
+  submittedByActorName: string
+  submittedByActorType: $Enums.ActorType
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  approvalTakenFrom?: Prisma.UserCreateNestedOneWithoutApprovalGivenExpensesInput
+  assigneeUser?: Prisma.UserCreateNestedOneWithoutAssignedExpensesInput
+  assigneeTech?: Prisma.TechnicianCreateNestedOneWithoutAssignedExpensesInput
+  approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedExpensesInput
+  paidBy?: Prisma.UserCreateNestedOneWithoutPaidExpensesInput
+  closedBy?: Prisma.UserCreateNestedOneWithoutClosedExpensesInput
+  submittedByUser?: Prisma.UserCreateNestedOneWithoutSubmittedExpensesInput
+  submittedByTech?: Prisma.TechnicianCreateNestedOneWithoutSubmittedExpensesInput
+  branch: Prisma.BranchCreateNestedOneWithoutExpenseReportsInput
+  statusHistory?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutExpenseInput
+  attachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutExpenseInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutExpenseInput
+}
+
+export type ExpenseReportUncheckedCreateWithoutCommentsInput = {
+  id?: string
+  expenseNo: string
+  category: $Enums.ExpenseCategory
+  otherCategory?: string | null
+  spentAt: Date | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: string | null
+  customerName?: string | null
+  poNumber?: string | null
+  receiptUrl?: Prisma.ExpenseReportCreatereceiptUrlInput | string[]
+  approvalTakenFromType: $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: string | null
+  approvalTakenFromName?: string | null
+  status?: $Enums.ExpenseStatus
+  rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  assigneeUserId?: string | null
+  assigneeTechId?: string | null
+  approvedById?: string | null
+  approvedByName?: string | null
+  approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidById?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedById?: string | null
+  closedByName?: string | null
+  closeReason?: string | null
+  submittedByUserId?: string | null
+  submittedByTechId?: string | null
+  submittedByActorName: string
+  submittedByActorType: $Enums.ActorType
+  branchId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  statusHistory?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutExpenseInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutExpenseInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutExpenseInput
+}
+
+export type ExpenseReportCreateOrConnectWithoutCommentsInput = {
+  where: Prisma.ExpenseReportWhereUniqueInput
+  create: Prisma.XOR<Prisma.ExpenseReportCreateWithoutCommentsInput, Prisma.ExpenseReportUncheckedCreateWithoutCommentsInput>
+}
+
+export type ExpenseReportUpsertWithoutCommentsInput = {
+  update: Prisma.XOR<Prisma.ExpenseReportUpdateWithoutCommentsInput, Prisma.ExpenseReportUncheckedUpdateWithoutCommentsInput>
+  create: Prisma.XOR<Prisma.ExpenseReportCreateWithoutCommentsInput, Prisma.ExpenseReportUncheckedCreateWithoutCommentsInput>
+  where?: Prisma.ExpenseReportWhereInput
+}
+
+export type ExpenseReportUpdateToOneWithWhereWithoutCommentsInput = {
+  where?: Prisma.ExpenseReportWhereInput
+  data: Prisma.XOR<Prisma.ExpenseReportUpdateWithoutCommentsInput, Prisma.ExpenseReportUncheckedUpdateWithoutCommentsInput>
+}
+
+export type ExpenseReportUpdateWithoutCommentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
+  otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.ExpenseReportUpdatereceiptUrlInput | string[]
+  approvalTakenFromType?: Prisma.EnumApprovalTakenFromTypeFieldUpdateOperationsInput | $Enums.ApprovalTakenFromType
+  approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  approvalTakenFrom?: Prisma.UserUpdateOneWithoutApprovalGivenExpensesNestedInput
+  assigneeUser?: Prisma.UserUpdateOneWithoutAssignedExpensesNestedInput
+  assigneeTech?: Prisma.TechnicianUpdateOneWithoutAssignedExpensesNestedInput
+  approvedBy?: Prisma.UserUpdateOneWithoutApprovedExpensesNestedInput
+  paidBy?: Prisma.UserUpdateOneWithoutPaidExpensesNestedInput
+  closedBy?: Prisma.UserUpdateOneWithoutClosedExpensesNestedInput
+  submittedByUser?: Prisma.UserUpdateOneWithoutSubmittedExpensesNestedInput
+  submittedByTech?: Prisma.TechnicianUpdateOneWithoutSubmittedExpensesNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutExpenseReportsNestedInput
+  statusHistory?: Prisma.ExpenseStatusHistoryUpdateManyWithoutExpenseNestedInput
+  attachments?: Prisma.ExpenseAttachmentUpdateManyWithoutExpenseNestedInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUpdateManyWithoutExpenseNestedInput
+}
+
+export type ExpenseReportUncheckedUpdateWithoutCommentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
+  otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.ExpenseReportUpdatereceiptUrlInput | string[]
+  approvalTakenFromType?: Prisma.EnumApprovalTakenFromTypeFieldUpdateOperationsInput | $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusHistory?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutExpenseNestedInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutExpenseNestedInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutExpenseNestedInput
+}
+
+export type ExpenseReportCreateWithoutAttachmentsInput = {
+  id?: string
+  expenseNo: string
+  category: $Enums.ExpenseCategory
+  otherCategory?: string | null
+  spentAt: Date | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: string | null
+  customerName?: string | null
+  poNumber?: string | null
+  receiptUrl?: Prisma.ExpenseReportCreatereceiptUrlInput | string[]
+  approvalTakenFromType: $Enums.ApprovalTakenFromType
+  approvalTakenFromName?: string | null
+  status?: $Enums.ExpenseStatus
+  rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  approvedByName?: string | null
+  approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedByName?: string | null
+  closeReason?: string | null
+  submittedByActorName: string
+  submittedByActorType: $Enums.ActorType
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  approvalTakenFrom?: Prisma.UserCreateNestedOneWithoutApprovalGivenExpensesInput
+  assigneeUser?: Prisma.UserCreateNestedOneWithoutAssignedExpensesInput
+  assigneeTech?: Prisma.TechnicianCreateNestedOneWithoutAssignedExpensesInput
+  approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedExpensesInput
+  paidBy?: Prisma.UserCreateNestedOneWithoutPaidExpensesInput
+  closedBy?: Prisma.UserCreateNestedOneWithoutClosedExpensesInput
+  submittedByUser?: Prisma.UserCreateNestedOneWithoutSubmittedExpensesInput
+  submittedByTech?: Prisma.TechnicianCreateNestedOneWithoutSubmittedExpensesInput
+  branch: Prisma.BranchCreateNestedOneWithoutExpenseReportsInput
+  statusHistory?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutExpenseInput
+  comments?: Prisma.ExpenseCommentCreateNestedManyWithoutExpenseInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutExpenseInput
+}
+
+export type ExpenseReportUncheckedCreateWithoutAttachmentsInput = {
+  id?: string
+  expenseNo: string
+  category: $Enums.ExpenseCategory
+  otherCategory?: string | null
+  spentAt: Date | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: string | null
+  customerName?: string | null
+  poNumber?: string | null
+  receiptUrl?: Prisma.ExpenseReportCreatereceiptUrlInput | string[]
+  approvalTakenFromType: $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: string | null
+  approvalTakenFromName?: string | null
+  status?: $Enums.ExpenseStatus
+  rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  assigneeUserId?: string | null
+  assigneeTechId?: string | null
+  approvedById?: string | null
+  approvedByName?: string | null
+  approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidById?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedById?: string | null
+  closedByName?: string | null
+  closeReason?: string | null
+  submittedByUserId?: string | null
+  submittedByTechId?: string | null
+  submittedByActorName: string
+  submittedByActorType: $Enums.ActorType
+  branchId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  statusHistory?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutExpenseInput
+  comments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutExpenseInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutExpenseInput
+}
+
+export type ExpenseReportCreateOrConnectWithoutAttachmentsInput = {
+  where: Prisma.ExpenseReportWhereUniqueInput
+  create: Prisma.XOR<Prisma.ExpenseReportCreateWithoutAttachmentsInput, Prisma.ExpenseReportUncheckedCreateWithoutAttachmentsInput>
+}
+
+export type ExpenseReportUpsertWithoutAttachmentsInput = {
+  update: Prisma.XOR<Prisma.ExpenseReportUpdateWithoutAttachmentsInput, Prisma.ExpenseReportUncheckedUpdateWithoutAttachmentsInput>
+  create: Prisma.XOR<Prisma.ExpenseReportCreateWithoutAttachmentsInput, Prisma.ExpenseReportUncheckedCreateWithoutAttachmentsInput>
+  where?: Prisma.ExpenseReportWhereInput
+}
+
+export type ExpenseReportUpdateToOneWithWhereWithoutAttachmentsInput = {
+  where?: Prisma.ExpenseReportWhereInput
+  data: Prisma.XOR<Prisma.ExpenseReportUpdateWithoutAttachmentsInput, Prisma.ExpenseReportUncheckedUpdateWithoutAttachmentsInput>
+}
+
+export type ExpenseReportUpdateWithoutAttachmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
+  otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.ExpenseReportUpdatereceiptUrlInput | string[]
+  approvalTakenFromType?: Prisma.EnumApprovalTakenFromTypeFieldUpdateOperationsInput | $Enums.ApprovalTakenFromType
+  approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  approvalTakenFrom?: Prisma.UserUpdateOneWithoutApprovalGivenExpensesNestedInput
+  assigneeUser?: Prisma.UserUpdateOneWithoutAssignedExpensesNestedInput
+  assigneeTech?: Prisma.TechnicianUpdateOneWithoutAssignedExpensesNestedInput
+  approvedBy?: Prisma.UserUpdateOneWithoutApprovedExpensesNestedInput
+  paidBy?: Prisma.UserUpdateOneWithoutPaidExpensesNestedInput
+  closedBy?: Prisma.UserUpdateOneWithoutClosedExpensesNestedInput
+  submittedByUser?: Prisma.UserUpdateOneWithoutSubmittedExpensesNestedInput
+  submittedByTech?: Prisma.TechnicianUpdateOneWithoutSubmittedExpensesNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutExpenseReportsNestedInput
+  statusHistory?: Prisma.ExpenseStatusHistoryUpdateManyWithoutExpenseNestedInput
+  comments?: Prisma.ExpenseCommentUpdateManyWithoutExpenseNestedInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUpdateManyWithoutExpenseNestedInput
+}
+
+export type ExpenseReportUncheckedUpdateWithoutAttachmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
+  otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.ExpenseReportUpdatereceiptUrlInput | string[]
+  approvalTakenFromType?: Prisma.EnumApprovalTakenFromTypeFieldUpdateOperationsInput | $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusHistory?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutExpenseNestedInput
+  comments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutExpenseNestedInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutExpenseNestedInput
+}
+
+export type ExpenseReportCreateManySubmittedByUserInput = {
+  id?: string
+  expenseNo: string
+  category: $Enums.ExpenseCategory
+  otherCategory?: string | null
+  spentAt: Date | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: string | null
+  customerName?: string | null
+  poNumber?: string | null
+  receiptUrl?: Prisma.ExpenseReportCreatereceiptUrlInput | string[]
+  approvalTakenFromType: $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: string | null
+  approvalTakenFromName?: string | null
+  status?: $Enums.ExpenseStatus
+  rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  assigneeUserId?: string | null
+  assigneeTechId?: string | null
+  approvedById?: string | null
+  approvedByName?: string | null
+  approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidById?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedById?: string | null
+  closedByName?: string | null
+  closeReason?: string | null
   submittedByTechId?: string | null
   submittedByActorName: string
   submittedByActorType: $Enums.ActorType
@@ -1468,6 +3617,7 @@ export type ExpenseReportCreateManySubmittedByUserInput = {
 
 export type ExpenseReportCreateManyApprovedByInput = {
   id?: string
+  expenseNo: string
   category: $Enums.ExpenseCategory
   otherCategory?: string | null
   spentAt: Date | string
@@ -1481,8 +3631,23 @@ export type ExpenseReportCreateManyApprovedByInput = {
   approvalTakenFromName?: string | null
   status?: $Enums.ExpenseStatus
   rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  assigneeUserId?: string | null
+  assigneeTechId?: string | null
   approvedByName?: string | null
   approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidById?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedById?: string | null
+  closedByName?: string | null
+  closeReason?: string | null
   submittedByUserId?: string | null
   submittedByTechId?: string | null
   submittedByActorName: string
@@ -1494,6 +3659,7 @@ export type ExpenseReportCreateManyApprovedByInput = {
 
 export type ExpenseReportCreateManyApprovalTakenFromInput = {
   id?: string
+  expenseNo: string
   category: $Enums.ExpenseCategory
   otherCategory?: string | null
   spentAt: Date | string
@@ -1506,9 +3672,150 @@ export type ExpenseReportCreateManyApprovalTakenFromInput = {
   approvalTakenFromName?: string | null
   status?: $Enums.ExpenseStatus
   rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  assigneeUserId?: string | null
+  assigneeTechId?: string | null
   approvedById?: string | null
   approvedByName?: string | null
   approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidById?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedById?: string | null
+  closedByName?: string | null
+  closeReason?: string | null
+  submittedByUserId?: string | null
+  submittedByTechId?: string | null
+  submittedByActorName: string
+  submittedByActorType: $Enums.ActorType
+  branchId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ExpenseReportCreateManyAssigneeUserInput = {
+  id?: string
+  expenseNo: string
+  category: $Enums.ExpenseCategory
+  otherCategory?: string | null
+  spentAt: Date | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: string | null
+  customerName?: string | null
+  poNumber?: string | null
+  receiptUrl?: Prisma.ExpenseReportCreatereceiptUrlInput | string[]
+  approvalTakenFromType: $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: string | null
+  approvalTakenFromName?: string | null
+  status?: $Enums.ExpenseStatus
+  rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  assigneeTechId?: string | null
+  approvedById?: string | null
+  approvedByName?: string | null
+  approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidById?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedById?: string | null
+  closedByName?: string | null
+  closeReason?: string | null
+  submittedByUserId?: string | null
+  submittedByTechId?: string | null
+  submittedByActorName: string
+  submittedByActorType: $Enums.ActorType
+  branchId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ExpenseReportCreateManyPaidByInput = {
+  id?: string
+  expenseNo: string
+  category: $Enums.ExpenseCategory
+  otherCategory?: string | null
+  spentAt: Date | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: string | null
+  customerName?: string | null
+  poNumber?: string | null
+  receiptUrl?: Prisma.ExpenseReportCreatereceiptUrlInput | string[]
+  approvalTakenFromType: $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: string | null
+  approvalTakenFromName?: string | null
+  status?: $Enums.ExpenseStatus
+  rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  assigneeUserId?: string | null
+  assigneeTechId?: string | null
+  approvedById?: string | null
+  approvedByName?: string | null
+  approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedById?: string | null
+  closedByName?: string | null
+  closeReason?: string | null
+  submittedByUserId?: string | null
+  submittedByTechId?: string | null
+  submittedByActorName: string
+  submittedByActorType: $Enums.ActorType
+  branchId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ExpenseReportCreateManyClosedByInput = {
+  id?: string
+  expenseNo: string
+  category: $Enums.ExpenseCategory
+  otherCategory?: string | null
+  spentAt: Date | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: string | null
+  customerName?: string | null
+  poNumber?: string | null
+  receiptUrl?: Prisma.ExpenseReportCreatereceiptUrlInput | string[]
+  approvalTakenFromType: $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: string | null
+  approvalTakenFromName?: string | null
+  status?: $Enums.ExpenseStatus
+  rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  assigneeUserId?: string | null
+  assigneeTechId?: string | null
+  approvedById?: string | null
+  approvedByName?: string | null
+  approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidById?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedByName?: string | null
+  closeReason?: string | null
   submittedByUserId?: string | null
   submittedByTechId?: string | null
   submittedByActorName: string
@@ -1520,6 +3827,7 @@ export type ExpenseReportCreateManyApprovalTakenFromInput = {
 
 export type ExpenseReportUpdateWithoutSubmittedByUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1532,20 +3840,40 @@ export type ExpenseReportUpdateWithoutSubmittedByUserInput = {
   approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
   approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   approvalTakenFrom?: Prisma.UserUpdateOneWithoutApprovalGivenExpensesNestedInput
+  assigneeUser?: Prisma.UserUpdateOneWithoutAssignedExpensesNestedInput
+  assigneeTech?: Prisma.TechnicianUpdateOneWithoutAssignedExpensesNestedInput
   approvedBy?: Prisma.UserUpdateOneWithoutApprovedExpensesNestedInput
+  paidBy?: Prisma.UserUpdateOneWithoutPaidExpensesNestedInput
+  closedBy?: Prisma.UserUpdateOneWithoutClosedExpensesNestedInput
   submittedByTech?: Prisma.TechnicianUpdateOneWithoutSubmittedExpensesNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutExpenseReportsNestedInput
+  statusHistory?: Prisma.ExpenseStatusHistoryUpdateManyWithoutExpenseNestedInput
+  comments?: Prisma.ExpenseCommentUpdateManyWithoutExpenseNestedInput
+  attachments?: Prisma.ExpenseAttachmentUpdateManyWithoutExpenseNestedInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUpdateManyWithoutExpenseNestedInput
 }
 
 export type ExpenseReportUncheckedUpdateWithoutSubmittedByUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1559,19 +3887,39 @@ export type ExpenseReportUncheckedUpdateWithoutSubmittedByUserInput = {
   approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusHistory?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutExpenseNestedInput
+  comments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutExpenseNestedInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutExpenseNestedInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutExpenseNestedInput
 }
 
 export type ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1585,9 +3933,24 @@ export type ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserInput = {
   approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
@@ -1598,6 +3961,7 @@ export type ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserInput = {
 
 export type ExpenseReportUpdateWithoutApprovedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1610,20 +3974,40 @@ export type ExpenseReportUpdateWithoutApprovedByInput = {
   approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
   approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   approvalTakenFrom?: Prisma.UserUpdateOneWithoutApprovalGivenExpensesNestedInput
+  assigneeUser?: Prisma.UserUpdateOneWithoutAssignedExpensesNestedInput
+  assigneeTech?: Prisma.TechnicianUpdateOneWithoutAssignedExpensesNestedInput
+  paidBy?: Prisma.UserUpdateOneWithoutPaidExpensesNestedInput
+  closedBy?: Prisma.UserUpdateOneWithoutClosedExpensesNestedInput
   submittedByUser?: Prisma.UserUpdateOneWithoutSubmittedExpensesNestedInput
   submittedByTech?: Prisma.TechnicianUpdateOneWithoutSubmittedExpensesNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutExpenseReportsNestedInput
+  statusHistory?: Prisma.ExpenseStatusHistoryUpdateManyWithoutExpenseNestedInput
+  comments?: Prisma.ExpenseCommentUpdateManyWithoutExpenseNestedInput
+  attachments?: Prisma.ExpenseAttachmentUpdateManyWithoutExpenseNestedInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUpdateManyWithoutExpenseNestedInput
 }
 
 export type ExpenseReportUncheckedUpdateWithoutApprovedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1637,8 +4021,23 @@ export type ExpenseReportUncheckedUpdateWithoutApprovedByInput = {
   approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1646,10 +4045,15 @@ export type ExpenseReportUncheckedUpdateWithoutApprovedByInput = {
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusHistory?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutExpenseNestedInput
+  comments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutExpenseNestedInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutExpenseNestedInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutExpenseNestedInput
 }
 
 export type ExpenseReportUncheckedUpdateManyWithoutApprovedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1663,8 +4067,23 @@ export type ExpenseReportUncheckedUpdateManyWithoutApprovedByInput = {
   approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1676,6 +4095,7 @@ export type ExpenseReportUncheckedUpdateManyWithoutApprovedByInput = {
 
 export type ExpenseReportUpdateWithoutApprovalTakenFromInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1688,20 +4108,40 @@ export type ExpenseReportUpdateWithoutApprovalTakenFromInput = {
   approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
   approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assigneeUser?: Prisma.UserUpdateOneWithoutAssignedExpensesNestedInput
+  assigneeTech?: Prisma.TechnicianUpdateOneWithoutAssignedExpensesNestedInput
   approvedBy?: Prisma.UserUpdateOneWithoutApprovedExpensesNestedInput
+  paidBy?: Prisma.UserUpdateOneWithoutPaidExpensesNestedInput
+  closedBy?: Prisma.UserUpdateOneWithoutClosedExpensesNestedInput
   submittedByUser?: Prisma.UserUpdateOneWithoutSubmittedExpensesNestedInput
   submittedByTech?: Prisma.TechnicianUpdateOneWithoutSubmittedExpensesNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutExpenseReportsNestedInput
+  statusHistory?: Prisma.ExpenseStatusHistoryUpdateManyWithoutExpenseNestedInput
+  comments?: Prisma.ExpenseCommentUpdateManyWithoutExpenseNestedInput
+  attachments?: Prisma.ExpenseAttachmentUpdateManyWithoutExpenseNestedInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUpdateManyWithoutExpenseNestedInput
 }
 
 export type ExpenseReportUncheckedUpdateWithoutApprovalTakenFromInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1714,9 +4154,70 @@ export type ExpenseReportUncheckedUpdateWithoutApprovalTakenFromInput = {
   approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusHistory?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutExpenseNestedInput
+  comments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutExpenseNestedInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutExpenseNestedInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutExpenseNestedInput
+}
+
+export type ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
+  otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.ExpenseReportUpdatereceiptUrlInput | string[]
+  approvalTakenFromType?: Prisma.EnumApprovalTakenFromTypeFieldUpdateOperationsInput | $Enums.ApprovalTakenFromType
+  approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1726,8 +4227,9 @@ export type ExpenseReportUncheckedUpdateWithoutApprovalTakenFromInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromInput = {
+export type ExpenseReportUpdateWithoutAssigneeUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1740,9 +4242,384 @@ export type ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromInput = {
   approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  approvalTakenFrom?: Prisma.UserUpdateOneWithoutApprovalGivenExpensesNestedInput
+  assigneeTech?: Prisma.TechnicianUpdateOneWithoutAssignedExpensesNestedInput
+  approvedBy?: Prisma.UserUpdateOneWithoutApprovedExpensesNestedInput
+  paidBy?: Prisma.UserUpdateOneWithoutPaidExpensesNestedInput
+  closedBy?: Prisma.UserUpdateOneWithoutClosedExpensesNestedInput
+  submittedByUser?: Prisma.UserUpdateOneWithoutSubmittedExpensesNestedInput
+  submittedByTech?: Prisma.TechnicianUpdateOneWithoutSubmittedExpensesNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutExpenseReportsNestedInput
+  statusHistory?: Prisma.ExpenseStatusHistoryUpdateManyWithoutExpenseNestedInput
+  comments?: Prisma.ExpenseCommentUpdateManyWithoutExpenseNestedInput
+  attachments?: Prisma.ExpenseAttachmentUpdateManyWithoutExpenseNestedInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUpdateManyWithoutExpenseNestedInput
+}
+
+export type ExpenseReportUncheckedUpdateWithoutAssigneeUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
+  otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.ExpenseReportUpdatereceiptUrlInput | string[]
+  approvalTakenFromType?: Prisma.EnumApprovalTakenFromTypeFieldUpdateOperationsInput | $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  assigneeTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusHistory?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutExpenseNestedInput
+  comments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutExpenseNestedInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutExpenseNestedInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutExpenseNestedInput
+}
+
+export type ExpenseReportUncheckedUpdateManyWithoutAssigneeUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
+  otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.ExpenseReportUpdatereceiptUrlInput | string[]
+  approvalTakenFromType?: Prisma.EnumApprovalTakenFromTypeFieldUpdateOperationsInput | $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  assigneeTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ExpenseReportUpdateWithoutPaidByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
+  otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.ExpenseReportUpdatereceiptUrlInput | string[]
+  approvalTakenFromType?: Prisma.EnumApprovalTakenFromTypeFieldUpdateOperationsInput | $Enums.ApprovalTakenFromType
+  approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  approvalTakenFrom?: Prisma.UserUpdateOneWithoutApprovalGivenExpensesNestedInput
+  assigneeUser?: Prisma.UserUpdateOneWithoutAssignedExpensesNestedInput
+  assigneeTech?: Prisma.TechnicianUpdateOneWithoutAssignedExpensesNestedInput
+  approvedBy?: Prisma.UserUpdateOneWithoutApprovedExpensesNestedInput
+  closedBy?: Prisma.UserUpdateOneWithoutClosedExpensesNestedInput
+  submittedByUser?: Prisma.UserUpdateOneWithoutSubmittedExpensesNestedInput
+  submittedByTech?: Prisma.TechnicianUpdateOneWithoutSubmittedExpensesNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutExpenseReportsNestedInput
+  statusHistory?: Prisma.ExpenseStatusHistoryUpdateManyWithoutExpenseNestedInput
+  comments?: Prisma.ExpenseCommentUpdateManyWithoutExpenseNestedInput
+  attachments?: Prisma.ExpenseAttachmentUpdateManyWithoutExpenseNestedInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUpdateManyWithoutExpenseNestedInput
+}
+
+export type ExpenseReportUncheckedUpdateWithoutPaidByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
+  otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.ExpenseReportUpdatereceiptUrlInput | string[]
+  approvalTakenFromType?: Prisma.EnumApprovalTakenFromTypeFieldUpdateOperationsInput | $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusHistory?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutExpenseNestedInput
+  comments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutExpenseNestedInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutExpenseNestedInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutExpenseNestedInput
+}
+
+export type ExpenseReportUncheckedUpdateManyWithoutPaidByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
+  otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.ExpenseReportUpdatereceiptUrlInput | string[]
+  approvalTakenFromType?: Prisma.EnumApprovalTakenFromTypeFieldUpdateOperationsInput | $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ExpenseReportUpdateWithoutClosedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
+  otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.ExpenseReportUpdatereceiptUrlInput | string[]
+  approvalTakenFromType?: Prisma.EnumApprovalTakenFromTypeFieldUpdateOperationsInput | $Enums.ApprovalTakenFromType
+  approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  approvalTakenFrom?: Prisma.UserUpdateOneWithoutApprovalGivenExpensesNestedInput
+  assigneeUser?: Prisma.UserUpdateOneWithoutAssignedExpensesNestedInput
+  assigneeTech?: Prisma.TechnicianUpdateOneWithoutAssignedExpensesNestedInput
+  approvedBy?: Prisma.UserUpdateOneWithoutApprovedExpensesNestedInput
+  paidBy?: Prisma.UserUpdateOneWithoutPaidExpensesNestedInput
+  submittedByUser?: Prisma.UserUpdateOneWithoutSubmittedExpensesNestedInput
+  submittedByTech?: Prisma.TechnicianUpdateOneWithoutSubmittedExpensesNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutExpenseReportsNestedInput
+  statusHistory?: Prisma.ExpenseStatusHistoryUpdateManyWithoutExpenseNestedInput
+  comments?: Prisma.ExpenseCommentUpdateManyWithoutExpenseNestedInput
+  attachments?: Prisma.ExpenseAttachmentUpdateManyWithoutExpenseNestedInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUpdateManyWithoutExpenseNestedInput
+}
+
+export type ExpenseReportUncheckedUpdateWithoutClosedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
+  otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.ExpenseReportUpdatereceiptUrlInput | string[]
+  approvalTakenFromType?: Prisma.EnumApprovalTakenFromTypeFieldUpdateOperationsInput | $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusHistory?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutExpenseNestedInput
+  comments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutExpenseNestedInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutExpenseNestedInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutExpenseNestedInput
+}
+
+export type ExpenseReportUncheckedUpdateManyWithoutClosedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
+  otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.ExpenseReportUpdatereceiptUrlInput | string[]
+  approvalTakenFromType?: Prisma.EnumApprovalTakenFromTypeFieldUpdateOperationsInput | $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1754,6 +4631,7 @@ export type ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromInput = {
 
 export type ExpenseReportCreateManySubmittedByTechInput = {
   id?: string
+  expenseNo: string
   category: $Enums.ExpenseCategory
   otherCategory?: string | null
   spentAt: Date | string
@@ -1767,10 +4645,67 @@ export type ExpenseReportCreateManySubmittedByTechInput = {
   approvalTakenFromName?: string | null
   status?: $Enums.ExpenseStatus
   rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  assigneeUserId?: string | null
+  assigneeTechId?: string | null
   approvedById?: string | null
   approvedByName?: string | null
   approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidById?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedById?: string | null
+  closedByName?: string | null
+  closeReason?: string | null
   submittedByUserId?: string | null
+  submittedByActorName: string
+  submittedByActorType: $Enums.ActorType
+  branchId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ExpenseReportCreateManyAssigneeTechInput = {
+  id?: string
+  expenseNo: string
+  category: $Enums.ExpenseCategory
+  otherCategory?: string | null
+  spentAt: Date | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: string | null
+  customerName?: string | null
+  poNumber?: string | null
+  receiptUrl?: Prisma.ExpenseReportCreatereceiptUrlInput | string[]
+  approvalTakenFromType: $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: string | null
+  approvalTakenFromName?: string | null
+  status?: $Enums.ExpenseStatus
+  rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  assigneeUserId?: string | null
+  approvedById?: string | null
+  approvedByName?: string | null
+  approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidById?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedById?: string | null
+  closedByName?: string | null
+  closeReason?: string | null
+  submittedByUserId?: string | null
+  submittedByTechId?: string | null
   submittedByActorName: string
   submittedByActorType: $Enums.ActorType
   branchId: string
@@ -1780,6 +4715,7 @@ export type ExpenseReportCreateManySubmittedByTechInput = {
 
 export type ExpenseReportUpdateWithoutSubmittedByTechInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1792,20 +4728,40 @@ export type ExpenseReportUpdateWithoutSubmittedByTechInput = {
   approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
   approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   approvalTakenFrom?: Prisma.UserUpdateOneWithoutApprovalGivenExpensesNestedInput
+  assigneeUser?: Prisma.UserUpdateOneWithoutAssignedExpensesNestedInput
+  assigneeTech?: Prisma.TechnicianUpdateOneWithoutAssignedExpensesNestedInput
   approvedBy?: Prisma.UserUpdateOneWithoutApprovedExpensesNestedInput
+  paidBy?: Prisma.UserUpdateOneWithoutPaidExpensesNestedInput
+  closedBy?: Prisma.UserUpdateOneWithoutClosedExpensesNestedInput
   submittedByUser?: Prisma.UserUpdateOneWithoutSubmittedExpensesNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutExpenseReportsNestedInput
+  statusHistory?: Prisma.ExpenseStatusHistoryUpdateManyWithoutExpenseNestedInput
+  comments?: Prisma.ExpenseCommentUpdateManyWithoutExpenseNestedInput
+  attachments?: Prisma.ExpenseAttachmentUpdateManyWithoutExpenseNestedInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUpdateManyWithoutExpenseNestedInput
 }
 
 export type ExpenseReportUncheckedUpdateWithoutSubmittedByTechInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1819,9 +4775,70 @@ export type ExpenseReportUncheckedUpdateWithoutSubmittedByTechInput = {
   approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusHistory?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutExpenseNestedInput
+  comments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutExpenseNestedInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutExpenseNestedInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutExpenseNestedInput
+}
+
+export type ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
+  otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.ExpenseReportUpdatereceiptUrlInput | string[]
+  approvalTakenFromType?: Prisma.EnumApprovalTakenFromTypeFieldUpdateOperationsInput | $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
@@ -1830,8 +4847,55 @@ export type ExpenseReportUncheckedUpdateWithoutSubmittedByTechInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechInput = {
+export type ExpenseReportUpdateWithoutAssigneeTechInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
+  otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.ExpenseReportUpdatereceiptUrlInput | string[]
+  approvalTakenFromType?: Prisma.EnumApprovalTakenFromTypeFieldUpdateOperationsInput | $Enums.ApprovalTakenFromType
+  approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  approvalTakenFrom?: Prisma.UserUpdateOneWithoutApprovalGivenExpensesNestedInput
+  assigneeUser?: Prisma.UserUpdateOneWithoutAssignedExpensesNestedInput
+  approvedBy?: Prisma.UserUpdateOneWithoutApprovedExpensesNestedInput
+  paidBy?: Prisma.UserUpdateOneWithoutPaidExpensesNestedInput
+  closedBy?: Prisma.UserUpdateOneWithoutClosedExpensesNestedInput
+  submittedByUser?: Prisma.UserUpdateOneWithoutSubmittedExpensesNestedInput
+  submittedByTech?: Prisma.TechnicianUpdateOneWithoutSubmittedExpensesNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutExpenseReportsNestedInput
+  statusHistory?: Prisma.ExpenseStatusHistoryUpdateManyWithoutExpenseNestedInput
+  comments?: Prisma.ExpenseCommentUpdateManyWithoutExpenseNestedInput
+  attachments?: Prisma.ExpenseAttachmentUpdateManyWithoutExpenseNestedInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUpdateManyWithoutExpenseNestedInput
+}
+
+export type ExpenseReportUncheckedUpdateWithoutAssigneeTechInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1845,10 +4909,71 @@ export type ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechInput = {
   approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusHistory?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutExpenseNestedInput
+  comments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutExpenseNestedInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutExpenseNestedInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutExpenseNestedInput
+}
+
+export type ExpenseReportUncheckedUpdateManyWithoutAssigneeTechInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
+  otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.ExpenseReportUpdatereceiptUrlInput | string[]
+  approvalTakenFromType?: Prisma.EnumApprovalTakenFromTypeFieldUpdateOperationsInput | $Enums.ApprovalTakenFromType
+  approvalTakenFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1858,6 +4983,7 @@ export type ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechInput = {
 
 export type ExpenseReportCreateManyBranchInput = {
   id?: string
+  expenseNo: string
   category: $Enums.ExpenseCategory
   otherCategory?: string | null
   spentAt: Date | string
@@ -1871,9 +4997,24 @@ export type ExpenseReportCreateManyBranchInput = {
   approvalTakenFromName?: string | null
   status?: $Enums.ExpenseStatus
   rejectionReason?: string | null
+  queryTarget?: $Enums.ExpenseQueryTarget | null
+  currentLevel?: number
+  assigneeUserId?: string | null
+  assigneeTechId?: string | null
   approvedById?: string | null
   approvedByName?: string | null
   approvedAt?: Date | string | null
+  paymentRef?: string | null
+  paidAt?: Date | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: $Enums.ExpensePaymentMethod | null
+  paymentNote?: string | null
+  paidById?: string | null
+  paidByName?: string | null
+  closedAt?: Date | string | null
+  closedById?: string | null
+  closedByName?: string | null
+  closeReason?: string | null
   submittedByUserId?: string | null
   submittedByTechId?: string | null
   submittedByActorName: string
@@ -1884,6 +5025,7 @@ export type ExpenseReportCreateManyBranchInput = {
 
 export type ExpenseReportUpdateWithoutBranchInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1896,20 +5038,40 @@ export type ExpenseReportUpdateWithoutBranchInput = {
   approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
   approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   approvalTakenFrom?: Prisma.UserUpdateOneWithoutApprovalGivenExpensesNestedInput
+  assigneeUser?: Prisma.UserUpdateOneWithoutAssignedExpensesNestedInput
+  assigneeTech?: Prisma.TechnicianUpdateOneWithoutAssignedExpensesNestedInput
   approvedBy?: Prisma.UserUpdateOneWithoutApprovedExpensesNestedInput
+  paidBy?: Prisma.UserUpdateOneWithoutPaidExpensesNestedInput
+  closedBy?: Prisma.UserUpdateOneWithoutClosedExpensesNestedInput
   submittedByUser?: Prisma.UserUpdateOneWithoutSubmittedExpensesNestedInput
   submittedByTech?: Prisma.TechnicianUpdateOneWithoutSubmittedExpensesNestedInput
+  statusHistory?: Prisma.ExpenseStatusHistoryUpdateManyWithoutExpenseNestedInput
+  comments?: Prisma.ExpenseCommentUpdateManyWithoutExpenseNestedInput
+  attachments?: Prisma.ExpenseAttachmentUpdateManyWithoutExpenseNestedInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUpdateManyWithoutExpenseNestedInput
 }
 
 export type ExpenseReportUncheckedUpdateWithoutBranchInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1923,19 +5085,39 @@ export type ExpenseReportUncheckedUpdateWithoutBranchInput = {
   approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByActorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusHistory?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutExpenseNestedInput
+  comments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutExpenseNestedInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutExpenseNestedInput
+  assignmentEvents?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutExpenseNestedInput
 }
 
 export type ExpenseReportUncheckedUpdateManyWithoutBranchInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseNo?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumExpenseCategoryFieldUpdateOperationsInput | $Enums.ExpenseCategory
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1949,9 +5131,24 @@ export type ExpenseReportUncheckedUpdateManyWithoutBranchInput = {
   approvalTakenFromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumExpenseStatusFieldUpdateOperationsInput | $Enums.ExpenseStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryTarget?: Prisma.NullableEnumExpenseQueryTargetFieldUpdateOperationsInput | $Enums.ExpenseQueryTarget | null
+  currentLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentMethod?: Prisma.NullableEnumExpensePaymentMethodFieldUpdateOperationsInput | $Enums.ExpensePaymentMethod | null
+  paymentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByActorName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1961,9 +5158,66 @@ export type ExpenseReportUncheckedUpdateManyWithoutBranchInput = {
 }
 
 
+/**
+ * Count Type ExpenseReportCountOutputType
+ */
+
+export type ExpenseReportCountOutputType = {
+  statusHistory: number
+  comments: number
+  attachments: number
+  assignmentEvents: number
+}
+
+export type ExpenseReportCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  statusHistory?: boolean | ExpenseReportCountOutputTypeCountStatusHistoryArgs
+  comments?: boolean | ExpenseReportCountOutputTypeCountCommentsArgs
+  attachments?: boolean | ExpenseReportCountOutputTypeCountAttachmentsArgs
+  assignmentEvents?: boolean | ExpenseReportCountOutputTypeCountAssignmentEventsArgs
+}
+
+/**
+ * ExpenseReportCountOutputType without action
+ */
+export type ExpenseReportCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExpenseReportCountOutputType
+   */
+  select?: Prisma.ExpenseReportCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * ExpenseReportCountOutputType without action
+ */
+export type ExpenseReportCountOutputTypeCountStatusHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExpenseStatusHistoryWhereInput
+}
+
+/**
+ * ExpenseReportCountOutputType without action
+ */
+export type ExpenseReportCountOutputTypeCountCommentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExpenseCommentWhereInput
+}
+
+/**
+ * ExpenseReportCountOutputType without action
+ */
+export type ExpenseReportCountOutputTypeCountAttachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExpenseAttachmentWhereInput
+}
+
+/**
+ * ExpenseReportCountOutputType without action
+ */
+export type ExpenseReportCountOutputTypeCountAssignmentEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExpenseAssignmentEventWhereInput
+}
+
 
 export type ExpenseReportSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  expenseNo?: boolean
   category?: boolean
   otherCategory?: boolean
   spentAt?: boolean
@@ -1977,9 +5231,24 @@ export type ExpenseReportSelect<ExtArgs extends runtime.Types.Extensions.Interna
   approvalTakenFromName?: boolean
   status?: boolean
   rejectionReason?: boolean
+  queryTarget?: boolean
+  currentLevel?: boolean
+  assigneeUserId?: boolean
+  assigneeTechId?: boolean
   approvedById?: boolean
   approvedByName?: boolean
   approvedAt?: boolean
+  paymentRef?: boolean
+  paidAt?: boolean
+  paidAmount?: boolean
+  paymentMethod?: boolean
+  paymentNote?: boolean
+  paidById?: boolean
+  paidByName?: boolean
+  closedAt?: boolean
+  closedById?: boolean
+  closedByName?: boolean
+  closeReason?: boolean
   submittedByUserId?: boolean
   submittedByTechId?: boolean
   submittedByActorName?: boolean
@@ -1988,14 +5257,24 @@ export type ExpenseReportSelect<ExtArgs extends runtime.Types.Extensions.Interna
   createdAt?: boolean
   updatedAt?: boolean
   approvalTakenFrom?: boolean | Prisma.ExpenseReport$approvalTakenFromArgs<ExtArgs>
+  assigneeUser?: boolean | Prisma.ExpenseReport$assigneeUserArgs<ExtArgs>
+  assigneeTech?: boolean | Prisma.ExpenseReport$assigneeTechArgs<ExtArgs>
   approvedBy?: boolean | Prisma.ExpenseReport$approvedByArgs<ExtArgs>
+  paidBy?: boolean | Prisma.ExpenseReport$paidByArgs<ExtArgs>
+  closedBy?: boolean | Prisma.ExpenseReport$closedByArgs<ExtArgs>
   submittedByUser?: boolean | Prisma.ExpenseReport$submittedByUserArgs<ExtArgs>
   submittedByTech?: boolean | Prisma.ExpenseReport$submittedByTechArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
+  statusHistory?: boolean | Prisma.ExpenseReport$statusHistoryArgs<ExtArgs>
+  comments?: boolean | Prisma.ExpenseReport$commentsArgs<ExtArgs>
+  attachments?: boolean | Prisma.ExpenseReport$attachmentsArgs<ExtArgs>
+  assignmentEvents?: boolean | Prisma.ExpenseReport$assignmentEventsArgs<ExtArgs>
+  _count?: boolean | Prisma.ExpenseReportCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["expenseReport"]>
 
 export type ExpenseReportSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  expenseNo?: boolean
   category?: boolean
   otherCategory?: boolean
   spentAt?: boolean
@@ -2009,9 +5288,24 @@ export type ExpenseReportSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   approvalTakenFromName?: boolean
   status?: boolean
   rejectionReason?: boolean
+  queryTarget?: boolean
+  currentLevel?: boolean
+  assigneeUserId?: boolean
+  assigneeTechId?: boolean
   approvedById?: boolean
   approvedByName?: boolean
   approvedAt?: boolean
+  paymentRef?: boolean
+  paidAt?: boolean
+  paidAmount?: boolean
+  paymentMethod?: boolean
+  paymentNote?: boolean
+  paidById?: boolean
+  paidByName?: boolean
+  closedAt?: boolean
+  closedById?: boolean
+  closedByName?: boolean
+  closeReason?: boolean
   submittedByUserId?: boolean
   submittedByTechId?: boolean
   submittedByActorName?: boolean
@@ -2020,7 +5314,11 @@ export type ExpenseReportSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   createdAt?: boolean
   updatedAt?: boolean
   approvalTakenFrom?: boolean | Prisma.ExpenseReport$approvalTakenFromArgs<ExtArgs>
+  assigneeUser?: boolean | Prisma.ExpenseReport$assigneeUserArgs<ExtArgs>
+  assigneeTech?: boolean | Prisma.ExpenseReport$assigneeTechArgs<ExtArgs>
   approvedBy?: boolean | Prisma.ExpenseReport$approvedByArgs<ExtArgs>
+  paidBy?: boolean | Prisma.ExpenseReport$paidByArgs<ExtArgs>
+  closedBy?: boolean | Prisma.ExpenseReport$closedByArgs<ExtArgs>
   submittedByUser?: boolean | Prisma.ExpenseReport$submittedByUserArgs<ExtArgs>
   submittedByTech?: boolean | Prisma.ExpenseReport$submittedByTechArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
@@ -2028,6 +5326,7 @@ export type ExpenseReportSelectCreateManyAndReturn<ExtArgs extends runtime.Types
 
 export type ExpenseReportSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  expenseNo?: boolean
   category?: boolean
   otherCategory?: boolean
   spentAt?: boolean
@@ -2041,9 +5340,24 @@ export type ExpenseReportSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   approvalTakenFromName?: boolean
   status?: boolean
   rejectionReason?: boolean
+  queryTarget?: boolean
+  currentLevel?: boolean
+  assigneeUserId?: boolean
+  assigneeTechId?: boolean
   approvedById?: boolean
   approvedByName?: boolean
   approvedAt?: boolean
+  paymentRef?: boolean
+  paidAt?: boolean
+  paidAmount?: boolean
+  paymentMethod?: boolean
+  paymentNote?: boolean
+  paidById?: boolean
+  paidByName?: boolean
+  closedAt?: boolean
+  closedById?: boolean
+  closedByName?: boolean
+  closeReason?: boolean
   submittedByUserId?: boolean
   submittedByTechId?: boolean
   submittedByActorName?: boolean
@@ -2052,7 +5366,11 @@ export type ExpenseReportSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   createdAt?: boolean
   updatedAt?: boolean
   approvalTakenFrom?: boolean | Prisma.ExpenseReport$approvalTakenFromArgs<ExtArgs>
+  assigneeUser?: boolean | Prisma.ExpenseReport$assigneeUserArgs<ExtArgs>
+  assigneeTech?: boolean | Prisma.ExpenseReport$assigneeTechArgs<ExtArgs>
   approvedBy?: boolean | Prisma.ExpenseReport$approvedByArgs<ExtArgs>
+  paidBy?: boolean | Prisma.ExpenseReport$paidByArgs<ExtArgs>
+  closedBy?: boolean | Prisma.ExpenseReport$closedByArgs<ExtArgs>
   submittedByUser?: boolean | Prisma.ExpenseReport$submittedByUserArgs<ExtArgs>
   submittedByTech?: boolean | Prisma.ExpenseReport$submittedByTechArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
@@ -2060,6 +5378,7 @@ export type ExpenseReportSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
 
 export type ExpenseReportSelectScalar = {
   id?: boolean
+  expenseNo?: boolean
   category?: boolean
   otherCategory?: boolean
   spentAt?: boolean
@@ -2073,9 +5392,24 @@ export type ExpenseReportSelectScalar = {
   approvalTakenFromName?: boolean
   status?: boolean
   rejectionReason?: boolean
+  queryTarget?: boolean
+  currentLevel?: boolean
+  assigneeUserId?: boolean
+  assigneeTechId?: boolean
   approvedById?: boolean
   approvedByName?: boolean
   approvedAt?: boolean
+  paymentRef?: boolean
+  paidAt?: boolean
+  paidAmount?: boolean
+  paymentMethod?: boolean
+  paymentNote?: boolean
+  paidById?: boolean
+  paidByName?: boolean
+  closedAt?: boolean
+  closedById?: boolean
+  closedByName?: boolean
+  closeReason?: boolean
   submittedByUserId?: boolean
   submittedByTechId?: boolean
   submittedByActorName?: boolean
@@ -2085,24 +5419,41 @@ export type ExpenseReportSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ExpenseReportOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "category" | "otherCategory" | "spentAt" | "amount" | "description" | "customerName" | "poNumber" | "receiptUrl" | "approvalTakenFromType" | "approvalTakenFromId" | "approvalTakenFromName" | "status" | "rejectionReason" | "approvedById" | "approvedByName" | "approvedAt" | "submittedByUserId" | "submittedByTechId" | "submittedByActorName" | "submittedByActorType" | "branchId" | "createdAt" | "updatedAt", ExtArgs["result"]["expenseReport"]>
+export type ExpenseReportOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "expenseNo" | "category" | "otherCategory" | "spentAt" | "amount" | "description" | "customerName" | "poNumber" | "receiptUrl" | "approvalTakenFromType" | "approvalTakenFromId" | "approvalTakenFromName" | "status" | "rejectionReason" | "queryTarget" | "currentLevel" | "assigneeUserId" | "assigneeTechId" | "approvedById" | "approvedByName" | "approvedAt" | "paymentRef" | "paidAt" | "paidAmount" | "paymentMethod" | "paymentNote" | "paidById" | "paidByName" | "closedAt" | "closedById" | "closedByName" | "closeReason" | "submittedByUserId" | "submittedByTechId" | "submittedByActorName" | "submittedByActorType" | "branchId" | "createdAt" | "updatedAt", ExtArgs["result"]["expenseReport"]>
 export type ExpenseReportInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   approvalTakenFrom?: boolean | Prisma.ExpenseReport$approvalTakenFromArgs<ExtArgs>
+  assigneeUser?: boolean | Prisma.ExpenseReport$assigneeUserArgs<ExtArgs>
+  assigneeTech?: boolean | Prisma.ExpenseReport$assigneeTechArgs<ExtArgs>
   approvedBy?: boolean | Prisma.ExpenseReport$approvedByArgs<ExtArgs>
+  paidBy?: boolean | Prisma.ExpenseReport$paidByArgs<ExtArgs>
+  closedBy?: boolean | Prisma.ExpenseReport$closedByArgs<ExtArgs>
   submittedByUser?: boolean | Prisma.ExpenseReport$submittedByUserArgs<ExtArgs>
   submittedByTech?: boolean | Prisma.ExpenseReport$submittedByTechArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
+  statusHistory?: boolean | Prisma.ExpenseReport$statusHistoryArgs<ExtArgs>
+  comments?: boolean | Prisma.ExpenseReport$commentsArgs<ExtArgs>
+  attachments?: boolean | Prisma.ExpenseReport$attachmentsArgs<ExtArgs>
+  assignmentEvents?: boolean | Prisma.ExpenseReport$assignmentEventsArgs<ExtArgs>
+  _count?: boolean | Prisma.ExpenseReportCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ExpenseReportIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   approvalTakenFrom?: boolean | Prisma.ExpenseReport$approvalTakenFromArgs<ExtArgs>
+  assigneeUser?: boolean | Prisma.ExpenseReport$assigneeUserArgs<ExtArgs>
+  assigneeTech?: boolean | Prisma.ExpenseReport$assigneeTechArgs<ExtArgs>
   approvedBy?: boolean | Prisma.ExpenseReport$approvedByArgs<ExtArgs>
+  paidBy?: boolean | Prisma.ExpenseReport$paidByArgs<ExtArgs>
+  closedBy?: boolean | Prisma.ExpenseReport$closedByArgs<ExtArgs>
   submittedByUser?: boolean | Prisma.ExpenseReport$submittedByUserArgs<ExtArgs>
   submittedByTech?: boolean | Prisma.ExpenseReport$submittedByTechArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }
 export type ExpenseReportIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   approvalTakenFrom?: boolean | Prisma.ExpenseReport$approvalTakenFromArgs<ExtArgs>
+  assigneeUser?: boolean | Prisma.ExpenseReport$assigneeUserArgs<ExtArgs>
+  assigneeTech?: boolean | Prisma.ExpenseReport$assigneeTechArgs<ExtArgs>
   approvedBy?: boolean | Prisma.ExpenseReport$approvedByArgs<ExtArgs>
+  paidBy?: boolean | Prisma.ExpenseReport$paidByArgs<ExtArgs>
+  closedBy?: boolean | Prisma.ExpenseReport$closedByArgs<ExtArgs>
   submittedByUser?: boolean | Prisma.ExpenseReport$submittedByUserArgs<ExtArgs>
   submittedByTech?: boolean | Prisma.ExpenseReport$submittedByTechArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
@@ -2112,13 +5463,22 @@ export type $ExpenseReportPayload<ExtArgs extends runtime.Types.Extensions.Inter
   name: "ExpenseReport"
   objects: {
     approvalTakenFrom: Prisma.$UserPayload<ExtArgs> | null
+    assigneeUser: Prisma.$UserPayload<ExtArgs> | null
+    assigneeTech: Prisma.$TechnicianPayload<ExtArgs> | null
     approvedBy: Prisma.$UserPayload<ExtArgs> | null
+    paidBy: Prisma.$UserPayload<ExtArgs> | null
+    closedBy: Prisma.$UserPayload<ExtArgs> | null
     submittedByUser: Prisma.$UserPayload<ExtArgs> | null
     submittedByTech: Prisma.$TechnicianPayload<ExtArgs> | null
     branch: Prisma.$BranchPayload<ExtArgs>
+    statusHistory: Prisma.$ExpenseStatusHistoryPayload<ExtArgs>[]
+    comments: Prisma.$ExpenseCommentPayload<ExtArgs>[]
+    attachments: Prisma.$ExpenseAttachmentPayload<ExtArgs>[]
+    assignmentEvents: Prisma.$ExpenseAssignmentEventPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    expenseNo: string
     category: $Enums.ExpenseCategory
     otherCategory: string | null
     spentAt: Date
@@ -2132,9 +5492,24 @@ export type $ExpenseReportPayload<ExtArgs extends runtime.Types.Extensions.Inter
     approvalTakenFromName: string | null
     status: $Enums.ExpenseStatus
     rejectionReason: string | null
+    queryTarget: $Enums.ExpenseQueryTarget | null
+    currentLevel: number
+    assigneeUserId: string | null
+    assigneeTechId: string | null
     approvedById: string | null
     approvedByName: string | null
     approvedAt: Date | null
+    paymentRef: string | null
+    paidAt: Date | null
+    paidAmount: runtime.Decimal | null
+    paymentMethod: $Enums.ExpensePaymentMethod | null
+    paymentNote: string | null
+    paidById: string | null
+    paidByName: string | null
+    closedAt: Date | null
+    closedById: string | null
+    closedByName: string | null
+    closeReason: string | null
     submittedByUserId: string | null
     submittedByTechId: string | null
     submittedByActorName: string
@@ -2537,10 +5912,18 @@ readonly fields: ExpenseReportFieldRefs;
 export interface Prisma__ExpenseReportClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   approvalTakenFrom<T extends Prisma.ExpenseReport$approvalTakenFromArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExpenseReport$approvalTakenFromArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  assigneeUser<T extends Prisma.ExpenseReport$assigneeUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExpenseReport$assigneeUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  assigneeTech<T extends Prisma.ExpenseReport$assigneeTechArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExpenseReport$assigneeTechArgs<ExtArgs>>): Prisma.Prisma__TechnicianClient<runtime.Types.Result.GetResult<Prisma.$TechnicianPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   approvedBy<T extends Prisma.ExpenseReport$approvedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExpenseReport$approvedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  paidBy<T extends Prisma.ExpenseReport$paidByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExpenseReport$paidByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  closedBy<T extends Prisma.ExpenseReport$closedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExpenseReport$closedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   submittedByUser<T extends Prisma.ExpenseReport$submittedByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExpenseReport$submittedByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   submittedByTech<T extends Prisma.ExpenseReport$submittedByTechArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExpenseReport$submittedByTechArgs<ExtArgs>>): Prisma.Prisma__TechnicianClient<runtime.Types.Result.GetResult<Prisma.$TechnicianPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   branch<T extends Prisma.BranchDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BranchDefaultArgs<ExtArgs>>): Prisma.Prisma__BranchClient<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  statusHistory<T extends Prisma.ExpenseReport$statusHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExpenseReport$statusHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseStatusHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  comments<T extends Prisma.ExpenseReport$commentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExpenseReport$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseCommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  attachments<T extends Prisma.ExpenseReport$attachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExpenseReport$attachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseAttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assignmentEvents<T extends Prisma.ExpenseReport$assignmentEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExpenseReport$assignmentEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseAssignmentEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2571,6 +5954,7 @@ export interface Prisma__ExpenseReportClient<T, Null = never, ExtArgs extends ru
  */
 export interface ExpenseReportFieldRefs {
   readonly id: Prisma.FieldRef<"ExpenseReport", 'String'>
+  readonly expenseNo: Prisma.FieldRef<"ExpenseReport", 'String'>
   readonly category: Prisma.FieldRef<"ExpenseReport", 'ExpenseCategory'>
   readonly otherCategory: Prisma.FieldRef<"ExpenseReport", 'String'>
   readonly spentAt: Prisma.FieldRef<"ExpenseReport", 'DateTime'>
@@ -2584,9 +5968,24 @@ export interface ExpenseReportFieldRefs {
   readonly approvalTakenFromName: Prisma.FieldRef<"ExpenseReport", 'String'>
   readonly status: Prisma.FieldRef<"ExpenseReport", 'ExpenseStatus'>
   readonly rejectionReason: Prisma.FieldRef<"ExpenseReport", 'String'>
+  readonly queryTarget: Prisma.FieldRef<"ExpenseReport", 'ExpenseQueryTarget'>
+  readonly currentLevel: Prisma.FieldRef<"ExpenseReport", 'Int'>
+  readonly assigneeUserId: Prisma.FieldRef<"ExpenseReport", 'String'>
+  readonly assigneeTechId: Prisma.FieldRef<"ExpenseReport", 'String'>
   readonly approvedById: Prisma.FieldRef<"ExpenseReport", 'String'>
   readonly approvedByName: Prisma.FieldRef<"ExpenseReport", 'String'>
   readonly approvedAt: Prisma.FieldRef<"ExpenseReport", 'DateTime'>
+  readonly paymentRef: Prisma.FieldRef<"ExpenseReport", 'String'>
+  readonly paidAt: Prisma.FieldRef<"ExpenseReport", 'DateTime'>
+  readonly paidAmount: Prisma.FieldRef<"ExpenseReport", 'Decimal'>
+  readonly paymentMethod: Prisma.FieldRef<"ExpenseReport", 'ExpensePaymentMethod'>
+  readonly paymentNote: Prisma.FieldRef<"ExpenseReport", 'String'>
+  readonly paidById: Prisma.FieldRef<"ExpenseReport", 'String'>
+  readonly paidByName: Prisma.FieldRef<"ExpenseReport", 'String'>
+  readonly closedAt: Prisma.FieldRef<"ExpenseReport", 'DateTime'>
+  readonly closedById: Prisma.FieldRef<"ExpenseReport", 'String'>
+  readonly closedByName: Prisma.FieldRef<"ExpenseReport", 'String'>
+  readonly closeReason: Prisma.FieldRef<"ExpenseReport", 'String'>
   readonly submittedByUserId: Prisma.FieldRef<"ExpenseReport", 'String'>
   readonly submittedByTechId: Prisma.FieldRef<"ExpenseReport", 'String'>
   readonly submittedByActorName: Prisma.FieldRef<"ExpenseReport", 'String'>
@@ -3014,9 +6413,85 @@ export type ExpenseReport$approvalTakenFromArgs<ExtArgs extends runtime.Types.Ex
 }
 
 /**
+ * ExpenseReport.assigneeUser
+ */
+export type ExpenseReport$assigneeUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * ExpenseReport.assigneeTech
+ */
+export type ExpenseReport$assigneeTechArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Technician
+   */
+  select?: Prisma.TechnicianSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Technician
+   */
+  omit?: Prisma.TechnicianOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TechnicianInclude<ExtArgs> | null
+  where?: Prisma.TechnicianWhereInput
+}
+
+/**
  * ExpenseReport.approvedBy
  */
 export type ExpenseReport$approvedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * ExpenseReport.paidBy
+ */
+export type ExpenseReport$paidByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * ExpenseReport.closedBy
+ */
+export type ExpenseReport$closedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the User
    */
@@ -3068,6 +6543,102 @@ export type ExpenseReport$submittedByTechArgs<ExtArgs extends runtime.Types.Exte
    */
   include?: Prisma.TechnicianInclude<ExtArgs> | null
   where?: Prisma.TechnicianWhereInput
+}
+
+/**
+ * ExpenseReport.statusHistory
+ */
+export type ExpenseReport$statusHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExpenseStatusHistory
+   */
+  select?: Prisma.ExpenseStatusHistorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExpenseStatusHistory
+   */
+  omit?: Prisma.ExpenseStatusHistoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseStatusHistoryInclude<ExtArgs> | null
+  where?: Prisma.ExpenseStatusHistoryWhereInput
+  orderBy?: Prisma.ExpenseStatusHistoryOrderByWithRelationInput | Prisma.ExpenseStatusHistoryOrderByWithRelationInput[]
+  cursor?: Prisma.ExpenseStatusHistoryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExpenseStatusHistoryScalarFieldEnum | Prisma.ExpenseStatusHistoryScalarFieldEnum[]
+}
+
+/**
+ * ExpenseReport.comments
+ */
+export type ExpenseReport$commentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExpenseComment
+   */
+  select?: Prisma.ExpenseCommentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExpenseComment
+   */
+  omit?: Prisma.ExpenseCommentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseCommentInclude<ExtArgs> | null
+  where?: Prisma.ExpenseCommentWhereInput
+  orderBy?: Prisma.ExpenseCommentOrderByWithRelationInput | Prisma.ExpenseCommentOrderByWithRelationInput[]
+  cursor?: Prisma.ExpenseCommentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExpenseCommentScalarFieldEnum | Prisma.ExpenseCommentScalarFieldEnum[]
+}
+
+/**
+ * ExpenseReport.attachments
+ */
+export type ExpenseReport$attachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExpenseAttachment
+   */
+  select?: Prisma.ExpenseAttachmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExpenseAttachment
+   */
+  omit?: Prisma.ExpenseAttachmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseAttachmentInclude<ExtArgs> | null
+  where?: Prisma.ExpenseAttachmentWhereInput
+  orderBy?: Prisma.ExpenseAttachmentOrderByWithRelationInput | Prisma.ExpenseAttachmentOrderByWithRelationInput[]
+  cursor?: Prisma.ExpenseAttachmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExpenseAttachmentScalarFieldEnum | Prisma.ExpenseAttachmentScalarFieldEnum[]
+}
+
+/**
+ * ExpenseReport.assignmentEvents
+ */
+export type ExpenseReport$assignmentEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExpenseAssignmentEvent
+   */
+  select?: Prisma.ExpenseAssignmentEventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExpenseAssignmentEvent
+   */
+  omit?: Prisma.ExpenseAssignmentEventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseAssignmentEventInclude<ExtArgs> | null
+  where?: Prisma.ExpenseAssignmentEventWhereInput
+  orderBy?: Prisma.ExpenseAssignmentEventOrderByWithRelationInput | Prisma.ExpenseAssignmentEventOrderByWithRelationInput[]
+  cursor?: Prisma.ExpenseAssignmentEventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExpenseAssignmentEventScalarFieldEnum | Prisma.ExpenseAssignmentEventScalarFieldEnum[]
 }
 
 /**

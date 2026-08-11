@@ -7,13 +7,13 @@ import {
   ArrowLeftOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import Logo from "@components/Logo";
 import { useNotifier } from "@components/NotificationProvider";
 import Services from "@services";
 import Helpers from "@helpers/common";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
-import MfaSettingsCard from "@components/MfaSettingsCard";
 
 const { Text, Title } = Typography;
 
@@ -24,7 +24,12 @@ const GOLD = "#f5b041";
 export default function ChangePassword() {
   const navigate = useNavigate();
   const notify = useNotifier();
+  const user = useSelector((s) => s.auth?.user);
   const [loading, setLoading] = useState(false);
+  const backPath =
+    user?.role === "TECHNICIAN"
+      ? "/technician/settings"
+      : "/super-admin/settings";
 
   const onFinish = async (values) => {
     setLoading(true);
@@ -48,9 +53,9 @@ export default function ChangePassword() {
   return (
     <AppLayout>
       <PageShell
-        title="Account security"
-        subtitle="Change password and manage authenticator MFA"
-        backPath="/"
+        title="Change password"
+        subtitle="Update the password you use to sign in"
+        backPath={backPath}
       >
         <Flex
           vertical
@@ -204,10 +209,6 @@ export default function ChangePassword() {
               </Button>
             </Form>
           </Card>
-
-          <div style={{ width: "100%", maxWidth: 420 }}>
-            <MfaSettingsCard />
-          </div>
         </Flex>
       </PageShell>
     </AppLayout>

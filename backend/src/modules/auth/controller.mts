@@ -5,6 +5,8 @@ import HttpResponse from "@/utils/response.mts";
 import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
 import type {
   LoginDtoType,
+  ClockInDtoType,
+  ClockOutDtoType,
   ForgotPasswordDtoType,
   ResetPasswordDtoType,
   ChangePasswordDtoType,
@@ -41,7 +43,7 @@ class AuthController {
   };
 
   clockInTechnician = async (req: Request, res: Response) => {
-    const dto = req.body as LoginDtoType;
+    const dto = req.body as ClockInDtoType;
     const ip = req.ip;
     const result = await authService.clockInTechnician(dto, ip);
     const msg =
@@ -109,7 +111,8 @@ class AuthController {
     const result = await authService.clockOutTechnician(
       (req as AuthRequest).user.id,
       (req as AuthRequest).user,
-       req.ip,
+      req.body as ClockOutDtoType,
+      req.ip,
     );
     HttpResponse.ok(res, result, "Clocked out successfully");
   };

@@ -81,11 +81,16 @@ export const customerApi = baseApi.injectEndpoints({
       invalidatesTags: ["Customers"],
     }),
 
-    // ── Bulk import ───────────────────────────────────────────────────────────
+    // ── Bulk import (spreadsheet) ─────────────────────────────────────────────
+    // JSON body (legacy): POST /bulkCustomers
     bulkCreateCustomers: builder.mutation({
-      query: (body) => ({ url: "/customers/bulk", method: "POST", body }),
+      query: (body) => ({ url: "/bulkCustomers", method: "POST", body }),
       invalidatesTags: ["Customers"],
     }),
+
+    // Template: GET /bulkCustomers/template
+    // Upload:   POST /bulkCustomers/upload (multipart field: file)
+    // Handled via BulkImportModal + https directly for blob/FormData simplicity.
 
     // ── Export ────────────────────────────────────────────────────────────────
     // GET /customers/export/excel | csv | pdf

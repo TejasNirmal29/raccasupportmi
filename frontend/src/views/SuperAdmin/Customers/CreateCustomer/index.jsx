@@ -36,8 +36,6 @@ import {
 } from "@redux/api/customerApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
-import { useBranch } from "@contexts/BranchContext";
-import { useGetBranchOptionsQuery } from "@redux/api/branchesApi";
 
 const { Text } = Typography;
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
@@ -47,9 +45,6 @@ export default function CreateCustomer() {
   const navigate = useNavigate();
   const notify = useNotifier();
   const [form] = Form.useForm();
-  const { createBranchId } = useBranch();
-  const { data: branchOptionsRes, isLoading: isBranchLoading } =
-    useGetBranchOptionsQuery();
 
   // Track selected CustomerType to conditionally show product categories
   const [selectedTypeId, setSelectedTypeId] = useState(null);
@@ -93,9 +88,6 @@ export default function CreateCustomer() {
     formData.append("city", values.city);
     formData.append("categoryId", values.categoryId);
     formData.append("customerTypeId", values.customerTypeId);
-    if (values.homeBranchId) {
-      formData.append("homeBranchId", values.homeBranchId);
-    }
     formData.append("isActive", values.isActive !== false ? "true" : "false");
 
     // Optional text fields
@@ -143,7 +135,6 @@ export default function CreateCustomer() {
           onFinish={onFinish}
           size="large"
           initialValues={{
-            homeBranchId: createBranchId || undefined,
             isActive: true,
           }}
         >
@@ -305,18 +296,6 @@ export default function CreateCustomer() {
                       options={typeOptions?.data?.map((t) => ({
                         label: t.name,
                         value: t.id,
-                      }))}
-                    />
-                  </Form.Item>
-
-                  <Form.Item name="homeBranchId" label="Home Branch">
-                    <Select
-                      allowClear
-                      placeholder="Select home branch"
-                      loading={isBranchLoading}
-                      options={(branchOptionsRes?.data ?? []).map((b) => ({
-                        value: b.id,
-                        label: b.code ? `${b.name} (${b.code})` : b.name,
                       }))}
                     />
                   </Form.Item>

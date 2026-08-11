@@ -19,6 +19,11 @@ import { getDbStatus, shutdownDb } from "@/lib/prisma.mts";
 import { cleanupUploadOnError } from "@/middlewares/upload.mts";
 import { log } from "console";
 
+function redactRequestUrl(url?: string) {
+  if (!url) return url;
+  return String(url).replace(/([?&]token=)[^&]+/gi, "$1[Redacted]");
+}
+
 const env = process.env.NODE_ENV ?? "development";
 const isRuntimeSecureEnv = env !== "development";
 const usePrettyLogging = env === "development";
@@ -53,7 +58,7 @@ app.use(
       req: (req: any) => ({
         id: req.id,
         method: req.method,
-        url: req.url,
+        url: redactRequestUrl(req.url),
         ip: req.remoteAddress,
       }),
       res: (res: any) => ({
@@ -68,6 +73,7 @@ app.use(
         "req.body.oldPassword",
         "req.body.token",
         "req.body.otp",
+        "req.query.token",
       ],
       remove: true,
     },
@@ -77,9 +83,9 @@ app.use(
     }),
 
     customSuccessMessage: (req: any, res: any) =>
-      `${req.method} ${req.url} → ${res.statusCode}`,
+      `${req.method} ${redactRequestUrl(req.url)} → ${res.statusCode}`,
     customErrorMessage: (req: any, res: any) =>
-      `${req.method} ${req.url} → ${res.statusCode} FAILED`,
+      `${req.method} ${redactRequestUrl(req.url)} → ${res.statusCode} FAILED`,
   }),
 );
 

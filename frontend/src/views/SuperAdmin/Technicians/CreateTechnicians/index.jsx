@@ -102,7 +102,7 @@ export default function CreateTechnician() {
       await createTechnician(payload).unwrap();
 
       notify("success", { message: "Technician Created Successfully" });
-      navigate("/super-admin/technicians");
+      navigate("/super-admin/technicians?tab=current");
     } catch (err) {
       notify("error", {
         message: "Creation Failed",
@@ -116,7 +116,7 @@ export default function CreateTechnician() {
       <PageShell
         title="Add Technician"
         subtitle="Register a new technician to the platform"
-        backPath="/super-admin/technicians"
+        backPath="/super-admin/technicians?tab=current"
       >
         <BranchCreateBanner />
         <Card>

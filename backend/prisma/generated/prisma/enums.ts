@@ -87,11 +87,62 @@ export type ExpenseCategory = (typeof ExpenseCategory)[keyof typeof ExpenseCateg
 
 export const ExpenseStatus = {
   PENDING: 'PENDING',
+  DRAFT: 'DRAFT',
+  PENDING_BRANCH_HEAD: 'PENDING_BRANCH_HEAD',
+  PENDING_SUPER_ADMIN: 'PENDING_SUPER_ADMIN',
+  QUERY_RAISED: 'QUERY_RAISED',
+  RESUBMITTED: 'RESUBMITTED',
   APPROVED: 'APPROVED',
-  REJECTED: 'REJECTED'
+  REJECTED: 'REJECTED',
+  CANCELLED: 'CANCELLED',
+  PENDING_ASSIGNEE: 'PENDING_ASSIGNEE',
+  PENDING_PAYMENT: 'PENDING_PAYMENT',
+  PAID: 'PAID',
+  CLOSED: 'CLOSED'
 } as const
 
 export type ExpenseStatus = (typeof ExpenseStatus)[keyof typeof ExpenseStatus]
+
+
+export const ExpenseQueryTarget = {
+  EMPLOYEE: 'EMPLOYEE',
+  BRANCH_HEAD: 'BRANCH_HEAD'
+} as const
+
+export type ExpenseQueryTarget = (typeof ExpenseQueryTarget)[keyof typeof ExpenseQueryTarget]
+
+
+export const ExpenseAttachmentKind = {
+  ORIGINAL: 'ORIGINAL',
+  ADDITIONAL: 'ADDITIONAL'
+} as const
+
+export type ExpenseAttachmentKind = (typeof ExpenseAttachmentKind)[keyof typeof ExpenseAttachmentKind]
+
+
+export const ExpensePaymentMethod = {
+  BANK_TRANSFER: 'BANK_TRANSFER',
+  UPI: 'UPI',
+  CHEQUE: 'CHEQUE',
+  CASH: 'CASH',
+  OTHER: 'OTHER'
+} as const
+
+export type ExpensePaymentMethod = (typeof ExpensePaymentMethod)[keyof typeof ExpensePaymentMethod]
+
+
+export const ExpenseAssignmentAction = {
+  ASSIGN: 'ASSIGN',
+  ACCEPT: 'ACCEPT',
+  FORWARD: 'FORWARD',
+  REJECT: 'REJECT',
+  FINAL_APPROVE: 'FINAL_APPROVE',
+  SEND_TO_SA: 'SEND_TO_SA',
+  PAYMENT_CLOSE: 'PAYMENT_CLOSE',
+  CANCEL_CLOSE: 'CANCEL_CLOSE'
+} as const
+
+export type ExpenseAssignmentAction = (typeof ExpenseAssignmentAction)[keyof typeof ExpenseAssignmentAction]
 
 
 export const AuditAction = {
@@ -135,6 +186,10 @@ export const AuditAction = {
   EXPENSE_UPDATED: 'EXPENSE_UPDATED',
   EXPENSE_APPROVED: 'EXPENSE_APPROVED',
   EXPENSE_REJECTED: 'EXPENSE_REJECTED',
+  EXPENSE_QUERY_RAISED: 'EXPENSE_QUERY_RAISED',
+  EXPENSE_RESUBMITTED: 'EXPENSE_RESUBMITTED',
+  EXPENSE_COMMENT_ADDED: 'EXPENSE_COMMENT_ADDED',
+  EXPENSE_DOCUMENT_REQUESTED: 'EXPENSE_DOCUMENT_REQUESTED',
   QUOTATION_CREATED: 'QUOTATION_CREATED',
   QUOTATION_UPDATED: 'QUOTATION_UPDATED',
   QUOTATION_DELETED: 'QUOTATION_DELETED',
@@ -188,6 +243,30 @@ export const AuditAction = {
 } as const
 
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction]
+
+
+export const HrFormKind = {
+  ONBOARDING: 'ONBOARDING',
+  RETIREMENT: 'RETIREMENT'
+} as const
+
+export type HrFormKind = (typeof HrFormKind)[keyof typeof HrFormKind]
+
+
+export const HrFormSubmissionStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type HrFormSubmissionStatus = (typeof HrFormSubmissionStatus)[keyof typeof HrFormSubmissionStatus]
+
+
+export const HrFormAttachmentDirection = {
+  HR_RETURN: 'HR_RETURN'
+} as const
+
+export type HrFormAttachmentDirection = (typeof HrFormAttachmentDirection)[keyof typeof HrFormAttachmentDirection]
 
 
 export const InventorySerialStatus = {
@@ -329,7 +408,15 @@ export const NotificationType = {
   TICKET_CREATED: 'TICKET_CREATED',
   TICKET_CLOSED: 'TICKET_CLOSED',
   TICKET_ESCALATION: 'TICKET_ESCALATION',
-  TECHNICIAN_ASSIGNED: 'TECHNICIAN_ASSIGNED'
+  TECHNICIAN_ASSIGNED: 'TECHNICIAN_ASSIGNED',
+  EXPENSE_SUBMITTED: 'EXPENSE_SUBMITTED',
+  EXPENSE_PENDING_APPROVAL: 'EXPENSE_PENDING_APPROVAL',
+  EXPENSE_QUERY_RAISED: 'EXPENSE_QUERY_RAISED',
+  EXPENSE_DOCS_REQUESTED: 'EXPENSE_DOCS_REQUESTED',
+  EXPENSE_COMMENT: 'EXPENSE_COMMENT',
+  EXPENSE_APPROVED: 'EXPENSE_APPROVED',
+  EXPENSE_REJECTED: 'EXPENSE_REJECTED',
+  EXPENSE_RESUBMITTED: 'EXPENSE_RESUBMITTED'
 } as const
 
 export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]

@@ -571,6 +571,10 @@ class TechnicianService {
             ...(rest.search !== undefined && { search: rest.search }),
             ...(rest.city !== undefined && { city: rest.city }),
             ...(rest.isActive !== undefined && { isActive: rest.isActive }),
+            ...(rest.hasExitDate !== undefined && {
+              hasExitDate: rest.hasExitDate,
+            }),
+            ...(rest.orgRoleId !== undefined && { orgRoleId: rest.orgRoleId }),
           },
           branchFilter,
         ),

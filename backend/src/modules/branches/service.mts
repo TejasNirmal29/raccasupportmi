@@ -50,22 +50,28 @@ class BranchService {
     const canViewAll = await canViewAllBranches(actor);
     const isTechnician = actor.role === "TECHNICIAN";
 
-    const [primaryBranchId, defaultBranchId] = await Promise.all([
-      isTechnician
-        ? getTechnicianPrimaryBranchId(actor.id)
-        : getUserPrimaryBranchId(actor.id),
-      this.safeDefaultBranchId(),
-    ]);
+    const [primaryBranchId, defaultBranchId, membershipBranchIds] =
+      await Promise.all([
+        isTechnician
+          ? getTechnicianPrimaryBranchId(actor.id)
+          : getUserPrimaryBranchId(actor.id),
+        this.safeDefaultBranchId(),
+        isTechnician
+          ? getTechnicianBranchIds(actor.id)
+          : getUserBranchIds(actor.id),
+      ]);
 
     const branches = canViewAll
       ? await branchRepository.findAllActive()
-      : await branchRepository.findManyByIds(
-          isTechnician
-            ? await getTechnicianBranchIds(actor.id)
-            : await getUserBranchIds(actor.id),
-        );
+      : await branchRepository.findManyByIds(membershipBranchIds);
 
-    return { branches, primaryBranchId, defaultBranchId, canViewAll };
+    return {
+      branches,
+      primaryBranchId,
+      defaultBranchId,
+      canViewAll,
+      membershipBranchIds,
+    };
   }
 
   async list(

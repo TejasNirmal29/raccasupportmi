@@ -49,6 +49,65 @@ class ReportsController {
     HttpResponse.ok(res, result, "Attendance updated successfully");
   };
 
+  downloadAttendanceTemplate = async (
+    req: Request,
+    res: Response,
+  ): Promise<void> => {
+    const buffer = await attendanceReportService.buildBulkTemplate(
+      (req as AuthRequest).user,
+    );
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader(
+      "Content-Disposition",
+      'attachment; filename="attendance-bulk-template.xlsx"',
+    );
+    res.setHeader("Content-Length", buffer.length);
+    res.setHeader("Cache-Control", "no-store");
+    res.status(200).end(buffer);
+  };
+
+  uploadAttendanceSheet = async (req: Request, res: Response): Promise<void> => {
+    const file = (
+      req as AuthRequest & {
+        uploadedSpreadsheet?: { buffer: Buffer; fileName: string };
+      }
+    ).uploadedSpreadsheet;
+    if (!file) {
+      HttpResponse.badRequest(res, "No file uploaded");
+      return;
+    }
+    const result = await attendanceReportService.bulkCreateFromSheet(
+      file.buffer,
+      file.fileName,
+      (req as AuthRequest).user,
+    );
+    const saved = result.totalCreated + result.totalUpdated;
+    if (saved === 0) {
+      res.status(200).json({
+        success: false,
+        message: "No attendance rows could be saved",
+        data: result,
+      });
+      return;
+    }
+    if (result.totalFailed > 0) {
+      res.status(207).json({
+        success: true,
+        message: `${result.totalCreated} created, ${result.totalUpdated} updated, ${result.totalFailed} failed`,
+        data: result,
+      });
+      return;
+    }
+    HttpResponse.created(
+      res,
+      result,
+      `${result.totalCreated} created, ${result.totalUpdated} updated`,
+    );
+  };
+
   getPerformanceCockpit = async (req: Request, res: Response): Promise<void> => {
     const query = parsedQuery<PerformanceCockpitQueryDtoType>(req);
     const result = await performanceCockpitService.getCockpit(

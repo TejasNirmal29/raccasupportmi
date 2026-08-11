@@ -57,13 +57,31 @@ async function assertUploadAccess(
     });
     // Also match basename when stored as relative path
     if (owned) return;
+    const attachment = await prisma.expenseAttachment.findFirst({
+      where: {
+        fileName,
+        expense: { submittedByTechId: actor.id },
+      },
+      select: { id: true },
+    });
+    if (attachment) return;
     const candidates = await prisma.expenseReport.findMany({
       where: { submittedByTechId: actor.id },
-      select: { id: true, receiptUrl: true },
+      select: {
+        id: true,
+        receiptUrl: true,
+        attachments: { select: { filePath: true, fileName: true } },
+      },
       take: 200,
     });
-    const match = candidates.some((e) =>
-      (e.receiptUrl ?? []).some((u) => fileNameMatchesStored(u, fileName)),
+    const match = candidates.some(
+      (e) =>
+        (e.receiptUrl ?? []).some((u) => fileNameMatchesStored(u, fileName)) ||
+        (e.attachments ?? []).some(
+          (a) =>
+            fileNameMatchesStored(a.filePath, fileName) ||
+            a.fileName === fileName,
+        ),
     );
     if (!match) {
       throw new AppError("Forbidden: expense receipt is not yours", 403);

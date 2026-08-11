@@ -1,4 +1,4 @@
-// src/views/SuperAdmin/Expenses/AdminExpenseList.jsx
+﻿// src/views/SuperAdmin/Expenses/AdminExpenseList.jsx
 import React, { useState, useMemo } from "react";
 import {
   Input,
@@ -9,22 +9,16 @@ import {
   Tag,
   DatePicker,
   Select,
-  Dropdown,
-  Modal,
-  Form,
   Space,
   Tooltip,
-  Empty,
+  Checkbox,
 } from "antd";
 import {
   SearchOutlined,
   PlusOutlined,
   ClearOutlined,
   FilterFilled,
-  MoreOutlined,
   EyeOutlined,
-  CheckOutlined,
-  CloseOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { useDebounce } from "use-debounce";
@@ -35,19 +29,17 @@ import ExpenseExportButton from "./ExportButton";
 import DataTable from "@components/DataTable";
 import FilterBar from "@components/FilterBar";
 import PageActionBar from "@components/PageActionBar";
-import StatusTag from "@components/StatusTag";
-import {
-  useListAllExpensesQuery,
-  useApproveExpenseMutation,
-} from "@redux/api/expenseApi";
-import { useNotifier } from "@components/NotificationProvider";
-import Helpers from "@helpers/common";
+import { PageEmpty } from "@components/PageStates";
+import { useListAllExpensesQuery } from "@redux/api/expenseApi";
 import { useBranch } from "@contexts/BranchContext";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
+import {
+  EXPENSE_STATUS_FILTER_OPTIONS,
+  ExpenseStatusTag,
+} from "@constants/expenseWorkflow";
 
 const { Text } = Typography;
 const { RangePicker } = DatePicker;
-const { TextArea } = Input;
 const BRAND = "#1a3a70";
 
 const CATEGORY_MAP = {
@@ -57,12 +49,6 @@ const CATEGORY_MAP = {
   FOOD: { label: "Food / Meals", color: "orange" },
   STAY: { label: "Stay", color: "gold" },
   OTHER: { label: "Other", color: "default" },
-};
-
-const STATUS_LABELS = {
-  PENDING: "Pending",
-  APPROVED: "Approved",
-  REJECTED: "Rejected",
 };
 
 // Reusable column filter dropdown
@@ -135,56 +121,11 @@ function colFilter(type, options = []) {
   };
 }
 
-// Standalone reject modal — keeps form state isolated
-function RejectModal({ open, onConfirm, onCancel, loading }) {
-  const [form] = Form.useForm();
-  const handleOk = async () => {
-    const { reason } = await form.validateFields();
-    onConfirm(reason);
-    form.resetFields();
-  };
-  return (
-    <Modal
-      open={open}
-      title="Reject Expense"
-      okText="Reject"
-      okButtonProps={{ danger: true, loading }}
-      onOk={handleOk}
-      onCancel={() => {
-        form.resetFields();
-        onCancel();
-      }}
-      destroyOnClose
-    >
-      <Form form={form} layout="vertical" style={{ marginTop: 16 }}>
-        <Form.Item
-          name="reason"
-          label="Rejection Reason"
-          rules={[
-            { required: true, message: "Provide a reason" },
-            { min: 5, message: "At least 5 characters" },
-            { max: 500, message: "Max 500 characters" },
-          ]}
-        >
-          <TextArea
-            rows={3}
-            placeholder="Why is this expense being rejected?"
-            maxLength={500}
-            showCount
-          />
-        </Form.Item>
-      </Form>
-    </Modal>
-  );
-}
-
 export default function AdminExpenseList() {
   const navigate = useNavigate();
-  const notify = useNotifier();
   const { branchQueryParam, membershipError } = useBranch();
   const { can } = useModulePermission();
   const canCreate = can(MODULE.EXPENSES, "create");
-  const canApproveExpense = can(MODULE.EXPENSES, "approve");
 
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebounce(search, 500);
@@ -194,26 +135,24 @@ export default function AdminExpenseList() {
   const [statusFilter, setStatus] = useState(undefined);
   const [categoryFilter, setCategory] = useState(undefined);
   const [submitterFilter, setSubmitter] = useState(undefined);
-
-  const [approveTarget, setApproveTarget] = useState(null);
-  const [rejectTarget, setRejectTarget] = useState(null);
-  const [approveExpense, { isLoading: isActing }] = useApproveExpenseMutation();
+  const [pendingMyAction, setPendingMyAction] = useState(false);
 
   const params = useMemo(
     () => ({
       page,
       limit,
       search: debouncedSearch || undefined,
-      status: statusFilter,
+      status: statusFilter || undefined,
       category: categoryFilter,
       submitterType: submitterFilter,
       dateFrom: dateRange?.[0]
-        ? dayjs(dateRange[0]).format("YYYY-MM-DD")
+        ? dayjs(dateRange[0]).startOf("day").format("YYYY-MM-DD")
         : undefined,
       dateTo: dateRange?.[1]
-        ? dayjs(dateRange[1]).format("YYYY-MM-DD")
+        ? dayjs(dateRange[1]).endOf("day").toISOString()
         : undefined,
       branchId: branchQueryParam,
+      pendingMyAction: pendingMyAction || undefined,
     }),
     [
       page,
@@ -224,21 +163,23 @@ export default function AdminExpenseList() {
       submitterFilter,
       dateRange,
       branchQueryParam,
+      pendingMyAction,
     ],
   );
 
   const exportFilters = {
     search: debouncedSearch || undefined,
-    status: statusFilter,
+    status: statusFilter || undefined,
     category: categoryFilter,
     submitterType: submitterFilter,
     dateFrom: dateRange?.[0]
-      ? dayjs(dateRange[0]).format("YYYY-MM-DD")
+      ? dayjs(dateRange[0]).startOf("day").format("YYYY-MM-DD")
       : undefined,
     dateTo: dateRange?.[1]
-      ? dayjs(dateRange[1]).format("YYYY-MM-DD")
+      ? dayjs(dateRange[1]).endOf("day").toISOString()
       : undefined,
     branchId: branchQueryParam,
+    pendingMyAction: pendingMyAction || undefined,
   };
 
   const { data: response, isFetching } = useListAllExpensesQuery(params, {
@@ -251,6 +192,7 @@ export default function AdminExpenseList() {
     setStatus(undefined);
     setCategory(undefined);
     setSubmitter(undefined);
+    setPendingMyAction(false);
     setPage(1);
   };
   const hasFilters =
@@ -258,40 +200,32 @@ export default function AdminExpenseList() {
     dateRange.length ||
     statusFilter ||
     categoryFilter ||
-    submitterFilter;
+    submitterFilter ||
+    pendingMyAction;
 
-  const handleApprove = async (id) => {
-    try {
-      await approveExpense({ id, status: "APPROVED" }).unwrap();
-      notify("success", { message: "Expense Approved" });
-      setApproveTarget(null);
-    } catch (err) {
-      notify("error", {
-        message: "Approval Failed",
-        description: Helpers.errorHandler(err),
-      });
-    }
-  };
-
-  const handleReject = async (reason) => {
-    try {
-      await approveExpense({
-        id: rejectTarget.id,
-        status: "REJECTED",
-        rejectionReason: reason,
-      }).unwrap();
-      notify("success", { message: "Expense Rejected" });
-      setRejectTarget(null);
-    } catch (err) {
-      notify("error", {
-        message: "Rejection Failed",
-        description: Helpers.errorHandler(err),
-      });
-    }
-  };
+  const rows = response?.data?.data ?? [];
+  const branchPending = branchQueryParam === undefined && !membershipError;
+  const emptyUnfiltered =
+    !branchPending &&
+    !isFetching &&
+    !hasFilters &&
+    rows.length === 0 &&
+    !membershipError;
+  const emptyFiltered =
+    !branchPending &&
+    !isFetching &&
+    hasFilters &&
+    rows.length === 0 &&
+    !membershipError;
 
   const columns = useMemo(
     () => [
+      {
+        title: "Expense No",
+        dataIndex: "expenseNo",
+        width: 120,
+        render: (v) => v || "—",
+      },
       {
         title: "Date Spent",
         dataIndex: "spentAt",
@@ -386,6 +320,12 @@ export default function AdminExpenseList() {
         ),
       },
       {
+        title: "Txn / Ref",
+        dataIndex: "paymentRef",
+        width: 140,
+        render: (v) => v || "—",
+      },
+      {
         title: "Approval From",
         dataIndex: "approvalTakenFromType",
         width: 160,
@@ -412,71 +352,57 @@ export default function AdminExpenseList() {
       {
         title: "Status",
         dataIndex: "status",
-        width: 120,
-        ...colFilter("select", [
-          { label: "Pending", value: "PENDING" },
-          { label: "Approved", value: "APPROVED" },
-          { label: "Rejected", value: "REJECTED" },
-        ]),
+        width: 180,
+        ...colFilter("select", EXPENSE_STATUS_FILTER_OPTIONS),
         filteredValue: statusFilter ? [statusFilter] : null,
         onFilter: () => true,
-        render: (s) => (
-          <StatusTag status={s} label={STATUS_LABELS[s] ?? s} />
-        ),
+        render: (s) => <ExpenseStatusTag status={s} />,
       },
       {
         title: "Actions",
         align: "center",
-        width: 120, // Increased slightly to accommodate three icons
+        width: 80,
         fixed: "right",
-        render: (_, row) => {
-          const isPending = row.status === "PENDING";
-          return (
-            <Space size="middle" onClick={(e) => e.stopPropagation()}>
-              {isPending && canApproveExpense && (
-                <>
-                  <Tooltip title="Approve">
-                    <Button
-                      type="text"
-                      shape="circle"
-                      icon={<CheckOutlined style={{ color: "#16a34a" }} />}
-                      onClick={() => setApproveTarget(row)}
-                    />
-                  </Tooltip>
-                  <Tooltip title="Reject">
-                    <Button
-                      type="text"
-                      shape="circle"
-                      danger
-                      icon={<CloseOutlined />}
-                      onClick={() => setRejectTarget(row)}
-                    />
-                  </Tooltip>
-                </>
-              )}
-            </Space>
-          );
-        },
+        render: (_, row) => (
+          <Space size="middle" onClick={(e) => e.stopPropagation()}>
+            <Tooltip title="View">
+              <Button
+                type="text"
+                shape="circle"
+                icon={<EyeOutlined />}
+                onClick={() => navigate(`/super-admin/expenses/${row.id}`)}
+              />
+            </Tooltip>
+          </Space>
+        ),
       },
     ],
-    [navigate, statusFilter, categoryFilter, dateRange, canApproveExpense],
+    [navigate, statusFilter, categoryFilter, dateRange],
   );
 
-  // DataTable calls onChange(currentPage, pageSize, filters)
   const handleTableChange = (currentPage, pageSize, filters) => {
     setPage(currentPage);
     setLimit(pageSize);
-    if (filters?.spentAt) setDateRange(filters.spentAt[0] || []);
-    else setDateRange([]);
-    setStatus(filters?.status?.[0]);
-    setCategory(filters?.category?.[0]);
+    if (!filters) return;
+    if (Object.prototype.hasOwnProperty.call(filters, "spentAt")) {
+      setDateRange(filters.spentAt?.[0] || []);
+      setPage(1);
+    }
+    if (Object.prototype.hasOwnProperty.call(filters, "status")) {
+      setStatus(filters.status?.[0] || undefined);
+      setPage(1);
+    }
+    if (Object.prototype.hasOwnProperty.call(filters, "category")) {
+      setCategory(filters.category?.[0] || undefined);
+      setPage(1);
+    }
   };
 
   return (
     <AppLayout>
       <PageShell
         title="Expense Reports"
-        subtitle="Review, approve, and manage all submitted expenses"
+        subtitle="Assignee chain → System Admin final approve → Pay / Close"
         backPath="/super-admin/home"
         extra={
           <PageActionBar>
@@ -509,7 +435,7 @@ export default function AdminExpenseList() {
           }
         >
           <Input
-            placeholder="Search by name, description, PO number…"
+            placeholder="Search EXP-…, txn ID, name, description…"
             prefix={<SearchOutlined />}
             allowClear
             style={{ width: 300, borderRadius: 8 }}
@@ -518,6 +444,17 @@ export default function AdminExpenseList() {
               setSearch(e.target.value);
               setPage(1);
             }}
+          />
+          <Select
+            allowClear
+            placeholder="Status"
+            style={{ width: 200 }}
+            value={statusFilter}
+            onChange={(v) => {
+              setStatus(v);
+              setPage(1);
+            }}
+            options={EXPENSE_STATUS_FILTER_OPTIONS}
           />
           <Select
             allowClear
@@ -533,20 +470,50 @@ export default function AdminExpenseList() {
               { label: "Technician", value: "TECHNICIAN" },
             ]}
           />
+          <Checkbox
+            checked={pendingMyAction}
+            onChange={(e) => {
+              setPendingMyAction(e.target.checked);
+              setPage(1);
+            }}
+          >
+            Pending my action
+          </Checkbox>
+          <Text type="secondary" style={{ fontSize: 12 }}>
+            Waiting on you
+          </Text>
         </FilterBar>
 
-        {/* Table */}
         {membershipError ? (
-          <Card style={{ borderRadius: 12 }}>
-            <Empty description="No branch assigned. Contact an admin." />
-          </Card>
+          <PageEmpty
+            title="No branch assigned"
+            description="Contact an administrator to get branch access."
+          />
+        ) : emptyUnfiltered ? (
+          <PageEmpty
+            title="No expenses yet"
+            description="Submitted expenses will appear here."
+            actionLabel={canCreate ? "New Expense" : undefined}
+            onAction={
+              canCreate
+                ? () => navigate("/super-admin/expenses/create")
+                : undefined
+            }
+          />
+        ) : emptyFiltered ? (
+          <PageEmpty
+            title="No matching expenses"
+            description="Try clearing filters or adjusting your search."
+            actionLabel="Reset filters"
+            onAction={resetFilters}
+          />
         ) : (
           <Card className="page-table-card" styles={{ body: { padding: 0 } }}>
             <DataTable
               rowKey="id"
               columns={columns}
-              dataSource={response?.data?.data ?? []}
-              loading={isFetching}
+              dataSource={rows}
+              loading={isFetching || branchQueryParam === undefined}
               meta={response?.data?.meta}
               onChange={handleTableChange}
               onRow={(record) => ({
@@ -556,41 +523,6 @@ export default function AdminExpenseList() {
             />
           </Card>
         )}
-
-        {/* Approve confirm */}
-        <Modal
-          open={!!approveTarget}
-          title="Approve Expense"
-          okText="Approve"
-          okButtonProps={{
-            style: { background: "#16a34a", borderColor: "#16a34a" },
-            loading: isActing,
-          }}
-          onOk={() => handleApprove(approveTarget?.id)}
-          onCancel={() => setApproveTarget(null)}
-        >
-          <Text>
-            Approve{" "}
-            <Text strong>
-              ₹
-              {approveTarget
-                ? Number(approveTarget.amount).toLocaleString("en-IN", {
-                    minimumFractionDigits: 2,
-                  })
-                : ""}
-            </Text>{" "}
-            submitted by{" "}
-            <Text strong>{approveTarget?.submittedByActorName}</Text>?
-          </Text>
-        </Modal>
-
-        {/* Reject modal */}
-        <RejectModal
-          open={!!rejectTarget}
-          loading={isActing}
-          onConfirm={handleReject}
-          onCancel={() => setRejectTarget(null)}
-        />
       </PageShell>
     </AppLayout>
   );

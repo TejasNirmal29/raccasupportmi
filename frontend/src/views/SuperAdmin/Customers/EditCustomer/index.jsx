@@ -42,7 +42,6 @@ import {
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import Services from "@services/index";
-import { useGetBranchOptionsQuery } from "@redux/api/branchesApi";
 
 const { Text } = Typography;
 const PRIMARY_COLOR = "#701a40";
@@ -70,8 +69,6 @@ export default function EditCustomer() {
     });
   const [updateCustomer, { isLoading: isUpdating }] =
     useUpdateCustomerMutation();
-  const { data: branchOptionsRes, isLoading: isBranchLoading } =
-    useGetBranchOptionsQuery();
 
   const customerData = customerRes?.data;
   const currentFilePath = customerData?.gstImageUrl;
@@ -100,7 +97,6 @@ export default function EditCustomer() {
       gstNumber: customerData.gstNumber,
       categoryId: customerData.categoryId,
       customerTypeId: customerData.customerTypeId,
-      homeBranchId: customerData.homeBranchId ?? undefined,
       isActive: !!customerData.isActive,
       portalEnabled: !!customerData.portalEnabled,
       productCategoryIds:
@@ -164,7 +160,6 @@ export default function EditCustomer() {
       "gstNumber",
       "categoryId",
       "customerTypeId",
-      "homeBranchId",
       "gmapLink",
     ];
     textFields.forEach((field) => {
@@ -359,18 +354,6 @@ export default function EditCustomer() {
                         value: t.id,
                       }))}
                       onChange={(v) => setSelectedTypeId(v)}
-                    />
-                  </Form.Item>
-
-                  <Form.Item name="homeBranchId" label="Home Branch">
-                    <Select
-                      allowClear
-                      placeholder="Select home branch"
-                      loading={isBranchLoading}
-                      options={(branchOptionsRes?.data ?? []).map((b) => ({
-                        value: b.id,
-                        label: b.code ? `${b.name} (${b.code})` : b.name,
-                      }))}
                     />
                   </Form.Item>
 

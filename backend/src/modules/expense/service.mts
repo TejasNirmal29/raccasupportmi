@@ -1,80 +1,214 @@
 // src/modules/expense/service.mts
 
 import { AppError } from "@/middlewares/error.middleware.mts";
-import AuditService from "@/utils/audit.service.mts";
 import expenseRepository from "./repository.mts";
 import { deleteReceiptFiles } from "@/middlewares/upload.mts";
+import { prisma } from "@/lib/prisma.mts";
 import type {
   IExpenseReport,
   PaginatedExpenses,
   ApprovalAdminOption,
+  ExpenseAssigneeOption,
   ExpenseFilters,
+  ExpensePendingClause,
+  ExpenseCommentRow,
+  ExpenseAttachmentRow,
+  ExpenseStatusHistoryRow,
 } from "./interface.mts";
 import type {
   CreateExpenseDtoType,
   UpdateExpenseDtoType,
-  ApproveExpenseDtoType,
   ExpenseListQueryDtoType,
   MyExpenseListQueryDtoType,
+  CreateExpenseCommentDtoType,
+  SubmitExpenseDtoType,
+  AssigneeSearchQueryDtoType,
+  AcceptExpenseDtoType,
+  ForwardExpenseDtoType,
+  RejectReviewExpenseDtoType,
+  FinalApproveExpenseDtoType,
+  PaymentCloseExpenseDtoType,
+  AssignPaymentExpenseDtoType,
+  SendToSaExpenseDtoType,
+  CancelCloseExpenseDtoType,
 } from "./dto.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
-import { AuditAction, ActorType } from "@prisma/client.ts";
+import {
+  ActorType,
+  AuditAction,
+  ExpenseAssignmentAction,
+  ExpenseAttachmentKind,
+  ExpenseStatus,
+  NotificationType,
+} from "@prisma/client.ts";
 import {
   resolveBranchFilter,
   resolveCreateBranchId,
   assertUserCanAccessBranch,
 } from "@/lib/branch-scope.mts";
-
-// ─── Role helpers ─────────────────────────────────────────────────────────────
-//
-// Access matrix:
-//   LEVEL_1 SUPER_ADMIN → full access: view all, create, edit PENDING, approve/reject, delete PENDING
-//   LEVEL_2/3 SUPER_ADMIN → view all (read-only), can CREATE own expenses
-//   TECHNICIAN → create own, view own only
-//
-// Note: "view all" for non-Level-1 admins is intentional — they can see
-// the list but cannot mutate approved/rejected records.
+import {
+  auditExpense,
+  canEditExpenseActor,
+  canPayCloseExpense,
+  canUploadAdditionalDocs,
+  canWriteExpenseThread,
+  commentAuthorRole,
+  findFinalApproverUserIds,
+  isAccountsRole,
+  isCurrentAssignee,
+  isEditableStatus,
+  isFinalSuperAdminApprover,
+  isSubmitter,
+  loadActorOrgRoleCode,
+  normalizeExpenseStatus,
+  notifyAdmins,
+  notifyAssignee,
+  notifySubmitter,
+  recordAssignmentEvent,
+  recordStatusHistory,
+  resolveAssigneePerson,
+  type AssigneeKind,
+} from "./workflow.mts";
 
 function isSuperAdmin(actor: JWTPayload): boolean {
   return actor.role === "SUPER_ADMIN";
-}
-
-function isLevel1(actor: JWTPayload): boolean {
-  return actor.role === "SUPER_ADMIN" && actor.superAdminLevel === "LEVEL_1";
 }
 
 function isTechnician(actor: JWTPayload): boolean {
   return actor.role === "TECHNICIAN";
 }
 
-// ─── Service ─────────────────────────────────────────────────────────────────
+export interface ExpenseUploadedFile {
+  fileName: string;
+  filePath: string;
+  mimeType?: string | null;
+  fileSize?: number | null;
+}
 
 class ExpenseService {
-  // ── Internal helpers ──────────────────────────────────────────────────────
-
-  private async ensureExists(id: string): Promise<IExpenseReport> {
-    const expense = await expenseRepository.findById(id);
+  private async ensureExists(
+    id: string,
+    detail = false,
+  ): Promise<IExpenseReport> {
+    const expense = await expenseRepository.findById(id, detail);
     if (!expense) throw new AppError("Expense not found", 404);
     return expense;
   }
 
-  /** Resolves the actor type string for audit logs and DB writes */
   private actorType(actor: JWTPayload): ActorType {
     return isTechnician(actor) ? ActorType.TECHNICIAN : ActorType.USER;
   }
 
-  // ── Approval admin options (Level-1 dropdown) ─────────────────────────────
-  //
-  // Any authenticated user can fetch this list — it is used to populate the
-  // "Approval Taken From" dropdown on the expense submission form.
-  // An empty array is a valid response when no Level-1 admins exist; the UI
-  // should then prompt the user to enter a name manually (OTHER mode).
-  //
+  private async assertReadable(
+    expense: IExpenseReport,
+    actor: JWTPayload,
+  ): Promise<void> {
+    if (isSubmitter(expense, actor) || isCurrentAssignee(expense, actor)) {
+      return;
+    }
+
+    const orgRoleCode = await loadActorOrgRoleCode(actor);
+    if (isFinalSuperAdminApprover(actor, orgRoleCode)) return;
+    if (isAccountsRole(actor, orgRoleCode)) return;
+
+    if (isTechnician(actor)) {
+      throw new AppError("You do not have access to this expense", 403);
+    }
+
+    if (!expense.branchId) {
+      throw new AppError("Expense has no branch assigned", 500);
+    }
+    await assertUserCanAccessBranch(actor, expense.branchId);
+  }
+
+  private async actorContext(actor: JWTPayload): Promise<{
+    orgRoleCode: string | null;
+    isFinalSa: boolean;
+    isAccounts: boolean;
+  }> {
+    const orgRoleCode = await loadActorOrgRoleCode(actor);
+    return {
+      orgRoleCode,
+      isFinalSa: isFinalSuperAdminApprover(actor, orgRoleCode),
+      isAccounts: isAccountsRole(actor, orgRoleCode),
+    };
+  }
+
+  private async persistComment(
+    expense: IExpenseReport,
+    actor: JWTPayload,
+    orgRoleCode: string | null,
+    body: string,
+  ): Promise<ExpenseCommentRow> {
+    const isTech = actor.role === "TECHNICIAN";
+    return prisma.expenseComment.create({
+      data: {
+        expenseId: expense.id,
+        authorName: actor.name,
+        authorRole: commentAuthorRole(actor, orgRoleCode),
+        body: body.trim(),
+        ...(isTech ? { techId: actor.id } : { userId: actor.id }),
+      },
+    });
+  }
+
+  private assertAssigneeActor(expense: IExpenseReport, actor: JWTPayload) {
+    if (!isCurrentAssignee(expense, actor)) {
+      throw new AppError("Only the current assignee can perform this action", 403);
+    }
+  }
+
+  private assigneeFields(kind: AssigneeKind, id: string) {
+    return kind === "USER"
+      ? { assigneeUserId: id, assigneeTechId: null as string | null }
+      : { assigneeUserId: null as string | null, assigneeTechId: id };
+  }
+
+  private async pendingClausesForActor(
+    actor: JWTPayload,
+    orgRoleCode: string | null,
+    scope: "all" | "mine",
+  ): Promise<ExpensePendingClause[] | undefined> {
+    const clauses: ExpensePendingClause[] = [];
+
+    if (scope === "mine") {
+      clauses.push({ status: ExpenseStatus.DRAFT });
+    }
+
+    if (isTechnician(actor)) {
+      clauses.push({
+        status: ExpenseStatus.PENDING_ASSIGNEE,
+        assigneeTechId: actor.id,
+      });
+    } else if (isSuperAdmin(actor)) {
+      clauses.push({
+        status: ExpenseStatus.PENDING_ASSIGNEE,
+        assigneeUserId: actor.id,
+      });
+    }
+
+    if (canPayCloseExpense(actor, orgRoleCode)) {
+      clauses.push({ status: ExpenseStatus.PENDING_PAYMENT });
+    } else if (isSuperAdmin(actor)) {
+      // Assigned payment person (admin) who is not SA/Accounts
+      clauses.push({
+        status: ExpenseStatus.PENDING_PAYMENT,
+        assigneeUserId: actor.id,
+      });
+    }
+
+    return clauses.length ? clauses : undefined;
+  }
+
   async getApprovalAdminOptions(): Promise<ApprovalAdminOption[]> {
     return expenseRepository.findApprovalAdminOptions();
   }
 
-  // ── List all (SUPER_ADMIN of any level) ────────────────────────────────────
+  async searchAssignees(
+    query: AssigneeSearchQueryDtoType,
+  ): Promise<ExpenseAssigneeOption[]> {
+    return expenseRepository.searchAssigneeOptions(query.q, query.limit);
+  }
 
   async getAllExpenses(
     query: ExpenseListQueryDtoType,
@@ -84,6 +218,7 @@ class ExpenseService {
       throw new AppError("Only admins can view all expenses", 403);
     }
     const branchFilter = await resolveBranchFilter(actor, query.branchId);
+    const orgRoleCode = await loadActorOrgRoleCode(actor);
     return expenseRepository.findAll({
       page: query.page,
       limit: query.limit,
@@ -97,17 +232,26 @@ class ExpenseService {
       dateTo: query.dateTo,
       search: query.search,
       ...("branchId" in branchFilter ? { branchId: branchFilter.branchId } : {}),
+      ...(query.pendingMyAction
+        ? {
+            pendingClauses: await this.pendingClausesForActor(
+              actor,
+              orgRoleCode,
+              "all",
+            ),
+          }
+        : {}),
     });
   }
-
-  // ── My expenses (submitter-scoped) ────────────────────────────────────────
 
   async getMyExpenses(
     query: MyExpenseListQueryDtoType,
     actor: JWTPayload,
   ): Promise<PaginatedExpenses> {
     const type = isTechnician(actor) ? "TECHNICIAN" : "USER";
-    const branchFilter = await resolveBranchFilter(actor, query.branchId);
+    const orgRoleCode = await loadActorOrgRoleCode(actor);
+    // Own submitted + assigned claims are not branch-scoped so filters
+    // (status, pending inbox, search) see the full personal set.
     return expenseRepository.findMyExpenses(actor.id, type, {
       page: query.page,
       limit: query.limit,
@@ -115,35 +259,24 @@ class ExpenseService {
       category: query.category,
       dateFrom: query.dateFrom,
       dateTo: query.dateTo,
-      search: (query as any).search,
-      ...("branchId" in branchFilter ? { branchId: branchFilter.branchId } : {}),
+      search: query.search,
+      ...(query.pendingMyAction
+        ? {
+            pendingClauses: await this.pendingClausesForActor(
+              actor,
+              orgRoleCode,
+              "mine",
+            ),
+          }
+        : {}),
     });
   }
 
-  // ── Get by ID ──────────────────────────────────────────────────────────────
-  //
-  // SUPER_ADMIN (any level) → can see any expense
-  // TECHNICIAN              → can only see own submissions
-
   async getExpenseById(id: string, actor: JWTPayload): Promise<IExpenseReport> {
-    const expense = await this.ensureExists(id);
-
-    if (isTechnician(actor) && expense.submittedByTechId !== actor.id) {
-      throw new AppError("You do not have access to this expense", 403);
-    }
-    if (!expense.branchId) {
-      throw new AppError("Expense has no branch assigned", 500);
-    }
-    await assertUserCanAccessBranch(actor, expense.branchId);
-
+    const expense = await this.ensureExists(id, true);
+    await this.assertReadable(expense, actor);
     return expense;
   }
-
-  // ── Create ────────────────────────────────────────────────────────────────
-  //
-  // Any authenticated user (admin of any level or technician) can submit their
-  // own expense.  The `approvalTakenFrom` fields are already validated by the
-  // DTO; the service just maps them straight to the repository.
 
   async createExpense(
     dto: CreateExpenseDtoType,
@@ -152,7 +285,24 @@ class ExpenseService {
   ): Promise<IExpenseReport> {
     const actorType = this.actorType(actor);
     const branchId = await resolveCreateBranchId(actor, dto.branchId);
+    const asDraft = dto.asDraft === true;
 
+    let assigneeUserId: string | null = null;
+    let assigneeTechId: string | null = null;
+    let assigneeLabel: string | null = null;
+
+    if (!asDraft) {
+      if (!dto.assigneeType || !dto.assigneeId) {
+        throw new AppError("Select the first person to review this expense", 400);
+      }
+      const person = await resolveAssigneePerson(dto.assigneeType, dto.assigneeId);
+      const fields = this.assigneeFields(person.kind, person.id);
+      assigneeUserId = fields.assigneeUserId;
+      assigneeTechId = fields.assigneeTechId;
+      assigneeLabel = person.name;
+    }
+
+    const atfType = dto.approvalTakenFromType ?? "OTHER";
     const expense = await expenseRepository.create({
       category: dto.category,
       otherCategory: dto.otherCategory,
@@ -162,13 +312,15 @@ class ExpenseService {
       customerName: dto.customerName,
       poNumber: dto.poNumber,
       receiptUrl: dto.receiptUrl,
-
-      // Pre-approval
-      approvalTakenFromType: dto.approvalTakenFromType,
+      status: asDraft ? ExpenseStatus.DRAFT : ExpenseStatus.PENDING_ASSIGNEE,
+      currentLevel: asDraft ? 0 : 1,
+      approvalTakenFromType: atfType,
       approvalTakenFromId: dto.approvalTakenFromId,
-      approvalTakenFromName: dto.approvalTakenFromName,
-
-      // Submitter
+      approvalTakenFromName:
+        dto.approvalTakenFromName ??
+        (atfType === "OTHER" ? "Not specified" : undefined),
+      assigneeUserId,
+      assigneeTechId,
       submittedByActorName: actor.name,
       submittedByActorType: actorType,
       branchId,
@@ -177,36 +329,53 @@ class ExpenseService {
         : { submittedByTechId: actor.id }),
     });
 
-    void AuditService.log({
-      action: AuditAction.EXPENSE_CREATED,
-      entityType: "ExpenseReport",
-      entityId: expense.id,
-      actorName: actor.name,
-      actorType,
-      ...(actorType === ActorType.USER
-        ? { performedByUserId: actor.id }
-        : { performedByTechId: actor.id }),
-      detail: {
+    await recordStatusHistory({
+      expenseId: expense.id,
+      fromStatus: null,
+      toStatus: expense.status,
+      actor,
+      note: asDraft ? "Saved as draft" : `Submitted → ${assigneeLabel}`,
+    });
+
+    if (!asDraft && (assigneeUserId || assigneeTechId)) {
+      await recordAssignmentEvent({
+        expenseId: expense.id,
+        action: ExpenseAssignmentAction.ASSIGN,
+        actor,
+        note: `Assigned to ${assigneeLabel}`,
+        toUserId: assigneeUserId,
+        toTechId: assigneeTechId,
+      });
+      await notifyAssignee(
+        {
+          kind: assigneeUserId ? "USER" : "TECHNICIAN",
+          id: (assigneeUserId ?? assigneeTechId)!,
+        },
+        {
+          type: NotificationType.EXPENSE_PENDING_APPROVAL,
+          title: "Expense assigned to you",
+          body: `${actor.name} submitted ${expense.expenseNo} (₹${expense.amount.toLocaleString("en-IN")}) for your review.`,
+          entityId: expense.id,
+        },
+      );
+    }
+
+    await auditExpense(
+      AuditAction.EXPENSE_CREATED,
+      expense.id,
+      actor,
+      {
         category: expense.category,
         amount: expense.amount,
-        approvalTakenFromType: expense.approvalTakenFromType,
+        status: expense.status,
+        expenseNo: expense.expenseNo,
+        asDraft,
       },
-      ipAddress: ip,
-    }).catch((err) => console.error("[audit] EXPENSE_CREATED failed:", err));
+      ip,
+    );
 
-    return expense;
+    return this.ensureExists(expense.id, true);
   }
-
-  // ── Update ────────────────────────────────────────────────────────────────
-  //
-  // Access rules:
-  //   - Expense must be PENDING — approved/rejected records are immutable.
-  //   - LEVEL_1 admin can edit any PENDING expense.
-  //   - LEVEL_2 / LEVEL_3 admins CANNOT edit (read-only after submission).
-  //   - Technician can only edit their own PENDING submissions.
-  //
-  // The `approvalTakenFrom` fields follow the same mutex rules as create;
-  // the DTO enforces this at the field level.
 
   async updateExpense(
     id: string,
@@ -215,30 +384,46 @@ class ExpenseService {
     ip?: string,
   ): Promise<IExpenseReport> {
     const existing = await this.ensureExists(id);
-    if (!existing.branchId) {
-      throw new AppError("Expense has no branch assigned", 500);
-    }
-    await assertUserCanAccessBranch(actor, existing.branchId);
+    await this.assertReadable(existing, actor);
 
-    if (existing.status !== "PENDING") {
-      throw new AppError(
-        "Only PENDING expenses can be edited. This expense has already been reviewed.",
-        400,
+    if (!canEditExpenseActor(existing, actor)) {
+      if (!isEditableStatus(existing.status)) {
+        throw new AppError(
+          "Only draft or pending-assignee expenses can be edited.",
+          400,
+        );
+      }
+      throw new AppError("You do not have permission to edit this expense", 403);
+    }
+
+    const appendedReceipts =
+      dto.receiptUrl && dto.receiptUrl.length > 0
+        ? [...existing.receiptUrl, ...dto.receiptUrl]
+        : undefined;
+
+    let assigneePatch: {
+      assigneeUserId?: string | null;
+      assigneeTechId?: string | null;
+    } = {};
+    let assigneeChanged = false;
+    let assigneeLabel: string | null = null;
+
+    if (dto.assigneeType && dto.assigneeId) {
+      const person = await resolveAssigneePerson(
+        dto.assigneeType,
+        dto.assigneeId,
       );
+      const fields = this.assigneeFields(person.kind, person.id);
+      const sameUser =
+        (fields.assigneeUserId ?? null) === (existing.assigneeUserId ?? null);
+      const sameTech =
+        (fields.assigneeTechId ?? null) === (existing.assigneeTechId ?? null);
+      if (!sameUser || !sameTech) {
+        assigneeChanged = true;
+        assigneePatch = fields;
+        assigneeLabel = person.name;
+      }
     }
-
-    // LEVEL_2 / LEVEL_3 admins are read-only
-    if (isSuperAdmin(actor) && !isLevel1(actor)) {
-      throw new AppError("Only Level-1 admins can edit expenses.", 403);
-    }
-
-    // Technicians can only edit their own
-    if (isTechnician(actor) && existing.submittedByTechId !== actor.id) {
-      throw new AppError("You can only edit your own expenses", 403);
-    }
-
-    const oldReceiptUrl = existing.receiptUrl;
-    const newReceiptUrl = dto.receiptUrl;
 
     const updated = await expenseRepository.update(id, {
       category: dto.category,
@@ -248,150 +433,744 @@ class ExpenseService {
       description: dto.description,
       customerName: dto.customerName,
       poNumber: dto.poNumber,
-      receiptUrl: newReceiptUrl,
+      receiptUrl: appendedReceipts,
       approvalTakenFromType: dto.approvalTakenFromType,
       approvalTakenFromId: dto.approvalTakenFromId,
       approvalTakenFromName: dto.approvalTakenFromName,
+      ...assigneePatch,
     });
 
-    // Clean up old receipts only when new ones are uploaded as replacements
-    if (newReceiptUrl && newReceiptUrl.length > 0) {
-      deleteReceiptFiles(oldReceiptUrl);
+    if (assigneeChanged) {
+      const status = normalizeExpenseStatus(existing.status);
+      await recordAssignmentEvent({
+        expenseId: id,
+        action:
+          status === ExpenseStatus.DRAFT
+            ? ExpenseAssignmentAction.ASSIGN
+            : ExpenseAssignmentAction.FORWARD,
+        actor,
+        note: `Reviewer set to ${assigneeLabel} via edit`,
+        fromUserId: existing.assigneeUserId,
+        fromTechId: existing.assigneeTechId,
+        toUserId: assigneePatch.assigneeUserId ?? null,
+        toTechId: assigneePatch.assigneeTechId ?? null,
+      });
+      if (status === ExpenseStatus.PENDING_ASSIGNEE) {
+        await notifyAssignee(
+          {
+            kind: assigneePatch.assigneeUserId ? "USER" : "TECHNICIAN",
+            id: (assigneePatch.assigneeUserId ??
+              assigneePatch.assigneeTechId)!,
+          },
+          {
+            type: NotificationType.EXPENSE_PENDING_APPROVAL,
+            title: "Expense assigned to you",
+            body: `${actor.name} assigned ${existing.expenseNo} for your review.`,
+            entityId: id,
+          },
+        );
+      }
     }
 
-    const actorType = this.actorType(actor);
+    if (dto.receiptUrl?.length) {
+      const isTech = actor.role === "TECHNICIAN";
+      await prisma.expenseAttachment.createMany({
+        data: dto.receiptUrl.map((filePath) => ({
+          expenseId: id,
+          kind: ExpenseAttachmentKind.ORIGINAL,
+          fileName: filePath.replace(/\\/g, "/").split("/").pop() ?? filePath,
+          filePath,
+          ...(isTech
+            ? { uploadedByTechId: actor.id }
+            : { uploadedByUserId: actor.id }),
+        })),
+      });
+    }
 
-    void AuditService.log({
-      action: AuditAction.EXPENSE_UPDATED,
-      entityType: "ExpenseReport",
-      entityId: id,
-      actorName: actor.name,
-      actorType,
-      ...(actorType === ActorType.USER
-        ? { performedByUserId: actor.id }
-        : { performedByTechId: actor.id }),
-      detail: { changes: dto },
-      ipAddress: ip,
-    }).catch((err) => console.error("[audit] EXPENSE_UPDATED failed:", err));
+    await auditExpense(
+      AuditAction.EXPENSE_UPDATED,
+      id,
+      actor,
+      { changes: dto },
+      ip,
+    );
 
-    return updated;
+    return this.ensureExists(updated.id, true);
   }
 
-  // ── Approve / Reject ──────────────────────────────────────────────────────
-  //
-  // Exclusively LEVEL_1 admins.
-  // Expense must be in PENDING state — you cannot change a final decision.
-  //
-  // Note: the Level-1 admin who acts as the system approver MAY OR MAY NOT be
-  // the same person recorded in `approvalTakenFrom`.  Both are valid and the
-  // business accepts this pattern (verbal pre-approval vs system approval).
-
-  async approveExpense(
+  async submitExpense(
     id: string,
-    dto: ApproveExpenseDtoType,
+    dto: SubmitExpenseDtoType,
     actor: JWTPayload,
     ip?: string,
   ): Promise<IExpenseReport> {
-    if (!isLevel1(actor)) {
+    const existing = await this.ensureExists(id);
+    await this.assertReadable(existing, actor);
+    if (!isSubmitter(existing, actor)) {
+      throw new AppError("Only the submitter can submit this expense", 403);
+    }
+    if (normalizeExpenseStatus(existing.status) !== ExpenseStatus.DRAFT) {
+      throw new AppError("Only draft expenses can be submitted", 400);
+    }
+
+    if (!dto.assigneeType || !dto.assigneeId) {
+      throw new AppError("Select the first person to review this expense", 400);
+    }
+    const person = await resolveAssigneePerson(dto.assigneeType, dto.assigneeId);
+    const fields = this.assigneeFields(person.kind, person.id);
+
+    await expenseRepository.approve(id, {
+      status: ExpenseStatus.PENDING_ASSIGNEE,
+      currentLevel: 1,
+      queryTarget: null,
+      ...fields,
+    });
+
+    await recordStatusHistory({
+      expenseId: id,
+      fromStatus: existing.status,
+      toStatus: ExpenseStatus.PENDING_ASSIGNEE,
+      actor,
+      note: dto.note ?? `Submitted → ${person.name}`,
+    });
+    await recordAssignmentEvent({
+      expenseId: id,
+      action: ExpenseAssignmentAction.ASSIGN,
+      actor,
+      note: dto.note ?? `Assigned to ${person.name}`,
+      toUserId: fields.assigneeUserId,
+      toTechId: fields.assigneeTechId,
+    });
+
+    await auditExpense(
+      AuditAction.EXPENSE_UPDATED,
+      id,
+      actor,
+      { action: "SUBMIT", status: ExpenseStatus.PENDING_ASSIGNEE },
+      ip,
+    );
+
+    await notifyAssignee(person, {
+      type: NotificationType.EXPENSE_PENDING_APPROVAL,
+      title: "Expense assigned to you",
+      body: `${actor.name} submitted ${existing.expenseNo} for your review.`,
+      entityId: id,
+    });
+
+    return this.ensureExists(id, true);
+  }
+
+  async cancelExpense(
+    id: string,
+    actor: JWTPayload,
+    ip?: string,
+  ): Promise<IExpenseReport> {
+    const existing = await this.ensureExists(id);
+    await this.assertReadable(existing, actor);
+    if (!isSubmitter(existing, actor)) {
+      throw new AppError("Only the submitter can cancel this expense", 403);
+    }
+    if (normalizeExpenseStatus(existing.status) !== ExpenseStatus.DRAFT) {
+      throw new AppError("Only draft expenses can be cancelled", 400);
+    }
+
+    await expenseRepository.approve(id, {
+      status: ExpenseStatus.CANCELLED,
+      queryTarget: null,
+    });
+    await recordStatusHistory({
+      expenseId: id,
+      fromStatus: existing.status,
+      toStatus: ExpenseStatus.CANCELLED,
+      actor,
+      note: "Cancelled",
+    });
+    await auditExpense(
+      AuditAction.EXPENSE_UPDATED,
+      id,
+      actor,
+      { action: "CANCEL" },
+      ip,
+    );
+    return this.ensureExists(id, true);
+  }
+
+  async acceptExpense(
+    id: string,
+    dto: AcceptExpenseDtoType,
+    actor: JWTPayload,
+    ip?: string,
+  ): Promise<IExpenseReport> {
+    const existing = await this.ensureExists(id);
+    await this.assertReadable(existing, actor);
+    if (normalizeExpenseStatus(existing.status) !== ExpenseStatus.PENDING_ASSIGNEE) {
+      throw new AppError("Accept is only available while the claim is with an assignee", 400);
+    }
+    this.assertAssigneeActor(existing, actor);
+
+    const { orgRoleCode } = await this.actorContext(actor);
+    const note = dto.note?.trim() || "Accepted this claim";
+    await recordAssignmentEvent({
+      expenseId: id,
+      action: ExpenseAssignmentAction.ACCEPT,
+      actor,
+      note,
+      fromUserId: existing.assigneeUserId,
+      fromTechId: existing.assigneeTechId,
+      toUserId: existing.assigneeUserId,
+      toTechId: existing.assigneeTechId,
+    });
+    await this.persistComment(existing, actor, orgRoleCode, note);
+    await auditExpense(
+      AuditAction.EXPENSE_UPDATED,
+      id,
+      actor,
+      { action: "ACCEPT" },
+      ip,
+    );
+    return this.ensureExists(id, true);
+  }
+
+  async forwardExpense(
+    id: string,
+    dto: ForwardExpenseDtoType,
+    actor: JWTPayload,
+    ip?: string,
+  ): Promise<IExpenseReport> {
+    const existing = await this.ensureExists(id);
+    await this.assertReadable(existing, actor);
+    if (normalizeExpenseStatus(existing.status) !== ExpenseStatus.PENDING_ASSIGNEE) {
+      throw new AppError("Forward is only available while the claim is with an assignee", 400);
+    }
+    this.assertAssigneeActor(existing, actor);
+
+    const person = await resolveAssigneePerson(dto.assigneeType, dto.assigneeId);
+    if (
+      (person.kind === "USER" && person.id === existing.assigneeUserId) ||
+      (person.kind === "TECHNICIAN" && person.id === existing.assigneeTechId)
+    ) {
+      throw new AppError("Choose a different person to forward to", 400);
+    }
+
+    const fields = this.assigneeFields(person.kind, person.id);
+    const note = dto.note?.trim() || `Forwarded to ${person.name}`;
+
+    await expenseRepository.approve(id, {
+      status: ExpenseStatus.PENDING_ASSIGNEE,
+      ...fields,
+    });
+    await recordAssignmentEvent({
+      expenseId: id,
+      action: ExpenseAssignmentAction.FORWARD,
+      actor,
+      note,
+      fromUserId: existing.assigneeUserId,
+      fromTechId: existing.assigneeTechId,
+      toUserId: fields.assigneeUserId,
+      toTechId: fields.assigneeTechId,
+    });
+    await recordStatusHistory({
+      expenseId: id,
+      fromStatus: existing.status,
+      toStatus: ExpenseStatus.PENDING_ASSIGNEE,
+      actor,
+      note,
+    });
+
+    const { orgRoleCode } = await this.actorContext(actor);
+    await this.persistComment(existing, actor, orgRoleCode, note);
+    await auditExpense(
+      AuditAction.EXPENSE_UPDATED,
+      id,
+      actor,
+      { action: "FORWARD", to: person },
+      ip,
+    );
+    await notifyAssignee(person, {
+      type: NotificationType.EXPENSE_PENDING_APPROVAL,
+      title: "Expense forwarded to you",
+      body: `${actor.name} forwarded ${existing.expenseNo} to you.`,
+      entityId: id,
+    });
+
+    return this.ensureExists(id, true);
+  }
+
+  async rejectReviewExpense(
+    id: string,
+    dto: RejectReviewExpenseDtoType,
+    actor: JWTPayload,
+    ip?: string,
+  ): Promise<IExpenseReport> {
+    const existing = await this.ensureExists(id);
+    await this.assertReadable(existing, actor);
+    if (normalizeExpenseStatus(existing.status) !== ExpenseStatus.PENDING_ASSIGNEE) {
+      throw new AppError("Reject is only available while the claim is with an assignee", 400);
+    }
+    this.assertAssigneeActor(existing, actor);
+
+    const reason = dto.rejectionReason.trim();
+    await expenseRepository.approve(id, {
+      status: ExpenseStatus.REJECTED,
+      rejectionReason: reason,
+      queryTarget: null,
+      assigneeUserId: null,
+      assigneeTechId: null,
+      approvedById: null,
+      approvedByName: null,
+      approvedAt: null,
+    });
+    await recordAssignmentEvent({
+      expenseId: id,
+      action: ExpenseAssignmentAction.REJECT,
+      actor,
+      note: reason,
+      fromUserId: existing.assigneeUserId,
+      fromTechId: existing.assigneeTechId,
+    });
+    await recordStatusHistory({
+      expenseId: id,
+      fromStatus: existing.status,
+      toStatus: ExpenseStatus.REJECTED,
+      actor,
+      note: reason,
+    });
+
+    const { orgRoleCode } = await this.actorContext(actor);
+    await this.persistComment(existing, actor, orgRoleCode, reason);
+    await auditExpense(
+      AuditAction.EXPENSE_REJECTED,
+      id,
+      actor,
+      { rejectionReason: reason },
+      ip,
+    );
+    await notifySubmitter(existing, {
+      type: NotificationType.EXPENSE_REJECTED,
+      title: "Expense rejected",
+      body: `${existing.expenseNo} was rejected: ${reason}`,
+    });
+
+    return this.ensureExists(id, true);
+  }
+
+  async finalApproveExpense(
+    id: string,
+    dto: FinalApproveExpenseDtoType,
+    actor: JWTPayload,
+    ip?: string,
+  ): Promise<IExpenseReport> {
+    if (!isFinalSuperAdminApprover(actor)) {
+      throw new AppError("Only a System Admin can final-approve an expense", 403);
+    }
+    const existing = await this.ensureExists(id);
+    await this.assertReadable(existing, actor);
+    if (normalizeExpenseStatus(existing.status) !== ExpenseStatus.PENDING_ASSIGNEE) {
       throw new AppError(
-        "Only Level-1 admins can approve or reject expenses",
+        "Final approve is only available while the claim is with an assignee",
+        400,
+      );
+    }
+    // System Admin may final-approve even if not the current assignee (oversight).
+    // Assignees who are not System Admin cannot use this path.
+
+    const paymentRoute = dto.paymentRoute;
+    let assigneeFields: {
+      assigneeUserId: string | null;
+      assigneeTechId: string | null;
+    } = { assigneeUserId: null, assigneeTechId: null };
+    let person: Awaited<ReturnType<typeof resolveAssigneePerson>> | null = null;
+
+    if (dto.assigneeType && dto.assigneeId) {
+      person = await resolveAssigneePerson(dto.assigneeType, dto.assigneeId);
+      if (person.kind !== "USER") {
+        throw new AppError(
+          "Payment must be assigned to an admin user (not a technician)",
+          400,
+        );
+      }
+      assigneeFields = this.assigneeFields(person.kind, person.id);
+    } else if (paymentRoute === "ASSIGN") {
+      throw new AppError("Select a person to send for payment", 400);
+    }
+
+    const note =
+      dto.note?.trim() ||
+      (person
+        ? paymentRoute === "SELF"
+          ? `Final approved — System Admin may pay, also assigned to ${person.name}`
+          : `Final approved — sent to ${person.name} for payment`
+        : "Final approved — System Admin will record payment");
+
+    await expenseRepository.approve(id, {
+      status: ExpenseStatus.PENDING_PAYMENT,
+      queryTarget: null,
+      ...assigneeFields,
+      approvedById: actor.id,
+      approvedByName: actor.name,
+      approvedAt: new Date(),
+      rejectionReason: null,
+    });
+    await recordAssignmentEvent({
+      expenseId: id,
+      action: ExpenseAssignmentAction.FINAL_APPROVE,
+      actor,
+      note,
+      fromUserId: existing.assigneeUserId,
+      fromTechId: existing.assigneeTechId,
+      toUserId: assigneeFields.assigneeUserId,
+      toTechId: assigneeFields.assigneeTechId,
+    });
+    await recordStatusHistory({
+      expenseId: id,
+      fromStatus: existing.status,
+      toStatus: ExpenseStatus.PENDING_PAYMENT,
+      actor,
+      note,
+    });
+
+    const { orgRoleCode } = await this.actorContext(actor);
+    await this.persistComment(existing, actor, orgRoleCode, note);
+    await auditExpense(
+      AuditAction.EXPENSE_APPROVED,
+      id,
+      actor,
+      {
+        next: ExpenseStatus.PENDING_PAYMENT,
+        paymentRoute,
+        ...(person ? { paymentAssignee: person } : {}),
+      },
+      ip,
+    );
+    await notifySubmitter(existing, {
+      type: NotificationType.EXPENSE_APPROVED,
+      title: "Expense approved — pending payment",
+      body: person
+        ? paymentRoute === "SELF"
+          ? `${existing.expenseNo} was final-approved. System Admin may pay, or ${person.name} can Pay / Close.`
+          : `${existing.expenseNo} was final-approved and sent to ${person.name} for payment.`
+        : `${existing.expenseNo} was final-approved. Payment will be recorded by System Admin.`,
+    });
+
+    if (person) {
+      await notifyAssignee(person, {
+        type: NotificationType.EXPENSE_PENDING_APPROVAL,
+        title: "Expense ready for payment",
+        body: `${actor.name} final-approved ${existing.expenseNo}. Please Pay / Close with the bank tracking ID.`,
+        entityId: id,
+      });
+    }
+
+    return this.ensureExists(id, true);
+  }
+
+  async assignPaymentExpense(
+    id: string,
+    dto: AssignPaymentExpenseDtoType,
+    actor: JWTPayload,
+    ip?: string,
+  ): Promise<IExpenseReport> {
+    if (!isFinalSuperAdminApprover(actor)) {
+      throw new AppError(
+        "Only a System Admin can assign someone for payment",
         403,
       );
     }
-
     const existing = await this.ensureExists(id);
-    if (!existing.branchId) {
-      throw new AppError("Expense has no branch assigned", 500);
-    }
-    await assertUserCanAccessBranch(actor, existing.branchId);
-
-    if (existing.status !== "PENDING") {
+    await this.assertReadable(existing, actor);
+    if (normalizeExpenseStatus(existing.status) !== ExpenseStatus.PENDING_PAYMENT) {
       throw new AppError(
-        `Cannot ${dto.status.toLowerCase()} an expense that is already ${existing.status}.`,
+        "Assign for payment is only available while the claim is pending payment",
         400,
       );
     }
 
-    const updated = await expenseRepository.approve(id, {
-      status: dto.status,
-      rejectionReason: dto.rejectionReason,
-      approvedById: actor.id,
-      approvedByName: actor.name,
-      approvedAt: new Date(),
+    const person = await resolveAssigneePerson(dto.assigneeType, dto.assigneeId);
+    if (person.kind !== "USER") {
+      throw new AppError(
+        "Payment must be assigned to an admin user (not a technician)",
+        400,
+      );
+    }
+    if (person.id === existing.assigneeUserId) {
+      throw new AppError("That person is already assigned for payment", 400);
+    }
+
+    const fields = this.assigneeFields(person.kind, person.id);
+    const note = dto.note?.trim() || `Assigned ${person.name} for payment`;
+
+    await expenseRepository.approve(id, {
+      status: ExpenseStatus.PENDING_PAYMENT,
+      ...fields,
+    });
+    await recordAssignmentEvent({
+      expenseId: id,
+      action: ExpenseAssignmentAction.ASSIGN,
+      actor,
+      note,
+      fromUserId: existing.assigneeUserId,
+      fromTechId: existing.assigneeTechId,
+      toUserId: fields.assigneeUserId,
+      toTechId: fields.assigneeTechId,
+    });
+    await recordStatusHistory({
+      expenseId: id,
+      fromStatus: existing.status,
+      toStatus: ExpenseStatus.PENDING_PAYMENT,
+      actor,
+      note,
     });
 
-    const auditAction =
-      dto.status === "APPROVED"
-        ? AuditAction.EXPENSE_APPROVED
-        : AuditAction.EXPENSE_REJECTED;
-
-    void AuditService.log({
-      action: auditAction,
-      entityType: "ExpenseReport",
+    const { orgRoleCode } = await this.actorContext(actor);
+    await this.persistComment(existing, actor, orgRoleCode, note);
+    await auditExpense(
+      AuditAction.EXPENSE_UPDATED,
+      id,
+      actor,
+      { action: "ASSIGN_PAYMENT", to: person },
+      ip,
+    );
+    await notifyAssignee(person, {
+      type: NotificationType.EXPENSE_PENDING_APPROVAL,
+      title: "Expense ready for payment",
+      body: `${actor.name} assigned ${existing.expenseNo} to you for payment. Please Pay / Close with the bank tracking ID.`,
       entityId: id,
-      actorName: actor.name,
-      actorType: ActorType.USER,
-      performedByUserId: actor.id,
-      detail: {
-        newStatus: dto.status,
-        rejectionReason: dto.rejectionReason ?? null,
-      },
-      ipAddress: ip,
-    }).catch((err) => console.error(`[audit] ${auditAction} failed:`, err));
+    });
 
-    return updated;
+    return this.ensureExists(id, true);
   }
 
-  // ── Delete ────────────────────────────────────────────────────────────────
-  //
-  // Only LEVEL_1 SUPER_ADMIN can hard-delete.
-  // Only PENDING expenses are deletable — approved/rejected records are
-  // financial history and must be retained.
+  async paymentCloseExpense(
+    id: string,
+    dto: PaymentCloseExpenseDtoType,
+    actor: JWTPayload,
+    ip?: string,
+  ): Promise<IExpenseReport> {
+    const { orgRoleCode } = await this.actorContext(actor);
+    const existing = await this.ensureExists(id);
+    await this.assertReadable(existing, actor);
+    if (!canPayCloseExpense(actor, orgRoleCode, existing)) {
+        throw new AppError(
+        "Only System Admin, Accounts, or the assigned payment admin can pay-close an expense",
+        403,
+      );
+    }
+    if (normalizeExpenseStatus(existing.status) !== ExpenseStatus.PENDING_PAYMENT) {
+      throw new AppError("Pay-close is only available in Pending payment", 400);
+    }
+
+    const note =
+      dto.paymentNote?.trim() ||
+      `Paid via ${dto.paymentMethod} · txn ${dto.paymentRef}`;
+
+    await expenseRepository.approve(id, {
+      status: ExpenseStatus.PAID,
+      assigneeUserId: null,
+      assigneeTechId: null,
+      paymentRef: dto.paymentRef.trim(),
+      paidAt: dto.paidAt,
+      paidAmount: dto.paidAmount,
+      paymentMethod: dto.paymentMethod,
+      paymentNote: dto.paymentNote?.trim() ?? null,
+      // paidById is a User FK
+      paidById: actor.id,
+      paidByName: actor.name,
+    });
+    await recordAssignmentEvent({
+      expenseId: id,
+      action: ExpenseAssignmentAction.PAYMENT_CLOSE,
+      actor,
+      note: `Txn ${dto.paymentRef.trim()} · ₹${dto.paidAmount}`,
+      fromUserId: existing.assigneeUserId,
+      fromTechId: existing.assigneeTechId,
+    });
+    await recordStatusHistory({
+      expenseId: id,
+      fromStatus: existing.status,
+      toStatus: ExpenseStatus.PAID,
+      actor,
+      note,
+    });
+    await this.persistComment(existing, actor, orgRoleCode, note);
+    await auditExpense(
+      AuditAction.EXPENSE_UPDATED,
+      id,
+      actor,
+      {
+        action: "PAYMENT_CLOSE",
+        paymentRef: dto.paymentRef,
+        paidAmount: dto.paidAmount,
+      },
+      ip,
+    );
+    await notifySubmitter(existing, {
+      type: NotificationType.EXPENSE_APPROVED,
+      title: "Expense paid",
+      body: `${existing.expenseNo} was paid. Tracking ID: ${dto.paymentRef.trim()}`,
+    });
+
+    return this.ensureExists(id, true);
+  }
+
+  async sendToSaExpense(
+    id: string,
+    dto: SendToSaExpenseDtoType,
+    actor: JWTPayload,
+    ip?: string,
+  ): Promise<IExpenseReport> {
+    const { orgRoleCode } = await this.actorContext(actor);
+    if (!isAccountsRole(actor, orgRoleCode)) {
+      throw new AppError("Only Accounts can send a payment claim to System Admin", 403);
+    }
+    const existing = await this.ensureExists(id);
+    await this.assertReadable(existing, actor);
+    if (normalizeExpenseStatus(existing.status) !== ExpenseStatus.PENDING_PAYMENT) {
+      throw new AppError("Send to System Admin is only available in Pending payment", 400);
+    }
+
+    const sas = await findFinalApproverUserIds();
+    if (!sas.length) {
+      throw new AppError("No System Admin is available", 400);
+    }
+    const note = dto.note?.trim() || "Sent to System Admin for payment handling";
+
+    // Stay in PENDING_PAYMENT — final approve already happened; SA should pay or re-assign.
+    await expenseRepository.approve(id, {
+      status: ExpenseStatus.PENDING_PAYMENT,
+      assigneeUserId: null,
+      assigneeTechId: null,
+    });
+    await recordAssignmentEvent({
+      expenseId: id,
+      action: ExpenseAssignmentAction.SEND_TO_SA,
+      actor,
+      note,
+      fromUserId: existing.assigneeUserId,
+      fromTechId: existing.assigneeTechId,
+    });
+    await recordStatusHistory({
+      expenseId: id,
+      fromStatus: existing.status,
+      toStatus: ExpenseStatus.PENDING_PAYMENT,
+      actor,
+      note,
+    });
+    await this.persistComment(existing, actor, orgRoleCode, note);
+    await auditExpense(
+      AuditAction.EXPENSE_UPDATED,
+      id,
+      actor,
+      { action: "SEND_TO_SA" },
+      ip,
+    );
+    await notifyAdmins(sas, {
+      type: NotificationType.EXPENSE_PENDING_APPROVAL,
+      title: "Expense needs System Admin for payment",
+      body: `${actor.name} sent ${existing.expenseNo} to System Admin. Pay / Close or assign someone for payment.`,
+      entityId: id,
+    });
+
+    return this.ensureExists(id, true);
+  }
+
+  async cancelCloseExpense(
+    id: string,
+    dto: CancelCloseExpenseDtoType,
+    actor: JWTPayload,
+    ip?: string,
+  ): Promise<IExpenseReport> {
+    if (!isFinalSuperAdminApprover(actor)) {
+      throw new AppError("Only a System Admin can cancel/close an expense", 403);
+    }
+    const existing = await this.ensureExists(id);
+    await this.assertReadable(existing, actor);
+    const status = normalizeExpenseStatus(existing.status);
+    if (status === ExpenseStatus.PAID || status === ExpenseStatus.CLOSED) {
+      throw new AppError("This expense is already closed", 400);
+    }
+    if (status === ExpenseStatus.DRAFT || status === ExpenseStatus.CANCELLED) {
+      throw new AppError("Cannot cancel-close a draft or cancelled expense", 400);
+    }
+
+    const reason = dto.closeReason.trim();
+    await expenseRepository.approve(id, {
+      status: ExpenseStatus.CLOSED,
+      closeReason: reason,
+      closedAt: new Date(),
+      closedById: actor.id,
+      closedByName: actor.name,
+      assigneeUserId: null,
+      assigneeTechId: null,
+    });
+    await recordAssignmentEvent({
+      expenseId: id,
+      action: ExpenseAssignmentAction.CANCEL_CLOSE,
+      actor,
+      note: reason,
+      fromUserId: existing.assigneeUserId,
+      fromTechId: existing.assigneeTechId,
+    });
+    await recordStatusHistory({
+      expenseId: id,
+      fromStatus: existing.status,
+      toStatus: ExpenseStatus.CLOSED,
+      actor,
+      note: reason,
+    });
+
+    const { orgRoleCode } = await this.actorContext(actor);
+    await this.persistComment(existing, actor, orgRoleCode, reason);
+    await auditExpense(
+      AuditAction.EXPENSE_UPDATED,
+      id,
+      actor,
+      { action: "CANCEL_CLOSE", reason },
+      ip,
+    );
+    await notifySubmitter(existing, {
+      type: NotificationType.EXPENSE_REJECTED,
+      title: "Expense closed",
+      body: `${existing.expenseNo} was closed by System Admin: ${reason}`,
+    });
+
+    return this.ensureExists(id, true);
+  }
 
   async deleteExpense(
     id: string,
     actor: JWTPayload,
     ip?: string,
   ): Promise<void> {
-    if (!isLevel1(actor)) {
-      throw new AppError("Only Level-1 admins can delete expenses", 403);
+    if (!isFinalSuperAdminApprover(actor)) {
+      throw new AppError("Only a System Admin can delete expenses", 403);
     }
 
     const existing = await this.ensureExists(id);
-    if (!existing.branchId) {
-      throw new AppError("Expense has no branch assigned", 500);
-    }
-    await assertUserCanAccessBranch(actor, existing.branchId);
+    await this.assertReadable(existing, actor);
 
-    if (existing.status !== "PENDING") {
+    if (normalizeExpenseStatus(existing.status) !== ExpenseStatus.DRAFT) {
       throw new AppError(
-        "Only PENDING expenses can be deleted. Approved/rejected records must be retained.",
+        "Only draft expenses can be deleted. Closed records must be retained.",
         400,
       );
     }
 
     await expenseRepository.hardDelete(id);
-
-    // Clean up receipt files from disk after successful DB delete
     deleteReceiptFiles(existing.receiptUrl);
 
-    void AuditService.log({
-      action: AuditAction.EXPENSE_UPDATED, // reuse until EXPENSE_DELETED is added to enum
-      entityType: "ExpenseReport",
-      entityId: id,
-      actorName: actor.name,
-      actorType: ActorType.USER,
-      performedByUserId: actor.id,
-      detail: {
+    await auditExpense(
+      AuditAction.EXPENSE_UPDATED,
+      id,
+      actor,
+      {
         action: "HARD_DELETE",
         category: existing.category,
         amount: existing.amount,
       },
-      ipAddress: ip,
-    }).catch((err) => console.error("[audit] EXPENSE_DELETED failed:", err));
+      ip,
+    );
   }
 
-  // ─── Export all expenses ─────────────────────────────────────────────────────
   async exportAllExpenses(
     filters: Omit<ExpenseFilters, "page" | "limit"> | undefined,
     actor: JWTPayload,
@@ -402,15 +1181,189 @@ class ExpenseService {
     const rawBranchId =
       typeof filters?.branchId === "string" ? filters.branchId : undefined;
     const branchFilter = await resolveBranchFilter(actor, rawBranchId);
+    const orgRoleCode = await loadActorOrgRoleCode(actor);
+    const pendingMyAction = Boolean(
+      (filters as ExpenseFilters & { pendingMyAction?: boolean })
+        ?.pendingMyAction,
+    );
     const { branchId: _ignored, ...rest } = filters ?? {};
+    delete (rest as { pendingMyAction?: boolean }).pendingMyAction;
     return expenseRepository
       .findAll({
         page: 1,
         limit: 999999,
         ...rest,
         ...("branchId" in branchFilter ? { branchId: branchFilter.branchId } : {}),
+        ...(pendingMyAction
+          ? {
+              pendingClauses: await this.pendingClausesForActor(
+                actor,
+                orgRoleCode,
+                "all",
+              ),
+            }
+          : {}),
       })
       .then((result) => result.data);
+  }
+
+  async listComments(
+    id: string,
+    actor: JWTPayload,
+  ): Promise<ExpenseCommentRow[]> {
+    const expense = await this.ensureExists(id, true);
+    await this.assertReadable(expense, actor);
+    return expense.comments ?? [];
+  }
+
+  async addComment(
+    id: string,
+    dto: CreateExpenseCommentDtoType,
+    actor: JWTPayload,
+    ip?: string,
+  ): Promise<ExpenseCommentRow> {
+    const expense = await this.ensureExists(id);
+    await this.assertReadable(expense, actor);
+    const { orgRoleCode } = await this.actorContext(actor);
+    if (!canWriteExpenseThread(expense, actor, orgRoleCode)) {
+      throw new AppError("You cannot write on this expense thread", 403);
+    }
+
+    const comment = await this.persistComment(
+      expense,
+      actor,
+      orgRoleCode,
+      dto.body,
+    );
+
+    await auditExpense(
+      AuditAction.EXPENSE_COMMENT_ADDED,
+      id,
+      actor,
+      { commentId: comment.id },
+      ip,
+    );
+
+    if (isSubmitter(expense, actor)) {
+      if (expense.assigneeUserId) {
+        await notifyAdmins([expense.assigneeUserId], {
+          type: NotificationType.EXPENSE_COMMENT,
+          title: "New expense message",
+          body: `${actor.name}: ${dto.body.slice(0, 140)}`,
+          entityId: id,
+        });
+      } else if (expense.assigneeTechId) {
+        await notifyAssignee(
+          { kind: "TECHNICIAN", id: expense.assigneeTechId },
+          {
+            type: NotificationType.EXPENSE_COMMENT,
+            title: "New expense message",
+            body: `${actor.name}: ${dto.body.slice(0, 140)}`,
+            entityId: id,
+          },
+        );
+      }
+    } else {
+      await notifySubmitter(expense, {
+        type: NotificationType.EXPENSE_COMMENT,
+        title: "New expense message",
+        body: `${actor.name}: ${dto.body.slice(0, 140)}`,
+      });
+    }
+
+    return comment;
+  }
+
+  async listAttachments(
+    id: string,
+    actor: JWTPayload,
+  ): Promise<ExpenseAttachmentRow[]> {
+    const expense = await this.ensureExists(id, true);
+    await this.assertReadable(expense, actor);
+    return expense.attachments ?? [];
+  }
+
+  async listHistory(
+    id: string,
+    actor: JWTPayload,
+  ): Promise<ExpenseStatusHistoryRow[]> {
+    const expense = await this.ensureExists(id, true);
+    await this.assertReadable(expense, actor);
+    return expense.statusHistory ?? [];
+  }
+
+  async addAttachments(
+    id: string,
+    files: ExpenseUploadedFile[],
+    actor: JWTPayload,
+    options?: { commentId?: string },
+    ip?: string,
+  ): Promise<ExpenseAttachmentRow[]> {
+    if (!files.length) {
+      throw new AppError("No file uploaded", 400);
+    }
+    const expense = await this.ensureExists(id);
+    await this.assertReadable(expense, actor);
+    const { orgRoleCode } = await this.actorContext(actor);
+    if (!canUploadAdditionalDocs(expense, actor, orgRoleCode)) {
+      throw new AppError("You cannot upload documents to this expense", 403);
+    }
+
+    if (options?.commentId) {
+      const comment = await prisma.expenseComment.findFirst({
+        where: { id: options.commentId, expenseId: id },
+        select: { id: true },
+      });
+      if (!comment) throw new AppError("Comment not found on this expense", 404);
+    }
+
+    const isTech = actor.role === "TECHNICIAN";
+    const created = await prisma.$transaction(
+      files.map((file) =>
+        prisma.expenseAttachment.create({
+          data: {
+            expenseId: id,
+            commentId: options?.commentId ?? null,
+            kind: ExpenseAttachmentKind.ADDITIONAL,
+            fileName: file.fileName,
+            filePath: file.filePath,
+            mimeType: file.mimeType ?? null,
+            fileSize: file.fileSize ?? null,
+            ...(isTech
+              ? { uploadedByTechId: actor.id }
+              : { uploadedByUserId: actor.id }),
+          },
+        }),
+      ),
+    );
+
+    if (isSubmitter(expense, actor) && expense.assigneeUserId) {
+      await notifyAdmins([expense.assigneeUserId], {
+        type: NotificationType.EXPENSE_COMMENT,
+        title: "Expense document uploaded",
+        body: `${actor.name} added a document to an expense.`,
+        entityId: id,
+      });
+    } else if (!isSubmitter(expense, actor)) {
+      await notifySubmitter(expense, {
+        type: NotificationType.EXPENSE_COMMENT,
+        title: "Expense document uploaded",
+        body: `${actor.name} added a document to your expense.`,
+      });
+    }
+
+    await auditExpense(
+      AuditAction.EXPENSE_UPDATED,
+      id,
+      actor,
+      {
+        action: "ATTACHMENT_ADDED",
+        attachmentIds: created.map((c) => c.id),
+      },
+      ip,
+    );
+
+    return created;
   }
 }
 

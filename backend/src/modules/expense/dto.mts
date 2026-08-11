@@ -38,9 +38,33 @@ export const EXPENSE_CATEGORIES = [
   "OTHER",
 ] as const;
 
-export const EXPENSE_STATUSES = ["PENDING", "APPROVED", "REJECTED"] as const;
+export const EXPENSE_STATUSES = [
+  "PENDING",
+  "DRAFT",
+  "PENDING_BRANCH_HEAD",
+  "PENDING_SUPER_ADMIN",
+  "QUERY_RAISED",
+  "RESUBMITTED",
+  "APPROVED",
+  "REJECTED",
+  "CANCELLED",
+  "PENDING_ASSIGNEE",
+  "PENDING_PAYMENT",
+  "PAID",
+  "CLOSED",
+] as const;
 
 export const APPROVAL_TAKEN_FROM_TYPES = ["ADMIN", "OTHER"] as const;
+
+export const EXPENSE_ASSIGNEE_TYPES = ["USER", "TECHNICIAN"] as const;
+
+export const EXPENSE_PAYMENT_METHODS = [
+  "BANK_TRANSFER",
+  "UPI",
+  "CHEQUE",
+  "CASH",
+  "OTHER",
+] as const;
 
 // ─── Create ──────────────────────────────────────────────────────────────────
 
@@ -67,18 +91,16 @@ export const CreateExpenseDto = z
     // ── Receipts — populated by upload middleware ──────────────────────────────
     receiptUrl: z.array(z.string()).default([]),
 
-    // ── Pre-approval (Approval Taken From) ───────────────────────────────────
-    //
-    // ADMIN → approvalTakenFromId required, approvalTakenFromName must be absent
-    // OTHER → approvalTakenFromName required, approvalTakenFromId must be absent
-    approvalTakenFromType: z.enum(APPROVAL_TAKEN_FROM_TYPES, {
-      error: "approvalTakenFromType must be ADMIN or OTHER",
-    }),
+    // ── Offline Approval Taken From (optional label) ─────────────────────────
+    approvalTakenFromType: z
+      .enum(APPROVAL_TAKEN_FROM_TYPES, {
+        error: "approvalTakenFromType must be ADMIN or OTHER",
+      })
+      .optional()
+      .default("OTHER"),
 
-    /** Required when approvalTakenFromType = ADMIN */
     approvalTakenFromId: z.string().cuid("Invalid approver ID").optional(),
 
-    /** Required when approvalTakenFromType = OTHER */
     approvalTakenFromName: z
       .string()
       .min(2, "Approver name must be at least 2 characters")
@@ -86,7 +108,14 @@ export const CreateExpenseDto = z
       .trim()
       .optional(),
 
+    // First assignee (required when submitting)
+    assigneeType: z.enum(EXPENSE_ASSIGNEE_TYPES).optional(),
+    assigneeId: z.string().cuid("Invalid assignee ID").optional(),
+
     branchId: z.string().min(1, "Invalid branch ID").optional(),
+
+    /** When true, save as DRAFT instead of submitting into the approval chain. */
+    asDraft: booleanLike.optional().default(false),
   })
   .superRefine((data, ctx) => {
     // ── Category rules ────────────────────────────────────────────────────────
@@ -132,7 +161,7 @@ export const CreateExpenseDto = z
       }
     }
 
-    // ── Approval taken from rules ─────────────────────────────────────────────
+    // ── Approval taken from rules (optional offline label) ───────────────────
     if (data.approvalTakenFromType === "ADMIN") {
       if (!data.approvalTakenFromId) {
         ctx.addIssue({
@@ -152,21 +181,29 @@ export const CreateExpenseDto = z
       }
     }
 
-    if (data.approvalTakenFromType === "OTHER") {
-      if (!data.approvalTakenFromName) {
+    if (data.approvalTakenFromType === "OTHER" && data.approvalTakenFromId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["approvalTakenFromId"],
+        message:
+          "approvalTakenFromId must not be provided when approvalTakenFromType is OTHER",
+      });
+    }
+
+    // First assignee required when submitting (not draft)
+    if (!data.asDraft) {
+      if (!data.assigneeType) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          path: ["approvalTakenFromName"],
-          message:
-            "approvalTakenFromName is required when approvalTakenFromType is OTHER",
+          path: ["assigneeType"],
+          message: "Select the first person to review this expense",
         });
       }
-      if (data.approvalTakenFromId) {
+      if (!data.assigneeId) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          path: ["approvalTakenFromId"],
-          message:
-            "approvalTakenFromId must not be provided when approvalTakenFromType is OTHER",
+          path: ["assigneeId"],
+          message: "Select the first person to review this expense",
         });
       }
     }
@@ -174,7 +211,7 @@ export const CreateExpenseDto = z
 
 export type CreateExpenseDtoType = z.infer<typeof CreateExpenseDto>;
 
-// ─── Update (own record, status must be PENDING; or LEVEL_1 admin) ────────────
+// ─── Update (own record, first-review; submitter / first approver / System Admin) ─
 
 export const UpdateExpenseDto = z
   .object({
@@ -203,6 +240,10 @@ export const UpdateExpenseDto = z
       .trim()
       .nullable()
       .optional(),
+
+    // Reassign first reviewer (draft / pending-assignee edits)
+    assigneeType: z.enum(EXPENSE_ASSIGNEE_TYPES).optional(),
+    assigneeId: z.string().cuid("Invalid assignee ID").optional(),
   })
   .superRefine((data, ctx) => {
     // Must have at least one field
@@ -211,6 +252,17 @@ export const UpdateExpenseDto = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: "At least one field must be provided for update",
+      });
+    }
+
+    if (
+      (data.assigneeType && !data.assigneeId) ||
+      (!data.assigneeType && data.assigneeId)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["assigneeId"],
+        message: "assigneeType and assigneeId must be provided together",
       });
     }
 
@@ -251,27 +303,6 @@ export const UpdateExpenseDto = z
 
 export type UpdateExpenseDtoType = z.infer<typeof UpdateExpenseDto>;
 
-// ─── Approve / Reject (LEVEL_1 admin only) ───────────────────────────────────
-
-export const ApproveExpenseDto = z
-  .object({
-    status: z.enum(["APPROVED", "REJECTED"], {
-      error: "Status must be APPROVED or REJECTED",
-    }),
-    rejectionReason: z.string().min(5).max(500).trim().optional(),
-  })
-  .superRefine((data, ctx) => {
-    if (data.status === "REJECTED" && !data.rejectionReason) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["rejectionReason"],
-        message: "rejectionReason is required when rejecting an expense",
-      });
-    }
-  });
-
-export type ApproveExpenseDtoType = z.infer<typeof ApproveExpenseDto>;
-
 // ─── List query (admin — sees all) ───────────────────────────────────────────
 
 export const ExpenseListQueryDto = z.object({
@@ -293,6 +324,7 @@ export const ExpenseListQueryDto = z.object({
     .optional(),
   search: z.string().trim().optional(),
   branchId: z.string().trim().optional(),
+  pendingMyAction: booleanLike.optional(),
 });
 
 export type ExpenseListQueryDtoType = z.infer<typeof ExpenseListQueryDto>;
@@ -314,6 +346,7 @@ export const MyExpenseListQueryDto = z.object({
     .optional(),
   search: z.string().trim().optional(),
   branchId: z.string().trim().optional(),
+  pendingMyAction: booleanLike.optional(),
 });
 
 export type MyExpenseListQueryDtoType = z.infer<typeof MyExpenseListQueryDto>;
@@ -322,3 +355,122 @@ export type MyExpenseListQueryDtoType = z.infer<typeof MyExpenseListQueryDto>;
 
 export const IdParamDto = z.object({ id: z.string().cuid("Invalid ID") });
 export type IdParamDtoType = z.infer<typeof IdParamDto>;
+
+export const CreateExpenseCommentDto = z.object({
+  body: z.string().trim().min(1).max(2000),
+});
+export type CreateExpenseCommentDtoType = z.infer<
+  typeof CreateExpenseCommentDto
+>;
+
+export const SubmitExpenseDto = z.preprocess(
+  (v) => v ?? {},
+  z.object({
+    note: z.string().trim().min(1).max(1000).optional(),
+    assigneeType: z.enum(EXPENSE_ASSIGNEE_TYPES).optional(),
+    assigneeId: z.string().cuid("Invalid assignee ID").optional(),
+  }),
+);
+export type SubmitExpenseDtoType = z.infer<typeof SubmitExpenseDto>;
+
+export const AssigneeSearchQueryDto = z.object({
+  q: z.string().trim().min(1).max(100).optional(),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+});
+export type AssigneeSearchQueryDtoType = z.infer<typeof AssigneeSearchQueryDto>;
+
+export const AcceptExpenseDto = z.preprocess(
+  (v) => v ?? {},
+  z.object({
+    note: z.string().trim().min(1).max(500).optional(),
+  }),
+);
+export type AcceptExpenseDtoType = z.infer<typeof AcceptExpenseDto>;
+
+export const ForwardExpenseDto = z.object({
+  assigneeType: z.enum(EXPENSE_ASSIGNEE_TYPES),
+  assigneeId: z.string().cuid("Invalid assignee ID"),
+  note: z.string().trim().min(1).max(500).optional(),
+});
+export type ForwardExpenseDtoType = z.infer<typeof ForwardExpenseDto>;
+
+export const RejectReviewExpenseDto = z.object({
+  rejectionReason: z
+    .string()
+    .trim()
+    .min(5, "Rejection reason must be at least 5 characters")
+    .max(500),
+});
+export type RejectReviewExpenseDtoType = z.infer<typeof RejectReviewExpenseDto>;
+
+export const FinalApproveExpenseDto = z.preprocess(
+  (v) => v ?? {},
+  z
+    .object({
+      note: z.string().trim().min(1).max(500).optional(),
+      /** ASSIGN = hand payment to a searched admin; SELF = System Admin can pay now (optional admin assignee also allowed) */
+      paymentRoute: z.enum(["ASSIGN", "SELF"]),
+      assigneeType: z.literal("USER").optional(),
+      assigneeId: z.string().cuid("Invalid assignee ID").optional(),
+    })
+    .superRefine((data, ctx) => {
+      if (data.paymentRoute === "ASSIGN") {
+        if (!data.assigneeType || !data.assigneeId) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Select a person to send for payment",
+            path: ["assigneeId"],
+          });
+        }
+        return;
+      }
+      // SELF may optionally include assigneeType + assigneeId together
+      if (Boolean(data.assigneeType) !== Boolean(data.assigneeId)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Select a person to assign for payment",
+          path: ["assigneeId"],
+        });
+      }
+    }),
+);
+export type FinalApproveExpenseDtoType = z.infer<typeof FinalApproveExpenseDto>;
+
+export const AssignPaymentExpenseDto = z.object({
+  assigneeType: z.literal("USER"),
+  assigneeId: z.string().cuid("Invalid assignee ID"),
+  note: z.string().trim().min(1).max(500).optional(),
+});
+export type AssignPaymentExpenseDtoType = z.infer<
+  typeof AssignPaymentExpenseDto
+>;
+
+export const PaymentCloseExpenseDto = z.object({
+  paymentRef: z
+    .string()
+    .trim()
+    .min(2, "Transaction tracking ID is required")
+    .max(120),
+  paidAt: dateField,
+  paidAmount: amountField,
+  paymentMethod: z.enum(EXPENSE_PAYMENT_METHODS),
+  paymentNote: z.string().trim().min(1).max(500).optional(),
+});
+export type PaymentCloseExpenseDtoType = z.infer<typeof PaymentCloseExpenseDto>;
+
+export const SendToSaExpenseDto = z.preprocess(
+  (v) => v ?? {},
+  z.object({
+    note: z.string().trim().min(1).max(500).optional(),
+  }),
+);
+export type SendToSaExpenseDtoType = z.infer<typeof SendToSaExpenseDto>;
+
+export const CancelCloseExpenseDto = z.object({
+  closeReason: z
+    .string()
+    .trim()
+    .min(5, "Close reason must be at least 5 characters")
+    .max(500),
+});
+export type CancelCloseExpenseDtoType = z.infer<typeof CancelCloseExpenseDto>;

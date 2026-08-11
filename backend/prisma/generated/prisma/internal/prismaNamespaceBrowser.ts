@@ -54,6 +54,9 @@ export const ModelName = {
   IdCounter: 'IdCounter',
   User: 'User',
   Technician: 'Technician',
+  HrFormLink: 'HrFormLink',
+  HrFormSubmission: 'HrFormSubmission',
+  HrFormAttachment: 'HrFormAttachment',
   Branch: 'Branch',
   UserBranch: 'UserBranch',
   TechnicianBranch: 'TechnicianBranch',
@@ -73,6 +76,10 @@ export const ModelName = {
   Notification: 'Notification',
   TechNotification: 'TechNotification',
   ExpenseReport: 'ExpenseReport',
+  ExpenseAssignmentEvent: 'ExpenseAssignmentEvent',
+  ExpenseStatusHistory: 'ExpenseStatusHistory',
+  ExpenseComment: 'ExpenseComment',
+  ExpenseAttachment: 'ExpenseAttachment',
   Quotation: 'Quotation',
   QuotationLineItem: 'QuotationLineItem',
   QuotationSettings: 'QuotationSettings',
@@ -176,6 +183,7 @@ export const TechnicianScalarFieldEnum = {
   mfaBackupCodesJson: 'mfaBackupCodesJson',
   mfaEnabledAt: 'mfaEnabledAt',
   joinDate: 'joinDate',
+  exitDate: 'exitDate',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   quotationCanCreate: 'quotationCanCreate',
@@ -185,6 +193,65 @@ export const TechnicianScalarFieldEnum = {
 } as const
 
 export type TechnicianScalarFieldEnum = (typeof TechnicianScalarFieldEnum)[keyof typeof TechnicianScalarFieldEnum]
+
+
+export const HrFormLinkScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  token: 'token',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HrFormLinkScalarFieldEnum = (typeof HrFormLinkScalarFieldEnum)[keyof typeof HrFormLinkScalarFieldEnum]
+
+
+export const HrFormSubmissionScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  status: 'status',
+  fullName: 'fullName',
+  email: 'email',
+  phone: 'phone',
+  city: 'city',
+  address: 'address',
+  panNumber: 'panNumber',
+  dob: 'dob',
+  joinDate: 'joinDate',
+  techId: 'techId',
+  technicianId: 'technicianId',
+  lastWorkingDate: 'lastWorkingDate',
+  reason: 'reason',
+  remarks: 'remarks',
+  formLinkToken: 'formLinkToken',
+  publicAccessToken: 'publicAccessToken',
+  requestedReturnDocs: 'requestedReturnDocs',
+  returnDocsNote: 'returnDocsNote',
+  reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
+  reviewNote: 'reviewNote',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HrFormSubmissionScalarFieldEnum = (typeof HrFormSubmissionScalarFieldEnum)[keyof typeof HrFormSubmissionScalarFieldEnum]
+
+
+export const HrFormAttachmentScalarFieldEnum = {
+  id: 'id',
+  submissionId: 'submissionId',
+  direction: 'direction',
+  docType: 'docType',
+  fileName: 'fileName',
+  filePath: 'filePath',
+  mimeType: 'mimeType',
+  fileSize: 'fileSize',
+  uploadedById: 'uploadedById',
+  createdAt: 'createdAt'
+} as const
+
+export type HrFormAttachmentScalarFieldEnum = (typeof HrFormAttachmentScalarFieldEnum)[keyof typeof HrFormAttachmentScalarFieldEnum]
 
 
 export const BranchScalarFieldEnum = {
@@ -231,6 +298,12 @@ export const ClockLogScalarFieldEnum = {
   clockOut: 'clockOut',
   isOpen: 'isOpen',
   date: 'date',
+  clockInLat: 'clockInLat',
+  clockInLng: 'clockInLng',
+  clockInAccuracy: 'clockInAccuracy',
+  clockOutLat: 'clockOutLat',
+  clockOutLng: 'clockOutLng',
+  clockOutAccuracy: 'clockOutAccuracy',
   technicianId: 'technicianId',
   branchId: 'branchId'
 } as const
@@ -468,6 +541,7 @@ export type TechNotificationScalarFieldEnum = (typeof TechNotificationScalarFiel
 
 export const ExpenseReportScalarFieldEnum = {
   id: 'id',
+  expenseNo: 'expenseNo',
   category: 'category',
   otherCategory: 'otherCategory',
   spentAt: 'spentAt',
@@ -481,9 +555,24 @@ export const ExpenseReportScalarFieldEnum = {
   approvalTakenFromName: 'approvalTakenFromName',
   status: 'status',
   rejectionReason: 'rejectionReason',
+  queryTarget: 'queryTarget',
+  currentLevel: 'currentLevel',
+  assigneeUserId: 'assigneeUserId',
+  assigneeTechId: 'assigneeTechId',
   approvedById: 'approvedById',
   approvedByName: 'approvedByName',
   approvedAt: 'approvedAt',
+  paymentRef: 'paymentRef',
+  paidAt: 'paidAt',
+  paidAmount: 'paidAmount',
+  paymentMethod: 'paymentMethod',
+  paymentNote: 'paymentNote',
+  paidById: 'paidById',
+  paidByName: 'paidByName',
+  closedAt: 'closedAt',
+  closedById: 'closedById',
+  closedByName: 'closedByName',
+  closeReason: 'closeReason',
   submittedByUserId: 'submittedByUserId',
   submittedByTechId: 'submittedByTechId',
   submittedByActorName: 'submittedByActorName',
@@ -494,6 +583,70 @@ export const ExpenseReportScalarFieldEnum = {
 } as const
 
 export type ExpenseReportScalarFieldEnum = (typeof ExpenseReportScalarFieldEnum)[keyof typeof ExpenseReportScalarFieldEnum]
+
+
+export const ExpenseAssignmentEventScalarFieldEnum = {
+  id: 'id',
+  expenseId: 'expenseId',
+  action: 'action',
+  note: 'note',
+  actorUserId: 'actorUserId',
+  actorTechId: 'actorTechId',
+  actorName: 'actorName',
+  fromUserId: 'fromUserId',
+  fromTechId: 'fromTechId',
+  toUserId: 'toUserId',
+  toTechId: 'toTechId',
+  createdAt: 'createdAt'
+} as const
+
+export type ExpenseAssignmentEventScalarFieldEnum = (typeof ExpenseAssignmentEventScalarFieldEnum)[keyof typeof ExpenseAssignmentEventScalarFieldEnum]
+
+
+export const ExpenseStatusHistoryScalarFieldEnum = {
+  id: 'id',
+  expenseId: 'expenseId',
+  fromStatus: 'fromStatus',
+  toStatus: 'toStatus',
+  changedByUserId: 'changedByUserId',
+  changedByTechId: 'changedByTechId',
+  changedByName: 'changedByName',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type ExpenseStatusHistoryScalarFieldEnum = (typeof ExpenseStatusHistoryScalarFieldEnum)[keyof typeof ExpenseStatusHistoryScalarFieldEnum]
+
+
+export const ExpenseCommentScalarFieldEnum = {
+  id: 'id',
+  expenseId: 'expenseId',
+  userId: 'userId',
+  techId: 'techId',
+  authorName: 'authorName',
+  authorRole: 'authorRole',
+  body: 'body',
+  createdAt: 'createdAt'
+} as const
+
+export type ExpenseCommentScalarFieldEnum = (typeof ExpenseCommentScalarFieldEnum)[keyof typeof ExpenseCommentScalarFieldEnum]
+
+
+export const ExpenseAttachmentScalarFieldEnum = {
+  id: 'id',
+  expenseId: 'expenseId',
+  commentId: 'commentId',
+  kind: 'kind',
+  fileName: 'fileName',
+  filePath: 'filePath',
+  mimeType: 'mimeType',
+  fileSize: 'fileSize',
+  uploadedByUserId: 'uploadedByUserId',
+  uploadedByTechId: 'uploadedByTechId',
+  createdAt: 'createdAt'
+} as const
+
+export type ExpenseAttachmentScalarFieldEnum = (typeof ExpenseAttachmentScalarFieldEnum)[keyof typeof ExpenseAttachmentScalarFieldEnum]
 
 
 export const QuotationScalarFieldEnum = {

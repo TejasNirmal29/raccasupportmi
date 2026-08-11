@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+/** Accepts JSON booleans and query-string strings (`"false"` must stay false). */
+const booleanLike = z.preprocess((val) => {
+  if (["true", true, "1", 1].includes(val as never)) return true;
+  if (["false", false, "0", 0].includes(val as never)) return false;
+  return val;
+}, z.boolean());
+
 const nameField = z.string().trim().min(2).max(100);
 
 const phoneField = z
@@ -83,7 +90,9 @@ export const TechnicianListQueryDto = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(10),
   search: z.string().trim().optional(),
   city: z.string().trim().optional(),
-  isActive: z.coerce.boolean().optional(),
+  isActive: booleanLike.optional(),
+  /** When set with isActive=false: true = has exitDate, false = no exitDate */
+  hasExitDate: booleanLike.optional(),
   branchId: z.string().trim().optional(),
   orgRoleId: z.string().cuid("Invalid org role ID").optional(),
 });

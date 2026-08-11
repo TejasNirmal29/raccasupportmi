@@ -202,10 +202,8 @@ export default function CreateAdmin() {
                 </Form.Item>
                 <div style={{ marginTop: -12, marginBottom: 16 }}>
                   <Text type="secondary" style={{ fontSize: "12px" }} italic>
-                    <Text strong italic>
-                      Level 1:
-                    </Text>{" "}
-                    Full access to expense approvals.
+                    Level is a label only. Access comes from org role and the
+                    System Admin checkbox — not Level 1 / 2 / 3.
                   </Text>
                 </div>
               </Col>

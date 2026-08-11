@@ -192,7 +192,7 @@ export default function EditTechnician() {
       <PageShell
         title="Edit Technician"
         subtitle="Update profile details and account access"
-        backPath="/super-admin/technicians"
+        backPath="/super-admin/technicians?tab=current"
       >
         <Card>
           <Form

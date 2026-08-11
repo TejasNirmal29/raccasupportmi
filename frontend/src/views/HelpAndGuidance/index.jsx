@@ -200,7 +200,7 @@ function buildGuides(navigate) {
             color="#b45309"
             title="Forgot password and change password"
             audience={["Super Admin", "Technician"]}
-            intro="Password reset is available from both login pages. Logged-in users can also change password from the avatar menu."
+            intro="Password reset is available from both login pages. Logged-in users change password from Settings."
             steps={[
               <>
                 On a login page, open <Term>Forgot Password?</Term>, enter your email, and
@@ -211,12 +211,15 @@ function buildGuides(navigate) {
                 <Term>/reset-password</Term>.
               </>,
               <>
-                While logged in: avatar → <Term>Change Password</Term> → enter current and
-                new password → save.
+                While logged in: <Term>Settings</Term> → <Term>Change password</Term>. MFA is
+                a separate tile: <Term>Authenticator MFA</Term>.
               </>,
             ]}
             tip="Forgot-password success text is intentionally generic (it does not confirm whether an email exists)."
-            links={[{ to: "/auth/change-password", label: "Change Password" }]}
+            links={[
+              { to: "/super-admin/settings", label: "Admin Settings" },
+              { to: "/technician/settings", label: "Technician Settings" },
+            ]}
             onNavigate={navigate}
           />
           <SectionDivider />
@@ -236,8 +239,8 @@ function buildGuides(navigate) {
                 ticket, or mark as read.
               </>,
               <>
-                Avatar menu: <Term>My Profile</Term>, <Term>Change Password</Term>,{" "}
-                <Term>Logout</Term>.
+                Avatar menu: <Term>Settings</Term> (profile, password, MFA, quotation
+                defaults) and <Term>Logout</Term>.
               </>,
               <>
                 On mobile, the hamburger drawer also lists Dashboard and module links.
@@ -263,20 +266,21 @@ function buildGuides(navigate) {
             color="#1e1b4b"
             title="Super Admin Home"
             audience={["Super Admin"]}
-            intro="Home tiles open each module. Some tiles only appear for Level 1 or System Admin users."
+            intro="Home tiles open each module. Visibility follows org-role permissions and the System Admin flag — not Level 1 / 2 / 3."
             steps={[
               <>
-                Always available: <Term>Add Call</Term>, <Term>All Calls</Term>,{" "}
-                <Term>Customers</Term>, <Term>Technicians</Term>, <Term>Warranty</Term>,{" "}
-                <Term>Reminders</Term>, <Term>Categories</Term>, <Term>Quotations</Term>,{" "}
-                <Term>Performance</Term>.
+                Home is split into <Term>Branch-wise modules</Term> (tickets, quotes,
+                inventory, <Term>Technicians / Employees</Term>, expenses, and more)
+                and <Term>Common modules</Term> (customers, vendors, warranty,
+                departments, roles, categories).
               </>,
               <>
-                <Term>Expenses</Term> appears for <Term>Level 1</Term> Super Admins (approvers).
+                The header branch selector appears only on branch-wise screens. Common
+                modules are company-wide.
               </>,
               <>
-                <Term>Super Admin</Term> (administrators) and <Term>Audit Trail</Term> appear
-                for <Term>System Admins</Term>.
+                <Term>Super Admin</Term> (administrators) is on Home for System Admins.
+                <Term>Settings</Term> is quotation defaults plus your account.
               </>,
               <>
                 Bottom-left <Term>Help & Guidelines</Term> opens this page.
@@ -297,7 +301,7 @@ function buildGuides(navigate) {
               <>
                 Core tiles: <Term>Add Call</Term>, <Term>All Calls</Term>,{" "}
                 <Term>Reminders</Term>, <Term>Performance</Term>, <Term>Expenses</Term>,{" "}
-                <Term>End of Day</Term>.
+                <Term>Settings</Term>, <Term>End of Day</Term>.
               </>,
               <>
                 <Term>Quotations</Term> appears only when an admin enables Create, Edit,
@@ -473,19 +477,23 @@ function buildGuides(navigate) {
           intro="Manage field staff profiles and optionally grant quotation rights."
           steps={[
             <>
-              Open <Term>Technicians</Term> → add with <Term>Add New</Term> /{" "}
-              <Term>Add Technician</Term>.
+              Open <Term>Technicians / Employees</Term>. Three bars:{" "}
+              <Term>Current Employees</Term>, <Term>Onboarding form link</Term>,{" "}
+              <Term>Retirement form link</Term>.
             </>,
             <>
-              Maintain phone, email, address, and active status so login and assignment
-              stay reliable.
+              Add walk-in staff from <Term>Current Employees</Term> →{" "}
+              <Term>Add New</Term>, or share the onboarding link so joiners fill
+              the form themselves. Approve a pending row to create the account.
             </>,
             <>
-              On <Term>Edit Technician</Term>, use Quotation switches:{" "}
-              <Term>Can create (Draft only)</Term>, <Term>Can edit</Term>,{" "}
-              <Term>Can export PDF/Excel</Term>. All are off by default.
+              Share the retirement link for exit requests. Employees select which
+              documents they need from HR. Approving deactivates portal login.
+              Then upload return documents — the employee gets them on their
+              status portal and by email.
             </>,
             <>
+              On <Term>Edit Technician</Term>, quotation switches remain role-based.
               Export the directory when needed; delete only with confirmation.
             </>,
           ]}
@@ -548,32 +556,44 @@ function buildGuides(navigate) {
             icon={<ShopOutlined />}
             color="#db2777"
             title="Expense Reports (Admin)"
-            audience={["Super Admin — Level 1"]}
+            audience={["Super Admin"]}
             intro={
               <>
-                Admin expense workflow: <Term>Pending</Term> → <Term>Approved</Term> or{" "}
-                <Term>Rejected</Term>. Categories include Logistics, Office Stationary,
-                Travel, Food / Meals, Stay, Other.
+                Expense workflow: submit → assignee chain (Accept / Forward /
+                Reject) → <Term>System Admin</Term> final approve → Pending
+                payment → Pay / Close. Only System Admin can final-approve. After
+                approval they can pay themselves or assign another admin for
+                payment. Categories include Logistics, Office Stationary, Travel,
+                Food / Meals, Stay, Other.
               </>
             }
             steps={[
               <>
-                Open <Term>Expenses</Term> / <Term>Expense Reports</Term> (Home tile is
-                shown for Level 1).
+                Open <Term>Expenses</Term> / <Term>Expense Reports</Term>. Use{" "}
+                <Term>Pending my action</Term> to see claims waiting on you.
               </>,
               <>
-                Filter by status, category, and dates; search and export as needed.
+                Assignees can <Term>Accept</Term>, <Term>Forward</Term>, or{" "}
+                <Term>Reject</Term>. System Admin uses <Term>Final approve</Term>
+                .
               </>,
               <>
-                Open a pending report → <Term>Approve</Term>, or <Term>Reject</Term> with
-                a required reason.
+                After final approve: <Term>Send to another person for payment</Term>{" "}
+                (search/select) or <Term>I will pay / close</Term> (optionally
+                also assign someone). While Pending payment, System Admin can{" "}
+                <Term>Assign for payment</Term> or <Term>Pay / Close</Term>.
               </>,
               <>
-                Admins can also <Term>Submit Admin Expense</Term> with receipts when
-                recording internal spend.
+                Accounts (HR / Finance) can <Term>Pay / Close</Term> or{" "}
+                <Term>Send to System Admin</Term>. Use the expense thread for
+                messages and attachments — original receipts are never replaced.
+              </>,
+              <>
+                Admins can also <Term>Submit Admin Expense</Term> with receipts
+                when recording internal spend.
               </>,
             ]}
-            tip="Rejection always needs a clear reason so the submitter knows what to fix."
+            tip="Final approve is System Admin only. Payment can be done by System Admin, Accounts, or the admin assigned for payment."
             links={[
               { to: "/super-admin/expenses", label: "Expense Reports" },
               { to: "/super-admin/expenses/create", label: "Submit Admin Expense" },
@@ -586,21 +606,28 @@ function buildGuides(navigate) {
             color="#be185d"
             title="My Expenses (Technician)"
             audience={["Technician"]}
-            intro="Technicians submit field expenses and track approval status."
+            intro="Technicians submit field expenses and track approval and payment status."
             steps={[
               <>
                 Open <Term>Expenses</Term> / <Term>My Expenses</Term> →{" "}
-                <Term>New Expense</Term>.
+                <Term>New Expense</Term>. You can also save a draft.
               </>,
               <>
-                Enter category, amount, spent date, receipts, and any pre-approval notes.
+                Enter category, amount, spent date, receipts, and choose the first
+                person to review. Submit starts the assignee chain, then System
+                Admin final-approves and payment is recorded.
               </>,
               <>
-                Track <Term>Pending</Term>, <Term>Approved</Term>, or{" "}
-                <Term>Rejected</Term> on the list and detail page.
+                You may also be in the forward chain (Accept / Forward / Reject)
+                if a claim is sent to you. Use the expense thread for messages.
+              </>,
+              <>
+                Track statuses such as <Term>Draft</Term>,{" "}
+                <Term>Pending assignee</Term>, <Term>Pending payment</Term>,{" "}
+                <Term>Paid</Term>, or <Term>Rejected</Term>.
               </>,
             ]}
-            tip="Technicians cannot approve or reject expenses — only Level 1 Super Admins do that."
+            tip="Keep original receipts. Extra files are added on the thread, not replaced."
             links={[
               { to: "/technician/expenses", label: "My Expenses" },
               { to: "/technician/expenses/create", label: "Submit Expense" },
@@ -710,7 +737,7 @@ function buildGuides(navigate) {
           intro="Master lists used by tickets, warranties, customers, and reports."
           steps={[
             <>
-              Open <Term>Categories</Term> / <Term>Service Catalog</Term>.
+              Open Home → <Term>Common modules</Term> → <Term>Categories</Term>.
             </>,
             <>
               Use tabs: <Term>Product Categories</Term>, <Term>Issue Types</Term>,{" "}
@@ -722,7 +749,10 @@ function buildGuides(navigate) {
             </>,
           ]}
           tip="System catalog rows cannot be deleted. Keep names clear — they appear on Create Ticket and reports."
-          links={[{ to: "/super-admin/categories", label: "Service Catalog" }]}
+          links={[
+            { to: "/super-admin/settings", label: "Settings" },
+            { to: "/super-admin/categories", label: "Categories" },
+          ]}
           onNavigate={navigate}
         />
       ),
@@ -809,9 +839,10 @@ function buildGuides(navigate) {
                 Expired / Converted, charts, and recent activity.
               </>,
               <>
-                System Admins open <Term>Quotation Settings</Term>: company details, GST
-                state, bank accounts (up to two), default terms / validity / UOM /
-                warranty, and branding (logo, letterhead, footer, signature).
+                System Admins open <Term>Settings</Term> → <Term>Quotation settings</Term>:
+                company details, GST state, bank accounts (up to two), default terms /
+                validity / UOM / warranty, and branding (logo, letterhead, footer,
+                signature).
               </>,
               <>
                 Customer detail → <Term>Quotations</Term> tab lists quotes for that
@@ -821,7 +852,8 @@ function buildGuides(navigate) {
             tip="If PDF branding looks wrong, fix Letterhead & Branding in Settings before regenerating the PDF."
             links={[
               { to: "/super-admin/quotations/dashboard", label: "Dashboard" },
-              { to: "/super-admin/quotations/settings", label: "Settings" },
+              { to: "/super-admin/settings", label: "Settings" },
+              { to: "/super-admin/quotations/settings", label: "Quotation settings" },
             ]}
             onNavigate={navigate}
           />
@@ -840,8 +872,7 @@ function buildGuides(navigate) {
           intro="Manage who can administer the CRM, their level, and quotation permissions."
           steps={[
             <>
-              Open <Term>Super Admin</Term> / <Term>Administrators</Term> from Home
-              (System Admin tile).
+              Open Home → <Term>Super Admin</Term> (System Admin only).
             </>,
             <>
               <Term>Create Admin</Term> or edit an existing user: name, contact, active
@@ -852,8 +883,9 @@ function buildGuides(navigate) {
               export, and <Term>View only mode</Term>.
             </>,
             <>
-              Level 1 unlocks the Expenses home tile for approval work. Designation on the
-              profile can appear on quotation sign-off.
+              Level 1 / 2 / 3 is a label only (kept for later escalations). It does not
+              unlock Expenses or final approval. Designation on the profile can appear
+              on quotation sign-off.
             </>,
           ]}
           tip="Grant System Admin carefully — it unlocks Audit Trail, admin management, quotation settings, and delete capabilities."
@@ -949,8 +981,9 @@ function buildGuides(navigate) {
                 <Term>Tickets:</Term> Pending → Partial Done → Done.
               </>,
               <>
-                <Term>Expenses:</Term> Pending → Approved or Rejected (reject reason
-                required).
+                <Term>Expenses:</Term> Draft → Pending assignee (forward chain) →
+                System Admin final approve → Pending payment → Paid. System Admin
+                can pay or assign another admin for payment. Reject ends the claim.
               </>,
               <>
                 <Term>Quotations:</Term> Draft → Sent → Approved / Rejected / Expired /

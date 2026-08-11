@@ -26,6 +26,11 @@ const authRoutes = [
     component: lazy(() => import("@views/Auth/ChangePassword")),
     protected: true,
   },
+  {
+    path: "/auth/mfa",
+    component: lazy(() => import("@views/Auth/MfaSettings")),
+    protected: true,
+  },
 
   {
     path: "/auth/logout",

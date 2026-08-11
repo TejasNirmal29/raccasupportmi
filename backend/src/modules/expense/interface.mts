@@ -5,12 +5,68 @@ import type {
   ExpenseStatus,
   ActorType,
   ApprovalTakenFromType,
+  ExpenseQueryTarget,
+  ExpenseAttachmentKind,
+  ExpensePaymentMethod,
+  ExpenseAssignmentAction,
 } from "@prisma/client.ts";
 
-// ─── Core entity ──────────────────────────────────────────────────────────────
+export interface ExpenseStatusHistoryRow {
+  id: string;
+  fromStatus: ExpenseStatus | null;
+  toStatus: ExpenseStatus;
+  changedByUserId: string | null;
+  changedByTechId: string | null;
+  changedByName: string | null;
+  note: string | null;
+  createdAt: Date;
+}
+
+export interface ExpenseAssignmentEventRow {
+  id: string;
+  action: ExpenseAssignmentAction;
+  note: string | null;
+  actorUserId: string | null;
+  actorTechId: string | null;
+  actorName: string | null;
+  fromUserId: string | null;
+  fromTechId: string | null;
+  toUserId: string | null;
+  toTechId: string | null;
+  createdAt: Date;
+  toUser?: { id: string; name: string } | null;
+  toTech?: { id: string; fullName: string } | null;
+  fromUser?: { id: string; name: string } | null;
+  fromTech?: { id: string; fullName: string } | null;
+}
+
+export interface ExpenseCommentRow {
+  id: string;
+  userId: string | null;
+  techId: string | null;
+  authorName: string | null;
+  authorRole: string | null;
+  body: string;
+  createdAt: Date;
+  attachments?: ExpenseAttachmentRow[];
+}
+
+export interface ExpenseAttachmentRow {
+  id: string;
+  commentId: string | null;
+  kind: ExpenseAttachmentKind;
+  fileName: string;
+  filePath: string;
+  mimeType: string | null;
+  fileSize: number | null;
+  uploadedByUserId: string | null;
+  uploadedByTechId: string | null;
+  createdAt: Date;
+}
 
 export interface IExpenseReport {
   id: string;
+  expenseNo: string;
 
   category: ExpenseCategory;
   otherCategory: string | null;
@@ -19,20 +75,11 @@ export interface IExpenseReport {
   description: string | null;
   branchId: string;
 
-  // Logistics-only
   customerName: string | null;
   poNumber: string | null;
 
-  // Receipts — array of relative paths
   receiptUrl: string[];
 
-  // ── Pre-approval (Approval Taken From) ───────────────────────────────────
-  //
-  // Captures who verbally / physically approved the expense BEFORE submission.
-  // This is NOT the system final approver.
-  //
-  // ADMIN → approvalTakenFromId is set, approvalTakenFromName is null
-  // OTHER → approvalTakenFromName is set, approvalTakenFromId is null
   approvalTakenFromType: ApprovalTakenFromType;
   approvalTakenFromId: string | null;
   approvalTakenFromName: string | null;
@@ -42,31 +89,54 @@ export interface IExpenseReport {
     superAdminLevel: string;
   } | null;
 
-  // ── Final system approval ─────────────────────────────────────────────────
   status: ExpenseStatus;
+  queryTarget: ExpenseQueryTarget | null;
+  currentLevel: number;
   rejectionReason: string | null;
+
+  assigneeUserId: string | null;
+  assigneeTechId: string | null;
+  assigneeUser: { id: string; name: string; role: string } | null;
+  assigneeTech: { id: string; fullName: string; role: string } | null;
+
   approvedById: string | null;
   approvedByName: string | null;
   approvedAt: Date | null;
   approver: { id: string; name: string; superAdminLevel: string } | null;
 
-  // ── Submitter — exactly one set ───────────────────────────────────────────
+  paymentRef: string | null;
+  paidAt: Date | null;
+  paidAmount: number | null;
+  paymentMethod: ExpensePaymentMethod | null;
+  paymentNote: string | null;
+  paidById: string | null;
+  paidByName: string | null;
+
+  closedAt: Date | null;
+  closedById: string | null;
+  closedByName: string | null;
+  closeReason: string | null;
+
   submittedByUserId: string | null;
   submittedByTechId: string | null;
   submittedByActorName: string;
   submittedByActorType: ActorType;
   submitter:
-    | { id: string; name: string; role: string } // User
-    | { id: string; fullName: string; role: string } // Technician
+    | { id: string; name: string; role: string }
+    | { id: string; fullName: string; role: string }
     | null;
+
+  statusHistory?: ExpenseStatusHistoryRow[];
+  assignmentEvents?: ExpenseAssignmentEventRow[];
+  comments?: ExpenseCommentRow[];
+  attachments?: ExpenseAttachmentRow[];
 
   createdAt: Date;
   updatedAt: Date;
 }
 
-// ─── Repository data shapes ───────────────────────────────────────────────────
-
 export interface CreateExpenseData {
+  expenseNo?: string;
   category: ExpenseCategory;
   otherCategory?: string;
   spentAt: Date;
@@ -75,13 +145,17 @@ export interface CreateExpenseData {
   customerName?: string;
   poNumber?: string;
   receiptUrl: string[];
+  status?: ExpenseStatus;
+  currentLevel?: number;
+  queryTarget?: ExpenseQueryTarget | null;
 
-  // Pre-approval
   approvalTakenFromType: ApprovalTakenFromType;
-  approvalTakenFromId?: string; // set only when type = ADMIN
-  approvalTakenFromName?: string; // set only when type = OTHER
+  approvalTakenFromId?: string;
+  approvalTakenFromName?: string;
 
-  // Submitter
+  assigneeUserId?: string | null;
+  assigneeTechId?: string | null;
+
   submittedByActorName: string;
   submittedByActorType: ActorType;
   submittedByUserId?: string;
@@ -98,22 +172,66 @@ export interface UpdateExpenseData {
   customerName?: string | null;
   poNumber?: string | null;
   receiptUrl?: string[];
+  status?: ExpenseStatus;
+  currentLevel?: number;
+  queryTarget?: ExpenseQueryTarget | null;
+  rejectionReason?: string | null;
+  approvedById?: string | null;
+  approvedByName?: string | null;
+  approvedAt?: Date | null;
 
-  // Pre-approval — both optional on update; validated at service layer
+  assigneeUserId?: string | null;
+  assigneeTechId?: string | null;
+
+  paymentRef?: string | null;
+  paidAt?: Date | null;
+  paidAmount?: number | null;
+  paymentMethod?: ExpensePaymentMethod | null;
+  paymentNote?: string | null;
+  paidById?: string | null;
+  paidByName?: string | null;
+
+  closedAt?: Date | null;
+  closedById?: string | null;
+  closedByName?: string | null;
+  closeReason?: string | null;
+
   approvalTakenFromType?: ApprovalTakenFromType;
   approvalTakenFromId?: string | null;
   approvalTakenFromName?: string | null;
 }
 
 export interface ApproveExpenseData {
-  status: "APPROVED" | "REJECTED";
-  rejectionReason?: string;
-  approvedById: string;
-  approvedByName: string;
-  approvedAt: Date;
+  status: ExpenseStatus;
+  rejectionReason?: string | null;
+  queryTarget?: ExpenseQueryTarget | null;
+  currentLevel?: number;
+  approvedById?: string | null;
+  approvedByName?: string | null;
+  approvedAt?: Date | null;
+  assigneeUserId?: string | null;
+  assigneeTechId?: string | null;
+  paymentRef?: string | null;
+  paidAt?: Date | null;
+  paidAmount?: number | null;
+  paymentMethod?: ExpensePaymentMethod | null;
+  paymentNote?: string | null;
+  paidById?: string | null;
+  paidByName?: string | null;
+  closedAt?: Date | null;
+  closedById?: string | null;
+  closedByName?: string | null;
+  closeReason?: string | null;
 }
 
-// ─── Filters ─────────────────────────────────────────────────────────────────
+export interface ExpensePendingClause {
+  status: ExpenseStatus | ExpenseStatus[];
+  queryTarget?: ExpenseQueryTarget;
+  approvalTakenFromId?: string | null;
+  branchId?: string | { in: string[] };
+  assigneeUserId?: string | null;
+  assigneeTechId?: string | null;
+}
 
 export interface ExpenseFilters {
   page: number;
@@ -128,16 +246,13 @@ export interface ExpenseFilters {
   dateTo?: Date;
   search?: string;
   branchId?: string | { in: string[] };
+  pendingClauses?: ExpensePendingClause[];
 }
-
-// ─── Paginated result ─────────────────────────────────────────────────────────
 
 export interface PaginatedExpenses {
   data: IExpenseReport[];
   meta: { total: number; page: number; limit: number; totalPages: number };
 }
-
-// ─── Approval option (Level-1 admin dropdown) ─────────────────────────────────
 
 export interface ApprovalAdminOption {
   id: string;
@@ -146,11 +261,19 @@ export interface ApprovalAdminOption {
   superAdminLevel: string;
 }
 
-// ─── Repository contract ──────────────────────────────────────────────────────
+export interface ExpenseAssigneeOption {
+  id: string;
+  name: string;
+  email: string | null;
+  type: "USER" | "TECHNICIAN";
+  label: string;
+  isSystemAdmin?: boolean;
+  orgRoleCode?: string | null;
+}
 
 export interface IExpenseRepository {
   findAll(filters: ExpenseFilters): Promise<PaginatedExpenses>;
-  findById(id: string): Promise<IExpenseReport | null>;
+  findById(id: string, detail?: boolean): Promise<IExpenseReport | null>;
   findMyExpenses(
     actorId: string,
     actorType: "USER" | "TECHNICIAN",
@@ -161,4 +284,8 @@ export interface IExpenseRepository {
   approve(id: string, data: ApproveExpenseData): Promise<IExpenseReport>;
   hardDelete(id: string): Promise<void>;
   findApprovalAdminOptions(): Promise<ApprovalAdminOption[]>;
+  searchAssigneeOptions(
+    q: string | undefined,
+    limit: number,
+  ): Promise<ExpenseAssigneeOption[]>;
 }

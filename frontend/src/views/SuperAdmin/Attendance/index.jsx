@@ -17,7 +17,9 @@ import {
 import {
   ClearOutlined,
   EditOutlined,
+  EnvironmentOutlined,
   SearchOutlined,
+  UploadOutlined,
   UserOutlined,
 } from "@ant-design/icons";
 import { useDebounce } from "use-debounce";
@@ -27,7 +29,10 @@ import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import DataTable from "@components/DataTable";
 import FilterBar from "@components/FilterBar";
+import PageActionBar from "@components/PageActionBar";
+import BulkImportModal from "@components/BulkImportModal";
 import { PageEmpty } from "@components/PageStates";
+import { mapsUrl } from "@utils/geolocation";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import { useBranch } from "@contexts/BranchContext";
@@ -60,6 +65,7 @@ export default function AttendanceList() {
   const [status, setStatus] = useState(undefined);
   const [technicianId, setTechnicianId] = useState(undefined);
   const [editRow, setEditRow] = useState(null);
+  const [bulkOpen, setBulkOpen] = useState(false);
   const [form] = Form.useForm();
 
   const { data: techOptionsRes } = useGetTechnicianOptionsQuery(
@@ -112,7 +118,7 @@ export default function AttendanceList() {
     ],
   );
 
-  const { data: response, isFetching } = useGetAttendanceQuery(params, {
+  const { data: response, isFetching, refetch } = useGetAttendanceQuery(params, {
     skip: !hydrated || branchQueryParam === undefined || membershipError,
   });
 
@@ -141,33 +147,41 @@ export default function AttendanceList() {
     });
   };
 
-  const combineOnDate = (baseDate, timeValue) => {
-    if (!timeValue) return null;
-    return baseDate
-      .hour(timeValue.hour())
-      .minute(timeValue.minute())
-      .second(0)
-      .millisecond(0);
-  };
-
   const handleSave = async () => {
     try {
       const values = await form.validateFields();
       if (!editRow || !values.clockIn) return;
 
-      const baseDate = editRow.date ? dayjs(editRow.date) : dayjs();
-      let clockIn = combineOnDate(baseDate, values.clockIn);
-      let clockOut = combineOnDate(baseDate, values.clockOut);
+      // Attendance date is YYYY-MM-DD (UTC midnight from API) — don't use local dayjs.
+      const ymd = editRow.date
+        ? String(editRow.date).slice(0, 10)
+        : new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Asia/Kolkata",
+          }).format(new Date());
+      const pad = (n) => String(n).padStart(2, "0");
+      const toIstIso = (timeValue) => {
+        if (!timeValue) return null;
+        return new Date(
+          `${ymd}T${pad(timeValue.hour())}:${pad(timeValue.minute())}:00+05:30`,
+        ).toISOString();
+      };
 
-      // Overnight: if out is before in, push out to next calendar day
-      if (clockOut && clockOut.isBefore(clockIn)) {
-        clockOut = clockOut.add(1, "day");
+      let clockInIso = toIstIso(values.clockIn);
+      let clockOutIso = toIstIso(values.clockOut);
+
+      if (clockInIso && clockOutIso) {
+        const inMs = new Date(clockInIso).getTime();
+        let outMs = new Date(clockOutIso).getTime();
+        if (outMs < inMs) {
+          outMs += 24 * 60 * 60 * 1000;
+          clockOutIso = new Date(outMs).toISOString();
+        }
       }
 
       await updateAttendance({
         id: editRow.id,
-        clockIn: clockIn.toISOString(),
-        clockOut: clockOut ? clockOut.toISOString() : null,
+        clockIn: clockInIso,
+        clockOut: clockOutIso,
       }).unwrap();
 
       notify("success", { message: "Attendance updated" });
@@ -222,11 +236,53 @@ export default function AttendanceList() {
       render: (v) => (v ? dayjs(v).format("HH:mm") : "—"),
     },
     {
+      title: "In location",
+      key: "clockInLocation",
+      width: 100,
+      render: (_, row) => {
+        const loc = row.clockInLocation;
+        if (!loc) return "—";
+        const href = mapsUrl(loc.latitude, loc.longitude);
+        return (
+          <Tooltip
+            title={`${loc.latitude.toFixed(5)}, ${loc.longitude.toFixed(5)}${
+              loc.accuracy != null ? ` · ±${Math.round(loc.accuracy)}m` : ""
+            }`}
+          >
+            <a href={href} target="_blank" rel="noreferrer">
+              <EnvironmentOutlined /> Map
+            </a>
+          </Tooltip>
+        );
+      },
+    },
+    {
       title: "Clock Out",
       dataIndex: "clockOut",
       key: "clockOut",
       width: 110,
       render: (v) => (v ? dayjs(v).format("HH:mm") : "—"),
+    },
+    {
+      title: "Out location",
+      key: "clockOutLocation",
+      width: 100,
+      render: (_, row) => {
+        const loc = row.clockOutLocation;
+        if (!loc) return "—";
+        const href = mapsUrl(loc.latitude, loc.longitude);
+        return (
+          <Tooltip
+            title={`${loc.latitude.toFixed(5)}, ${loc.longitude.toFixed(5)}${
+              loc.accuracy != null ? ` · ±${Math.round(loc.accuracy)}m` : ""
+            }`}
+          >
+            <a href={href} target="_blank" rel="noreferrer">
+              <EnvironmentOutlined /> Map
+            </a>
+          </Tooltip>
+        );
+      },
     },
     {
       title: "Hours",
@@ -277,6 +333,18 @@ export default function AttendanceList() {
         subtitle="Branch-wise technician clock-in / clock-out"
         roleTag="HR"
         backPath="/super-admin/home"
+        extra={
+          canEdit ? (
+            <PageActionBar>
+              <Button
+                icon={<UploadOutlined />}
+                onClick={() => setBulkOpen(true)}
+              >
+                Bulk upload
+              </Button>
+            </PageActionBar>
+          ) : null
+        }
       >
         {membershipError ? (
           <PageEmpty
@@ -421,6 +489,25 @@ export default function AttendanceList() {
           </Form>
         </Modal>
       </PageShell>
+
+      <BulkImportModal
+        open={bulkOpen}
+        onClose={() => setBulkOpen(false)}
+        title="Bulk upload attendance"
+        templateUrl="/reports/attendance/template"
+        uploadUrl="/reports/attendance/upload"
+        templateFilename="attendance-bulk-template.xlsx"
+        entityLabel="attendance rows"
+        accent="#701a40"
+        requiredFields={["techId", "date", "clockIn"]}
+        optionalFields={["clockOut"]}
+        tips={[
+          "Fill only tab 1_Fill_Attendance. Use Employee IDs from tab 2_Technicians.",
+          "date = YYYY-MM-DD · clockIn/clockOut = HH:mm (India time).",
+          "Same techId + date again updates that day. Blank clockOut = still open.",
+        ]}
+        onSuccess={() => refetch()}
+      />
     </AppLayout>
   );
 }

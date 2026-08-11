@@ -57,6 +57,21 @@ export type User = Prisma.UserModel
  */
 export type Technician = Prisma.TechnicianModel
 /**
+ * Model HrFormLink
+ * 
+ */
+export type HrFormLink = Prisma.HrFormLinkModel
+/**
+ * Model HrFormSubmission
+ * 
+ */
+export type HrFormSubmission = Prisma.HrFormSubmissionModel
+/**
+ * Model HrFormAttachment
+ * 
+ */
+export type HrFormAttachment = Prisma.HrFormAttachmentModel
+/**
  * Model Branch
  * 
  */
@@ -151,6 +166,26 @@ export type TechNotification = Prisma.TechNotificationModel
  * 
  */
 export type ExpenseReport = Prisma.ExpenseReportModel
+/**
+ * Model ExpenseAssignmentEvent
+ * 
+ */
+export type ExpenseAssignmentEvent = Prisma.ExpenseAssignmentEventModel
+/**
+ * Model ExpenseStatusHistory
+ * 
+ */
+export type ExpenseStatusHistory = Prisma.ExpenseStatusHistoryModel
+/**
+ * Model ExpenseComment
+ * 
+ */
+export type ExpenseComment = Prisma.ExpenseCommentModel
+/**
+ * Model ExpenseAttachment
+ * 
+ */
+export type ExpenseAttachment = Prisma.ExpenseAttachmentModel
 /**
  * Model Quotation
  * 

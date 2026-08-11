@@ -6,55 +6,40 @@ import {
   Typography,
   Tag,
   Space,
-  Button,
   Flex,
   Avatar,
   Card,
-  Spin,
-  Result,
   Alert,
+  Button,
 } from "antd";
 import {
-  ArrowLeftOutlined,
   UserOutlined,
-  CheckCircleOutlined,
-  CloseCircleOutlined,
-  ClockCircleOutlined,
-  FileImageOutlined,
   SolutionOutlined,
   FileProtectOutlined,
   DollarOutlined,
   CalendarOutlined,
   AuditOutlined,
+  EditOutlined,
 } from "@ant-design/icons";
 import { useParams, useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
-import GstDownloadButton from "@components/GstDownloadButton";
+import PageActionBar from "@components/PageActionBar";
+import { PageLoading, PageEmpty } from "@components/PageStates";
 import { useGetExpenseQuery } from "@redux/api/expenseApi";
-import { useNotifier } from "@components/NotificationProvider";
+import ExpenseWorkflowPanel, {
+  ExpenseWorkflowActions,
+} from "@components/ExpenseWorkflowPanel";
+import { ExpenseStatusTag, canEditExpense, normalizeExpenseStatus } from "@constants/expenseWorkflow";
+import {
+  EXPENSE_CATEGORY_MAP,
+  formatExpenseDate,
+  formatExpenseINR,
+} from "@constants/expenseCategories";
 
 const { Text, Paragraph } = Typography;
 const BRAND = "#0f766e";
-
-const CATEGORY_MAP = {
-  LOGISTICS: { label: "Logistics", color: "geekblue" },
-  STATIONARY: { label: "Office Stationary", color: "purple" },
-  TRAVEL: { label: "Travel", color: "cyan" },
-  FOOD: { label: "Food / Meals", color: "orange" },
-  STAY: { label: "Stay", color: "gold" },
-  OTHER: { label: "Other", color: "default" },
-};
-
-const STATUS_CONFIG = {
-  PENDING: { color: "orange", label: "Pending", icon: <ClockCircleOutlined /> },
-  APPROVED: {
-    color: "green",
-    label: "Approved",
-    icon: <CheckCircleOutlined />,
-  },
-  REJECTED: { color: "red", label: "Rejected", icon: <CloseCircleOutlined /> },
-};
 
 function KV({ label, value }) {
   return (
@@ -108,65 +93,67 @@ function SCard({ title, icon, children, extra, style }) {
   );
 }
 
-function formatINR(amount) {
-  return `₹${Number(amount).toLocaleString("en-IN", { minimumFractionDigits: 2 })}`;
-}
-
-function formatDate(d) {
-  if (!d) return "—";
-  return new Date(d).toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
 export default function TechnicianExpenseView() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const notify = useNotifier();
+  const user = useSelector((s) => s.auth?.user);
 
-  const { data: expense, isLoading, isError } = useGetExpenseQuery(id);
+  const { data: expense, isLoading, isError } = useGetExpenseQuery(id, {
+    refetchOnMountOrArgChange: true,
+  });
 
-  if (isLoading) return <Spin fullscreen tip="Loading expense…" />;
+  if (isLoading) {
+    return (
+      <AppLayout>
+        <PageShell
+          title="Expense"
+          subtitle="Loading…"
+          backPath="/technician/expenses"
+        >
+          <PageLoading tip="Loading expense…" />
+        </PageShell>
+      </AppLayout>
+    );
+  }
   if (isError || !expense) {
     return (
       <AppLayout>
-        <Result
-          status="404"
-          title="Expense Not Found"
-          extra={
-            <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)}>
-              Go Back
-            </Button>
-          }
-        />
+        <PageShell
+          title="Expense"
+          subtitle="Not found"
+          backPath="/technician/expenses"
+        >
+          <PageEmpty
+            title="Expense not found"
+            description="This expense could not be loaded."
+            actionLabel="Back to list"
+            onAction={() => navigate("/technician/expenses")}
+          />
+        </PageShell>
       </AppLayout>
     );
   }
 
-  const catCfg = CATEGORY_MAP[expense.category] ?? {
+  const catCfg = EXPENSE_CATEGORY_MAP[expense.category] ?? {
     label: expense.category,
     color: "default",
   };
-  const statusCfg = STATUS_CONFIG[expense.status] ?? STATUS_CONFIG.PENDING;
-  const isRejected = expense.status === "REJECTED";
-  const isApproved = expense.status === "APPROVED";
-
-  // receiptUrl is String[] on the schema — normalise just in case
-  const receiptFiles = Array.isArray(expense.receiptUrl)
-    ? expense.receiptUrl
-    : expense.receiptUrl
-      ? [expense.receiptUrl]
-      : [];
+  const status = normalizeExpenseStatus(expense.status);
+  const isRejected = status === "REJECTED";
+  const isApproved =
+    status === "PENDING_PAYMENT" || status === "PAID";
+  const showEdit = canEditExpense(expense, user);
 
   return (
     <AppLayout>
       <PageShell
         title={
           <Flex align="center" gap={12}>
+            <span style={{ fontSize: 16, fontWeight: 700, color: BRAND }}>
+              {expense.expenseNo || "Expense"}
+            </span>
             <span style={{ fontSize: 18, fontWeight: 700, color: BRAND }}>
-              {formatINR(expense.amount)}
+              {formatExpenseINR(expense.amount)}
             </span>
             <Tag
               color={catCfg.color}
@@ -178,22 +165,30 @@ export default function TechnicianExpenseView() {
         }
         subtitle={
           <Flex align="center" gap={8} wrap="wrap" style={{ marginTop: 4 }}>
-            <Tag
-              color={statusCfg.color}
-              icon={statusCfg.icon}
-              style={{ borderRadius: 20, fontWeight: 600, fontSize: 12 }}
-            >
-              {statusCfg.label}
-            </Tag>
+            <ExpenseStatusTag status={expense.status} />
             <Text type="secondary" style={{ fontSize: 12 }}>
               <CalendarOutlined style={{ marginRight: 4 }} />
-              Spent on {formatDate(expense.spentAt)}
+              Spent on {formatExpenseDate(expense.spentAt)}
             </Text>
           </Flex>
         }
         backPath="/technician/expenses"
+        extra={
+          <PageActionBar>
+            {showEdit && (
+              <Button
+                icon={<EditOutlined />}
+                onClick={() =>
+                  navigate(`/technician/expenses/${expense.id}/edit`)
+                }
+              >
+                Edit
+              </Button>
+            )}
+            <ExpenseWorkflowActions expense={expense} brand={BRAND} />
+          </PageActionBar>
+        }
       >
-        {/* Rejection alert */}
         {isRejected && expense.rejectionReason && (
           <Alert
             type="error"
@@ -233,12 +228,12 @@ export default function TechnicianExpenseView() {
                     label="Amount"
                     value={
                       <Text strong style={{ color: BRAND, fontSize: 15 }}>
-                        {formatINR(expense.amount)}
+                        {formatExpenseINR(expense.amount)}
                       </Text>
                     }
                   />
-                  <KV label="Date Spent" value={formatDate(expense.spentAt)} />
-                  <KV label="Submitted" value={formatDate(expense.createdAt)} />
+                  <KV label="Date Spent" value={formatExpenseDate(expense.spentAt)} />
+                  <KV label="Submitted" value={formatExpenseDate(expense.createdAt)} />
                 </div>
                 {expense.description && (
                   <div
@@ -287,28 +282,7 @@ export default function TechnicianExpenseView() {
                   </SCard>
                 )}
 
-              {/* Receipts */}
-              <SCard
-                icon={<FileImageOutlined />}
-                title={`Receipts (${receiptFiles.length})`}
-              >
-                {receiptFiles.length > 0 ? (
-                  <Flex gap={10} wrap="wrap" style={{ paddingTop: 8 }}>
-                    {receiptFiles.map((url, i) => (
-                      <GstDownloadButton
-                        key={i}
-                        storedPath={url}
-                        type="receipt"
-                        notify={notify}
-                      />
-                    ))}
-                  </Flex>
-                ) : (
-                  <Text type="secondary" style={{ fontSize: 12 }}>
-                    No receipt uploaded for this expense.
-                  </Text>
-                )}
-              </SCard>
+              <ExpenseWorkflowPanel expense={expense} brand={BRAND} />
             </Space>
           </Col>
 
@@ -359,20 +333,12 @@ export default function TechnicianExpenseView() {
                   <div style={{ padding: "8px 0" }}>
                     <KV
                       label="Decision"
-                      value={
-                        <Tag
-                          color={statusCfg.color}
-                          icon={statusCfg.icon}
-                          style={{ borderRadius: 20, fontSize: 11, margin: 0 }}
-                        >
-                          {statusCfg.label}
-                        </Tag>
-                      }
+                      value={<ExpenseStatusTag status={expense.status} />}
                     />
                     <KV label="Reviewed By" value={expense.approvedByName} />
                     <KV
                       label="Reviewed On"
-                      value={formatDate(expense.approvedAt)}
+                      value={formatExpenseDate(expense.approvedAt)}
                     />
                     {isRejected && expense.rejectionReason && (
                       <KV label="Reason" value={expense.rejectionReason} />

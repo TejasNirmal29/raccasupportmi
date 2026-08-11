@@ -380,21 +380,21 @@ export default function CustomerPoCreateEdit() {
                 </Col>
               )}
               {!isEdit && (
-                <Col xs={24} md={12}>
-                  <Form.Item
-                    name="file"
-                    label="PO Document"
-                    valuePropName="fileList"
-                    getValueFromEvent={(e) =>
-                      Array.isArray(e) ? e : e?.fileList?.slice(-1)
-                    }
+              <Col xs={24} md={12}>
+                <Form.Item
+                  name="file"
+                  label="PO Document"
+                  valuePropName="fileList"
+                  getValueFromEvent={(e) =>
+                    Array.isArray(e) ? e : e?.fileList?.slice(-1)
+                  }
                     extra="PDF or image of the customer PO. Uploaded with the record on save."
-                  >
-                    <Upload beforeUpload={() => false} maxCount={1}>
-                      <Button icon={<UploadOutlined />}>Select file</Button>
-                    </Upload>
-                  </Form.Item>
-                </Col>
+                >
+                  <Upload beforeUpload={() => false} maxCount={1}>
+                    <Button icon={<UploadOutlined />}>Select file</Button>
+                  </Upload>
+                </Form.Item>
+              </Col>
               )}
               {isEdit && po?.fileName && (
                 <Col xs={24} md={12}>

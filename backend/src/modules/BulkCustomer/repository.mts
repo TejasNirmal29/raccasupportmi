@@ -20,7 +20,6 @@ export interface BulkInsertResult {
   failed: BulkRowDbError[];
 }
 
-// ─── CustomerType batch resolver ─────────────────────────────────────────────
 export async function resolveCustomerTypes(
   typeIds: string[],
 ): Promise<Map<string, boolean>> {
@@ -32,18 +31,49 @@ export async function resolveCustomerTypes(
   return new Map(types.map((t) => [t.id, t.allowsProductCategory]));
 }
 
-// ─── Duplicate pre-flight ─────────────────────────────────────────────────────
-//
-// No duplicate checks at all — pocPhone, pocEmail, and gstNumber are all
-// allowed to repeat across customers. Returns an empty map always.
-//
+/** Case-insensitive name → id maps for spreadsheet import. */
+export async function loadCategoryAndTypeNameMaps(): Promise<{
+  categories: Map<string, string>;
+  types: Map<string, { id: string; allowsProductCategory: boolean }>;
+  categoryNames: string[];
+  typeNames: string[];
+}> {
+  const [cats, types] = await Promise.all([
+    prisma.customerCategory.findMany({
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+    }),
+    prisma.customerType.findMany({
+      where: { isActive: true },
+      select: { id: true, name: true, allowsProductCategory: true },
+      orderBy: { name: "asc" },
+    }),
+  ]);
+
+  const categories = new Map(
+    cats.map((c) => [c.name.trim().toLowerCase(), c.id]),
+  );
+  const typeMap = new Map(
+    types.map((t) => [
+      t.name.trim().toLowerCase(),
+      { id: t.id, allowsProductCategory: t.allowsProductCategory },
+    ]),
+  );
+
+  return {
+    categories,
+    types: typeMap,
+    categoryNames: cats.map((c) => c.name),
+    typeNames: types.map((t) => t.name),
+  };
+}
+
 export async function detectDuplicates(
   _rows: Array<{ index: number; data: BulkCustomerRowType }>,
 ): Promise<Map<number, string>> {
   return new Map();
 }
 
-// ─── Range-reserve ID counter ─────────────────────────────────────────────────
 async function reserveCustomerIds(count: number): Promise<number> {
   const counter = await prisma.idCounter.upsert({
     where: { prefix: "CUS" },
@@ -57,7 +87,6 @@ function formatCustomerId(n: number): string {
   return `CUS-${String(n).padStart(4, "0")}`;
 }
 
-// ─── Chunk insert ─────────────────────────────────────────────────────────────
 const CHUNK_SIZE = 50;
 
 export async function bulkInsertCustomers(

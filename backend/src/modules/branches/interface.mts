@@ -60,4 +60,6 @@ export interface MeBranchesResult {
   primaryBranchId: string | null;
   defaultBranchId: string | null;
   canViewAll: boolean;
+  /** Concrete memberships — not expanded when canViewAll is true. */
+  membershipBranchIds: string[];
 }

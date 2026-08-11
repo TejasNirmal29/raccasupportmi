@@ -24,6 +24,9 @@ import type {
 } from "./interface.mts";
 import type {
   LoginDtoType,
+  ClockInDtoType,
+  ClockOutDtoType,
+  ClockLocationDtoType,
   ForgotPasswordDtoType,
   ResetPasswordDtoType,
   ChangePasswordDtoType,
@@ -59,7 +62,7 @@ class AuthService {
   // no-op and we reflect the current state in `clockedIn`.
 
   async clockInTechnician(
-    dto: LoginDtoType,
+    dto: ClockInDtoType,
     ip?: string,
   ): Promise<TechnicianLoginResponse> {
     const tech = await authRepository.findTechnicianByEmail(dto.email);
@@ -82,16 +85,27 @@ class AuthService {
       );
     }
 
-    return this.completeTechnicianClockInAfterMfa(tech, ip);
+    return this.completeTechnicianClockInAfterMfa(tech, ip, dto.location);
   }
 
   async completeTechnicianClockInAfterMfa(
     tech: ITechnicianAuthUserWithPassword,
     ip?: string,
+    location?: ClockLocationDtoType,
   ): Promise<TechnicianLoginResult> {
-    await authRepository.upsertTodayClockLog(tech.id);
+    if (!location) {
+      throw new AppError(
+        "Location is required to clock in. Enable GPS and try again.",
+        400,
+      );
+    }
 
-    const openLog = await authRepository.findOpenClockLogForToday(tech.id);
+    const clockLog = await authRepository.upsertTodayClockLog(
+      tech.id,
+      location,
+    );
+
+    const openLog = await authRepository.findOpenClockLog(tech.id);
     const clockedIn = !!openLog;
 
     const tokenVersion = await authRepository.incrementTechnicianTokenVersion(
@@ -106,7 +120,7 @@ class AuthService {
       tokenVersion,
     });
 
-    if (clockedIn) {
+    if (clockLog.created) {
       void AuditService.log({
         action: AuditAction.CLOCK_IN,
         entityType: "Technician",
@@ -114,7 +128,28 @@ class AuthService {
         actorName: tech.fullName,
         actorType: ActorType.TECHNICIAN,
         performedByTechId: tech.id,
-        detail: { portal: "TECHNICIAN_KIOSK", tokenVersion },
+        detail: {
+          portal: "TECHNICIAN_KIOSK",
+          tokenVersion,
+          latitude: location.latitude,
+          longitude: location.longitude,
+          accuracy: location.accuracy ?? null,
+        },
+        ipAddress: ip,
+      }).catch(console.error);
+    } else if (clockedIn) {
+      void AuditService.log({
+        action: AuditAction.LOGIN,
+        entityType: "Technician",
+        entityId: tech.id,
+        actorName: tech.fullName,
+        actorType: ActorType.TECHNICIAN,
+        performedByTechId: tech.id,
+        detail: {
+          portal: "TECHNICIAN_KIOSK",
+          note: "already_clocked_in_today",
+          tokenVersion,
+        },
         ipAddress: ip,
       }).catch(console.error);
     } else {
@@ -308,7 +343,7 @@ class AuthService {
     tech: ITechnicianAuthUserWithPassword,
     ip?: string,
   ): Promise<TechnicianLoginResult> {
-    const openLog = await authRepository.findOpenClockLogForToday(tech.id);
+    const openLog = await authRepository.findOpenClockLog(tech.id);
     const clockedIn = !!openLog;
 
     const tokenVersion = await authRepository.incrementTechnicianTokenVersion(
@@ -330,7 +365,11 @@ class AuthService {
       actorName: tech.fullName,
       actorType: ActorType.TECHNICIAN,
       performedByTechId: tech.id,
-      detail: { portal: "TECHNICIAN_APP", tokenVersion },
+      detail: {
+        portal: "TECHNICIAN_APP",
+        note: clockedIn ? "login_while_clocked_in" : "login_not_clocked_in",
+        tokenVersion,
+      },
       ipAddress: ip,
     }).catch(console.error);
 
@@ -423,7 +462,13 @@ class AuthService {
     );
 
     if (challenge.intent === "clock_in") {
-      return this.completeTechnicianClockInAfterMfa(tech, ip);
+      if (!dto.location) {
+        throw new AppError(
+          "Location is required to clock in. Enable GPS and try again.",
+          400,
+        );
+      }
+      return this.completeTechnicianClockInAfterMfa(tech, ip, dto.location);
     }
     return this.completeTechnicianLoginAfterMfa(tech, ip);
   }
@@ -433,13 +478,17 @@ class AuthService {
   async clockOutTechnician(
     technicianId: string,
     actor: JWTPayload,
+    dto: ClockOutDtoType,
     ip?: string,
   ): Promise<ClockOutResult> {
-    const openLog = await authRepository.findOpenClockLogForToday(technicianId);
+    const openLog = await authRepository.findOpenClockLog(technicianId);
     if (!openLog)
-      throw new AppError("No active clock-in session found for today", 400);
+      throw new AppError("No active clock-in session found", 400);
 
-    const { clockIn, clockOut } = await authRepository.setClockOut(openLog.id);
+    const { clockIn, clockOut } = await authRepository.setClockOut(
+      openLog.id,
+      dto.location,
+    );
     const hoursWorked =
       Math.round(((clockOut.getTime() - clockIn.getTime()) / 3_600_000) * 100) /
       100;
@@ -451,7 +500,14 @@ class AuthService {
       actorName: actor.name,
       actorType: ActorType.TECHNICIAN,
       performedByTechId: technicianId,
-      detail: { clockIn, clockOut, hoursWorked },
+      detail: {
+        clockIn,
+        clockOut,
+        hoursWorked,
+        latitude: dto.location.latitude,
+        longitude: dto.location.longitude,
+        accuracy: dto.location.accuracy ?? null,
+      },
       ipAddress: ip,
     }).catch(console.error);
 
