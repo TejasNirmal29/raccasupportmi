@@ -38,7 +38,7 @@ import {
 
 const { Text, Paragraph } = Typography;
 
-const AuditTrailPage = () => {
+const AuditTrailPage = ({ embedded = false }) => {
   const navigate = useNavigate();
   const { can, isSystemAdmin } = useModulePermission();
   const canViewAudit = can(MODULE.AUDIT, "view") || isSystemAdmin;
@@ -308,32 +308,30 @@ const AuditTrailPage = () => {
   );
 
   if (!canViewAudit) {
+    const denied = (
+      <Card>
+        <Text type="secondary">
+          Access restricted. Ask an administrator to grant the Audit module.
+        </Text>
+      </Card>
+    );
+    if (embedded) return denied;
     return (
       <AppLayout>
         <PageShell
           title="Audit"
           subtitle="Requires Audit view permission"
           roleTag="Super Admin"
-          backPath="/super-admin/home"
+          backPath="/super-admin/settings?module=audit"
         >
-          <Card>
-            <Text type="secondary">
-              Access restricted. Ask an administrator to grant the Audit module.
-            </Text>
-          </Card>
+          {denied}
         </PageShell>
       </AppLayout>
     );
   }
 
-  return (
-    <AppLayout>
-      <PageShell
-        title="Audit"
-        subtitle="Append-only action history for the platform"
-        roleTag="Super Admin"
-        backPath="/super-admin/home"
-      >
+  const body = (
+    <>
         <FilterBar
           extra={
             hasFilters ? (
@@ -428,6 +426,20 @@ const AuditTrailPage = () => {
             }}
           />
         </Card>
+    </>
+  );
+
+  if (embedded) return body;
+
+  return (
+    <AppLayout>
+      <PageShell
+        title="Audit"
+        subtitle="Append-only action history for the platform"
+        roleTag="Super Admin"
+        backPath="/super-admin/settings?module=audit"
+      >
+        {body}
       </PageShell>
     </AppLayout>
   );

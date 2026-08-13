@@ -168,7 +168,7 @@ export default function CustomerPoDetail() {
         try {
           await deletePo(id).unwrap();
           notify("success", { message: "Customer PO deleted" });
-          navigate("/super-admin/customer-pos");
+          navigate("/super-admin/purchase-orders?tab=customer");
         } catch (err) {
           notify("error", {
             message: "Delete failed",
@@ -186,7 +186,7 @@ export default function CustomerPoDetail() {
           title="Customer PO"
           subtitle="Loading…"
           roleTag="Sales"
-          backPath="/super-admin/customer-pos"
+          backPath="/super-admin/purchase-orders?tab=customer"
         >
           <PageLoading tip="Loading customer PO…" />
         </PageShell>
@@ -201,7 +201,7 @@ export default function CustomerPoDetail() {
           title="Customer PO"
           subtitle="Not found"
           roleTag="Sales"
-          backPath="/super-admin/customer-pos"
+          backPath="/super-admin/purchase-orders?tab=customer"
         >
           <PageEmpty
             title="Customer PO not found"
@@ -210,7 +210,7 @@ export default function CustomerPoDetail() {
               "This customer purchase order could not be loaded."
             }
             actionLabel="Back to list"
-            onAction={() => navigate("/super-admin/customer-pos")}
+            onAction={() => navigate("/super-admin/purchase-orders?tab=customer")}
           />
         </PageShell>
       </AppLayout>
@@ -226,7 +226,7 @@ export default function CustomerPoDetail() {
         title={po.poNumber}
         subtitle={customerLabel}
         roleTag="Sales"
-        backPath="/super-admin/customer-pos"
+        backPath="/super-admin/purchase-orders?tab=customer"
         extra={
           <PageActionBar>
             {canEdit && (

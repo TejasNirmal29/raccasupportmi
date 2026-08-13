@@ -300,11 +300,83 @@ function RolesTable({ audience, isSystemAdmin, navigate }) {
   );
 }
 
-export default function OrgRolesList() {
+export default function OrgRolesList({ embedded = false }) {
   const navigate = useNavigate();
   const { user } = useSelector((s) => s.auth);
   const isSystemAdmin = Boolean(user?.isSystemAdmin);
   const [tab, setTab] = useState("admin");
+
+  const body = (
+    <>
+      <Alert
+        type="info"
+        showIcon
+        style={{ marginBottom: 16, borderRadius: 10 }}
+        message="How to give someone access"
+        description={
+          <span>
+            Permissions follow the org chart:{" "}
+            <strong>Admin roles</strong> for office modules (Service, Sales,
+            Procurement, Logistics, HR, Set-Up…).{" "}
+            <strong>Technician roles</strong> use matching{" "}
+            <em>(Field)</em> grants and stay <strong>self-scoped</strong>.
+            General Set-Up is for Site Supervisor / Branch Head / Dept Head /
+            Super Admin. Audit is Super Admin + Site Supervisor + Branch Head
+            only. <strong>All deletions = System Admin only</strong>. After
+            changing the chart seed, use “Reset to chart” on a system role.
+          </span>
+        }
+      />
+
+      <Tabs
+        activeKey={tab}
+        onChange={setTab}
+        items={[
+          {
+            key: "admin",
+            label: (
+              <span>
+                <UserOutlined /> Admin roles
+              </span>
+            ),
+            children: (
+              <RolesTable
+                audience="ADMIN"
+                isSystemAdmin={isSystemAdmin}
+                navigate={navigate}
+              />
+            ),
+          },
+          {
+            key: "technician",
+            label: (
+              <span>
+                <ToolOutlined /> Technician roles
+              </span>
+            ),
+            children: (
+              <RolesTable
+                audience="TECHNICIAN"
+                isSystemAdmin={isSystemAdmin}
+                navigate={navigate}
+              />
+            ),
+          },
+          {
+            key: "assign",
+            label: (
+              <span>
+                <TeamOutlined /> Assign access
+              </span>
+            ),
+            children: <AssignmentsPanel />,
+          },
+        ]}
+      />
+    </>
+  );
+
+  if (embedded) return body;
 
   return (
     <AppLayout>
@@ -314,71 +386,7 @@ export default function OrgRolesList() {
         roleTag="Setup"
         backPath="/super-admin/home"
       >
-        <Alert
-          type="info"
-          showIcon
-          style={{ marginBottom: 16, borderRadius: 10 }}
-          message="How to give someone access"
-          description={
-            <span>
-              Permissions follow the org chart:{" "}
-              <strong>Admin roles</strong> for office modules (Service, Sales,
-              Procurement, Logistics, HR, Set-Up…).{" "}
-              <strong>Technician roles</strong> use matching{" "}
-              <em>(Field)</em> grants and stay <strong>self-scoped</strong>.
-              General Set-Up is for Site Supervisor / Branch Head / Dept Head /
-              Super Admin. Audit is Super Admin + Site Supervisor + Branch Head
-              only. <strong>All deletions = System Admin only</strong>. After
-              changing the chart seed, use “Reset to chart” on a system role.
-            </span>
-          }
-        />
-
-        <Tabs
-          activeKey={tab}
-          onChange={setTab}
-          items={[
-            {
-              key: "admin",
-              label: (
-                <span>
-                  <UserOutlined /> Admin roles
-                </span>
-              ),
-              children: (
-                <RolesTable
-                  audience="ADMIN"
-                  isSystemAdmin={isSystemAdmin}
-                  navigate={navigate}
-                />
-              ),
-            },
-            {
-              key: "technician",
-              label: (
-                <span>
-                  <ToolOutlined /> Technician roles
-                </span>
-              ),
-              children: (
-                <RolesTable
-                  audience="TECHNICIAN"
-                  isSystemAdmin={isSystemAdmin}
-                  navigate={navigate}
-                />
-              ),
-            },
-            {
-              key: "assign",
-              label: (
-                <span>
-                  <TeamOutlined /> Assign access
-                </span>
-              ),
-              children: <AssignmentsPanel />,
-            },
-          ]}
-        />
+        {body}
       </PageShell>
     </AppLayout>
   );

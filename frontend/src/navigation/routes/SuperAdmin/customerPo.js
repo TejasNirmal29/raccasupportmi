@@ -1,11 +1,12 @@
 import { lazyPage as lazy } from "./../../lazyPage.js";
-
 import Constants from "@constants";
 
 const customerPoRoutes = [
   {
     path: "/super-admin/customer-pos",
-    component: lazy(() => import("@views/SuperAdmin/CustomerPos/List")),
+    component: lazy(
+      () => import("@views/SuperAdmin/CustomerPos/ListRedirect"),
+    ),
     protected: true,
     role: Constants.Role.SUPER_ADMIN,
     module: "CUSTOMER_POS",

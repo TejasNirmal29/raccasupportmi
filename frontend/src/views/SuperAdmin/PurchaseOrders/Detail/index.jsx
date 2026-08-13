@@ -109,7 +109,7 @@ export default function PurchaseOrderDetail() {
     try {
       await deletePurchaseOrder(id).unwrap();
       notify("success", { message: "Purchase order deleted" });
-      navigate("/super-admin/purchase-orders");
+      navigate("/super-admin/purchase-orders?tab=vendor");
     } catch (err) {
       notify("error", {
         message: "Delete failed",
@@ -164,7 +164,7 @@ export default function PurchaseOrderDetail() {
           title="Purchase Order"
           subtitle="Loading..."
           roleTag="Purchasing"
-          backPath="/super-admin/purchase-orders"
+          backPath="/super-admin/purchase-orders?tab=vendor"
         >
           <PageLoading tip="Loading purchase order…" />
         </PageShell>
@@ -179,13 +179,13 @@ export default function PurchaseOrderDetail() {
           title="Purchase Order"
           subtitle="Not found"
           roleTag="Purchasing"
-          backPath="/super-admin/purchase-orders"
+          backPath="/super-admin/purchase-orders?tab=vendor"
         >
           <PageEmpty
             title="Purchase order not found"
             description="This purchase order could not be loaded."
             actionLabel="Back to list"
-            onAction={() => navigate("/super-admin/purchase-orders")}
+            onAction={() => navigate("/super-admin/purchase-orders?tab=vendor")}
           />
         </PageShell>
       </AppLayout>
@@ -207,7 +207,7 @@ export default function PurchaseOrderDetail() {
         title={po.poNo}
         subtitle={po.vendor?.name || "Purchase order details"}
         roleTag="Purchasing"
-        backPath="/super-admin/purchase-orders"
+        backPath="/super-admin/purchase-orders?tab=vendor"
         extra={
           <PageActionBar>
             {canViewModule && (

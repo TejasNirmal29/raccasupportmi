@@ -287,6 +287,13 @@ export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
 }
 
+export type EnumClockSegmentKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClockSegmentKind | Prisma.EnumClockSegmentKindFieldRefInput<$PrismaModel>
+  in?: $Enums.ClockSegmentKind[] | Prisma.ListEnumClockSegmentKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ClockSegmentKind[] | Prisma.ListEnumClockSegmentKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumClockSegmentKindFilter<$PrismaModel> | $Enums.ClockSegmentKind
+}
+
 export type FloatNullableFilter<$PrismaModel = never> = {
   equals?: number | Prisma.FloatFieldRefInput<$PrismaModel> | null
   in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel> | null
@@ -296,6 +303,16 @@ export type FloatNullableFilter<$PrismaModel = never> = {
   gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   not?: Prisma.NestedFloatNullableFilter<$PrismaModel> | number | null
+}
+
+export type EnumClockSegmentKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClockSegmentKind | Prisma.EnumClockSegmentKindFieldRefInput<$PrismaModel>
+  in?: $Enums.ClockSegmentKind[] | Prisma.ListEnumClockSegmentKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ClockSegmentKind[] | Prisma.ListEnumClockSegmentKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumClockSegmentKindWithAggregatesFilter<$PrismaModel> | $Enums.ClockSegmentKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumClockSegmentKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumClockSegmentKindFilter<$PrismaModel>
 }
 
 export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -1277,6 +1294,23 @@ export type NestedFloatNullableFilter<$PrismaModel = never> = {
   gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   not?: Prisma.NestedFloatNullableFilter<$PrismaModel> | number | null
+}
+
+export type NestedEnumClockSegmentKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClockSegmentKind | Prisma.EnumClockSegmentKindFieldRefInput<$PrismaModel>
+  in?: $Enums.ClockSegmentKind[] | Prisma.ListEnumClockSegmentKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ClockSegmentKind[] | Prisma.ListEnumClockSegmentKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumClockSegmentKindFilter<$PrismaModel> | $Enums.ClockSegmentKind
+}
+
+export type NestedEnumClockSegmentKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClockSegmentKind | Prisma.EnumClockSegmentKindFieldRefInput<$PrismaModel>
+  in?: $Enums.ClockSegmentKind[] | Prisma.ListEnumClockSegmentKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ClockSegmentKind[] | Prisma.ListEnumClockSegmentKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumClockSegmentKindWithAggregatesFilter<$PrismaModel> | $Enums.ClockSegmentKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumClockSegmentKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumClockSegmentKindFilter<$PrismaModel>
 }
 
 export type NestedFloatNullableWithAggregatesFilter<$PrismaModel = never> = {

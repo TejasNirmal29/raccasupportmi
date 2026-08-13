@@ -84,8 +84,27 @@ const TAB_ITEMS = [
   },
 ];
 
-export default function CatalogPage() {
+export default function CatalogPage({ embedded = false }) {
   const [activeTab, setActiveTab] = useState("productCategories");
+
+  const body = (
+    <Tabs
+      activeKey={activeTab}
+      onChange={setActiveTab}
+      type="line"
+      size="middle"
+      items={TAB_ITEMS}
+      destroyInactiveTabPane={false}
+      style={{
+        background: "#fff",
+        borderRadius: 12,
+        padding: embedded ? "0 0 8px" : "0 16px 16px",
+      }}
+      tabBarStyle={{ marginBottom: 20, paddingTop: 4 }}
+    />
+  );
+
+  if (embedded) return body;
 
   return (
     <AppLayout>
@@ -94,20 +113,7 @@ export default function CatalogPage() {
         subtitle="Manage product categories, issue types, job types, and customer categories"
         backPath="/super-admin/home"
       >
-        <Tabs
-          activeKey={activeTab}
-          onChange={setActiveTab}
-          type="line"
-          size="middle"
-          items={TAB_ITEMS}
-          destroyInactiveTabPane={false}
-          style={{
-            background: "#fff",
-            borderRadius: 12,
-            padding: "0 16px 16px",
-          }}
-          tabBarStyle={{ marginBottom: 20, paddingTop: 4 }}
-        />
+        {body}
       </PageShell>
     </AppLayout>
   );

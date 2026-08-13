@@ -254,7 +254,7 @@ function BrandingUploadField({
   );
 }
 
-export default function QuotationSettingsPage() {
+export default function QuotationSettingsPage({ embedded = false }) {
   const notify = useNotifier();
   const user = useSelector((s) => s.auth?.user);
   const canEdit = Boolean(user?.isSystemAdmin);
@@ -660,6 +660,7 @@ export default function QuotationSettingsPage() {
 
   return (
     <QuotationLayout
+      embedded={embedded}
       title="Quotation Settings"
       subtitle="Company identity, PDF branding, payment details, and quote defaults"
       backPath="/super-admin/settings"

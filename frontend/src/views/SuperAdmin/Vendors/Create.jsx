@@ -82,7 +82,12 @@ export default function VendorCreate() {
         }
       >
         <Card style={{ borderRadius: 12, maxWidth: 880 }}>
-          <Form form={form} layout="vertical" requiredMark="optional">
+          <Form
+            form={form}
+            layout="vertical"
+            requiredMark="optional"
+            initialValues={{ services: [""], brands: [""] }}
+          >
             <VendorFormFields />
           </Form>
         </Card>

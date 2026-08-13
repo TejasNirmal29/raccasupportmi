@@ -21,7 +21,7 @@ const BRAND = "#701a40";
 const DARK = "#1a1c2d";
 const GOLD = "#f5b041";
 
-export default function ChangePassword() {
+export default function ChangePassword({ embedded = false }) {
   const navigate = useNavigate();
   const notify = useNotifier();
   const user = useSelector((s) => s.auth?.user);
@@ -39,7 +39,7 @@ export default function ChangePassword() {
         message: "Password changed",
         description: "Your password has been updated successfully.",
       });
-      navigate(-1);
+      if (!embedded) navigate(-1);
     } catch (err) {
       notify("error", {
         message: "Change failed",
@@ -50,6 +50,168 @@ export default function ChangePassword() {
     }
   };
 
+  const body = (
+    <Flex
+      vertical
+      align="center"
+      style={{ padding: embedded ? 0 : "16px", width: "100%" }}
+    >
+      <Card
+        style={{
+          width: "100%",
+          maxWidth: 420,
+          borderRadius: 20,
+          background: "rgba(255, 255, 255, 0.98)",
+          boxShadow: embedded
+            ? "none"
+            : "0 24px 48px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1) inset",
+          border: embedded ? "1px solid #e5e7eb" : undefined,
+        }}
+        styles={{ body: { padding: "30px 28px" } }}
+      >
+        <Flex vertical align="center" style={{ marginBottom: 24 }}>
+          <Logo size="large" />
+          <Title level={4} style={{ margin: "16px 0 0 0" }}>
+            Change Password
+          </Title>
+          <Text
+            style={{
+              color: "#888",
+              fontSize: 13,
+              marginTop: 4,
+              textAlign: "center",
+            }}
+          >
+            Enter your current password and set a new password.
+          </Text>
+        </Flex>
+
+        <Form layout="vertical" onFinish={onFinish} requiredMark={false}>
+          <Form.Item
+            name="currentPassword"
+            label="Current Password"
+            rules={[
+              { required: true, message: "Current password is required" },
+            ]}
+          >
+            <Input.Password
+              size="large"
+              placeholder="Current password"
+              prefix={<LockOutlined style={{ color: "#bfbfbf" }} />}
+              iconRender={(v) =>
+                v ? (
+                  <EyeTwoTone twoToneColor={BRAND} />
+                ) : (
+                  <EyeInvisibleOutlined style={{ color: "#bfbfbf" }} />
+                )
+              }
+              style={{
+                borderRadius: 10,
+                height: 46,
+                background: "#f9fafb",
+              }}
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="password"
+            label="New Password"
+            rules={[
+              { required: true, message: "New password is required" },
+              { min: 8, message: "Minimum 8 characters" },
+            ]}
+          >
+            <Input.Password
+              size="large"
+              placeholder="New password"
+              prefix={<LockOutlined style={{ color: "#bfbfbf" }} />}
+              iconRender={(v) =>
+                v ? (
+                  <EyeTwoTone twoToneColor={BRAND} />
+                ) : (
+                  <EyeInvisibleOutlined style={{ color: "#bfbfbf" }} />
+                )
+              }
+              style={{
+                borderRadius: 10,
+                height: 46,
+                background: "#f9fafb",
+              }}
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="confirmPassword"
+            label="Confirm New Password"
+            dependencies={["password"]}
+            rules={[
+              { required: true, message: "Confirm password is required" },
+              ({ getFieldValue }) => ({
+                validator(_, value) {
+                  if (!value || getFieldValue("password") === value) {
+                    return Promise.resolve();
+                  }
+                  return Promise.reject(
+                    new Error("Passwords do not match"),
+                  );
+                },
+              }),
+            ]}
+          >
+            <Input.Password
+              size="large"
+              placeholder="Confirm new password"
+              prefix={<LockOutlined style={{ color: "#bfbfbf" }} />}
+              iconRender={(v) =>
+                v ? (
+                  <EyeTwoTone twoToneColor={BRAND} />
+                ) : (
+                  <EyeInvisibleOutlined style={{ color: "#bfbfbf" }} />
+                )
+              }
+              style={{
+                borderRadius: 10,
+                height: 46,
+                background: "#f9fafb",
+              }}
+            />
+          </Form.Item>
+
+          <Button
+            type="primary"
+            htmlType="submit"
+            block
+            loading={loading}
+            style={{
+              background: BRAND,
+              borderColor: BRAND,
+              borderRadius: 10,
+              height: 46,
+              fontWeight: 600,
+              marginTop: 4,
+            }}
+          >
+            Update Password
+          </Button>
+
+          {!embedded ? (
+            <Button
+              type="link"
+              block
+              icon={<ArrowLeftOutlined />}
+              onClick={() => navigate(-1)}
+              style={{ marginTop: 8 }}
+            >
+              Go Back
+            </Button>
+          ) : null}
+        </Form>
+      </Card>
+    </Flex>
+  );
+
+  if (embedded) return body;
+
   return (
     <AppLayout>
       <PageShell
@@ -57,159 +219,7 @@ export default function ChangePassword() {
         subtitle="Update the password you use to sign in"
         backPath={backPath}
       >
-        <Flex
-          vertical
-          align="center"
-          style={{ padding: "16px", width: "100%" }}
-        >
-          <Card
-            style={{
-              width: "100%",
-              maxWidth: 420,
-              borderRadius: 20,
-              background: "rgba(255, 255, 255, 0.98)",
-              boxShadow:
-                "0 24px 48px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1) inset",
-            }}
-            styles={{ body: { padding: "30px 28px" } }}
-          >
-            <Flex vertical align="center" style={{ marginBottom: 24 }}>
-              <Logo size="large" />
-              <Title level={4} style={{ margin: "16px 0 0 0" }}>
-                Change Password
-              </Title>
-              <Text
-                style={{
-                  color: "#888",
-                  fontSize: 13,
-                  marginTop: 4,
-                  textAlign: "center",
-                }}
-              >
-                Enter your current password and set a new password.
-              </Text>
-            </Flex>
-
-            <Form layout="vertical" onFinish={onFinish} requiredMark={false}>
-              <Form.Item
-                name="currentPassword"
-                label="Current Password"
-                rules={[
-                  { required: true, message: "Current password is required" },
-                ]}
-              >
-                <Input.Password
-                  size="large"
-                  placeholder="Current password"
-                  prefix={<LockOutlined style={{ color: "#bfbfbf" }} />}
-                  iconRender={(v) =>
-                    v ? (
-                      <EyeTwoTone twoToneColor={BRAND} />
-                    ) : (
-                      <EyeInvisibleOutlined style={{ color: "#bfbfbf" }} />
-                    )
-                  }
-                  style={{
-                    borderRadius: 10,
-                    height: 46,
-                    background: "#f9fafb",
-                  }}
-                />
-              </Form.Item>
-
-              <Form.Item
-                name="password"
-                label="New Password"
-                rules={[
-                  { required: true, message: "New password is required" },
-                  { min: 8, message: "Minimum 8 characters" },
-                ]}
-              >
-                <Input.Password
-                  size="large"
-                  placeholder="New password"
-                  prefix={<LockOutlined style={{ color: "#bfbfbf" }} />}
-                  iconRender={(v) =>
-                    v ? (
-                      <EyeTwoTone twoToneColor={BRAND} />
-                    ) : (
-                      <EyeInvisibleOutlined style={{ color: "#bfbfbf" }} />
-                    )
-                  }
-                  style={{
-                    borderRadius: 10,
-                    height: 46,
-                    background: "#f9fafb",
-                  }}
-                />
-              </Form.Item>
-
-              <Form.Item
-                name="confirmPassword"
-                label="Confirm New Password"
-                dependencies={["password"]}
-                rules={[
-                  { required: true, message: "Confirm password is required" },
-                  ({ getFieldValue }) => ({
-                    validator(_, value) {
-                      if (!value || getFieldValue("password") === value) {
-                        return Promise.resolve();
-                      }
-                      return Promise.reject(
-                        new Error("Passwords do not match"),
-                      );
-                    },
-                  }),
-                ]}
-              >
-                <Input.Password
-                  size="large"
-                  placeholder="Confirm new password"
-                  prefix={<LockOutlined style={{ color: "#bfbfbf" }} />}
-                  iconRender={(v) =>
-                    v ? (
-                      <EyeTwoTone twoToneColor={BRAND} />
-                    ) : (
-                      <EyeInvisibleOutlined style={{ color: "#bfbfbf" }} />
-                    )
-                  }
-                  style={{
-                    borderRadius: 10,
-                    height: 46,
-                    background: "#f9fafb",
-                  }}
-                />
-              </Form.Item>
-
-              <Button
-                type="primary"
-                htmlType="submit"
-                block
-                loading={loading}
-                style={{
-                  background: BRAND,
-                  borderColor: BRAND,
-                  borderRadius: 10,
-                  height: 46,
-                  fontWeight: 600,
-                  marginTop: 4,
-                }}
-              >
-                Update Password
-              </Button>
-
-              <Button
-                type="link"
-                block
-                icon={<ArrowLeftOutlined />}
-                onClick={() => navigate(-1)}
-                style={{ marginTop: 8 }}
-              >
-                Go Back
-              </Button>
-            </Form>
-          </Card>
-        </Flex>
+        {body}
       </PageShell>
     </AppLayout>
   );

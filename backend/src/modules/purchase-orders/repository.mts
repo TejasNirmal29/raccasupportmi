@@ -144,17 +144,36 @@ class PurchaseOrderRepository {
 class VendorRepository {
   async findAll(f: VendorFilters): Promise<PaginatedVendors> {
     const { skip, take, page, limit } = paginate(f.page, f.limit);
+    const q = f.search?.trim();
+
+    let serviceBrandIds: string[] = [];
+    if (q) {
+      const pattern = `%${q}%`;
+      const matched = await prisma.$queryRaw<{ id: string }[]>`
+        SELECT id FROM vendors
+        WHERE "deletedAt" IS NULL
+          AND (
+            EXISTS (SELECT 1 FROM unnest(services) AS s WHERE s ILIKE ${pattern})
+            OR EXISTS (SELECT 1 FROM unnest(brands) AS b WHERE b ILIKE ${pattern})
+          )
+      `;
+      serviceBrandIds = matched.map((row) => row.id);
+    }
 
     const where: Prisma.VendorWhereInput = {
       deletedAt: null,
       ...(f.isActive !== undefined && { isActive: f.isActive }),
-      ...(f.search?.trim() && {
+      ...(q && {
         OR: [
-          { name: { contains: f.search.trim(), mode: "insensitive" } },
-          { code: { contains: f.search.trim(), mode: "insensitive" } },
-          { phone: { contains: f.search.trim(), mode: "insensitive" } },
-          { email: { contains: f.search.trim(), mode: "insensitive" } },
-          { gstNumber: { contains: f.search.trim(), mode: "insensitive" } },
+          { name: { contains: q, mode: "insensitive" } },
+          { code: { contains: q, mode: "insensitive" } },
+          { contactName: { contains: q, mode: "insensitive" } },
+          { phone: { contains: q, mode: "insensitive" } },
+          { email: { contains: q, mode: "insensitive" } },
+          { gstNumber: { contains: q, mode: "insensitive" } },
+          ...(serviceBrandIds.length
+            ? [{ id: { in: serviceBrandIds } }]
+            : []),
         ],
       }),
     };
@@ -202,6 +221,8 @@ class VendorRepository {
     city?: string | null;
     state?: string | null;
     pincode?: string | null;
+    services: string[];
+    brands: string[];
   }): Promise<IVendor> {
     const row = await prisma.vendor.create({
       data: {
@@ -215,6 +236,8 @@ class VendorRepository {
         city: data.city ?? null,
         state: data.state ?? null,
         pincode: data.pincode ?? null,
+        services: data.services,
+        brands: data.brands,
       },
     });
     return mapVendor(row);
@@ -233,6 +256,8 @@ class VendorRepository {
       city: string | null;
       state: string | null;
       pincode: string | null;
+      services: string[];
+      brands: string[];
       isActive: boolean;
     }>,
   ): Promise<IVendor> {

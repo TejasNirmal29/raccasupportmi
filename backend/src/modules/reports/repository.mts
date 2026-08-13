@@ -409,17 +409,22 @@ class ReportsRepository {
           date: { gte: from, lte: to },
           ...clockBranchExtra(branchFilter),
         },
-        select: { technicianId: true, clockIn: true, clockOut: true },
+        select: {
+          technicianId: true,
+          date: true,
+          clockIn: true,
+          clockOut: true,
+        },
       }),
     ]);
 
-    // hours per technician
-    const hoursMap = new Map<string, { total: number; days: number }>();
+    // hours per technician (sum segments; days = unique dates)
+    const hoursMap = new Map<string, { total: number; days: Set<string> }>();
     for (const cl of clockLogs) {
       if (!hoursMap.has(cl.technicianId))
-        hoursMap.set(cl.technicianId, { total: 0, days: 0 });
+        hoursMap.set(cl.technicianId, { total: 0, days: new Set() });
       const entry = hoursMap.get(cl.technicianId)!;
-      entry.days += 1;
+      entry.days.add(format(cl.date, "yyyy-MM-dd"));
       if (cl.clockIn && cl.clockOut) {
         entry.total += (cl.clockOut.getTime() - cl.clockIn.getTime()) / 36e5;
       }
@@ -434,6 +439,7 @@ class ReportsRepository {
         const partialDone =
           rows.find((r) => r.status === "PARTIAL_DONE")?._count ?? 0;
         const hrs = hoursMap.get(t.id);
+        const daysWorked = hrs?.days.size ?? 0;
         return {
           rank: 0,
           technicianId: t.id,
@@ -446,10 +452,10 @@ class ReportsRepository {
           pending,
           partialDone,
           completionRate: total > 0 ? Math.round((done / total) * 100) : 0,
-          daysWorked: hrs?.days ?? 0,
+          daysWorked,
           avgHoursWorked:
-            hrs && hrs.days > 0
-              ? Math.round((hrs.total / hrs.days) * 10) / 10
+            hrs && daysWorked > 0
+              ? Math.round((hrs.total / daysWorked) * 10) / 10
               : null,
         };
       })
@@ -519,13 +525,15 @@ class ReportsRepository {
           date: { gte: from, lte: to },
           ...clockBranchExtra(branchFilter),
         },
-        select: { technicianId: true },
+        select: { technicianId: true, date: true },
       }),
     ]);
 
-    const daysMap = new Map<string, number>();
-    for (const cl of clockLogs)
-      daysMap.set(cl.technicianId, (daysMap.get(cl.technicianId) ?? 0) + 1);
+    const daysMap = new Map<string, Set<string>>();
+    for (const cl of clockLogs) {
+      if (!daysMap.has(cl.technicianId)) daysMap.set(cl.technicianId, new Set());
+      daysMap.get(cl.technicianId)!.add(format(cl.date, "yyyy-MM-dd"));
+    }
 
     const data: TechnicianSummaryRow[] = technicians.map((t) => ({
       technicianId: t.id,
@@ -539,7 +547,7 @@ class ReportsRepository {
           .filter((r) => r.key === t.id)
           .map((r) => ({ status: r.status, _count: r._count })),
       ),
-      daysWorked: daysMap.get(t.id) ?? 0,
+      daysWorked: daysMap.get(t.id)?.size ?? 0,
     }));
 
     return { data, total };
@@ -669,7 +677,7 @@ class ReportsRepository {
             ...clockBranchExtra(branchFilter),
           },
           select: { date: true, clockIn: true, clockOut: true },
-          orderBy: { date: "asc" },
+          orderBy: [{ date: "asc" }, { sequence: "asc" }],
         }),
         this.getLeaderboard(from, to, undefined, branchFilter),
         // tickets by category
@@ -681,37 +689,49 @@ class ReportsRepository {
         }),
       ]);
 
-    // Timesheet
-    const clockMap = new Map(
-      clockLogs.map((cl) => [format(cl.date, "yyyy-MM-dd"), cl]),
-    );
+    // Timesheet — aggregate multi-visit segments per calendar day
+    const clockByDay = new Map<
+      string,
+      { clockIn: Date | null; clockOut: Date | null; hours: number }
+    >();
+    for (const cl of clockLogs) {
+      const key = format(cl.date, "yyyy-MM-dd");
+      const entry = clockByDay.get(key) ?? {
+        clockIn: null,
+        clockOut: null,
+        hours: 0,
+      };
+      if (!entry.clockIn || cl.clockIn < entry.clockIn) {
+        entry.clockIn = cl.clockIn;
+      }
+      if (cl.clockOut && (!entry.clockOut || cl.clockOut > entry.clockOut)) {
+        entry.clockOut = cl.clockOut;
+      }
+      if (cl.clockIn && cl.clockOut) {
+        entry.hours += (cl.clockOut.getTime() - cl.clockIn.getTime()) / 36e5;
+      }
+      clockByDay.set(key, entry);
+    }
     const timesheet: ClockLogEntry[] = eachDayOfInterval({
       start: from,
       end: to,
     }).map((day) => {
       const key = format(day, "yyyy-MM-dd");
-      const log = clockMap.get(key);
-      let hoursWorked: number | null = null;
-      if (log?.clockIn && log.clockOut) {
-        hoursWorked =
-          Math.round(
-            ((log.clockOut.getTime() - log.clockIn.getTime()) / 36e5) * 10,
-          ) / 10;
-      }
+      const log = clockByDay.get(key);
       return {
         date: key,
         clockIn: log?.clockIn ?? null,
         clockOut: log?.clockOut ?? null,
-        hoursWorked,
+        hoursWorked:
+          log && log.hours > 0 ? Math.round(log.hours * 10) / 10 : null,
       };
     });
 
-    const daysPresent = clockLogs.length;
-    const totalHours = clockLogs.reduce((acc, cl) => {
-      if (cl.clockIn && cl.clockOut)
-        return acc + (cl.clockOut.getTime() - cl.clockIn.getTime()) / 36e5;
-      return acc;
-    }, 0);
+    const daysPresent = clockByDay.size;
+    const totalHours = [...clockByDay.values()].reduce(
+      (acc, cl) => acc + cl.hours,
+      0,
+    );
 
     // Category breakdown
     const catIds = [

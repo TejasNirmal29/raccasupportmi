@@ -31,7 +31,7 @@ const LEVEL_COLORS = {
   LEVEL_3: "purple",
 };
 
-export default function AllAdmins() {
+export default function AllAdmins({ embedded = false }) {
   const navigate = useNavigate();
   const notify = useNotifier();
 
@@ -112,9 +112,11 @@ export default function AllAdmins() {
     [navigate, toggleStatus, notify],
   );
 
-  return (
-    <AppLayout>
+  const body = (
+    <>
+
       <PageShell
+        embedded={embedded}
         title="Super Admin"
         subtitle="Manage system administrators"
         backPath="/super-admin/home"
@@ -155,6 +157,10 @@ export default function AllAdmins() {
           }}
         />
       </PageShell>
-    </AppLayout>
+        </>
   );
+
+  if (embedded) return body;
+
+  return <AppLayout>{body}</AppLayout>;
 }

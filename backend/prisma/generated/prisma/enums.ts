@@ -345,6 +345,14 @@ export const LeaveStatus = {
 export type LeaveStatus = (typeof LeaveStatus)[keyof typeof LeaveStatus]
 
 
+export const ClockSegmentKind = {
+  MORNING: 'MORNING',
+  VISIT: 'VISIT'
+} as const
+
+export type ClockSegmentKind = (typeof ClockSegmentKind)[keyof typeof ClockSegmentKind]
+
+
 export const LeaveType = {
   CASUAL: 'CASUAL',
   SICK: 'SICK',

@@ -355,7 +355,7 @@ class ExpenseService {
           type: NotificationType.EXPENSE_PENDING_APPROVAL,
           title: "Expense assigned to you",
           body: `${actor.name} submitted ${expense.expenseNo} (₹${expense.amount.toLocaleString("en-IN")}) for your review.`,
-          entityId: expense.id,
+      entityId: expense.id,
         },
       );
     }
@@ -388,11 +388,11 @@ class ExpenseService {
 
     if (!canEditExpenseActor(existing, actor)) {
       if (!isEditableStatus(existing.status)) {
-        throw new AppError(
+      throw new AppError(
           "Only draft or pending-assignee expenses can be edited.",
-          400,
-        );
-      }
+        400,
+      );
+    }
       throw new AppError("You do not have permission to edit this expense", 403);
     }
 
@@ -857,7 +857,7 @@ class ExpenseService {
         type: NotificationType.EXPENSE_PENDING_APPROVAL,
         title: "Expense ready for payment",
         body: `${actor.name} final-approved ${existing.expenseNo}. Please Pay / Close with the bank tracking ID.`,
-        entityId: id,
+      entityId: id,
       });
     }
 

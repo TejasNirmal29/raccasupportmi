@@ -42,20 +42,15 @@ export function HomePageShell({
   const handleCardClick = (item) => {
     if (item.key === "end-of-day") {
       modal.confirm({
-        title: "End of Day",
+        title: "Logout",
         icon: <ExclamationCircleOutlined />,
-        content: clockedIn
-          ? "This will clock you out using your GPS location, then log you out. Allow location if asked."
-          : "You are not clocked in. Do you still want to log out?",
-        okText: clockedIn ? "Clock Out & Logout" : "Logout",
+        content:
+          "Use Attendance to evening clock-out before you leave. Log out of the app now?",
+        okText: "Logout",
         okButtonProps: { danger: true },
         cancelText: "Cancel",
         onOk: () => {
-          if (clockedIn && onClockOut) {
-            onClockOut();
-          } else if (onLogout) {
-            onLogout();
-          }
+          if (onLogout) onLogout();
         },
       });
       return;
@@ -100,7 +95,7 @@ export function HomePageShell({
           }}
         >
           <Tooltip
-            title={clockedIn ? "Currently clocked in" : "Not clocked in"}
+            title={clockedIn ? "On shift (open attendance)" : "Not on shift"}
           >
             <Flex
               align="center"
@@ -130,7 +125,7 @@ export function HomePageShell({
                   color: clockedIn ? "#065f46" : "#991b1b",
                 }}
               >
-                {clockedIn ? "Clocked In" : "Clocked Out"}
+                {clockedIn ? "On Shift" : "Off Shift"}
               </Text>
             </Flex>
           </Tooltip>

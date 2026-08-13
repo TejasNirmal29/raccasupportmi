@@ -11,12 +11,27 @@ export default function QuotationLayout({
   extra,
   children,
   hero,
+  embedded = false,
 }) {
   const role = useSelector((s) => s.auth?.user?.role);
   const homePath = useMemo(
     () => (role === "TECHNICIAN" ? "/technician/home" : "/super-admin/home"),
     [role],
   );
+
+  if (embedded) {
+    return (
+      <>
+        {extra ? (
+          <div style={{ marginBottom: 12, display: "flex", justifyContent: "flex-end" }}>
+            {extra}
+          </div>
+        ) : null}
+        {hero}
+        {children}
+      </>
+    );
+  }
 
   return (
     <AppLayout>

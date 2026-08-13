@@ -22,6 +22,7 @@ import purchaseEnquiryRouter from "@/modules/purchase-enquiries/router.mts";
 import customerPoRouter from "@/modules/customer-pos/router.mts";
 import leaveRouter from "@/modules/leave/router.mts";
 import hrFormRouter from "@/modules/hr-forms/router.mts";
+import attendanceRouter from "@/modules/attendance/router.mts";
 import {
   productCategoryRouter,
   issueTypeRouter,
@@ -52,6 +53,7 @@ const routes: Record<string, Router> = {
   "purchase-enquiries": purchaseEnquiryRouter,
   "customer-pos": customerPoRouter,
   leave: leaveRouter,
+  attendance: attendanceRouter,
   "hr-forms": hrFormRouter,
   productCategories: productCategoryRouter,
   issueTypes: issueTypeRouter,

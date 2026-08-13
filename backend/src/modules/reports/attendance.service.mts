@@ -28,6 +28,10 @@ function mapAttendanceRow(row: {
   clockIn: Date;
   clockOut: Date | null;
   isOpen: boolean;
+  kind: string;
+  placeName: string | null;
+  clockOutPlaceName?: string | null;
+  sequence: number;
   branchId: string;
   clockInLat: number | null;
   clockInLng: number | null;
@@ -56,6 +60,10 @@ function mapAttendanceRow(row: {
       row.date instanceof Date
         ? row.date.toISOString().slice(0, 10)
         : row.date,
+    kind: row.kind,
+    placeName: row.placeName,
+    clockOutPlaceName: row.clockOutPlaceName ?? null,
+    sequence: row.sequence,
     clockIn: row.clockIn,
     clockOut: row.clockOut,
     isOpen: row.isOpen,
@@ -217,6 +225,9 @@ class AttendanceReportService {
       City: row.technician?.city ?? "",
       Branch: row.branch?.name ?? "",
       "Branch Code": row.branch?.code ?? "",
+      Kind: row.kind === "VISIT" ? "Visit" : "Morning",
+      Place: row.placeName ?? "",
+      Sequence: row.sequence,
       "Clock In": fmtTime(row.clockIn),
       "Clock Out": fmtTime(row.clockOut),
       Hours: row.hoursWorked ?? "",
@@ -234,31 +245,114 @@ class AttendanceReportService {
     const page = query.page;
     const limit = query.limit;
     const skip = (page - 1) * limit;
-    const where = await this.buildListWhere(query, actor);
 
-    const [rows, total, openCount, closedCount, techGroups] =
-      await Promise.all([
-        prisma.clockLog.findMany({
-          where,
-          include: attendanceInclude,
-          orderBy: [{ date: "desc" }, { clockIn: "desc" }],
-          skip,
-          take: limit,
-        }),
-        prisma.clockLog.count({ where }),
-        prisma.clockLog.count({ where: { ...where, isOpen: true } }),
-        prisma.clockLog.count({ where: { ...where, isOpen: false } }),
-        prisma.clockLog.groupBy({
-          by: ["technicianId"],
-          where,
-          _count: { _all: true },
-          orderBy: { technicianId: "asc" },
-        }),
-      ]);
+    // Day grouping ignores per-segment isOpen; status is applied at day level below.
+    const { status: _ignoredStatus, ...restQuery } = query;
+    const baseWhere = await this.buildListWhere(
+      { ...restQuery, status: undefined },
+      actor,
+    );
 
-    // Exact hours for closed sessions in the filtered set (UI always date-scoped).
+    const allDayKeys = await prisma.clockLog.groupBy({
+      by: ["date", "technicianId"],
+      where: baseWhere,
+      _count: { _all: true },
+      orderBy: [{ date: "desc" }, { technicianId: "asc" }],
+    });
+
+    const openDayKeys = await prisma.clockLog.groupBy({
+      by: ["date", "technicianId"],
+      where: { ...baseWhere, isOpen: true },
+      orderBy: [{ date: "desc" }, { technicianId: "asc" }],
+    });
+    const openKeySet = new Set(
+      openDayKeys.map(
+        (k) =>
+          `${k.technicianId}|${k.date instanceof Date ? k.date.toISOString().slice(0, 10) : String(k.date).slice(0, 10)}`,
+      ),
+    );
+
+    const dayKeyStr = (k: { date: Date; technicianId: string }) =>
+      `${k.technicianId}|${k.date instanceof Date ? k.date.toISOString().slice(0, 10) : String(k.date).slice(0, 10)}`;
+
+    let filteredKeys = allDayKeys;
+    if (query.status === "open") {
+      filteredKeys = allDayKeys.filter((k) => openKeySet.has(dayKeyStr(k)));
+    } else if (query.status === "closed") {
+      filteredKeys = allDayKeys.filter((k) => !openKeySet.has(dayKeyStr(k)));
+    }
+
+    const totalDays = filteredKeys.length;
+    const pageKeys = filteredKeys.slice(skip, skip + limit);
+
+    const segments =
+      pageKeys.length === 0
+        ? []
+        : await prisma.clockLog.findMany({
+            where: {
+              AND: [
+                baseWhere,
+                {
+                  OR: pageKeys.map((k) => ({
+                    date: k.date,
+                    technicianId: k.technicianId,
+                  })),
+                },
+              ],
+            },
+            include: attendanceInclude,
+            orderBy: [
+              { date: "desc" },
+              { technicianId: "asc" },
+              { sequence: "asc" },
+              { clockIn: "asc" },
+            ],
+          });
+
+    const byDay = new Map<string, ReturnType<typeof mapAttendanceRow>[]>();
+    for (const row of segments) {
+      const mapped = mapAttendanceRow(row);
+      const key = `${row.technicianId}|${mapped.date}`;
+      const list = byDay.get(key) ?? [];
+      list.push(mapped);
+      byDay.set(key, list);
+    }
+
+    const data = pageKeys.map((k) => {
+      const key = dayKeyStr(k);
+      const segs = byDay.get(key) ?? [];
+      const morning = segs.find((s) => s.kind === "MORNING") ?? segs[0] ?? null;
+      const last = segs[segs.length - 1] ?? null;
+      const isOpen = segs.some((s) => s.isOpen);
+      const totalHours =
+        Math.round(
+          segs.reduce((sum, s) => sum + (s.hoursWorked ?? 0), 0) * 100,
+        ) / 100;
+      const visits = segs.filter((s) => s.kind === "VISIT");
+      return {
+        id: key,
+        date: morning?.date ?? (k.date instanceof Date
+          ? k.date.toISOString().slice(0, 10)
+          : String(k.date).slice(0, 10)),
+        technician: morning?.technician ?? last?.technician ?? null,
+        branch: morning?.branch ?? last?.branch ?? null,
+        branchId: morning?.branchId ?? last?.branchId ?? null,
+        morningIn: morning?.clockIn ?? null,
+        morningInLocation: morning?.clockInLocation ?? null,
+        morningPlaceName: morning?.placeName ?? null,
+        eveningOut: isOpen ? null : last?.clockOut ?? null,
+        eveningOutLocation: isOpen ? null : last?.clockOutLocation ?? null,
+        eveningPlaceName: isOpen ? null : last?.clockOutPlaceName ?? null,
+        visitsCount: visits.length,
+        segmentCount: segs.length,
+        totalHours,
+        isOpen,
+        segments: segs,
+      };
+    });
+
     const closedForHours = await prisma.clockLog.findMany({
-      where: { ...where, isOpen: false, clockOut: { not: null } },
+      where: { ...baseWhere, isOpen: false, clockOut: { not: null } },
       select: { clockIn: true, clockOut: true },
     });
     const totalHours =
@@ -272,19 +366,19 @@ class AttendanceReportService {
       ) / 10;
 
     return {
-      data: rows.map(mapAttendanceRow),
+      data,
       meta: {
-        total,
+        total: totalDays,
         page,
         limit,
-        totalPages: Math.ceil(total / limit) || 1,
+        totalPages: Math.ceil(totalDays / limit) || 1,
       },
       summary: {
-        total,
-        open: openCount,
-        closed: closedCount,
+        total: totalDays,
+        open: openDayKeys.length,
+        closed: Math.max(0, allDayKeys.length - openDayKeys.length),
         totalHours,
-        uniqueTechnicians: techGroups.length,
+        uniqueTechnicians: new Set(allDayKeys.map((k) => k.technicianId)).size,
       },
     };
   }
@@ -301,7 +395,12 @@ class AttendanceReportService {
     const rows = await prisma.clockLog.findMany({
       where,
       include: attendanceInclude,
-      orderBy: [{ date: "desc" }, { clockIn: "desc" }],
+      orderBy: [
+        { date: "desc" },
+        { technicianId: "asc" },
+        { sequence: "asc" },
+        { clockIn: "desc" },
+      ],
       take: 5000,
     });
     return rows.map(mapAttendanceRow);
@@ -320,6 +419,9 @@ class AttendanceReportService {
       "City",
       "Branch",
       "Branch Code",
+      "Kind",
+      "Place",
+      "Sequence",
       "Clock In",
       "Clock Out",
       "Hours",
@@ -392,6 +494,9 @@ class AttendanceReportService {
       "City",
       "Branch",
       "Branch Code",
+      "Kind",
+      "Place",
+      "Sequence",
       "Clock In",
       "Clock Out",
       "Hours",
@@ -492,7 +597,8 @@ class AttendanceReportService {
           "TABS: 1_Fill_Attendance = your rows · 2_Technicians = Employee IDs · 4_Read_Me = help.",
           "REQUIRED: techId · date (YYYY-MM-DD) · clockIn (HH:mm, India time).",
           "OPTIONAL: clockOut (HH:mm). Leave blank if still open.",
-          "One row = one technician per day. Same techId+date again UPDATES that day.",
+          "One row = morning segment for that technician/day. Same techId+date again UPDATES the morning segment.",
+          "Multi-visit segments are recorded from the technician Attendance app; bulk upload is morning/evening only.",
           "Times use India Standard Time (IST, +05:30). Example: 09:30 and 18:00.",
         ],
       },
@@ -679,11 +785,14 @@ class AttendanceReportService {
         await assertUserCanAccessBranch(actor, branchId);
 
         const date = toDateOnly(dateYmd);
-        const existing = await prisma.clockLog.findUnique({
+        const existing = await prisma.clockLog.findFirst({
           where: {
-            technicianId_date: { technicianId: tech.id, date },
+            technicianId: tech.id,
+            date,
+            kind: "MORNING",
           },
           select: { id: true },
+          orderBy: { sequence: "asc" },
         });
 
         if (existing) {
@@ -694,6 +803,8 @@ class AttendanceReportService {
               clockOut,
               isOpen: clockOut == null,
               branchId,
+              kind: "MORNING",
+              sequence: 1,
             },
             select: { id: true },
           });
@@ -707,6 +818,8 @@ class AttendanceReportService {
               clockOut,
               isOpen: clockOut == null,
               branchId,
+              kind: "MORNING",
+              sequence: 1,
             },
             select: { id: true },
           });

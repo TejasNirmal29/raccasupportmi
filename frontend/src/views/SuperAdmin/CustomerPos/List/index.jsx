@@ -28,7 +28,7 @@ import {
 } from "@redux/api/customerPoApi";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 
-const BRAND = "var(--brand, #9333ea)";
+const BRAND = "#701a40";
 const EMPTY = "\u2014";
 
 const STATUS_COLORS = {
@@ -37,7 +37,7 @@ const STATUS_COLORS = {
   ARCHIVED: "default",
 };
 
-export default function CustomerPoList() {
+export default function CustomerPoList({ embedded = false }) {
   const navigate = useNavigate();
   const notify = useNotifier();
   const { can, isSystemAdmin } = useModulePermission();
@@ -209,13 +209,80 @@ export default function CustomerPoList() {
     },
   ];
 
+  const body = (
+    <>
+      <FilterBar
+        extra={
+          hasFilters ? (
+            <Button type="link" icon={<ClearOutlined />} onClick={handleReset}>
+              Reset
+            </Button>
+          ) : null
+        }
+      >
+        <Input
+          placeholder="Search PO number..."
+          prefix={<SearchOutlined />}
+          allowClear
+          style={{ width: 260 }}
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
+        />
+        <Select
+          allowClear
+          placeholder="Status"
+          style={{ width: 160 }}
+          options={[
+            { value: "RECEIVED", label: "Received" },
+            { value: "LINKED", label: "Linked" },
+            { value: "ARCHIVED", label: "Archived" },
+          ]}
+          value={status}
+          onChange={(v) => {
+            setStatus(v);
+            setPage(1);
+          }}
+        />
+      </FilterBar>
+
+      {membershipError ? (
+        <PageEmpty
+          title="No branch assigned"
+          description="Contact an administrator to get branch access."
+        />
+      ) : (
+        <Card className="page-table-card" styles={{ body: { padding: 0 } }}>
+          <DataTable
+            dataSource={rows}
+            columns={columns}
+            meta={meta}
+            loading={isFetching}
+            onChange={(p, l) => {
+              setPage(p);
+              setLimit(l);
+            }}
+            onRow={(row) => ({
+              onClick: () => openDetail(row.id),
+              style: { cursor: "pointer" },
+            })}
+          />
+        </Card>
+      )}
+    </>
+  );
+
+  if (embedded) return body;
+
   return (
     <AppLayout>
       <PageShell
         title="Customer POs"
         subtitle="Customer purchase orders linked to quotations"
         roleTag="Sales"
-        backPath="/super-admin/home"
+        backPath="/super-admin/purchase-orders?tab=customer"
         extra={
           <PageActionBar>
             {canCreate && (
@@ -225,72 +292,13 @@ export default function CustomerPoList() {
                 style={{ background: BRAND, borderRadius: 8 }}
                 onClick={() => navigate("/super-admin/customer-pos/new")}
               >
-                Register PO
+                Add Customer PO
               </Button>
             )}
           </PageActionBar>
         }
       >
-        <FilterBar
-          extra={
-            hasFilters ? (
-              <Button type="link" icon={<ClearOutlined />} onClick={handleReset}>
-                Reset
-              </Button>
-            ) : null
-          }
-        >
-          <Input
-            placeholder="Search PO number..."
-            prefix={<SearchOutlined />}
-            allowClear
-            style={{ width: 260 }}
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-          />
-          <Select
-            allowClear
-            placeholder="Status"
-            style={{ width: 160 }}
-            options={[
-              { value: "RECEIVED", label: "Received" },
-              { value: "LINKED", label: "Linked" },
-              { value: "ARCHIVED", label: "Archived" },
-            ]}
-            value={status}
-            onChange={(v) => {
-              setStatus(v);
-              setPage(1);
-            }}
-          />
-        </FilterBar>
-
-        {membershipError ? (
-          <PageEmpty
-            title="No branch assigned"
-            description="Contact an administrator to get branch access."
-          />
-        ) : (
-          <Card className="page-table-card" styles={{ body: { padding: 0 } }}>
-            <DataTable
-              dataSource={rows}
-              columns={columns}
-              meta={meta}
-              loading={isFetching}
-              onChange={(p, l) => {
-                setPage(p);
-                setLimit(l);
-              }}
-              onRow={(row) => ({
-                onClick: () => openDetail(row.id),
-                style: { cursor: "pointer" },
-              })}
-            />
-          </Card>
-        )}
+        {body}
       </PageShell>
     </AppLayout>
   );

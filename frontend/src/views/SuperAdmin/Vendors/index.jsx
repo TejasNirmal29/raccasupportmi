@@ -61,7 +61,7 @@ function vendorInitials(name) {
   return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
 }
 
-export default function VendorsList() {
+export default function VendorsList({ embedded = false }) {
   const navigate = useNavigate();
   const notify = useNotifier();
   const { can, isSystemAdmin } = useModulePermission();
@@ -380,9 +380,11 @@ export default function VendorsList() {
     ],
   );
 
-  return (
-    <AppLayout>
+  const body = (
+    <>
+
       <PageShell
+        embedded={embedded}
         title="Vendors"
         subtitle="Suppliers used on purchase orders"
         roleTag="Procurement"
@@ -440,7 +442,7 @@ export default function VendorsList() {
         >
           <Input
             allowClear
-            placeholder="Search name, code, phone, GST…"
+            placeholder="Search name, code, phone, GST, service, brand…"
             prefix={<SearchOutlined style={{ color: "#bfbfbf" }} />}
             style={{ width: 320, maxWidth: "100%", borderRadius: 8 }}
             value={search}
@@ -568,6 +570,32 @@ export default function VendorsList() {
               <Descriptions.Item label="PIN">
                 {viewVendor.pincode || "—"}
               </Descriptions.Item>
+              <Descriptions.Item label="Services">
+                {(viewVendor.services || []).length ? (
+                  <Space size={[4, 4]} wrap>
+                    {viewVendor.services.map((s) => (
+                      <Tag key={s} color="blue">
+                        {s}
+                      </Tag>
+                    ))}
+                  </Space>
+                ) : (
+                  "—"
+                )}
+              </Descriptions.Item>
+              <Descriptions.Item label="Brands">
+                {(viewVendor.brands || []).length ? (
+                  <Space size={[4, 4]} wrap>
+                    {viewVendor.brands.map((b) => (
+                      <Tag key={b} color="cyan">
+                        {b}
+                      </Tag>
+                    ))}
+                  </Space>
+                ) : (
+                  "—"
+                )}
+              </Descriptions.Item>
             </Descriptions>
           )}
         </Drawer>
@@ -582,7 +610,7 @@ export default function VendorsList() {
         templateFilename="vendor-bulk-template.xlsx"
         entityLabel="vendors"
         accent={BRAND}
-        requiredFields={["Vendor Name"]}
+        requiredFields={["Vendor Name", "Services", "Brands"]}
         optionalFields={[
           "Contact Person",
           "Phone",
@@ -600,6 +628,10 @@ export default function VendorsList() {
         ]}
         onSuccess={() => refetch()}
       />
-    </AppLayout>
+        </>
   );
+
+  if (embedded) return body;
+
+  return <AppLayout>{body}</AppLayout>;
 }

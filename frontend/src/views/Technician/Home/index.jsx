@@ -1,24 +1,20 @@
 import React, { useCallback, useMemo } from "react";
-import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import AppLayout from "@layouts/index";
 import { HomePageShell } from "@layouts/HomePageShell";
 import { NAV_CONFIG } from "@components/NavigationConfig";
-import AuthAPI from "@redux/features/auth/api";
-import { useNotifier } from "@components/NotificationProvider";
-import Helpers from "@helpers/common";
 import useModulePermission from "@hooks/useModulePermission";
-import { getClockLocation } from "@utils/geolocation";
+import { useGetMyAttendanceTodayQuery } from "@redux/api/attendanceApi";
 
 export default function ManagerHome() {
   const config = NAV_CONFIG.technician;
-  const dispatch = useDispatch();
   const navigate = useNavigate();
-  const notify = useNotifier();
   const { can } = useModulePermission();
 
-  const clockedIn = useSelector((state) => state.auth.clockedIn);
-  const loading = useSelector((state) => state.auth.loading);
+  const { data: todayRes } = useGetMyAttendanceTodayQuery(undefined, {
+    skip: !can("ATTENDANCE", "view"),
+  });
+  const onShift = todayRes?.data?.status === "ON_SHIFT";
 
   const visibleItems = useMemo(() => {
     return config.items.filter((item) => {
@@ -30,19 +26,6 @@ export default function ManagerHome() {
     });
   }, [config.items, can]);
 
-  const handleClockOut = useCallback(async () => {
-    try {
-      const location = await getClockLocation();
-      await dispatch(AuthAPI.clockOutTechnician({ location })).unwrap();
-      navigate("/auth/logout");
-    } catch (error) {
-      notify("error", {
-        message: "Clock-out failed",
-        description: error?.message || Helpers.errorHandler(error),
-      });
-    }
-  }, [dispatch, navigate, notify]);
-
   const handleLogout = useCallback(() => {
     navigate("/auth/logout");
   }, [navigate]);
@@ -51,9 +34,7 @@ export default function ManagerHome() {
     <AppLayout>
       <HomePageShell
         items={visibleItems}
-        clockedIn={clockedIn}
-        clockOutLoading={loading}
-        onClockOut={handleClockOut}
+        clockedIn={onShift}
         onLogout={handleLogout}
         role="technician"
       />

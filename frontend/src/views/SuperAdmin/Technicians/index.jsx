@@ -14,7 +14,7 @@ import FormLinkTab from "./tabs/FormLinkTab";
 
 const TAB_KEYS = ["current", "onboarding", "retirement"];
 
-export default function TechnicianList() {
+export default function TechnicianList({ embedded = false }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const tab = TAB_KEYS.includes(searchParams.get("tab"))
     ? searchParams.get("tab")
@@ -53,6 +53,32 @@ export default function TechnicianList() {
     [],
   );
 
+  const body = (
+    <Tabs
+      activeKey={tab}
+      onChange={(key) => {
+        setSearchParams((prev) => {
+          const next = new URLSearchParams(prev);
+          if (key === "current") next.delete("tab");
+          else next.set("tab", key);
+          return next;
+        });
+      }}
+      type="line"
+      size="middle"
+      items={items}
+      destroyInactiveTabPane={false}
+      style={{
+        background: "#fff",
+        borderRadius: 12,
+        padding: embedded ? "0 0 8px" : "0 16px 16px",
+      }}
+      tabBarStyle={{ marginBottom: 20, paddingTop: 4 }}
+    />
+  );
+
+  if (embedded) return body;
+
   return (
     <AppLayout>
       <PageShell
@@ -60,20 +86,7 @@ export default function TechnicianList() {
         subtitle="Current staff directory, plus shareable onboarding and retirement forms"
         backPath="/super-admin/home"
       >
-        <Tabs
-          activeKey={tab}
-          onChange={(key) => setSearchParams(key === "current" ? {} : { tab: key })}
-          type="line"
-          size="middle"
-          items={items}
-          destroyInactiveTabPane={false}
-          style={{
-            background: "#fff",
-            borderRadius: 12,
-            padding: "0 16px 16px",
-          }}
-          tabBarStyle={{ marginBottom: 20, paddingTop: 4 }}
-        />
+        {body}
       </PageShell>
     </AppLayout>
   );

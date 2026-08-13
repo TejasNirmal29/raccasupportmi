@@ -1,12 +1,17 @@
-import React, { useMemo } from "react";
-import { useNavigate } from "react-router-dom";
-import { Card, Col, Flex, Row, Typography } from "antd";
+import React, { Suspense, lazy, useEffect, useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Card, Empty, Flex, Select, Spin, Typography } from "antd";
 import {
+  ApartmentOutlined,
   AppstoreOutlined,
+  AuditOutlined,
+  BankOutlined,
+  ContainerOutlined,
   FileProtectOutlined,
+  IdcardOutlined,
   LockOutlined,
-  RightOutlined,
   SafetyCertificateOutlined,
+  SafetyOutlined,
   SettingOutlined,
   TeamOutlined,
   UserOutlined,
@@ -17,25 +22,90 @@ const { Text, Title } = Typography;
 
 export function isSettingsItemVisible(item, { can, isSystemAdmin }) {
   if (item.systemAdminOnly) return Boolean(isSystemAdmin);
-  if (item.module) return can(item.module, item.moduleAction || "view");
+  if (item.module) {
+    if (item.module === MODULE.AUDIT && isSystemAdmin) return true;
+    return can(item.module, item.moduleAction || "view");
+  }
   return true;
 }
 
 export const SUPER_ADMIN_SETTINGS_GROUPS = [
   {
-    id: "organization",
-    title: "Access & catalog",
-    subtitle: "Roles, permissions, and service categories",
+    id: "people",
+    title: "People & organization",
+    subtitle: "Staff, branches, departments, and administrators",
     items: [
       {
-        key: "roles",
-        title: "Roles & permissions",
-        desc: "Role groups, module access, and who can do what",
-        path: "/super-admin/roles",
-        color: "#1a3a70",
-        icon: <TeamOutlined />,
-        module: MODULE.ROLES,
+        key: "technicians",
+        title: "Technicians / Employees",
+        desc: "Current staff directory, onboarding and retirement forms",
+        path: "/super-admin/technicians",
+        color: "#d97706",
+        icon: <IdcardOutlined />,
+        module: MODULE.TECHNICIANS,
         moduleAction: "view",
+        panel: "technicians",
+      },
+      {
+        key: "branches",
+        title: "Branches",
+        desc: "Branch master list and defaults",
+        path: "/super-admin/branches",
+        color: "#1a3a70",
+        icon: <BankOutlined />,
+        module: MODULE.BRANCHES,
+        moduleAction: "view",
+        panel: "branches",
+      },
+      {
+        key: "departments",
+        title: "Departments",
+        desc: "Department master list",
+        path: "/super-admin/departments",
+        color: "#4338ca",
+        icon: <ApartmentOutlined />,
+        module: MODULE.DEPARTMENTS,
+        moduleAction: "view",
+        panel: "departments",
+      },
+      {
+        key: "super-admin",
+        title: "Super Admin",
+        desc: "System administrators and access levels",
+        path: "/super-admin/admins",
+        color: "#1e1b4b",
+        icon: <UserOutlined />,
+        systemAdminOnly: true,
+        panel: "admins",
+      },
+    ],
+  },
+  {
+    id: "masters",
+    title: "Masters",
+    subtitle: "Customers, vendors, and catalog",
+    items: [
+      {
+        key: "customers",
+        title: "Customers",
+        desc: "Customer directory and bulk import",
+        path: "/super-admin/customers",
+        color: "#059669",
+        icon: <TeamOutlined />,
+        module: MODULE.CUSTOMERS,
+        moduleAction: "view",
+        panel: "customers",
+      },
+      {
+        key: "vendors",
+        title: "Vendors",
+        desc: "Vendor directory for purchasing",
+        path: "/super-admin/vendors",
+        color: "#0d9488",
+        icon: <ContainerOutlined />,
+        module: MODULE.VENDORS,
+        moduleAction: "view",
+        panel: "vendors",
       },
       {
         key: "categories",
@@ -46,14 +116,26 @@ export const SUPER_ADMIN_SETTINGS_GROUPS = [
         icon: <AppstoreOutlined />,
         module: MODULE.SETTINGS,
         moduleAction: "view",
+        panel: "categories",
       },
     ],
   },
   {
-    id: "documents",
-    title: "Documents & company",
-    subtitle: "Letterhead, GST, banks, and PDF defaults",
+    id: "access",
+    title: "Access & documents",
+    subtitle: "Roles, permissions, and quotation configuration",
     items: [
+      {
+        key: "roles",
+        title: "Roles & permissions",
+        desc: "Role groups, module access, and who can do what",
+        path: "/super-admin/roles",
+        color: "#be185d",
+        icon: <SafetyOutlined />,
+        module: MODULE.ROLES,
+        moduleAction: "view",
+        panel: "roles",
+      },
       {
         key: "quotation-settings",
         title: "Quotation settings",
@@ -62,6 +144,18 @@ export const SUPER_ADMIN_SETTINGS_GROUPS = [
         color: "#7c3aed",
         icon: <FileProtectOutlined />,
         systemAdminOnly: true,
+        panel: "quotation-settings",
+      },
+      {
+        key: "audit",
+        title: "Audit",
+        desc: "Append-only action history for the platform",
+        path: "/super-admin/audit-trail",
+        color: "#7c3aed",
+        icon: <AuditOutlined />,
+        module: MODULE.AUDIT,
+        moduleAction: "view",
+        panel: "audit",
       },
     ],
   },
@@ -77,6 +171,7 @@ export const SUPER_ADMIN_SETTINGS_GROUPS = [
         path: "/super-admin/profile",
         color: "#0f766e",
         icon: <UserOutlined />,
+        panel: "admin-profile",
       },
       {
         key: "password",
@@ -85,6 +180,7 @@ export const SUPER_ADMIN_SETTINGS_GROUPS = [
         path: "/auth/change-password",
         color: "#b45309",
         icon: <LockOutlined />,
+        panel: "password",
       },
       {
         key: "mfa",
@@ -93,6 +189,7 @@ export const SUPER_ADMIN_SETTINGS_GROUPS = [
         path: "/auth/mfa",
         color: "#4338ca",
         icon: <SafetyCertificateOutlined />,
+        panel: "mfa",
       },
     ],
   },
@@ -111,6 +208,7 @@ export const TECHNICIAN_SETTINGS_GROUPS = [
         path: "/technician/profile",
         color: "#0f766e",
         icon: <UserOutlined />,
+        panel: "tech-profile",
       },
       {
         key: "password",
@@ -119,6 +217,7 @@ export const TECHNICIAN_SETTINGS_GROUPS = [
         path: "/auth/change-password",
         color: "#b45309",
         icon: <LockOutlined />,
+        panel: "password",
       },
       {
         key: "mfa",
@@ -127,60 +226,55 @@ export const TECHNICIAN_SETTINGS_GROUPS = [
         path: "/auth/mfa",
         color: "#4338ca",
         icon: <SafetyCertificateOutlined />,
+        panel: "mfa",
       },
     ],
   },
 ];
 
-function ModuleCard({ item, brand }) {
-  const navigate = useNavigate();
+const PANEL_COMPONENTS = {
+  technicians: lazy(() => import("@views/SuperAdmin/Technicians")),
+  branches: lazy(() => import("@views/SuperAdmin/Branches")),
+  departments: lazy(() => import("@views/SuperAdmin/Departments")),
+  customers: lazy(() => import("@views/SuperAdmin/Customers")),
+  vendors: lazy(() => import("@views/SuperAdmin/Vendors")),
+  admins: lazy(() => import("@views/SuperAdmin/Admin")),
+  roles: lazy(() => import("@views/SuperAdmin/Roles")),
+  categories: lazy(() => import("@views/SuperAdmin/Services")),
+  audit: lazy(() => import("@views/SuperAdmin/AuditTrail")),
+  "quotation-settings": lazy(
+    () => import("@views/SuperAdmin/Quotations/QuotationSettings"),
+  ),
+  "admin-profile": lazy(() => import("@views/SuperAdmin/Admin/EditAdmin")),
+  "tech-profile": lazy(() => import("@views/Technician/ProfileUpdate")),
+  password: lazy(() => import("@views/Auth/ChangePassword")),
+  mfa: lazy(() => import("@views/Auth/MfaSettings")),
+};
+
+function PanelFallback() {
   return (
-    <Card
-      hoverable
-      onClick={() => navigate(item.path)}
-      styles={{ body: { padding: 16 } }}
-      style={{
-        borderRadius: 14,
-        height: "100%",
-        border: "1px solid #e5e7eb",
-        boxShadow: "0 2px 10px rgba(15, 23, 42, 0.04)",
-        cursor: "pointer",
-      }}
-    >
-      <Flex vertical gap={12} style={{ height: "100%" }}>
-        <Flex align="center" gap={12}>
-          <Flex
-            align="center"
-            justify="center"
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: 12,
-              background: item.color || brand,
-              color: "#fff",
-              fontSize: 20,
-              flexShrink: 0,
-            }}
-          >
-            {item.icon || <SettingOutlined />}
-          </Flex>
-          <div style={{ minWidth: 0 }}>
-            <Text strong style={{ display: "block", fontSize: 14, color: "#111827" }}>
-              {item.title}
-            </Text>
-            <Text type="secondary" style={{ fontSize: 12, lineHeight: 1.45 }}>
-              {item.desc}
-            </Text>
-          </div>
-        </Flex>
-        <Flex align="center" gap={4} style={{ marginTop: "auto", color: brand }}>
-          <Text style={{ fontSize: 12, fontWeight: 600, color: brand }}>
-            Configure settings
-          </Text>
-          <RightOutlined style={{ fontSize: 10 }} />
-        </Flex>
-      </Flex>
-    </Card>
+    <Flex justify="center" style={{ padding: "48px 0" }}>
+      <Spin />
+    </Flex>
+  );
+}
+
+function SelectedModulePanel({ item }) {
+  if (!item?.panel) {
+    return (
+      <Empty description="This module has no settings panel configured." />
+    );
+  }
+
+  const Panel = PANEL_COMPONENTS[item.panel];
+  if (!Panel) {
+    return <Empty description="Settings panel not found." />;
+  }
+
+  return (
+    <Suspense fallback={<PanelFallback />}>
+      <Panel embedded />
+    </Suspense>
   );
 }
 
@@ -190,6 +284,8 @@ export default function SettingsHub({
   can,
   isSystemAdmin,
 }) {
+  const [searchParams, setSearchParams] = useSearchParams();
+
   const visibleGroups = useMemo(
     () =>
       groups
@@ -203,6 +299,37 @@ export default function SettingsHub({
     [groups, can, isSystemAdmin],
   );
 
+  const flatItems = useMemo(
+    () => visibleGroups.flatMap((group) => group.items),
+    [visibleGroups],
+  );
+
+  const selectedKey = searchParams.get("module") || undefined;
+  const selectedItem = flatItems.find((item) => item.key === selectedKey);
+
+  useEffect(() => {
+    if (!selectedKey) return;
+    if (flatItems.some((item) => item.key === selectedKey)) return;
+    const next = new URLSearchParams(searchParams);
+    next.delete("module");
+    setSearchParams(next, { replace: true });
+  }, [selectedKey, flatItems, searchParams, setSearchParams]);
+
+  const selectOptions = useMemo(
+    () =>
+      flatItems.map((item) => ({
+        value: item.key,
+        label: item.title,
+      })),
+    [flatItems],
+  );
+
+  const onModuleChange = (value) => {
+    const next = new URLSearchParams();
+    if (value) next.set("module", value);
+    setSearchParams(next, { replace: true });
+  };
+
   if (!visibleGroups.length) {
     return (
       <Text type="secondary">No settings are available for your account.</Text>
@@ -210,26 +337,87 @@ export default function SettingsHub({
   }
 
   return (
-    <Flex vertical gap={28}>
-      {visibleGroups.map((group) => (
-        <div key={group.id}>
-          <Title level={5} style={{ margin: 0, color: "#111827" }}>
-            {group.title}
-          </Title>
-          {group.subtitle && (
-            <Text type="secondary" style={{ fontSize: 13, display: "block", marginBottom: 12 }}>
-              {group.subtitle}
-            </Text>
-          )}
-          <Row gutter={[14, 14]}>
-            {group.items.map((item) => (
-              <Col xs={24} sm={12} xl={8} key={item.key}>
-                <ModuleCard item={item} brand={brand} />
-              </Col>
-            ))}
-          </Row>
-        </div>
-      ))}
+    <Flex vertical gap={16}>
+      <Card
+        styles={{ body: { padding: 16 } }}
+        style={{
+          borderRadius: 12,
+          border: "1px solid #e5e7eb",
+        }}
+      >
+        <Flex vertical gap={8} style={{ maxWidth: 440 }}>
+          <Text strong style={{ color: "#111827" }}>
+            Module
+          </Text>
+          <Select
+            showSearch
+            allowClear
+            placeholder="Select a module to configure"
+            optionFilterProp="label"
+            value={selectedItem?.key}
+            onChange={onModuleChange}
+            options={selectOptions}
+            size="large"
+            style={{ width: "100%" }}
+          />
+          <Text type="secondary" style={{ fontSize: 12 }}>
+            Only settings for the selected module are shown below.
+          </Text>
+        </Flex>
+      </Card>
+
+      {selectedItem ? (
+        <Card
+          styles={{ body: { padding: 16 } }}
+          style={{
+            borderRadius: 12,
+            border: "1px solid #e5e7eb",
+          }}
+          title={
+            <Flex align="center" gap={10}>
+              <Flex
+                align="center"
+                justify="center"
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 10,
+                  background: selectedItem.color || brand,
+                  color: "#fff",
+                  fontSize: 16,
+                  flexShrink: 0,
+                }}
+              >
+                {selectedItem.icon || <SettingOutlined />}
+              </Flex>
+              <div>
+                <Title level={5} style={{ margin: 0 }}>
+                  {selectedItem.title}
+                </Title>
+                <Text type="secondary" style={{ fontSize: 12 }}>
+                  {selectedItem.desc}
+                </Text>
+              </div>
+            </Flex>
+          }
+        >
+          <SelectedModulePanel item={selectedItem} />
+        </Card>
+      ) : (
+        <Card
+          styles={{ body: { padding: 40 } }}
+          style={{
+            borderRadius: 12,
+            border: "1px dashed #d1d5db",
+            background: "#fafafa",
+          }}
+        >
+          <Empty
+            image={Empty.PRESENTED_IMAGE_SIMPLE}
+            description="Select a module above to view and edit its settings"
+          />
+        </Card>
+      )}
     </Flex>
   );
 }

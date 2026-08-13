@@ -72,6 +72,8 @@ export type VendorCountAggregateOutputType = {
   city: number
   state: number
   pincode: number
+  services: number
+  brands: number
   isActive: number
   deletedAt: number
   createdAt: number
@@ -128,6 +130,8 @@ export type VendorCountAggregateInputType = {
   city?: true
   state?: true
   pincode?: true
+  services?: true
+  brands?: true
   isActive?: true
   deletedAt?: true
   createdAt?: true
@@ -219,6 +223,8 @@ export type VendorGroupByOutputType = {
   city: string | null
   state: string | null
   pincode: string | null
+  services: string[]
+  brands: string[]
   isActive: boolean
   deletedAt: Date | null
   createdAt: Date
@@ -258,6 +264,8 @@ export type VendorWhereInput = {
   city?: Prisma.StringNullableFilter<"Vendor"> | string | null
   state?: Prisma.StringNullableFilter<"Vendor"> | string | null
   pincode?: Prisma.StringNullableFilter<"Vendor"> | string | null
+  services?: Prisma.StringNullableListFilter<"Vendor">
+  brands?: Prisma.StringNullableListFilter<"Vendor">
   isActive?: Prisma.BoolFilter<"Vendor"> | boolean
   deletedAt?: Prisma.DateTimeNullableFilter<"Vendor"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Vendor"> | Date | string
@@ -278,6 +286,8 @@ export type VendorOrderByWithRelationInput = {
   city?: Prisma.SortOrderInput | Prisma.SortOrder
   state?: Prisma.SortOrderInput | Prisma.SortOrder
   pincode?: Prisma.SortOrderInput | Prisma.SortOrder
+  services?: Prisma.SortOrder
+  brands?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -301,6 +311,8 @@ export type VendorWhereUniqueInput = Prisma.AtLeast<{
   city?: Prisma.StringNullableFilter<"Vendor"> | string | null
   state?: Prisma.StringNullableFilter<"Vendor"> | string | null
   pincode?: Prisma.StringNullableFilter<"Vendor"> | string | null
+  services?: Prisma.StringNullableListFilter<"Vendor">
+  brands?: Prisma.StringNullableListFilter<"Vendor">
   isActive?: Prisma.BoolFilter<"Vendor"> | boolean
   deletedAt?: Prisma.DateTimeNullableFilter<"Vendor"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Vendor"> | Date | string
@@ -321,6 +333,8 @@ export type VendorOrderByWithAggregationInput = {
   city?: Prisma.SortOrderInput | Prisma.SortOrder
   state?: Prisma.SortOrderInput | Prisma.SortOrder
   pincode?: Prisma.SortOrderInput | Prisma.SortOrder
+  services?: Prisma.SortOrder
+  brands?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -345,6 +359,8 @@ export type VendorScalarWhereWithAggregatesInput = {
   city?: Prisma.StringNullableWithAggregatesFilter<"Vendor"> | string | null
   state?: Prisma.StringNullableWithAggregatesFilter<"Vendor"> | string | null
   pincode?: Prisma.StringNullableWithAggregatesFilter<"Vendor"> | string | null
+  services?: Prisma.StringNullableListFilter<"Vendor">
+  brands?: Prisma.StringNullableListFilter<"Vendor">
   isActive?: Prisma.BoolWithAggregatesFilter<"Vendor"> | boolean
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Vendor"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Vendor"> | Date | string
@@ -363,6 +379,8 @@ export type VendorCreateInput = {
   city?: string | null
   state?: string | null
   pincode?: string | null
+  services?: Prisma.VendorCreateservicesInput | string[]
+  brands?: Prisma.VendorCreatebrandsInput | string[]
   isActive?: boolean
   deletedAt?: Date | string | null
   createdAt?: Date | string
@@ -383,6 +401,8 @@ export type VendorUncheckedCreateInput = {
   city?: string | null
   state?: string | null
   pincode?: string | null
+  services?: Prisma.VendorCreateservicesInput | string[]
+  brands?: Prisma.VendorCreatebrandsInput | string[]
   isActive?: boolean
   deletedAt?: Date | string | null
   createdAt?: Date | string
@@ -403,6 +423,8 @@ export type VendorUpdateInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  services?: Prisma.VendorUpdateservicesInput | string[]
+  brands?: Prisma.VendorUpdatebrandsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -423,6 +445,8 @@ export type VendorUncheckedUpdateInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  services?: Prisma.VendorUpdateservicesInput | string[]
+  brands?: Prisma.VendorUpdatebrandsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -443,6 +467,8 @@ export type VendorCreateManyInput = {
   city?: string | null
   state?: string | null
   pincode?: string | null
+  services?: Prisma.VendorCreateservicesInput | string[]
+  brands?: Prisma.VendorCreatebrandsInput | string[]
   isActive?: boolean
   deletedAt?: Date | string | null
   createdAt?: Date | string
@@ -461,6 +487,8 @@ export type VendorUpdateManyMutationInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  services?: Prisma.VendorUpdateservicesInput | string[]
+  brands?: Prisma.VendorUpdatebrandsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -479,6 +507,8 @@ export type VendorUncheckedUpdateManyInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  services?: Prisma.VendorUpdateservicesInput | string[]
+  brands?: Prisma.VendorUpdatebrandsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -497,6 +527,8 @@ export type VendorCountOrderByAggregateInput = {
   city?: Prisma.SortOrder
   state?: Prisma.SortOrder
   pincode?: Prisma.SortOrder
+  services?: Prisma.SortOrder
+  brands?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -549,6 +581,24 @@ export type VendorNullableScalarRelationFilter = {
   isNot?: Prisma.VendorWhereInput | null
 }
 
+export type VendorCreateservicesInput = {
+  set: string[]
+}
+
+export type VendorCreatebrandsInput = {
+  set: string[]
+}
+
+export type VendorUpdateservicesInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type VendorUpdatebrandsInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
 export type VendorCreateNestedOneWithoutPurchaseOrdersInput = {
   create?: Prisma.XOR<Prisma.VendorCreateWithoutPurchaseOrdersInput, Prisma.VendorUncheckedCreateWithoutPurchaseOrdersInput>
   connectOrCreate?: Prisma.VendorCreateOrConnectWithoutPurchaseOrdersInput
@@ -591,6 +641,8 @@ export type VendorCreateWithoutPurchaseOrdersInput = {
   city?: string | null
   state?: string | null
   pincode?: string | null
+  services?: Prisma.VendorCreateservicesInput | string[]
+  brands?: Prisma.VendorCreatebrandsInput | string[]
   isActive?: boolean
   deletedAt?: Date | string | null
   createdAt?: Date | string
@@ -610,6 +662,8 @@ export type VendorUncheckedCreateWithoutPurchaseOrdersInput = {
   city?: string | null
   state?: string | null
   pincode?: string | null
+  services?: Prisma.VendorCreateservicesInput | string[]
+  brands?: Prisma.VendorCreatebrandsInput | string[]
   isActive?: boolean
   deletedAt?: Date | string | null
   createdAt?: Date | string
@@ -645,6 +699,8 @@ export type VendorUpdateWithoutPurchaseOrdersInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  services?: Prisma.VendorUpdateservicesInput | string[]
+  brands?: Prisma.VendorUpdatebrandsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -664,6 +720,8 @@ export type VendorUncheckedUpdateWithoutPurchaseOrdersInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  services?: Prisma.VendorUpdateservicesInput | string[]
+  brands?: Prisma.VendorUpdatebrandsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -683,6 +741,8 @@ export type VendorCreateWithoutPurchaseEnquiriesInput = {
   city?: string | null
   state?: string | null
   pincode?: string | null
+  services?: Prisma.VendorCreateservicesInput | string[]
+  brands?: Prisma.VendorCreatebrandsInput | string[]
   isActive?: boolean
   deletedAt?: Date | string | null
   createdAt?: Date | string
@@ -702,6 +762,8 @@ export type VendorUncheckedCreateWithoutPurchaseEnquiriesInput = {
   city?: string | null
   state?: string | null
   pincode?: string | null
+  services?: Prisma.VendorCreateservicesInput | string[]
+  brands?: Prisma.VendorCreatebrandsInput | string[]
   isActive?: boolean
   deletedAt?: Date | string | null
   createdAt?: Date | string
@@ -737,6 +799,8 @@ export type VendorUpdateWithoutPurchaseEnquiriesInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  services?: Prisma.VendorUpdateservicesInput | string[]
+  brands?: Prisma.VendorUpdatebrandsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -756,6 +820,8 @@ export type VendorUncheckedUpdateWithoutPurchaseEnquiriesInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  services?: Prisma.VendorUpdateservicesInput | string[]
+  brands?: Prisma.VendorUpdatebrandsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -815,6 +881,8 @@ export type VendorSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   city?: boolean
   state?: boolean
   pincode?: boolean
+  services?: boolean
+  brands?: boolean
   isActive?: boolean
   deletedAt?: boolean
   createdAt?: boolean
@@ -836,6 +904,8 @@ export type VendorSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   city?: boolean
   state?: boolean
   pincode?: boolean
+  services?: boolean
+  brands?: boolean
   isActive?: boolean
   deletedAt?: boolean
   createdAt?: boolean
@@ -854,6 +924,8 @@ export type VendorSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   city?: boolean
   state?: boolean
   pincode?: boolean
+  services?: boolean
+  brands?: boolean
   isActive?: boolean
   deletedAt?: boolean
   createdAt?: boolean
@@ -872,13 +944,15 @@ export type VendorSelectScalar = {
   city?: boolean
   state?: boolean
   pincode?: boolean
+  services?: boolean
+  brands?: boolean
   isActive?: boolean
   deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type VendorOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "code" | "contactName" | "phone" | "email" | "gstNumber" | "address" | "city" | "state" | "pincode" | "isActive" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["vendor"]>
+export type VendorOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "code" | "contactName" | "phone" | "email" | "gstNumber" | "address" | "city" | "state" | "pincode" | "services" | "brands" | "isActive" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["vendor"]>
 export type VendorInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   purchaseOrders?: boolean | Prisma.Vendor$purchaseOrdersArgs<ExtArgs>
   purchaseEnquiries?: boolean | Prisma.Vendor$purchaseEnquiriesArgs<ExtArgs>
@@ -905,6 +979,14 @@ export type $VendorPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     city: string | null
     state: string | null
     pincode: string | null
+    /**
+     * Free-text service offerings (at least one required on create/update)
+     */
+    services: string[]
+    /**
+     * Free-text brands supplied (at least one required on create/update)
+     */
+    brands: string[]
     isActive: boolean
     deletedAt: Date | null
     createdAt: Date
@@ -1345,6 +1427,8 @@ export interface VendorFieldRefs {
   readonly city: Prisma.FieldRef<"Vendor", 'String'>
   readonly state: Prisma.FieldRef<"Vendor", 'String'>
   readonly pincode: Prisma.FieldRef<"Vendor", 'String'>
+  readonly services: Prisma.FieldRef<"Vendor", 'String[]'>
+  readonly brands: Prisma.FieldRef<"Vendor", 'String[]'>
   readonly isActive: Prisma.FieldRef<"Vendor", 'Boolean'>
   readonly deletedAt: Prisma.FieldRef<"Vendor", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Vendor", 'DateTime'>

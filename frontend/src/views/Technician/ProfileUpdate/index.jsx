@@ -41,7 +41,7 @@ const toISOString = (dayjsValue) => {
   return dayjsValue;
 };
 
-export default function TechnicianProfileUpdate() {
+export default function TechnicianProfileUpdate({ embedded = false }) {
   const notify = useNotifier();
   const [form] = Form.useForm();
   const navigate = useNavigate();
@@ -120,7 +120,7 @@ export default function TechnicianProfileUpdate() {
         joinDate: toDateObject(merged.joinDate),
       });
 
-      navigate("/technician/settings");
+      if (!embedded) navigate("/technician/settings");
     } catch (err) {
       notify("error", {
         message: "Failed to update profile",
@@ -129,13 +129,8 @@ export default function TechnicianProfileUpdate() {
     }
   };
 
-  return (
-    <AppLayout>
-      <PageShell
-        title="My profile"
-        subtitle="Name, address, contact, and documents"
-        backPath="/technician/settings"
-      >
+  const body = (
+        <>
         <Form form={form} layout="vertical" onFinish={handleSubmit}>
           <Divider style={{ margin: "12px 0 16px 0" }} />
 
@@ -301,6 +296,19 @@ export default function TechnicianProfileUpdate() {
             </Card>
           </div>
         )}
+        </>
+  );
+
+  if (embedded) return body;
+
+  return (
+    <AppLayout>
+      <PageShell
+        title="My profile"
+        subtitle="Name, address, contact, and documents"
+        backPath="/technician/settings"
+      >
+        {body}
       </PageShell>
     </AppLayout>
   );

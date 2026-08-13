@@ -27,6 +27,7 @@ function Navigation() {
                   quotationPermission={Page.quotationPermission}
                   module={Page.module}
                   moduleAction={Page.moduleAction || "view"}
+                  modulesAny={Page.modulesAny}
                   systemAdminOnly={Page.systemAdminOnly}
                   loginPath={
                     Page.role === Constant.Role.SUPER_ADMIN
@@ -93,14 +94,14 @@ function QuotationPermissionGate({ permission, children }) {
   return children;
 }
 
-function ModulePermissionGate({ module, action = "view", children }) {
+function ModulePermissionGate({ module, action = "view", modulesAny, children }) {
   const { can, isSystemAdmin, permissionsReady } =
     useModulePermission();
   const user = useSelector((s) => s.auth?.user);
   const homePath =
     user?.role === "TECHNICIAN" ? "/technician/home" : "/super-admin/home";
 
-  if (!module) return children;
+  if (!module && !modulesAny?.length) return children;
   if (isSystemAdmin) return children;
   // Gate only until first permissions load. Background focus refreshes must
   // not remount the route (that wiped Close/Partial modals after file pick).
@@ -111,7 +112,10 @@ function ModulePermissionGate({ module, action = "view", children }) {
       </div>
     );
   }
-  if (!can(module, action)) {
+  const allowed = modulesAny?.length
+    ? modulesAny.some((entry) => can(entry.module, entry.action || "view"))
+    : can(module, action);
+  if (!allowed) {
     return <PermissionDenied homePath={homePath} />;
   }
   return children;
@@ -125,6 +129,7 @@ const ProtectedRoute = ({
   quotationPermission,
   module,
   moduleAction,
+  modulesAny,
   systemAdminOnly,
   loginPath = "/auth/technician-login",
 }) => {
@@ -161,9 +166,13 @@ const ProtectedRoute = ({
     );
   }
 
-  if (module) {
+  if (module || modulesAny?.length) {
     return (
-      <ModulePermissionGate module={module} action={moduleAction}>
+      <ModulePermissionGate
+        module={module}
+        action={moduleAction}
+        modulesAny={modulesAny}
+      >
         {children}
       </ModulePermissionGate>
     );

@@ -15,7 +15,7 @@ export default function TechnicianSettings() {
     <AppLayout>
       <PageShell
         title="Settings"
-        subtitle="Select what you want to configure"
+        subtitle="Select a module to view and edit its settings"
         backPath="/technician/home"
       >
         <SettingsHub

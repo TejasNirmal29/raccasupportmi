@@ -48,6 +48,11 @@ const AppHeader = () => {
   const drawerItems = (config?.items || []).filter((item) => {
     if (item.key === "end-of-day" || item.alwaysShow) return true;
     if (item.systemAdminOnly && !isSystemAdmin) return false;
+    if (item.modulesAny?.length) {
+      return item.modulesAny.some((entry) =>
+        can(entry.module, entry.action || "view"),
+      );
+    }
     if (item.module && !can(item.module, item.moduleAction || "view")) {
       return false;
     }

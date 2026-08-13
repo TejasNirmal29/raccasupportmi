@@ -4445,6 +4445,10 @@ export const ClockLogScalarFieldEnum = {
   clockOut: 'clockOut',
   isOpen: 'isOpen',
   date: 'date',
+  kind: 'kind',
+  placeName: 'placeName',
+  clockOutPlaceName: 'clockOutPlaceName',
+  sequence: 'sequence',
   clockInLat: 'clockInLat',
   clockInLng: 'clockInLng',
   clockInAccuracy: 'clockInAccuracy',
@@ -5063,6 +5067,8 @@ export const VendorScalarFieldEnum = {
   city: 'city',
   state: 'state',
   pincode: 'pincode',
+  services: 'services',
+  brands: 'brands',
   isActive: 'isActive',
   deletedAt: 'deletedAt',
   createdAt: 'createdAt',
@@ -5446,6 +5452,20 @@ export type EnumHrFormAttachmentDirectionFieldRefInput<$PrismaModel> = FieldRefI
  * Reference to a field of type 'HrFormAttachmentDirection[]'
  */
 export type ListEnumHrFormAttachmentDirectionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HrFormAttachmentDirection[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ClockSegmentKind'
+ */
+export type EnumClockSegmentKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ClockSegmentKind'>
+    
+
+
+/**
+ * Reference to a field of type 'ClockSegmentKind[]'
+ */
+export type ListEnumClockSegmentKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ClockSegmentKind[]'>
     
 
 

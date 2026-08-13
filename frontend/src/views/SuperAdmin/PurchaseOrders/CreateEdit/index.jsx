@@ -247,7 +247,7 @@ export default function PurchaseOrderCreateEdit() {
           title="Edit Purchase Order"
           subtitle="Loading..."
           roleTag="Purchase Orders"
-          backPath="/super-admin/purchase-orders"
+          backPath="/super-admin/purchase-orders?tab=vendor"
         >
           <PageLoading tip="Loading purchase order…" />
         </PageShell>
@@ -262,7 +262,7 @@ export default function PurchaseOrderCreateEdit() {
           title="Edit Purchase Order"
           subtitle="Not found"
           roleTag="Purchase Orders"
-          backPath="/super-admin/purchase-orders"
+          backPath="/super-admin/purchase-orders?tab=vendor"
         >
           <PageEmpty
             title="Not found"
@@ -271,7 +271,7 @@ export default function PurchaseOrderCreateEdit() {
               "This purchase order could not be loaded."
             }
             actionLabel="Back to list"
-            onAction={() => navigate("/super-admin/purchase-orders")}
+            onAction={() => navigate("/super-admin/purchase-orders?tab=vendor")}
           />
         </PageShell>
       </AppLayout>
@@ -321,7 +321,7 @@ export default function PurchaseOrderCreateEdit() {
         backPath={
           isEdit
             ? `/super-admin/purchase-orders/${id}`
-            : "/super-admin/purchase-orders"
+            : "/super-admin/purchase-orders?tab=vendor"
         }
       >
         <Form

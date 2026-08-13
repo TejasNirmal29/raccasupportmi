@@ -76,7 +76,7 @@ const BRAND = "#4338ca";
 
 
 
-export default function DepartmentsAdmin() {
+export default function DepartmentsAdmin({ embedded = false }) {
 
   const notify = useNotifier();
 
@@ -368,11 +368,12 @@ export default function DepartmentsAdmin() {
 
 
 
-  return (
+  const body = (
+    <>
 
-    <AppLayout>
 
       <PageShell
+        embedded={embedded}
 
         title="Department"
 
@@ -580,9 +581,12 @@ export default function DepartmentsAdmin() {
 
       </Modal>
 
-    </AppLayout>
-
+        </>
   );
+
+  if (embedded) return body;
+
+  return <AppLayout>{body}</AppLayout>;
 
 }
 

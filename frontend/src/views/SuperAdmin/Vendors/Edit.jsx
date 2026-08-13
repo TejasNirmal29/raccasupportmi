@@ -12,7 +12,10 @@ import {
 } from "@redux/api/purchaseOrderApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
-import VendorFormFields, { vendorPayloadFromValues } from "./VendorFormFields";
+import VendorFormFields, {
+  vendorFormValuesFromApi,
+  vendorPayloadFromValues,
+} from "./VendorFormFields";
 
 const { Text } = Typography;
 const BRAND = "#0f766e";
@@ -31,18 +34,7 @@ export default function VendorEdit() {
 
   useEffect(() => {
     if (!vendor) return;
-    form.setFieldsValue({
-      name: vendor.name,
-      contactName: vendor.contactName,
-      phone: vendor.phone,
-      email: vendor.email,
-      gstNumber: vendor.gstNumber,
-      address: vendor.address,
-      city: vendor.city,
-      state: vendor.state,
-      pincode: vendor.pincode,
-      isActive: vendor.isActive !== false,
-    });
+    form.setFieldsValue(vendorFormValuesFromApi(vendor));
   }, [vendor, form]);
 
   const handleSubmit = async () => {

@@ -12,6 +12,11 @@ export default function SuperAdminHome() {
     return config.items.filter((item) => {
       if (item.alwaysShow) return true;
       if (item.systemAdminOnly && !isSystemAdmin) return false;
+      if (item.modulesAny?.length) {
+        return item.modulesAny.some((entry) =>
+          can(entry.module, entry.action || "view"),
+        );
+      }
       if (item.module && !can(item.module, item.moduleAction || "view")) {
         return false;
       }

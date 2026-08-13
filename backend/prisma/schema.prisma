@@ -321,6 +321,12 @@ enum LeaveStatus {
   CANCELLED
 }
 
+// Segments within a technician's attendance day (multi-visit)
+enum ClockSegmentKind {
+  MORNING
+  VISIT
+}
+
 enum LeaveType {
   CASUAL
   SICK
@@ -702,16 +708,20 @@ model TechnicianBranch {
 }
 
 // ─── Clock Log ────────────────────────────────────────────────────────────────
-// Tracks daily clock-in / clock-out for each technician
-// One record per technician per calendar day — enforced by unique([technicianId, date])
-// date must always be inserted as UTC midnight to avoid timezone-driven duplicate key errors
+// One row = one attendance segment (morning or visit) within a calendar day.
+// Multiple segments per technician per day are allowed (multi-visit).
+// date must always be inserted as UTC midnight (IST calendar day).
 // Cascades on technician hard delete — attendance history deleted with the technician
 model ClockLog {
-  id       String    @id @default(cuid())
-  clockIn  DateTime  @default(now())
-  clockOut DateTime? // null = technician is still clocked in
-  isOpen   Boolean   @default(true) // true = active session; false = clocked out
-  date     DateTime  @db.Date // calendar date of the shift (UTC midnight)
+  id       String           @id @default(cuid())
+  clockIn  DateTime         @default(now())
+  clockOut DateTime? // null = segment still open
+  isOpen   Boolean          @default(true)
+  date     DateTime         @db.Date // calendar date of the shift (UTC midnight)
+  kind     ClockSegmentKind @default(MORNING)
+  placeName String? // required for MORNING / VISIT (clock-in place)
+  clockOutPlaceName String? // place name entered at evening (or visit) clock-out
+  sequence Int              @default(1) // 1..n within the day
 
   // GPS captured at clock-in / clock-out (required by app; nullable for legacy rows)
   clockInLat       Float?
@@ -727,9 +737,9 @@ model ClockLog {
   branchId String
   branch   Branch @relation(fields: [branchId], references: [id], onDelete: Restrict)
 
-  @@unique([technicianId, date]) // one clock session per technician per day
   @@index([technicianId])
-  @@index([technicianId, isOpen]) // fast lookup for "is this tech currently clocked in?"
+  @@index([technicianId, date])
+  @@index([technicianId, isOpen])
   @@index([branchId, date])
   @@map("clock_logs")
 }
@@ -1787,6 +1797,10 @@ model Vendor {
   city        String?
   state       String?
   pincode     String?
+  /// Free-text service offerings (at least one required on create/update)
+  services    String[] @default([])
+  /// Free-text brands supplied (at least one required on create/update)
+  brands      String[] @default([])
   isActive    Boolean  @default(true)
   deletedAt   DateTime?
   createdAt   DateTime @default(now())

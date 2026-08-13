@@ -146,6 +146,53 @@ const vendorCodeField = z
     message: "Vendor code must be 2-20 uppercase alphanumeric characters",
   });
 
+/** Trim, drop empties, dedupe case-insensitively (keep first casing), max 30. */
+export function normalizeVendorLabelList(
+  values: unknown,
+  fieldLabel: string,
+): string[] {
+  const raw = Array.isArray(values)
+    ? values
+    : typeof values === "string"
+      ? values.split(/[,;|]/)
+      : [];
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const item of raw) {
+    const text = String(item ?? "").trim();
+    if (!text) continue;
+    if (text.length > 120) {
+      throw new Error(`${fieldLabel} entries must be at most 120 characters`);
+    }
+    const key = text.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(text);
+    if (out.length > 30) {
+      throw new Error(`${fieldLabel}: at most 30 entries allowed`);
+    }
+  }
+  return out;
+}
+
+const vendorLabelListField = (fieldLabel: string) =>
+  z
+    .union([z.array(z.string()), z.string()])
+    .transform((val, ctx) => {
+      try {
+        return normalizeVendorLabelList(val, fieldLabel);
+      } catch (err) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: err instanceof Error ? err.message : `Invalid ${fieldLabel}`,
+        });
+        return z.NEVER;
+      }
+    })
+    .refine((arr) => arr.length >= 1, {
+      message: `At least one ${fieldLabel.toLowerCase()} is required`,
+    });
+
 export const CreateVendorDto = z.object({
   name: z.string().trim().min(1).max(200),
   code: vendorCodeField.optional().nullable(),
@@ -157,10 +204,12 @@ export const CreateVendorDto = z.object({
   city: optionalText(100),
   state: optionalText(100),
   pincode: optionalText(12),
+  services: vendorLabelListField("Services"),
+  brands: vendorLabelListField("Brands"),
 });
 export type CreateVendorDtoType = z.infer<typeof CreateVendorDto>;
 
-/** Spreadsheet row — only `name` is required. Code is always auto-generated. */
+/** Spreadsheet row — name, services, brands required. Code is always auto-generated. */
 export const BulkVendorSheetRowSchema = z.object({
   name: z.string().trim().min(1).max(200),
   contactName: optionalText(120),
@@ -171,6 +220,8 @@ export const BulkVendorSheetRowSchema = z.object({
   city: optionalText(100),
   state: optionalText(100),
   pincode: optionalText(12),
+  services: vendorLabelListField("Services"),
+  brands: vendorLabelListField("Brands"),
 });
 export type BulkVendorSheetRowType = z.infer<typeof BulkVendorSheetRowSchema>;
 
@@ -193,6 +244,10 @@ export const VENDOR_SHEET_ALIASES: Record<string, string> = {
   pincode: "pincode",
   pin: "pincode",
   pincodezip: "pincode",
+  services: "services",
+  service: "services",
+  brands: "brands",
+  brand: "brands",
 };
 
 export interface BulkVendorRowError {
@@ -221,6 +276,8 @@ export const UpdateVendorDto = z.object({
   city: optionalText(100),
   state: optionalText(100),
   pincode: optionalText(12),
+  services: vendorLabelListField("Services").optional(),
+  brands: vendorLabelListField("Brands").optional(),
   isActive: z.boolean().optional(),
 });
 export type UpdateVendorDtoType = z.infer<typeof UpdateVendorDto>;

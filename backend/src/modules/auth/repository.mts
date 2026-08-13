@@ -287,9 +287,10 @@ class AuthRepository {
       return { ...openAny, created: false };
     }
 
-    const existingToday = await prisma.clockLog.findUnique({
-      where: { technicianId_date: { technicianId, date: today } },
+    const existingToday = await prisma.clockLog.findFirst({
+      where: { technicianId, date: today },
       select: { id: true, clockIn: true, date: true, clockOut: true },
+      orderBy: { sequence: "asc" },
     });
 
     if (existingToday) {
@@ -309,6 +310,8 @@ class AuthRepository {
         clockIn: new Date(),
         isOpen: true,
         branchId,
+        kind: "MORNING",
+        sequence: 1,
         clockInLat: location.latitude,
         clockInLng: location.longitude,
         clockInAccuracy: location.accuracy ?? null,

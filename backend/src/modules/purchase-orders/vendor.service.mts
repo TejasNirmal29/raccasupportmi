@@ -54,6 +54,8 @@ class VendorService {
       city: dto.city ?? null,
       state: dto.state ?? null,
       pincode: dto.pincode ?? null,
+      services: dto.services,
+      brands: dto.brands,
     });
   }
 
@@ -64,7 +66,8 @@ class VendorService {
         title: "Racca CRM — Vendor bulk upload (fill this tab only)",
         lines: [
           "TABS: 1_Fill_Vendors = your data · 4_Read_Me = help. Fill the first tab only.",
-          "REQUIRED: Vendor Name.",
+          "REQUIRED: Vendor Name · Services · Brands.",
+          "Services / Brands: comma-separated (e.g. Installation, AMC  or  Samsung, LG).",
           "OPTIONAL: Contact Person · Phone · Email · GST Number · City · State · Address · PIN Code.",
           "Vendor code (VEN-####) is created automatically — do not add a Code column.",
           "Replace the grey sample row, add more vendors below, save .xlsx, then upload from Vendors → Bulk upload.",
@@ -78,6 +81,22 @@ class VendorService {
           width: 28,
           sample: "ABC Supplies",
           help: "Vendor / supplier name (required)",
+        },
+        {
+          key: "services",
+          header: "Services",
+          required: true,
+          width: 28,
+          sample: "Installation, AMC",
+          help: "Comma-separated services (required, at least one)",
+        },
+        {
+          key: "brands",
+          header: "Brands",
+          required: true,
+          width: 28,
+          sample: "Samsung, LG",
+          help: "Comma-separated brands (required, at least one)",
         },
         {
           key: "contactName",
@@ -147,7 +166,8 @@ class VendorService {
       instructions: [
         "Open tab 1_Fill_Vendors — that is the ONLY tab for your vendor rows.",
         "Tab 4_Read_Me has full column help.",
-        "Required: Vendor Name only.",
+        "Required: Vendor Name, Services, Brands.",
+        "Services and Brands: list multiple values separated by commas or semicolons.",
         "Optional: Contact Person, Phone, Email, GST Number, City, State, Address, PIN Code.",
         "Vendor codes are auto-generated (VEN-####). Do not include a Code column.",
         "Keep the dark-blue header row. Upload the whole .xlsx — the system reads the Fill tab automatically.",
@@ -184,6 +204,8 @@ class VendorService {
       const excelRow = Number(raw.__excelRow) || undefined;
       const parsed = BulkVendorSheetRowSchema.safeParse({
         name: raw.name,
+        services: raw.services ?? "",
+        brands: raw.brands ?? "",
         ...(raw.contactName ? { contactName: raw.contactName } : {}),
         ...(raw.phone ? { phone: raw.phone } : {}),
         ...(raw.email ? { email: raw.email } : {}),
@@ -231,6 +253,8 @@ class VendorService {
           city: parsed.data.city ?? null,
           state: parsed.data.state ?? null,
           pincode: parsed.data.pincode ?? null,
+          services: parsed.data.services,
+          brands: parsed.data.brands,
         });
         created.push({ id: vendor.id, name: vendor.name, code: vendor.code });
       } catch (err) {
@@ -271,6 +295,8 @@ class VendorService {
       ...(dto.city !== undefined && { city: dto.city ?? null }),
       ...(dto.state !== undefined && { state: dto.state ?? null }),
       ...(dto.pincode !== undefined && { pincode: dto.pincode ?? null }),
+      ...(dto.services !== undefined && { services: dto.services }),
+      ...(dto.brands !== undefined && { brands: dto.brands }),
       ...(dto.isActive !== undefined && { isActive: dto.isActive }),
     });
   }

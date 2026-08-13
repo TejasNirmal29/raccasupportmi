@@ -120,6 +120,8 @@ export interface IVendor {
   city: string | null;
   state: string | null;
   pincode: string | null;
+  services: string[];
+  brands: string[];
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;

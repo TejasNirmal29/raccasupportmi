@@ -43,7 +43,7 @@ import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 const { Text } = Typography;
 const BRAND = "#1a3a70";
 
-export default function BranchesAdmin() {
+export default function BranchesAdmin({ embedded = false }) {
   const notify = useNotifier();
   const { can, isSystemAdmin } = useModulePermission();
   const canCreate = can(MODULE.BRANCHES, "create");
@@ -228,9 +228,11 @@ export default function BranchesAdmin() {
     [isSystemAdmin],
   );
 
-  return (
-    <AppLayout>
+  const body = (
+    <>
+
       <PageShell
+        embedded={embedded}
         title="Branches"
         subtitle="Manage service branches and locations"
         roleTag="Branches"
@@ -335,6 +337,10 @@ export default function BranchesAdmin() {
           </Form.Item>
         </Form>
       </Modal>
-    </AppLayout>
+        </>
   );
+
+  if (embedded) return body;
+
+  return <AppLayout>{body}</AppLayout>;
 }

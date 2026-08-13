@@ -210,7 +210,7 @@ export default function CustomerPoCreateEdit() {
       notify("success", { message: "Customer PO registered" });
       const newId = created?.data?.id;
       navigate(
-        newId ? `/super-admin/customer-pos/${newId}` : "/super-admin/customer-pos",
+        newId ? `/super-admin/customer-pos/${newId}` : "/super-admin/purchase-orders?tab=customer",
       );
     } catch (err) {
       notify("error", {
@@ -227,7 +227,7 @@ export default function CustomerPoCreateEdit() {
           title="Edit Customer PO"
           subtitle="Loading…"
           roleTag="Sales"
-          backPath="/super-admin/customer-pos"
+          backPath="/super-admin/purchase-orders?tab=customer"
         >
           <PageLoading tip="Loading customer PO…" />
         </PageShell>
@@ -242,7 +242,7 @@ export default function CustomerPoCreateEdit() {
           title="Edit Customer PO"
           subtitle="Not found"
           roleTag="Sales"
-          backPath="/super-admin/customer-pos"
+          backPath="/super-admin/purchase-orders?tab=customer"
         >
           <PageEmpty
             title="Customer PO not found"
@@ -251,7 +251,7 @@ export default function CustomerPoCreateEdit() {
               "This customer purchase order could not be loaded."
             }
             actionLabel="Back to list"
-            onAction={() => navigate("/super-admin/customer-pos")}
+            onAction={() => navigate("/super-admin/purchase-orders?tab=customer")}
           />
         </PageShell>
       </AppLayout>
@@ -271,7 +271,7 @@ export default function CustomerPoCreateEdit() {
         backPath={
           isEdit
             ? `/super-admin/customer-pos/${id}`
-            : "/super-admin/customer-pos"
+            : "/super-admin/purchase-orders?tab=customer"
         }
       >
         {!isEdit && <BranchCreateBanner style={{ marginBottom: 16 }} />}
@@ -281,7 +281,7 @@ export default function CustomerPoCreateEdit() {
             title="No branch assigned"
             description="Contact an administrator to get branch access before registering a Customer PO."
             actionLabel="Back to list"
-            onAction={() => navigate("/super-admin/customer-pos")}
+            onAction={() => navigate("/super-admin/purchase-orders?tab=customer")}
           />
         ) : (
         <Card style={{ borderRadius: 12 }}>

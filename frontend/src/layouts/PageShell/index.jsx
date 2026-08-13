@@ -13,12 +13,26 @@ export default function PageShell({
   roleTag,
   children,
   extra,
+  embedded = false,
 }) {
   const navigate = useNavigate();
   const screens = useBreakpoint();
 
   const isMobile = !screens.md;
   const isTablet = screens.md && !screens.lg;
+
+  if (embedded) {
+    return (
+      <Flex vertical gap={12} style={{ minHeight: 0 }}>
+        {extra ? (
+          <Flex justify="flex-end" wrap="wrap" gap={8}>
+            {extra}
+          </Flex>
+        ) : null}
+        {children}
+      </Flex>
+    );
+  }
 
   return (
     <Flex

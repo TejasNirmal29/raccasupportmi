@@ -38,7 +38,7 @@ import {
 
 const { Title, Text } = Typography;
 
-export default function EditAdmin() {
+export default function EditAdmin({ embedded = false }) {
   const { id: paramId } = useParams();
   const { user: currentUser } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
@@ -249,17 +249,7 @@ export default function EditAdmin() {
     );
   }
 
-  return (
-    <AppLayout>
-      <PageShell
-        title={isOwnProfile ? "My profile" : "Edit Administrator"}
-        subtitle={
-          isOwnProfile
-            ? "Name, contact, and account details"
-            : "Modify administrator details"
-        }
-        backPath={isOwnProfile ? "/super-admin/settings" : "/super-admin/admins"}
-      >
+  const body = (
         <Card>
           <Form form={form} layout="vertical" onFinish={onFinish}>
             <Title level={5}>Account Info</Title>
@@ -549,10 +539,28 @@ export default function EditAdmin() {
                 Save Changes
               </Button>
 
-              <Button onClick={() => navigate(-1)}>Cancel</Button>
+              {!embedded ? (
+                <Button onClick={() => navigate(-1)}>Cancel</Button>
+              ) : null}
             </Space>
           </Form>
         </Card>
+  );
+
+  if (embedded) return body;
+
+  return (
+    <AppLayout>
+      <PageShell
+        title={isOwnProfile ? "My profile" : "Edit Administrator"}
+        subtitle={
+          isOwnProfile
+            ? "Name, contact, and account details"
+            : "Modify administrator details"
+        }
+        backPath={isOwnProfile ? "/super-admin/settings" : "/super-admin/admins"}
+      >
+        {body}
       </PageShell>
     </AppLayout>
   );

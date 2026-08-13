@@ -31,7 +31,7 @@ import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 
 const BRAND = "#701a40";
 
-export default function PurchaseOrderList() {
+export default function PurchaseOrderList({ embedded = false }) {
   const navigate = useNavigate();
   const { branchQueryParam, membershipError } = useBranch();
   const { can } = useModulePermission();
@@ -160,13 +160,77 @@ export default function PurchaseOrderList() {
     },
   ];
 
+  const body = (
+    <Flex vertical gap="middle">
+      <FilterBar
+        extra={
+          hasFilters ? (
+            <Button type="link" icon={<ClearOutlined />} onClick={handleReset}>
+              Reset
+            </Button>
+          ) : null
+        }
+      >
+        <Input
+          placeholder="Search PO number or vendor…"
+          prefix={<SearchOutlined />}
+          allowClear
+          style={{ width: 300 }}
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
+        />
+        <Select
+          allowClear
+          placeholder="Status"
+          style={{ width: 160 }}
+          options={PO_STATUS_OPTIONS}
+          value={status}
+          onChange={(v) => {
+            setStatus(v);
+            setPage(1);
+          }}
+        />
+      </FilterBar>
+
+      {membershipError ? (
+        <PageEmpty
+          title="No branch assigned"
+          description="Contact an administrator to get branch access."
+        />
+      ) : (
+        <Card className="page-table-card" styles={{ body: { padding: 0 } }}>
+          <DataTable
+            dataSource={rows}
+            columns={columns}
+            meta={meta}
+            loading={isFetching}
+            onChange={(p, l) => {
+              setPage(p);
+              setLimit(l);
+            }}
+            onRow={(record) => ({
+              onClick: () =>
+                navigate(`/super-admin/purchase-orders/${record.id}`),
+              style: { cursor: "pointer" },
+            })}
+          />
+        </Card>
+      )}
+    </Flex>
+  );
+
+  if (embedded) return body;
+
   return (
     <AppLayout>
       <PageShell
-        title="Purchase Orders"
+        title="Vendor Purchase Orders"
         subtitle="Raise and track purchase orders to vendors"
         roleTag="Purchasing"
-        backPath="/super-admin/home"
+        backPath="/super-admin/purchase-orders?tab=vendor"
         extra={
           <PageActionBar>
             {canCreate && (
@@ -176,75 +240,13 @@ export default function PurchaseOrderList() {
                 style={{ background: BRAND, borderRadius: 8 }}
                 onClick={() => navigate("/super-admin/purchase-orders/new")}
               >
-                New Purchase Order
+                Add Vendor PO
               </Button>
             )}
           </PageActionBar>
         }
       >
-        <Flex vertical gap="middle">
-          <FilterBar
-            extra={
-              hasFilters ? (
-                <Button
-                  type="link"
-                  icon={<ClearOutlined />}
-                  onClick={handleReset}
-                >
-                  Reset
-                </Button>
-              ) : null
-            }
-          >
-            <Input
-              placeholder="Search PO number or vendor…"
-              prefix={<SearchOutlined />}
-              allowClear
-              style={{ width: 300 }}
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-            />
-            <Select
-              allowClear
-              placeholder="Status"
-              style={{ width: 160 }}
-              options={PO_STATUS_OPTIONS}
-              value={status}
-              onChange={(v) => {
-                setStatus(v);
-                setPage(1);
-              }}
-            />
-          </FilterBar>
-
-          {membershipError ? (
-            <PageEmpty
-              title="No branch assigned"
-              description="Contact an administrator to get branch access."
-            />
-          ) : (
-            <Card className="page-table-card" styles={{ body: { padding: 0 } }}>
-              <DataTable
-                dataSource={rows}
-                columns={columns}
-                meta={meta}
-                loading={isFetching}
-                onChange={(p, l) => {
-                  setPage(p);
-                  setLimit(l);
-                }}
-                onRow={(record) => ({
-                  onClick: () =>
-                    navigate(`/super-admin/purchase-orders/${record.id}`),
-                  style: { cursor: "pointer" },
-                })}
-              />
-            </Card>
-          )}
-        </Flex>
+        {body}
       </PageShell>
     </AppLayout>
   );

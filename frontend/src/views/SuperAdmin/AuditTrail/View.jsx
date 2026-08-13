@@ -51,7 +51,7 @@ export default function AuditTrailView() {
         title="Audit Log View"
         subtitle="Read-only audit event details"
         roleTag="Super Admin"
-        backPath="/super-admin/audit-trail"
+        backPath="/super-admin/settings?module=audit"
       >
         {error ? (
           <Alert

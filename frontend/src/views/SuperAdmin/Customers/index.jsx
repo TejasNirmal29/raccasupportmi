@@ -46,7 +46,7 @@ import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 const { Text } = Typography;
 const PRIMARY_COLOR = "#701a40";
 
-export default function CustomerList() {
+export default function CustomerList({ embedded = false }) {
   const navigate = useNavigate();
   const notify = useNotifier();
   const { can, isSystemAdmin } = useModulePermission();
@@ -342,9 +342,11 @@ export default function CustomerList() {
     [navigate, handleDelete, isDeleting, isSystemAdmin, notify],
   );
 
-  return (
-    <AppLayout>
+  const body = (
+    <>
+
       <PageShell
+        embedded={embedded}
         title="Customer Directory"
         subtitle="Manage client relationships and system access"
         backPath="/super-admin/home"
@@ -473,6 +475,10 @@ export default function CustomerList() {
         ]}
         onSuccess={() => refetch()}
       />
-    </AppLayout>
+        </>
   );
+
+  if (embedded) return body;
+
+  return <AppLayout>{body}</AppLayout>;
 }

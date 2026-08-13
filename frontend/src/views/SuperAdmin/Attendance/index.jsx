@@ -14,6 +14,7 @@ import {
   Space,
   Tag,
   TimePicker,
+  Timeline,
   Tooltip,
   Typography,
 } from "antd";
@@ -22,6 +23,7 @@ import {
   ClockCircleOutlined,
   EditOutlined,
   EnvironmentOutlined,
+  EyeOutlined,
   FieldTimeOutlined,
   SearchOutlined,
   TeamOutlined,
@@ -156,6 +158,7 @@ export default function AttendanceList() {
   const [status, setStatus] = useState(undefined);
   const [technicianId, setTechnicianId] = useState(undefined);
   const [editRow, setEditRow] = useState(null);
+  const [viewDay, setViewDay] = useState(null);
   const [bulkOpen, setBulkOpen] = useState(false);
   const [form] = Form.useForm();
 
@@ -288,6 +291,7 @@ export default function AttendanceList() {
 
       notify("success", { message: "Attendance updated" });
       setEditRow(null);
+      setViewDay(null);
       form.resetFields();
     } catch (err) {
       if (err?.errorFields) return;
@@ -298,13 +302,30 @@ export default function AttendanceList() {
     }
   };
 
+  const mapLink = (loc) => {
+    if (!loc) return "—";
+    const href = mapsUrl(loc.latitude, loc.longitude);
+    return (
+      <Tooltip
+        title={`${loc.latitude.toFixed(5)}, ${loc.longitude.toFixed(5)}${
+          loc.accuracy != null ? ` · ±${Math.round(loc.accuracy)}m` : ""
+        }`}
+      >
+        <a href={href} target="_blank" rel="noreferrer">
+          <EnvironmentOutlined /> Map
+        </a>
+      </Tooltip>
+    );
+  };
+
   const columns = [
     {
       title: "Date",
       dataIndex: "date",
       key: "date",
       width: 120,
-      render: (v) => (v ? dayjs(String(v).slice(0, 10)).format("DD MMM YYYY") : "—"),
+      render: (v) =>
+        v ? dayjs(String(v).slice(0, 10)).format("DD MMM YYYY") : "—",
     },
     {
       title: "Technician",
@@ -331,65 +352,49 @@ export default function AttendanceList() {
       render: (_, row) => row.branch?.name || "—",
     },
     {
-      title: "Clock In",
-      dataIndex: "clockIn",
-      key: "clockIn",
-      width: 110,
-      render: (v) => (v ? dayjs(v).format("HH:mm") : "—"),
+      title: "Morning",
+      key: "morning",
+      width: 150,
+      render: (_, row) => (
+        <div>
+          <Text>{row.morningIn ? dayjs(row.morningIn).format("HH:mm") : "—"}</Text>
+          {row.morningPlaceName ? (
+            <Text style={{ display: "block", fontSize: 12 }}>
+              {row.morningPlaceName}
+            </Text>
+          ) : null}
+          <div style={{ marginTop: 2 }}>{mapLink(row.morningInLocation)}</div>
+        </div>
+      ),
     },
     {
-      title: "In location",
-      key: "clockInLocation",
-      width: 100,
-      render: (_, row) => {
-        const loc = row.clockInLocation;
-        if (!loc) return "—";
-        const href = mapsUrl(loc.latitude, loc.longitude);
-        return (
-          <Tooltip
-            title={`${loc.latitude.toFixed(5)}, ${loc.longitude.toFixed(5)}${
-              loc.accuracy != null ? ` · ±${Math.round(loc.accuracy)}m` : ""
-            }`}
-          >
-            <a href={href} target="_blank" rel="noreferrer">
-              <EnvironmentOutlined /> Map
-            </a>
-          </Tooltip>
-        );
-      },
+      title: "Evening",
+      key: "evening",
+      width: 150,
+      render: (_, row) => (
+        <div>
+          <Text>
+            {row.eveningOut ? dayjs(row.eveningOut).format("HH:mm") : "—"}
+          </Text>
+          {row.eveningPlaceName ? (
+            <Text style={{ display: "block", fontSize: 12 }}>
+              {row.eveningPlaceName}
+            </Text>
+          ) : null}
+          <div style={{ marginTop: 2 }}>{mapLink(row.eveningOutLocation)}</div>
+        </div>
+      ),
     },
     {
-      title: "Clock Out",
-      dataIndex: "clockOut",
-      key: "clockOut",
-      width: 110,
-      render: (v) => (v ? dayjs(v).format("HH:mm") : "—"),
-    },
-    {
-      title: "Out location",
-      key: "clockOutLocation",
-      width: 100,
-      render: (_, row) => {
-        const loc = row.clockOutLocation;
-        if (!loc) return "—";
-        const href = mapsUrl(loc.latitude, loc.longitude);
-        return (
-          <Tooltip
-            title={`${loc.latitude.toFixed(5)}, ${loc.longitude.toFixed(5)}${
-              loc.accuracy != null ? ` · ±${Math.round(loc.accuracy)}m` : ""
-            }`}
-          >
-            <a href={href} target="_blank" rel="noreferrer">
-              <EnvironmentOutlined /> Map
-            </a>
-          </Tooltip>
-        );
-      },
+      title: "Visits",
+      key: "visits",
+      width: 90,
+      render: (_, row) => row.visitsCount ?? 0,
     },
     {
       title: "Hours",
-      dataIndex: "hoursWorked",
-      key: "hoursWorked",
+      dataIndex: "totalHours",
+      key: "totalHours",
       width: 90,
       render: (v) => (v != null ? Number(v).toFixed(2) : "—"),
     },
@@ -400,39 +405,37 @@ export default function AttendanceList() {
       width: 110,
       render: (open) =>
         open ? (
-          <Tag color="processing">Open</Tag>
+          <Tag color="processing">On shift</Tag>
         ) : (
-          <Tag color="success">Closed</Tag>
+          <Tag color="success">Day ended</Tag>
         ),
     },
-    ...(canEdit
-      ? [
-          {
-            title: "Actions",
-            key: "actions",
-            width: 80,
-            fixed: "right",
-            render: (_, row) => (
-              <Tooltip title="Edit attendance">
-                <Button
-                  type="text"
-                  size="small"
-                  icon={<EditOutlined />}
-                  aria-label="Edit attendance"
-                  onClick={() => openEdit(row)}
-                />
-              </Tooltip>
-            ),
-          },
-        ]
-      : []),
+    {
+      title: "Actions",
+      key: "actions",
+      width: 100,
+      fixed: "right",
+      render: (_, row) => (
+        <Space size={4}>
+          <Tooltip title="View all stops today">
+            <Button
+              type="text"
+              size="small"
+              icon={<EyeOutlined />}
+              aria-label="View day"
+              onClick={() => setViewDay(row)}
+            />
+          </Tooltip>
+        </Space>
+      ),
+    },
   ];
 
   return (
     <AppLayout>
       <PageShell
         title="Attendance report"
-        subtitle="Branch-wise technician clock-in / clock-out with filters"
+        subtitle="One row per technician per day — Morning, Evening, and View for all visits"
         roleTag="HR"
         backPath="/super-admin/home"
         extra={
@@ -503,8 +506,8 @@ export default function AttendanceList() {
                 style={{ width: 140 }}
                 value={status}
                 options={[
-                  { value: "open", label: "Open" },
-                  { value: "closed", label: "Closed" },
+                  { value: "open", label: "On shift" },
+                  { value: "closed", label: "Day ended" },
                 ]}
                 onChange={(v) => {
                   setStatus(v);
@@ -541,7 +544,7 @@ export default function AttendanceList() {
               <Col xs={12} sm={8} md={6}>
                 <SummaryCard
                   icon={<FieldTimeOutlined />}
-                  label="Sessions"
+                  label="Days"
                   value={summary.total ?? meta?.total ?? 0}
                   sub={
                     range?.[0] && range?.[1]
@@ -553,7 +556,7 @@ export default function AttendanceList() {
               <Col xs={12} sm={8} md={6}>
                 <SummaryCard
                   icon={<ClockCircleOutlined />}
-                  label="Still open"
+                  label="On shift"
                   value={summary.open ?? 0}
                   color="#0284c7"
                 />
@@ -561,7 +564,7 @@ export default function AttendanceList() {
               <Col xs={12} sm={8} md={6}>
                 <SummaryCard
                   icon={<ClockCircleOutlined />}
-                  label="Closed"
+                  label="Day ended"
                   value={summary.closed ?? 0}
                   color="#15803d"
                 />
@@ -614,8 +617,129 @@ export default function AttendanceList() {
 
         <Modal
           title={
+            viewDay
+              ? `${viewDay.technician?.fullName || "Technician"} · ${
+                  viewDay.date
+                    ? dayjs(String(viewDay.date).slice(0, 10)).format(
+                        "DD MMM YYYY",
+                      )
+                    : ""
+                }`
+              : "Day timeline"
+          }
+          open={Boolean(viewDay)}
+          onCancel={() => setViewDay(null)}
+          footer={
+            <Button onClick={() => setViewDay(null)}>Close</Button>
+          }
+          width={560}
+          destroyOnClose
+        >
+          {viewDay ? (
+            <Space direction="vertical" size={12} style={{ width: "100%" }}>
+              <Space wrap>
+                <Tag color={viewDay.isOpen ? "processing" : "success"}>
+                  {viewDay.isOpen ? "On shift" : "Day ended"}
+                </Tag>
+                <Text type="secondary">
+                  Morning{" "}
+                  {viewDay.morningIn
+                    ? dayjs(viewDay.morningIn).format("HH:mm")
+                    : "—"}
+                  {viewDay.morningPlaceName
+                    ? ` (${viewDay.morningPlaceName})`
+                    : ""}
+                  {" · "}
+                  Evening{" "}
+                  {viewDay.eveningOut
+                    ? dayjs(viewDay.eveningOut).format("HH:mm")
+                    : "—"}
+                  {viewDay.eveningPlaceName
+                    ? ` (${viewDay.eveningPlaceName})`
+                    : ""}
+                  {" · "}
+                  {viewDay.visitsCount ?? 0} visit
+                  {(viewDay.visitsCount ?? 0) === 1 ? "" : "s"}
+                  {" · "}
+                  {viewDay.totalHours != null
+                    ? `${Number(viewDay.totalHours).toFixed(2)}h`
+                    : "—"}
+                </Text>
+              </Space>
+              <Timeline
+                items={(viewDay.segments || []).map((seg) => {
+                  const kindLabel =
+                    seg.kind === "VISIT"
+                      ? seg.placeName
+                        ? `Visit · ${seg.placeName}`
+                        : `Visit #${seg.sequence}`
+                      : seg.placeName
+                        ? `Morning · ${seg.placeName}`
+                        : "Morning clock-in";
+                  return {
+                    color: seg.isOpen ? "green" : BRAND,
+                    children: (
+                      <div>
+                        <Space wrap size={6}>
+                          <Text strong>{kindLabel}</Text>
+                          {seg.isOpen ? (
+                            <Tag color="success">Open</Tag>
+                          ) : (
+                            <Tag>Closed</Tag>
+                          )}
+                          {canEdit ? (
+                            <Button
+                              type="link"
+                              size="small"
+                              icon={<EditOutlined />}
+                              onClick={() => {
+                                openEdit(seg);
+                              }}
+                            >
+                              Edit
+                            </Button>
+                          ) : null}
+                        </Space>
+                        <div style={{ marginTop: 4 }}>
+                          <Text type="secondary">
+                            In{" "}
+                            {seg.clockIn
+                              ? dayjs(seg.clockIn).format("HH:mm")
+                              : "—"}
+                            {seg.clockOut
+                              ? ` · Out ${dayjs(seg.clockOut).format("HH:mm")}`
+                              : ""}
+                            {seg.hoursWorked != null
+                              ? ` · ${Number(seg.hoursWorked).toFixed(2)}h`
+                              : ""}
+                          </Text>
+                        </div>
+                        {seg.clockOutPlaceName ? (
+                          <div style={{ marginTop: 2 }}>
+                            <Text type="secondary" style={{ fontSize: 12 }}>
+                              Clock-out place: {seg.clockOutPlaceName}
+                            </Text>
+                          </div>
+                        ) : null}
+                        <Space wrap size={8} style={{ marginTop: 6 }}>
+                          {seg.clockInLocation ? mapLink(seg.clockInLocation) : null}
+                          {seg.clockOutLocation
+                            ? mapLink(seg.clockOutLocation)
+                            : null}
+                        </Space>
+                      </div>
+                    ),
+                  };
+                })}
+              />
+            </Space>
+          ) : null}
+        </Modal>
+
+        <Modal
+          title={
             editRow
-              ? `Edit attendance · ${editRow.technician?.fullName || ""}`
+              ? `Edit attendance · ${editRow.technician?.fullName || editRow.placeName || ""}`
               : "Edit attendance"
           }
           open={Boolean(editRow)}

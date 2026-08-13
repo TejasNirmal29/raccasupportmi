@@ -15,6 +15,7 @@ export default function SuperAdminSettings() {
     <AppLayout>
       <PageShell
         title="Settings"
+        subtitle="Select a module to view and edit its settings"
         roleTag="Setup"
         backPath="/super-admin/home"
       >
