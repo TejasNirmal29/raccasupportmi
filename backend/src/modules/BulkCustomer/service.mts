@@ -62,7 +62,7 @@ class BulkCustomerService {
           header: "Company Name",
           required: true,
           width: 26,
-          sample: "Acme Traders Pvt Ltd",
+          sample: "EXAMPLE Acme Traders Pvt Ltd",
           help: "Company / shop name (min 2 characters)",
         },
         {

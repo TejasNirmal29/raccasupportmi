@@ -808,6 +808,7 @@ export default function AttendanceList() {
         optionalFields={["clockOut"]}
         tips={[
           "Fill only tab 1_Fill_Attendance. Use Employee IDs from tab 2_Technicians.",
+          "Replace EXAMPLE in the gray demo row (or add rows under the blue header).",
           "date = YYYY-MM-DD · clockIn/clockOut = HH:mm (India time).",
           "Same techId + date again updates that day. Blank clockOut = still open.",
         ]}

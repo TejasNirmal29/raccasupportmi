@@ -83,16 +83,19 @@ function findHeaderRow(
   return best;
 }
 
-/** Our templates mark the demo row in italic — never import it. */
+/**
+ * Skip the template demo row only when the first column still starts with
+ * EXAMPLE (new templates). Do not skip merely because the row is italic —
+ * users often overwrite the gray demo row with real data.
+ */
 function isTemplateSampleRow(
   row: ExcelJS.Row,
   colToField: Map<number, string>,
 ): boolean {
-  if (row.font?.italic) return true;
-  for (const col of colToField.keys()) {
-    if (row.getCell(col).font?.italic) return true;
-  }
-  return false;
+  const cols = [...colToField.keys()].sort((a, b) => a - b);
+  if (!cols.length) return false;
+  const first = cellToString(row.getCell(cols[0]!).value).trim();
+  return /^example(\b|[-_ ]|$)/i.test(first);
 }
 
 function rowsFromWorksheet(
@@ -248,7 +251,7 @@ export async function parseSpreadsheetBuffer(
 
   if (rows.length === 0) {
     throw new AppError(
-      `No data rows found on sheet "${ws.name}". Add rows under the blue header on the Fill tab.`,
+      `No data rows found on sheet "${ws.name}". Put data under the blue header (replace EXAMPLE in the demo row, or add new rows below it).`,
       400,
     );
   }

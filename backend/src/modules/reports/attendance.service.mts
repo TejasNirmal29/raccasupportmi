@@ -587,7 +587,6 @@ class AttendanceReportService {
     });
 
     const today = istYmd(new Date());
-    const sampleTech = techs[0]?.techId ?? "TECH-0001";
 
     return buildTemplateWorkbook({
       sheetName: "1_Fill_Attendance",
@@ -597,6 +596,7 @@ class AttendanceReportService {
           "TABS: 1_Fill_Attendance = your rows · 2_Technicians = Employee IDs · 4_Read_Me = help.",
           "REQUIRED: techId · date (YYYY-MM-DD) · clockIn (HH:mm, India time).",
           "OPTIONAL: clockOut (HH:mm). Leave blank if still open.",
+          "Replace EXAMPLE in the gray demo row with a real techId, or add new rows under it.",
           "One row = morning segment for that technician/day. Same techId+date again UPDATES the morning segment.",
           "Multi-visit segments are recorded from the technician Attendance app; bulk upload is morning/evening only.",
           "Times use India Standard Time (IST, +05:30). Example: 09:30 and 18:00.",
@@ -608,8 +608,8 @@ class AttendanceReportService {
           header: "techId",
           required: true,
           width: 14,
-          sample: sampleTech,
-          help: "Employee ID only (e.g. TECH-0001) — see tab 2_Technicians",
+          sample: "EXAMPLE",
+          help: "Employee ID only (e.g. TECH-0001) — see tab 2_Technicians. Replace EXAMPLE.",
         },
         {
           key: "date",

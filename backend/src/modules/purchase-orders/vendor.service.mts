@@ -79,7 +79,7 @@ class VendorService {
           header: "Vendor Name",
           required: true,
           width: 28,
-          sample: "ABC Supplies",
+          sample: "EXAMPLE ABC Supplies",
           help: "Vendor / supplier name (required)",
         },
         {
