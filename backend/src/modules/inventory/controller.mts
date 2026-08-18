@@ -13,9 +13,10 @@ import type {
   InventorySerialListQueryDtoType,
   InventorySerialLookupQueryDtoType,
   InventorySerialSearchQueryDtoType,
-  RegisterSerialSaleDtoType,
   SerialIdParamDtoType,
+  StockAddDtoType,
   StockAdjustDtoType,
+  StockOutDtoType,
   UpdateInventoryItemDtoType,
 } from "./dto.mts";
 
@@ -93,24 +94,33 @@ class InventoryController {
     HttpResponse.ok(res, result, "Serial number retired successfully");
   };
 
-  registerSale = async (req: Request, res: Response): Promise<void> => {
-    const result = await inventoryService.registerSale(
-      getParsedParams<IdParamDtoType>(req).id,
-      req.body as RegisterSerialSaleDtoType,
-      (req as AuthRequest).user,
-      req.ip,
-    );
-    HttpResponse.created(res, result, "Sale registered and warranty started");
-  };
-
   addStock = async (req: Request, res: Response): Promise<void> => {
     const result = await inventoryService.addStock(
       getParsedParams<IdParamDtoType>(req).id,
-      req.body as StockAdjustDtoType,
+      req.body as StockAddDtoType,
       (req as AuthRequest).user,
       req.ip,
     );
     HttpResponse.ok(res, result, "Stock added");
+  };
+
+  stockOut = async (req: Request, res: Response): Promise<void> => {
+    const result = await inventoryService.stockOut(
+      req.body as StockOutDtoType,
+      (req as AuthRequest).user,
+      req.ip,
+    );
+    HttpResponse.ok(res, result, "Stock out recorded");
+  };
+
+  stockOutForItem = async (req: Request, res: Response): Promise<void> => {
+    const result = await inventoryService.stockOutForItem(
+      getParsedParams<IdParamDtoType>(req).id,
+      req.body as StockOutDtoType,
+      (req as AuthRequest).user,
+      req.ip,
+    );
+    HttpResponse.ok(res, result, "Stock out recorded");
   };
 
   subtractStock = async (req: Request, res: Response): Promise<void> => {
@@ -148,7 +158,7 @@ class InventoryController {
       (req as AuthRequest).user,
       req.ip,
     );
-    HttpResponse.ok(res, null, "Inventory item archived successfully");
+    HttpResponse.ok(res, null, "Inventory item deleted successfully");
   };
 }
 

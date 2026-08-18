@@ -50,8 +50,28 @@ export type InventoryItemGetQueryDtoType = z.infer<
   typeof InventoryItemGetQueryDto
 >;
 
-// ─── Stock adjustment ─────────────────────────────────────────────────────────
+// ─── Stock add (serial-driven) ────────────────────────────────────────────────
 
+const serialNumbersField = z
+  .array(z.string().trim().min(1).max(120))
+  .min(1, "At least one serial number is required")
+  .max(100, "Maximum 100 serial numbers per request")
+  .superRefine((arr, ctx) => {
+    const seen = new Set<string>();
+    for (const serial of arr) {
+      const key = serial.toLowerCase();
+      if (seen.has(key)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Duplicate serial number: ${serial}`,
+        });
+        return;
+      }
+      seen.add(key);
+    }
+  });
+
+/** @deprecated Prefer StockAddDto — kept for older clients that only send qty. */
 export const StockAdjustDto = z.object({
   branchId: z.string().min(1, "branchId is required"),
   quantity: z.coerce.number().positive("Quantity must be greater than 0"),
@@ -59,13 +79,48 @@ export const StockAdjustDto = z.object({
 });
 export type StockAdjustDtoType = z.infer<typeof StockAdjustDto>;
 
+export const StockAddDto = z
+  .object({
+    branchId: z.string().min(1, "branchId is required"),
+    quantity: z.coerce
+      .number()
+      .int("Quantity must be a whole number")
+      .positive("Quantity must be greater than 0"),
+    serialNumbers: serialNumbersField,
+    reason: z.string().trim().max(500).optional().nullable(),
+  })
+  .refine((data) => data.quantity === data.serialNumbers.length, {
+    message: "Quantity must match the number of serial numbers",
+    path: ["quantity"],
+  });
+export type StockAddDtoType = z.infer<typeof StockAddDto>;
+
+/** Stock out / sale: serials + customer + branch (qty = serial count). */
+export const StockOutDto = z
+  .object({
+    serialIds: z
+      .array(z.string().cuid("Invalid serial ID"))
+      .min(1, "Select at least one serial")
+      .max(50),
+    customerId: z.string().cuid("Invalid customerId"),
+    branchId: z.string().min(1, "branchId is required"),
+    soldAt: z.coerce.date().optional(),
+    addWarranty: z.boolean().optional().default(false),
+    warrantyMonths: z.coerce.number().int().min(1).max(120).optional(),
+    warrantyStart: z.coerce.date().optional(),
+    warrantyNotes: z.string().trim().max(500).optional().nullable(),
+    reason: z.string().trim().max(500).optional().nullable(),
+  })
+  .refine((data) => new Set(data.serialIds).size === data.serialIds.length, {
+    message: "Duplicate serials are not allowed",
+    path: ["serialIds"],
+  });
+export type StockOutDtoType = z.infer<typeof StockOutDto>;
+
 // ─── Serials ──────────────────────────────────────────────────────────────────
 
 export const AddInventorySerialsDto = z.object({
-  serialNumbers: z
-    .array(z.string().trim().min(1).max(120))
-    .min(1, "At least one serial number is required")
-    .max(100, "Maximum 100 serial numbers per request"),
+  serialNumbers: serialNumbersField,
   branchId: z.string().min(1, "branchId is required"),
 });
 export type AddInventorySerialsDtoType = z.infer<typeof AddInventorySerialsDto>;
@@ -83,6 +138,7 @@ export const InventorySerialSearchQueryDto = z.object({
   status: z.enum(["IN_STOCK", "SOLD", "RETIRED"]).optional(),
   limit: z.coerce.number().int().min(1).max(50).default(25),
   branchId: z.string().min(1).optional(),
+  inventoryItemId: z.string().cuid("Invalid inventoryItemId").optional(),
 });
 export type InventorySerialSearchQueryDtoType = z.infer<
   typeof InventorySerialSearchQueryDto
@@ -95,19 +151,6 @@ export const InventorySerialLookupQueryDto = z.object({
 export type InventorySerialLookupQueryDtoType = z.infer<
   typeof InventorySerialLookupQueryDto
 >;
-
-// ─── Register sale (starts warranty) ──────────────────────────────────────────
-
-export const RegisterSerialSaleDto = z.object({
-  serialIds: z.array(z.string().cuid("Invalid serial ID")).min(1).max(50),
-  customerId: z.string().cuid("Invalid customerId"),
-  branchId: z.string().min(1, "branchId is required"),
-  soldAt: z.coerce.date(),
-  warrantyMonths: z.coerce.number().int().min(1).max(120),
-  warrantyStart: z.coerce.date().optional(),
-  warrantyNotes: z.string().trim().max(500).optional().nullable(),
-});
-export type RegisterSerialSaleDtoType = z.infer<typeof RegisterSerialSaleDto>;
 
 // ─── Params ───────────────────────────────────────────────────────────────────
 

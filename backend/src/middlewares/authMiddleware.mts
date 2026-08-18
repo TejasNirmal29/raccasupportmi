@@ -326,6 +326,75 @@ export const requireModulePermission =
     }
   };
 
+/**
+ * Allow if the actor has ANY of the listed module+action grants.
+ * Used for shared lookups (e.g. customer search on tickets) so field techs
+ * are not blocked by a missing CUSTOMERS.view grant.
+ */
+export const requireAnyModulePermission =
+  (requirements: Array<[AppModule, ModuleAction]>) =>
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    const user = (req as AuthRequest).user;
+
+    if (!user) {
+      res.status(401).json({ success: false, message: "Unauthorized" });
+      return;
+    }
+
+    if (user.role !== "SUPER_ADMIN" && user.role !== "TECHNICIAN") {
+      res.status(403).json({
+        success: false,
+        message: "Forbidden",
+      });
+      return;
+    }
+
+    if (user.role === "SUPER_ADMIN" && user.isSystemAdmin) {
+      next();
+      return;
+    }
+
+    try {
+      if (user.role === "SUPER_ADMIN") {
+        const dbUser = await prisma.user.findFirst({
+          where: { id: user.id, isActive: true },
+          select: { isSystemAdmin: true, orgRoleId: true },
+        });
+        if (!dbUser) {
+          res.status(401).json({ success: false, message: "Unauthorized" });
+          return;
+        }
+        if (dbUser.isSystemAdmin || !dbUser.orgRoleId) {
+          next();
+          return;
+        }
+      }
+
+      const { TECH_ALLOWED_MODULES } = await import(
+        "@/lib/module-permissions.mts"
+      );
+      const perms = await loadPermissionsForActor(user);
+      const allowed = requirements.some(([module, action]) => {
+        if (user.role === "TECHNICIAN" && !TECH_ALLOWED_MODULES.has(module)) {
+          return false;
+        }
+        return hasModulePermission(perms, module, action);
+      });
+
+      if (!allowed) {
+        res.status(403).json({
+          success: false,
+          message: "Forbidden: missing permission to search this resource",
+        });
+        return;
+      }
+
+      next();
+    } catch (err) {
+      next(err);
+    }
+  };
+
 export {
   requireQuotationPermission,
   requireQuotationDelete,

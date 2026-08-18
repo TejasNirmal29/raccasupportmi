@@ -91,6 +91,7 @@ export const inventoryApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: (result, error, { id }) => [
         { type: "InventorySerials", id },
+        { type: "InventorySerials", id: "SEARCH" },
         { type: "InventoryItems", id },
         { type: "InventoryItems", id: "LIST" },
       ],
@@ -109,21 +110,6 @@ export const inventoryApi = baseApi.injectEndpoints({
       ],
     }),
 
-    registerInventorySale: builder.mutation({
-      query: ({ id, ...body }) => ({
-        url: `/inventory/${id}/register-sale`,
-        method: "POST",
-        body,
-      }),
-      invalidatesTags: (result, error, { id }) => [
-        { type: "InventorySerials", id },
-        { type: "InventorySerials", id: "SEARCH" },
-        { type: "InventoryItems", id },
-        { type: "InventoryItems", id: "LIST" },
-        "Warranty",
-      ],
-    }),
-
     addInventoryStock: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/inventory/${id}/stock/add`,
@@ -133,7 +119,38 @@ export const inventoryApi = baseApi.injectEndpoints({
       invalidatesTags: (result, error, { id }) => [
         { type: "InventoryItems", id },
         { type: "InventoryItems", id: "LIST" },
+        { type: "InventorySerials", id },
+        { type: "InventorySerials", id: "SEARCH" },
       ],
+    }),
+
+    outInventoryStock: builder.mutation({
+      query: ({ id, ...body }) =>
+        id
+          ? {
+              url: `/inventory/${id}/stock/out`,
+              method: "POST",
+              body,
+            }
+          : {
+              url: "/inventory/stock/out",
+              method: "POST",
+              body,
+            },
+      invalidatesTags: (result, error, arg) => {
+        const itemId = arg?.id || result?.data?.item?.id;
+        return [
+          { type: "InventorySerials", id: "SEARCH" },
+          { type: "InventoryItems", id: "LIST" },
+          ...(itemId
+            ? [
+                { type: "InventoryItems", id: itemId },
+                { type: "InventorySerials", id: itemId },
+              ]
+            : []),
+          "Warranty",
+        ];
+      },
     }),
 
     subtractInventoryStock: builder.mutation({
@@ -162,7 +179,7 @@ export const {
   useDeleteInventoryItemMutation,
   useAddInventorySerialsMutation,
   useDeleteInventorySerialMutation,
-  useRegisterInventorySaleMutation,
   useAddInventoryStockMutation,
+  useOutInventoryStockMutation,
   useSubtractInventoryStockMutation,
 } = inventoryApi;

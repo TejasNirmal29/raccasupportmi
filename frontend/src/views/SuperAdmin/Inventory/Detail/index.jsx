@@ -10,16 +10,14 @@ import {
   Statistic,
   Typography,
   Table,
-  Tooltip,
 } from "antd";
 import {
   EditOutlined,
   DeleteOutlined,
   PlusCircleOutlined,
-  MinusCircleOutlined,
+  ExportOutlined,
   InboxOutlined,
   AppstoreOutlined,
-  ShoppingCartOutlined,
 } from "@ant-design/icons";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import AppLayout from "@layouts/index";
@@ -29,14 +27,13 @@ import Helpers from "@helpers/common";
 import { useBranch } from "@contexts/BranchContext";
 import {
   useGetInventoryItemQuery,
-  useDeleteInventoryItemMutation,
   useListInventorySerialsQuery,
   useAddInventoryStockMutation,
-  useSubtractInventoryStockMutation,
+  useDeleteInventoryItemMutation,
 } from "@redux/api/inventoryApi";
 import InventorySerialNumbersCard from "../SerialNumbersCard";
-import StockAdjustModal from "../StockAdjustModal";
-import RegisterSaleModal from "../RegisterSaleModal";
+import StockAdjustModal, { parseSerialLines } from "../StockAdjustModal";
+import StockOutModal from "../StockOutModal";
 import {
   formatInventoryPrice,
   stockStatus,
@@ -66,8 +63,8 @@ export default function InventoryDetail() {
     selectedBranch,
     branches,
   } = useBranch();
-  const [stockOpen, setStockOpen] = useState(null);
-  const [saleOpen, setSaleOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  const [outOpen, setOutOpen] = useState(false);
   const [stockForm] = Form.useForm();
 
   const scopedToBranch =
@@ -82,15 +79,12 @@ export default function InventoryDetail() {
     { id, branchId: queryBranchId },
     { skip: !id },
   );
+  const [addStock, { isLoading: adding }] = useAddInventoryStockMutation();
   const [deleteInventoryItem, { isLoading: deleting }] =
     useDeleteInventoryItemMutation();
-  const [addStock, { isLoading: adding }] = useAddInventoryStockMutation();
-  const [subtractStock, { isLoading: subtracting }] =
-    useSubtractInventoryStockMutation();
 
   const item = response?.data;
   const serials = serialsRes?.data ?? [];
-  const hasSerials = serials.length > 0;
   const branchMeta =
     selectedBranch || branches.find((b) => b.id === createBranchId);
 
@@ -133,7 +127,7 @@ export default function InventoryDetail() {
   const handleDelete = async () => {
     try {
       await deleteInventoryItem(id).unwrap();
-      notify("success", { message: "Inventory item archived" });
+      notify("success", { message: "Inventory item deleted" });
       navigate(base);
     } catch (err) {
       notify("error", {
@@ -145,49 +139,43 @@ export default function InventoryDetail() {
 
   const confirmDelete = () => {
     modal.confirm({
-      title: "Archive inventory item?",
-      content: `Archive ${item?.name ?? "this item"}? Serial numbers will be retired but history is kept.`,
-      okText: "Archive",
+      title: "Delete inventory item?",
+      content: `Delete ${item?.name ?? "this item"}? Only a system admin can do this. History is kept.`,
+      okText: "Delete",
       okButtonProps: { danger: true },
       onOk: handleDelete,
     });
   };
 
-  const openStock = (mode) => {
+  const openAdd = () => {
     stockForm.resetFields();
     stockForm.setFieldsValue({
       branchId: createBranchId || undefined,
       quantity: 1,
+      serialText: "",
       reason: undefined,
     });
-    setStockOpen(mode);
+    setAddOpen(true);
   };
 
-  const submitStock = async () => {
+  const submitAdd = async () => {
     try {
       const values = await stockForm.validateFields();
+      const serialNumbers = parseSerialLines(values.serialText);
       const branchName =
         branches.find((b) => b.id === values.branchId)?.name || "branch";
-      const payload = {
+      await addStock({
         id,
         branchId: values.branchId,
         quantity: values.quantity,
+        serialNumbers,
         reason: values.reason || null,
-      };
-      if (stockOpen === "add") {
-        await addStock(payload).unwrap();
-        notify("success", {
-          message: "Stock added",
-          description: `+${values.quantity} added to ${branchName}`,
-        });
-      } else {
-        await subtractStock(payload).unwrap();
-        notify("success", {
-          message: "Stock subtracted",
-          description: `−${values.quantity} removed from ${branchName}`,
-        });
-      }
-      setStockOpen(null);
+      }).unwrap();
+      notify("success", {
+        message: "Stock added",
+        description: `+${values.quantity} serial(s) added to ${branchName}`,
+      });
+      setAddOpen(false);
     } catch (err) {
       if (err?.errorFields) return;
       notify("error", {
@@ -281,7 +269,7 @@ export default function InventoryDetail() {
               <Button
                 type="primary"
                 icon={<PlusCircleOutlined />}
-                onClick={() => openStock("add")}
+                onClick={openAdd}
                 aria-label="Add stock"
                 style={{ background: BRAND, borderColor: BRAND }}
               >
@@ -290,24 +278,12 @@ export default function InventoryDetail() {
             )}
             {canAdjust && (
               <Button
-                icon={<MinusCircleOutlined />}
-                onClick={() => openStock("subtract")}
-                aria-label="Subtract stock"
+                icon={<ExportOutlined />}
+                onClick={() => setOutOpen(true)}
+                aria-label="Stock out"
               >
-                Subtract
+                Out
               </Button>
-            )}
-            {canEditItem && (
-              <Tooltip title={!createBranchId ? "Select a branch in the header to register a sale" : undefined}>
-                <Button
-                  icon={<ShoppingCartOutlined />}
-                  onClick={() => setSaleOpen(true)}
-                  aria-label="Register sale"
-                  disabled={!createBranchId || !hasSerials}
-                >
-                  Register Sale
-                </Button>
-              </Tooltip>
             )}
             {canEditItem && (
               <Button
@@ -324,16 +300,15 @@ export default function InventoryDetail() {
                 icon={<DeleteOutlined />}
                 loading={deleting}
                 onClick={confirmDelete}
-                aria-label="Archive item"
+                aria-label="Delete item"
               >
-                Archive
+                Delete
               </Button>
             )}
           </PageActionBar>
         }
       >
         {contextHolder}
-
         <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
           <Col xs={24} sm={12} md={8}>
             <Card size="small">
@@ -399,8 +374,8 @@ export default function InventoryDetail() {
           >
             {branchStocks.length === 0 ? (
               <Text type="secondary">
-                No stock recorded at any branch yet. Use Add stock to put
-                quantity into a branch.
+                No stock recorded at any branch yet. Use Add stock with serial
+                numbers to put quantity into a branch.
               </Text>
             ) : (
               <Table
@@ -427,9 +402,17 @@ export default function InventoryDetail() {
             </Descriptions.Item>
             <Descriptions.Item label="Status">
               {item.isActive === false ? (
-                <StatusTag status="INACTIVE" label="Inactive" colors={ITEM_ACTIVE_COLORS} />
+                <StatusTag
+                  status="INACTIVE"
+                  label="Inactive"
+                  colors={ITEM_ACTIVE_COLORS}
+                />
               ) : (
-                <StatusTag status="ACTIVE" label="Active" colors={ITEM_ACTIVE_COLORS} />
+                <StatusTag
+                  status="ACTIVE"
+                  label="Active"
+                  colors={ITEM_ACTIVE_COLORS}
+                />
               )}
             </Descriptions.Item>
             <Descriptions.Item label="Description" span={3}>
@@ -444,28 +427,28 @@ export default function InventoryDetail() {
       </PageShell>
 
       <StockAdjustModal
-        mode={stockOpen}
-        open={Boolean(stockOpen)}
+        open={addOpen}
         form={stockForm}
-        loading={adding || subtracting}
-        onCancel={() => setStockOpen(null)}
-        onSubmit={submitStock}
+        loading={adding}
+        onCancel={() => setAddOpen(false)}
+        onSubmit={submitAdd}
         itemId={id}
         itemName={item.name}
         itemUnit={item.unit}
         reorderLevel={item.reorderLevel}
         fallbackQty={
-          scopedToBranch
-            ? (item.branchQuantity ?? 0)
-            : (totalStock ?? 0)
+          scopedToBranch ? (item.branchQuantity ?? 0) : (totalStock ?? 0)
         }
       />
 
-      <RegisterSaleModal
+      <StockOutModal
+        open={outOpen}
+        onClose={() => setOutOpen(false)}
         itemId={id}
-        serials={serials}
-        open={saleOpen}
-        onClose={() => setSaleOpen(false)}
+        itemName={item.name}
+        hasProductCategory={Boolean(
+          item.productCategoryId || item.productCategory?.id,
+        )}
       />
     </AppLayout>
   );

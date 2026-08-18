@@ -17,8 +17,7 @@ import {
   SearchOutlined,
   PlusOutlined,
   PlusCircleOutlined,
-  MinusCircleOutlined,
-  EyeOutlined,
+  ExportOutlined,
   EditOutlined,
   InboxOutlined,
   ClearOutlined,
@@ -36,7 +35,6 @@ import { PageEmpty } from "@components/PageStates";
 import {
   useListInventoryItemsQuery,
   useAddInventoryStockMutation,
-  useSubtractInventoryStockMutation,
 } from "@redux/api/inventoryApi";
 import { useGetProductCategoryOptionsQuery } from "@redux/api/serviceApi";
 import { useBranch } from "@contexts/BranchContext";
@@ -48,7 +46,8 @@ import {
   STOCK_STATUS_COLORS,
   ITEM_ACTIVE_COLORS,
 } from "../inventoryUtils";
-import StockAdjustModal from "../StockAdjustModal";
+import StockAdjustModal, { parseSerialLines } from "../StockAdjustModal";
+import StockOutModal from "../StockOutModal";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 import { inventoryBasePath } from "../inventoryPaths";
 
@@ -117,10 +116,9 @@ export default function InventoryList() {
   });
 
   const [addStock, { isLoading: adding }] = useAddInventoryStockMutation();
-  const [subtractStock, { isLoading: subtracting }] =
-    useSubtractInventoryStockMutation();
 
-  const [adjust, setAdjust] = useState(null);
+  const [adjustItem, setAdjustItem] = useState(null);
+  const [outState, setOutState] = useState(null); // null | { item? }
   const [stockForm] = Form.useForm();
 
   const rows = response?.data?.data ?? [];
@@ -162,42 +160,36 @@ export default function InventoryList() {
     return { out, low, ok, total: rows.length };
   }, [rows, scopedToBranch]);
 
-  const openAdjust = (mode, item) => {
+  const openAdd = (item) => {
     stockForm.resetFields();
     stockForm.setFieldsValue({
       branchId: createBranchId || undefined,
       quantity: 1,
+      serialText: "",
       reason: undefined,
     });
-    setAdjust({ mode, item });
+    setAdjustItem(item);
   };
 
-  const submitAdjust = async () => {
-    if (!adjust?.item) return;
+  const submitAdd = async () => {
+    if (!adjustItem) return;
     try {
       const values = await stockForm.validateFields();
+      const serialNumbers = parseSerialLines(values.serialText);
       const branchName =
         branches.find((b) => b.id === values.branchId)?.name || "branch";
-      const payload = {
-        id: adjust.item.id,
+      await addStock({
+        id: adjustItem.id,
         branchId: values.branchId,
         quantity: values.quantity,
+        serialNumbers,
         reason: values.reason || null,
-      };
-      if (adjust.mode === "add") {
-        await addStock(payload).unwrap();
-        notify("success", {
-          message: `Stock added to ${adjust.item.name}`,
-          description: `+${values.quantity} → ${branchName}`,
-        });
-      } else {
-        await subtractStock(payload).unwrap();
-        notify("success", {
-          message: `Stock subtracted from ${adjust.item.name}`,
-          description: `−${values.quantity} ← ${branchName}`,
-        });
-      }
-      setAdjust(null);
+      }).unwrap();
+      notify("success", {
+        message: `Stock added to ${adjustItem.name}`,
+        description: `+${values.quantity} serial(s) → ${branchName}`,
+      });
+      setAdjustItem(null);
     } catch (err) {
       if (err?.errorFields) return;
       notify("error", {
@@ -290,19 +282,10 @@ export default function InventoryList() {
       title: "Actions",
       key: "actions",
       fixed: "right",
-      width: 140,
+      width: 110,
       onCell: () => ({ onClick: (e) => e.stopPropagation() }),
       render: (_, row) => (
         <Space size={0}>
-          <Tooltip title="View">
-            <Button
-              type="text"
-              size="small"
-              icon={<EyeOutlined />}
-              aria-label="View item"
-              onClick={() => navigate(`${base}/${row.id}`)}
-            />
-          </Tooltip>
           {canAdjust && (
             <Tooltip title="Add stock">
               <Button
@@ -310,18 +293,26 @@ export default function InventoryList() {
                 size="small"
                 icon={<PlusCircleOutlined />}
                 aria-label="Add stock"
-                onClick={() => openAdjust("add", row)}
+                onClick={() => openAdd(row)}
               />
             </Tooltip>
           )}
           {canAdjust && (
-            <Tooltip title="Subtract stock">
+            <Tooltip title="Out">
               <Button
                 type="text"
                 size="small"
-                icon={<MinusCircleOutlined />}
-                aria-label="Subtract stock"
-                onClick={() => openAdjust("subtract", row)}
+                icon={<ExportOutlined />}
+                aria-label="Stock out"
+                onClick={() =>
+                  setOutState({
+                    itemId: row.id,
+                    itemName: row.name,
+                    hasProductCategory: Boolean(
+                      row.productCategoryId || row.productCategory?.id,
+                    ),
+                  })
+                }
               />
             </Tooltip>
           )}
@@ -332,9 +323,7 @@ export default function InventoryList() {
                 size="small"
                 icon={<EditOutlined />}
                 aria-label="Edit item"
-                onClick={() =>
-                  navigate(`${base}/${row.id}/edit`)
-                }
+                onClick={() => navigate(`${base}/${row.id}/edit`)}
               />
             </Tooltip>
           )}
@@ -366,11 +355,23 @@ export default function InventoryList() {
         backPath="/super-admin/home"
         extra={
           <PageActionBar>
+            {canAdjust && (
+              <Button
+                icon={<ExportOutlined />}
+                onClick={() => setOutState({})}
+              >
+                Out
+              </Button>
+            )}
             {canCreate && (
               <Button
                 type="primary"
                 icon={<PlusOutlined />}
-                style={{ background: BRAND, borderColor: BRAND, borderRadius: 8 }}
+                style={{
+                  background: BRAND,
+                  borderColor: BRAND,
+                  borderRadius: 8,
+                }}
                 onClick={() => navigate(`${base}/new`)}
               >
                 New Item
@@ -491,12 +492,10 @@ export default function InventoryList() {
           ) : emptyCatalog ? (
             <PageEmpty
               title="No inventory items yet"
-              description="Create a catalog item, then add stock per branch."
+              description="Create a catalog item, then add stock with serial numbers per branch."
               actionLabel={canCreate ? "New Item" : undefined}
               onAction={
-                canCreate
-                  ? () => navigate(`${base}/new`)
-                  : undefined
+                canCreate ? () => navigate(`${base}/new`) : undefined
               }
             />
           ) : emptyFiltered ? (
@@ -518,8 +517,7 @@ export default function InventoryList() {
                   setLimit(l);
                 }}
                 onRow={(record) => ({
-                  onClick: () =>
-                    navigate(`${base}/${record.id}`),
+                  onClick: () => navigate(`${base}/${record.id}`),
                   style: { cursor: "pointer" },
                 })}
               />
@@ -529,19 +527,26 @@ export default function InventoryList() {
       </PageShell>
 
       <StockAdjustModal
-        mode={adjust?.mode ?? null}
-        open={Boolean(adjust)}
+        open={Boolean(adjustItem)}
         form={stockForm}
-        loading={adding || subtracting}
-        onCancel={() => setAdjust(null)}
-        onSubmit={submitAdjust}
-        itemId={adjust?.item?.id}
-        itemName={adjust?.item?.name}
-        itemUnit={adjust?.item?.unit}
-        reorderLevel={adjust?.item?.reorderLevel}
+        loading={adding}
+        onCancel={() => setAdjustItem(null)}
+        onSubmit={submitAdd}
+        itemId={adjustItem?.id}
+        itemName={adjustItem?.name}
+        itemUnit={adjustItem?.unit}
+        reorderLevel={adjustItem?.reorderLevel}
         fallbackQty={
-          scopedToBranch ? (adjust?.item?.branchQuantity ?? 0) : 0
+          scopedToBranch ? (adjustItem?.branchQuantity ?? 0) : 0
         }
+      />
+
+      <StockOutModal
+        open={Boolean(outState)}
+        onClose={() => setOutState(null)}
+        itemId={outState?.itemId || null}
+        itemName={outState?.itemName || null}
+        hasProductCategory={Boolean(outState?.hasProductCategory)}
       />
     </AppLayout>
   );

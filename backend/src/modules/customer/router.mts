@@ -6,6 +6,7 @@ import authMiddleware, {
   requireRole,
   requireSystemAdmin,
   requireModulePermission,
+  requireAnyModulePermission,
 } from "@/middlewares/authMiddleware.mts";
 import { validate } from "@/lib/validator.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
@@ -27,7 +28,13 @@ router.use(authMiddleware);
 router.get(
   "/search",
   requireRole("SUPER_ADMIN", "TECHNICIAN"),
-  requireModulePermission(AppModule.CUSTOMERS, "view"),
+  requireAnyModulePermission([
+    [AppModule.CUSTOMERS, "view"],
+    [AppModule.TICKETS, "create"],
+    [AppModule.QUOTATIONS, "create"],
+    [AppModule.WARRANTY, "create"],
+    [AppModule.INVENTORY, "edit"],
+  ]),
   validate(CustomerSearchQueryDto, "query"),
   asyncHandler(customerController.search),
 );
@@ -35,7 +42,13 @@ router.get(
 router.get(
   "/search-lite",
   requireRole("SUPER_ADMIN", "TECHNICIAN"),
-  requireModulePermission(AppModule.CUSTOMERS, "view"),
+  requireAnyModulePermission([
+    [AppModule.CUSTOMERS, "view"],
+    [AppModule.TICKETS, "create"],
+    [AppModule.QUOTATIONS, "create"],
+    [AppModule.WARRANTY, "create"],
+    [AppModule.INVENTORY, "edit"],
+  ]),
   validate(CustomerSearchQueryDto, "query"),
   asyncHandler(customerController.searchLite),
 );

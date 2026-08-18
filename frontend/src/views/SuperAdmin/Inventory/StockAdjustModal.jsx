@@ -15,7 +15,6 @@ import {
 } from "antd";
 import {
   PlusCircleOutlined,
-  MinusCircleOutlined,
   ArrowRightOutlined,
   EnvironmentOutlined,
 } from "@ant-design/icons";
@@ -25,6 +24,24 @@ import { stockStatus } from "./inventoryUtils";
 
 const { Text, Title } = Typography;
 const { TextArea } = Input;
+
+function parseSerialLines(raw) {
+  return String(raw || "")
+    .split(/[\n,;]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function duplicateSerials(list) {
+  const seen = new Set();
+  const dups = [];
+  for (const serial of list) {
+    const key = serial.toLowerCase();
+    if (seen.has(key)) dups.push(serial);
+    else seen.add(key);
+  }
+  return dups;
+}
 
 function BranchQtyPreview({ label, qty, status, accent }) {
   return (
@@ -56,7 +73,6 @@ function BranchQtyPreview({ label, qty, status, accent }) {
 }
 
 export default function StockAdjustModal({
-  mode, // "add" | "subtract" | null
   open,
   form,
   loading,
@@ -66,17 +82,25 @@ export default function StockAdjustModal({
   itemName,
   itemUnit,
   reorderLevel,
-  /** Fallback qty when we don't yet know the selected branch stock */
   fallbackQty = 0,
 }) {
   const { branches, createBranchId, selectedBranchId, canViewAll } = useBranch();
-  const isAdd = mode === "add";
   const watchedBranchId = Form.useWatch("branchId", form);
   const watchedQty = Form.useWatch("quantity", form);
+  const watchedSerials = Form.useWatch("serialText", form);
 
   const selectedId = watchedBranchId || createBranchId || undefined;
   const needsExplicitBranch =
     canViewAll && !selectedBranchId && branches.length > 1;
+
+  const serialNumbers = useMemo(
+    () => parseSerialLines(watchedSerials),
+    [watchedSerials],
+  );
+  const serialCount = serialNumbers.length;
+  const qtyNum = Number(watchedQty) || 0;
+  const dupes = duplicateSerials(serialNumbers);
+  const countsMatch = qtyNum > 0 && qtyNum === serialCount && dupes.length === 0;
 
   const { data: stockRes, isFetching: stockLoading } = useGetInventoryItemQuery(
     { id: itemId, branchId: selectedId },
@@ -95,13 +119,9 @@ export default function StockAdjustModal({
     [branches, selectedId],
   );
 
-  const qtyNum = Number(watchedQty) || 0;
-  const afterQty = isAdd
-    ? branchQty + qtyNum
-    : Math.max(0, branchQty - qtyNum);
+  const afterQty = branchQty + (countsMatch ? qtyNum : 0);
   const beforeStatus = stockStatus(branchQty, reorderLevel);
   const afterStatus = stockStatus(afterQty, reorderLevel);
-  const overSubtract = !isAdd && qtyNum > branchQty;
 
   const branchOptions = useMemo(
     () =>
@@ -125,26 +145,20 @@ export default function StockAdjustModal({
       open={open}
       title={
         <Space>
-          {isAdd ? (
-            <PlusCircleOutlined style={{ color: "#16a34a" }} />
-          ) : (
-            <MinusCircleOutlined style={{ color: "#dc2626" }} />
-          )}
-          <span>{isAdd ? "Add stock" : "Subtract stock"}</span>
+          <PlusCircleOutlined style={{ color: "#16a34a" }} />
+          <span>Add stock</span>
         </Space>
       }
-      okText={isAdd ? "Add to branch" : "Subtract from branch"}
+      okText="Add to branch"
       okButtonProps={{
         loading,
-        disabled: overSubtract || !selectedId,
-        style: isAdd
-          ? { background: "#16a34a", borderColor: "#16a34a" }
-          : { background: "#dc2626", borderColor: "#dc2626" },
+        disabled: !selectedId || !countsMatch,
+        style: { background: "#16a34a", borderColor: "#16a34a" },
       }}
       onOk={onSubmit}
       onCancel={onCancel}
       destroyOnClose
-      width={520}
+      width={560}
     >
       {itemName ? (
         <Text type="secondary" style={{ display: "block", marginBottom: 12 }}>
@@ -163,19 +177,27 @@ export default function StockAdjustModal({
         />
       ) : null}
 
+      <Alert
+        type="info"
+        showIcon
+        style={{ marginBottom: 14 }}
+        message="Serial numbers are required"
+        description="Enter one serial per line. Quantity must equal the serial count."
+      />
+
       <Form form={form} layout="vertical" style={{ marginTop: 4 }}>
         <Form.Item
           name="branchId"
           label={
             <Space size={6}>
               <EnvironmentOutlined />
-              <span>{isAdd ? "Add stock to branch" : "Subtract stock from branch"}</span>
+              <span>Add stock to branch</span>
             </Space>
           }
           rules={[{ required: true, message: "Select which branch" }]}
           extra={
             branchMeta
-              ? `Stock will ${isAdd ? "go into" : "come from"} ${branchMeta.name}${
+              ? `Stock and serials will go into ${branchMeta.name}${
                   branchMeta.code ? ` (${branchMeta.code})` : ""
                 }.`
               : "Pick the destination branch before confirming."
@@ -195,8 +217,8 @@ export default function StockAdjustModal({
             marginBottom: 16,
             padding: 14,
             borderRadius: 12,
-            border: `1px solid ${isAdd ? "#bbf7d0" : "#fecaca"}`,
-            background: isAdd ? "#f0fdf4" : "#fef2f2",
+            border: "1px solid #bbf7d0",
+            background: "#f0fdf4",
           }}
         >
           <Flex align="center" justify="space-between" gap={8} wrap="wrap">
@@ -214,7 +236,11 @@ export default function StockAdjustModal({
             {stockLoading ? (
               <Spin size="small" />
             ) : (
-              <Flex align="center" gap={10} style={{ flex: 1, justifyContent: "flex-end" }}>
+              <Flex
+                align="center"
+                gap={10}
+                style={{ flex: 1, justifyContent: "flex-end" }}
+              >
                 <BranchQtyPreview
                   label="Now"
                   qty={branchQty}
@@ -225,7 +251,7 @@ export default function StockAdjustModal({
                   label="After"
                   qty={afterQty}
                   status={afterStatus}
-                  accent={isAdd ? "#dcfce7" : "#fee2e2"}
+                  accent="#dcfce7"
                 />
               </Flex>
             )}
@@ -237,38 +263,86 @@ export default function StockAdjustModal({
           label="Quantity"
           rules={[
             { required: true, message: "Enter a quantity" },
-            { type: "number", min: 0.01, message: "Must be greater than 0" },
+            { type: "number", min: 1, message: "Must be at least 1" },
           ]}
+          extra={
+            serialCount > 0
+              ? `Serials entered: ${serialCount}${
+                  duplicateSerials(serialNumbers).length
+                    ? " — duplicates found"
+                    : countsMatch
+                      ? " (matches)"
+                      : " — must match quantity"
+                }`
+              : "Enter serial numbers below so the count matches quantity."
+          }
         >
           <InputNumber
-            min={0.01}
+            min={1}
             step={1}
+            precision={0}
             size="large"
             style={{ width: "100%" }}
             addonAfter={itemUnit || "units"}
           />
         </Form.Item>
 
-        {overSubtract ? (
+        <Form.Item
+          name="serialText"
+          label="Serial numbers"
+          rules={[
+            { required: true, message: "Enter serial numbers" },
+            {
+              validator: async (_, value) => {
+                const list = parseSerialLines(value);
+                if (!list.length) {
+                  throw new Error("Enter at least one serial number");
+                }
+                const dups = duplicateSerials(list);
+                if (dups.length) {
+                  throw new Error(`Duplicate serial: ${dups[0]}`);
+                }
+                const qty = Number(form.getFieldValue("quantity")) || 0;
+                if (qty && list.length !== qty) {
+                  throw new Error(
+                    `Enter exactly ${qty} serial number(s) (currently ${list.length})`,
+                  );
+                }
+              },
+            },
+          ]}
+        >
+          <TextArea
+            rows={4}
+            placeholder={"One serial per line\ne.g.\nSN-1001\nSN-1002"}
+          />
+        </Form.Item>
+
+        {dupes.length > 0 ? (
           <Alert
             type="error"
             showIcon
             style={{ marginBottom: 14 }}
-            message={`Only ${branchQty} available at ${branchMeta?.name || "this branch"}.`}
+            message={`Duplicate serial: ${dupes[0]}`}
+          />
+        ) : qtyNum > 0 && serialCount > 0 && !countsMatch ? (
+          <Alert
+            type="error"
+            showIcon
+            style={{ marginBottom: 14 }}
+            message={`Quantity (${qtyNum}) must equal serial count (${serialCount}).`}
           />
         ) : null}
 
         <Form.Item name="reason" label="Reason (optional)">
           <TextArea
             rows={2}
-            placeholder={
-              isAdd
-                ? "e.g. Purchase received, transfer in…"
-                : "e.g. Damaged, transfer out, correction…"
-            }
+            placeholder="e.g. Purchase received, transfer in…"
           />
         </Form.Item>
       </Form>
     </Modal>
   );
 }
+
+export { parseSerialLines };

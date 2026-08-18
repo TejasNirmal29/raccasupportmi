@@ -92,7 +92,7 @@ const inventorySerialSelect = {
     select: { id: true, customerId: true, companyName: true },
   },
   inventoryItem: {
-    select: { id: true, sku: true, name: true },
+    select: { id: true, sku: true, name: true, productCategoryId: true },
   },
   warranty: {
     select: {
@@ -381,6 +381,9 @@ class InventoryRepository {
       ...(filters.customerId && { customerId: filters.customerId }),
       ...(filters.status && { status: filters.status }),
       ...(filters.branchId !== undefined && { branchId: filters.branchId }),
+      ...(filters.inventoryItemId && {
+        inventoryItemId: filters.inventoryItemId,
+      }),
       ...(filters.search && {
         OR: [
           { serialNumber: { contains: filters.search, mode: "insensitive" } },
@@ -422,12 +425,28 @@ class InventoryRepository {
     });
   }
 
+  async findSerialsByIds(
+    serialIds: string[],
+    includeDeleted = false,
+  ): Promise<IInventorySerial[]> {
+    if (serialIds.length === 0) return [];
+    const where = includeDeleted
+      ? { id: { in: serialIds } }
+      : activeSerialWhere({ id: { in: serialIds } });
+    const rows = await prisma.inventoryItemSerial.findMany({
+      where,
+      select: inventorySerialSelect,
+    });
+    return rows.map(mapSerial);
+  }
+
   async addSerials(
     inventoryItemId: string,
     serialNumbers: string[],
     branchId: string,
+    tx: Prisma.TransactionClient = prisma,
   ): Promise<IInventorySerial[]> {
-    await prisma.inventoryItemSerial.createMany({
+    await tx.inventoryItemSerial.createMany({
       data: serialNumbers.map((serialNumber) => ({
         inventoryItemId,
         serialNumber,
@@ -435,11 +454,19 @@ class InventoryRepository {
         status: InventorySerialStatus.IN_STOCK,
       })),
     });
-    return this.findSerialsByItemId(inventoryItemId, false, branchId);
+    const rows = await tx.inventoryItemSerial.findMany({
+      where: activeSerialWhere({ inventoryItemId, branchId }),
+      orderBy: [{ status: "asc" }, { createdAt: "asc" }],
+      select: inventorySerialSelect,
+    });
+    return rows.map(mapSerial);
   }
 
-  async softDeleteSerial(serialId: string): Promise<void> {
-    await prisma.inventoryItemSerial.update({
+  async softDeleteSerial(
+    serialId: string,
+    tx: Prisma.TransactionClient = prisma,
+  ): Promise<void> {
+    await tx.inventoryItemSerial.update({
       where: { id: serialId },
       data: { deletedAt: new Date(), status: InventorySerialStatus.RETIRED },
     });

@@ -20,6 +20,8 @@ import { useGetMyBranchesQuery } from "@redux/api/branchesApi";
 const BranchContext = createContext(null);
 
 const STORAGE_KEY = "raccasupportmi:branch";
+const EMPTY_BRANCHES = [];
+const EMPTY_IDS = [];
 
 export function BranchProvider({ children }) {
   const { token, user } = useSelector((state) => state.auth ?? {});
@@ -33,11 +35,11 @@ export function BranchProvider({ children }) {
     });
 
   const meData = response?.data;
-  const branches = meData?.branches ?? [];
+  const branches = meData?.branches ?? EMPTY_BRANCHES;
   const canViewAll = Boolean(meData?.canViewAll);
   const primaryBranchId = meData?.primaryBranchId ?? null;
   const defaultBranchId = meData?.defaultBranchId ?? null;
-  const membershipBranchIds = meData?.membershipBranchIds ?? [];
+  const membershipBranchIds = meData?.membershipBranchIds ?? EMPTY_IDS;
 
   const [selectedBranchId, setSelectedBranchIdState] = useState(null);
   const [hydrated, setHydrated] = useState(false);

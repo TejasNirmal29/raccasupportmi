@@ -25,10 +25,19 @@ import type {
   InventoryItemListQueryDtoType,
   InventorySerialLookupQueryDtoType,
   InventorySerialSearchQueryDtoType,
-  RegisterSerialSaleDtoType,
   StockAdjustDtoType,
+  StockAddDtoType,
+  StockOutDtoType,
   AddInventorySerialsDtoType,
 } from "./dto.mts";
+
+type WarrantySaleFields = {
+  customerId: string;
+  soldAt: Date;
+  warrantyMonths: number;
+  warrantyStart?: Date;
+  warrantyNotes?: string | null;
+};
 
 function normalizeSerialNumbers(input: string[]): string[] {
   const seen = new Set<string>();
@@ -142,6 +151,7 @@ class InventoryService {
       customerId: query.customerId,
       status: query.status,
       limit: query.limit,
+      inventoryItemId: query.inventoryItemId,
       ...(branchId !== undefined ? { branchId } : {}),
     });
   }
@@ -168,34 +178,22 @@ class InventoryService {
     actor: JWTPayload,
     ip?: string,
   ) {
-    const item = await this.ensureExists(inventoryItemId);
-    await assertUserCanAccessBranch(actor, dto.branchId);
     const serialNumbers = normalizeSerialNumbers(dto.serialNumbers);
-
-    const conflicts = await inventoryRepository.findConflictingSerials(serialNumbers);
-    if (conflicts.length > 0) {
-      throw new AppError(
-        `Serial number already exists: ${conflicts[0]!.serialNumber}`,
-        409,
-      );
-    }
-
-    const serials = await inventoryRepository.addSerials(
+    const result = await this.addStock(
       inventoryItemId,
-      serialNumbers,
-      dto.branchId,
+      {
+        branchId: dto.branchId,
+        quantity: serialNumbers.length,
+        serialNumbers,
+        reason: null,
+      },
+      actor,
+      ip,
     );
-
-    void AuditService.log({
-      action: AuditAction.INVENTORY_SERIAL_ADDED,
-      entityType: "InventoryItem",
-      entityId: inventoryItemId,
-      ...auditActorFields(actor),
-      detail: { sku: item.sku, serialNumbers, branchId: dto.branchId },
-      ipAddress: ip,
-    }).catch((err) => console.error("[audit] INVENTORY_SERIAL_ADDED failed:", err));
-
-    return { item, serials };
+    return {
+      item: await inventoryRepository.findById(inventoryItemId),
+      serials: result.serials,
+    };
   }
 
   async deleteSerial(
@@ -207,177 +205,75 @@ class InventoryService {
     const item = await this.ensureExists(inventoryItemId);
     const serial = await inventoryRepository.findSerialById(serialId, inventoryItemId);
     if (!serial) throw new AppError("Serial number not found", 404);
+    if (serial.status !== "IN_STOCK") {
+      throw new AppError("Only in-stock serials can be retired", 422);
+    }
     if (serial.branchId) {
       await assertUserCanAccessBranch(actor, serial.branchId);
     }
 
-    await inventoryRepository.softDeleteSerial(serialId);
+    let stockAdjusted = false;
+    await prisma.$transaction(async (tx) => {
+      if (serial.branchId) {
+        try {
+          await inventoryRepository.decrementBranchStockIfEnough(
+            inventoryItemId,
+            serial.branchId,
+            1,
+            tx,
+          );
+          const stock = await inventoryRepository.getBranchStock(
+            inventoryItemId,
+            serial.branchId,
+            tx,
+          );
+          await inventoryRepository.createMovement(
+            {
+              inventoryItemId,
+              branchId: serial.branchId,
+              type: InventoryMovementType.SUBTRACT,
+              quantity: 1,
+              balanceAfter: Number(stock?.quantity ?? 0),
+              reason: "Serial retired",
+              referenceType: "InventorySerial",
+              referenceId: serialId,
+              createdByUserId: actor.role === "SUPER_ADMIN" ? actor.id : null,
+            },
+            tx,
+          );
+          stockAdjusted = true;
+        } catch (err) {
+          // Legacy serials may exist without a matching qty row.
+          if (!(err instanceof Error && err.message === "INSUFFICIENT_STOCK")) {
+            throw err;
+          }
+        }
+      }
+      await inventoryRepository.softDeleteSerial(serialId, tx);
+    });
 
     void AuditService.log({
       action: AuditAction.INVENTORY_SERIAL_DELETED,
       entityType: "InventoryItem",
       entityId: inventoryItemId,
       ...auditActorFields(actor),
-      detail: { sku: item.sku, serialNumber: serial.serialNumber, softDelete: true },
+      detail: {
+        sku: item.sku,
+        serialNumber: serial.serialNumber,
+        branchId: serial.branchId,
+        stockAdjusted,
+        softDelete: true,
+      },
       ipAddress: ip,
     }).catch((err) => console.error("[audit] INVENTORY_SERIAL_DELETED failed:", err));
 
     return {
-      item,
+      item: await inventoryRepository.findById(inventoryItemId),
       serials: await inventoryRepository.findSerialsByItemId(
         inventoryItemId,
         false,
         serial.branchId ?? undefined,
       ),
-    };
-  }
-
-  // ── Register sale + start warranty ──────────────────────────────────────
-  //
-  // Marks the chosen serials SOLD and upserts a Warranty record keyed on the
-  // existing [customerId, serialNumber] unique constraint — the very same key
-  // the standalone Warranty module uses — so tickets keep working with the
-  // normal warranty lookup flow. `inventorySerialId` links the warranty back
-  // to the exact serial that was sold. Everything runs in one transaction.
-
-  async registerSale(
-    inventoryItemId: string,
-    dto: RegisterSerialSaleDtoType,
-    actor: JWTPayload,
-    ip?: string,
-  ) {
-    const item = await this.ensureExists(inventoryItemId);
-    await assertUserCanAccessBranch(actor, dto.branchId);
-
-    if (!item.productCategoryId) {
-      throw new AppError(
-        "This item is not linked to a product category. Assign one before registering a warranty sale.",
-        400,
-      );
-    }
-    const productCategoryId = item.productCategoryId;
-
-    const customer = await assertActorCanAccessCustomer(actor, dto.customerId);
-
-    const serialsOnItem = await inventoryRepository.findSerialsByItemId(
-      inventoryItemId,
-      false,
-      dto.branchId,
-    );
-    const itemSerialIds = new Set(serialsOnItem.map((s) => s.id));
-    const invalid = dto.serialIds.filter((id) => !itemSerialIds.has(id));
-    if (invalid.length > 0) {
-      throw new AppError(
-        "One or more serials do not belong to this item/branch or are unavailable",
-        400,
-      );
-    }
-    for (const serial of serialsOnItem.filter((s) => dto.serialIds.includes(s.id))) {
-      if (!serial.branchId || serial.branchId !== dto.branchId) {
-        throw new AppError(
-          `Serial ${serial.serialNumber} belongs to another branch`,
-          403,
-        );
-      }
-      if (serial.status !== "IN_STOCK") {
-        throw new AppError(
-          `Serial ${serial.serialNumber} is not in stock`,
-          422,
-        );
-      }
-    }
-
-    const warrantyStart = dto.warrantyStart ?? dto.soldAt;
-    const warrantyEnd = computeWarrantyEnd(warrantyStart, dto.warrantyMonths);
-    const saleQty = dto.serialIds.length;
-
-    let outcome: { serials: IInventorySerial[]; warrantyIds: string[] };
-    try {
-      outcome = await prisma.$transaction(async (tx) => {
-        const updatedSerials = await inventoryRepository.markSerialsSold(
-          dto.serialIds,
-          {
-            customerId: dto.customerId,
-            soldAt: dto.soldAt,
-          },
-          tx,
-        );
-
-        await inventoryRepository.decrementBranchStockIfEnough(
-          inventoryItemId,
-          dto.branchId,
-          saleQty,
-          tx,
-        );
-        const stockAfter = await inventoryRepository.getBranchStock(
-          inventoryItemId,
-          dto.branchId,
-          tx,
-        );
-        await inventoryRepository.createMovement(
-          {
-            inventoryItemId,
-            branchId: dto.branchId,
-            type: InventoryMovementType.SALE,
-            quantity: saleQty,
-            balanceAfter: Number(stockAfter?.quantity ?? 0),
-            reason: "Register sale",
-            referenceType: "InventorySale",
-            createdByUserId: actor.role === "SUPER_ADMIN" ? actor.id : null,
-          },
-          tx,
-        );
-
-        const warrantyIds: string[] = [];
-        for (const serial of updatedSerials) {
-          const warranty = await this.upsertWarrantyForSerial(
-            tx,
-            serial,
-            productCategoryId,
-            actor,
-            dto,
-          );
-          warrantyIds.push(warranty.id);
-        }
-
-        return { serials: updatedSerials, warrantyIds };
-      });
-    } catch (err) {
-      if (err instanceof Error && err.message === "SERIAL_NOT_AVAILABLE") {
-        throw new AppError(
-          "One or more serials are not in stock or are unavailable for sale",
-          422,
-        );
-      }
-      if (err instanceof Error && err.message === "INSUFFICIENT_STOCK") {
-        throw new AppError("Insufficient stock in this branch for sale", 400);
-      }
-      throw err;
-    }
-
-    void AuditService.log({
-      action: AuditAction.INVENTORY_SALE_REGISTERED,
-      entityType: "InventoryItemSerial",
-      entityId: dto.serialIds.join(","),
-      ...auditActorFields(actor),
-      detail: {
-        sku: item.sku,
-        customerId: dto.customerId,
-        customerName: customer.companyName,
-        serialIds: dto.serialIds,
-        warrantyIds: outcome.warrantyIds,
-        warrantyMonths: dto.warrantyMonths,
-        warrantyEnd,
-        branchId: dto.branchId,
-        quantity: saleQty,
-      },
-      ipAddress: ip,
-    }).catch((err) => console.error("[audit] INVENTORY_SALE_REGISTERED failed:", err));
-
-    return {
-      item: await inventoryRepository.findById(inventoryItemId),
-      serials: outcome.serials,
-      warrantyIds: outcome.warrantyIds,
     };
   }
 
@@ -387,7 +283,7 @@ class InventoryService {
     serial: IInventorySerial,
     productCategoryId: string,
     actor: JWTPayload,
-    dto: RegisterSerialSaleDtoType,
+    dto: WarrantySaleFields,
   ) {
     const startDate = dto.warrantyStart ?? dto.soldAt;
     const expiresAt =
@@ -447,6 +343,187 @@ class InventoryService {
         inventorySerialId: serial.id,
       },
     });
+  }
+
+  /**
+   * Mark serials SOLD, decrement branch stock, optional warranty.
+   * Used by item-scoped Out and global Out.
+   */
+  private async executeStockOut(
+    inventoryItemId: string,
+    item: { sku: string; productCategoryId: string | null },
+    dto: StockOutDtoType,
+    actor: JWTPayload,
+    ip?: string,
+  ) {
+    await assertUserCanAccessBranch(actor, dto.branchId);
+    const customer = await assertActorCanAccessCustomer(actor, dto.customerId);
+
+    const serialIds = [...new Set(dto.serialIds)];
+    const serials = await inventoryRepository.findSerialsByIds(serialIds);
+    if (serials.length !== serialIds.length) {
+      throw new AppError("One or more serials were not found", 400);
+    }
+
+    for (const serial of serials) {
+      if (serial.inventoryItemId !== inventoryItemId) {
+        throw new AppError(
+          `Serial ${serial.serialNumber} does not belong to this item`,
+          400,
+        );
+      }
+      if (!serial.branchId || serial.branchId !== dto.branchId) {
+        throw new AppError(
+          `Serial ${serial.serialNumber} belongs to another branch`,
+          403,
+        );
+      }
+      if (serial.status !== "IN_STOCK") {
+        throw new AppError(
+          `Serial ${serial.serialNumber} is not in stock`,
+          422,
+        );
+      }
+    }
+
+    const soldAt = dto.soldAt ?? new Date();
+    const saleQty = serialIds.length;
+    const productCategoryId = item.productCategoryId;
+    const addWarranty = Boolean(dto.addWarranty);
+    if (addWarranty && !productCategoryId) {
+      throw new AppError(
+        "This item needs a product category to add a warranty. Turn off Add warranty, or assign a category first.",
+        400,
+      );
+    }
+    const shouldWarranty = addWarranty && Boolean(productCategoryId);
+    const warrantyMonths = dto.warrantyMonths ?? 12;
+
+    let outcome: { serials: IInventorySerial[]; warrantyIds: string[] };
+    try {
+      outcome = await prisma.$transaction(async (tx) => {
+        const updatedSerials = await inventoryRepository.markSerialsSold(
+          serialIds,
+          { customerId: dto.customerId, soldAt },
+          tx,
+        );
+
+        await inventoryRepository.decrementBranchStockIfEnough(
+          inventoryItemId,
+          dto.branchId,
+          saleQty,
+          tx,
+        );
+        const stockAfter = await inventoryRepository.getBranchStock(
+          inventoryItemId,
+          dto.branchId,
+          tx,
+        );
+        await inventoryRepository.createMovement(
+          {
+            inventoryItemId,
+            branchId: dto.branchId,
+            type: InventoryMovementType.SALE,
+            quantity: saleQty,
+            balanceAfter: Number(stockAfter?.quantity ?? 0),
+            reason: dto.reason ?? "Stock out",
+            referenceType: "InventoryOut",
+            createdByUserId: actor.role === "SUPER_ADMIN" ? actor.id : null,
+          },
+          tx,
+        );
+
+        const warrantyIds: string[] = [];
+        if (shouldWarranty && productCategoryId) {
+          const warrantyDto: WarrantySaleFields = {
+            customerId: dto.customerId,
+            soldAt,
+            warrantyMonths,
+            warrantyStart: dto.warrantyStart,
+            warrantyNotes: dto.warrantyNotes,
+          };
+          for (const serial of updatedSerials) {
+            const warranty = await this.upsertWarrantyForSerial(
+              tx,
+              serial,
+              productCategoryId,
+              actor,
+              warrantyDto,
+            );
+            warrantyIds.push(warranty.id);
+          }
+        }
+
+        return { serials: updatedSerials, warrantyIds };
+      });
+    } catch (err) {
+      if (err instanceof Error && err.message === "SERIAL_NOT_AVAILABLE") {
+        throw new AppError(
+          "One or more serials are not in stock or are unavailable",
+          422,
+        );
+      }
+      if (err instanceof Error && err.message === "INSUFFICIENT_STOCK") {
+        throw new AppError("Insufficient stock in this branch", 400);
+      }
+      throw err;
+    }
+
+    void AuditService.log({
+      action: AuditAction.INVENTORY_SALE_REGISTERED,
+      entityType: "InventoryItemSerial",
+      entityId: serialIds.join(","),
+      ...auditActorFields(actor),
+      detail: {
+        sku: item.sku,
+        customerId: dto.customerId,
+        customerName: customer.companyName,
+        serialIds,
+        warrantyIds: outcome.warrantyIds,
+        addWarranty: shouldWarranty,
+        warrantyMonths: shouldWarranty ? warrantyMonths : null,
+        branchId: dto.branchId,
+        quantity: saleQty,
+      },
+      ipAddress: ip,
+    }).catch((err) => console.error("[audit] stock out failed:", err));
+
+    return {
+      item: await inventoryRepository.findById(inventoryItemId),
+      serials: outcome.serials,
+      warrantyIds: outcome.warrantyIds,
+      quantity: saleQty,
+      branchId: dto.branchId,
+    };
+  }
+
+  async stockOutForItem(
+    inventoryItemId: string,
+    dto: StockOutDtoType,
+    actor: JWTPayload,
+    ip?: string,
+  ) {
+    const item = await this.ensureExists(inventoryItemId);
+    return this.executeStockOut(inventoryItemId, item, dto, actor, ip);
+  }
+
+  /** Global Out: all serials must share one inventory item + match branch. */
+  async stockOut(dto: StockOutDtoType, actor: JWTPayload, ip?: string) {
+    const serialIds = [...new Set(dto.serialIds)];
+    const serials = await inventoryRepository.findSerialsByIds(serialIds);
+    if (serials.length !== serialIds.length) {
+      throw new AppError("One or more serials were not found", 400);
+    }
+    const itemIds = new Set(serials.map((s) => s.inventoryItemId));
+    if (itemIds.size !== 1) {
+      throw new AppError(
+        "All selected serials must belong to the same inventory item",
+        400,
+      );
+    }
+    const inventoryItemId = serials[0]!.inventoryItemId;
+    const item = await this.ensureExists(inventoryItemId);
+    return this.executeStockOut(inventoryItemId, item, dto, actor, ip);
   }
 
   // ── Create / update / delete ─────────────────────────────────────────────
@@ -530,104 +607,113 @@ class InventoryService {
     }).catch((err) => console.error("[audit] INVENTORY_ITEM_DELETED failed:", err));
   }
 
-  // ── Stock (bulk quantity, independent of serials) ────────────────────────
+  // ── Stock (serial-driven add / out) ───────────────────────────────────────
 
-  private async adjustBranchStock(
+  async addStock(
     inventoryItemId: string,
+    dto: StockAddDtoType,
     actor: JWTPayload,
-    dto: StockAdjustDtoType,
-    type: "ADD" | "SUBTRACT",
     ip?: string,
   ) {
-    await this.ensureExists(inventoryItemId);
+    const item = await this.ensureExists(inventoryItemId);
     await assertUserCanAccessBranch(actor, dto.branchId);
 
-    const movementType =
-      type === "ADD" ? InventoryMovementType.ADD : InventoryMovementType.SUBTRACT;
+    const serialNumbers = normalizeSerialNumbers(dto.serialNumbers);
+    if (dto.quantity !== serialNumbers.length) {
+      throw new AppError(
+        "Quantity must match the number of serial numbers",
+        400,
+      );
+    }
 
-    let result: { quantity: unknown };
+    const conflicts =
+      await inventoryRepository.findConflictingSerials(serialNumbers);
+    if (conflicts.length > 0) {
+      throw new AppError(
+        `Serial number already exists: ${conflicts[0]!.serialNumber}`,
+        409,
+      );
+    }
+
+    let result: { quantity: number; serials: IInventorySerial[] };
     try {
       result = await prisma.$transaction(async (tx) => {
-      if (type === "SUBTRACT") {
-        await inventoryRepository.decrementBranchStockIfEnough(
+        const serials = await inventoryRepository.addSerials(
           inventoryItemId,
+          serialNumbers,
           dto.branchId,
-          dto.quantity,
           tx,
         );
-      } else {
         await inventoryRepository.incrementBranchStock(
           inventoryItemId,
           dto.branchId,
-          dto.quantity,
+          serialNumbers.length,
           tx,
         );
-      }
-
-      const stock = await inventoryRepository.getBranchStock(
-        inventoryItemId,
-        dto.branchId,
-        tx,
-      );
-      const next = Number(stock?.quantity ?? 0);
-
-      await inventoryRepository.createMovement(
-        {
+        const stock = await inventoryRepository.getBranchStock(
           inventoryItemId,
-          branchId: dto.branchId,
-          type: movementType,
-          quantity: dto.quantity,
-          balanceAfter: next,
-          reason: dto.reason,
-          createdByUserId: actor.role === "SUPER_ADMIN" ? actor.id : null,
-        },
-        tx,
-      );
-
-      return stock ?? { quantity: next };
-    });
+          dto.branchId,
+          tx,
+        );
+        const next = Number(stock?.quantity ?? 0);
+        await inventoryRepository.createMovement(
+          {
+            inventoryItemId,
+            branchId: dto.branchId,
+            type: InventoryMovementType.ADD,
+            quantity: serialNumbers.length,
+            balanceAfter: next,
+            reason: dto.reason,
+            createdByUserId: actor.role === "SUPER_ADMIN" ? actor.id : null,
+          },
+          tx,
+        );
+        return { quantity: next, serials };
+      });
     } catch (err) {
-      if (err instanceof Error && err.message === "INSUFFICIENT_STOCK") {
-        throw new AppError("Insufficient stock in this branch", 400);
+      if (
+        err instanceof Prisma.PrismaClientKnownRequestError &&
+        err.code === "P2002"
+      ) {
+        throw new AppError("Serial number already exists", 409);
       }
       throw err;
     }
 
     void AuditService.log({
-      action:
-        type === "ADD"
-          ? AuditAction.INVENTORY_STOCK_ADDED
-          : AuditAction.INVENTORY_STOCK_SUBTRACTED,
+      action: AuditAction.INVENTORY_STOCK_ADDED,
       entityType: "InventoryItem",
       entityId: inventoryItemId,
       ...auditActorFields(actor),
-      detail: { branchId: dto.branchId, quantity: dto.quantity, reason: dto.reason },
+      detail: {
+        sku: item.sku,
+        branchId: dto.branchId,
+        quantity: serialNumbers.length,
+        serialNumbers,
+        reason: dto.reason,
+      },
       ipAddress: ip,
-    }).catch((err) => console.error("[audit] stock adjust failed:", err));
+    }).catch((err) => console.error("[audit] stock add failed:", err));
 
     return {
       inventoryItemId,
       branchId: dto.branchId,
-      quantity: Number(result.quantity),
+      quantity: result.quantity,
+      serials: result.serials,
     };
   }
 
-  async addStock(
-    inventoryItemId: string,
-    dto: StockAdjustDtoType,
-    actor: JWTPayload,
-    ip?: string,
-  ) {
-    return this.adjustBranchStock(inventoryItemId, actor, dto, "ADD", ip);
-  }
-
+  /** Quantity-only subtract desyncs serials — use stock out instead. */
   async subtractStock(
-    inventoryItemId: string,
-    dto: StockAdjustDtoType,
-    actor: JWTPayload,
-    ip?: string,
+    _inventoryItemId: string,
+    _dto: StockAdjustDtoType,
+    _actor: JWTPayload,
+    _ip?: string,
   ) {
-    return this.adjustBranchStock(inventoryItemId, actor, dto, "SUBTRACT", ip);
+    throw new AppError(
+      "Quantity-only subtract is disabled. Record stock out with serial numbers.",
+      400,
+    );
   }
 }
 

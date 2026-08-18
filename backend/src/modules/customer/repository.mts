@@ -107,6 +107,8 @@ class CustomerRepository implements ICustomerRepository {
           { pocPhone: { contains: q } },
           { pocEmail: { contains: q, mode: "insensitive" } },
           { gstNumber: { contains: q, mode: "insensitive" } },
+          { customerId: { contains: q, mode: "insensitive" } },
+          { city: { contains: q, mode: "insensitive" } },
         ],
       },
       select: {
@@ -158,6 +160,10 @@ class CustomerRepository implements ICustomerRepository {
         OR: [
           { companyName: { contains: q, mode: "insensitive" } },
           { pocName: { contains: q, mode: "insensitive" } },
+          { pocPhone: { contains: q } },
+          { pocEmail: { contains: q, mode: "insensitive" } },
+          { gstNumber: { contains: q, mode: "insensitive" } },
+          { customerId: { contains: q, mode: "insensitive" } },
         ],
       },
       select: { id: true, companyName: true },

@@ -10,19 +10,14 @@
 
 import React, { useState, useMemo, useEffect } from "react";
 import { Select, Tag, Typography, Flex, Avatar, Spin } from "antd";
-import { useSelector } from "react-redux";
 import {
   SearchOutlined,
   PhoneOutlined,
-  MailOutlined,
   EnvironmentOutlined,
-  BarcodeOutlined,
-  BuildOutlined,
 } from "@ant-design/icons";
 import { useDebounce } from "use-debounce";
 import {
   useSearchCustomersQuery,
-  useSearchCustomersLiteQuery,
 } from "@redux/api/customerApi";
 
 const { Text } = Typography;
@@ -49,6 +44,7 @@ function guessMatchBadge(customer, q) {
 
 // ── Rich option card ──────────────────────────────────────────────────────────
 function CustomerOption({ customer, query }) {
+  if (!customer) return null;
   const badge = guessMatchBadge(customer, query);
 
   return (
@@ -169,27 +165,19 @@ export default function CustomerSearchSelect({
 
   const shouldQuery = debouncedQ.length >= 2;
 
-  const user = useSelector((state) => state.auth?.user ?? state.AUTH?.user);
-  const isTechnician = user?.role === "TECHNICIAN";
-
-  // Global customer search — not branch-scoped (any branch's customers).
-  const params = {
-    q: debouncedQ,
-    limit: 10,
-  };
-  const fullRes = useSearchCustomersQuery(params, {
-    skip: !shouldQuery || isTechnician,
-  });
-  const liteRes = useSearchCustomersLiteQuery(params, {
-    skip: !shouldQuery || !isTechnician,
-  });
-
-  const isFetching = fullRes.isFetching || liteRes.isFetching;
+  // Platform-wide search — no branch filter. Techs and admins share this endpoint.
+  const { data: searchRes, isFetching } = useSearchCustomersQuery(
+    {
+      q: debouncedQ,
+      limit: 10,
+    },
+    { skip: !shouldQuery },
+  );
 
   const customers = useMemo(() => {
-    const data = isTechnician ? liteRes.data?.data : fullRes.data?.data;
+    const data = searchRes?.data;
     return Array.isArray(data) ? data : [];
-  }, [fullRes.data, liteRes.data, isTechnician]);
+  }, [searchRes?.data]);
 
   // Keep selected customer in sync when parent loads edit data
   useEffect(() => {

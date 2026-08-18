@@ -19,9 +19,10 @@ import {
   InventorySerialListQueryDto,
   InventorySerialLookupQueryDto,
   InventorySerialSearchQueryDto,
-  RegisterSerialSaleDto,
   SerialIdParamDto,
+  StockAddDto,
   StockAdjustDto,
+  StockOutDto,
   UpdateInventoryItemDto,
 } from "./dto.mts";
 
@@ -41,6 +42,13 @@ router.get(
   requireModulePermission(AppModule.INVENTORY, "view"),
   validate(InventorySerialSearchQueryDto, "query"),
   asyncHandler(controller.searchSerials),
+);
+
+router.post(
+  "/stock/out",
+  requireModulePermission(AppModule.INVENTORY, "edit"),
+  validate(StockOutDto),
+  asyncHandler(controller.stockOut),
 );
 
 router.get(
@@ -67,7 +75,7 @@ router.get(
 
 router.post(
   "/:id/serials",
-  requireModulePermission(AppModule.INVENTORY, "create"),
+  requireModulePermission(AppModule.INVENTORY, "edit"),
   validate(IdParamDto, "params"),
   validate(AddInventorySerialsDto),
   asyncHandler(controller.addSerials),
@@ -81,19 +89,19 @@ router.delete(
 );
 
 router.post(
-  "/:id/register-sale",
-  requireModulePermission(AppModule.INVENTORY, "edit"),
-  validate(IdParamDto, "params"),
-  validate(RegisterSerialSaleDto),
-  asyncHandler(controller.registerSale),
-);
-
-router.post(
   "/:id/stock/add",
   requireModulePermission(AppModule.INVENTORY, "edit"),
   validate(IdParamDto, "params"),
-  validate(StockAdjustDto),
+  validate(StockAddDto),
   asyncHandler(controller.addStock),
+);
+
+router.post(
+  "/:id/stock/out",
+  requireModulePermission(AppModule.INVENTORY, "edit"),
+  validate(IdParamDto, "params"),
+  validate(StockOutDto),
+  asyncHandler(controller.stockOutForItem),
 );
 
 router.post(

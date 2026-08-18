@@ -131,7 +131,12 @@ export interface IInventorySerial {
   warrantyMonths: number | null;
   warrantyNotes: string | null;
   warrantyStatus: DerivedWarrantyStatus;
-  item: { id: string; sku: string; name: string };
+  item: {
+    id: string;
+    sku: string;
+    name: string;
+    productCategoryId: string | null;
+  };
   deletedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
@@ -178,6 +183,7 @@ export interface SerialSearchFilters {
   status?: InventorySerialStatus;
   limit?: number;
   branchId?: BranchScope;
+  inventoryItemId?: string;
 }
 
 // ─── Repository data shapes ───────────────────────────────────────────────────
