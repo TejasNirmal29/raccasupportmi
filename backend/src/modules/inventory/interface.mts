@@ -202,7 +202,7 @@ export interface CreateInventoryItemData {
 export type UpdateInventoryItemData = Partial<CreateInventoryItemData>;
 
 export interface RegisterSaleData {
-  customerId: string;
+  customerId: string | null;
   soldAt: Date;
 }
 

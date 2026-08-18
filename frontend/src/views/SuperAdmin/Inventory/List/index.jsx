@@ -229,8 +229,8 @@ export default function InventoryList() {
       width: 110,
       render: (v) => formatInventoryPrice(v) ?? "—",
     },
-    {
-      title: scopedToBranch ? "Branch stock" : "Total stock",
+      {
+      title: scopedToBranch ? "Branch stock" : "In stock",
       key: "stock",
       width: 150,
       render: (_, row) => {
@@ -395,7 +395,7 @@ export default function InventoryList() {
             }
           >
             <Input
-              placeholder="Search name or SKU…"
+              placeholder="Search name, SKU or serial…"
               prefix={<SearchOutlined />}
               allowClear
               style={{ width: 260 }}

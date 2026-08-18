@@ -95,14 +95,14 @@ export const StockAddDto = z
   });
 export type StockAddDtoType = z.infer<typeof StockAddDto>;
 
-/** Stock out / sale: serials + customer + branch (qty = serial count). */
+/** Stock out / sale: serials + branch (qty = serial count). Customer optional. */
 export const StockOutDto = z
   .object({
     serialIds: z
       .array(z.string().cuid("Invalid serial ID"))
       .min(1, "Select at least one serial")
       .max(50),
-    customerId: z.string().cuid("Invalid customerId"),
+    customerId: z.string().cuid("Invalid customerId").optional(),
     branchId: z.string().min(1, "branchId is required"),
     soldAt: z.coerce.date().optional(),
     addWarranty: z.boolean().optional().default(false),
@@ -114,6 +114,10 @@ export const StockOutDto = z
   .refine((data) => new Set(data.serialIds).size === data.serialIds.length, {
     message: "Duplicate serials are not allowed",
     path: ["serialIds"],
+  })
+  .refine((data) => !data.addWarranty || Boolean(data.customerId), {
+    message: "Customer is required when adding a warranty",
+    path: ["customerId"],
   });
 export type StockOutDtoType = z.infer<typeof StockOutDto>;
 
@@ -150,6 +154,13 @@ export const InventorySerialLookupQueryDto = z.object({
 });
 export type InventorySerialLookupQueryDtoType = z.infer<
   typeof InventorySerialLookupQueryDto
+>;
+
+export const UpdateInventorySerialDto = z.object({
+  serialNumber: z.string().trim().min(1).max(120),
+});
+export type UpdateInventorySerialDtoType = z.infer<
+  typeof UpdateInventorySerialDto
 >;
 
 // ─── Params ───────────────────────────────────────────────────────────────────

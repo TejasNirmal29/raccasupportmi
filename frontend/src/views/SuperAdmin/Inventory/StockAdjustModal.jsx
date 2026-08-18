@@ -101,6 +101,18 @@ export default function StockAdjustModal({
   const qtyNum = Number(watchedQty) || 0;
   const dupes = duplicateSerials(serialNumbers);
   const countsMatch = qtyNum > 0 && qtyNum === serialCount && dupes.length === 0;
+  const countMismatch =
+    qtyNum > 0 && serialCount > 0 && qtyNum !== serialCount && dupes.length === 0;
+
+  const countMismatchMessage = useMemo(() => {
+    if (!countMismatch) return null;
+    if (qtyNum > serialCount) {
+      const diff = qtyNum - serialCount;
+      return `Quantity is ${qtyNum} but only ${serialCount} serial number(s) entered — add ${diff} more serial${diff === 1 ? "" : "s"}.`;
+    }
+    const diff = serialCount - qtyNum;
+    return `${serialCount} serial number(s) entered but quantity is ${qtyNum} — remove ${diff} serial${diff === 1 ? "" : "s"} or increase quantity to ${serialCount}.`;
+  }, [countMismatch, qtyNum, serialCount]);
 
   const { data: stockRes, isFetching: stockLoading } = useGetInventoryItemQuery(
     { id: itemId, branchId: selectedId },
@@ -182,7 +194,7 @@ export default function StockAdjustModal({
         showIcon
         style={{ marginBottom: 14 }}
         message="Serial numbers are required"
-        description="Enter one serial per line. Quantity must equal the serial count."
+        description="Enter quantity and serial numbers separately — both must match before you can add stock."
       />
 
       <Form form={form} layout="vertical" style={{ marginTop: 4 }}>
@@ -264,17 +276,40 @@ export default function StockAdjustModal({
           rules={[
             { required: true, message: "Enter a quantity" },
             { type: "number", min: 1, message: "Must be at least 1" },
+            {
+              validator: async (_, value) => {
+                const qty = Number(value) || 0;
+                const list = parseSerialLines(form.getFieldValue("serialText"));
+                if (!list.length || !qty) return;
+                const dups = duplicateSerials(list);
+                if (dups.length) return;
+                if (list.length !== qty) {
+                  if (qty > list.length) {
+                    const diff = qty - list.length;
+                    throw new Error(
+                      `Add ${diff} more serial number${diff === 1 ? "" : "s"} (${list.length} entered, ${qty} required).`,
+                    );
+                  }
+                  const diff = list.length - qty;
+                  throw new Error(
+                    `Remove ${diff} serial number${diff === 1 ? "" : "s"} or set quantity to ${list.length}.`,
+                  );
+                }
+              },
+            },
           ]}
           extra={
             serialCount > 0
               ? `Serials entered: ${serialCount}${
-                  duplicateSerials(serialNumbers).length
+                  dupes.length
                     ? " — duplicates found"
                     : countsMatch
-                      ? " (matches)"
-                      : " — must match quantity"
+                      ? " — matches quantity"
+                      : qtyNum > 0
+                        ? " — does not match quantity"
+                        : ""
                 }`
-              : "Enter serial numbers below so the count matches quantity."
+              : "Enter serial numbers below — count must match this quantity."
           }
         >
           <InputNumber
@@ -303,9 +338,19 @@ export default function StockAdjustModal({
                   throw new Error(`Duplicate serial: ${dups[0]}`);
                 }
                 const qty = Number(form.getFieldValue("quantity")) || 0;
-                if (qty && list.length !== qty) {
+                if (!qty) {
+                  throw new Error("Enter quantity first");
+                }
+                if (list.length !== qty) {
+                  if (qty > list.length) {
+                    const diff = qty - list.length;
+                    throw new Error(
+                      `Add ${diff} more serial number${diff === 1 ? "" : "s"} (${list.length} entered, ${qty} required).`,
+                    );
+                  }
+                  const diff = list.length - qty;
                   throw new Error(
-                    `Enter exactly ${qty} serial number(s) (currently ${list.length})`,
+                    `Remove ${diff} serial number${diff === 1 ? "" : "s"} or set quantity to ${list.length}.`,
                   );
                 }
               },
@@ -325,12 +370,12 @@ export default function StockAdjustModal({
             style={{ marginBottom: 14 }}
             message={`Duplicate serial: ${dupes[0]}`}
           />
-        ) : qtyNum > 0 && serialCount > 0 && !countsMatch ? (
+        ) : countMismatchMessage ? (
           <Alert
             type="error"
             showIcon
             style={{ marginBottom: 14 }}
-            message={`Quantity (${qtyNum}) must equal serial count (${serialCount}).`}
+            message={countMismatchMessage}
           />
         ) : null}
 

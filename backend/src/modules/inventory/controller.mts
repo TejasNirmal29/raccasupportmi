@@ -18,6 +18,7 @@ import type {
   StockAdjustDtoType,
   StockOutDtoType,
   UpdateInventoryItemDtoType,
+  UpdateInventorySerialDtoType,
 } from "./dto.mts";
 
 function getParsedParams<T>(req: Request): T {
@@ -81,6 +82,18 @@ class InventoryController {
       req.ip,
     );
     HttpResponse.created(res, result, "Serial numbers added successfully");
+  };
+
+  updateSerial = async (req: Request, res: Response): Promise<void> => {
+    const { id, serialId } = getParsedParams<SerialIdParamDtoType>(req);
+    const result = await inventoryService.updateSerial(
+      id,
+      serialId,
+      req.body as UpdateInventorySerialDtoType,
+      (req as AuthRequest).user,
+      req.ip,
+    );
+    HttpResponse.ok(res, result, "Serial number updated");
   };
 
   deleteSerial = async (req: Request, res: Response): Promise<void> => {

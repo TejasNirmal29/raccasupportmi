@@ -24,6 +24,7 @@ import {
   StockAdjustDto,
   StockOutDto,
   UpdateInventoryItemDto,
+  UpdateInventorySerialDto,
 } from "./dto.mts";
 
 const router = Router();
@@ -79,6 +80,14 @@ router.post(
   validate(IdParamDto, "params"),
   validate(AddInventorySerialsDto),
   asyncHandler(controller.addSerials),
+);
+
+router.patch(
+  "/:id/serials/:serialId",
+  requireModulePermission(AppModule.INVENTORY, "edit"),
+  validate(SerialIdParamDto, "params"),
+  validate(UpdateInventorySerialDto),
+  asyncHandler(controller.updateSerial),
 );
 
 router.delete(

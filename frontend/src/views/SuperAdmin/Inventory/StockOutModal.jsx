@@ -61,6 +61,7 @@ export default function StockOutModal({
   const [debouncedSearch] = useDebounce(serialSearch, 300);
   const watchedBranchId = Form.useWatch("branchId", form);
   const watchedSerialIds = Form.useWatch("serialIds", form) ?? EMPTY_SERIALS;
+  const linkCustomer = Form.useWatch("linkCustomer", form);
   const addWarranty = Form.useWatch("addWarranty", form);
 
   const branchId =
@@ -136,6 +137,7 @@ export default function StockOutModal({
     form.setFieldsValue({
       branchId: selectedBranchId || createBranchId || branches[0]?.id,
       soldAt: dayjs(),
+      linkCustomer: true,
       addWarranty: false,
       warrantyMonths: 12,
       serialIds: [],
@@ -162,6 +164,15 @@ export default function StockOutModal({
     }
   }, [watchedSerialIds, selectedSerials, form]);
 
+  useEffect(() => {
+    if (linkCustomer) return;
+    form.setFieldsValue({
+      customerId: undefined,
+      addWarranty: false,
+      warrantyNotes: undefined,
+    });
+  }, [linkCustomer, form]);
+
   const handleBranchChange = (value) => {
     form.setFieldsValue({ branchId: value, serialIds: [] });
     setPickedCache(EMPTY_SERIALS);
@@ -171,11 +182,14 @@ export default function StockOutModal({
   const handleOk = async () => {
     try {
       const values = await form.validateFields();
-      const withWarranty = Boolean(values.addWarranty);
+      const withCustomer = Boolean(values.linkCustomer);
+      const withWarranty = withCustomer && Boolean(values.addWarranty);
       const payload = {
         ...(itemId ? { id: itemId } : {}),
         serialIds: values.serialIds,
-        customerId: values.customerId,
+        ...(withCustomer && values.customerId
+          ? { customerId: values.customerId }
+          : {}),
         branchId: values.branchId,
         soldAt: values.soldAt
           ? values.soldAt.format("YYYY-MM-DD")
@@ -192,7 +206,9 @@ export default function StockOutModal({
         message: "Stock out recorded",
         description: withWarranty
           ? `${values.serialIds.length} serial(s) sold with warranty`
-          : `${values.serialIds.length} serial(s) sold without warranty`,
+          : withCustomer
+            ? `${values.serialIds.length} serial(s) sold`
+            : `${values.serialIds.length} serial(s) marked out`,
       });
       form.resetFields();
       onClose();
@@ -220,7 +236,9 @@ export default function StockOutModal({
       okButtonProps={{
         loading: isLoading,
         danger: true,
-        disabled: !qty || (Boolean(addWarranty) && !warrantyEligible),
+        disabled:
+          !qty ||
+          (Boolean(linkCustomer) && Boolean(addWarranty) && !warrantyEligible),
       }}
       onOk={handleOk}
       onCancel={() => {
@@ -239,8 +257,8 @@ export default function StockOutModal({
           type="info"
           showIcon
           style={{ marginBottom: 14 }}
-          message="Search serial numbers, then select customer and branch."
-          description="All selected serials must belong to the same inventory item and branch."
+          message="Search serial numbers, then confirm branch and out date."
+          description="Turn on Link to customer when this is a sale with customer details. Leave it off for a simple out / sold."
         />
       )}
 
@@ -305,31 +323,48 @@ export default function StockOutModal({
         </Form.Item>
 
         <Form.Item
-          name="customerId"
-          label="Customer"
-          rules={[{ required: true, message: "Select a customer" }]}
-        >
-          <CustomerSearchSelect size="large" />
-        </Form.Item>
-
-        <Form.Item name="soldAt" label="Out / sold on">
-          <DatePicker style={{ width: "100%" }} format="DD-MMM-YYYY" />
-        </Form.Item>
-
-        <Form.Item
-          name="addWarranty"
-          label="Add warranty"
+          name="linkCustomer"
+          label="Link to customer"
           valuePropName="checked"
           extra={
-            addWarranty
-              ? "This out will create a warranty for the selected serials."
-              : "Serials will be marked sold only — no warranty record."
+            linkCustomer
+              ? "Record who this was sold to. You can also add a warranty below."
+              : "Serials will be marked out / sold only — no customer or warranty."
           }
         >
           <Switch checkedChildren="Yes" unCheckedChildren="No" />
         </Form.Item>
 
-        {addWarranty && !warrantyEligible ? (
+        {linkCustomer ? (
+          <Form.Item
+            name="customerId"
+            label="Customer"
+            rules={[{ required: true, message: "Select a customer" }]}
+          >
+            <CustomerSearchSelect size="large" />
+          </Form.Item>
+        ) : null}
+
+        <Form.Item name="soldAt" label="Out / sold on">
+          <DatePicker style={{ width: "100%" }} format="DD-MMM-YYYY" />
+        </Form.Item>
+
+        {linkCustomer ? (
+          <Form.Item
+            name="addWarranty"
+            label="Add warranty"
+            valuePropName="checked"
+            extra={
+              addWarranty
+                ? "This out will create a warranty for the selected serials."
+                : "Serials will be marked sold only — no warranty record."
+            }
+          >
+            <Switch checkedChildren="Yes" unCheckedChildren="No" />
+          </Form.Item>
+        ) : null}
+
+        {linkCustomer && addWarranty && !warrantyEligible ? (
           <Alert
             type="warning"
             showIcon
@@ -338,7 +373,7 @@ export default function StockOutModal({
           />
         ) : null}
 
-        {addWarranty && warrantyEligible ? (
+        {linkCustomer && addWarranty && warrantyEligible ? (
           <>
             <Form.Item
               name="warrantyMonths"

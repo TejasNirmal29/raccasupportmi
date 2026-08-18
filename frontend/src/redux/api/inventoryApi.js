@@ -110,6 +110,20 @@ export const inventoryApi = baseApi.injectEndpoints({
       ],
     }),
 
+    updateInventorySerial: builder.mutation({
+      query: ({ id, serialId, serialNumber }) => ({
+        url: `/inventory/${id}/serials/${serialId}`,
+        method: "PATCH",
+        body: { serialNumber },
+      }),
+      invalidatesTags: (result, error, { id }) => [
+        { type: "InventorySerials", id },
+        { type: "InventorySerials", id: "SEARCH" },
+        { type: "InventoryItems", id },
+        { type: "InventoryItems", id: "LIST" },
+      ],
+    }),
+
     addInventoryStock: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/inventory/${id}/stock/add`,
@@ -179,6 +193,7 @@ export const {
   useDeleteInventoryItemMutation,
   useAddInventorySerialsMutation,
   useDeleteInventorySerialMutation,
+  useUpdateInventorySerialMutation,
   useAddInventoryStockMutation,
   useOutInventoryStockMutation,
   useSubtractInventoryStockMutation,

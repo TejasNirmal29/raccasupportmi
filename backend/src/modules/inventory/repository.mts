@@ -413,10 +413,14 @@ class InventoryRepository {
     return rows.map(mapSerial);
   }
 
-  async findConflictingSerials(serialNumbers: string[]) {
+  async findConflictingSerials(
+    serialNumbers: string[],
+    excludeSerialId?: string,
+  ) {
     if (serialNumbers.length === 0) return [];
     return prisma.inventoryItemSerial.findMany({
       where: activeSerialWhere({
+        ...(excludeSerialId ? { id: { not: excludeSerialId } } : {}),
         OR: serialNumbers.map((serialNumber) => ({
           serialNumber: { equals: serialNumber, mode: "insensitive" },
         })),
@@ -460,6 +464,19 @@ class InventoryRepository {
       select: inventorySerialSelect,
     });
     return rows.map(mapSerial);
+  }
+
+  async updateSerialNumber(
+    serialId: string,
+    serialNumber: string,
+    tx: Prisma.TransactionClient = prisma,
+  ): Promise<IInventorySerial> {
+    const row = await tx.inventoryItemSerial.update({
+      where: { id: serialId },
+      data: { serialNumber },
+      select: inventorySerialSelect,
+    });
+    return mapSerial(row);
   }
 
   async softDeleteSerial(

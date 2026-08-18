@@ -85,6 +85,14 @@ export default function InventoryDetail() {
 
   const item = response?.data;
   const serials = serialsRes?.data ?? [];
+  const inStockSerials = useMemo(
+    () => serials.filter((s) => s.status === "IN_STOCK"),
+    [serials],
+  );
+  const soldSerials = useMemo(
+    () => serials.filter((s) => s.status === "SOLD"),
+    [serials],
+  );
   const branchMeta =
     selectedBranch || branches.find((b) => b.id === createBranchId);
 
@@ -315,8 +323,8 @@ export default function InventoryDetail() {
               <Statistic
                 title={
                   scopedToBranch && branchMeta
-                    ? `Stock · ${branchMeta.name}`
-                    : "Total stock (all branches)"
+                    ? `In stock · ${branchMeta.name}`
+                    : "In stock (all branches)"
                 }
                 value={totalStock == null ? "—" : totalStock}
                 prefix={<InboxOutlined />}
@@ -334,6 +342,13 @@ export default function InventoryDetail() {
               {item.unit ? (
                 <Text type="secondary" style={{ fontSize: 12 }}>
                   Unit: {item.unit}
+                  {soldSerials.length > 0
+                    ? ` · ${soldSerials.length} sold out`
+                    : ""}
+                </Text>
+              ) : soldSerials.length > 0 ? (
+                <Text type="secondary" style={{ fontSize: 12 }}>
+                  {soldSerials.length} sold out
                 </Text>
               ) : null}
             </Card>
@@ -341,12 +356,16 @@ export default function InventoryDetail() {
           <Col xs={24} sm={12} md={8}>
             <Card size="small">
               <Statistic
-                title="Serial numbers"
-                value={serials.length}
+                title="Serials in stock"
+                value={inStockSerials.length}
                 prefix={<AppstoreOutlined />}
               />
               <Text type="secondary" style={{ fontSize: 12 }}>
-                {serials.filter((s) => s.status === "IN_STOCK").length} in stock
+                {soldSerials.length > 0
+                  ? `${soldSerials.length} sold · ${serials.length} total on record`
+                  : serials.length > inStockSerials.length
+                    ? `${serials.length} total on record`
+                    : "Matches branch stock qty"}
               </Text>
             </Card>
           </Col>

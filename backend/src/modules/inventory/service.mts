@@ -29,6 +29,7 @@ import type {
   StockAddDtoType,
   StockOutDtoType,
   AddInventorySerialsDtoType,
+  UpdateInventorySerialDtoType,
 } from "./dto.mts";
 
 type WarrantySaleFields = {
@@ -196,6 +197,84 @@ class InventoryService {
     };
   }
 
+  async updateSerial(
+    inventoryItemId: string,
+    serialId: string,
+    dto: UpdateInventorySerialDtoType,
+    actor: JWTPayload,
+    ip?: string,
+  ) {
+    const item = await this.ensureExists(inventoryItemId);
+    const serial = await inventoryRepository.findSerialById(
+      serialId,
+      inventoryItemId,
+    );
+    if (!serial) throw new AppError("Serial number not found", 404);
+    if (serial.status !== "IN_STOCK") {
+      throw new AppError("Only in-stock serials can be edited", 422);
+    }
+    if (serial.branchId) {
+      await assertUserCanAccessBranch(actor, serial.branchId);
+    }
+
+    const [nextNumber] = normalizeSerialNumbers([dto.serialNumber]);
+    if (!nextNumber) {
+      throw new AppError("Serial number is required", 400);
+    }
+    if (nextNumber.toLowerCase() === serial.serialNumber.toLowerCase()) {
+      return {
+        item,
+        serial,
+        serials: await inventoryRepository.findSerialsByItemId(
+          inventoryItemId,
+          false,
+          serial.branchId ?? undefined,
+        ),
+      };
+    }
+
+    const conflicts = await inventoryRepository.findConflictingSerials(
+      [nextNumber],
+      serialId,
+    );
+    if (conflicts.length > 0) {
+      throw new AppError(
+        `Serial number already exists: ${conflicts[0]!.serialNumber}`,
+        409,
+      );
+    }
+
+    const updated = await inventoryRepository.updateSerialNumber(
+      serialId,
+      nextNumber,
+    );
+
+    void AuditService.log({
+      action: AuditAction.INVENTORY_ITEM_UPDATED,
+      entityType: "InventoryItemSerial",
+      entityId: serialId,
+      ...auditActorFields(actor),
+      detail: {
+        sku: item.sku,
+        from: serial.serialNumber,
+        to: nextNumber,
+      },
+      ipAddress: ip,
+    }).catch((err) =>
+      console.error("[audit] INVENTORY_SERIAL_UPDATED failed:", err),
+    );
+
+    return {
+      item,
+      serial: updated,
+      serials: await inventoryRepository.findSerialsByItemId(
+        inventoryItemId,
+        false,
+        serial.branchId ?? undefined,
+      ),
+    };
+  }
+
   async deleteSerial(
     inventoryItemId: string,
     serialId: string,
@@ -357,7 +436,19 @@ class InventoryService {
     ip?: string,
   ) {
     await assertUserCanAccessBranch(actor, dto.branchId);
-    const customer = await assertActorCanAccessCustomer(actor, dto.customerId);
+
+    const customerId = dto.customerId ?? null;
+    const addWarranty = Boolean(dto.addWarranty);
+    if (addWarranty && !customerId) {
+      throw new AppError(
+        "Customer is required when adding a warranty",
+        400,
+      );
+    }
+
+    const customer = customerId
+      ? await assertActorCanAccessCustomer(actor, customerId)
+      : null;
 
     const serialIds = [...new Set(dto.serialIds)];
     const serials = await inventoryRepository.findSerialsByIds(serialIds);
@@ -389,7 +480,6 @@ class InventoryService {
     const soldAt = dto.soldAt ?? new Date();
     const saleQty = serialIds.length;
     const productCategoryId = item.productCategoryId;
-    const addWarranty = Boolean(dto.addWarranty);
     if (addWarranty && !productCategoryId) {
       throw new AppError(
         "This item needs a product category to add a warranty. Turn off Add warranty, or assign a category first.",
@@ -404,7 +494,7 @@ class InventoryService {
       outcome = await prisma.$transaction(async (tx) => {
         const updatedSerials = await inventoryRepository.markSerialsSold(
           serialIds,
-          { customerId: dto.customerId, soldAt },
+          { customerId, soldAt },
           tx,
         );
 
@@ -436,7 +526,7 @@ class InventoryService {
         const warrantyIds: string[] = [];
         if (shouldWarranty && productCategoryId) {
           const warrantyDto: WarrantySaleFields = {
-            customerId: dto.customerId,
+            customerId: customerId!,
             soldAt,
             warrantyMonths,
             warrantyStart: dto.warrantyStart,
@@ -476,8 +566,8 @@ class InventoryService {
       ...auditActorFields(actor),
       detail: {
         sku: item.sku,
-        customerId: dto.customerId,
-        customerName: customer.companyName,
+        customerId,
+        customerName: customer?.companyName ?? null,
         serialIds,
         warrantyIds: outcome.warrantyIds,
         addWarranty: shouldWarranty,
