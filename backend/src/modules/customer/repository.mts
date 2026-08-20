@@ -119,6 +119,7 @@ class CustomerRepository implements ICustomerRepository {
         pocPhone: true,
         pocEmail: true,
         city: true,
+        address: true,
         gstNumber: true,
         category: { select: { id: true, name: true } },
         customerType: { select: { id: true, name: true } },

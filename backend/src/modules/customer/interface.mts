@@ -130,6 +130,8 @@ export interface ICustomerSearchResult {
   pocPhone: string;
   pocEmail: string;
   city: string;
+  address: string | null;
+  gstNumber: string | null;
   category: { id: string; name: string };
   customerType: { id: string; name: string };
   productCategories: Array<{ id: string; name: string }>;

@@ -23,6 +23,8 @@ import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import { useBranch } from "@contexts/BranchContext";
 import BranchCreateBanner from "@components/BranchCreateBanner";
+import UomSelect from "@components/UomSelect";
+import { uomFieldRules } from "@constants/uom";
 import {
   useCreatePurchaseEnquiryMutation,
   useUpdatePurchaseEnquiryMutation,
@@ -394,13 +396,14 @@ export default function PurchaseEnquiryCreateEdit() {
                           <Input placeholder="SKU" />
                         </Form.Item>
                       </Col>
-                      <Col xs={12} md={3}>
+                      <Col xs={12} md={4}>
                         <Form.Item
                           name={[field.name, "uom"]}
                           label={index === 0 ? "UOM" : undefined}
+                          rules={uomFieldRules({ max: 20 })}
                           style={{ marginBottom: 8 }}
                         >
-                          <Input placeholder={defaultUom} />
+                          <UomSelect placeholder={defaultUom || "Nos."} />
                         </Form.Item>
                       </Col>
                       <Col xs={12} md={3}>
@@ -413,7 +416,7 @@ export default function PurchaseEnquiryCreateEdit() {
                           <InputNumber min={0.01} style={{ width: "100%" }} />
                         </Form.Item>
                       </Col>
-                      <Col xs={20} md={5}>
+                      <Col xs={20} md={4}>
                         <Form.Item
                           name={[field.name, "notes"]}
                           label={index === 0 ? "Notes" : undefined}

@@ -59,9 +59,9 @@ export default function InventoryList() {
   const { pathname } = useLocation();
   const base = inventoryBasePath(pathname);
   const notify = useNotifier();
-  const { can } = useModulePermission();
-  const canCreate = can(MODULE.INVENTORY, "create");
-  const canEdit = can(MODULE.INVENTORY, "edit");
+  const { can, isTechnician, isSuperAdmin } = useModulePermission();
+  const canCreate = can(MODULE.INVENTORY, "create") && isSuperAdmin && !isTechnician;
+  const canEditItem = can(MODULE.INVENTORY, "edit") && isSuperAdmin && !isTechnician;
   const {
     branchQueryParam,
     selectedBranch,
@@ -165,6 +165,7 @@ export default function InventoryList() {
     stockForm.setFieldsValue({
       branchId: createBranchId || undefined,
       quantity: 1,
+      requireSerials: true,
       serialText: "",
       reason: undefined,
     });
@@ -175,19 +176,23 @@ export default function InventoryList() {
     if (!adjustItem) return;
     try {
       const values = await stockForm.validateFields();
-      const serialNumbers = parseSerialLines(values.serialText);
+      const serialNumbers = values.requireSerials
+        ? parseSerialLines(values.serialText)
+        : undefined;
       const branchName =
         branches.find((b) => b.id === values.branchId)?.name || "branch";
       await addStock({
         id: adjustItem.id,
         branchId: values.branchId,
         quantity: values.quantity,
-        serialNumbers,
+        ...(values.requireSerials ? { serialNumbers } : {}),
         reason: values.reason || null,
       }).unwrap();
       notify("success", {
         message: `Stock added to ${adjustItem.name}`,
-        description: `+${values.quantity} serial(s) → ${branchName}`,
+        description: values.requireSerials
+          ? `+${values.quantity} serial(s) → ${branchName}`
+          : `+${values.quantity} quantity → ${branchName}`,
       });
       setAdjustItem(null);
     } catch (err) {
@@ -199,7 +204,7 @@ export default function InventoryList() {
     }
   };
 
-  const canAdjust = Boolean(createBranchId || branches.length) && canEdit;
+  const canAdjust = Boolean(createBranchId || branches.length) && can(MODULE.INVENTORY, "edit");
 
   const columns = [
     {
@@ -308,15 +313,20 @@ export default function InventoryList() {
                   setOutState({
                     itemId: row.id,
                     itemName: row.name,
+                    itemUnit: row.unit,
+                    reorderLevel: row.reorderLevel,
                     hasProductCategory: Boolean(
                       row.productCategoryId || row.productCategory?.id,
                     ),
+                    fallbackQty: scopedToBranch
+                      ? (row.branchQuantity ?? 0)
+                      : 0,
                   })
                 }
               />
             </Tooltip>
           )}
-          {canEdit && (
+          {canEditItem && (
             <Tooltip title="Edit">
               <Button
                 type="text"
@@ -492,7 +502,7 @@ export default function InventoryList() {
           ) : emptyCatalog ? (
             <PageEmpty
               title="No inventory items yet"
-              description="Create a catalog item, then add stock with serial numbers per branch."
+              description="Create a catalog item, then add stock per branch. Serial numbers are optional."
               actionLabel={canCreate ? "New Item" : undefined}
               onAction={
                 canCreate ? () => navigate(`${base}/new`) : undefined
@@ -546,7 +556,10 @@ export default function InventoryList() {
         onClose={() => setOutState(null)}
         itemId={outState?.itemId || null}
         itemName={outState?.itemName || null}
+        itemUnit={outState?.itemUnit || null}
+        reorderLevel={outState?.reorderLevel}
         hasProductCategory={Boolean(outState?.hasProductCategory)}
+        fallbackQty={outState?.fallbackQty ?? 0}
       />
     </AppLayout>
   );

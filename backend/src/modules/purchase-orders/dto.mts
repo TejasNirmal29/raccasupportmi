@@ -19,7 +19,7 @@ const addressFields = {
   billingCompanyName: optionalText(200),
   billingContactName: optionalText(120),
   billingPhone: optionalText(30),
-  billingAddress: optionalText(500),
+  billingAddress: optionalText(2000),
   billingCity: optionalText(100),
   billingState: optionalText(100),
   billingPincode: optionalText(12),
@@ -29,7 +29,7 @@ const addressFields = {
 const lineItemSchema = z.object({
   sortOrder: z.coerce.number().int().min(0).optional(),
   lineType: z.enum(["PRODUCT", "CONFIG"]).default("PRODUCT"),
-  description: z.string().trim().min(1).max(10000),
+  description: z.string().trim().min(1).max(20000),
   sku: optionalText(50),
   uom: optionalText(20),
   hsnSac: optionalText(20),
@@ -193,36 +193,150 @@ const vendorLabelListField = (fieldLabel: string) =>
       message: `At least one ${fieldLabel.toLowerCase()} is required`,
     });
 
-export const CreateVendorDto = z.object({
-  name: z.string().trim().min(1).max(200),
-  code: vendorCodeField.optional().nullable(),
-  contactName: optionalText(120),
-  phone: optionalText(30),
-  email: optionalText(120),
-  gstNumber: optionalText(20),
-  address: optionalText(500),
-  city: optionalText(100),
-  state: optionalText(100),
-  pincode: optionalText(12),
-  services: vendorLabelListField("Services"),
-  brands: vendorLabelListField("Brands"),
-});
+const INDIAN_MOBILE = /^[6-9]\d{9}$/;
+const GSTIN =
+  /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+
+function normalizeMobileInput(v: unknown): string | null | undefined {
+  if (v === undefined) return undefined;
+  if (v == null) return null;
+  let digits = String(v).replace(/\D/g, "");
+  if (!digits) return null;
+  if (digits.startsWith("91") && digits.length === 12) digits = digits.slice(2);
+  else if (digits.startsWith("0") && digits.length === 11) {
+    digits = digits.slice(1);
+  }
+  return digits;
+}
+
+const optionalEmail = z.preprocess(
+  (v) => {
+    if (v === undefined) return undefined;
+    if (v == null || (typeof v === "string" && v.trim() === "")) return null;
+    return String(v).trim().toLowerCase();
+  },
+  z
+    .string()
+    .email("Enter a valid email address")
+    .max(120)
+    .nullable()
+    .optional(),
+);
+
+const requiredEmail = z
+  .string()
+  .trim()
+  .min(1, "Primary email is required")
+  .max(120)
+  .email("Enter a valid email address")
+  .transform((v) => v.toLowerCase());
+
+const requiredPhone = z.preprocess(
+  (v) => {
+    if (v === undefined) return undefined;
+    return normalizeMobileInput(v) ?? "";
+  },
+  z
+    .string()
+    .regex(INDIAN_MOBILE, "Enter a valid 10-digit Indian mobile number"),
+);
+
+const optionalPhone = z.preprocess(
+  (v) => normalizeMobileInput(v),
+  z
+    .string()
+    .regex(INDIAN_MOBILE, "Enter a valid 10-digit Indian mobile number")
+    .nullable()
+    .optional(),
+);
+
+const optionalGstin = z.preprocess(
+  (v) => {
+    if (v === undefined) return undefined;
+    if (v == null || String(v).trim() === "") return null;
+    return String(v).replace(/\s/g, "").toUpperCase();
+  },
+  z
+    .string()
+    .regex(GSTIN, "Enter a valid 15-character GSTIN (e.g. 27AAAAA0000A1Z5)")
+    .nullable()
+    .optional(),
+);
+
+const optionalPincode = z.preprocess(
+  (v) => {
+    if (v === undefined) return undefined;
+    if (v == null || String(v).trim() === "") return null;
+    return String(v).replace(/\D/g, "");
+  },
+  z.string().regex(/^\d{6}$/, "PIN code must be 6 digits").nullable().optional(),
+);
+
+function refineDistinctContacts(
+  d: {
+    phone?: string | null;
+    secondaryPhone?: string | null;
+    email?: string | null;
+    secondaryEmail?: string | null;
+  },
+  ctx: z.RefinementCtx,
+) {
+  if (d.phone && d.secondaryPhone && d.phone === d.secondaryPhone) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["secondaryPhone"],
+      message: "Secondary contact must be different from primary",
+    });
+  }
+  const primaryEmail = d.email?.toLowerCase();
+  const secondaryEmail = d.secondaryEmail?.toLowerCase();
+  if (primaryEmail && secondaryEmail && primaryEmail === secondaryEmail) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["secondaryEmail"],
+      message: "Secondary email must be different from primary",
+    });
+  }
+}
+
+export const CreateVendorDto = z
+  .object({
+    name: z.string().trim().min(2, "Vendor name is required").max(200),
+    code: vendorCodeField.optional().nullable(),
+    contactName: optionalText(120),
+    phone: requiredPhone,
+    secondaryPhone: optionalPhone,
+    email: requiredEmail,
+    secondaryEmail: optionalEmail,
+    gstNumber: optionalGstin,
+    address: optionalText(500),
+    city: optionalText(100),
+    state: optionalText(100),
+    pincode: optionalPincode,
+    services: vendorLabelListField("Services"),
+    brands: vendorLabelListField("Brands"),
+  })
+  .superRefine(refineDistinctContacts);
 export type CreateVendorDtoType = z.infer<typeof CreateVendorDto>;
 
 /** Spreadsheet row — name, services, brands required. Code is always auto-generated. */
-export const BulkVendorSheetRowSchema = z.object({
-  name: z.string().trim().min(1).max(200),
-  contactName: optionalText(120),
-  phone: optionalText(30),
-  email: optionalText(120),
-  gstNumber: optionalText(20),
-  address: optionalText(500),
-  city: optionalText(100),
-  state: optionalText(100),
-  pincode: optionalText(12),
-  services: vendorLabelListField("Services"),
-  brands: vendorLabelListField("Brands"),
-});
+export const BulkVendorSheetRowSchema = z
+  .object({
+    name: z.string().trim().min(2).max(200),
+    contactName: optionalText(120),
+    phone: optionalPhone,
+    secondaryPhone: optionalPhone,
+    email: optionalEmail,
+    secondaryEmail: optionalEmail,
+    gstNumber: optionalGstin,
+    address: optionalText(500),
+    city: optionalText(100),
+    state: optionalText(100),
+    pincode: optionalPincode,
+    services: vendorLabelListField("Services"),
+    brands: vendorLabelListField("Brands"),
+  })
+  .superRefine(refineDistinctContacts);
 export type BulkVendorSheetRowType = z.infer<typeof BulkVendorSheetRowSchema>;
 
 export const VENDOR_SHEET_ALIASES: Record<string, string> = {
@@ -234,7 +348,15 @@ export const VENDOR_SHEET_ALIASES: Record<string, string> = {
   contactperson: "contactName",
   phone: "phone",
   mobile: "phone",
+  primaryphone: "phone",
+  primarycontact: "phone",
+  primarycontactno: "phone",
+  secondaryphone: "secondaryPhone",
+  secondarycontact: "secondaryPhone",
+  secondarycontactno: "secondaryPhone",
   email: "email",
+  primaryemail: "email",
+  secondaryemail: "secondaryEmail",
   gstnumber: "gstNumber",
   gst: "gstNumber",
   gstin: "gstNumber",
@@ -266,20 +388,25 @@ export interface BulkVendorCreateResult {
   failed: BulkVendorRowError[];
 }
 
-export const UpdateVendorDto = z.object({
-  name: z.string().trim().min(1).max(200).optional(),
-  contactName: optionalText(120),
-  phone: optionalText(30),
-  email: optionalText(120),
-  gstNumber: optionalText(20),
-  address: optionalText(500),
-  city: optionalText(100),
-  state: optionalText(100),
-  pincode: optionalText(12),
-  services: vendorLabelListField("Services").optional(),
-  brands: vendorLabelListField("Brands").optional(),
-  isActive: z.boolean().optional(),
-});
+export const UpdateVendorDto = z
+  .object({
+    name: z.string().trim().min(2).max(200).optional(),
+    contactName: optionalText(120),
+    // Optional on update so legacy vendors without phone/email remain editable.
+    phone: optionalPhone,
+    secondaryPhone: optionalPhone,
+    email: optionalEmail,
+    secondaryEmail: optionalEmail,
+    gstNumber: optionalGstin,
+    address: optionalText(500),
+    city: optionalText(100),
+    state: optionalText(100),
+    pincode: optionalPincode,
+    services: vendorLabelListField("Services").optional(),
+    brands: vendorLabelListField("Brands").optional(),
+    isActive: z.boolean().optional(),
+  })
+  .superRefine(refineDistinctContacts);
 export type UpdateVendorDtoType = z.infer<typeof UpdateVendorDto>;
 
 export const VendorListQueryDto = z.object({

@@ -61,6 +61,7 @@ router.get(
 
 router.post(
   "/",
+  requireRole("SUPER_ADMIN"),
   requireModulePermission(AppModule.INVENTORY, "create"),
   validate(CreateInventoryItemDto),
   asyncHandler(controller.create),
@@ -92,7 +93,7 @@ router.patch(
 
 router.delete(
   "/:id/serials/:serialId",
-  requireSystemAdmin,
+  requireModulePermission(AppModule.INVENTORY, "view"),
   validate(SerialIdParamDto, "params"),
   asyncHandler(controller.deleteSerial),
 );
@@ -131,6 +132,7 @@ router.get(
 
 router.patch(
   "/:id",
+  requireRole("SUPER_ADMIN"),
   requireModulePermission(AppModule.INVENTORY, "edit"),
   validate(IdParamDto, "params"),
   validate(UpdateInventoryItemDto),
@@ -139,6 +141,7 @@ router.patch(
 
 router.delete(
   "/:id",
+  requireRole("SUPER_ADMIN"),
   requireSystemAdmin,
   validate(IdParamDto, "params"),
   asyncHandler(controller.delete),

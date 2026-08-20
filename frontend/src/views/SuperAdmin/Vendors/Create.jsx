@@ -37,9 +37,8 @@ export default function VendorCreate() {
     navigate(returnTo ? buildReturnUrl(returnTo) : "/super-admin/vendors");
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (values) => {
     try {
-      const values = await form.validateFields();
       const created = await createVendor(vendorPayloadFromValues(values)).unwrap();
       const vendorId = created?.data?.id;
       const vendorCode = created?.data?.code;
@@ -51,7 +50,6 @@ export default function VendorCreate() {
       });
       navigate(buildReturnUrl(returnTo || "/super-admin/vendors", vendorId));
     } catch (err) {
-      if (err?.errorFields) return;
       notify("error", {
         message: "Failed to create vendor",
         description: Helpers.errorHandler(err),
@@ -74,7 +72,7 @@ export default function VendorCreate() {
               icon={<SaveOutlined />}
               loading={isLoading}
               style={{ background: BRAND, borderColor: BRAND }}
-              onClick={handleSubmit}
+              onClick={() => form.submit()}
             >
               Create Vendor
             </Button>
@@ -85,8 +83,10 @@ export default function VendorCreate() {
           <Form
             form={form}
             layout="vertical"
-            requiredMark="optional"
+            scrollToFirstError
+            validateTrigger="onBlur"
             initialValues={{ services: [""], brands: [""] }}
+            onFinish={handleSubmit}
           >
             <VendorFormFields />
           </Form>

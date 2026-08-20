@@ -132,6 +132,12 @@ export interface IQuotation {
 
     pocPhone: string;
 
+    pocEmail?: string | null;
+
+    city?: string | null;
+
+    address?: string | null;
+
     gstNumber: string | null;
 
   };

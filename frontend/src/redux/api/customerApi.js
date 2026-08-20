@@ -100,6 +100,7 @@ export const {
   useSearchCustomersLiteQuery,
   useGetCustomerOptionsQuery,
   useGetCustomerQuery,
+  useLazyGetCustomerQuery,
   useGetCustomerCategoryOptionsQuery,
   useGetCustomerTypeOptionsQuery,
   useGetProductCategoryOptionsQuery,

@@ -1,6 +1,8 @@
 import React, { useMemo } from "react";
 import { Form, Input, InputNumber, Button, Card, Row, Col, Typography } from "antd";
 import { DeleteOutlined } from "@ant-design/icons";
+import UomSelect from "@components/UomSelect";
+import { uomFieldRules } from "@constants/uom";
 import {
   computeLinePreview,
   formatQuotationCurrency,
@@ -52,80 +54,49 @@ export default function LineItemRow({
       }}
       styles={{ body: { padding: "14px 14px 10px" } }}
     >
+      <Form.Item
+        {...restField}
+        name={[name, "description"]}
+        label={fieldLabel("Description")}
+        rules={[
+          { required: true, whitespace: true, message: "Enter a description" },
+          { max: LINE_ITEM_LIMITS.description },
+        ]}
+      >
+        <Input.TextArea
+          rows={3}
+          placeholder="Item / service description"
+          maxLength={LINE_ITEM_LIMITS.description}
+          showCount
+        />
+      </Form.Item>
+
       <Row gutter={[12, 8]} align="top">
-        <Col xs={24} lg={8}>
+        <Col xs={12} md={8} lg={6}>
           <Form.Item
             {...restField}
-            name={[name, "product"]}
-            label={fieldLabel("Product")}
+            name={[name, "hsnSac"]}
+            label={fieldLabel("SKU/HSN")}
             rules={[
-              { required: true, message: "Enter a product name" },
-              { max: LINE_ITEM_LIMITS.product },
+              { required: true, whitespace: true, message: "Enter SKU/HSN" },
+              { max: LINE_ITEM_LIMITS.hsnSac },
             ]}
           >
             <Input
               size="large"
-              placeholder="Dell Pro Max 18 Plus (MB18250) XCTO Base"
-              maxLength={LINE_ITEM_LIMITS.product}
-              showCount
+              placeholder="SKU / HSN"
+              maxLength={LINE_ITEM_LIMITS.hsnSac}
             />
           </Form.Item>
         </Col>
-        <Col xs={24} lg={16}>
-          <Form.Item
-            {...restField}
-            name={[name, "specifications"]}
-            label={fieldLabel("Description")}
-            extra={
-              showLabels
-                ? "Paste processor, memory, service lines from supplier quote"
-                : undefined
-            }
-            rules={[{ max: LINE_ITEM_LIMITS.description }]}
-          >
-            <Input.TextArea
-              rows={3}
-              placeholder={`Processor: Intel Core Ultra 9 285HX\nMemory: 64GB DDR5\nGraphics: NVIDIA RTX PRO 3000`}
-              maxLength={LINE_ITEM_LIMITS.description}
-              showCount
-            />
-          </Form.Item>
-        </Col>
-      </Row>
-
-      <Row gutter={[12, 8]} align="top">
-        <Col xs={12} md={8} lg={4}>
-          <Form.Item
-            {...restField}
-            name={[name, "sku"]}
-            label={fieldLabel("SKU")}
-            rules={[{ max: LINE_ITEM_LIMITS.sku }]}
-          >
-            <Input size="large" placeholder="210-BRXJ" maxLength={LINE_ITEM_LIMITS.sku} />
-          </Form.Item>
-        </Col>
-        <Col xs={12} md={4} lg={3}>
+        <Col xs={12} md={6} lg={4}>
           <Form.Item
             {...restField}
             name={[name, "uom"]}
             label={fieldLabel("UOM")}
-            rules={[{ max: LINE_ITEM_LIMITS.uom }]}
+            rules={uomFieldRules({ required: true, max: LINE_ITEM_LIMITS.uom })}
           >
-            <Input
-              size="large"
-              placeholder={defaultUom || "Nos."}
-              maxLength={LINE_ITEM_LIMITS.uom}
-            />
-          </Form.Item>
-        </Col>
-        <Col xs={12} md={8} lg={4}>
-          <Form.Item
-            {...restField}
-            name={[name, "hsnSac"]}
-            label={fieldLabel("HSN/SAC")}
-            rules={[{ max: LINE_ITEM_LIMITS.hsnSac }]}
-          >
-            <Input size="large" placeholder="84713010" maxLength={LINE_ITEM_LIMITS.hsnSac} />
+            <UomSelect size="large" placeholder={defaultUom || "Nos."} />
           </Form.Item>
         </Col>
         <Col xs={8} md={4} lg={3}>
@@ -138,7 +109,7 @@ export default function LineItemRow({
             <InputNumber min={0.01} step={1} size="large" style={{ width: "100%" }} />
           </Form.Item>
         </Col>
-        <Col xs={8} md={4} lg={4}>
+        <Col xs={8} md={6} lg={4}>
           <Form.Item
             {...restField}
             name={[name, "unitPrice"]}
@@ -165,7 +136,7 @@ export default function LineItemRow({
           </Form.Item>
         </Col>
         {gstEnabled ? (
-          <Col xs={8} md={4} lg={3}>
+          <Col xs={8} md={4} lg={4}>
             <Form.Item
               {...restField}
               name={[name, "gstRate"]}
@@ -184,7 +155,7 @@ export default function LineItemRow({
             {...restField}
             name={[name, "warrantyMonths"]}
             label={fieldLabel("Warranty (mo)")}
-            tooltip="Shown on the quote PDF for this product"
+            tooltip="Shown on the quote PDF for this line"
           >
             <InputNumber
               min={1}
@@ -195,21 +166,7 @@ export default function LineItemRow({
             />
           </Form.Item>
         </Col>
-        <Col xs={24} md={16} lg={12}>
-          <Form.Item
-            {...restField}
-            name={[name, "warrantyNotes"]}
-            label={fieldLabel("Warranty notes")}
-            rules={[{ max: LINE_ITEM_LIMITS.warrantyNotes }]}
-          >
-            <Input
-              size="large"
-              placeholder="e.g. Onsite parts & labour"
-              maxLength={LINE_ITEM_LIMITS.warrantyNotes}
-            />
-          </Form.Item>
-        </Col>
-        <Col xs={24} lg={8}>
+        <Col xs={24} lg={20}>
           <div
             style={{
               display: "flex",
@@ -258,8 +215,7 @@ export default function LineItemRow({
 
 export const EMPTY_LINE_ITEM = {
   lineType: "PRODUCT",
-  product: "",
-  specifications: "",
+  description: "",
   sku: "",
   uom: "",
   hsnSac: "",

@@ -23,9 +23,10 @@ export default function QuotationDetailsSection({
   statusDisabled = false,
 }) {
   const customer = selectedCustomer || initialCustomer;
+  const formStatus = Form.useWatch("status", form);
   const statusOptions = useMemo(
-    () => getAllowedStatusOptions(currentStatus),
-    [currentStatus],
+    () => getAllowedStatusOptions(formStatus || currentStatus),
+    [formStatus, currentStatus],
   );
 
   const chips = useMemo(() => {
@@ -49,8 +50,8 @@ export default function QuotationDetailsSection({
         />
         <InfoChip
           icon={<EnvironmentOutlined />}
-          label="Location"
-          value={[customer.city, customer.state].filter(Boolean).join(", ")}
+          label="Address"
+          value={[customer.address, customer.city].filter(Boolean).join(", ")}
         />
       </InfoChipGrid>
     );
@@ -69,7 +70,11 @@ export default function QuotationDetailsSection({
               size="large"
               initialCustomer={initialCustomer}
               onSelect={(customerId, nextCustomer) => {
-                applyCustomerBillingToForm(form, nextCustomer);
+                const currentId = form.getFieldValue("customerId");
+                // Re-picking the same customer must not wipe customized billing.
+                if (customerId !== currentId) {
+                  applyCustomerBillingToForm(form, nextCustomer);
+                }
                 onCustomerSelect?.(customerId, nextCustomer);
               }}
             />

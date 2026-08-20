@@ -1,3 +1,5 @@
+import { getGstStateName } from "./gstStateCodes";
+
 export const QUOTATION_STATUS_COLORS = {
   DRAFT: "default",
   SENT: "processing",
@@ -21,10 +23,8 @@ export function hasPendingQuotationApproval(quotation) {
 /** Status + pending-approval gate for edit actions. */
 export function canEditQuotationRecord(quotation) {
   if (!quotation) return false;
-  return (
-    isQuotationEditable(quotation.status) &&
-    !hasPendingQuotationApproval(quotation)
-  );
+  // Pending approvals are auto-cancelled on save (approval UI retired).
+  return isQuotationEditable(quotation.status);
 }
 
 /** Editor transitions (no approve permission required). */
@@ -35,7 +35,7 @@ const EDIT_STATUS_TRANSITIONS = {
 
 /**
  * Status Select options for the quotation form — editor transitions only.
- * ACCEPTED / REJECTED go through View Approve/Reject actions (not PATCH).
+ * ACCEPTED / REJECTED are not set via PATCH (legacy approve endpoints remain unused in UI).
  */
 export function getAllowedStatusOptions(currentStatus) {
   const current = currentStatus || "DRAFT";
@@ -188,11 +188,18 @@ export function estimateIsInterState(
 export const LINE_ITEM_LIMITS = {
   sku: 50,
   uom: 20,
-  hsnSac: 20,
+  hsnSac: 80,
   product: 200,
   description: 10000,
   warrantyNotes: 500,
 };
+
+export function combinedHsnSku(item) {
+  const hsn = item?.hsnSac?.trim();
+  const sku = item?.sku?.trim();
+  if (hsn && sku && hsn !== sku) return `${hsn} / ${sku}`;
+  return hsn || sku || "";
+}
 
 export function parseDefaultWarrantyMonths(settings) {
   const raw = settings?.defaultWarranty?.trim();
@@ -324,15 +331,19 @@ const SHIPPING_KEYS = [
 
 export function customerToBillingFormValues(customer) {
   if (!customer) return {};
+  const gstin = customer.gstNumber ?? "";
   return {
     billingCompanyName: customer.companyName ?? "",
     billingContactName: customer.pocName ?? "",
     billingPhone: customer.pocPhone ?? "",
     billingAddress: customer.address ?? "",
     billingCity: customer.city ?? "",
-    billingState: customer.state ?? "",
+    billingState:
+      customer.state?.trim() ||
+      getGstStateName(String(gstin).trim().slice(0, 2)) ||
+      "",
     billingPincode: customer.pincode ?? "",
-    billingGstNumber: customer.gstNumber ?? "",
+    billingGstNumber: gstin,
   };
 }
 

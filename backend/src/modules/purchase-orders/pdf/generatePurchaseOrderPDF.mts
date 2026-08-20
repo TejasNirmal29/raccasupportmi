@@ -54,7 +54,6 @@ import {
   FONTS,
   FONT_SIZES,
   SPACING,
-  STROKE,
 } from "../../quotations/pdf/constants/index.mts";
 import type { PDFDoc, AddressCardData } from "../../quotations/pdf/types.mts";
 import type { FromSignOff } from "../../quotations/from-signoff.mts";
@@ -111,7 +110,7 @@ function buildToVendorLines(
 }
 
 /**
- * Company address card — company (billing) fields only.
+ * Delivery address card — branch billing fields.
  */
 function buildCompanyAddressLines(
   po: PurchaseOrderExportContext["po"],
@@ -143,7 +142,7 @@ function buildPoAddressCards(
 ): AddressCardData[] {
   return [
     { title: "TO", lines: buildToVendorLines(po.vendor) },
-    { title: "Company", lines: buildCompanyAddressLines(po) },
+    { title: "Company Delivery Address", lines: buildCompanyAddressLines(po) },
   ];
 }
 
@@ -153,14 +152,6 @@ function paintPurchaseOrderTitle(doc: PDFDoc, y: number, pageW: number): number 
   const x0 = contentLeft();
   doc.font(FONTS.bold).fontSize(FONT_SIZES.documentTitle).fillColor(COLORS.text);
   doc.text("PURCHASE ORDER", x0, y, { width: pageW, align: "center" });
-  const ruleY = y + 15;
-  doc
-    .moveTo(x0 + pageW * 0.3, ruleY)
-    .lineTo(x0 + pageW * 0.7, ruleY)
-    .strokeColor(COLORS.border)
-    .lineWidth(STROKE.titleRule)
-    .stroke();
-  doc.fillColor(COLORS.text);
   return y + PO_TITLE_HEIGHT;
 }
 
@@ -169,7 +160,6 @@ function buildPoMetaCells(po: PurchaseOrderExportContext["po"]) {
     { label: "PO No.", value: po.poNo },
     { label: "Dated", value: formatQuoteDate(po.issueDate) },
     { label: "Valid Until", value: formatQuoteDate(po.validUntil) },
-    { label: "Place of Supply", value: po.placeOfSupply?.trim() || "—" },
   ];
   if (po.branch) {
     cells.push({
@@ -193,6 +183,7 @@ function buildTableInput(po: PurchaseOrderExportContext["po"]) {
   return {
     lineItems: po.lineItems.map((item) => ({
       ...item,
+      sku: null,
       warrantyMonths: null,
       warrantyNotes: null,
       module: null,
@@ -314,10 +305,26 @@ export async function generatePurchaseOrderPdf(
       blockGap,
     );
 
+    const poTableOpts = {
+      maxDetailLines: 200,
+      hsnHeader: "HSN/SAC",
+      preserveDescription: true,
+    };
+
     state = renderBlock(
       state,
-      (d) => measureInvoiceTableHeight(d, pageW, tableInput),
-      (d, y) => drawInvoiceTable(d, y, pageW, tableInput, redrawPageTop),
+      (d) => measureInvoiceTableHeight(d, pageW, tableInput, undefined, true, poTableOpts),
+      (d, y) =>
+        drawInvoiceTable(
+          d,
+          y,
+          pageW,
+          tableInput,
+          redrawPageTop,
+          undefined,
+          true,
+          poTableOpts,
+        ),
       blockGap,
     );
 

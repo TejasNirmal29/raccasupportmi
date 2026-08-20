@@ -86,39 +86,123 @@ export const StockAddDto = z
       .number()
       .int("Quantity must be a whole number")
       .positive("Quantity must be greater than 0"),
-    serialNumbers: serialNumbersField,
+    // When omitted, we allow quantity-only stock add (no serial rows created).
+    // When present, quantity must match serial count.
+    serialNumbers: serialNumbersField.optional(),
     reason: z.string().trim().max(500).optional().nullable(),
   })
-  .refine((data) => data.quantity === data.serialNumbers.length, {
-    message: "Quantity must match the number of serial numbers",
-    path: ["quantity"],
-  });
+  .refine(
+    (data) =>
+      data.serialNumbers === undefined ||
+      data.quantity === data.serialNumbers.length,
+    {
+      message: "Quantity must match the number of serial numbers",
+      path: ["quantity"],
+    },
+  );
 export type StockAddDtoType = z.infer<typeof StockAddDto>;
 
-/** Stock out / sale: serials + branch (qty = serial count). Customer optional. */
-export const StockOutDto = z
-  .object({
-    serialIds: z
-      .array(z.string().cuid("Invalid serial ID"))
-      .min(1, "Select at least one serial")
-      .max(50),
-    customerId: z.string().cuid("Invalid customerId").optional(),
-    branchId: z.string().min(1, "branchId is required"),
-    soldAt: z.coerce.date().optional(),
-    addWarranty: z.boolean().optional().default(false),
-    warrantyMonths: z.coerce.number().int().min(1).max(120).optional(),
-    warrantyStart: z.coerce.date().optional(),
-    warrantyNotes: z.string().trim().max(500).optional().nullable(),
-    reason: z.string().trim().max(500).optional().nullable(),
-  })
-  .refine((data) => new Set(data.serialIds).size === data.serialIds.length, {
-    message: "Duplicate serials are not allowed",
-    path: ["serialIds"],
-  })
-  .refine((data) => !data.addWarranty || Boolean(data.customerId), {
-    message: "Customer is required when adding a warranty",
-    path: ["customerId"],
-  });
+function normalizeStockOutPayload(raw: unknown) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return raw;
+  const data = { ...(raw as Record<string, unknown>) };
+  const serials = Array.isArray(data.serialIds)
+    ? data.serialIds.filter(
+        (id): id is string => typeof id === "string" && id.trim().length > 0,
+      )
+    : [];
+  const qty =
+    data.quantity == null || data.quantity === ""
+      ? null
+      : Number(data.quantity);
+  const hasQty = qty != null && Number.isFinite(qty) && qty > 0;
+  const quantityMode =
+    data.mode === "QUANTITY" || (hasQty && serials.length === 0);
+
+  if (quantityMode) {
+    delete data.serialIds;
+    delete data.mode;
+    if (hasQty) data.quantity = qty;
+    return data;
+  }
+
+  delete data.quantity;
+  delete data.mode;
+  data.serialIds = serials;
+  return data;
+}
+
+/**
+ * Stock out / sale.
+ * Serialized: serialIds (qty = serial count).
+ * Quantity-only: quantity (no serial rows).
+ * Branch required. Customer optional — if set, sale/warranty is recorded.
+ * Warranty requires serials (Warranty.serialNumber is mandatory).
+ */
+export const StockOutDto = z.preprocess(
+  normalizeStockOutPayload,
+  z
+    .object({
+      serialIds: z
+        .array(z.string().cuid("Invalid serial ID"))
+        .max(50)
+        .optional(),
+      quantity: z.coerce
+        .number()
+        .int("Quantity must be a whole number")
+        .positive("Quantity must be greater than 0")
+        .optional(),
+      inventoryItemId: z.string().cuid("Invalid inventory item ID").optional(),
+      customerId: z.string().cuid("Invalid customerId").optional(),
+      branchId: z.string().min(1, "branchId is required"),
+      soldAt: z.coerce.date().optional(),
+      addWarranty: z.boolean().optional().default(false),
+      warrantyMonths: z.coerce.number().int().min(1).max(120).optional(),
+      warrantyStart: z.coerce.date().optional(),
+      warrantyNotes: z.string().trim().max(500).optional().nullable(),
+      reason: z.string().trim().max(500).optional().nullable(),
+    })
+    .superRefine((data, ctx) => {
+      const serialCount = data.serialIds?.length ?? 0;
+      const hasQty = data.quantity != null && data.quantity > 0;
+
+      if (serialCount > 0 && hasQty) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Provide either serial numbers or a quantity, not both",
+          path: ["quantity"],
+        });
+      }
+      if (serialCount === 0 && !hasQty) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Select serial numbers or enter a quantity",
+          path: ["quantity"],
+        });
+      }
+      if (serialCount > 0 && new Set(data.serialIds).size !== serialCount) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Duplicate serials are not allowed",
+          path: ["serialIds"],
+        });
+      }
+      if (data.addWarranty && !data.customerId) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Customer is required when adding a warranty",
+          path: ["customerId"],
+        });
+      }
+      if (data.addWarranty && serialCount === 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message:
+            "Warranty can only be added when removing stock by serial number",
+          path: ["addWarranty"],
+        });
+      }
+    }),
+);
 export type StockOutDtoType = z.infer<typeof StockOutDto>;
 
 // ─── Serials ──────────────────────────────────────────────────────────────────

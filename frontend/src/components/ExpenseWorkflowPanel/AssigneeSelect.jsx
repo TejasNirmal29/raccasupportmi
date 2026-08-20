@@ -10,6 +10,9 @@ export default function AssigneeSelect({
   placeholder,
   allowClear = false,
   usersOnly = false,
+  style,
+  getPopupContainer,
+  size,
 }) {
   const [searchAssignees, { isFetching }] = useLazySearchExpenseAssigneesQuery();
   const [options, setOptions] = useState([]);
@@ -46,6 +49,9 @@ export default function AssigneeSelect({
       loading={isFetching}
       options={options}
       placeholder={placeholder || "Search name or email…"}
+      style={style}
+      size={size}
+      getPopupContainer={getPopupContainer}
     />
   );
 }

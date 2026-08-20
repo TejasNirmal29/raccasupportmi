@@ -57,7 +57,7 @@ export function settingsToOrgRecord(
     headerBannerPath: settings.headerBannerPath ?? "",
     footerImagePath: settings.footerImagePath ?? "",
     quotationLogoPath: settings.logoPath ?? "",
-    quotationDefaultUom: settings.defaultUom ?? "NOS",
+    quotationDefaultUom: settings.defaultUom ?? "Nos.",
     gstEnabled: settings.gstEnabled !== false,
   };
 }
@@ -290,7 +290,7 @@ export function resolveLetterContent(context: QuotationPdfContext) {
 
   return {
     footerPath: resolveStoredImagePath(settings, "footerImagePath"),
-    defaultUom: orgSetting(settings, "quotationDefaultUom") || "NOS",
+    defaultUom: orgSetting(settings, "quotationDefaultUom") || "Nos.",
     subject:
       quotation.notes?.trim() ||
       `Quotation for ${quotation.customer.companyName}`,

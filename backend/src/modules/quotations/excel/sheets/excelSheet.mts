@@ -16,6 +16,7 @@ import {
   resolveBankAccounts,
 } from "../../from-signoff.mts";
 import { productDescriptionWithWarranty } from "../../line-item-warranty.mts";
+import { lineSkuHsn, DEFAULT_LINE_UOM } from "../../line-item-codes.mts";
 import { QUOTATION_EXPORT_SECTIONS } from "../../export-sections.mts";
 import type { ExcelPreparedContext } from "../exportContext.mts";
 import {
@@ -31,9 +32,9 @@ import {
 } from "../styles.mts";
 
 const HEADERS_GST = [
-  "Sl No",
+  "Sr.No",
   "Description",
-  "HSN/SAC",
+  "SKU/HSN",
   "Qty",
   "Rate",
   "UOM",
@@ -43,9 +44,9 @@ const HEADERS_GST = [
 ] as const;
 
 const HEADERS_NO_GST = [
-  "Sl No",
+  "Sr.No",
   "Description",
-  "HSN/SAC",
+  "SKU/HSN",
   "Qty",
   "Rate",
   "UOM",
@@ -107,7 +108,7 @@ export function renderExcelSheet(wb: ExcelJS.Workbook, prepared: ExcelPreparedCo
   const gstEnabled = isGstEnabledForQuote(quotation, settings);
   const colLast = gstEnabled ? COL_LAST_GST : COL_LAST_NO_GST;
   const headers = gstEnabled ? HEADERS_GST : HEADERS_NO_GST;
-  const defaultUom = letter.defaultUom || "NOS";
+  const defaultUom = letter.defaultUom || DEFAULT_LINE_UOM;
   let r = 1;
 
   // Title
@@ -204,7 +205,7 @@ export function renderExcelSheet(wb: ExcelJS.Workbook, prepared: ExcelPreparedCo
     const values: (string | number)[] = [
       index + 1,
       productDescriptionWithWarranty(item),
-      item.hsnSac?.trim() || "",
+      lineSkuHsn(item) || "",
       item.quantity,
       item.unitPrice,
       item.uom?.trim() || defaultUom,

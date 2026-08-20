@@ -1791,7 +1791,9 @@ model Vendor {
   code        String?
   contactName String?
   phone       String?
+  secondaryPhone String?
   email       String?
+  secondaryEmail String?
   gstNumber   String?
   address     String?
   city        String?

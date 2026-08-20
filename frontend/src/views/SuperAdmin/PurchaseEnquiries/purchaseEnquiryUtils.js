@@ -1,5 +1,6 @@
 // src/views/SuperAdmin/PurchaseEnquiries/purchaseEnquiryUtils.js
 import dayjs from "dayjs";
+import { storedUomOrNull } from "@constants/uom";
 
 export const ENQUIRY_STATUS_COLORS = {
   DRAFT: "default",
@@ -62,7 +63,7 @@ export function mapEnquiryLineItemsPayload(lineItems) {
       sortOrder: index,
       description: li.description.trim(),
       sku: li.sku?.trim() || null,
-      uom: li.uom?.trim() || null,
+      uom: storedUomOrNull(li.uom),
       quantity: Number(li.quantity),
       notes: li.notes?.trim() || null,
     }));

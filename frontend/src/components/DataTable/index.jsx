@@ -8,6 +8,7 @@ import {
   Typography,
   Pagination,
   Tooltip,
+  Checkbox,
 } from "antd";
 
 const { useBreakpoint } = Grid;
@@ -47,8 +48,19 @@ function MobileCellValue({ value, isPrimary }) {
   );
 }
 
-function MobileCard({ record, columns, rowKey, onRow, index }) {
+function MobileCard({
+  record,
+  columns,
+  rowKey,
+  onRow,
+  index,
+  selectable = false,
+  selected = false,
+  onSelectChange,
+}) {
   const rowProps = onRow?.(record, index) ?? {};
+  const recordKey =
+    typeof rowKey === "function" ? rowKey(record) : (record[rowKey] ?? index);
 
   const dataCols = columns.filter((c) => c.title && c.key !== "action");
   const actionCols = columns.filter((c) => !c.title || c.key === "action");
@@ -69,12 +81,26 @@ function MobileCard({ record, columns, rowKey, onRow, index }) {
       style={{
         borderRadius: 12,
         marginBottom: 10,
-        border: "1px solid #e2e8f0",
+        border: selected ? "1px solid #701a40" : "1px solid #e2e8f0",
         cursor: rowProps.style?.cursor ?? "default",
         boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
       }}
       styles={{ body: { padding: "12px 14px" } }}
     >
+      {selectable ? (
+        <div
+          style={{ marginBottom: 8 }}
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => e.stopPropagation()}
+        >
+          <Checkbox
+            checked={selected}
+            onChange={(e) => onSelectChange?.(recordKey, e.target.checked)}
+          >
+            Select
+          </Checkbox>
+        </div>
+      ) : null}
       {dataCols.map((col, i) => {
         const label = typeof col.title === "string" ? col.title : null;
         const value = getCellValue(col, record);
@@ -118,6 +144,7 @@ function MobileCard({ record, columns, rowKey, onRow, index }) {
             paddingTop: 8,
             marginTop: 4,
           }}
+          onClick={(e) => e.stopPropagation()}
         >
           {actionCols.map((col, i) => (
             <div key={col.key ?? i}>{col.render?.(null, record, index)}</div>
@@ -143,6 +170,7 @@ const DataTable = ({
   size,
   mobileBreakpoint = "md",
   topContent,
+  rowSelection,
   ...restTableProps
 }) => {
   const screens = useBreakpoint();
@@ -162,6 +190,19 @@ const DataTable = ({
   // Internal state for local (client-side) mobile paging
   const [localPage, setLocalPage] = useState(1);
   const activePage = isServerPaged ? mergedPage : localPage;
+
+  const selectedRowKeys = rowSelection?.selectedRowKeys ?? [];
+  const handleMobileSelectChange = (key, checked) => {
+    if (!rowSelection?.onChange) return;
+    const next = checked
+      ? [...new Set([...selectedRowKeys, key])]
+      : selectedRowKeys.filter((k) => k !== key);
+    const selectedRows = dataSource.filter((row) => {
+      const k = typeof rowKey === "function" ? rowKey(row) : row[rowKey];
+      return next.includes(k);
+    });
+    rowSelection.onChange(next, selectedRows);
+  };
 
   // ── Mobile card list ───────────────────────────────────────────────────────
   if (isMobile) {
@@ -202,20 +243,25 @@ const DataTable = ({
         )}
 
         {!loading &&
-          visibleData.map((record, index) => (
-            <MobileCard
-              key={
-                typeof rowKey === "function"
-                  ? rowKey(record)
-                  : (record[rowKey] ?? index)
-              }
-              record={record}
-              columns={columns}
-              rowKey={rowKey}
-              onRow={onRow}
-              index={index}
-            />
-          ))}
+          visibleData.map((record, index) => {
+            const key =
+              typeof rowKey === "function"
+                ? rowKey(record)
+                : (record[rowKey] ?? index);
+            return (
+              <MobileCard
+                key={key}
+                record={record}
+                columns={columns}
+                rowKey={rowKey}
+                onRow={onRow}
+                index={index}
+                selectable={Boolean(rowSelection)}
+                selected={selectedRowKeys.includes(key)}
+                onSelectChange={handleMobileSelectChange}
+              />
+            );
+          })}
 
         {showPagination && effectiveTotal > 0 && (
           <Flex
@@ -314,6 +360,7 @@ const DataTable = ({
           bordered={bordered}
           onRow={onRow}
           scroll={scroll}
+          rowSelection={rowSelection}
           {...restTableProps}
         />
       </div>

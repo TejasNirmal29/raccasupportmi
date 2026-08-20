@@ -21,7 +21,9 @@ import quotationRepository, {
   quotationInclude,
   mapQuotation,
 } from "./repository.mts";
-import { computeQuotationTotals } from "./gst.mts";
+import { computeQuotationTotals, extractGstStateCode } from "./gst.mts";
+import { resolveCompanyStateFromGstCode } from "./gst-state-codes.mts";
+import { DEFAULT_LINE_UOM, lineSkuHsn } from "./line-item-codes.mts";
 import quotationSettingsService from "./settings.service.mts";
 import quotationExportService from "./export.service.mts";
 import quotationStatsService from "./stats.service.mts";
@@ -71,10 +73,13 @@ function resolveAddresses(
   const billingPhone = dto.billingPhone ?? customer.pocPhone ?? null;
   const billingAddress = dto.billingAddress ?? customer.address ?? null;
   const billingCity = dto.billingCity ?? customer.city ?? null;
-  const billingState = dto.billingState ?? null;
-  const billingPincode = dto.billingPincode ?? null;
   const billingGstNumber =
     dto.billingGstNumber ?? customer.gstNumber ?? null;
+  const billingState =
+    dto.billingState ??
+    resolveCompanyStateFromGstCode(extractGstStateCode(billingGstNumber)) ??
+    null;
+  const billingPincode = dto.billingPincode ?? null;
 
   const shippingSameAsBilling = dto.shippingSameAsBilling ?? true;
 
@@ -477,9 +482,9 @@ class QuotationService {
               sortOrder: li.sortOrder,
               lineType: "PRODUCT",
               description: li.description,
-              sku: li.sku ?? null,
-              uom: li.uom ?? settings.defaultUom ?? "NOS",
-              hsnSac: li.hsnSac ?? null,
+              sku: lineSkuHsn(li),
+              uom: li.uom ?? settings.defaultUom ?? DEFAULT_LINE_UOM,
+              hsnSac: lineSkuHsn(li),
               quantity: li.quantity,
               unitPrice: li.unitPrice,
               discountPercent: li.discountPercent ?? 0,
@@ -551,10 +556,11 @@ class QuotationService {
       },
       select: { id: true },
     });
+    // Approval UI was removed — cancel stale PENDING rows so edits are not blocked.
     if (pendingApproval) {
-      throw new AppError(
-        "This quotation has a pending approval request. Cancel or resolve it before editing.",
-        409,
+      await cancelPendingApprovals(
+        id,
+        "Cancelled because quotation was edited (approval flow retired)",
       );
     }
 
@@ -738,9 +744,9 @@ class QuotationService {
                     sortOrder: li.sortOrder,
                     lineType: "PRODUCT" as const,
                     description: li.description,
-                    sku: li.sku ?? null,
-                    uom: li.uom ?? null,
-                    hsnSac: li.hsnSac ?? null,
+                    sku: lineSkuHsn(li),
+                    uom: li.uom ?? existing.lineItems[li.sortOrder]?.uom ?? DEFAULT_LINE_UOM,
+                    hsnSac: lineSkuHsn(li),
                     quantity: li.quantity,
                     unitPrice: li.unitPrice,
                     discountPercent: li.discountPercent ?? 0,
@@ -821,8 +827,9 @@ class QuotationService {
     actor: JWTPayload,
     actorType: ActorType,
     ip?: string,
-  ): Promise<{ updated: number }> {
+  ): Promise<{ updated: number; failed: number }> {
     let updated = 0;
+    let failed = 0;
     for (const id of dto.ids) {
       try {
         await this.update(
@@ -834,10 +841,10 @@ class QuotationService {
         );
         updated += 1;
       } catch {
-        /* skip missing ids */
+        failed += 1;
       }
     }
-    return { updated };
+    return { updated, failed };
   }
 
   async bulkDelete(

@@ -11,15 +11,11 @@ import {
   Col,
   Modal,
   Statistic,
-  Input,
 } from "antd";
 import {
   CopyOutlined,
   EditOutlined,
   DeleteOutlined,
-  CheckOutlined,
-  CloseOutlined,
-  SendOutlined,
   ShoppingCartOutlined,
 } from "@ant-design/icons";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -31,13 +27,11 @@ import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import useQuotationPermissions from "@hooks/useQuotationPermissions";
 import useQuotationBasePath from "@hooks/useQuotationBasePath";
+import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 import {
   useGetQuotationByIdQuery,
   useDeleteQuotationMutation,
   useGetQuotationSettingsQuery,
-  useApproveQuotationMutation,
-  useRejectQuotationMutation,
-  useSubmitQuotationForApprovalMutation,
   useDuplicateQuotationMutation,
 } from "@redux/api/quotationApi";
 import { useCreatePurchaseOrderFromQuotationMutation } from "@redux/api/purchaseOrderApi";
@@ -48,10 +42,9 @@ import {
   formatQuotationCurrency,
   formatQuotationDate,
   QUOTATION_STATUS_COLORS,
-  splitProductAndDescription,
   toPlainTextContent,
   canEditQuotationRecord,
-  hasPendingQuotationApproval,
+  combinedHsnSku,
 } from "../quotationUtils";
 
 const { Text, Title } = Typography;
@@ -76,7 +69,8 @@ export default function QuotationView() {
   const [searchParams, setSearchParams] = useSearchParams();
   const notify = useNotifier();
   const [modal, contextHolder] = Modal.useModal();
-  const { canEdit, canDelete, canApprove } = useQuotationPermissions();
+  const { canEdit, canDelete, canCreate } = useQuotationPermissions();
+  const { can } = useModulePermission();
   const base = useQuotationBasePath();
   const userRole = useSelector((s) => s.auth?.user?.role);
   const isSuperAdmin = userRole === "SUPER_ADMIN";
@@ -86,14 +80,8 @@ export default function QuotationView() {
   const [deleteQuotation, { isLoading: deleting }] = useDeleteQuotationMutation();
   const [duplicateQuotation, { isLoading: duplicating }] =
     useDuplicateQuotationMutation();
-  const [approveQuotation, { isLoading: approving }] = useApproveQuotationMutation();
-  const [rejectQuotation, { isLoading: rejecting }] = useRejectQuotationMutation();
-  const [submitForApproval, { isLoading: submitting }] =
-    useSubmitQuotationForApprovalMutation();
   const [createPoFromQuote, { isLoading: creatingPo }] =
     useCreatePurchaseOrderFromQuotationMutation();
-  const [notesOpen, setNotesOpen] = useState(null);
-  const [notesText, setNotesText] = useState("");
   const [poModalOpen, setPoModalOpen] = useState(false);
   const [poVendorId, setPoVendorId] = useState(undefined);
 
@@ -120,19 +108,12 @@ export default function QuotationView() {
   const templateNote = settings?.defaultTerms?.trim() || null;
   const displayNote = quotation?.terms?.trim() || templateNote;
   const noteIsTemplateDefault = !quotation?.terms?.trim() && Boolean(templateNote);
-  const hasPendingApproval = hasPendingQuotationApproval(quotation);
   const showEdit = canEdit && canEditQuotationRecord(quotation);
-  const canSubmitApproval =
-    canEdit &&
-    quotation?.status === "DRAFT" &&
-    !hasPendingApproval &&
-    (quotation?.lineItems?.length ?? 0) > 0;
-  const canApproveAction =
-    canApprove &&
-    quotation &&
-    (quotation.status === "DRAFT" || quotation.status === "SENT");
+  const showDuplicate = canCreate && Boolean(quotation);
   const canCreatePo =
-    isSuperAdmin && canApprove && quotation?.status === "ACCEPTED";
+    isSuperAdmin &&
+    can(MODULE.PURCHASE_ORDERS, "create") &&
+    (quotation?.status === "SENT" || quotation?.status === "ACCEPTED");
 
   const handleDelete = async () => {
     try {
@@ -161,39 +142,12 @@ export default function QuotationView() {
     try {
       const res = await duplicateQuotation(id).unwrap();
       const newId = res?.data?.id;
-      notify("success", { message: "Quotation duplicated" });
+      notify("success", { message: "Duplicated as a new draft" });
       if (newId) navigate(`${base}/${newId}/edit`);
       else navigate(base);
     } catch (err) {
       notify("error", {
         message: "Failed to duplicate",
-        description: Helpers.errorHandler(err),
-      });
-    }
-  };
-
-  const runApproval = async (action) => {
-    try {
-      if (action === "approve") {
-        await approveQuotation({ id, notes: notesText || undefined }).unwrap();
-        notify("success", { message: "Quotation approved" });
-      } else if (action === "reject") {
-        await rejectQuotation({ id, notes: notesText || undefined }).unwrap();
-        notify("success", { message: "Quotation rejected" });
-      } else if (action === "submit") {
-        await submitForApproval({ id, notes: notesText || undefined }).unwrap();
-        notify("success", { message: "Submitted for approval" });
-      }
-      setNotesOpen(null);
-      setNotesText("");
-    } catch (err) {
-      const titles = {
-        approve: "Approve failed",
-        reject: "Reject failed",
-        submit: "Submit failed",
-      };
-      notify("error", {
-        message: titles[action] || "Action failed",
         description: Helpers.errorHandler(err),
       });
     }
@@ -281,43 +235,6 @@ export default function QuotationView() {
               issueDate={quotation.issueDate}
               customerName={quotation.customer?.companyName}
             />
-            {canSubmitApproval && (
-              <Button
-                icon={<SendOutlined />}
-                loading={submitting}
-                onClick={() => {
-                  setNotesText("");
-                  setNotesOpen("submit");
-                }}
-              >
-                Submit for approval
-              </Button>
-            )}
-            {canApproveAction && (
-              <>
-                <Button
-                  icon={<CheckOutlined />}
-                  loading={approving}
-                  onClick={() => {
-                    setNotesText("");
-                    setNotesOpen("approve");
-                  }}
-                >
-                  Approve
-                </Button>
-                <Button
-                  danger
-                  icon={<CloseOutlined />}
-                  loading={rejecting}
-                  onClick={() => {
-                    setNotesText("");
-                    setNotesOpen("reject");
-                  }}
-                >
-                  Reject
-                </Button>
-              </>
-            )}
             {canCreatePo && (
               <Button
                 icon={<ShoppingCartOutlined />}
@@ -337,13 +254,13 @@ export default function QuotationView() {
                 Edit
               </Button>
             )}
-            {canEdit && !showEdit && (
+            {showDuplicate && (
               <Button
                 icon={<CopyOutlined />}
                 loading={duplicating}
                 onClick={handleDuplicate}
               >
-                Duplicate
+                Duplicate as draft
               </Button>
             )}
             {canDelete && (
@@ -360,37 +277,6 @@ export default function QuotationView() {
         }
       >
         {contextHolder}
-
-        <Modal
-          title={
-            notesOpen === "approve"
-              ? "Approve quotation"
-              : notesOpen === "reject"
-                ? "Reject quotation"
-                : "Submit for approval"
-          }
-          open={Boolean(notesOpen)}
-          onCancel={() => setNotesOpen(null)}
-          onOk={() => runApproval(notesOpen)}
-          okText={
-            notesOpen === "approve"
-              ? "Approve"
-              : notesOpen === "reject"
-                ? "Reject"
-                : "Submit"
-          }
-          okButtonProps={{
-            danger: notesOpen === "reject",
-            loading: approving || rejecting || submitting,
-          }}
-        >
-          <Input.TextArea
-            rows={3}
-            placeholder="Optional notes"
-            value={notesText}
-            onChange={(e) => setNotesText(e.target.value)}
-          />
-        </Modal>
 
         <Modal
           title="Create purchase order from quotation"
@@ -561,9 +447,7 @@ export default function QuotationView() {
             <Text type="secondary">No line items</Text>
           ) : (
             (quotation.lineItems ?? []).map((item, idx) => {
-              const { product, description } = splitProductAndDescription(
-                item.description,
-              );
+              const skuHsn = combinedHsnSku(item);
               return (
                 <Card
                   key={item.id || idx}
@@ -572,16 +456,23 @@ export default function QuotationView() {
                   style={{ marginBottom: 8 }}
                   title={
                     <Space>
-                      <Text strong>{product || `Item ${idx + 1}`}</Text>
+                      <Text strong>{`Item ${idx + 1}`}</Text>
+                      {skuHsn ? <Tag>{skuHsn}</Tag> : null}
                       {gstEnabled && item.gstRate != null ? (
                         <Tag>{Number(item.gstRate)}% GST</Tag>
                       ) : null}
                     </Space>
                   }
                 >
-                  {description ? (
-                    <Text type="secondary" style={{ display: "block", marginBottom: 8 }}>
-                      {description}
+                  {item.description ? (
+                    <Text
+                      style={{
+                        display: "block",
+                        marginBottom: 8,
+                        whiteSpace: "pre-wrap",
+                      }}
+                    >
+                      {item.description}
                     </Text>
                   ) : null}
                   <Space wrap size="large">

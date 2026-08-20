@@ -14,6 +14,7 @@ import quotationRepository, {
 import type { IQuotation } from "./interface.mts";
 import workflowService from "./workflow.service.mts";
 import { computeQuotationTotals } from "./gst.mts";
+import { lineSkuHsn } from "./line-item-codes.mts";
 import quotationSettingsService from "./settings.service.mts";
 
 class QuotationDuplicateService {
@@ -51,9 +52,9 @@ class QuotationDuplicateService {
       source.lineItems.map((li) => ({
         lineType: "PRODUCT" as const,
         description: li.description,
-        sku: li.sku,
+        sku: lineSkuHsn(li),
         uom: li.uom,
-        hsnSac: li.hsnSac,
+        hsnSac: lineSkuHsn(li),
         quantity: li.quantity,
         unitPrice: li.unitPrice,
         discountPercent: li.discountPercent,
@@ -69,6 +70,13 @@ class QuotationDuplicateService {
       },
     );
 
+    const issueDate = new Date();
+    issueDate.setHours(0, 0, 0, 0);
+    const validUntil = new Date(issueDate);
+    validUntil.setDate(
+      validUntil.getDate() + (Number(settings.defaultValidityDays) || 30),
+    );
+
     const created = await prisma.$transaction(async (tx) => {
       const quoteNo = await generateQuoteNo(tx);
       return tx.quotation.create({
@@ -76,8 +84,8 @@ class QuotationDuplicateService {
           quoteNo,
           customerId: source.customerId,
           status: QuotationStatus.DRAFT,
-          issueDate: source.issueDate,
-          validUntil: source.validUntil,
+          issueDate,
+          validUntil,
           subtotal: totals.subtotal,
           discountTotal: totals.discountTotal,
           cgstAmount: totals.cgstAmount,
@@ -124,9 +132,9 @@ class QuotationDuplicateService {
               sortOrder: li.sortOrder,
               lineType: (li.lineType as "PRODUCT" | "CONFIG") || "PRODUCT",
               description: li.description,
-              sku: li.sku ?? null,
+              sku: lineSkuHsn(li),
               uom: li.uom ?? null,
-              hsnSac: li.hsnSac ?? null,
+              hsnSac: lineSkuHsn(li),
               quantity: li.quantity,
               unitPrice: li.unitPrice,
               discountPercent: li.discountPercent ?? 0,

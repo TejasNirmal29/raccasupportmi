@@ -12,6 +12,7 @@ import {
   Tag,
   Space,
   Spin,
+  Switch,
 } from "antd";
 import {
   PlusCircleOutlined,
@@ -87,6 +88,7 @@ export default function StockAdjustModal({
   const { branches, createBranchId, selectedBranchId, canViewAll } = useBranch();
   const watchedBranchId = Form.useWatch("branchId", form);
   const watchedQty = Form.useWatch("quantity", form);
+  const requireSerials = Form.useWatch("requireSerials", form) ?? true;
   const watchedSerials = Form.useWatch("serialText", form);
 
   const selectedId = watchedBranchId || createBranchId || undefined;
@@ -131,7 +133,8 @@ export default function StockAdjustModal({
     [branches, selectedId],
   );
 
-  const afterQty = branchQty + (countsMatch ? qtyNum : 0);
+  const afterQty =
+    branchQty + (requireSerials ? (countsMatch ? qtyNum : 0) : qtyNum);
   const beforeStatus = stockStatus(branchQty, reorderLevel);
   const afterStatus = stockStatus(afterQty, reorderLevel);
 
@@ -152,6 +155,20 @@ export default function StockAdjustModal({
     }
   }, [open, selectedBranchId, createBranchId, branches, form]);
 
+  useEffect(() => {
+    if (!open) return;
+    if (!requireSerials) {
+      form.setFieldsValue({ serialText: "" });
+    }
+  }, [open, requireSerials, form]);
+
+  useEffect(() => {
+    if (!open) return;
+    if (form.getFieldValue("requireSerials") === undefined) {
+      form.setFieldsValue({ requireSerials: true });
+    }
+  }, [open, form]);
+
   return (
     <Modal
       open={open}
@@ -164,7 +181,8 @@ export default function StockAdjustModal({
       okText="Add to branch"
       okButtonProps={{
         loading,
-        disabled: !selectedId || !countsMatch,
+        disabled:
+          !selectedId || (requireSerials ? !countsMatch : !(qtyNum > 0)),
         style: { background: "#16a34a", borderColor: "#16a34a" },
       }}
       onOk={onSubmit}
@@ -193,11 +211,28 @@ export default function StockAdjustModal({
         type="info"
         showIcon
         style={{ marginBottom: 14 }}
-        message="Serial numbers are required"
-        description="Enter quantity and serial numbers separately — both must match before you can add stock."
+        message={requireSerials ? "Serial numbers are required" : "Quantity-only add"}
+        description={
+          requireSerials
+            ? "Enter serial numbers and quantity. Quantity must equal the serial count."
+            : "Serial numbers are optional. Stock will increase by quantity only (no serial rows are created)."
+        }
       />
 
       <Form form={form} layout="vertical" style={{ marginTop: 4 }}>
+        <Form.Item
+          name="requireSerials"
+          label="Serial numbers required"
+          valuePropName="checked"
+          extra={
+            requireSerials
+              ? "You must enter exact quantity serial numbers."
+              : "Quantity-only add: stock increases by quantity without serial rows."
+          }
+        >
+          <Switch checkedChildren="Yes" unCheckedChildren="No" />
+        </Form.Item>
+
         <Form.Item
           name="branchId"
           label={
@@ -279,6 +314,7 @@ export default function StockAdjustModal({
             {
               validator: async (_, value) => {
                 const qty = Number(value) || 0;
+                if (!requireSerials) return;
                 const list = parseSerialLines(form.getFieldValue("serialText"));
                 if (!list.length || !qty) return;
                 const dups = duplicateSerials(list);
@@ -299,17 +335,19 @@ export default function StockAdjustModal({
             },
           ]}
           extra={
-            serialCount > 0
-              ? `Serials entered: ${serialCount}${
-                  dupes.length
-                    ? " — duplicates found"
-                    : countsMatch
-                      ? " — matches quantity"
-                      : qtyNum > 0
-                        ? " — does not match quantity"
-                        : ""
-                }`
-              : "Enter serial numbers below — count must match this quantity."
+            requireSerials
+              ? serialCount > 0
+                ? `Serials entered: ${serialCount}${
+                    dupes.length
+                      ? " — duplicates found"
+                      : countsMatch
+                        ? " — matches quantity"
+                        : qtyNum > 0
+                          ? " — does not match quantity"
+                          : ""
+                  }`
+                : "Enter serial numbers below — count must match this quantity."
+              : "Serial numbers are optional here. Quantity-only add is allowed."
           }
         >
           <InputNumber
@@ -322,55 +360,61 @@ export default function StockAdjustModal({
           />
         </Form.Item>
 
-        <Form.Item
-          name="serialText"
-          label="Serial numbers"
-          rules={[
-            { required: true, message: "Enter serial numbers" },
-            {
-              validator: async (_, value) => {
-                const list = parseSerialLines(value);
-                if (!list.length) {
-                  throw new Error("Enter at least one serial number");
-                }
-                const dups = duplicateSerials(list);
-                if (dups.length) {
-                  throw new Error(`Duplicate serial: ${dups[0]}`);
-                }
-                const qty = Number(form.getFieldValue("quantity")) || 0;
-                if (!qty) {
-                  throw new Error("Enter quantity first");
-                }
-                if (list.length !== qty) {
-                  if (qty > list.length) {
-                    const diff = qty - list.length;
+        {requireSerials ? (
+          <Form.Item
+            name="serialText"
+            label="Serial numbers"
+            rules={[
+              { required: true, message: "Enter serial numbers" },
+              {
+                validator: async (_, value) => {
+                  const list = parseSerialLines(value);
+                  if (!list.length) {
+                    throw new Error("Enter at least one serial number");
+                  }
+                  const dups = duplicateSerials(list);
+                  if (dups.length) {
+                    throw new Error(`Duplicate serial: ${dups[0]}`);
+                  }
+                  const qty = Number(form.getFieldValue("quantity")) || 0;
+                  if (!qty) {
+                    throw new Error("Enter quantity first");
+                  }
+                  if (list.length !== qty) {
+                    if (qty > list.length) {
+                      const diff = qty - list.length;
+                      throw new Error(
+                        `Add ${diff} more serial number${
+                          diff === 1 ? "" : "s"
+                        } (${list.length} entered, ${qty} required).`,
+                      );
+                    }
+                    const diff = list.length - qty;
                     throw new Error(
-                      `Add ${diff} more serial number${diff === 1 ? "" : "s"} (${list.length} entered, ${qty} required).`,
+                      `Remove ${diff} serial number${
+                        diff === 1 ? "" : "s"
+                      } or set quantity to ${list.length}.`,
                     );
                   }
-                  const diff = list.length - qty;
-                  throw new Error(
-                    `Remove ${diff} serial number${diff === 1 ? "" : "s"} or set quantity to ${list.length}.`,
-                  );
-                }
+                },
               },
-            },
-          ]}
-        >
-          <TextArea
-            rows={4}
-            placeholder={"One serial per line\ne.g.\nSN-1001\nSN-1002"}
-          />
-        </Form.Item>
+            ]}
+          >
+            <TextArea
+              rows={4}
+              placeholder={"One serial per line\ne.g.\nSN-1001\nSN-1002"}
+            />
+          </Form.Item>
+        ) : null}
 
-        {dupes.length > 0 ? (
+        {requireSerials && dupes.length > 0 ? (
           <Alert
             type="error"
             showIcon
             style={{ marginBottom: 14 }}
             message={`Duplicate serial: ${dupes[0]}`}
           />
-        ) : countMismatchMessage ? (
+        ) : requireSerials && countMismatchMessage ? (
           <Alert
             type="error"
             showIcon

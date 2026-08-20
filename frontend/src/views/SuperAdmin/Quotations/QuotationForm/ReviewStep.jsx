@@ -30,7 +30,7 @@ export default function ReviewStep({
   const billingCity = Form.useWatch("billingCity");
   const billingState = Form.useWatch("billingState");
 
-  const productCount = lineItems.filter((item) => item?.product?.trim()).length;
+  const productCount = lineItems.filter((item) => item?.description?.trim()).length;
 
   return (
     <Row gutter={[16, 16]}>

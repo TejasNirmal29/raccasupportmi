@@ -1,5 +1,6 @@
 // src/views/SuperAdmin/PurchaseOrders/purchaseOrderUtils.js
 import dayjs from "dayjs";
+import { storedUomOrNull } from "@constants/uom";
 
 export const PO_STATUS_COLORS = {
   DRAFT: "default",
@@ -60,10 +61,17 @@ export function computeLineTotal(qty, unitPrice, discountPercent, gstRate) {
   return Math.round((taxable + tax) * 100) / 100;
 }
 
+export const PO_LINE_LIMITS = {
+  description: 20000,
+  sku: 50,
+  uom: 20,
+  hsnSac: 20,
+};
+
 export const EMPTY_PO_LINE_ITEM = {
   description: undefined,
   sku: undefined,
-  uom: undefined,
+  uom: "Nos.",
   hsnSac: undefined,
   quantity: 1,
   unitPrice: undefined,
@@ -85,7 +93,7 @@ export function mapPoLineItemsPayload(lineItems) {
       lineType: "PRODUCT",
       description: item.description.trim(),
       sku: item.sku?.trim() || null,
-      uom: item.uom?.trim() || null,
+      uom: storedUomOrNull(item.uom),
       hsnSac: item.hsnSac?.trim() || null,
       quantity: Number(item.quantity),
       unitPrice: Number(item.unitPrice),

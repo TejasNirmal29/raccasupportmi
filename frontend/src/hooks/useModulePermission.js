@@ -215,6 +215,7 @@ export default function useModulePermission() {
   return {
     can,
     isSystemAdmin,
+    isSuperAdmin,
     isTechnician,
     selfScoped: Boolean(user?.selfScoped ?? isTechnician),
     grantsMap,

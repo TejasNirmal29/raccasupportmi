@@ -4,14 +4,13 @@ import {
   Input,
   InputNumber,
   Select,
-  AutoComplete,
   Row,
   Col,
   Button,
   Space,
   Switch,
 } from "antd";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import { PageLoading } from "@components/PageStates";
@@ -24,22 +23,12 @@ import {
   useUpdateInventoryItemMutation,
 } from "@redux/api/inventoryApi";
 import { inventoryBasePath } from "../inventoryPaths";
+import useModulePermission from "@hooks/useModulePermission";
+import UomSelect from "@components/UomSelect";
+import { isStoredUom, uomFieldRules } from "@constants/uom";
 
 const { TextArea } = Input;
 const BRAND = "var(--brand, #701a40)";
-
-const UNIT_OPTIONS = [
-  { value: "pcs" },
-  { value: "box" },
-  { value: "set" },
-  { value: "pair" },
-  { value: "kg" },
-  { value: "g" },
-  { value: "m" },
-  { value: "litre" },
-  { value: "roll" },
-  { value: "pack" },
-];
 
 export default function InventoryCreateEdit() {
   const { id } = useParams();
@@ -48,6 +37,7 @@ export default function InventoryCreateEdit() {
   const { pathname } = useLocation();
   const base = inventoryBasePath(pathname);
   const notify = useNotifier();
+  const { isTechnician } = useModulePermission();
   const [form] = Form.useForm();
 
   const { data: response, isLoading: loadingItem } = useGetInventoryItemQuery(
@@ -88,8 +78,7 @@ export default function InventoryCreateEdit() {
       const payload = {
         name: values.name?.trim(),
         sku: values.sku?.trim(),
-        unit:
-          typeof unitRaw === "string" ? unitRaw.trim() || null : unitRaw || null,
+        unit: isStoredUom(unitRaw) ? String(unitRaw).trim() : null,
         unitPrice: values.unitPrice ?? 0,
         reorderLevel: values.reorderLevel ?? null,
         productCategoryId: values.productCategoryId || null,
@@ -117,6 +106,10 @@ export default function InventoryCreateEdit() {
       });
     }
   };
+
+  if (isTechnician) {
+    return <Navigate to={base} replace />;
+  }
 
   if (isEdit && loadingItem) {
     return (
@@ -147,7 +140,7 @@ export default function InventoryCreateEdit() {
           form={form}
           layout="vertical"
           onFinish={onFinish}
-          initialValues={{ unitPrice: 0, isActive: true, unit: "pcs" }}
+          initialValues={{ unitPrice: 0, isActive: true, unit: "Nos." }}
         >
           <Row gutter={16}>
             <Col xs={24} md={12}>
@@ -171,18 +164,11 @@ export default function InventoryCreateEdit() {
             <Col xs={24} md={8}>
               <Form.Item
                 name="unit"
-                label="Unit"
-                extra="Unit of measure for stock counts (e.g. pcs, box, kg)"
+                label="UOM"
+                extra="How this item is counted (Nos., Mtr, Lot…)"
+                rules={uomFieldRules({ max: 20 })}
               >
-                <AutoComplete
-                  options={UNIT_OPTIONS}
-                  placeholder="pcs / box / kg"
-                  filterOption={(input, option) =>
-                    (option?.value ?? "")
-                      .toLowerCase()
-                      .includes(input.toLowerCase())
-                  }
-                />
+                <UomSelect placeholder="Nos." />
               </Form.Item>
             </Col>
             <Col xs={24} md={8}>

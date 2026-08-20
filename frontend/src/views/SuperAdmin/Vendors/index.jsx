@@ -27,7 +27,6 @@ import {
   EnvironmentOutlined,
   EditOutlined,
   DeleteOutlined,
-  EyeOutlined,
   MoreOutlined,
   StopOutlined,
   CheckCircleOutlined,
@@ -277,17 +276,11 @@ export default function VendorsList({ embedded = false }) {
       {
         title: "Actions",
         key: "actions",
-        width: 160,
+        width: 120,
         fixed: "right",
         align: "center",
         render: (_, row) => {
           const moreItems = [
-            {
-              key: "view",
-              icon: <EyeOutlined />,
-              label: "View details",
-              onClick: () => setViewVendor(row),
-            },
             {
               key: "edit",
               icon: <EditOutlined />,
@@ -326,15 +319,6 @@ export default function VendorsList({ embedded = false }) {
                   icon={<EditOutlined style={{ color: BRAND }} />}
                   aria-label="Edit vendor"
                   onClick={() => navigate(`/super-admin/vendors/edit/${row.id}`)}
-                />
-              </Tooltip>
-              <Tooltip title="View">
-                <Button
-                  type="text"
-                  size="small"
-                  icon={<EyeOutlined />}
-                  aria-label="View vendor"
-                  onClick={() => setViewVendor(row)}
                 />
               </Tooltip>
               {isSystemAdmin ? (
@@ -478,6 +462,10 @@ export default function VendorsList({ embedded = false }) {
               setPage(p);
               setLimit(l);
             }}
+            onRow={(row) => ({
+              onClick: () => setViewVendor(row),
+              style: { cursor: "pointer" },
+            })}
             locale={{
               emptyText: (
                 <Flex vertical align="center" gap={8} style={{ padding: 40 }}>
@@ -549,11 +537,17 @@ export default function VendorsList({ embedded = false }) {
               <Descriptions.Item label="Contact">
                 {viewVendor.contactName || "—"}
               </Descriptions.Item>
-              <Descriptions.Item label="Phone">
+              <Descriptions.Item label="Primary Contact No">
                 {viewVendor.phone || "—"}
               </Descriptions.Item>
-              <Descriptions.Item label="Email">
+              <Descriptions.Item label="Secondary Contact No">
+                {viewVendor.secondaryPhone || "—"}
+              </Descriptions.Item>
+              <Descriptions.Item label="Primary Email">
                 {viewVendor.email || "—"}
+              </Descriptions.Item>
+              <Descriptions.Item label="Secondary Email">
+                {viewVendor.secondaryEmail || "—"}
               </Descriptions.Item>
               <Descriptions.Item label="GST">
                 {viewVendor.gstNumber || "—"}
@@ -613,8 +607,10 @@ export default function VendorsList({ embedded = false }) {
         requiredFields={["Vendor Name", "Services", "Brands"]}
         optionalFields={[
           "Contact Person",
-          "Phone",
-          "Email",
+          "Primary Contact No",
+          "Secondary Contact No",
+          "Primary Email",
+          "Secondary Email",
           "GST Number",
           "City",
           "State",

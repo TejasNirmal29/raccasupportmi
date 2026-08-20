@@ -32,6 +32,8 @@ import {
 import { useSelector } from "react-redux";
 
 import { useNotifier } from "@components/NotificationProvider";
+import UomSelect from "@components/UomSelect";
+import { uomFieldRules } from "@constants/uom";
 import Helpers from "@helpers/common";
 import {
   useGetQuotationSettingsQuery,
@@ -605,9 +607,10 @@ export default function QuotationSettingsPage({ embedded = false }) {
             <Form.Item
               name="defaultUom"
               label="Default UOM"
-              rules={[{ required: true, whitespace: true, message: "Enter default UOM" }]}
+              extra="Used as the default on new quote lines"
+              rules={uomFieldRules({ required: true, max: 20 })}
             >
-              <Input placeholder="NOS" />
+              <UomSelect placeholder="Nos." />
             </Form.Item>
           </Col>
           <Col xs={24} md={12}>

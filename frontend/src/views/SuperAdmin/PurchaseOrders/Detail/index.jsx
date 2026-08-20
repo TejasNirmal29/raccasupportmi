@@ -199,7 +199,10 @@ export default function PurchaseOrderDetail() {
   const canReceive =
     canEditModule &&
     !po.receivedAt &&
-    (po.status === "SENT" || po.status === "ACCEPTED");
+    (po.status === "SENT" || po.status === "ACCEPTED") &&
+    (po.lineItems ?? []).some(
+      (line) => line.sku?.trim() || line.hsnSac?.trim(),
+    );
 
   return (
     <AppLayout>
@@ -332,27 +335,64 @@ export default function PurchaseOrderDetail() {
             <Descriptions.Item label="Vendor">{po.vendor?.name || "—"}</Descriptions.Item>
             <Descriptions.Item label="Issue Date">{formatPoDate(po.issueDate)}</Descriptions.Item>
             <Descriptions.Item label="Valid Until">{formatPoDate(po.validUntil)}</Descriptions.Item>
-            <Descriptions.Item label="Place of Supply">{po.placeOfSupply || "—"}</Descriptions.Item>
             <Descriptions.Item label="Source Quotation">
               {po.sourceQuotation?.quoteNo || "—"}
             </Descriptions.Item>
             <Descriptions.Item label="Interstate">
               {po.isInterState ? "Yes (IGST)" : "No (CGST + SGST)"}
             </Descriptions.Item>
-            <Descriptions.Item label="Company Address" span={3}>
-              <Paragraph style={{ marginBottom: 0 }}>
-                {[
-                  po.billingCompanyName,
-                  po.billingContactName,
-                  po.billingPhone,
-                  po.billingAddress,
-                  po.billingCity,
-                  po.billingState,
-                  po.billingPincode,
-                  po.billingGstNumber ? `GSTIN: ${po.billingGstNumber}` : null,
-                ]
+            {Number(po.cgstAmount) > 0 ? (
+              <Descriptions.Item label="CGST">
+                {formatPoCurrency(po.cgstAmount)}
+              </Descriptions.Item>
+            ) : null}
+            {Number(po.sgstAmount) > 0 ? (
+              <Descriptions.Item label="SGST">
+                {formatPoCurrency(po.sgstAmount)}
+              </Descriptions.Item>
+            ) : null}
+            {Number(po.igstAmount) > 0 ? (
+              <Descriptions.Item label="IGST">
+                {formatPoCurrency(po.igstAmount)}
+              </Descriptions.Item>
+            ) : null}
+            <Descriptions.Item label="Tax Total">
+              {formatPoCurrency(po.taxTotal)}
+            </Descriptions.Item>
+            <Descriptions.Item label="Company Delivery Address" span={3}>
+              <div>
+                {po.billingCompanyName ? (
+                  <div>
+                    <Text strong>{po.billingCompanyName}</Text>
+                  </div>
+                ) : null}
+                {po.billingContactName ? <div>{po.billingContactName}</div> : null}
+                {po.billingPhone ? <div>Ph: {po.billingPhone}</div> : null}
+                {po.billingAddress ? (
+                  <div style={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+                    {po.billingAddress}
+                  </div>
+                ) : null}
+                {[po.billingCity, po.billingState, po.billingPincode]
                   .filter(Boolean)
-                  .join(", ") || "—"}
+                  .join(", ") ? (
+                  <div>
+                    {[po.billingCity, po.billingState, po.billingPincode]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </div>
+                ) : null}
+                {po.billingGstNumber ? <div>GSTIN: {po.billingGstNumber}</div> : null}
+                {!po.billingCompanyName &&
+                !po.billingAddress &&
+                !po.billingCity ? (
+                  <span>—</span>
+                ) : null}
+              </div>
+            </Descriptions.Item>
+            <Descriptions.Item label="Terms & Conditions" span={3}>
+              <Paragraph style={{ marginBottom: 0, whiteSpace: "pre-wrap" }}>
+                {po.terms || "—"}
               </Paragraph>
             </Descriptions.Item>
             <Descriptions.Item label="Notes" span={3}>
@@ -369,7 +409,11 @@ export default function PurchaseOrderDetail() {
             pagination={false}
             scroll={{ x: 800 }}
             columns={[
-              { title: "Description", dataIndex: "description" },
+              { title: "Description", dataIndex: "description", render: (text) => (
+                <span style={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+                  {text || "—"}
+                </span>
+              ) },
               { title: "HSN/SAC", dataIndex: "hsnSac", width: 100 },
               { title: "Qty", dataIndex: "quantity", width: 80 },
               { title: "UOM", dataIndex: "uom", width: 80 },

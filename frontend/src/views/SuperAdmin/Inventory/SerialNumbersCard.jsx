@@ -1,7 +1,10 @@
 // src/views/SuperAdmin/Inventory/SerialNumbersCard.jsx
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
+  Alert,
   Card,
+  Empty,
+  Input,
   Table,
   Button,
   Space,
@@ -9,10 +12,16 @@ import {
   Typography,
   Modal,
   Form,
-  Input,
+  Tag,
   Tooltip,
+  Flex,
 } from "antd";
-import { DeleteOutlined, EditOutlined, TagsOutlined } from "@ant-design/icons";
+import {
+  DeleteOutlined,
+  EditOutlined,
+  SearchOutlined,
+  TagsOutlined,
+} from "@ant-design/icons";
 import dayjs from "dayjs";
 import {
   useListInventorySerialsQuery,
@@ -23,7 +32,6 @@ import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import { SERIAL_STATUS_COLORS } from "./inventoryUtils";
 import StatusTag from "@components/StatusTag";
-import { useSelector } from "react-redux";
 import { useBranch } from "@contexts/BranchContext";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 
@@ -34,10 +42,8 @@ export default function InventorySerialNumbersCard({
   listBranchId: listBranchIdProp,
 }) {
   const notify = useNotifier();
-  const user = useSelector((s) => s.auth?.user);
-  const isSystemAdmin = Boolean(user?.isSystemAdmin);
-  const { can } = useModulePermission();
-  const canEdit = can(MODULE.INVENTORY, "edit");
+  const { can, isSystemAdmin, isSuperAdmin, isTechnician } = useModulePermission();
+  const canEdit = can(MODULE.INVENTORY, "edit") && isSuperAdmin && !isTechnician;
   const { branches } = useBranch();
   const { data: response, isFetching } = useListInventorySerialsQuery(
     { id: itemId, branchId: listBranchIdProp },
@@ -47,11 +53,26 @@ export default function InventorySerialNumbersCard({
   const [updateSerial, { isLoading: saving }] =
     useUpdateInventorySerialMutation();
   const [editRow, setEditRow] = useState(null);
+  const [search, setSearch] = useState("");
   const [form] = Form.useForm();
 
   const serials = response?.data ?? [];
   const inStockCount = serials.filter((s) => s.status === "IN_STOCK").length;
   const soldCount = serials.filter((s) => s.status === "SOLD").length;
+  const retiredCount = serials.filter((s) => s.status === "RETIRED").length;
+  const canRetireAny = isSystemAdmin || isTechnician;
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return serials;
+    return serials.filter((row) => {
+      const branchName =
+        branches.find((b) => b.id === row.branchId)?.name || row.branchId || "";
+      return [row.serialNumber, row.status, branchName, row.customer?.companyName]
+        .filter(Boolean)
+        .some((part) => String(part).toLowerCase().includes(q));
+    });
+  }, [serials, search, branches]);
 
   const openEdit = (row) => {
     setEditRow(row);
@@ -72,7 +93,7 @@ export default function InventorySerialNumbersCard({
     } catch (err) {
       if (err?.errorFields) return;
       notify("error", {
-        message: "Failed to update serial",
+        message: "Could not update serial",
         description: Helpers.errorHandler(err),
       });
     }
@@ -81,10 +102,10 @@ export default function InventorySerialNumbersCard({
   const handleDelete = async (serialId) => {
     try {
       await deleteSerial({ id: itemId, serialId }).unwrap();
-      notify("success", { message: "Serial number retired" });
+      notify("success", { message: "Serial number deleted from stock" });
     } catch (err) {
       notify("error", {
-        message: "Failed to retire serial",
+        message: "Could not delete serial",
         description: Helpers.errorHandler(err),
       });
     }
@@ -93,31 +114,63 @@ export default function InventorySerialNumbersCard({
   return (
     <Card
       title={
-        <Space>
-          <TagsOutlined /> Serial numbers ({inStockCount} in stock
-          {soldCount > 0 ? ` · ${soldCount} sold` : ""})
-        </Space>
+        <Flex align="center" gap={8} wrap="wrap">
+          <TagsOutlined style={{ color: "#701a40" }} />
+          <span>Serial numbers</span>
+          <Tag color="green">{inStockCount} in stock</Tag>
+          {soldCount > 0 && <Tag>{soldCount} sold</Tag>}
+          {retiredCount > 0 && <Tag>{retiredCount} retired</Tag>}
+        </Flex>
       }
       bordered={false}
       style={{ borderRadius: 12, marginTop: 16 }}
       extra={
-        <Text type="secondary" style={{ fontSize: 12 }}>
-          Add serials via Add stock
-        </Text>
+        serials.length > 0 ? (
+          <Input
+            allowClear
+            size="small"
+            placeholder="Search serial, branch, customer"
+            prefix={<SearchOutlined style={{ color: "#9ca3af" }} />}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            style={{ width: 240 }}
+          />
+        ) : null
       }
     >
+      {isTechnician && (
+        <Alert
+          type="info"
+          showIcon
+          style={{ marginBottom: 12, borderRadius: 8 }}
+          message="You can delete in-stock serials"
+          description="Sold serials stay on the record. Item name, SKU, and pricing cannot be edited from here."
+        />
+      )}
+
       <Table
         size="small"
         rowKey="id"
         loading={isFetching}
-        dataSource={serials}
-        pagination={serials.length > 10 ? { pageSize: 10 } : false}
-        locale={{ emptyText: "No serial numbers yet — use Add stock" }}
+        dataSource={filtered}
+        pagination={filtered.length > 10 ? { pageSize: 10, showSizeChanger: false } : false}
+        locale={{
+          emptyText: (
+            <Empty
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+              description={
+                search
+                  ? "No serials match your search"
+                  : "No serial numbers yet. Add stock to register serials."
+              }
+            />
+          ),
+        }}
         columns={[
           {
             title: "Serial No",
             dataIndex: "serialNumber",
-            render: (v) => <Text copyable>{v}</Text>,
+            render: (v) => <Text copyable={{ text: v }}>{v}</Text>,
           },
           {
             title: "Status",
@@ -162,28 +215,39 @@ export default function InventorySerialNumbersCard({
           {
             title: "Actions",
             key: "actions",
-            width: 90,
+            width: canRetireAny ? 148 : 90,
             render: (_, row) => {
               const canFix = canEdit && row.status === "IN_STOCK";
-              const canRetire = isSystemAdmin && row.status === "IN_STOCK";
-              if (!canFix && !canRetire) return "—";
+              const canRetire = canRetireAny && row.status === "IN_STOCK";
+              if (!canFix && !canRetire) {
+                return (
+                  <Text type="secondary" style={{ fontSize: 12 }}>
+                    —
+                  </Text>
+                );
+              }
               return (
-                <Space size={0}>
+                <Space size={4}>
                   {canFix ? (
-                    <Tooltip title="Edit serial">
+                    <Tooltip title="Correct a mistyped serial">
                       <Button
                         type="text"
                         size="small"
                         icon={<EditOutlined />}
                         aria-label="Edit serial number"
                         onClick={() => openEdit(row)}
-                      />
+                      >
+                        Edit
+                      </Button>
                     </Tooltip>
                   ) : null}
                   {canRetire ? (
                     <Popconfirm
-                      title="Retire this serial number?"
-                      description="Branch stock will decrease by 1 if this serial is in stock."
+                      title={`Delete ${row.serialNumber}?`}
+                      description="This removes 1 unit from branch stock. This cannot be undone."
+                      okText="Delete"
+                      okButtonProps={{ danger: true }}
+                      cancelText="Keep"
                       onConfirm={() => handleDelete(row.id)}
                     >
                       <Button
@@ -191,8 +255,10 @@ export default function InventorySerialNumbersCard({
                         danger
                         size="small"
                         icon={<DeleteOutlined />}
-                        aria-label="Retire serial number"
-                      />
+                        aria-label="Delete serial number"
+                      >
+                        Delete
+                      </Button>
                     </Popconfirm>
                   ) : null}
                 </Space>
@@ -204,7 +270,7 @@ export default function InventorySerialNumbersCard({
 
       <Modal
         open={Boolean(editRow)}
-        title="Edit serial number"
+        title="Correct serial number"
         okText="Save"
         okButtonProps={{ loading: saving }}
         onOk={handleEdit}
@@ -218,6 +284,7 @@ export default function InventorySerialNumbersCard({
           <Form.Item
             name="serialNumber"
             label="Serial number"
+            extra="Use this only to fix a typing mistake. To take a unit out of stock, use Delete."
             rules={[
               { required: true, message: "Enter the serial number" },
               { max: 120, message: "Maximum 120 characters" },

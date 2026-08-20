@@ -14,6 +14,7 @@ import type { QuotationPdfContext, QuotationLineItemDto } from "./interface.mts"
 import { formatQuotationCurrency, pdfCurrencyLabel } from "./export-currency.mts";
 import { formatQuotationStatusLabel, QUOTATION_EXPORT_SECTIONS } from "./export-sections.mts";
 import { productDescriptionForPdf } from "./line-item-warranty.mts";
+import { DEFAULT_LINE_UOM, lineSkuHsn } from "./line-item-codes.mts";
 import type { AddressCardData } from "./pdf/types.mts";
 import { isGstEnabled } from "./gst-enabled.mts";
 
@@ -158,9 +159,9 @@ export function buildQuoteMetaCells(
 export type BankDetailRow = { label: string; value: string };
 
 const INVOICE_HEADERS_WITH_GST = [
-  "Sl",
+  "Sr.No",
   "Description of Goods",
-  "HSN/SAC",
+  "SKU/HSN",
   "Qty",
   "Rate",
   "per",
@@ -170,9 +171,9 @@ const INVOICE_HEADERS_WITH_GST = [
 ] as const;
 
 const INVOICE_HEADERS_NO_GST = [
-  "Sl",
+  "Sr.No",
   "Description of Goods",
-  "HSN/SAC",
+  "SKU/HSN",
   "Qty",
   "Rate",
   "per",
@@ -191,15 +192,16 @@ export const INVOICE_TABLE_HEADERS = INVOICE_HEADERS_WITH_GST;
 export function buildInvoiceTableRowValues(
   item: QuotationLineItemDto,
   index: number,
-  defaultUom = "NOS",
+  defaultUom = DEFAULT_LINE_UOM,
   maxDetailLines = 4,
   gstEnabled = true,
+  descriptionOverride?: string,
 ): string[] {
   const gstRate = Number(item.gstRate) || 0;
   const base = [
     String(index + 1),
-    productDescriptionForPdf(item, maxDetailLines),
-    item.hsnSac?.trim() || "—",
+    descriptionOverride ?? productDescriptionForPdf(item, maxDetailLines),
+    lineSkuHsn(item) || "—",
     formatTableNumber(item.quantity),
     formatQuotationCurrency(item.unitPrice),
     item.uom?.trim() || defaultUom,

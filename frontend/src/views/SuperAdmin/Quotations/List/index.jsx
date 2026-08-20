@@ -32,6 +32,7 @@ import {
   useGetQuotationSettingsQuery,
 } from "@redux/api/quotationApi";
 import { useNotifier } from "@components/NotificationProvider";
+import Helpers from "@helpers/common";
 import QuotationLayout from "../QuotationLayout";
 import QuotationExportButtons from "../QuotationExportButtons";
 import {
@@ -144,7 +145,7 @@ export default function QuotationList() {
   const handleDuplicate = async (id) => {
     try {
       const res = await duplicateQuotation(id).unwrap();
-      notify("success", { message: "Quotation duplicated" });
+      notify("success", { message: "Duplicated as a new draft" });
       navigate(`${base}/${res.data.id}/edit`);
     } catch {
       notify("error", { message: "Failed to duplicate" });
@@ -162,12 +163,76 @@ export default function QuotationList() {
   };
 
   const handleBulkSent = async () => {
+    if (!selectedRowKeys.length) return;
+    const draftIds = rows
+      .filter(
+        (row) =>
+          selectedRowKeys.includes(row.id) &&
+          row.status === "DRAFT" &&
+          canEditQuotationRecord(row),
+      )
+      .map((row) => row.id);
+    if (!draftIds.length) {
+      notify("error", {
+        message: "Could not mark as Sent",
+        description: "Select Draft quotations only.",
+      });
+      return;
+    }
     try {
-      await bulkStatus({ ids: selectedRowKeys, status: "SENT" }).unwrap();
+      const res = await bulkStatus({
+        ids: draftIds,
+        status: "SENT",
+      }).unwrap();
+      const updated = res?.data?.updated ?? 0;
+      const failed = res?.data?.failed ?? 0;
       setSelectedRowKeys([]);
+      if (updated < 1) {
+        notify("error", {
+          message: "Could not mark as Sent",
+          description:
+            "Only Draft quotations with line items can be marked Sent.",
+        });
+        return;
+      }
+      notify("success", {
+        message:
+          updated === 1
+            ? "Status updated to SENT"
+            : `${updated} quotations updated to SENT`,
+        description:
+          failed > 0
+            ? `${failed} quotation(s) could not be updated.`
+            : draftIds.length < selectedRowKeys.length
+              ? "Non-draft selections were skipped."
+              : undefined,
+      });
+    } catch (err) {
+      notify("error", {
+        message: "Bulk status update failed",
+        description: Helpers.errorHandler(err),
+      });
+    }
+  };
+
+  const handleMarkSent = async (id) => {
+    try {
+      const res = await bulkStatus({ ids: [id], status: "SENT" }).unwrap();
+      const updated = res?.data?.updated ?? 0;
+      if (updated < 1) {
+        notify("error", {
+          message: "Could not mark as Sent",
+          description:
+            "Only Draft quotations with line items can be marked Sent. Quotes with pending approval are skipped.",
+        });
+        return;
+      }
       notify("success", { message: "Status updated to SENT" });
-    } catch {
-      notify("error", { message: "Bulk status update failed" });
+    } catch (err) {
+      notify("error", {
+        message: "Failed to mark as Sent",
+        description: Helpers.errorHandler(err),
+      });
     }
   };
 
@@ -270,21 +335,28 @@ export default function QuotationList() {
               label: "Edit",
               onClick: () => navigate(`${base}/${row.id}/edit`),
             },
+          ]
+        : []),
+      ...(perms.canEdit &&
+      row.status === "DRAFT" &&
+      canEditQuotationRecord(row)
+        ? [
+            {
+              key: "sent",
+              label: "Mark as Sent",
+              onClick: () => handleMarkSent(row.id),
+            },
+          ]
+        : []),
+      ...(perms.canCreate
+        ? [
             {
               key: "dup",
-              label: "Duplicate",
+              label: "Duplicate as draft",
               onClick: () => handleDuplicate(row.id),
             },
           ]
-        : perms.canEdit
-          ? [
-              {
-                key: "dup",
-                label: "Duplicate",
-                onClick: () => handleDuplicate(row.id),
-              },
-            ]
-          : []),
+        : []),
       ...(canDelete
         ? [
             { type: "divider" },
@@ -420,7 +492,7 @@ export default function QuotationList() {
     },
     {
       title: "Actions",
-      key: "actions",
+      key: "action",
       width: 200,
       fixed: "right",
       render: (_, row) => (
@@ -475,7 +547,12 @@ export default function QuotationList() {
             {selectedRowKeys.length > 0 && (
               <Space>
                 {perms.canEdit && (
-                  <Button onClick={handleBulkSent}>Mark Sent</Button>
+                  <Popconfirm
+                    title={`Mark ${selectedRowKeys.length} quotation(s) as Sent?`}
+                    onConfirm={handleBulkSent}
+                  >
+                    <Button>Mark Sent ({selectedRowKeys.length})</Button>
+                  </Popconfirm>
                 )}
                 {canDelete && (
                   <Popconfirm
@@ -563,7 +640,18 @@ export default function QuotationList() {
             }}
             onChange={handleTableChange}
             onRow={(record) => ({
-              onClick: () => navigate(`${base}/${record.id}`),
+              onClick: (event) => {
+                const target = event?.target;
+                if (
+                  typeof target?.closest === "function" &&
+                  target.closest(
+                    ".ant-checkbox-wrapper, .ant-table-selection-column, .ant-dropdown-trigger, button, a",
+                  )
+                ) {
+                  return;
+                }
+                navigate(`${base}/${record.id}`);
+              },
               style: { cursor: "pointer" },
             })}
           />

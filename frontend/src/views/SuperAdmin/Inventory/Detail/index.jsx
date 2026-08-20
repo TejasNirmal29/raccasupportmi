@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import {
+  Alert,
   Descriptions,
   Button,
   Modal,
@@ -56,7 +57,7 @@ export default function InventoryDetail() {
   const base = inventoryBasePath(pathname);
   const notify = useNotifier();
   const [modal, contextHolder] = Modal.useModal();
-  const { can, isSystemAdmin } = useModulePermission();
+  const { can, isSystemAdmin, isSuperAdmin, isTechnician } = useModulePermission();
   const {
     branchQueryParam,
     createBranchId,
@@ -130,7 +131,8 @@ export default function InventoryDetail() {
   const canAdjust =
     Boolean(createBranchId || branches.length) &&
     can(MODULE.INVENTORY, "edit");
-  const canEditItem = can(MODULE.INVENTORY, "edit");
+  const canEditItem = can(MODULE.INVENTORY, "edit") && isSuperAdmin && !isTechnician;
+  const canDeleteItem = isSystemAdmin && !isTechnician;
 
   const handleDelete = async () => {
     try {
@@ -148,7 +150,7 @@ export default function InventoryDetail() {
   const confirmDelete = () => {
     modal.confirm({
       title: "Delete inventory item?",
-      content: `Delete ${item?.name ?? "this item"}? Only a system admin can do this. History is kept.`,
+      content: `Delete ${item?.name ?? "this item"}? Only Super Admin can delete inventory items. History is kept.`,
       okText: "Delete",
       okButtonProps: { danger: true },
       onOk: handleDelete,
@@ -160,6 +162,7 @@ export default function InventoryDetail() {
     stockForm.setFieldsValue({
       branchId: createBranchId || undefined,
       quantity: 1,
+      requireSerials: true,
       serialText: "",
       reason: undefined,
     });
@@ -169,19 +172,23 @@ export default function InventoryDetail() {
   const submitAdd = async () => {
     try {
       const values = await stockForm.validateFields();
-      const serialNumbers = parseSerialLines(values.serialText);
+      const serialNumbers = values.requireSerials
+        ? parseSerialLines(values.serialText)
+        : undefined;
       const branchName =
         branches.find((b) => b.id === values.branchId)?.name || "branch";
       await addStock({
         id,
         branchId: values.branchId,
         quantity: values.quantity,
-        serialNumbers,
+        ...(values.requireSerials ? { serialNumbers } : {}),
         reason: values.reason || null,
       }).unwrap();
       notify("success", {
         message: "Stock added",
-        description: `+${values.quantity} serial(s) added to ${branchName}`,
+        description: values.requireSerials
+          ? `+${values.quantity} serial(s) added to ${branchName}`
+          : `+${values.quantity} quantity added to ${branchName}`,
       });
       setAddOpen(false);
     } catch (err) {
@@ -302,7 +309,7 @@ export default function InventoryDetail() {
                 Edit
               </Button>
             )}
-            {isSystemAdmin && (
+            {canDeleteItem && (
               <Button
                 danger
                 icon={<DeleteOutlined />}
@@ -317,6 +324,15 @@ export default function InventoryDetail() {
         }
       >
         {contextHolder}
+        {isTechnician && (
+          <Alert
+            type="info"
+            showIcon
+            style={{ marginBottom: 16, borderRadius: 8 }}
+            message="View-only catalog"
+            description="You can add stock, take stock out, and delete in-stock serial numbers. Item details (name, SKU, price) cannot be changed."
+          />
+        )}
         <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
           <Col xs={24} sm={12} md={8}>
             <Card size="small">
@@ -361,11 +377,28 @@ export default function InventoryDetail() {
                 prefix={<AppstoreOutlined />}
               />
               <Text type="secondary" style={{ fontSize: 12 }}>
-                {soldSerials.length > 0
-                  ? `${soldSerials.length} sold · ${serials.length} total on record`
-                  : serials.length > inStockSerials.length
-                    ? `${serials.length} total on record`
-                    : "Matches branch stock qty"}
+                {(() => {
+                  const qtyOnly = Math.max(
+                    0,
+                    Number(totalStock ?? 0) - inStockSerials.length,
+                  );
+                  if (inStockSerials.length === 0 && Number(totalStock) > 0) {
+                    return "Quantity-only stock — no serial numbers";
+                  }
+                  if (qtyOnly > 0 && inStockSerials.length > 0) {
+                    return `${inStockSerials.length} serialized · ${qtyOnly} without serials`;
+                  }
+                  if (soldSerials.length > 0) {
+                    return `${soldSerials.length} sold · ${serials.length} total on record`;
+                  }
+                  if (serials.length > inStockSerials.length) {
+                    return `${serials.length} total on record`;
+                  }
+                  if (Number(totalStock) === 0) {
+                    return "No units in stock";
+                  }
+                  return "Matches branch stock qty";
+                })()}
               </Text>
             </Card>
           </Col>
@@ -393,8 +426,8 @@ export default function InventoryDetail() {
           >
             {branchStocks.length === 0 ? (
               <Text type="secondary">
-                No stock recorded at any branch yet. Use Add stock with serial
-                numbers to put quantity into a branch.
+                No stock recorded at any branch yet. Use Add stock to put
+                quantity into a branch.
               </Text>
             ) : (
               <Table
@@ -465,9 +498,14 @@ export default function InventoryDetail() {
         onClose={() => setOutOpen(false)}
         itemId={id}
         itemName={item.name}
+        itemUnit={item.unit}
+        reorderLevel={item.reorderLevel}
         hasProductCategory={Boolean(
           item.productCategoryId || item.productCategory?.id,
         )}
+        fallbackQty={
+          scopedToBranch ? (item.branchQuantity ?? 0) : (totalStock ?? 0)
+        }
       />
     </AppLayout>
   );

@@ -30,6 +30,7 @@ import PageShell from "@layouts/PageShell";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import Constant from "@constants";
+import { storedUomOrNull } from "@constants/uom";
 import useQuotationPermissions from "@hooks/useQuotationPermissions";
 import useQuotationBasePath from "@hooks/useQuotationBasePath";
 import { useBranch } from "@contexts/BranchContext";
@@ -41,8 +42,6 @@ import {
   useGetQuotationSettingsQuery,
 } from "@redux/api/quotationApi";
 import {
-  joinProductAndDescription,
-  splitProductAndDescription,
   quotationToAddressFormValues,
   parseDefaultWarrantyMonths,
   previewQuoteTotals,
@@ -54,10 +53,13 @@ import {
   buildFromSignOffDefaults,
   isQuotationEditable,
   hasPendingQuotationApproval,
+  combinedHsnSku,
 } from "../quotationUtils";
 import { getGstStateName } from "../gstStateCodes";
 import { QuotationModuleShell, Q } from "../design";
-import QuotationAddressSection from "./QuotationAddressSection";
+import QuotationAddressSection, {
+  applyCustomerBillingToForm,
+} from "./QuotationAddressSection";
 import FormSection from "./FormSection";
 import LineItemRow, { EMPTY_LINE_ITEM } from "./LineItemRow";
 import QuotationDetailsSection from "./QuotationDetailsSection";
@@ -106,7 +108,8 @@ function parseWizardStep(raw) {
 
 function isFilledLineItem(item) {
   return Boolean(
-    item?.product?.trim() &&
+    item?.description?.trim() &&
+      item?.hsnSac?.trim() &&
       item.quantity != null &&
       item.unitPrice != null,
   );
@@ -115,22 +118,24 @@ function isFilledLineItem(item) {
 function mapLineItemsPayload(values, gstEnabled = true) {
   return (values.lineItems ?? [])
     .filter(isFilledLineItem)
-    .map((item, index) => ({
-      sortOrder: index,
-      lineType: "PRODUCT",
-      description: joinProductAndDescription(item.product, item.specifications),
-      sku: item.sku?.trim() || null,
-      uom: item.uom?.trim() || null,
-      hsnSac: item.hsnSac?.trim() || null,
-      quantity: item.quantity,
-      unitPrice: item.unitPrice,
-      discountPercent: item.discountPercent ?? 0,
-      // GST off: never send a rate — backend also zeros tax.
-      gstRate: gstEnabled ? Number(item.gstRate) || 0 : 0,
-      warrantyMonths:
-        item.warrantyMonths != null ? Number(item.warrantyMonths) : null,
-      warrantyNotes: item.warrantyNotes?.trim() || null,
-    }));
+    .map((item, index) => {
+      const skuHsn = item.hsnSac?.trim() || null;
+      return {
+        sortOrder: index,
+        lineType: "PRODUCT",
+        description: item.description.trim(),
+        sku: null,
+        uom: storedUomOrNull(item.uom),
+        hsnSac: skuHsn,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+        discountPercent: item.discountPercent ?? 0,
+        gstRate: gstEnabled ? Number(item.gstRate) || 0 : 0,
+        warrantyMonths:
+          item.warrantyMonths != null ? Number(item.warrantyMonths) : null,
+        warrantyNotes: null,
+      };
+    });
 }
 
 function buildQuotationPayload(
@@ -197,6 +202,7 @@ export default function QuotationForm() {
   const formShellRef = useRef(null);
   const savingRef = useRef(false);
   const hydratedIdRef = useRef(null);
+  const appliedCustomerBillingRef = useRef(null);
 
   // Create flow must always start at step 0 (ignore ?step= deep links).
   const currentStep = isEdit
@@ -233,10 +239,7 @@ export default function QuotationForm() {
   const hasPendingApproval = hasPendingQuotationApproval(quotation);
   const quoteLocked =
     isEdit &&
-    Boolean(
-      (quotation?.status && !isQuotationEditable(quotation.status)) ||
-        hasPendingApproval,
-    );
+    Boolean(quotation?.status && !isQuotationEditable(quotation.status));
   const canSaveUnlocked = canSave && !quoteLocked;
   const { data: settingsRes } = useGetQuotationSettingsQuery();
   const settings = settingsRes?.data;
@@ -300,16 +303,12 @@ export default function QuotationForm() {
     const mappedLines =
       quotation.lineItems?.length > 0
         ? quotation.lineItems.map((item) => {
-            const { product, description } = splitProductAndDescription(
-              item.description,
-            );
             return {
               lineType: "PRODUCT",
-              product,
-              specifications: description,
-              sku: item.sku ?? "",
+              description: item.description ?? "",
+              sku: "",
               uom: item.uom ?? defaultUom,
-              hsnSac: item.hsnSac ?? "",
+              hsnSac: combinedHsnSku(item),
               quantity: Number(item.quantity),
               unitPrice: Number(item.unitPrice),
               discountPercent: Number(item.discountPercent),
@@ -318,7 +317,6 @@ export default function QuotationForm() {
                 item.warrantyMonths != null
                   ? Number(item.warrantyMonths)
                   : null,
-              warrantyNotes: item.warrantyNotes ?? "",
             };
           })
         : [{ ...EMPTY_LINE_ITEM, uom: defaultUom, gstRate: defaultGstRate }];
@@ -344,6 +342,24 @@ export default function QuotationForm() {
       lineItems: mappedLines,
     });
   }, [quotation, form, defaultUom]);
+
+  useEffect(() => {
+    if (!selectedCustomer?.id) return;
+
+    // Opening an existing quote: keep saved billing, don't overwrite from customer.
+    if (
+      isEdit &&
+      quotation?.customerId === selectedCustomer.id &&
+      appliedCustomerBillingRef.current == null
+    ) {
+      appliedCustomerBillingRef.current = selectedCustomer.id;
+      return;
+    }
+
+    if (appliedCustomerBillingRef.current === selectedCustomer.id) return;
+    appliedCustomerBillingRef.current = selectedCustomer.id;
+    applyCustomerBillingToForm(form, selectedCustomer);
+  }, [selectedCustomer, isEdit, quotation?.customerId, form]);
 
   useEffect(() => {
     if (isEdit || !settings) return;
@@ -447,8 +463,8 @@ export default function QuotationForm() {
           notify("error", {
             message: "Add at least one product",
             description: gstEnabled
-              ? "Complete product name, quantity, price, and GST."
-              : "Complete product name, quantity, and price.",
+              ? "Complete description, SKU/HSN, quantity, price, and GST."
+              : "Complete description, SKU/HSN, quantity, and price.",
           });
           if (currentStep !== 1) setWizardStep(1);
           return;
@@ -589,11 +605,7 @@ export default function QuotationForm() {
               type="info"
               showIcon
               style={{ marginBottom: 16 }}
-              message={
-                hasPendingApproval
-                  ? "This quotation has a pending approval and cannot be edited until it is approved or rejected."
-                  : `This quotation is ${quotation.status} and cannot be edited. Duplicate it to create a new draft.`
-              }
+              message={`This quotation is ${quotation.status} and cannot be edited. Duplicate it to create a new draft.`}
               action={
                 <Button
                   size="small"
@@ -602,6 +614,14 @@ export default function QuotationForm() {
                   View quotation
                 </Button>
               }
+            />
+          )}
+          {isEdit && !quoteLocked && hasPendingApproval && (
+            <Alert
+              type="warning"
+              showIcon
+              style={{ marginBottom: 16 }}
+              message="This quotation had a pending approval request. Saving will clear it so you can continue editing."
             />
           )}
           {isEdit &&

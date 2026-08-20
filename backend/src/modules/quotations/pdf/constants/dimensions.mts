@@ -20,8 +20,8 @@ export const TABLE_ROW_MIN_HEIGHT = 15;
 
 /** Column shares with GST % column (sums to 1). */
 export const INVOICE_TABLE_COL_RATIO_GST = {
-  sl: 0.04,
-  description: 0.33,
+  sl: 0.07,
+  description: 0.30,
   hsn: 0.09,
   qty: 0.055,
   rate: 0.1,
@@ -33,8 +33,8 @@ export const INVOICE_TABLE_COL_RATIO_GST = {
 
 /** Column shares without GST (sums to 1). */
 export const INVOICE_TABLE_COL_RATIO_NO_GST = {
-  sl: 0.045,
-  description: 0.38,
+  sl: 0.07,
+  description: 0.355,
   hsn: 0.1,
   qty: 0.065,
   rate: 0.115,

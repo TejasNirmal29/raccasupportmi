@@ -74,7 +74,9 @@ export interface IPurchaseOrder {
     code: string | null;
     contactName?: string | null;
     phone?: string | null;
+    secondaryPhone?: string | null;
     email?: string | null;
+    secondaryEmail?: string | null;
     gstNumber?: string | null;
     address?: string | null;
     city?: string | null;
@@ -114,7 +116,9 @@ export interface IVendor {
   code: string | null;
   contactName: string | null;
   phone: string | null;
+  secondaryPhone: string | null;
   email: string | null;
+  secondaryEmail: string | null;
   gstNumber: string | null;
   address: string | null;
   city: string | null;

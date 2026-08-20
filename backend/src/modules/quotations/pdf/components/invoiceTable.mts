@@ -64,17 +64,52 @@ function resolveTableDensity(itemCount: number): TableDensity {
   };
 }
 
+export type InvoiceTableOptions = {
+  /** Override truncated description lines (PO uses a high value so long text wraps). */
+  maxDetailLines?: number;
+  /** Override the HSN/SKU column header (PO has no SKU). */
+  hsnHeader?: string;
+  /** Use the stored description as-is (PO lines are free text, not quote title + specs). */
+  preserveDescription?: boolean;
+};
+
+function tableRowValues(
+  item: QuotationPdfContext["quotation"]["lineItems"][number],
+  index: number,
+  uom: string,
+  maxDetailLines: number,
+  gstEnabled: boolean,
+  options?: InvoiceTableOptions,
+) {
+  return buildInvoiceTableRowValues(
+    item,
+    index,
+    uom,
+    maxDetailLines,
+    gstEnabled,
+    options?.preserveDescription
+      ? item.description?.trim() || "—"
+      : undefined,
+  );
+}
+
 function resolveDefaultUom(
   quotation: QuotationPdfContext["quotation"],
   defaultUom?: string,
 ): string {
   if (defaultUom?.trim()) return defaultUom.trim();
   const fromItem = quotation.lineItems.find((li) => li.uom?.trim())?.uom?.trim();
-  return fromItem || "NOS";
+  return fromItem || "Nos.";
 }
 
-function buildCols(pageW: number, gstEnabled: boolean): TableCol[] {
-  const headers = getInvoiceTableHeaders(gstEnabled);
+function buildCols(
+  pageW: number,
+  gstEnabled: boolean,
+  options?: InvoiceTableOptions,
+): TableCol[] {
+  const headers = getInvoiceTableHeaders(gstEnabled).map((text) =>
+    text === "SKU/HSN" && options?.hsnHeader ? options.hsnHeader : text,
+  );
   const ratios = gstEnabled
     ? INVOICE_TABLE_COL_RATIO_GST
     : INVOICE_TABLE_COL_RATIO_NO_GST;
@@ -153,9 +188,11 @@ function drawRow(
     const textY = options.header || !isDesc ? y + pad : y + pad;
     doc.text(col.text || "", x + pad, textY, {
       width: col.width - pad * 2,
+      height: Math.max(rowH - pad * 2, fontSize),
       align: col.align ?? "left",
       lineBreak: true,
       lineGap: density.lineGap,
+      ellipsis: true,
     });
     doc.rect(x, y, col.width, rowH).strokeColor(COLORS.border).lineWidth(STROKE.table).stroke();
     x += col.width;
@@ -218,22 +255,18 @@ export function measureInvoiceTableHeight(
   quotation: QuotationPdfContext["quotation"],
   defaultUom?: string,
   gstEnabled = true,
+  options?: InvoiceTableOptions,
 ): number {
-  const cols = buildCols(pageW, gstEnabled);
+  const cols = buildCols(pageW, gstEnabled, options);
   const uom = resolveDefaultUom(quotation, defaultUom);
   const density = resolveTableDensity(quotation.lineItems.length);
+  const maxDetailLines = options?.maxDetailLines ?? density.maxDetailLines;
   let total = density.rowMin;
 
   quotation.lineItems.forEach((item, index) => {
     const rowCols = valuesToRowCols(
       cols,
-      buildInvoiceTableRowValues(
-        item,
-        index,
-        uom,
-        density.maxDetailLines,
-        gstEnabled,
-      ),
+      tableRowValues(item, index, uom, maxDetailLines, gstEnabled, options),
     );
     total += measureRowHeight(doc, rowCols, FONTS.regular, density.bodySize, density);
   });
@@ -252,10 +285,12 @@ export function drawInvoiceTable(
   redrawPageTop: RedrawPageTop,
   defaultUom?: string,
   gstEnabled = true,
+  options?: InvoiceTableOptions,
 ): number {
-  const cols = buildCols(pageW, gstEnabled);
+  const cols = buildCols(pageW, gstEnabled, options);
   const uom = resolveDefaultUom(quotation, defaultUom);
   const density = resolveTableDensity(quotation.lineItems.length);
+  const maxDetailLines = options?.maxDetailLines ?? density.maxDetailLines;
   const summaries = buildInvoiceSummaryRows(quotation, gstEnabled);
   const summaryBlockH = summaries.length * Math.max(density.rowMin, 16);
 
@@ -269,21 +304,18 @@ export function drawInvoiceTable(
   const headerH = measureRowHeight(doc, cols, FONTS.bold, density.headerSize, density);
   const firstItem = quotation.lineItems[0];
   const firstRowH = firstItem
-    ? measureRowHeight(
-        doc,
-        valuesToRowCols(
-          cols,
-          buildInvoiceTableRowValues(
-            firstItem,
-            0,
-            uom,
-            density.maxDetailLines,
-            gstEnabled,
+    ? Math.min(
+        measureRowHeight(
+          doc,
+          valuesToRowCols(
+            cols,
+            tableRowValues(firstItem, 0, uom, maxDetailLines, gstEnabled, options),
           ),
+          FONTS.regular,
+          density.bodySize,
+          density,
         ),
-        FONTS.regular,
-        density.bodySize,
-        density,
+        80,
       )
     : 0;
   // Start in the remaining space whenever the header and first complete row fit.
@@ -293,20 +325,16 @@ export function drawInvoiceTable(
   quotation.lineItems.forEach((item, index) => {
     const rowCols = valuesToRowCols(
       cols,
-      buildInvoiceTableRowValues(
-        item,
-        index,
-        uom,
-        density.maxDetailLines,
-        gstEnabled,
-      ),
+      tableRowValues(item, index, uom, maxDetailLines, gstEnabled, options),
     );
-    const rowH = measureRowHeight(doc, rowCols, FONTS.regular, density.bodySize, density);
+    let rowH = measureRowHeight(doc, rowCols, FONTS.regular, density.bodySize, density);
     if (y + rowH > contentBottom(doc)) {
       doc.addPage();
       y = redrawPageTop();
       drawHeader();
     }
+    const maxFit = Math.max(contentBottom(doc) - y, density.rowMin);
+    rowH = Math.min(rowH, maxFit);
 
     y = drawRow(doc, y, rowCols, density, {
       fill: index % 2 === 1 ? COLORS.tableStripe : COLORS.white,

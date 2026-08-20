@@ -62,7 +62,7 @@ const lineItemSchema = z.object({
   description: z.string().trim().min(1).max(10000),
   sku: optionalText(50),
   uom: optionalText(20),
-  hsnSac: optionalText(20),
+  hsnSac: optionalText(80),
   quantity: decimalField("Quantity", 0.01),
   unitPrice: decimalField("Unit price"),
   discountPercent: decimalField("Discount percent").max(100).default(0),

@@ -144,7 +144,7 @@ function mapSettings(row: any): IQuotationSettings {
     ...row,
     bankAccounts,
     defaultValidityDays: row.defaultValidityDays ?? 30,
-    defaultUom: row.defaultUom ?? "NOS",
+    defaultUom: row.defaultUom ?? "Nos.",
     defaultCurrency: row.defaultCurrency ?? "INR",
     defaultGstRate: dec(row.defaultGstRate),
     gstEnabled: row.gstEnabled ?? true,
@@ -168,7 +168,7 @@ class QuotationSettingsService {
     const created = await prisma.quotationSettings.create({
       data: {
         id: "default",
-        defaultUom: "NOS",
+        defaultUom: "Nos.",
         defaultValidityDays: 30,
         defaultCurrency: "INR",
         defaultTerms: DEFAULT_QUOTATION_TERMS,
@@ -195,7 +195,7 @@ class QuotationSettingsService {
       }
     }
     if (dto.defaultUom !== undefined) {
-      data.defaultUom = dto.defaultUom ?? "NOS";
+      data.defaultUom = dto.defaultUom ?? "Nos.";
     }
     if (dto.pdfTemplate === null) delete data.pdfTemplate;
     if (dto.excelTemplate === null) delete data.excelTemplate;

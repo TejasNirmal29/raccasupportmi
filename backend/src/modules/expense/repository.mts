@@ -371,18 +371,16 @@ function buildWhere(filters: ExpenseFilters): Prisma.ExpenseReportWhereInput {
     ...(filters.approvalTakenFromType && {
       approvalTakenFromType: filters.approvalTakenFromType,
     }),
-    ...(filters.submittedByUserId && {
-      submittedByUserId: filters.submittedByUserId,
-    }),
-    ...(filters.submittedByTechId && {
-      submittedByTechId: filters.submittedByTechId,
-    }),
-    ...(filters.submitterType === "USER" && {
-      submittedByUserId: { not: null },
-    }),
-    ...(filters.submitterType === "TECHNICIAN" && {
-      submittedByTechId: { not: null },
-    }),
+    ...(filters.submittedByUserId
+      ? { submittedByUserId: filters.submittedByUserId }
+      : filters.submitterType === "USER"
+        ? { submittedByUserId: { not: null } }
+        : {}),
+    ...(filters.submittedByTechId
+      ? { submittedByTechId: filters.submittedByTechId }
+      : filters.submitterType === "TECHNICIAN"
+        ? { submittedByTechId: { not: null } }
+        : {}),
     ...(filters.dateFrom || filters.dateTo
       ? {
           spentAt: {

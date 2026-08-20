@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import {
   Form,
   Input,
@@ -31,10 +31,14 @@ import {
 } from "@redux/api/purchaseOrderApi";
 import { useGetQuotationSettingsQuery } from "@redux/api/quotationApi";
 import VendorSelect from "../VendorSelect";
+import UomSelect from "@components/UomSelect";
+import { uomFieldRules } from "@constants/uom";
+import { getGstStateName } from "../../Quotations/gstStateCodes";
 import {
   computeLineTaxable,
   computeLineTotal,
   EMPTY_PO_LINE_ITEM,
+  PO_LINE_LIMITS,
   mapPoLineItemsPayload,
   formatPoCurrency,
   toPoDatePayload,
@@ -90,9 +94,10 @@ export default function PurchaseOrderCreateEdit() {
   const po = response?.data;
   const poLocked = isEdit && po?.status && !isPoEditable(po.status);
   const lineItems = Form.useWatch("lineItems", form) ?? [];
-  const { data: settingsRes } = useGetQuotationSettingsQuery(undefined, {
-    skip: isEdit,
-  });
+  const branchId = Form.useWatch("branchId", form);
+  const billingGstNumber = Form.useWatch("billingGstNumber", form);
+  const appliedBranchRef = useRef(null);
+  const { data: settingsRes } = useGetQuotationSettingsQuery();
   const settings = settingsRes?.data;
 
   useEffect(() => {
@@ -102,7 +107,6 @@ export default function PurchaseOrderCreateEdit() {
         branchId: po.branchId,
         issueDate: po.issueDate ? dayjs(po.issueDate) : undefined,
         validUntil: po.validUntil ? dayjs(po.validUntil) : undefined,
-        placeOfSupply: po.placeOfSupply,
         terms: po.terms,
         notes: po.notes,
         billingCompanyName: po.billingCompanyName,
@@ -129,22 +133,60 @@ export default function PurchaseOrderCreateEdit() {
     }
   }, [po, form]);
 
-  // Prefill company address from quotation settings on create
   useEffect(() => {
-    if (isEdit || !settings) return;
-    const current = form.getFieldValue("billingCompanyName");
-    if (current) return;
+    if (isEdit && !po) return;
+
+    if (!branchId) {
+      appliedBranchRef.current = null;
+      return;
+    }
+    const branch = branches.find((b) => b.id === branchId);
+    if (!branch) return;
+
+    // Keep saved delivery address when opening an existing PO.
+    if (isEdit && po?.branchId && appliedBranchRef.current == null) {
+      appliedBranchRef.current = po.branchId;
+      return;
+    }
+
+    const gstin = settings?.companyGstin?.trim() || "";
+    const companyName =
+      settings?.companyName?.trim() || branch.name || undefined;
+    const alreadyFilled = appliedBranchRef.current === branchId;
+    if (alreadyFilled) {
+      if (!isEdit) {
+        const patch = {};
+        if (companyName && !form.getFieldValue("billingCompanyName")) {
+          patch.billingCompanyName = companyName;
+        }
+        if (gstin && !form.getFieldValue("billingGstNumber")) {
+          patch.billingGstNumber = gstin;
+          patch.billingState = getGstStateName(gstin.slice(0, 2)) || undefined;
+        }
+        if (Object.keys(patch).length) form.setFieldsValue(patch);
+      }
+      return;
+    }
+
+    appliedBranchRef.current = branchId;
     form.setFieldsValue({
-      billingCompanyName: settings.companyName || undefined,
-      billingContactName: settings.signatoryName || undefined,
-      billingPhone: settings.companyPhone || undefined,
-      billingAddress: settings.companyAddress || undefined,
-      billingCity: settings.companyCity || undefined,
-      billingState: settings.companyState || undefined,
-      billingPincode: settings.companyPincode || undefined,
-      billingGstNumber: settings.companyGstin || undefined,
+      billingCompanyName: companyName,
+      billingPhone: branch.phone || undefined,
+      billingAddress: branch.address || undefined,
+      billingCity: branch.city || undefined,
+      billingState: getGstStateName(gstin.slice(0, 2)) || undefined,
+      billingPincode: undefined,
+      billingGstNumber: gstin || undefined,
     });
-  }, [isEdit, settings, form]);
+  }, [branchId, branches, form, isEdit, po, settings]);
+
+  useEffect(() => {
+    const gstin = String(billingGstNumber ?? "").trim();
+    const state = getGstStateName(gstin.slice(0, 2));
+    if (!state) return;
+    if (form.getFieldValue("billingState") === state) return;
+    form.setFieldValue("billingState", state);
+  }, [billingGstNumber, form]);
 
   // Restore draft + vendor selected after creating a vendor on another page
   useEffect(() => {
@@ -153,7 +195,9 @@ export default function PurchaseOrderCreateEdit() {
     const draftRaw = sessionStorage.getItem(PO_DRAFT_KEY);
     if (draftRaw) {
       try {
-        form.setFieldsValue(parsePoDraft(draftRaw));
+        const parsed = parsePoDraft(draftRaw);
+        form.setFieldsValue(parsed);
+        if (parsed.branchId) appliedBranchRef.current = parsed.branchId;
       } catch {
         /* ignore bad draft */
       }
@@ -203,13 +247,21 @@ export default function PurchaseOrderCreateEdit() {
   );
 
   const onFinish = async (values) => {
+    const lineItemsPayload = mapPoLineItemsPayload(values.lineItems);
+    if (!lineItemsPayload.length) {
+      notify("error", {
+        message: "Add at least one line item",
+        description: "Each line needs a description, quantity, and unit price.",
+      });
+      return;
+    }
+
     try {
       const payload = {
         vendorId: values.vendorId,
         branchId: values.branchId || createBranchId || undefined,
         issueDate: toPoDatePayload(values.issueDate),
         validUntil: toPoDatePayload(values.validUntil),
-        placeOfSupply: values.placeOfSupply?.trim() || null,
         terms: values.terms?.trim() || null,
         notes: values.notes?.trim() || null,
         billingCompanyName: values.billingCompanyName?.trim() || null,
@@ -220,7 +272,7 @@ export default function PurchaseOrderCreateEdit() {
         billingState: values.billingState?.trim() || null,
         billingPincode: values.billingPincode?.trim() || null,
         billingGstNumber: values.billingGstNumber?.trim() || null,
-        lineItems: mapPoLineItemsPayload(values.lineItems),
+        lineItems: lineItemsPayload,
       };
 
       if (isEdit) {
@@ -332,7 +384,7 @@ export default function PurchaseOrderCreateEdit() {
           initialValues={{
             issueDate: dayjs(),
             validUntil: dayjs().add(15, "day"),
-            branchId: createBranchId || undefined,
+            branchId: isEdit ? undefined : createBranchId || undefined,
             lineItems: [{ ...EMPTY_PO_LINE_ITEM }],
           }}
         >
@@ -361,15 +413,11 @@ export default function PurchaseOrderCreateEdit() {
                 <Form.Item
                   name="branchId"
                   label="Branch"
-                  rules={
-                    isEdit
-                      ? [{ required: true, message: "Branch is required" }]
-                      : undefined
-                  }
+                  extra="Company delivery address is filled from this branch"
+                  rules={[{ required: true, message: "Select a branch" }]}
                 >
                   <Select
-                    allowClear={!isEdit}
-                    placeholder="Default branch"
+                    placeholder="Select branch"
                     options={branches.map((b) => ({
                       value: b.id,
                       label: b.code ? `${b.name} (${b.code})` : b.name,
@@ -377,7 +425,7 @@ export default function PurchaseOrderCreateEdit() {
                   />
                 </Form.Item>
               </Col>
-              <Col xs={24} md={8}>
+              <Col xs={24} md={12}>
                 <Form.Item
                   name="issueDate"
                   label="Issue Date"
@@ -386,7 +434,7 @@ export default function PurchaseOrderCreateEdit() {
                   <DatePicker style={{ width: "100%" }} format="DD-MMM-YYYY" />
                 </Form.Item>
               </Col>
-              <Col xs={24} md={8}>
+              <Col xs={24} md={12}>
                 <Form.Item
                   name="validUntil"
                   label="Valid Until"
@@ -413,164 +461,233 @@ export default function PurchaseOrderCreateEdit() {
                   <DatePicker style={{ width: "100%" }} format="DD-MMM-YYYY" />
                 </Form.Item>
               </Col>
-              <Col xs={24} md={8}>
-                <Form.Item name="placeOfSupply" label="Place of Supply">
-                  <Input placeholder="State" />
-                </Form.Item>
-              </Col>
             </Row>
           </Card>
 
-          <Card title="Company Address" style={{ borderRadius: 12, marginBottom: 16 }}>
+          <Card
+            title="Company Delivery Address"
+            extra={
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                Auto-filled from the selected branch — you can edit
+              </Text>
+            }
+            style={{ borderRadius: 12, marginBottom: 16 }}
+          >
             <Row gutter={16}>
               <Col xs={24} md={12}>
                 <Form.Item name="billingCompanyName" label="Company Name">
-                  <Input />
+                  <Input placeholder="Company name" />
                 </Form.Item>
               </Col>
               <Col xs={24} md={12}>
-                <Form.Item name="billingContactName" label="Contact Name">
-                  <Input />
+                <Form.Item
+                  name="billingContactName"
+                  label="Contact Name"
+                  extra="Optional person at this branch"
+                >
+                  <Input placeholder="Optional" />
                 </Form.Item>
               </Col>
               <Col xs={24} md={12}>
                 <Form.Item name="billingPhone" label="Phone">
-                  <Input />
+                  <Input placeholder="Phone" />
                 </Form.Item>
               </Col>
               <Col xs={24} md={12}>
                 <Form.Item name="billingGstNumber" label="GST Number">
-                  <Input />
+                  <Input placeholder="GSTIN" maxLength={15} />
                 </Form.Item>
               </Col>
               <Col xs={24}>
                 <Form.Item name="billingAddress" label="Address">
-                  <TextArea rows={2} />
+                  <TextArea rows={2} placeholder="Delivery address" />
                 </Form.Item>
               </Col>
               <Col xs={24} md={8}>
                 <Form.Item name="billingCity" label="City">
-                  <Input />
+                  <Input placeholder="City" />
                 </Form.Item>
               </Col>
               <Col xs={24} md={8}>
                 <Form.Item name="billingState" label="State">
-                  <Input />
+                  <Input placeholder="State" />
                 </Form.Item>
               </Col>
               <Col xs={24} md={8}>
                 <Form.Item name="billingPincode" label="Pincode">
-                  <Input />
+                  <Input placeholder="PIN code" maxLength={12} />
                 </Form.Item>
               </Col>
             </Row>
           </Card>
 
           <Card title="Line Items" style={{ borderRadius: 12, marginBottom: 16 }}>
-            <Form.List name="lineItems">
-              {(fields, { add, remove }) => (
+            <Form.List
+              name="lineItems"
+              rules={[
+                {
+                  validator: async (_, items) => {
+                    const filled = (items ?? []).filter(
+                      (item) =>
+                        item?.description?.trim() &&
+                        item.quantity != null &&
+                        item.unitPrice != null,
+                    );
+                    if (filled.length < 1) {
+                      return Promise.reject(
+                        new Error("Add at least one line item"),
+                      );
+                    }
+                  },
+                },
+              ]}
+            >
+              {(fields, { add, remove }, { errors }) => (
                 <>
                   {fields.map((field, index) => (
-                    <Row gutter={8} key={field.key} align="middle" style={{ marginBottom: 8 }}>
-                      <Col xs={24} md={5}>
-                        <Form.Item
-                          name={[field.name, "description"]}
-                          label={index === 0 ? "Description" : undefined}
-                          rules={[{ required: true, message: "Required" }]}
-                          style={{ marginBottom: 8 }}
-                        >
-                          <Input placeholder="Item / service description" />
-                        </Form.Item>
-                      </Col>
-                      <Col xs={12} md={2}>
-                        <Form.Item
-                          name={[field.name, "sku"]}
-                          label={index === 0 ? "SKU" : undefined}
-                          style={{ marginBottom: 8 }}
-                        >
-                          <Input placeholder="SKU" />
-                        </Form.Item>
-                      </Col>
-                      <Col xs={12} md={2}>
-                        <Form.Item
-                          name={[field.name, "hsnSac"]}
-                          label={index === 0 ? "HSN/SAC" : undefined}
-                          style={{ marginBottom: 8 }}
-                        >
-                          <Input />
-                        </Form.Item>
-                      </Col>
-                      <Col xs={12} md={2}>
-                        <Form.Item
-                          name={[field.name, "quantity"]}
-                          label={index === 0 ? "Qty" : undefined}
-                          rules={[{ required: true, message: "Required" }]}
-                          style={{ marginBottom: 8 }}
-                        >
-                          <InputNumber min={0.01} style={{ width: "100%" }} />
-                        </Form.Item>
-                      </Col>
-                      <Col xs={12} md={2}>
-                        <Form.Item
-                          name={[field.name, "uom"]}
-                          label={index === 0 ? "UOM" : undefined}
-                          style={{ marginBottom: 8 }}
-                        >
-                          <Input placeholder="pcs" />
-                        </Form.Item>
-                      </Col>
-                      <Col xs={12} md={3}>
-                        <Form.Item
-                          name={[field.name, "unitPrice"]}
-                          label={index === 0 ? "Unit Price" : undefined}
-                          rules={[{ required: true, message: "Required" }]}
-                          style={{ marginBottom: 8 }}
-                        >
-                          <InputNumber min={0} style={{ width: "100%" }} />
-                        </Form.Item>
-                      </Col>
-                      <Col xs={12} md={2}>
-                        <Form.Item
-                          name={[field.name, "discountPercent"]}
-                          label={index === 0 ? "Disc %" : undefined}
-                          style={{ marginBottom: 8 }}
-                        >
-                          <InputNumber min={0} max={100} style={{ width: "100%" }} />
-                        </Form.Item>
-                      </Col>
-                      <Col xs={12} md={2}>
-                        <Form.Item
-                          name={[field.name, "gstRate"]}
-                          label={index === 0 ? "GST %" : undefined}
-                          style={{ marginBottom: 8 }}
-                        >
-                          <InputNumber min={0} max={100} style={{ width: "100%" }} />
-                        </Form.Item>
-                      </Col>
-                      <Col xs={20} md={3}>
-                        <Text strong style={{ fontSize: 13 }}>
-                          {formatPoCurrency(
-                            computeLineTotal(
-                              lineItems?.[index]?.quantity,
-                              lineItems?.[index]?.unitPrice,
-                              lineItems?.[index]?.discountPercent,
-                              lineItems?.[index]?.gstRate,
-                            ),
+                    <div
+                      key={field.key}
+                      style={{
+                        marginBottom: 12,
+                        padding: 12,
+                        border: "1px solid #f0f0f0",
+                        borderRadius: 8,
+                        background: "#fafafa",
+                      }}
+                    >
+                      <Row gutter={[8, 0]} align="top">
+                        <Col xs={24} md={22}>
+                          <Form.Item
+                            name={[field.name, "description"]}
+                            label={index === 0 ? "Description" : undefined}
+                            rules={[
+                              { required: true, whitespace: true, message: "Description is required" },
+                              {
+                                max: PO_LINE_LIMITS.description,
+                                message: `Max ${PO_LINE_LIMITS.description.toLocaleString()} characters`,
+                              },
+                            ]}
+                            style={{ marginBottom: 8 }}
+                          >
+                            <TextArea
+                              autoSize={{ minRows: 2, maxRows: 12 }}
+                              placeholder="Item / service description"
+                              maxLength={PO_LINE_LIMITS.description}
+                              showCount
+                            />
+                          </Form.Item>
+                        </Col>
+                        <Col xs={24} md={2} style={{ textAlign: "right" }}>
+                          {fields.length > 1 && (
+                            <Button
+                              type="text"
+                              danger
+                              icon={<DeleteOutlined />}
+                              aria-label="Remove line item"
+                              onClick={() => remove(field.name)}
+                              style={{ marginTop: index === 0 ? 30 : 0 }}
+                            />
                           )}
-                        </Text>
-                      </Col>
-                      <Col xs={4} md={1}>
-                        {fields.length > 1 && (
-                          <Button
-                            type="text"
-                            danger
-                            icon={<DeleteOutlined />}
-                            aria-label="Remove line item"
-                            onClick={() => remove(field.name)}
-                          />
-                        )}
-                      </Col>
-                    </Row>
+                        </Col>
+                      </Row>
+                      <Row gutter={8} align="middle">
+                        <Col xs={12} md={3}>
+                          <Form.Item
+                            name={[field.name, "sku"]}
+                            label={index === 0 ? "SKU" : undefined}
+                            rules={[{ max: PO_LINE_LIMITS.sku }]}
+                            style={{ marginBottom: 0 }}
+                            extra={
+                              index === 0
+                                ? "Needed to receive into inventory"
+                                : undefined
+                            }
+                          >
+                            <Input
+                              maxLength={PO_LINE_LIMITS.sku}
+                              placeholder="Inventory SKU"
+                            />
+                          </Form.Item>
+                        </Col>
+                        <Col xs={12} md={3}>
+                          <Form.Item
+                            name={[field.name, "hsnSac"]}
+                            label={index === 0 ? "HSN/SAC" : undefined}
+                            rules={[{ max: PO_LINE_LIMITS.hsnSac }]}
+                            style={{ marginBottom: 0 }}
+                          >
+                            <Input maxLength={PO_LINE_LIMITS.hsnSac} />
+                          </Form.Item>
+                        </Col>
+                        <Col xs={12} md={3}>
+                          <Form.Item
+                            name={[field.name, "quantity"]}
+                            label={index === 0 ? "Qty" : undefined}
+                            rules={[{ required: true, message: "Required" }]}
+                            style={{ marginBottom: 0 }}
+                          >
+                            <InputNumber min={0.01} style={{ width: "100%" }} />
+                          </Form.Item>
+                        </Col>
+                        <Col xs={12} md={3}>
+                          <Form.Item
+                            name={[field.name, "uom"]}
+                            label={index === 0 ? "UOM" : undefined}
+                            rules={uomFieldRules({ max: PO_LINE_LIMITS.uom })}
+                            style={{ marginBottom: 0 }}
+                          >
+                            <UomSelect placeholder="Nos." />
+                          </Form.Item>
+                        </Col>
+                        <Col xs={12} md={4}>
+                          <Form.Item
+                            name={[field.name, "unitPrice"]}
+                            label={index === 0 ? "Unit Price" : undefined}
+                            rules={[{ required: true, message: "Required" }]}
+                            style={{ marginBottom: 0 }}
+                          >
+                            <InputNumber min={0} style={{ width: "100%" }} />
+                          </Form.Item>
+                        </Col>
+                        <Col xs={12} md={3}>
+                          <Form.Item
+                            name={[field.name, "discountPercent"]}
+                            label={index === 0 ? "Disc %" : undefined}
+                            style={{ marginBottom: 0 }}
+                          >
+                            <InputNumber min={0} max={100} style={{ width: "100%" }} />
+                          </Form.Item>
+                        </Col>
+                        <Col xs={12} md={3}>
+                          <Form.Item
+                            name={[field.name, "gstRate"]}
+                            label={index === 0 ? "GST %" : undefined}
+                            style={{ marginBottom: 0 }}
+                          >
+                            <InputNumber min={0} max={100} style={{ width: "100%" }} />
+                          </Form.Item>
+                        </Col>
+                        <Col xs={24} md={3}>
+                          <div style={{ paddingTop: index === 0 ? 30 : 4 }}>
+                            <Text type="secondary" style={{ fontSize: 12 }}>
+                              Amount
+                            </Text>
+                            <div>
+                              <Text strong>
+                                {formatPoCurrency(
+                                  computeLineTotal(
+                                    lineItems?.[index]?.quantity,
+                                    lineItems?.[index]?.unitPrice,
+                                    lineItems?.[index]?.discountPercent,
+                                    lineItems?.[index]?.gstRate,
+                                  ),
+                                )}
+                              </Text>
+                            </div>
+                          </div>
+                        </Col>
+                      </Row>
+                    </div>
                   ))}
                   <Button
                     type="dashed"
@@ -580,6 +697,7 @@ export default function PurchaseOrderCreateEdit() {
                   >
                     Add Line Item
                   </Button>
+                  <Form.ErrorList errors={errors} />
                 </>
               )}
             </Form.List>

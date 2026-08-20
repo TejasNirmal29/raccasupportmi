@@ -429,6 +429,20 @@ class InventoryRepository {
     });
   }
 
+  async countInStockSerials(
+    inventoryItemId: string,
+    branchId: string,
+    tx: Prisma.TransactionClient = prisma,
+  ): Promise<number> {
+    return tx.inventoryItemSerial.count({
+      where: activeSerialWhere({
+        inventoryItemId,
+        branchId,
+        status: InventorySerialStatus.IN_STOCK,
+      }),
+    });
+  }
+
   async findSerialsByIds(
     serialIds: string[],
     includeDeleted = false,

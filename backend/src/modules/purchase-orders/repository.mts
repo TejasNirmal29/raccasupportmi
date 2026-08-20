@@ -22,7 +22,9 @@ const poVendorSelect = {
   code: true,
   contactName: true,
   phone: true,
+  secondaryPhone: true,
   email: true,
+  secondaryEmail: true,
   gstNumber: true,
   address: true,
   city: true,
@@ -36,7 +38,7 @@ const poVendorListSelect = {
 } satisfies Prisma.VendorSelect;
 const poBranchSelect = { id: true, name: true, code: true } satisfies Prisma.BranchSelect;
 
-/** Full graph for detail / mutations / PDF. */
+/** Full graph for detail, mutations, and PDF. */
 export const purchaseOrderInclude = {
   vendor: { select: poVendorSelect },
   branch: { select: poBranchSelect },
@@ -169,7 +171,9 @@ class VendorRepository {
           { code: { contains: q, mode: "insensitive" } },
           { contactName: { contains: q, mode: "insensitive" } },
           { phone: { contains: q, mode: "insensitive" } },
+          { secondaryPhone: { contains: q, mode: "insensitive" } },
           { email: { contains: q, mode: "insensitive" } },
+          { secondaryEmail: { contains: q, mode: "insensitive" } },
           { gstNumber: { contains: q, mode: "insensitive" } },
           ...(serviceBrandIds.length
             ? [{ id: { in: serviceBrandIds } }]
@@ -215,7 +219,9 @@ class VendorRepository {
     code?: string | null;
     contactName?: string | null;
     phone?: string | null;
+    secondaryPhone?: string | null;
     email?: string | null;
+    secondaryEmail?: string | null;
     gstNumber?: string | null;
     address?: string | null;
     city?: string | null;
@@ -230,7 +236,9 @@ class VendorRepository {
         code: data.code ?? null,
         contactName: data.contactName ?? null,
         phone: data.phone ?? null,
+        secondaryPhone: data.secondaryPhone ?? null,
         email: data.email ?? null,
+        secondaryEmail: data.secondaryEmail ?? null,
         gstNumber: data.gstNumber ?? null,
         address: data.address ?? null,
         city: data.city ?? null,
@@ -250,7 +258,9 @@ class VendorRepository {
       code: string | null;
       contactName: string | null;
       phone: string | null;
+      secondaryPhone: string | null;
       email: string | null;
+      secondaryEmail: string | null;
       gstNumber: string | null;
       address: string | null;
       city: string | null;

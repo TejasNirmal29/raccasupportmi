@@ -51,6 +51,8 @@ import {
   purchaseOrderPdfFilename,
 } from "./pdf/generatePurchaseOrderPDF.mts";
 import { settingsToOrgRecord } from "../quotations/quotation-letter-common.mts";
+import { lineSkuHsn } from "../quotations/line-item-codes.mts";
+import { resolveCompanyStateFromGstCode } from "../quotations/gst-state-codes.mts";
 import inventoryRepository from "../inventory/repository.mts";
 
 interface PoLineInput {
@@ -142,6 +144,37 @@ function resolveCompanyAddress(
   };
 }
 
+async function deliveryAddressFromBranch(
+  branchId: string,
+  dto: AddressInput,
+) {
+  const [branch, settings] = await Promise.all([
+    prisma.branch.findUnique({
+      where: { id: branchId },
+      select: { name: true, city: true, address: true, phone: true },
+    }),
+    quotationSettingsService.getOrCreate(),
+  ]);
+  const gstin = dto.billingGstNumber ?? settings.companyGstin ?? null;
+  const gstState = gstin
+    ? resolveCompanyStateFromGstCode(gstin.slice(0, 2))
+    : null;
+  return resolveCompanyAddress(
+    {
+      billingCompanyName:
+        dto.billingCompanyName ?? settings.companyName ?? branch?.name ?? null,
+      billingContactName: dto.billingContactName ?? null,
+      billingPhone: dto.billingPhone ?? branch?.phone ?? settings.companyPhone ?? null,
+      billingAddress: dto.billingAddress ?? branch?.address ?? null,
+      billingCity: dto.billingCity ?? branch?.city ?? null,
+      billingState: dto.billingState ?? gstState ?? settings.companyState ?? null,
+      billingPincode: dto.billingPincode ?? null,
+      billingGstNumber: gstin,
+    },
+    settings.companyName ?? branch?.name ?? null,
+  );
+}
+
 const lineItemCreateData = (line: QuotationTotals["lineItems"][number]) => ({
   sortOrder: line.sortOrder,
   lineType: (line.lineType ?? "PRODUCT") as "PRODUCT" | "CONFIG",
@@ -221,7 +254,7 @@ class PurchaseOrderService {
       placeOfSupply,
     });
 
-    const addresses = resolveCompanyAddress(dto, settings.companyName);
+    const addresses = await deliveryAddressFromBranch(branchId, dto);
 
     const po = await prisma.$transaction(async (tx) => {
       const poNo = await generatePurchaseOrderNo(tx);
@@ -318,19 +351,23 @@ class PurchaseOrderService {
       );
     }
 
-    const addresses = resolveCompanyAddress(
-      {
-        billingCompanyName: dto.billingCompanyName ?? existing.billingCompanyName,
-        billingContactName: dto.billingContactName ?? existing.billingContactName,
-        billingPhone: dto.billingPhone ?? existing.billingPhone,
-        billingAddress: dto.billingAddress ?? existing.billingAddress,
-        billingCity: dto.billingCity ?? existing.billingCity,
-        billingState: dto.billingState ?? existing.billingState,
-        billingPincode: dto.billingPincode ?? existing.billingPincode,
-        billingGstNumber: dto.billingGstNumber ?? existing.billingGstNumber,
-      },
-      existing.billingCompanyName,
-    );
+    const branchId = dto.branchId ?? existing.branchId;
+    const branchChanged = Boolean(dto.branchId && dto.branchId !== existing.branchId);
+    const addresses = branchChanged
+      ? await deliveryAddressFromBranch(branchId, dto)
+      : resolveCompanyAddress(
+          {
+            billingCompanyName: dto.billingCompanyName ?? existing.billingCompanyName,
+            billingContactName: dto.billingContactName ?? existing.billingContactName,
+            billingPhone: dto.billingPhone ?? existing.billingPhone,
+            billingAddress: dto.billingAddress ?? existing.billingAddress,
+            billingCity: dto.billingCity ?? existing.billingCity,
+            billingState: dto.billingState ?? existing.billingState,
+            billingPincode: dto.billingPincode ?? existing.billingPincode,
+            billingGstNumber: dto.billingGstNumber ?? existing.billingGstNumber,
+          },
+          existing.billingCompanyName,
+        );
 
     const replaceLines = Boolean(dto.lineItems?.length);
 
@@ -546,9 +583,12 @@ class PurchaseOrderService {
       },
     });
     if (!quotation) throw new AppError("Quotation not found", 404);
-    if (quotation.status !== QuotationStatus.ACCEPTED) {
+    if (
+      quotation.status !== QuotationStatus.SENT &&
+      quotation.status !== QuotationStatus.ACCEPTED
+    ) {
       throw new AppError(
-        "Only accepted quotations can be converted to a purchase order",
+        "Only sent or accepted quotations can be converted to a purchase order",
         400,
       );
     }
@@ -581,9 +621,9 @@ class PurchaseOrderService {
         sortOrder: l.sortOrder,
         lineType: "PRODUCT" as const,
         description: l.description,
-        sku: l.sku,
+        sku: l.sku?.trim() || null,
         uom: l.uom,
-        hsnSac: l.hsnSac,
+        hsnSac: lineSkuHsn(l),
         quantity: Number(l.quantity),
         unitPrice: Number(l.unitPrice),
         discountPercent: Number(l.discountPercent),
@@ -592,19 +632,7 @@ class PurchaseOrderService {
       { companyGstState, vendorGstNumber: vendor.gstNumber, placeOfSupply: vendorPlaceOfSupply },
     );
 
-    const companyAddress = resolveCompanyAddress(
-      {
-        billingCompanyName: settings.companyName ?? null,
-        billingContactName: settings.signatoryName ?? null,
-        billingPhone: settings.companyPhone ?? null,
-        billingAddress: settings.companyAddress ?? null,
-        billingCity: settings.companyCity ?? null,
-        billingState: settings.companyState ?? null,
-        billingPincode: settings.companyPincode ?? null,
-        billingGstNumber: settings.companyGstin ?? null,
-      },
-      settings.companyName,
-    );
+    const companyAddress = await deliveryAddressFromBranch(branchId, {});
 
     const po = await prisma.$transaction(async (tx) => {
       const existingPo = await tx.purchaseOrder.findFirst({
@@ -650,7 +678,13 @@ class PurchaseOrderService {
       });
 
       const converted = await tx.quotation.updateMany({
-        where: { id: quotation.id, status: QuotationStatus.ACCEPTED, isDeleted: false },
+        where: {
+          id: quotation.id,
+          status: {
+            in: [QuotationStatus.SENT, QuotationStatus.ACCEPTED],
+          },
+          isDeleted: false,
+        },
         data: { status: QuotationStatus.CONVERTED },
       });
       if (converted.count !== 1) {
@@ -863,11 +897,11 @@ class PurchaseOrderService {
         let sku = line.sku?.trim() || null;
         if (!sku && line.lineItemId) {
           const poLine = existing.lineItems.find((l) => l.id === line.lineItemId);
-          sku = poLine?.sku?.trim() || null;
+          sku = poLine?.sku?.trim() || poLine?.hsnSac?.trim() || null;
         }
         if (!sku) {
           throw new AppError(
-            "Each receive line needs a sku or a lineItemId with sku",
+            "Each receive line needs a sku (or a lineItemId with sku / HSN)",
             400,
           );
         }
@@ -875,7 +909,7 @@ class PurchaseOrderService {
       }
     } else {
       for (const line of existing.lineItems) {
-        const sku = line.sku?.trim();
+        const sku = line.sku?.trim() || line.hsnSac?.trim();
         if (!sku) continue;
         toReceive.push({ sku, quantity: line.quantity });
       }
@@ -883,7 +917,7 @@ class PurchaseOrderService {
 
     if (!toReceive.length) {
       throw new AppError(
-        "No receivable lines with SKU found on this purchase order",
+        "No receivable lines with SKU (or HSN matching inventory SKU) found on this purchase order",
         400,
       );
     }

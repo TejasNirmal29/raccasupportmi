@@ -99,7 +99,7 @@ export function resolveLetterContent(
   return {
     companyName: settings.companyName?.trim() || "Racca Infotech",
     introText: settings.introText?.trim() || DEFAULT_INTRO,
-    defaultUom: settings.defaultUom?.trim() || "NOS",
+    defaultUom: settings.defaultUom?.trim() || "Nos.",
   };
 }
 
@@ -198,8 +198,8 @@ export function buildPreviewQuotation(settings: IQuotationSettings): IQuotation 
         sortOrder: 0,
         lineType: "PRODUCT",
         description: "Sample product line item",
-        sku: "SKU-001",
-        uom: settings.defaultUom ?? "NOS",
+        sku: "8471",
+        uom: settings.defaultUom ?? "Nos.",
         hsnSac: "8471",
         quantity: 1,
         unitPrice: 10000,
@@ -211,7 +211,7 @@ export function buildPreviewQuotation(settings: IQuotationSettings): IQuotation 
         igst: 0,
         lineTotal: 11800,
         warrantyMonths: 12,
-        warrantyNotes: settings.defaultWarranty,
+        warrantyNotes: null,
       },
     ],
     createdAt: now,

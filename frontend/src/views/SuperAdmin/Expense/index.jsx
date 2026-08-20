@@ -1,4 +1,4 @@
-﻿// src/views/SuperAdmin/Expenses/AdminExpenseList.jsx
+// src/views/SuperAdmin/Expenses/AdminExpenseList.jsx
 import React, { useState, useMemo } from "react";
 import {
   Input,
@@ -36,7 +36,9 @@ import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 import {
   EXPENSE_STATUS_FILTER_OPTIONS,
   ExpenseStatusTag,
+  decodeAssigneeValue,
 } from "@constants/expenseWorkflow";
+import AssigneeSelect from "@components/ExpenseWorkflowPanel/AssigneeSelect";
 
 const { Text } = Typography;
 const { RangePicker } = DatePicker;
@@ -70,17 +72,32 @@ function ColumnFilterDropdown({
       <div style={{ marginBottom: 10 }}>
         {type === "date" ? (
           <RangePicker
+            size="small"
             value={selectedKeys[0]}
             onChange={(val) => setSelectedKeys(val ? [val] : [])}
-            style={{ width: 250 }}
+            style={{ width: 220 }}
+          />
+        ) : type === "person" ? (
+          <AssigneeSelect
+            allowClear
+            size="small"
+            value={selectedKeys[0]}
+            onChange={(val) => setSelectedKeys(val ? [val] : [])}
+            placeholder="Search name…"
+            style={{ width: 180 }}
+            getPopupContainer={(trigger) =>
+              trigger.closest(".ant-table-filter-dropdown") ||
+              trigger.parentElement
+            }
           />
         ) : (
           <Select
+            size="small"
             showSearch
             allowClear
             value={selectedKeys[0]}
             onChange={(val) => setSelectedKeys(val ? [val] : [])}
-            style={{ width: 200 }}
+            style={{ width: 160 }}
             options={options}
           />
         )}
@@ -134,8 +151,16 @@ export default function AdminExpenseList() {
   const [dateRange, setDateRange] = useState([]);
   const [statusFilter, setStatus] = useState(undefined);
   const [categoryFilter, setCategory] = useState(undefined);
-  const [submitterFilter, setSubmitter] = useState(undefined);
+  const [submittedByFilter, setSubmittedBy] = useState(undefined);
   const [pendingMyAction, setPendingMyAction] = useState(false);
+
+  const submittedByIds = useMemo(() => {
+    const decoded = decodeAssigneeValue(submittedByFilter);
+    if (!decoded) return {};
+    return decoded.assigneeType === "TECHNICIAN"
+      ? { submittedByTechId: decoded.assigneeId }
+      : { submittedByUserId: decoded.assigneeId };
+  }, [submittedByFilter]);
 
   const params = useMemo(
     () => ({
@@ -144,7 +169,7 @@ export default function AdminExpenseList() {
       search: debouncedSearch || undefined,
       status: statusFilter || undefined,
       category: categoryFilter,
-      submitterType: submitterFilter,
+      ...submittedByIds,
       dateFrom: dateRange?.[0]
         ? dayjs(dateRange[0]).startOf("day").toISOString()
         : undefined,
@@ -160,7 +185,7 @@ export default function AdminExpenseList() {
       debouncedSearch,
       statusFilter,
       categoryFilter,
-      submitterFilter,
+      submittedByIds,
       dateRange,
       branchQueryParam,
       pendingMyAction,
@@ -171,7 +196,7 @@ export default function AdminExpenseList() {
     search: debouncedSearch || undefined,
     status: statusFilter || undefined,
     category: categoryFilter,
-    submitterType: submitterFilter,
+    ...submittedByIds,
     dateFrom: dateRange?.[0]
       ? dayjs(dateRange[0]).startOf("day").toISOString()
       : undefined,
@@ -191,7 +216,7 @@ export default function AdminExpenseList() {
     setDateRange([]);
     setStatus(undefined);
     setCategory(undefined);
-    setSubmitter(undefined);
+    setSubmittedBy(undefined);
     setPendingMyAction(false);
     setPage(1);
   };
@@ -200,7 +225,7 @@ export default function AdminExpenseList() {
     dateRange.length ||
     statusFilter ||
     categoryFilter ||
-    submitterFilter ||
+    submittedByFilter ||
     pendingMyAction;
 
   const rows = response?.data?.data ?? [];
@@ -248,7 +273,11 @@ export default function AdminExpenseList() {
       {
         title: "Submitted By",
         dataIndex: "submittedByActorName",
+        key: "submittedBy",
         width: 160,
+        ...colFilter("person"),
+        filteredValue: submittedByFilter ? [submittedByFilter] : null,
+        onFilter: () => true,
         render: (name, row) => (
           <div>
             <Text strong style={{ fontSize: 13 }}>
@@ -377,7 +406,7 @@ export default function AdminExpenseList() {
         ),
       },
     ],
-    [navigate, statusFilter, categoryFilter, dateRange],
+    [navigate, statusFilter, categoryFilter, dateRange, submittedByFilter],
   );
 
   const handleTableChange = (
@@ -409,6 +438,9 @@ export default function AdminExpenseList() {
     }
     if (Object.prototype.hasOwnProperty.call(filters, "category")) {
       setCategory(filters.category?.[0] || undefined);
+    }
+    if (Object.prototype.hasOwnProperty.call(filters, "submittedBy")) {
+      setSubmittedBy(filters.submittedBy?.[0] || undefined);
     }
     setPage(1);
   };
@@ -459,53 +491,6 @@ export default function AdminExpenseList() {
               setSearch(e.target.value);
               setPage(1);
             }}
-          />
-          <Select
-            allowClear
-            placeholder="Status"
-            style={{ width: 200 }}
-            value={statusFilter}
-            onChange={(v) => {
-              setStatus(v);
-              setPage(1);
-            }}
-            options={EXPENSE_STATUS_FILTER_OPTIONS}
-          />
-          <Select
-            allowClear
-            placeholder="Category"
-            style={{ width: 180 }}
-            value={categoryFilter || undefined}
-            onChange={(v) => {
-              setCategory(v || undefined);
-              setPage(1);
-            }}
-            options={Object.entries(CATEGORY_MAP).map(([value, { label }]) => ({
-              label,
-              value,
-            }))}
-          />
-          <RangePicker
-            value={dateRange?.length ? dateRange : null}
-            onChange={(val) => {
-              setDateRange(val || []);
-              setPage(1);
-            }}
-            style={{ borderRadius: 8 }}
-          />
-          <Select
-            allowClear
-            placeholder="Submitter type"
-            style={{ width: 155 }}
-            value={submitterFilter}
-            onChange={(v) => {
-              setSubmitter(v);
-              setPage(1);
-            }}
-            options={[
-              { label: "Admin", value: "USER" },
-              { label: "Technician", value: "TECHNICIAN" },
-            ]}
           />
           <Checkbox
             checked={pendingMyAction}

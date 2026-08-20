@@ -37,9 +37,8 @@ export default function VendorEdit() {
     form.setFieldsValue(vendorFormValuesFromApi(vendor));
   }, [vendor, form]);
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (values) => {
     try {
-      const values = await form.validateFields();
       await updateVendor({ id, ...vendorPayloadFromValues(values) }).unwrap();
       notify("success", {
         message: "Vendor updated",
@@ -49,7 +48,6 @@ export default function VendorEdit() {
       });
       navigate("/super-admin/vendors");
     } catch (err) {
-      if (err?.errorFields) return;
       notify("error", {
         message: "Failed to update vendor",
         description: Helpers.errorHandler(err),
@@ -84,7 +82,7 @@ export default function VendorEdit() {
               loading={isSaving}
               disabled={isLoading || isError || !vendor}
               style={{ background: BRAND, borderColor: BRAND }}
-              onClick={handleSubmit}
+              onClick={() => form.submit()}
             >
               Save Changes
             </Button>
@@ -108,8 +106,14 @@ export default function VendorEdit() {
             {isLoading || !vendor ? (
               <Skeleton active paragraph={{ rows: 8 }} />
             ) : (
-              <Form form={form} layout="vertical" requiredMark="optional">
-                <VendorFormFields showActiveToggle />
+              <Form
+                form={form}
+                layout="vertical"
+                scrollToFirstError
+                validateTrigger="onBlur"
+                onFinish={handleSubmit}
+              >
+                <VendorFormFields showActiveToggle requirePrimaryContact={false} />
               </Form>
             )}
           </Card>

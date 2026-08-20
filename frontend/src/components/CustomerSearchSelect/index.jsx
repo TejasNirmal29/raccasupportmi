@@ -18,6 +18,7 @@ import {
 import { useDebounce } from "use-debounce";
 import {
   useSearchCustomersQuery,
+  useLazyGetCustomerQuery,
 } from "@redux/api/customerApi";
 
 const { Text } = Typography;
@@ -108,6 +109,14 @@ function CustomerOption({ customer, query }) {
                 {customer.city}
               </Text>
             )}
+            {customer.address && (
+              <Text
+                ellipsis
+                style={{ fontSize: 11, color: "#6b7280", maxWidth: 220 }}
+              >
+                {customer.address}
+              </Text>
+            )}
           </Flex>
         </div>
       </Flex>
@@ -162,6 +171,7 @@ export default function CustomerSearchSelect({
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedQ] = useDebounce(searchTerm, 400);
   const [selectedCustomer, setSelectedCustomer] = useState(initialCustomer);
+  const [fetchCustomer] = useLazyGetCustomerQuery();
 
   const shouldQuery = debouncedQ.length >= 2;
 
@@ -214,18 +224,34 @@ export default function CustomerSearchSelect({
     return Array.from(byId.values());
   }, [customers, selectedCustomer]);
 
-  const handleSelect = (id, opt) => {
-    const next = opt?.customer ?? null;
-    setSelectedCustomer(next);
-    onChange?.(id);
-    onSelect?.(id, next);
+  const resolveCustomer = async (id, opt) => {
+    const fallback =
+      opt?.customer ??
+      opt?.data?.customer ??
+      customers.find((c) => c.id === id) ??
+      selectedCustomer ??
+      null;
+    if (!id) return fallback;
+    try {
+      const res = await fetchCustomer(id).unwrap();
+      return res?.data ?? res ?? fallback;
+    } catch {
+      return fallback;
+    }
   };
 
-  const handleClear = () => {
-    setSearchTerm("");
-    setSelectedCustomer(null);
-    onChange?.(undefined);
-    onSelect?.(undefined, null);
+  const handleChange = async (id, opt) => {
+    if (!id) {
+      setSearchTerm("");
+      setSelectedCustomer(null);
+      onChange?.(undefined);
+      onSelect?.(undefined, null);
+      return;
+    }
+    onChange?.(id);
+    const next = await resolveCustomer(id, opt);
+    setSelectedCustomer(next);
+    onSelect?.(id, next);
   };
 
   return (
@@ -264,8 +290,7 @@ export default function CustomerSearchSelect({
       )}
       optionLabelProp="label"
       onSearch={setSearchTerm}
-      onSelect={handleSelect}
-      onClear={handleClear}
+      onChange={handleChange}
       loading={isFetching}
       dropdownStyle={{ padding: "4px 0" }}
       listHeight={360}

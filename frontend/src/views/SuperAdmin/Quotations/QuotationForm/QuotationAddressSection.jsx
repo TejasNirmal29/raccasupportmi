@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { Card, Checkbox, Col, Flex, Form, Input, Row, Tag, Typography } from "antd";
 import {
   billingValuesToShipping,
+  customerToBillingFormValues,
   QUOTATION_ADDRESS_LIMITS,
 } from "../quotationUtils";
 import { Q } from "../design/tokens";
@@ -363,16 +364,7 @@ export function applyCustomerBillingToForm(
   { keepShippingSync = true } = {},
 ) {
   if (!customer) return;
-  const billing = {
-    billingCompanyName: customer.companyName ?? "",
-    billingContactName: customer.pocName ?? "",
-    billingPhone: customer.pocPhone ?? "",
-    billingAddress: customer.address ?? "",
-    billingCity: customer.city ?? "",
-    billingState: customer.state ?? "",
-    billingPincode: customer.pincode ?? "",
-    billingGstNumber: customer.gstNumber ?? "",
-  };
+  const billing = customerToBillingFormValues(customer);
   const patch = { ...billing };
   const sameAsBilling = form.getFieldValue("shippingSameAsBilling") !== false;
   if (keepShippingSync && sameAsBilling) {
