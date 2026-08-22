@@ -793,9 +793,11 @@ model Customer {
   id          String   @id @default(cuid())
   customerId  String   @unique // human-readable ID e.g. "CUST-0001"
   companyName String
-  pocName     String // Point of Contact name
-  pocPhone    String
-  pocEmail    String
+  pocName            String // Point of Contact name
+  pocPhone           String?
+  secondaryPocPhone  String?
+  pocEmail           String
+  secondaryPocEmail  String?
   city        String
   address     String?
   gmapLink    String? // Google Maps link to customer location
@@ -1519,6 +1521,7 @@ model Quotation {
   approvals     QuotationApproval[]
   purchaseOrders PurchaseOrder[]
   customerPurchaseOrders CustomerPurchaseOrder[]
+  purchaseEnquiry PurchaseEnquiry? @relation("QuotationPurchaseEnquiry")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1589,7 +1592,7 @@ model QuotationSettings {
   bankAccounts Json?
 
   defaultTerms         String?
-  defaultUom           String? @default("NOS")
+  defaultUom           String? @default("No.")
   defaultValidityDays  Int     @default(30)
   defaultWarranty      String?
   defaultDelivery      String?
@@ -2021,6 +2024,9 @@ model PurchaseEnquiry {
 
   convertedPurchaseOrderId String? @unique
   convertedPurchaseOrder   PurchaseOrder? @relation("EnquiryConvertedPo", fields: [convertedPurchaseOrderId], references: [id], onDelete: SetNull)
+
+  sourceQuotationId String?    @unique
+  sourceQuotation   Quotation? @relation("QuotationPurchaseEnquiry", fields: [sourceQuotationId], references: [id], onDelete: SetNull)
 
   createdByUserId String?
   createdByUser   User?   @relation("EnquiryCreatedByUser", fields: [createdByUserId], references: [id], onDelete: SetNull)

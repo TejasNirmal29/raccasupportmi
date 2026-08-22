@@ -1,6 +1,7 @@
 // src/modules/customer/export.service.mts
 import ExcelJS from "exceljs";
 import type { ICustomer } from "./interface.mts";
+import { customerContactPhone } from "./contact.mts";
 import {
   BRAND,
   XL,
@@ -80,7 +81,7 @@ function flatten(c: ICustomer): Row {
     customerId: c.customerId,
     companyName: c.companyName,
     pocName: c.pocName,
-    pocPhone: c.pocPhone,
+    pocPhone: customerContactPhone(c) ?? "—",
     pocEmail: c.pocEmail,
     city: c.city,
     address: c.address ?? "—",

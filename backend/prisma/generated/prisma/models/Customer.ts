@@ -30,7 +30,9 @@ export type CustomerMinAggregateOutputType = {
   companyName: string | null
   pocName: string | null
   pocPhone: string | null
+  secondaryPocPhone: string | null
   pocEmail: string | null
+  secondaryPocEmail: string | null
   city: string | null
   address: string | null
   gmapLink: string | null
@@ -52,7 +54,9 @@ export type CustomerMaxAggregateOutputType = {
   companyName: string | null
   pocName: string | null
   pocPhone: string | null
+  secondaryPocPhone: string | null
   pocEmail: string | null
+  secondaryPocEmail: string | null
   city: string | null
   address: string | null
   gmapLink: string | null
@@ -74,7 +78,9 @@ export type CustomerCountAggregateOutputType = {
   companyName: number
   pocName: number
   pocPhone: number
+  secondaryPocPhone: number
   pocEmail: number
+  secondaryPocEmail: number
   city: number
   address: number
   gmapLink: number
@@ -98,7 +104,9 @@ export type CustomerMinAggregateInputType = {
   companyName?: true
   pocName?: true
   pocPhone?: true
+  secondaryPocPhone?: true
   pocEmail?: true
+  secondaryPocEmail?: true
   city?: true
   address?: true
   gmapLink?: true
@@ -120,7 +128,9 @@ export type CustomerMaxAggregateInputType = {
   companyName?: true
   pocName?: true
   pocPhone?: true
+  secondaryPocPhone?: true
   pocEmail?: true
+  secondaryPocEmail?: true
   city?: true
   address?: true
   gmapLink?: true
@@ -142,7 +152,9 @@ export type CustomerCountAggregateInputType = {
   companyName?: true
   pocName?: true
   pocPhone?: true
+  secondaryPocPhone?: true
   pocEmail?: true
+  secondaryPocEmail?: true
   city?: true
   address?: true
   gmapLink?: true
@@ -236,8 +248,10 @@ export type CustomerGroupByOutputType = {
   customerId: string
   companyName: string
   pocName: string
-  pocPhone: string
+  pocPhone: string | null
+  secondaryPocPhone: string | null
   pocEmail: string
+  secondaryPocEmail: string | null
   city: string
   address: string | null
   gmapLink: string | null
@@ -279,8 +293,10 @@ export type CustomerWhereInput = {
   customerId?: Prisma.StringFilter<"Customer"> | string
   companyName?: Prisma.StringFilter<"Customer"> | string
   pocName?: Prisma.StringFilter<"Customer"> | string
-  pocPhone?: Prisma.StringFilter<"Customer"> | string
+  pocPhone?: Prisma.StringNullableFilter<"Customer"> | string | null
+  secondaryPocPhone?: Prisma.StringNullableFilter<"Customer"> | string | null
   pocEmail?: Prisma.StringFilter<"Customer"> | string
+  secondaryPocEmail?: Prisma.StringNullableFilter<"Customer"> | string | null
   city?: Prisma.StringFilter<"Customer"> | string
   address?: Prisma.StringNullableFilter<"Customer"> | string | null
   gmapLink?: Prisma.StringNullableFilter<"Customer"> | string | null
@@ -310,8 +326,10 @@ export type CustomerOrderByWithRelationInput = {
   customerId?: Prisma.SortOrder
   companyName?: Prisma.SortOrder
   pocName?: Prisma.SortOrder
-  pocPhone?: Prisma.SortOrder
+  pocPhone?: Prisma.SortOrderInput | Prisma.SortOrder
+  secondaryPocPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   pocEmail?: Prisma.SortOrder
+  secondaryPocEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   city?: Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   gmapLink?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -345,8 +363,10 @@ export type CustomerWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.CustomerWhereInput | Prisma.CustomerWhereInput[]
   companyName?: Prisma.StringFilter<"Customer"> | string
   pocName?: Prisma.StringFilter<"Customer"> | string
-  pocPhone?: Prisma.StringFilter<"Customer"> | string
+  pocPhone?: Prisma.StringNullableFilter<"Customer"> | string | null
+  secondaryPocPhone?: Prisma.StringNullableFilter<"Customer"> | string | null
   pocEmail?: Prisma.StringFilter<"Customer"> | string
+  secondaryPocEmail?: Prisma.StringNullableFilter<"Customer"> | string | null
   city?: Prisma.StringFilter<"Customer"> | string
   address?: Prisma.StringNullableFilter<"Customer"> | string | null
   gmapLink?: Prisma.StringNullableFilter<"Customer"> | string | null
@@ -375,8 +395,10 @@ export type CustomerOrderByWithAggregationInput = {
   customerId?: Prisma.SortOrder
   companyName?: Prisma.SortOrder
   pocName?: Prisma.SortOrder
-  pocPhone?: Prisma.SortOrder
+  pocPhone?: Prisma.SortOrderInput | Prisma.SortOrder
+  secondaryPocPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   pocEmail?: Prisma.SortOrder
+  secondaryPocEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   city?: Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   gmapLink?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -403,8 +425,10 @@ export type CustomerScalarWhereWithAggregatesInput = {
   customerId?: Prisma.StringWithAggregatesFilter<"Customer"> | string
   companyName?: Prisma.StringWithAggregatesFilter<"Customer"> | string
   pocName?: Prisma.StringWithAggregatesFilter<"Customer"> | string
-  pocPhone?: Prisma.StringWithAggregatesFilter<"Customer"> | string
+  pocPhone?: Prisma.StringNullableWithAggregatesFilter<"Customer"> | string | null
+  secondaryPocPhone?: Prisma.StringNullableWithAggregatesFilter<"Customer"> | string | null
   pocEmail?: Prisma.StringWithAggregatesFilter<"Customer"> | string
+  secondaryPocEmail?: Prisma.StringNullableWithAggregatesFilter<"Customer"> | string | null
   city?: Prisma.StringWithAggregatesFilter<"Customer"> | string
   address?: Prisma.StringNullableWithAggregatesFilter<"Customer"> | string | null
   gmapLink?: Prisma.StringNullableWithAggregatesFilter<"Customer"> | string | null
@@ -425,8 +449,10 @@ export type CustomerCreateInput = {
   customerId: string
   companyName: string
   pocName: string
-  pocPhone: string
+  pocPhone?: string | null
+  secondaryPocPhone?: string | null
   pocEmail: string
+  secondaryPocEmail?: string | null
   city: string
   address?: string | null
   gmapLink?: string | null
@@ -453,8 +479,10 @@ export type CustomerUncheckedCreateInput = {
   customerId: string
   companyName: string
   pocName: string
-  pocPhone: string
+  pocPhone?: string | null
+  secondaryPocPhone?: string | null
   pocEmail: string
+  secondaryPocEmail?: string | null
   city: string
   address?: string | null
   gmapLink?: string | null
@@ -481,8 +509,10 @@ export type CustomerUpdateInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   pocName?: Prisma.StringFieldUpdateOperationsInput | string
-  pocPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryPocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pocEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPocEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmapLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -509,8 +539,10 @@ export type CustomerUncheckedUpdateInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   pocName?: Prisma.StringFieldUpdateOperationsInput | string
-  pocPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryPocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pocEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPocEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmapLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -537,8 +569,10 @@ export type CustomerCreateManyInput = {
   customerId: string
   companyName: string
   pocName: string
-  pocPhone: string
+  pocPhone?: string | null
+  secondaryPocPhone?: string | null
   pocEmail: string
+  secondaryPocEmail?: string | null
   city: string
   address?: string | null
   gmapLink?: string | null
@@ -559,8 +593,10 @@ export type CustomerUpdateManyMutationInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   pocName?: Prisma.StringFieldUpdateOperationsInput | string
-  pocPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryPocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pocEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPocEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmapLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -578,8 +614,10 @@ export type CustomerUncheckedUpdateManyInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   pocName?: Prisma.StringFieldUpdateOperationsInput | string
-  pocPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryPocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pocEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPocEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmapLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -611,7 +649,9 @@ export type CustomerCountOrderByAggregateInput = {
   companyName?: Prisma.SortOrder
   pocName?: Prisma.SortOrder
   pocPhone?: Prisma.SortOrder
+  secondaryPocPhone?: Prisma.SortOrder
   pocEmail?: Prisma.SortOrder
+  secondaryPocEmail?: Prisma.SortOrder
   city?: Prisma.SortOrder
   address?: Prisma.SortOrder
   gmapLink?: Prisma.SortOrder
@@ -633,7 +673,9 @@ export type CustomerMaxOrderByAggregateInput = {
   companyName?: Prisma.SortOrder
   pocName?: Prisma.SortOrder
   pocPhone?: Prisma.SortOrder
+  secondaryPocPhone?: Prisma.SortOrder
   pocEmail?: Prisma.SortOrder
+  secondaryPocEmail?: Prisma.SortOrder
   city?: Prisma.SortOrder
   address?: Prisma.SortOrder
   gmapLink?: Prisma.SortOrder
@@ -655,7 +697,9 @@ export type CustomerMinOrderByAggregateInput = {
   companyName?: Prisma.SortOrder
   pocName?: Prisma.SortOrder
   pocPhone?: Prisma.SortOrder
+  secondaryPocPhone?: Prisma.SortOrder
   pocEmail?: Prisma.SortOrder
+  secondaryPocEmail?: Prisma.SortOrder
   city?: Prisma.SortOrder
   address?: Prisma.SortOrder
   gmapLink?: Prisma.SortOrder
@@ -922,8 +966,10 @@ export type CustomerCreateWithoutHomeBranchInput = {
   customerId: string
   companyName: string
   pocName: string
-  pocPhone: string
+  pocPhone?: string | null
+  secondaryPocPhone?: string | null
   pocEmail: string
+  secondaryPocEmail?: string | null
   city: string
   address?: string | null
   gmapLink?: string | null
@@ -949,8 +995,10 @@ export type CustomerUncheckedCreateWithoutHomeBranchInput = {
   customerId: string
   companyName: string
   pocName: string
-  pocPhone: string
+  pocPhone?: string | null
+  secondaryPocPhone?: string | null
   pocEmail: string
+  secondaryPocEmail?: string | null
   city: string
   address?: string | null
   gmapLink?: string | null
@@ -1005,8 +1053,10 @@ export type CustomerScalarWhereInput = {
   customerId?: Prisma.StringFilter<"Customer"> | string
   companyName?: Prisma.StringFilter<"Customer"> | string
   pocName?: Prisma.StringFilter<"Customer"> | string
-  pocPhone?: Prisma.StringFilter<"Customer"> | string
+  pocPhone?: Prisma.StringNullableFilter<"Customer"> | string | null
+  secondaryPocPhone?: Prisma.StringNullableFilter<"Customer"> | string | null
   pocEmail?: Prisma.StringFilter<"Customer"> | string
+  secondaryPocEmail?: Prisma.StringNullableFilter<"Customer"> | string | null
   city?: Prisma.StringFilter<"Customer"> | string
   address?: Prisma.StringNullableFilter<"Customer"> | string | null
   gmapLink?: Prisma.StringNullableFilter<"Customer"> | string | null
@@ -1027,8 +1077,10 @@ export type CustomerCreateWithoutCustomerTypeInput = {
   customerId: string
   companyName: string
   pocName: string
-  pocPhone: string
+  pocPhone?: string | null
+  secondaryPocPhone?: string | null
   pocEmail: string
+  secondaryPocEmail?: string | null
   city: string
   address?: string | null
   gmapLink?: string | null
@@ -1054,8 +1106,10 @@ export type CustomerUncheckedCreateWithoutCustomerTypeInput = {
   customerId: string
   companyName: string
   pocName: string
-  pocPhone: string
+  pocPhone?: string | null
+  secondaryPocPhone?: string | null
   pocEmail: string
+  secondaryPocEmail?: string | null
   city: string
   address?: string | null
   gmapLink?: string | null
@@ -1107,8 +1161,10 @@ export type CustomerCreateWithoutCategoryInput = {
   customerId: string
   companyName: string
   pocName: string
-  pocPhone: string
+  pocPhone?: string | null
+  secondaryPocPhone?: string | null
   pocEmail: string
+  secondaryPocEmail?: string | null
   city: string
   address?: string | null
   gmapLink?: string | null
@@ -1134,8 +1190,10 @@ export type CustomerUncheckedCreateWithoutCategoryInput = {
   customerId: string
   companyName: string
   pocName: string
-  pocPhone: string
+  pocPhone?: string | null
+  secondaryPocPhone?: string | null
   pocEmail: string
+  secondaryPocEmail?: string | null
   city: string
   address?: string | null
   gmapLink?: string | null
@@ -1187,8 +1245,10 @@ export type CustomerCreateWithoutProductCategoriesInput = {
   customerId: string
   companyName: string
   pocName: string
-  pocPhone: string
+  pocPhone?: string | null
+  secondaryPocPhone?: string | null
   pocEmail: string
+  secondaryPocEmail?: string | null
   city: string
   address?: string | null
   gmapLink?: string | null
@@ -1214,8 +1274,10 @@ export type CustomerUncheckedCreateWithoutProductCategoriesInput = {
   customerId: string
   companyName: string
   pocName: string
-  pocPhone: string
+  pocPhone?: string | null
+  secondaryPocPhone?: string | null
   pocEmail: string
+  secondaryPocEmail?: string | null
   city: string
   address?: string | null
   gmapLink?: string | null
@@ -1262,8 +1324,10 @@ export type CustomerCreateWithoutWarrantiesInput = {
   customerId: string
   companyName: string
   pocName: string
-  pocPhone: string
+  pocPhone?: string | null
+  secondaryPocPhone?: string | null
   pocEmail: string
+  secondaryPocEmail?: string | null
   city: string
   address?: string | null
   gmapLink?: string | null
@@ -1289,8 +1353,10 @@ export type CustomerUncheckedCreateWithoutWarrantiesInput = {
   customerId: string
   companyName: string
   pocName: string
-  pocPhone: string
+  pocPhone?: string | null
+  secondaryPocPhone?: string | null
   pocEmail: string
+  secondaryPocEmail?: string | null
   city: string
   address?: string | null
   gmapLink?: string | null
@@ -1332,8 +1398,10 @@ export type CustomerUpdateWithoutWarrantiesInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   pocName?: Prisma.StringFieldUpdateOperationsInput | string
-  pocPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryPocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pocEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPocEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmapLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1359,8 +1427,10 @@ export type CustomerUncheckedUpdateWithoutWarrantiesInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   pocName?: Prisma.StringFieldUpdateOperationsInput | string
-  pocPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryPocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pocEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPocEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmapLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1386,8 +1456,10 @@ export type CustomerCreateWithoutTicketsInput = {
   customerId: string
   companyName: string
   pocName: string
-  pocPhone: string
+  pocPhone?: string | null
+  secondaryPocPhone?: string | null
   pocEmail: string
+  secondaryPocEmail?: string | null
   city: string
   address?: string | null
   gmapLink?: string | null
@@ -1413,8 +1485,10 @@ export type CustomerUncheckedCreateWithoutTicketsInput = {
   customerId: string
   companyName: string
   pocName: string
-  pocPhone: string
+  pocPhone?: string | null
+  secondaryPocPhone?: string | null
   pocEmail: string
+  secondaryPocEmail?: string | null
   city: string
   address?: string | null
   gmapLink?: string | null
@@ -1456,8 +1530,10 @@ export type CustomerUpdateWithoutTicketsInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   pocName?: Prisma.StringFieldUpdateOperationsInput | string
-  pocPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryPocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pocEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPocEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmapLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1483,8 +1559,10 @@ export type CustomerUncheckedUpdateWithoutTicketsInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   pocName?: Prisma.StringFieldUpdateOperationsInput | string
-  pocPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryPocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pocEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPocEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmapLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1510,8 +1588,10 @@ export type CustomerCreateWithoutQuotationsInput = {
   customerId: string
   companyName: string
   pocName: string
-  pocPhone: string
+  pocPhone?: string | null
+  secondaryPocPhone?: string | null
   pocEmail: string
+  secondaryPocEmail?: string | null
   city: string
   address?: string | null
   gmapLink?: string | null
@@ -1537,8 +1617,10 @@ export type CustomerUncheckedCreateWithoutQuotationsInput = {
   customerId: string
   companyName: string
   pocName: string
-  pocPhone: string
+  pocPhone?: string | null
+  secondaryPocPhone?: string | null
   pocEmail: string
+  secondaryPocEmail?: string | null
   city: string
   address?: string | null
   gmapLink?: string | null
@@ -1580,8 +1662,10 @@ export type CustomerUpdateWithoutQuotationsInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   pocName?: Prisma.StringFieldUpdateOperationsInput | string
-  pocPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryPocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pocEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPocEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmapLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1607,8 +1691,10 @@ export type CustomerUncheckedUpdateWithoutQuotationsInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   pocName?: Prisma.StringFieldUpdateOperationsInput | string
-  pocPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryPocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pocEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPocEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmapLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1634,8 +1720,10 @@ export type CustomerCreateWithoutInventorySerialsInput = {
   customerId: string
   companyName: string
   pocName: string
-  pocPhone: string
+  pocPhone?: string | null
+  secondaryPocPhone?: string | null
   pocEmail: string
+  secondaryPocEmail?: string | null
   city: string
   address?: string | null
   gmapLink?: string | null
@@ -1661,8 +1749,10 @@ export type CustomerUncheckedCreateWithoutInventorySerialsInput = {
   customerId: string
   companyName: string
   pocName: string
-  pocPhone: string
+  pocPhone?: string | null
+  secondaryPocPhone?: string | null
   pocEmail: string
+  secondaryPocEmail?: string | null
   city: string
   address?: string | null
   gmapLink?: string | null
@@ -1704,8 +1794,10 @@ export type CustomerUpdateWithoutInventorySerialsInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   pocName?: Prisma.StringFieldUpdateOperationsInput | string
-  pocPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryPocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pocEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPocEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmapLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1731,8 +1823,10 @@ export type CustomerUncheckedUpdateWithoutInventorySerialsInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   pocName?: Prisma.StringFieldUpdateOperationsInput | string
-  pocPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryPocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pocEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPocEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmapLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1758,8 +1852,10 @@ export type CustomerCreateWithoutCustomerPurchaseOrdersInput = {
   customerId: string
   companyName: string
   pocName: string
-  pocPhone: string
+  pocPhone?: string | null
+  secondaryPocPhone?: string | null
   pocEmail: string
+  secondaryPocEmail?: string | null
   city: string
   address?: string | null
   gmapLink?: string | null
@@ -1785,8 +1881,10 @@ export type CustomerUncheckedCreateWithoutCustomerPurchaseOrdersInput = {
   customerId: string
   companyName: string
   pocName: string
-  pocPhone: string
+  pocPhone?: string | null
+  secondaryPocPhone?: string | null
   pocEmail: string
+  secondaryPocEmail?: string | null
   city: string
   address?: string | null
   gmapLink?: string | null
@@ -1828,8 +1926,10 @@ export type CustomerUpdateWithoutCustomerPurchaseOrdersInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   pocName?: Prisma.StringFieldUpdateOperationsInput | string
-  pocPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryPocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pocEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPocEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmapLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1855,8 +1955,10 @@ export type CustomerUncheckedUpdateWithoutCustomerPurchaseOrdersInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   pocName?: Prisma.StringFieldUpdateOperationsInput | string
-  pocPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryPocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pocEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPocEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmapLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1882,8 +1984,10 @@ export type CustomerCreateManyHomeBranchInput = {
   customerId: string
   companyName: string
   pocName: string
-  pocPhone: string
+  pocPhone?: string | null
+  secondaryPocPhone?: string | null
   pocEmail: string
+  secondaryPocEmail?: string | null
   city: string
   address?: string | null
   gmapLink?: string | null
@@ -1903,8 +2007,10 @@ export type CustomerUpdateWithoutHomeBranchInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   pocName?: Prisma.StringFieldUpdateOperationsInput | string
-  pocPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryPocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pocEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPocEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmapLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1930,8 +2036,10 @@ export type CustomerUncheckedUpdateWithoutHomeBranchInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   pocName?: Prisma.StringFieldUpdateOperationsInput | string
-  pocPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryPocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pocEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPocEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmapLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1957,8 +2065,10 @@ export type CustomerUncheckedUpdateManyWithoutHomeBranchInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   pocName?: Prisma.StringFieldUpdateOperationsInput | string
-  pocPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryPocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pocEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPocEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmapLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1978,8 +2088,10 @@ export type CustomerCreateManyCustomerTypeInput = {
   customerId: string
   companyName: string
   pocName: string
-  pocPhone: string
+  pocPhone?: string | null
+  secondaryPocPhone?: string | null
   pocEmail: string
+  secondaryPocEmail?: string | null
   city: string
   address?: string | null
   gmapLink?: string | null
@@ -1999,8 +2111,10 @@ export type CustomerUpdateWithoutCustomerTypeInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   pocName?: Prisma.StringFieldUpdateOperationsInput | string
-  pocPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryPocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pocEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPocEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmapLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2026,8 +2140,10 @@ export type CustomerUncheckedUpdateWithoutCustomerTypeInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   pocName?: Prisma.StringFieldUpdateOperationsInput | string
-  pocPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryPocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pocEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPocEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmapLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2053,8 +2169,10 @@ export type CustomerUncheckedUpdateManyWithoutCustomerTypeInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   pocName?: Prisma.StringFieldUpdateOperationsInput | string
-  pocPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryPocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pocEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPocEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmapLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2074,8 +2192,10 @@ export type CustomerCreateManyCategoryInput = {
   customerId: string
   companyName: string
   pocName: string
-  pocPhone: string
+  pocPhone?: string | null
+  secondaryPocPhone?: string | null
   pocEmail: string
+  secondaryPocEmail?: string | null
   city: string
   address?: string | null
   gmapLink?: string | null
@@ -2095,8 +2215,10 @@ export type CustomerUpdateWithoutCategoryInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   pocName?: Prisma.StringFieldUpdateOperationsInput | string
-  pocPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryPocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pocEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPocEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmapLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2122,8 +2244,10 @@ export type CustomerUncheckedUpdateWithoutCategoryInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   pocName?: Prisma.StringFieldUpdateOperationsInput | string
-  pocPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryPocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pocEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPocEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmapLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2149,8 +2273,10 @@ export type CustomerUncheckedUpdateManyWithoutCategoryInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   pocName?: Prisma.StringFieldUpdateOperationsInput | string
-  pocPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryPocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pocEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPocEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmapLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2170,8 +2296,10 @@ export type CustomerUpdateWithoutProductCategoriesInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   pocName?: Prisma.StringFieldUpdateOperationsInput | string
-  pocPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryPocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pocEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPocEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmapLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2197,8 +2325,10 @@ export type CustomerUncheckedUpdateWithoutProductCategoriesInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   pocName?: Prisma.StringFieldUpdateOperationsInput | string
-  pocPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryPocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pocEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPocEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmapLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2224,8 +2354,10 @@ export type CustomerUncheckedUpdateManyWithoutProductCategoriesInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   pocName?: Prisma.StringFieldUpdateOperationsInput | string
-  pocPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryPocPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pocEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  secondaryPocEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmapLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2323,7 +2455,9 @@ export type CustomerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   companyName?: boolean
   pocName?: boolean
   pocPhone?: boolean
+  secondaryPocPhone?: boolean
   pocEmail?: boolean
+  secondaryPocEmail?: boolean
   city?: boolean
   address?: boolean
   gmapLink?: boolean
@@ -2355,7 +2489,9 @@ export type CustomerSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   companyName?: boolean
   pocName?: boolean
   pocPhone?: boolean
+  secondaryPocPhone?: boolean
   pocEmail?: boolean
+  secondaryPocEmail?: boolean
   city?: boolean
   address?: boolean
   gmapLink?: boolean
@@ -2380,7 +2516,9 @@ export type CustomerSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   companyName?: boolean
   pocName?: boolean
   pocPhone?: boolean
+  secondaryPocPhone?: boolean
   pocEmail?: boolean
+  secondaryPocEmail?: boolean
   city?: boolean
   address?: boolean
   gmapLink?: boolean
@@ -2405,7 +2543,9 @@ export type CustomerSelectScalar = {
   companyName?: boolean
   pocName?: boolean
   pocPhone?: boolean
+  secondaryPocPhone?: boolean
   pocEmail?: boolean
+  secondaryPocEmail?: boolean
   city?: boolean
   address?: boolean
   gmapLink?: boolean
@@ -2421,7 +2561,7 @@ export type CustomerSelectScalar = {
   homeBranchId?: boolean
 }
 
-export type CustomerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerId" | "companyName" | "pocName" | "pocPhone" | "pocEmail" | "city" | "address" | "gmapLink" | "gstNumber" | "gstImageUrl" | "isActive" | "createdAt" | "updatedAt" | "portalAccessToken" | "portalEnabled" | "categoryId" | "customerTypeId" | "homeBranchId", ExtArgs["result"]["customer"]>
+export type CustomerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerId" | "companyName" | "pocName" | "pocPhone" | "secondaryPocPhone" | "pocEmail" | "secondaryPocEmail" | "city" | "address" | "gmapLink" | "gstNumber" | "gstImageUrl" | "isActive" | "createdAt" | "updatedAt" | "portalAccessToken" | "portalEnabled" | "categoryId" | "customerTypeId" | "homeBranchId", ExtArgs["result"]["customer"]>
 export type CustomerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   category?: boolean | Prisma.CustomerCategoryDefaultArgs<ExtArgs>
   customerType?: boolean | Prisma.CustomerTypeDefaultArgs<ExtArgs>
@@ -2463,8 +2603,10 @@ export type $CustomerPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     customerId: string
     companyName: string
     pocName: string
-    pocPhone: string
+    pocPhone: string | null
+    secondaryPocPhone: string | null
     pocEmail: string
+    secondaryPocEmail: string | null
     city: string
     address: string | null
     gmapLink: string | null
@@ -2915,7 +3057,9 @@ export interface CustomerFieldRefs {
   readonly companyName: Prisma.FieldRef<"Customer", 'String'>
   readonly pocName: Prisma.FieldRef<"Customer", 'String'>
   readonly pocPhone: Prisma.FieldRef<"Customer", 'String'>
+  readonly secondaryPocPhone: Prisma.FieldRef<"Customer", 'String'>
   readonly pocEmail: Prisma.FieldRef<"Customer", 'String'>
+  readonly secondaryPocEmail: Prisma.FieldRef<"Customer", 'String'>
   readonly city: Prisma.FieldRef<"Customer", 'String'>
   readonly address: Prisma.FieldRef<"Customer", 'String'>
   readonly gmapLink: Prisma.FieldRef<"Customer", 'String'>

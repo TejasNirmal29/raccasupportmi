@@ -1,4 +1,5 @@
 import { getGstStateName } from "./gstStateCodes";
+import { customerContactPhone } from "@views/SuperAdmin/Customers/customerContact";
 
 export const QUOTATION_STATUS_COLORS = {
   DRAFT: "default",
@@ -335,7 +336,7 @@ export function customerToBillingFormValues(customer) {
   return {
     billingCompanyName: customer.companyName ?? "",
     billingContactName: customer.pocName ?? "",
-    billingPhone: customer.pocPhone ?? "",
+    billingPhone: customerContactPhone(customer),
     billingAddress: customer.address ?? "",
     billingCity: customer.city ?? "",
     billingState:

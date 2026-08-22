@@ -24,6 +24,7 @@ export interface IPurchaseEnquiry {
   issueDate: Date;
   validUntil: Date | null;
   convertedPurchaseOrderId: string | null;
+  sourceQuotationId: string | null;
   createdByUserId: string | null;
   isDeleted: boolean;
   deletedAt: Date | null;

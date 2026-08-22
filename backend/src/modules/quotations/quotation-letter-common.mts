@@ -9,6 +9,7 @@ import { DEFAULT_QUOTATION_TERMS } from "./settings.service.mts";
 import type { QuotationExportContext } from "./letter-common.mts";
 import { amountInWordsInr } from "./letter-common.mts";
 import { GST_STATE_CODES, resolveCompanyStateFromGstCode } from "./gst-state-codes.mts";
+import { DEFAULT_LINE_UOM } from "./line-item-codes.mts";
 
 export const DEFAULT_TERMS = DEFAULT_QUOTATION_TERMS;
 
@@ -57,7 +58,7 @@ export function settingsToOrgRecord(
     headerBannerPath: settings.headerBannerPath ?? "",
     footerImagePath: settings.footerImagePath ?? "",
     quotationLogoPath: settings.logoPath ?? "",
-    quotationDefaultUom: settings.defaultUom ?? "Nos.",
+    quotationDefaultUom: settings.defaultUom ?? DEFAULT_LINE_UOM,
     gstEnabled: settings.gstEnabled !== false,
   };
 }
@@ -290,7 +291,7 @@ export function resolveLetterContent(context: QuotationPdfContext) {
 
   return {
     footerPath: resolveStoredImagePath(settings, "footerImagePath"),
-    defaultUom: orgSetting(settings, "quotationDefaultUom") || "Nos.",
+    defaultUom: orgSetting(settings, "quotationDefaultUom") || DEFAULT_LINE_UOM,
     subject:
       quotation.notes?.trim() ||
       `Quotation for ${quotation.customer.companyName}`,

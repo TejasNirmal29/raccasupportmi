@@ -537,13 +537,13 @@ export default function VendorsList({ embedded = false }) {
               <Descriptions.Item label="Contact">
                 {viewVendor.contactName || "—"}
               </Descriptions.Item>
-              <Descriptions.Item label="Primary Contact No">
+              <Descriptions.Item label="Contact No">
                 {viewVendor.phone || "—"}
               </Descriptions.Item>
               <Descriptions.Item label="Secondary Contact No">
                 {viewVendor.secondaryPhone || "—"}
               </Descriptions.Item>
-              <Descriptions.Item label="Primary Email">
+              <Descriptions.Item label="Email">
                 {viewVendor.email || "—"}
               </Descriptions.Item>
               <Descriptions.Item label="Secondary Email">

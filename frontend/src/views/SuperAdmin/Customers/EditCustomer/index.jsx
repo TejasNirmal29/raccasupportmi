@@ -46,6 +46,28 @@ import Services from "@services/index";
 const { Text } = Typography;
 const PRIMARY_COLOR = "#701a40";
 const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2 MB
+const INDIAN_MOBILE = /^[6-9]\d{9}$/;
+
+const normalizeMobile = (value) => {
+  const digits = String(value ?? "").replace(/\D/g, "");
+  if (digits.length <= 10) return digits;
+  return digits.slice(-10);
+};
+
+const optionalMobileRules = [
+  ({ getFieldValue: _getFieldValue }) => ({
+    validator(_, value) {
+      const text = String(value ?? "").trim();
+      if (!text) return Promise.resolve();
+      if (!INDIAN_MOBILE.test(text)) {
+        return Promise.reject(
+          new Error("Enter a valid 10-digit Indian mobile number"),
+        );
+      }
+      return Promise.resolve();
+    },
+  }),
+];
 
 export default function EditCustomer() {
   const { id } = useParams();
@@ -89,7 +111,8 @@ export default function EditCustomer() {
     form.setFieldsValue({
       companyName: customerData.companyName,
       pocName: customerData.pocName,
-      pocPhone: customerData.pocPhone,
+      secondaryPocPhone:
+        customerData.secondaryPocPhone || customerData.pocPhone || undefined,
       pocEmail: customerData.pocEmail,
       city: customerData.city,
       address: customerData.address,
@@ -153,7 +176,7 @@ export default function EditCustomer() {
     const textFields = [
       "companyName",
       "pocName",
-      "pocPhone",
+      "secondaryPocPhone",
       "pocEmail",
       "city",
       "address",
@@ -164,7 +187,16 @@ export default function EditCustomer() {
     ];
     textFields.forEach((field) => {
       if (values[field] !== undefined && values[field] !== null) {
-        formData.append(field, values[field]);
+        const value = String(values[field]).trim();
+        if (value) {
+          formData.append(field, value);
+          if (field === "secondaryPocPhone") {
+            formData.append("pocPhone", "");
+          }
+        } else if (field === "secondaryPocPhone") {
+          formData.append(field, "");
+          formData.append("pocPhone", "");
+        }
       }
     });
 
@@ -295,17 +327,18 @@ export default function EditCustomer() {
                     </Col>
                     <Col span={12}>
                       <Form.Item
-                        name="pocPhone"
-                        label="Phone Number"
-                        rules={[{ required: true }]}
+                        name="secondaryPocPhone"
+                        label="Contact number (optional)"
+                        rules={optionalMobileRules}
+                        getValueFromEvent={(e) => normalizeMobile(e?.target?.value)}
                       >
-                        <Input addonBefore="+91" />
+                        <Input addonBefore="+91" placeholder="Optional" />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
                       <Form.Item
                         name="pocEmail"
-                        label="Email Address"
+                        label="Email address"
                         rules={[{ required: true, type: "email" }]}
                       >
                         <Input />

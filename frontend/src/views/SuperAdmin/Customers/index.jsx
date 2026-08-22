@@ -28,6 +28,7 @@ import { useDebounce } from "use-debounce";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import DataTable from "@components/DataTable";
+import { customerContactPhone } from "./customerContact";
 import FilterBar from "@components/FilterBar";
 import PageActionBar from "@components/PageActionBar";
 import BulkImportModal from "@components/BulkImportModal";
@@ -172,11 +173,11 @@ export default function CustomerList({ embedded = false }) {
                 {row.pocName || "—"}
               </Text>
             </Flex>
-            {row.pocPhone && (
+            {customerContactPhone(row) && (
               <Flex align="center" gap={5}>
                 <PhoneOutlined style={{ color: "#888", fontSize: 11 }} />
                 <Text type="secondary" style={{ fontSize: 11 }}>
-                  {row.pocPhone}
+                  {customerContactPhone(row)}
                 </Text>
               </Flex>
             )}

@@ -244,6 +244,12 @@ export interface IQuotation {
 
   attachments?: QuotationAttachmentRow[];
 
+  purchaseEnquiry?: {
+    id: string;
+    enqNo: string;
+    status: string;
+  } | null;
+
   createdAt: Date;
 
   updatedAt: Date;

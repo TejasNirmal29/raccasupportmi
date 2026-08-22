@@ -1,8 +1,8 @@
 import React, { useMemo } from "react";
-import { Form, Input, InputNumber, Button, Card, Row, Col, Typography } from "antd";
-import { DeleteOutlined } from "@ant-design/icons";
+import { Form, Input, InputNumber, Button, Card, Row, Col, Typography, Space } from "antd";
+import { DeleteOutlined, ArrowUpOutlined, ArrowDownOutlined } from "@ant-design/icons";
 import UomSelect from "@components/UomSelect";
-import { uomFieldRules } from "@constants/uom";
+import { uomFieldRules, DEFAULT_UOM } from "@constants/uom";
 import {
   computeLinePreview,
   formatQuotationCurrency,
@@ -18,6 +18,10 @@ export default function LineItemRow({
   showLabels,
   onRemove,
   canRemove,
+  canMoveUp,
+  canMoveDown,
+  onMoveUp,
+  onMoveDown,
   defaultUom,
   defaultWarrantyMonths,
   gstEnabled = true,
@@ -77,10 +81,7 @@ export default function LineItemRow({
             {...restField}
             name={[name, "hsnSac"]}
             label={fieldLabel("SKU/HSN")}
-            rules={[
-              { required: true, whitespace: true, message: "Enter SKU/HSN" },
-              { max: LINE_ITEM_LIMITS.hsnSac },
-            ]}
+            rules={[{ max: LINE_ITEM_LIMITS.hsnSac }]}
           >
             <Input
               size="large"
@@ -96,7 +97,7 @@ export default function LineItemRow({
             label={fieldLabel("UOM")}
             rules={uomFieldRules({ required: true, max: LINE_ITEM_LIMITS.uom })}
           >
-            <UomSelect size="large" placeholder={defaultUom || "Nos."} />
+            <UomSelect size="large" placeholder={defaultUom || DEFAULT_UOM} />
           </Form.Item>
         </Col>
         <Col xs={8} md={4} lg={3}>
@@ -197,15 +198,35 @@ export default function LineItemRow({
                 </Text>
               )}
             </div>
-            {canRemove && (
-              <Button
-                type="text"
-                danger
-                icon={<DeleteOutlined />}
-                onClick={onRemove}
-                aria-label="Remove line item"
-              />
-            )}
+            <Space size={0}>
+              {(canMoveUp || canMoveDown) && (
+                <>
+                  <Button
+                    type="text"
+                    icon={<ArrowUpOutlined />}
+                    disabled={!canMoveUp}
+                    onClick={onMoveUp}
+                    aria-label="Move line up"
+                  />
+                  <Button
+                    type="text"
+                    icon={<ArrowDownOutlined />}
+                    disabled={!canMoveDown}
+                    onClick={onMoveDown}
+                    aria-label="Move line down"
+                  />
+                </>
+              )}
+              {canRemove && (
+                <Button
+                  type="text"
+                  danger
+                  icon={<DeleteOutlined />}
+                  onClick={onRemove}
+                  aria-label="Remove line item"
+                />
+              )}
+            </Space>
           </div>
         </Col>
       </Row>

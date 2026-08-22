@@ -31,6 +31,23 @@ export const purchaseEnquiryApi = baseApi.injectEndpoints({
       invalidatesTags: [{ type: "PurchaseEnquiries", id: "LIST" }],
     }),
 
+    createPurchaseEnquiryFromQuotation: builder.mutation({
+      query: (body) => ({
+        url: "/purchase-enquiries/from-quotation",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: (result) => [
+        { type: "PurchaseEnquiries", id: "LIST" },
+        ...(result?.data?.id
+          ? [{ type: "PurchaseEnquiries", id: result.data.id }]
+          : []),
+        ...(result?.data?.sourceQuotationId
+          ? [{ type: "Quotations", id: result.data.sourceQuotationId }]
+          : []),
+      ],
+    }),
+
     updatePurchaseEnquiry: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `/purchase-enquiries/${id}`,
@@ -92,6 +109,7 @@ export const {
   useListPurchaseEnquiriesQuery,
   useGetPurchaseEnquiryByIdQuery,
   useCreatePurchaseEnquiryMutation,
+  useCreatePurchaseEnquiryFromQuotationMutation,
   useUpdatePurchaseEnquiryMutation,
   useDeletePurchaseEnquiryMutation,
   useSendPurchaseEnquiryMutation,

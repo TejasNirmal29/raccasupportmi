@@ -1,6 +1,6 @@
 // src/views/SuperAdmin/PurchaseOrders/purchaseOrderUtils.js
 import dayjs from "dayjs";
-import { storedUomOrNull } from "@constants/uom";
+import { storedUomOrNull, DEFAULT_UOM } from "@constants/uom";
 
 export const PO_STATUS_COLORS = {
   DRAFT: "default",
@@ -71,7 +71,7 @@ export const PO_LINE_LIMITS = {
 export const EMPTY_PO_LINE_ITEM = {
   description: undefined,
   sku: undefined,
-  uom: "Nos.",
+  uom: DEFAULT_UOM,
   hsnSac: undefined,
   quantity: 1,
   unitPrice: undefined,

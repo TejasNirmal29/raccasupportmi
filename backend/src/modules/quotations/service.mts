@@ -23,6 +23,7 @@ import quotationRepository, {
 } from "./repository.mts";
 import { computeQuotationTotals, extractGstStateCode } from "./gst.mts";
 import { resolveCompanyStateFromGstCode } from "./gst-state-codes.mts";
+import { customerContactPhone } from "../customer/contact.mts";
 import { DEFAULT_LINE_UOM, lineSkuHsn } from "./line-item-codes.mts";
 import quotationSettingsService from "./settings.service.mts";
 import quotationExportService from "./export.service.mts";
@@ -32,6 +33,7 @@ import quotationApprovalService, {
   cancelPendingApprovals,
 } from "./approval.service.mts";
 import quotationWorkflowService from "./workflow.service.mts";
+import { createDraftEnquiryFromQuotationInTx } from "../purchase-enquiries/from-quotation.mts";
 import quotationEmailService from "./email.service.mts";
 import {
   buildExportContext,
@@ -61,7 +63,8 @@ function resolveAddresses(
   customer: {
     companyName: string;
     pocName: string;
-    pocPhone: string;
+    pocPhone: string | null;
+    secondaryPocPhone?: string | null;
     address: string | null;
     city: string;
     gstNumber: string | null;
@@ -70,7 +73,10 @@ function resolveAddresses(
   const billingCompanyName =
     dto.billingCompanyName ?? customer.companyName ?? null;
   const billingContactName = dto.billingContactName ?? customer.pocName ?? null;
-  const billingPhone = dto.billingPhone ?? customer.pocPhone ?? null;
+  const billingPhone =
+    dto.billingPhone ??
+    customerContactPhone(customer) ??
+    null;
   const billingAddress = dto.billingAddress ?? customer.address ?? null;
   const billingCity = dto.billingCity ?? customer.city ?? null;
   const billingGstNumber =
@@ -135,6 +141,7 @@ class QuotationService {
         companyName: true,
         pocName: true,
         pocPhone: true,
+        secondaryPocPhone: true,
         address: true,
         city: true,
         gstNumber: true,
@@ -699,7 +706,7 @@ class QuotationService {
         );
       }
 
-      return tx.quotation.update({
+      const updated = await tx.quotation.update({
         where: { id },
         data: {
           customerId,
@@ -765,6 +772,21 @@ class QuotationService {
         },
         include: quotationInclude,
       });
+
+      if (
+        (nextStatus === QuotationStatus.SENT ||
+          nextStatus === QuotationStatus.ACCEPTED) &&
+        existing.status !== QuotationStatus.SENT &&
+        existing.status !== QuotationStatus.ACCEPTED
+      ) {
+        await createDraftEnquiryFromQuotationInTx(tx, id, actor);
+        return tx.quotation.findFirstOrThrow({
+          where: { id },
+          include: quotationInclude,
+        });
+      }
+
+      return updated;
     });
 
     if (existing.status !== nextStatus) {

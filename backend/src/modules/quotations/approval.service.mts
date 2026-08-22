@@ -12,6 +12,7 @@ import AuditService, {
 import type { JWTPayload } from "@/lib/jwt.mts";
 import { assertUserCanAccessBranch } from "@/lib/branch-scope.mts";
 import quotationRepository, { mapQuotation, quotationInclude } from "./repository.mts";
+import { createDraftEnquiryFromQuotationInTx } from "../purchase-enquiries/from-quotation.mts";
 import type { IQuotation } from "./interface.mts";
 import workflowService from "./workflow.service.mts";
 
@@ -193,7 +194,7 @@ class QuotationApprovalService {
         });
       }
 
-      return tx.quotation.update({
+      const updated = await tx.quotation.update({
         where: { id },
         data: {
           status: toStatus,
@@ -202,6 +203,16 @@ class QuotationApprovalService {
         },
         include: quotationInclude,
       });
+
+      if (toStatus === QuotationStatus.ACCEPTED) {
+        await createDraftEnquiryFromQuotationInTx(tx, id, actor);
+        return tx.quotation.findFirstOrThrow({
+          where: { id },
+          include: quotationInclude,
+        });
+      }
+
+      return updated;
     });
 
     if (fromStatus !== toStatus) {

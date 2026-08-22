@@ -7,4 +7,4 @@ export function lineSkuHsn(item: {
   return value || null;
 }
 
-export const DEFAULT_LINE_UOM = "Nos.";
+export const DEFAULT_LINE_UOM = "No.";

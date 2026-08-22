@@ -51,6 +51,7 @@ export function mapPurchaseEnquiry(row: EnquiryRow): IPurchaseEnquiry {
     issueDate: row.issueDate,
     validUntil: row.validUntil,
     convertedPurchaseOrderId: row.convertedPurchaseOrderId,
+    sourceQuotationId: row.sourceQuotationId,
     createdByUserId: row.createdByUserId,
     isDeleted: row.isDeleted,
     deletedAt: row.deletedAt,

@@ -14,7 +14,7 @@ import {
   Select,
   Alert,
 } from "antd";
-import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
+import { PlusOutlined, DeleteOutlined, ArrowUpOutlined, ArrowDownOutlined } from "@ant-design/icons";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import dayjs from "dayjs";
 import AppLayout from "@layouts/index";
@@ -32,7 +32,7 @@ import {
 import { useGetQuotationSettingsQuery } from "@redux/api/quotationApi";
 import VendorSelect from "../VendorSelect";
 import UomSelect from "@components/UomSelect";
-import { uomFieldRules } from "@constants/uom";
+import { uomFieldRules, DEFAULT_UOM } from "@constants/uom";
 import { getGstStateName } from "../../Quotations/gstStateCodes";
 import {
   computeLineTaxable,
@@ -542,7 +542,7 @@ export default function PurchaseOrderCreateEdit() {
                 },
               ]}
             >
-              {(fields, { add, remove }, { errors }) => (
+              {(fields, { add, remove, move }, { errors }) => (
                 <>
                   {fields.map((field, index) => (
                     <div
@@ -579,14 +579,32 @@ export default function PurchaseOrderCreateEdit() {
                         </Col>
                         <Col xs={24} md={2} style={{ textAlign: "right" }}>
                           {fields.length > 1 && (
-                            <Button
-                              type="text"
-                              danger
-                              icon={<DeleteOutlined />}
-                              aria-label="Remove line item"
-                              onClick={() => remove(field.name)}
-                              style={{ marginTop: index === 0 ? 30 : 0 }}
-                            />
+                            <Space size={0}>
+                              <Button
+                                type="text"
+                                icon={<ArrowUpOutlined />}
+                                disabled={index === 0}
+                                aria-label="Move line up"
+                                onClick={() => move(index, index - 1)}
+                                style={{ marginTop: index === 0 ? 30 : 0 }}
+                              />
+                              <Button
+                                type="text"
+                                icon={<ArrowDownOutlined />}
+                                disabled={index === fields.length - 1}
+                                aria-label="Move line down"
+                                onClick={() => move(index, index + 1)}
+                                style={{ marginTop: index === 0 ? 30 : 0 }}
+                              />
+                              <Button
+                                type="text"
+                                danger
+                                icon={<DeleteOutlined />}
+                                aria-label="Remove line item"
+                                onClick={() => remove(field.name)}
+                                style={{ marginTop: index === 0 ? 30 : 0 }}
+                              />
+                            </Space>
                           )}
                         </Col>
                       </Row>
@@ -636,7 +654,7 @@ export default function PurchaseOrderCreateEdit() {
                             rules={uomFieldRules({ max: PO_LINE_LIMITS.uom })}
                             style={{ marginBottom: 0 }}
                           >
-                            <UomSelect placeholder="Nos." />
+                            <UomSelect placeholder={DEFAULT_UOM} />
                           </Form.Item>
                         </Col>
                         <Col xs={12} md={4}>

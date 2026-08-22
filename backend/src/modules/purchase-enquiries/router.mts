@@ -12,6 +12,7 @@ import { validate } from "@/lib/validator.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
 import {
   ConvertEnquiryDto,
+  CreateFromQuotationDto,
   CreatePurchaseEnquiryDto,
   IdParamDto,
   PurchaseEnquiryListQueryDto,
@@ -27,6 +28,13 @@ router.get(
   requireModulePermission(AppModule.PURCHASE_ENQUIRY, "view"),
   validate(PurchaseEnquiryListQueryDto, "query"),
   asyncHandler(controller.list),
+);
+
+router.post(
+  "/from-quotation",
+  requireModulePermission(AppModule.PURCHASE_ENQUIRY, "create"),
+  validate(CreateFromQuotationDto),
+  asyncHandler(controller.createFromQuotation),
 );
 
 router.post(

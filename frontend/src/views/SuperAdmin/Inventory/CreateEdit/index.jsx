@@ -25,7 +25,7 @@ import {
 import { inventoryBasePath } from "../inventoryPaths";
 import useModulePermission from "@hooks/useModulePermission";
 import UomSelect from "@components/UomSelect";
-import { isStoredUom, uomFieldRules } from "@constants/uom";
+import { isStoredUom, uomFieldRules, DEFAULT_UOM } from "@constants/uom";
 
 const { TextArea } = Input;
 const BRAND = "var(--brand, #701a40)";
@@ -140,7 +140,7 @@ export default function InventoryCreateEdit() {
           form={form}
           layout="vertical"
           onFinish={onFinish}
-          initialValues={{ unitPrice: 0, isActive: true, unit: "Nos." }}
+          initialValues={{ unitPrice: 0, isActive: true, unit: DEFAULT_UOM }}
         >
           <Row gutter={16}>
             <Col xs={24} md={12}>
@@ -165,10 +165,10 @@ export default function InventoryCreateEdit() {
               <Form.Item
                 name="unit"
                 label="UOM"
-                extra="How this item is counted (Nos., Mtr, Lot…)"
+                extra="How this item is counted (No., Mtr, Lot…)"
                 rules={uomFieldRules({ max: 20 })}
               >
-                <UomSelect placeholder="Nos." />
+                <UomSelect placeholder={DEFAULT_UOM} />
               </Form.Item>
             </Col>
             <Col xs={24} md={8}>

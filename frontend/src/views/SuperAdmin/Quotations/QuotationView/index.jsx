@@ -17,6 +17,8 @@ import {
   EditOutlined,
   DeleteOutlined,
   ShoppingCartOutlined,
+  FileSearchOutlined,
+  SendOutlined,
 } from "@ant-design/icons";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -33,8 +35,12 @@ import {
   useDeleteQuotationMutation,
   useGetQuotationSettingsQuery,
   useDuplicateQuotationMutation,
+  useUpdateQuotationMutation,
 } from "@redux/api/quotationApi";
 import { useCreatePurchaseOrderFromQuotationMutation } from "@redux/api/purchaseOrderApi";
+import {
+  useCreatePurchaseEnquiryFromQuotationMutation,
+} from "@redux/api/purchaseEnquiryApi";
 import VendorSelect from "@views/SuperAdmin/PurchaseOrders/VendorSelect";
 import QuotationExportButtons from "../QuotationExportButtons";
 import { QuotationStatusBadge } from "../design";
@@ -46,6 +52,7 @@ import {
   canEditQuotationRecord,
   combinedHsnSku,
 } from "../quotationUtils";
+import { customerContactPhone } from "@views/SuperAdmin/Customers/customerContact";
 
 const { Text, Title } = Typography;
 
@@ -80,8 +87,12 @@ export default function QuotationView() {
   const [deleteQuotation, { isLoading: deleting }] = useDeleteQuotationMutation();
   const [duplicateQuotation, { isLoading: duplicating }] =
     useDuplicateQuotationMutation();
+  const [updateQuotation, { isLoading: sendingQuote }] =
+    useUpdateQuotationMutation();
   const [createPoFromQuote, { isLoading: creatingPo }] =
     useCreatePurchaseOrderFromQuotationMutation();
+  const [createEnquiryFromQuote, { isLoading: creatingEnquiry }] =
+    useCreatePurchaseEnquiryFromQuotationMutation();
   const [poModalOpen, setPoModalOpen] = useState(false);
   const [poVendorId, setPoVendorId] = useState(undefined);
 
@@ -114,6 +125,68 @@ export default function QuotationView() {
     isSuperAdmin &&
     can(MODULE.PURCHASE_ORDERS, "create") &&
     (quotation?.status === "SENT" || quotation?.status === "ACCEPTED");
+  const purchaseEnquiry = quotation?.purchaseEnquiry;
+  const canManageEnquiry =
+    isSuperAdmin && can(MODULE.PURCHASE_ENQUIRY, "view");
+  const canCreateEnquiry =
+    isSuperAdmin && can(MODULE.PURCHASE_ENQUIRY, "create");
+  const showSendQuote =
+    showEdit && quotation?.status === "DRAFT" && canCreateEnquiry;
+  const showPurchaseInquiryButton =
+    canManageEnquiry &&
+    purchaseEnquiry &&
+    (quotation?.status === "SENT" || quotation?.status === "ACCEPTED");
+  const showCreateInquiryButton =
+    canCreateEnquiry &&
+    !purchaseEnquiry &&
+    (quotation?.status === "SENT" || quotation?.status === "ACCEPTED");
+
+  const openPurchaseInquiry = () => {
+    if (!purchaseEnquiry?.id) return;
+    navigate(`/super-admin/purchase-enquiries/${purchaseEnquiry.id}`);
+  };
+
+  const handleSendQuote = async () => {
+    try {
+      const res = await updateQuotation({ id, status: "SENT" }).unwrap();
+      const enquiry = res?.data?.purchaseEnquiry;
+      notify("success", {
+        message: "Quote sent",
+        description: enquiry
+          ? `Purchase inquiry ${enquiry.enqNo} created as draft.`
+          : undefined,
+      });
+      if (enquiry?.id) {
+        navigate(`/super-admin/purchase-enquiries/${enquiry.id}/edit`);
+      }
+    } catch (err) {
+      notify("error", {
+        message: "Failed to send quote",
+        description: Helpers.errorHandler(err),
+      });
+    }
+  };
+
+  const handleCreatePurchaseInquiry = async () => {
+    try {
+      const res = await createEnquiryFromQuote({ quotationId: id }).unwrap();
+      const enquiry = res?.data;
+      notify("success", {
+        message: "Purchase inquiry created",
+        description: enquiry?.enqNo
+          ? `${enquiry.enqNo} saved as draft.`
+          : undefined,
+      });
+      if (enquiry?.id) {
+        navigate(`/super-admin/purchase-enquiries/${enquiry.id}/edit`);
+      }
+    } catch (err) {
+      notify("error", {
+        message: "Failed to create purchase inquiry",
+        description: Helpers.errorHandler(err),
+      });
+    }
+  };
 
   const handleDelete = async () => {
     try {
@@ -235,6 +308,31 @@ export default function QuotationView() {
               issueDate={quotation.issueDate}
               customerName={quotation.customer?.companyName}
             />
+            {showSendQuote && (
+              <Button
+                type="primary"
+                icon={<SendOutlined />}
+                loading={sendingQuote}
+                onClick={handleSendQuote}
+                style={{ background: "#701a40" }}
+              >
+                Send & create Purchase Inquiry
+              </Button>
+            )}
+            {showPurchaseInquiryButton && (
+              <Button icon={<FileSearchOutlined />} onClick={openPurchaseInquiry}>
+                Purchase Inquiry
+              </Button>
+            )}
+            {showCreateInquiryButton && (
+              <Button
+                icon={<FileSearchOutlined />}
+                loading={creatingEnquiry}
+                onClick={handleCreatePurchaseInquiry}
+              >
+                Create Purchase Inquiry
+              </Button>
+            )}
             {canCreatePo && (
               <Button
                 icon={<ShoppingCartOutlined />}
@@ -342,8 +440,9 @@ export default function QuotationView() {
                   </Descriptions.Item>
                   <Descriptions.Item label="Contact">
                     {quotation.billingContactName || quotation.customer?.pocName}
-                    {(quotation.billingPhone || quotation.customer?.pocPhone) &&
-                      ` · ${quotation.billingPhone || quotation.customer?.pocPhone}`}
+                    {(quotation.billingPhone ||
+                      customerContactPhone(quotation.customer)) &&
+                      ` · ${quotation.billingPhone || customerContactPhone(quotation.customer)}`}
                   </Descriptions.Item>
                   <Descriptions.Item label="Address">
                     {[

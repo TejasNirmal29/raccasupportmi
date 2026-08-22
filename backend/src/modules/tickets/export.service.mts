@@ -1,6 +1,7 @@
 import ExcelJS from "exceljs";
 import PDFDocument from "pdfkit";
 import type { ITicket } from "./interface.mts";
+import { customerContactPhone } from "../customer/contact.mts";
 
 export interface ExportOptions {
   filename?: string;
@@ -133,7 +134,7 @@ class TicketExportService {
       Priority: ticket.priority,
       Source: ticket.source,
       "Customer Name": ticket.customer.companyName,
-      "Customer Phone": ticket.customer.pocPhone,
+      "Customer Phone": customerContactPhone(ticket.customer) ?? "",
       "Customer Email": ticket.customer.pocEmail,
       "Secondary Phone": this.str(ticket.secondaryPhone),
       "Product Category": ticket.productCategory.name,

@@ -3,6 +3,7 @@ import type { IQuotationSettings } from "./settings.service.mts";
 import { DEFAULT_INTRO } from "./settings.service.mts";
 import { formatQuotationDateFile } from "./quotation-date.mts";
 import { withExportGstTotals } from "./export-gst-totals.mts";
+import { DEFAULT_LINE_UOM } from "./line-item-codes.mts";
 
 export interface QuotationLetterContent {
   companyName: string;
@@ -99,7 +100,7 @@ export function resolveLetterContent(
   return {
     companyName: settings.companyName?.trim() || "Racca Infotech",
     introText: settings.introText?.trim() || DEFAULT_INTRO,
-    defaultUom: settings.defaultUom?.trim() || "Nos.",
+    defaultUom: settings.defaultUom?.trim() || DEFAULT_LINE_UOM,
   };
 }
 
@@ -199,7 +200,7 @@ export function buildPreviewQuotation(settings: IQuotationSettings): IQuotation 
         lineType: "PRODUCT",
         description: "Sample product line item",
         sku: "8471",
-        uom: settings.defaultUom ?? "Nos.",
+        uom: settings.defaultUom ?? DEFAULT_LINE_UOM,
         hsnSac: "8471",
         quantity: 1,
         unitPrice: 10000,

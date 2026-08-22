@@ -20,6 +20,7 @@ const quotationInclude = {
       companyName: true,
       pocName: true,
       pocPhone: true,
+      secondaryPocPhone: true,
       pocEmail: true,
       city: true,
       address: true,
@@ -34,6 +35,9 @@ const quotationInclude = {
   comments: { orderBy: { createdAt: "asc" as const } },
   attachments: { orderBy: { createdAt: "desc" as const } },
   approvals: { orderBy: { createdAt: "desc" as const } },
+  purchaseEnquiry: {
+    select: { id: true, enqNo: true, status: true },
+  },
 } satisfies Prisma.QuotationInclude;
 
 /** Slim include for list endpoints — avoids history/comments/attachments. */

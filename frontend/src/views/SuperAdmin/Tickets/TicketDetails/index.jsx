@@ -60,6 +60,7 @@ import PartialDoneModal from "@components/PartialDoneModal";
 import AssignTechnicianModal from "@components/AssignTechnicianModal";
 import { useNotifier } from "@components/NotificationProvider";
 import Helper from "@helpers/common";
+import { customerContactPhone } from "@views/SuperAdmin/Customers/customerContact";
 const { Text, Paragraph, Title } = Typography;
 
 const BRAND = "#701a40";
@@ -719,7 +720,7 @@ export default function AdminTicketView() {
                   <Flex align="center" gap={8}>
                     <PhoneOutlined style={{ color: BRAND, fontSize: 12 }} />
                     <Text style={{ fontSize: 13 }}>
-                      {ticket.customer?.pocPhone}
+                      {customerContactPhone(ticket.customer)}
                     </Text>
                   </Flex>
                   <Flex align="center" gap={8}>

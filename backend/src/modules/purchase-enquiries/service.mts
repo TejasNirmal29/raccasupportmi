@@ -44,6 +44,9 @@ import {
   assertEnquirySendTransition,
   assertEnquiryCloseTransition,
 } from "./status-transitions.mts";
+import {
+  createDraftEnquiryFromQuotationInTx,
+} from "./from-quotation.mts";
 
 class PurchaseEnquiryService {
   private async ensureExists(
@@ -133,6 +136,28 @@ class PurchaseEnquiryService {
     );
 
     return mapPurchaseEnquiry(row);
+  }
+
+  async createFromQuotation(
+    quotationId: string,
+    actor: JWTPayload,
+  ): Promise<IPurchaseEnquiry> {
+    const quotation = await prisma.quotation.findFirst({
+      where: { id: quotationId, isDeleted: false },
+      select: { id: true, branchId: true, status: true },
+    });
+    if (!quotation) throw new AppError("Quotation not found", 404);
+    await assertUserCanAccessBranch(actor, quotation.branchId);
+
+    const created = await prisma.$transaction(async (tx) => {
+      const row = await createDraftEnquiryFromQuotationInTx(tx, quotationId, actor);
+      return tx.purchaseEnquiry.findFirstOrThrow({
+        where: { id: row.id },
+        include: purchaseEnquiryInclude,
+      });
+    });
+
+    return mapPurchaseEnquiry(created);
   }
 
   async update(

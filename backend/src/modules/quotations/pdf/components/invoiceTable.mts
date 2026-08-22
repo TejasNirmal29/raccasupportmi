@@ -10,6 +10,7 @@ import {
 import { QUOTATION_EXPORT_SECTIONS } from "../../export-sections.mts";
 import { formatInrAmountInWords } from "../../quotation-letter-common.mts";
 import type { QuotationPdfContext } from "../../interface.mts";
+import { DEFAULT_LINE_UOM } from "../../line-item-codes.mts";
 import {
   COLORS,
   FONTS,
@@ -99,7 +100,7 @@ function resolveDefaultUom(
 ): string {
   if (defaultUom?.trim()) return defaultUom.trim();
   const fromItem = quotation.lineItems.find((li) => li.uom?.trim())?.uom?.trim();
-  return fromItem || "Nos.";
+  return fromItem || DEFAULT_LINE_UOM;
 }
 
 function buildCols(

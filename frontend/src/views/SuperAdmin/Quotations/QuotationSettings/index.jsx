@@ -33,7 +33,7 @@ import { useSelector } from "react-redux";
 
 import { useNotifier } from "@components/NotificationProvider";
 import UomSelect from "@components/UomSelect";
-import { uomFieldRules } from "@constants/uom";
+import { uomFieldRules, DEFAULT_UOM } from "@constants/uom";
 import Helpers from "@helpers/common";
 import {
   useGetQuotationSettingsQuery,
@@ -126,7 +126,7 @@ function settingsFormValues(settings) {
     pan: settings?.pan,
     bankAccounts: bankAccountsForForm(settings),
     defaultTerms: settings?.defaultTerms || QUOTE_NOTE_SAMPLE,
-    defaultUom: settings?.defaultUom || "NOS",
+    defaultUom: settings?.defaultUom || DEFAULT_UOM,
     defaultValidityDays: settings?.defaultValidityDays ?? 30,
     defaultWarranty: settings?.defaultWarranty,
     defaultDelivery: settings?.defaultDelivery,
@@ -610,7 +610,7 @@ export default function QuotationSettingsPage({ embedded = false }) {
               extra="Used as the default on new quote lines"
               rules={uomFieldRules({ required: true, max: 20 })}
             >
-              <UomSelect placeholder="Nos." />
+              <UomSelect placeholder={DEFAULT_UOM} />
             </Form.Item>
           </Col>
           <Col xs={24} md={12}>

@@ -227,7 +227,10 @@ export default function QuotationList() {
         });
         return;
       }
-      notify("success", { message: "Status updated to SENT" });
+      notify("success", {
+        message: "Status updated to SENT",
+        description: "A purchase inquiry draft was created from this quote.",
+      });
     } catch (err) {
       notify("error", {
         message: "Failed to mark as Sent",

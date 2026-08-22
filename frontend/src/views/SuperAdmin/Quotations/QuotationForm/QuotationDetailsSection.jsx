@@ -7,6 +7,7 @@ import {
   EnvironmentOutlined,
 } from "@ant-design/icons";
 import CustomerSearchSelect from "@components/CustomerSearchSelect";
+import { customerContactPhone } from "@views/SuperAdmin/Customers/customerContact";
 import {
   getAllowedStatusOptions,
   QUOTATION_DATE_FORMAT,
@@ -41,7 +42,7 @@ export default function QuotationDetailsSection({
         <InfoChip
           icon={<PhoneOutlined />}
           label="Phone"
-          value={customer.pocPhone}
+          value={customerContactPhone(customer)}
         />
         <InfoChip
           icon={<MailOutlined />}

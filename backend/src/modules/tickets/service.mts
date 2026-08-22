@@ -13,6 +13,7 @@ import { AppError } from "@/middlewares/error.middleware.mts";
 import { deleteProofFiles } from "@/middlewares/upload.mts";
 import AuditService from "@/utils/audit.service.mts";
 import MailService from "@/utils/mailer.mts";
+import { customerContactPhone } from "../customer/contact.mts";
 import { prisma } from "@/lib/prisma.mts";
 import { generateTicketNo } from "@/utils/generateEntityNo.mts";
 import ticketRepository from "./repository.mts";
@@ -208,6 +209,7 @@ class TicketService {
         companyName: true,
         pocName: true,
         pocPhone: true,
+        secondaryPocPhone: true,
         pocEmail: true,
         homeBranchId: true,
       },
@@ -465,7 +467,7 @@ class TicketService {
       createdBy: actor.name,
       pocName: customer.pocName,
       pocEmail: customer.pocEmail,
-      pocPhone: customer.pocPhone,
+      pocPhone: customerContactPhone(customer) ?? "",
     }).catch((err) =>
       console.error("[mail] createTicket customer failed:", err),
     );

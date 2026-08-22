@@ -30,9 +30,10 @@ import PageShell from "@layouts/PageShell";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import Constant from "@constants";
-import { storedUomOrNull } from "@constants/uom";
+import { storedUomOrNull, DEFAULT_UOM } from "@constants/uom";
 import useQuotationPermissions from "@hooks/useQuotationPermissions";
 import useQuotationBasePath from "@hooks/useQuotationBasePath";
+import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 import { useBranch } from "@contexts/BranchContext";
 import BranchCreateBanner from "@components/BranchCreateBanner";
 import {
@@ -109,7 +110,6 @@ function parseWizardStep(raw) {
 function isFilledLineItem(item) {
   return Boolean(
     item?.description?.trim() &&
-      item?.hsnSac?.trim() &&
       item.quantity != null &&
       item.unitPrice != null,
   );
@@ -192,6 +192,7 @@ export default function QuotationForm() {
   const [form] = Form.useForm();
   const notify = useNotifier();
   const perms = useQuotationPermissions();
+  const { can } = useModulePermission();
   const base = useQuotationBasePath();
   const { createBranchId } = useBranch();
   const canSave = isEdit ? perms.canEdit : perms.canCreate;
@@ -245,7 +246,7 @@ export default function QuotationForm() {
   const settings = settingsRes?.data;
   const settingsNote = settings?.defaultTerms?.trim() || null;
   const defaultValidityDays = Number(settings?.defaultValidityDays) || 7;
-  const defaultUom = settings?.defaultUom?.trim() || "Nos.";
+  const defaultUom = settings?.defaultUom?.trim() || DEFAULT_UOM;
   const defaultWarrantyMonths = parseDefaultWarrantyMonths(settings);
   const companyName = settings?.companyName?.trim() || "Racca Infotech";
   // DRAFT follows live settings (prep). Sent/locked quotes keep their GST snapshot.
@@ -433,11 +434,30 @@ export default function QuotationForm() {
     return [...new Set(fields)];
   };
 
-  const saveCurrentStep = async ({ finish = false, stay = false } = {}) => {
+  const saveCurrentStep = async ({
+    finish = false,
+    stay = false,
+    send = false,
+  } = {}) => {
     if (!canSaveUnlocked || savingRef.current || saving) return;
     savingRef.current = true;
     try {
-      const step = finish ? 3 : currentStep;
+      const step = finish || send ? 3 : currentStep;
+
+      const navigateAfterSend = (data) => {
+        const enquiry = data?.purchaseEnquiry;
+        notify("success", {
+          message: "Quote sent",
+          description: enquiry
+            ? `Purchase inquiry ${enquiry.enqNo} created as draft.`
+            : "Purchase inquiry draft will be available from the quote view.",
+        });
+        if (enquiry?.id) {
+          navigate(`/super-admin/purchase-enquiries/${enquiry.id}/edit`);
+          return true;
+        }
+        return false;
+      };
 
       // Drop blank placeholder rows so required field rules don't block save.
       const rawItems = form.getFieldValue("lineItems") ?? [];
@@ -452,10 +472,10 @@ export default function QuotationForm() {
       }
 
       await form.validateFields(
-        finish ? getFieldsThroughStep(3) : getStepValidateFields(step),
+        finish || send ? getFieldsThroughStep(3) : getStepValidateFields(step),
       );
 
-      if (step === 1 || finish) {
+      if (step === 1 || finish || send) {
         const filled = (form.getFieldValue("lineItems") ?? []).filter(
           isFilledLineItem,
         );
@@ -463,8 +483,8 @@ export default function QuotationForm() {
           notify("error", {
             message: "Add at least one product",
             description: gstEnabled
-              ? "Complete description, SKU/HSN, quantity, price, and GST."
-              : "Complete description, SKU/HSN, quantity, and price.",
+              ? "Complete description, quantity, price, and GST."
+              : "Complete description, quantity, and price.",
           });
           if (currentStep !== 1) setWizardStep(1);
           return;
@@ -483,10 +503,23 @@ export default function QuotationForm() {
       });
 
       if (!isEdit) {
-        payload.lineItems = step >= 1 ? mapLineItemsPayload(values, gstEnabled) : [];
+        payload.lineItems =
+          step >= 1 || finish || send
+            ? mapLineItemsPayload(values, gstEnabled)
+            : [];
         payload.branchId = createBranchId || undefined;
         const created = await createQuotation(payload).unwrap();
         const createdId = created.data.id;
+        if (send) {
+          const sentRes = await updateQuotation({
+            id: createdId,
+            status: "SENT",
+            lineItems: mapLineItemsPayload(values, gstEnabled),
+          }).unwrap();
+          if (navigateAfterSend(sentRes?.data)) return;
+          navigate(`${base}/${createdId}`);
+          return;
+        }
         notify("success", { message: "Draft saved" });
         if (finish) {
           navigate(`${base}/${createdId}`);
@@ -499,8 +532,17 @@ export default function QuotationForm() {
       }
 
       payload.lineItems = mapLineItemsPayload(values, gstEnabled);
+      if (send) {
+        payload.status = "SENT";
+      }
 
-      await updateQuotation({ id, ...payload }).unwrap();
+      const updatedRes = await updateQuotation({ id, ...payload }).unwrap();
+
+      if (send) {
+        if (navigateAfterSend(updatedRes?.data)) return;
+        navigate(`${base}/${id}`);
+        return;
+      }
 
       if (finish) {
         notify("success", { message: "Quotation updated" });
@@ -516,7 +558,7 @@ export default function QuotationForm() {
       if (err?.errorFields) {
         const first = err.errorFields[0]?.name?.[0];
         if (
-          finish &&
+          (finish || send) &&
           first &&
           ["customerId", "status", "issueDate", "validUntil", "billingCompanyName", "billingAddress", "billingCity", "billingState"].includes(
             first,
@@ -524,12 +566,12 @@ export default function QuotationForm() {
         ) {
           setWizardStep(0);
         } else if (
-          finish &&
+          (finish || send) &&
           (first === "lineItems" || String(first).startsWith("lineItems"))
         ) {
           setWizardStep(1);
         } else if (
-          finish &&
+          (finish || send) &&
           ["fromName", "fromTitle", "fromPhone", "fromEmail", "notes", "terms"].includes(
             first,
           )
@@ -571,6 +613,12 @@ export default function QuotationForm() {
 
   const isLastStep = currentStep === 3;
   const showPricingSidebar = currentStep === 1;
+  const canCreateEnquiry = can(MODULE.PURCHASE_ENQUIRY, "create");
+  const showSendEnquiryAction =
+    isLastStep &&
+    canSaveUnlocked &&
+    canCreateEnquiry &&
+    (!isEdit || quotation?.status === "DRAFT");
 
   return (
     <AppLayout>
@@ -684,7 +732,7 @@ export default function QuotationForm() {
               issueDate: dayjs(),
               validUntil: dayjs().add(defaultValidityDays, "day"),
               shippingSameAsBilling: true,
-              lineItems: [{ ...EMPTY_LINE_ITEM, uom: "Nos.", gstRate: defaultGstRate }],
+              lineItems: [{ ...EMPTY_LINE_ITEM, uom: DEFAULT_UOM, gstRate: defaultGstRate }],
               fromName: "",
               fromTitle: "",
               fromPhone: "",
@@ -746,7 +794,7 @@ export default function QuotationForm() {
                         },
                       ]}
                     >
-                      {(fields, { add, remove }, { errors }) => (
+                      {(fields, { add, remove, move }, { errors }) => (
                         <>
                           {fields.map(({ key, name, ...restField }, index) => (
                             <LineItemRow
@@ -755,6 +803,10 @@ export default function QuotationForm() {
                               restField={restField}
                               showLabels={index === 0}
                               canRemove={fields.length > 1}
+                              canMoveUp={index > 0}
+                              canMoveDown={index < fields.length - 1}
+                              onMoveUp={() => move(index, index - 1)}
+                              onMoveDown={() => move(index, index + 1)}
                               defaultUom={defaultUom}
                               defaultWarrantyMonths={defaultWarrantyMonths}
                               gstEnabled={gstEnabled}
@@ -880,6 +932,14 @@ export default function QuotationForm() {
                     ? "Save & finish"
                     : "Save & continue"
                   : undefined
+              }
+              onTertiary={
+                showSendEnquiryAction
+                  ? () => saveCurrentStep({ send: true })
+                  : undefined
+              }
+              tertiaryLabel={
+                showSendEnquiryAction ? "Send & create Purchase Inquiry" : undefined
               }
               loading={saving}
               disabled={!canSaveUnlocked}

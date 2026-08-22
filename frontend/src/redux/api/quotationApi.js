@@ -72,6 +72,7 @@ export const quotationApi = baseApi.injectEndpoints({
         { type: "Quotations", id: "LIST" },
         { type: "Quotations", id: "STATS" },
         { type: "Quotations", id },
+        { type: "PurchaseEnquiries", id: "LIST" },
       ],
     }),
 
@@ -87,7 +88,11 @@ export const quotationApi = baseApi.injectEndpoints({
 
     bulkUpdateQuotationStatus: builder.mutation({
       query: (body) => ({ url: "/quotations/bulk/status", method: "POST", body }),
-      invalidatesTags: [{ type: "Quotations", id: "LIST" }, { type: "Quotations", id: "STATS" }],
+      invalidatesTags: [
+        { type: "Quotations", id: "LIST" },
+        { type: "Quotations", id: "STATS" },
+        { type: "PurchaseEnquiries", id: "LIST" },
+      ],
     }),
 
     bulkDeleteQuotations: builder.mutation({

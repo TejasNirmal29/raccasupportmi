@@ -6,6 +6,7 @@ import HttpResponse from "@/utils/response.mts";
 import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
 import type {
   ConvertEnquiryDtoType,
+  CreateFromQuotationDtoType,
   CreatePurchaseEnquiryDtoType,
   IdParamDtoType,
   PurchaseEnquiryListQueryDtoType,
@@ -43,6 +44,14 @@ class PurchaseEnquiryController {
       (req as AuthRequest).user,
     );
     HttpResponse.created(res, data, "Purchase enquiry created");
+  };
+
+  createFromQuotation = async (req: Request, res: Response): Promise<void> => {
+    const data = await purchaseEnquiryService.createFromQuotation(
+      (req.body as CreateFromQuotationDtoType).quotationId,
+      (req as AuthRequest).user,
+    );
+    HttpResponse.created(res, data, "Purchase enquiry draft created from quotation");
   };
 
   update = async (req: Request, res: Response): Promise<void> => {

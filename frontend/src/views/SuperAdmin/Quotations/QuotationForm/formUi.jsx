@@ -60,6 +60,8 @@ export function FormActionBar({
   disabled = false,
   onSecondary,
   secondaryLabel,
+  onTertiary,
+  tertiaryLabel,
 }) {
   return (
     <div
@@ -88,6 +90,17 @@ export function FormActionBar({
           <Button size="large" onClick={onCancel} disabled={loading}>
             Cancel
           </Button>
+          {tertiaryLabel && onTertiary ? (
+            <Button
+              size="large"
+              type="default"
+              onClick={onTertiary}
+              loading={loading}
+              disabled={disabled}
+            >
+              {tertiaryLabel}
+            </Button>
+          ) : null}
           {secondaryLabel && onSecondary ? (
             <Button
               size="large"

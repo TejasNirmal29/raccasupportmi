@@ -1,3 +1,5 @@
+export const DEFAULT_UOM = "No.";
+
 export const UOM_OTHERS = "Others";
 
 export const UOM_UNIT_META = [

@@ -154,7 +154,7 @@ function LabelListField({ name, label, placeholder, addLabel }) {
 }
 
 const requiredMobileRules = [
-  { required: true, whitespace: true, message: "Primary contact number is required" },
+  { required: true, whitespace: true, message: "Contact number is required" },
   {
     pattern: INDIAN_MOBILE,
     message: "Enter a valid 10-digit Indian mobile number",
@@ -210,7 +210,7 @@ const optionalPrimaryEmailRules = [
 ];
 
 const requiredEmailRules = [
-  { required: true, whitespace: true, message: "Primary email is required" },
+  { required: true, whitespace: true, message: "Email is required" },
   { type: "email", message: "Enter a valid email address" },
 ];
 

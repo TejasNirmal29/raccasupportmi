@@ -39,6 +39,7 @@ import Helpers from "@helpers/common";
 import { useDebounce } from "use-debounce";
 import { useBranch } from "@contexts/BranchContext";
 import BranchCreateBanner from "@components/BranchCreateBanner";
+import { customerContactPhone } from "@views/SuperAdmin/Customers/customerContact";
 
 const { Text } = Typography;
 const { TextArea } = Input;
@@ -445,7 +446,7 @@ export default function AdminCreateTicket() {
                 <InfoChip
                   icon={<PhoneOutlined />}
                   label="Phone"
-                  value={selectedCustomer.pocPhone}
+                  value={customerContactPhone(selectedCustomer)}
                 />
                 <InfoChip
                   icon={<MailOutlined />}

@@ -5,8 +5,10 @@ export interface ICustomer {
   customerId: string;
   companyName: string;
   pocName: string;
-  pocPhone: string;
+  pocPhone: string | null;
+  secondaryPocPhone?: string | null;
   pocEmail: string;
+  secondaryPocEmail?: string | null;
   city: string;
   address: string | null;
   gmapLink: string | null;
@@ -30,7 +32,7 @@ export interface CustomerOption {
   customerId: string;
   companyName: string;
   pocName: string;
-  pocPhone: string;
+  pocPhone: string | null;
   city: string;
   category: { id: string; name: string };
   customerType: { id: string; name: string };
@@ -62,8 +64,10 @@ export interface CreateCustomerData {
   customerId: string;
   companyName: string;
   pocName: string;
-  pocPhone: string;
+  pocPhone: string | null;
+  secondaryPocPhone?: string | null;
   pocEmail: string;
+  secondaryPocEmail?: string | null;
   city: string;
   address?: string;
   gmapLink?: string;
@@ -80,8 +84,10 @@ export interface CreateCustomerData {
 export interface UpdateCustomerData {
   companyName?: string;
   pocName?: string;
-  pocPhone?: string;
+  pocPhone?: string | null;
+  secondaryPocPhone?: string | null;
   pocEmail?: string;
+  secondaryPocEmail?: string | null;
   city?: string;
   address?: string;
   gmapLink?: string;
@@ -127,8 +133,10 @@ export interface ICustomerSearchResult {
   customerId: string;
   companyName: string;
   pocName: string;
-  pocPhone: string;
+  pocPhone: string | null;
+  secondaryPocPhone?: string | null;
   pocEmail: string;
+  secondaryPocEmail?: string | null;
   city: string;
   address: string | null;
   gstNumber: string | null;

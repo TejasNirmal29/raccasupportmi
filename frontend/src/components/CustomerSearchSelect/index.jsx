@@ -20,6 +20,7 @@ import {
   useSearchCustomersQuery,
   useLazyGetCustomerQuery,
 } from "@redux/api/customerApi";
+import { customerContactPhone } from "@views/SuperAdmin/Customers/customerContact";
 
 const { Text } = Typography;
 
@@ -27,7 +28,8 @@ const { Text } = Typography;
 function guessMatchBadge(customer, q) {
   if (!q || q.length < 2) return null;
   const ql = q.toLowerCase();
-  if (customer.pocPhone?.includes(q)) return { label: "Phone", color: "blue" };
+  if (customerContactPhone(customer).includes(q))
+    return { label: "Phone", color: "blue" };
   if (customer.pocEmail?.toLowerCase().includes(ql))
     return { label: "Email", color: "purple" };
   if (customer.gstNumber?.toLowerCase().includes(ql))
@@ -97,10 +99,10 @@ function CustomerOption({ customer, query }) {
                 👤 {customer.pocName}
               </Text>
             )}
-            {customer.pocPhone && (
+            {customerContactPhone(customer) && (
               <Text style={{ fontSize: 11, color: "#6b7280" }}>
                 <PhoneOutlined style={{ marginRight: 3 }} />
-                {customer.pocPhone}
+                {customerContactPhone(customer)}
               </Text>
             )}
             {customer.city && (

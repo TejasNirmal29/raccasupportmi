@@ -95,3 +95,8 @@ export const ConvertEnquiryDto = z.object({
   notes: optionalText(2000),
 });
 export type ConvertEnquiryDtoType = z.infer<typeof ConvertEnquiryDto>;
+
+export const CreateFromQuotationDto = z.object({
+  quotationId: z.string().cuid("Invalid quotation ID"),
+});
+export type CreateFromQuotationDtoType = z.infer<typeof CreateFromQuotationDto>;

@@ -1,3 +1,5 @@
+import { customerContactPhone } from "../customer/contact.mts";
+
 export type QuotationAddressSnapshot = {
   companyName: string;
   contactName: string | null;
@@ -12,7 +14,8 @@ export type QuotationAddressSnapshot = {
 export type QuotationCustomerAddressSource = {
   companyName: string;
   pocName: string;
-  pocPhone: string;
+  pocPhone?: string | null;
+  secondaryPocPhone?: string | null;
   address?: string | null;
   city?: string | null;
   state?: string | null;
@@ -83,7 +86,7 @@ export function customerToBillingDefaults(
   return {
     companyName: customer.companyName.trim(),
     contactName: trimOrNull(customer.pocName),
-    phone: trimOrNull(customer.pocPhone),
+    phone: customerContactPhone(customer),
     address: trimOrNull(customer.address),
     city: trimOrNull(customer.city),
     state: trimOrNull(customer.state),

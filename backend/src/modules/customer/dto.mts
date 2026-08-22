@@ -14,6 +14,59 @@ const phoneField = z
   .string()
   .regex(/^[6-9]\d{9}$/, "Must be a valid 10-digit Indian mobile number");
 
+const optionalPhoneField = z.preprocess(
+  (v) => {
+    if (v === undefined) return undefined;
+    if (v == null || String(v).trim() === "") return null;
+    return String(v).trim();
+  },
+  z
+    .string()
+    .regex(/^[6-9]\d{9}$/, "Must be a valid 10-digit Indian mobile number")
+    .nullable()
+    .optional(),
+);
+
+const optionalEmailField = z.preprocess(
+  (v) => {
+    if (v === undefined) return undefined;
+    if (v == null || String(v).trim() === "") return null;
+    return String(v).trim().toLowerCase();
+  },
+  z.email("Invalid email").nullable().optional(),
+);
+
+function refineDistinctPocContacts(
+  d: {
+    pocPhone?: string | null;
+    secondaryPocPhone?: string | null;
+    pocEmail?: string | null;
+    secondaryPocEmail?: string | null;
+  },
+  ctx: z.RefinementCtx,
+) {
+  if (
+    d.pocPhone &&
+    d.secondaryPocPhone &&
+    d.pocPhone === d.secondaryPocPhone
+  ) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["secondaryPocPhone"],
+      message: "Secondary contact must be different from primary",
+    });
+  }
+  const primaryEmail = d.pocEmail?.toLowerCase();
+  const secondaryEmail = d.secondaryPocEmail?.toLowerCase();
+  if (primaryEmail && secondaryEmail && primaryEmail === secondaryEmail) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["secondaryPocEmail"],
+      message: "Secondary email must be different from primary",
+    });
+  }
+}
+
 const gstNumberField = z
   .string()
   .regex(
@@ -41,33 +94,37 @@ const gmapLinkField = z
   );
 
 // ─── Create ──────────────────────────────────────────────────────────────────
-export const CreateCustomerDto = z.object({
-  companyName: nameField("Company name"),
-  pocName: nameField("POC name"),
-  pocPhone: phoneField,
-  pocEmail: z.email("Invalid email").toLowerCase().trim(),
-  city: nameField("City"),
-  address: z.string().min(2).max(300).trim().optional(),
+export const CreateCustomerDto = z
+  .object({
+    companyName: nameField("Company name"),
+    pocName: nameField("POC name"),
+    pocPhone: optionalPhoneField,
+    secondaryPocPhone: optionalPhoneField,
+    pocEmail: z.email("Invalid email").toLowerCase().trim(),
+    secondaryPocEmail: optionalEmailField,
+    city: nameField("City"),
+    address: z.string().min(2).max(300).trim().optional(),
 
-  gmapLink: gmapLinkField.optional(),
+    gmapLink: gmapLinkField.optional(),
 
-  gstNumber: gstNumberField.optional(),
-  gstImageUrl: z.string().optional(),
+    gstNumber: gstNumberField.optional(),
+    gstImageUrl: z.string().optional(),
 
-  categoryId: z.cuid("Invalid category ID"),
-  customerTypeId: z.cuid("Invalid customer type ID"),
+    categoryId: z.cuid("Invalid category ID"),
+    customerTypeId: z.cuid("Invalid customer type ID"),
 
-  // Only meaningful when the resolved CustomerType.allowsProductCategory = true.
-  // The service enforces this — the DTO accepts the array and the service decides
-  // whether to persist it or ignore/clear it.
-  productCategoryIds: z.array(z.cuid("Invalid product category ID")).optional(),
-  homeBranchId: z
-    .string()
-    .min(1, "Invalid home branch ID")
-    .optional()
-    .nullable(),
-  isActive: booleanField.optional().default(true),
-});
+    // Only meaningful when the resolved CustomerType.allowsProductCategory = true.
+    // The service enforces this — the DTO accepts the array and the service decides
+    // whether to persist it or ignore/clear it.
+    productCategoryIds: z.array(z.cuid("Invalid product category ID")).optional(),
+    homeBranchId: z
+      .string()
+      .min(1, "Invalid home branch ID")
+      .optional()
+      .nullable(),
+    isActive: booleanField.optional().default(true),
+  })
+  .superRefine(refineDistinctPocContacts);
 
 export type CreateCustomerDtoType = z.infer<typeof CreateCustomerDto>;
 export type CreateCustomerInputType = CreateCustomerDtoType;
@@ -77,8 +134,10 @@ export const UpdateCustomerDto = z
   .object({
     companyName: nameField("Company name").optional(),
     pocName: nameField("POC name").optional(),
-    pocPhone: phoneField.optional(),
+    pocPhone: optionalPhoneField,
+    secondaryPocPhone: optionalPhoneField,
     pocEmail: z.email("Invalid email").toLowerCase().trim().optional(),
+    secondaryPocEmail: optionalEmailField,
     city: nameField("City").optional(),
     address: z.string().min(2).max(300).trim().optional(),
 
@@ -107,7 +166,8 @@ export const UpdateCustomerDto = z
   })
   .refine((d) => Object.keys(d).length > 0, {
     message: "At least one field must be provided",
-  });
+  })
+  .superRefine(refineDistinctPocContacts);
 
 export type UpdateCustomerDtoType = z.infer<typeof UpdateCustomerDto>;
 

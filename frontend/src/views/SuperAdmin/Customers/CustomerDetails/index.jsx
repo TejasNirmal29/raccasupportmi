@@ -45,6 +45,7 @@ import {
 import { useSelector } from "react-redux";
 import Services from "@services/index";
 import CustomerQuotationsTab from "./CustomerQuotationsTab";
+import { customerContactPhone } from "../customerContact";
 
 const { Title, Text } = Typography;
 const BRAND = "#701a40";
@@ -311,15 +312,15 @@ const CustomerView = () => {
                       />
                       <InfoRow
                         icon={<PhoneOutlined />}
-                        label="Phone Number"
-                        value={c.pocPhone}
+                        label="Contact number"
+                        value={customerContactPhone(c)}
                         isCopyable
                       />
                     </Col>
                     <Col xs={24} sm={12}>
                       <InfoRow
                         icon={<MailOutlined />}
-                        label="Email Address"
+                        label="Email address"
                         value={c.pocEmail}
                         isCopyable
                       />

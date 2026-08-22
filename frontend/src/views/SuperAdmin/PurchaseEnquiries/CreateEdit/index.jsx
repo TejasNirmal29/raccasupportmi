@@ -12,7 +12,12 @@ import {
   Select,
   Alert,
 } from "antd";
-import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
+import {
+  PlusOutlined,
+  DeleteOutlined,
+  ArrowUpOutlined,
+  ArrowDownOutlined,
+} from "@ant-design/icons";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import dayjs from "dayjs";
 
@@ -24,7 +29,7 @@ import Helpers from "@helpers/common";
 import { useBranch } from "@contexts/BranchContext";
 import BranchCreateBanner from "@components/BranchCreateBanner";
 import UomSelect from "@components/UomSelect";
-import { uomFieldRules } from "@constants/uom";
+import { uomFieldRules, DEFAULT_UOM } from "@constants/uom";
 import {
   useCreatePurchaseEnquiryMutation,
   useUpdatePurchaseEnquiryMutation,
@@ -92,7 +97,7 @@ export default function PurchaseEnquiryCreateEdit() {
     skip: isEdit,
   });
   const settings = settingsRes?.data;
-  const defaultUom = settings?.defaultUom?.trim() || "Nos.";
+  const defaultUom = settings?.defaultUom?.trim() || DEFAULT_UOM;
 
   useEffect(() => {
     if (!enq) return;
@@ -368,7 +373,7 @@ export default function PurchaseEnquiryCreateEdit() {
             style={{ borderRadius: 12, marginBottom: 16 }}
           >
             <Form.List name="lineItems">
-              {(fields, { add, remove }) => (
+              {(fields, { add, remove, move }) => (
                 <>
                   {fields.map((field, index) => (
                     <Row
@@ -403,7 +408,7 @@ export default function PurchaseEnquiryCreateEdit() {
                           rules={uomFieldRules({ max: 20 })}
                           style={{ marginBottom: 8 }}
                         >
-                          <UomSelect placeholder={defaultUom || "Nos."} />
+                          <UomSelect placeholder={defaultUom || DEFAULT_UOM} />
                         </Form.Item>
                       </Col>
                       <Col xs={12} md={3}>
@@ -426,15 +431,33 @@ export default function PurchaseEnquiryCreateEdit() {
                         </Form.Item>
                       </Col>
                       <Col xs={4} md={2}>
-                        {fields.length > 1 && (
-                          <Button
-                            type="text"
-                            danger
-                            icon={<DeleteOutlined />}
-                            aria-label="Remove line"
-                            onClick={() => remove(field.name)}
-                          />
-                        )}
+                        <Space size={0}>
+                          {fields.length > 1 && (
+                            <>
+                              <Button
+                                type="text"
+                                icon={<ArrowUpOutlined />}
+                                disabled={index === 0}
+                                aria-label="Move line up"
+                                onClick={() => move(index, index - 1)}
+                              />
+                              <Button
+                                type="text"
+                                icon={<ArrowDownOutlined />}
+                                disabled={index === fields.length - 1}
+                                aria-label="Move line down"
+                                onClick={() => move(index, index + 1)}
+                              />
+                              <Button
+                                type="text"
+                                danger
+                                icon={<DeleteOutlined />}
+                                aria-label="Remove line"
+                                onClick={() => remove(field.name)}
+                              />
+                            </>
+                          )}
+                        </Space>
                       </Col>
                     </Row>
                   ))}

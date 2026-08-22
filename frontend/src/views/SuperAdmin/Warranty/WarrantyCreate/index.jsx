@@ -32,6 +32,7 @@ import { useCreateWarrantyMutation } from "@redux/api/warrantyApi";
 import { useGetProductCategoryOptionsQuery } from "@redux/api/serviceApi";
 import { computeWarrantyExpiry } from "../warrantyUtils";
 import dayjs from "dayjs";
+import { customerContactPhone } from "@views/SuperAdmin/Customers/customerContact";
 
 const { Text } = Typography;
 const BRAND = "var(--brand, #701a40)";
@@ -206,7 +207,7 @@ export default function WarrantyCreate() {
                 <InfoChip
                   icon={<PhoneOutlined />}
                   label="Phone"
-                  value={selectedCustomer.pocPhone || selectedCustomer.phone}
+                  value={customerContactPhone(selectedCustomer) || selectedCustomer.phone}
                 />
                 <InfoChip
                   icon={<MailOutlined />}
