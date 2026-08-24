@@ -863,7 +863,7 @@ class PurchaseOrderService {
   ): Promise<{
     purchaseOrder: IPurchaseOrder;
     received: Array<{
-      sku: string;
+      sku: string | null;
       productId: string;
       quantity: number;
       balanceAfter: number;
@@ -951,7 +951,7 @@ class PurchaseOrderService {
     }
 
     const received: Array<{
-      sku: string;
+      sku: string | null;
       productId: string;
       quantity: number;
       balanceAfter: number;
@@ -984,7 +984,7 @@ class PurchaseOrderService {
       for (const line of toReceive) {
         let item: {
           id: string;
-          sku: string;
+          sku: string | null;
           trackInventory: boolean;
         } | null = null;
 

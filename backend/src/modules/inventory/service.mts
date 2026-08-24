@@ -515,7 +515,7 @@ class InventoryService {
    */
   private async executeQuantityStockOut(
     productId: string,
-    item: { sku: string; productCategoryId: string | null },
+    item: { sku: string | null; productCategoryId: string | null },
     dto: StockOutDtoType,
     actor: JWTPayload,
     ip?: string,
@@ -641,7 +641,7 @@ class InventoryService {
    */
   private async executeStockOut(
     productId: string,
-    item: { sku: string; productCategoryId: string | null },
+    item: { sku: string | null; productCategoryId: string | null },
     dto: StockOutDtoType,
     actor: JWTPayload,
     ip?: string,

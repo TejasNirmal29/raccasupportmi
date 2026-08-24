@@ -13,7 +13,7 @@ export interface IPurchaseEnquiryLineItem {
   quantity: number;
   notes: string | null;
   productId: string | null;
-  product?: { id: string; name: string; sku: string } | null;
+  product?: { id: string; name: string; sku: string | null } | null;
 }
 
 export interface IPurchaseEnquiry {

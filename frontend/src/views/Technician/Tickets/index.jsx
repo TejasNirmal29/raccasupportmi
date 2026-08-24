@@ -240,8 +240,6 @@ export default function TechnicianTicketList() {
 
       {
         title: "Priority",
-      {
-        title: "Priority",
         dataIndex: "priority",
         width: 120,
         ...getColumnFilterProps("Priority", "select", [
