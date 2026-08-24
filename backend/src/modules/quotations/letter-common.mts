@@ -134,7 +134,7 @@ export function buildExportFilename(
 export function buildPreviewQuotation(settings: IQuotationSettings): IQuotation {
   const now = new Date();
   const valid = new Date(now);
-  valid.setDate(valid.getDate() + (settings.defaultValidityDays || 30));
+  valid.setDate(valid.getDate() + (settings.defaultValidityDays || 7));
 
   return {
     id: "preview",
@@ -178,6 +178,7 @@ export function buildPreviewQuotation(settings: IQuotationSettings): IQuotation 
     shippingPincode: "560001",
     shippingGstNumber: "29ABCDE1234F1Z5",
     terms: settings.defaultTerms,
+    termsCategory: "GENERAL",
     notes: "This is a preview quotation generated from current settings.",
     fromName: settings.signatoryName,
     fromTitle: null,
@@ -198,6 +199,7 @@ export function buildPreviewQuotation(settings: IQuotationSettings): IQuotation 
         id: "preview-1",
         sortOrder: 0,
         lineType: "PRODUCT",
+        productId: null,
         description: "Sample product line item",
         sku: "8471",
         uom: settings.defaultUom ?? DEFAULT_LINE_UOM,

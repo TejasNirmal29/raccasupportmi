@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma.mts";
+import { phoneDigitsForSearch } from "@/lib/phone.mts";
 import { Prisma } from "@prisma/client.ts";
 import type {
   ITechnician,
@@ -52,6 +53,27 @@ function mapTechnician(
   return { ...rest, branches };
 }
 
+function buildTechnicianSearchOr(
+  search: string,
+): Prisma.TechnicianWhereInput[] {
+  const trimmed = search.trim();
+  const phoneDigits = phoneDigitsForSearch(trimmed);
+  const or: Prisma.TechnicianWhereInput[] = [
+    { fullName: { contains: trimmed, mode: "insensitive" } },
+    { email: { contains: trimmed, mode: "insensitive" } },
+    { techId: { contains: trimmed, mode: "insensitive" } },
+    { city: { contains: trimmed, mode: "insensitive" } },
+    { orgRole: { name: { contains: trimmed, mode: "insensitive" } } },
+    { orgRole: { code: { contains: trimmed, mode: "insensitive" } } },
+  ];
+  if (phoneDigits) {
+    or.push({ phone: { contains: phoneDigits } });
+  } else {
+    or.push({ phone: { contains: trimmed, mode: "insensitive" } });
+  }
+  return or;
+}
+
 function buildWhere(filters: TechnicianFilters): Prisma.TechnicianWhereInput {
   const { search, city, isActive, hasExitDate, branchId, orgRoleId } = filters;
   return {
@@ -69,15 +91,7 @@ function buildWhere(filters: TechnicianFilters): Prisma.TechnicianWhereInput {
       },
     }),
     ...(search && {
-      OR: [
-        { fullName: { contains: search, mode: "insensitive" } },
-        { email: { contains: search, mode: "insensitive" } },
-        { phone: { contains: search, mode: "insensitive" } },
-        { techId: { contains: search, mode: "insensitive" } },
-        { city: { contains: search, mode: "insensitive" } },
-        { orgRole: { name: { contains: search, mode: "insensitive" } } },
-        { orgRole: { code: { contains: search, mode: "insensitive" } } },
-      ],
+      OR: buildTechnicianSearchOr(search),
     }),
   };
 }

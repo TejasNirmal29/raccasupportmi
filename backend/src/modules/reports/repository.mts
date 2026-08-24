@@ -455,7 +455,7 @@ class ReportsRepository {
           daysWorked,
           avgHoursWorked:
             hrs && daysWorked > 0
-              ? Math.round((hrs.total / daysWorked) * 10) / 10
+              ? Math.round((hrs.total / daysWorked) * 100) / 100
               : null,
         };
       })
@@ -723,7 +723,7 @@ class ReportsRepository {
         clockIn: log?.clockIn ?? null,
         clockOut: log?.clockOut ?? null,
         hoursWorked:
-          log && log.hours > 0 ? Math.round(log.hours * 10) / 10 : null,
+          log && log.hours > 0 ? Math.round(log.hours * 100) / 100 : null,
       };
     });
 
@@ -789,10 +789,10 @@ class ReportsRepository {
       timesheet,
       timesheetSummary: {
         daysPresent,
-        totalHours: Math.round(totalHours * 10) / 10,
+        totalHours: Math.round(totalHours * 100) / 100,
         avgHoursPerDay:
           daysPresent > 0
-            ? Math.round((totalHours / daysPresent) * 10) / 10
+            ? Math.round((totalHours / daysPresent) * 100) / 100
             : null,
       },
       leaderboard,

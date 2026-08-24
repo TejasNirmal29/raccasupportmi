@@ -8,9 +8,12 @@ export interface IPurchaseEnquiryLineItem {
   sortOrder: number;
   description: string;
   sku: string | null;
+  hsnSac: string | null;
   uom: string | null;
   quantity: number;
   notes: string | null;
+  productId: string | null;
+  product?: { id: string; name: string; sku: string } | null;
 }
 
 export interface IPurchaseEnquiry {

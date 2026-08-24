@@ -23,6 +23,7 @@ const expenseSelect = {
   otherCategory: true,
   spentAt: true,
   amount: true,
+  approvedAmount: true,
   description: true,
   customerName: true,
   poNumber: true,
@@ -186,6 +187,8 @@ function mapExpense(raw: MappableExpense): IExpenseReport {
     otherCategory: raw.otherCategory,
     spentAt: raw.spentAt,
     amount: Number(raw.amount),
+    approvedAmount:
+      raw.approvedAmount != null ? Number(raw.approvedAmount) : null,
     description: raw.description,
     branchId: raw.branchId,
     customerName: raw.customerName,
@@ -414,6 +417,9 @@ function workflowPatch(data: ApproveExpenseData | UpdateExpenseData) {
       approvedByName: data.approvedByName,
     }),
     ...(data.approvedAt !== undefined && { approvedAt: data.approvedAt }),
+    ...(data.approvedAmount !== undefined && {
+      approvedAmount: data.approvedAmount,
+    }),
     ...(data.assigneeUserId !== undefined
       ? data.assigneeUserId
         ? { assigneeUser: { connect: { id: data.assigneeUserId } } }

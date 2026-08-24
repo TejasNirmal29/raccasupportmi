@@ -20,14 +20,13 @@ import departmentRouter from "@/modules/departments/router.mts";
 import orgRoleRouter from "@/modules/org-roles/router.mts";
 import purchaseEnquiryRouter from "@/modules/purchase-enquiries/router.mts";
 import customerPoRouter from "@/modules/customer-pos/router.mts";
+import deliveryChallanRouter from "@/modules/delivery-challans/router.mts";
 import leaveRouter from "@/modules/leave/router.mts";
 import hrFormRouter from "@/modules/hr-forms/router.mts";
 import attendanceRouter from "@/modules/attendance/router.mts";
 import {
   productCategoryRouter,
-  issueTypeRouter,
   customerCategoryRouter,
-  jobTypeRouter,
   customerTypeRouter,
 } from "@/modules/services/router.mts";
 
@@ -52,13 +51,12 @@ const routes: Record<string, Router> = {
   "org-roles": orgRoleRouter,
   "purchase-enquiries": purchaseEnquiryRouter,
   "customer-pos": customerPoRouter,
+  "delivery-challans": deliveryChallanRouter,
   leave: leaveRouter,
   attendance: attendanceRouter,
   "hr-forms": hrFormRouter,
   productCategories: productCategoryRouter,
-  issueTypes: issueTypeRouter,
   customerCategories: customerCategoryRouter,
-  jobTypes: jobTypeRouter,
   customerTypes: customerTypeRouter,
   bulkCustomers: BulkCustomer,
 };

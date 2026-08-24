@@ -1,6 +1,7 @@
 // src/views/SuperAdmin/PurchaseEnquiries/purchaseEnquiryUtils.js
 import dayjs from "dayjs";
 import { storedUomOrNull } from "@constants/uom";
+import { lineSkuHsnBlank } from "@views/SuperAdmin/Inventory/productUtils";
 
 export const ENQUIRY_STATUS_COLORS = {
   DRAFT: "default",
@@ -36,8 +37,10 @@ export const ENQUIRY_STATUS_OPTIONS = [
 ];
 
 export const EMPTY_ENQUIRY_LINE = {
+  productId: null,
   description: undefined,
   sku: undefined,
+  hsnSac: undefined,
   uom: undefined,
   quantity: 1,
   notes: undefined,
@@ -53,18 +56,27 @@ export function toEnquiryDatePayload(value) {
 }
 
 export function isFilledEnquiryLineItem(item) {
-  return Boolean(item?.description?.trim() && item.quantity != null);
+  return Boolean(
+    item?.description?.trim() &&
+      item.quantity != null &&
+      lineSkuHsnBlank(item),
+  );
 }
 
 export function mapEnquiryLineItemsPayload(lineItems) {
   return (lineItems || [])
     .filter(isFilledEnquiryLineItem)
-    .map((li, index) => ({
-      sortOrder: index,
-      description: li.description.trim(),
-      sku: li.sku?.trim() || null,
-      uom: storedUomOrNull(li.uom),
-      quantity: Number(li.quantity),
-      notes: li.notes?.trim() || null,
-    }));
+    .map((li, index) => {
+      const code = lineSkuHsnBlank(li) || null;
+      return {
+        sortOrder: index,
+        productId: li.productId || null,
+        description: li.description.trim(),
+        sku: code,
+        hsnSac: code,
+        uom: storedUomOrNull(li.uom),
+        quantity: Number(li.quantity),
+        notes: li.notes?.trim() || null,
+      };
+    });
 }

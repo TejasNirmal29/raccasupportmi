@@ -21,6 +21,7 @@ export interface IPurchaseOrderLineItem {
   lineTotal: number;
   warrantyMonths: number | null;
   warrantyNotes: string | null;
+  productId: string | null;
 }
 
 export interface IPurchaseOrder {

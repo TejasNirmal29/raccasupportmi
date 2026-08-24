@@ -48,6 +48,79 @@ import { getWorkflowFlags, useExpenseActorFlags } from "./flags";
 const { Paragraph } = Typography;
 const { TextArea } = Input;
 
+function ApproveAmountFields({ expense, approveMode, form }) {
+  const claimed = Number(expense.amount);
+  return (
+    <>
+      <Form.Item
+        name="approveMode"
+        label="Approved amount"
+        rules={[{ required: true, message: "Choose how much to approve" }]}
+        extra={`Claimed amount: ₹${claimed.toLocaleString("en-IN")}`}
+      >
+        <Radio.Group
+          style={{ display: "flex", flexDirection: "column", gap: 10 }}
+          onChange={(e) => {
+            if (e.target.value === "FULL") {
+              form.setFieldsValue({ approvedAmount: claimed });
+            }
+          }}
+        >
+          <Radio value="FULL">
+            Approve full amount
+            <div style={{ fontSize: 12, color: "#6b7280", marginLeft: 24 }}>
+              ₹{claimed.toLocaleString("en-IN")}
+            </div>
+          </Radio>
+          <Radio value="CUSTOM">
+            Approve a customised amount
+            <div style={{ fontSize: 12, color: "#6b7280", marginLeft: 24 }}>
+              Enter a lower amount than claimed
+            </div>
+          </Radio>
+        </Radio.Group>
+      </Form.Item>
+      {approveMode === "CUSTOM" && (
+        <Form.Item
+          name="approvedAmount"
+          label="Custom approved amount"
+          rules={[
+            { required: true, message: "Enter the approved amount" },
+            {
+              type: "number",
+              min: 0.01,
+              message: "Amount must be greater than 0",
+            },
+            {
+              validator: async (_, value) => {
+                if (value == null) return;
+                if (Number(value) > claimed) {
+                  throw new Error(
+                    `Cannot exceed claimed amount (₹${claimed.toLocaleString("en-IN")})`,
+                  );
+                }
+              },
+            },
+          ]}
+        >
+          <InputNumber
+            min={0.01}
+            max={claimed}
+            step={0.01}
+            style={{ width: "100%" }}
+            prefix="₹"
+            placeholder="Enter approved amount"
+          />
+        </Form.Item>
+      )}
+    </>
+  );
+}
+
+function paymentAssigneeName(expenseRow) {
+  return expenseRow?.assigneeUser?.name ?? null;
+}
+
 export default function WorkflowActions({ expense, brand = "#1a3a70" }) {
   const notify = useNotifier();
   const navigate = useNavigate();
@@ -77,6 +150,7 @@ export default function WorkflowActions({ expense, brand = "#1a3a70" }) {
   const [result, setResult] = useState(null);
   const [form] = Form.useForm();
   const paymentRoute = Form.useWatch("paymentRoute", form);
+  const approveMode = Form.useWatch("approveMode", form);
   const acting =
     accepting ||
     forwarding ||
@@ -88,9 +162,13 @@ export default function WorkflowActions({ expense, brand = "#1a3a70" }) {
     closing;
 
   const openPayClose = () => {
+    const defaultPaid =
+      expense.approvedAmount != null
+        ? Number(expense.approvedAmount)
+        : Number(expense.amount);
     form.setFieldsValue({
       paidAt: dayjs(),
-      paidAmount: Number(expense.amount),
+      paidAmount: defaultPaid,
       paymentMethod: "BANK_TRANSFER",
     });
     setModal("payClose");
@@ -98,8 +176,31 @@ export default function WorkflowActions({ expense, brand = "#1a3a70" }) {
 
   const openFinalApprove = () => {
     form.resetFields();
-    form.setFieldsValue({ paymentRoute: "ASSIGN" });
+    const claimed = Number(expense.amount);
+    const preset =
+      expense.approvedAmount != null
+        ? Number(expense.approvedAmount)
+        : claimed;
+    form.setFieldsValue({
+      paymentRoute: "ASSIGN",
+      approveMode: preset < claimed ? "CUSTOM" : "FULL",
+      approvedAmount: preset,
+    });
     setModal("finalApprove");
+  };
+
+  const openApprove = () => {
+    form.resetFields();
+    const claimed = Number(expense.amount);
+    const preset =
+      expense.approvedAmount != null
+        ? Number(expense.approvedAmount)
+        : claimed;
+    form.setFieldsValue({
+      approveMode: preset < claimed ? "CUSTOM" : "FULL",
+      approvedAmount: preset,
+    });
+    setModal("accept");
   };
 
   const openAssignPayment = () => {
@@ -111,8 +212,16 @@ export default function WorkflowActions({ expense, brand = "#1a3a70" }) {
     const values = await form.validateFields();
     try {
       if (modal === "accept") {
-        await acceptExpense({ id: expense.id, note: values.note }).unwrap();
-        notify("success", { message: "Claim accepted" });
+        const mode = values.approveMode || "FULL";
+        await acceptExpense({
+          id: expense.id,
+          note: values.note,
+          approveMode: mode,
+          ...(mode === "CUSTOM"
+            ? { approvedAmount: values.approvedAmount }
+            : {}),
+        }).unwrap();
+        notify("success", { message: "Claim approved" });
         setModal(null);
         form.resetFields();
       } else if (modal === "forward") {
@@ -141,26 +250,28 @@ export default function WorkflowActions({ expense, brand = "#1a3a70" }) {
       } else if (modal === "finalApprove") {
         const route = values.paymentRoute;
         const assignee = decodeAssigneeValue(values.assigneeSelection);
-        if (route === "ASSIGN" && !assignee) {
-          notify("error", { message: "Select a person to send for payment" });
-          return;
-        }
-        await finalApprove({
+        const mode = values.approveMode || "FULL";
+        const updated = await finalApprove({
           id: expense.id,
           note: values.note,
           paymentRoute: route,
+          approveMode: mode,
+          ...(mode === "CUSTOM"
+            ? { approvedAmount: values.approvedAmount }
+            : {}),
           ...(assignee || {}),
         }).unwrap();
+        const payee = paymentAssigneeName(updated);
         setModal(null);
         form.resetFields();
         if (route === "SELF") {
           setResult({
             kind: "finalApproveSelf",
-            title: assignee
+            title: payee
               ? "Final approved — you or assignee can pay"
               : "Final approved",
-            description: assignee
-              ? "The selected person can Pay / Close. You can also Pay / Close yourself, or assign someone else."
+            description: payee
+              ? `${payee} has been notified and can Pay / Close this claim. You can also Pay / Close yourself, or assign someone else.`
               : "You can Pay / Close now, or assign someone else for payment.",
             canPayNow: true,
             canAssignPayment: true,
@@ -168,27 +279,30 @@ export default function WorkflowActions({ expense, brand = "#1a3a70" }) {
         } else {
           setResult({
             kind: "finalApprove",
-            title: "Sent for payment",
-            description:
-              "The selected person has been notified. They can Pay / Close with the bank tracking ID. You can still Pay / Close yourself if needed.",
+            title: payee ? `Sent to ${payee} for payment` : "Sent for payment",
+            description: payee
+              ? `${payee} has been notified and will Pay / Close with the bank tracking ID. You can still Pay / Close yourself if needed.`
+              : "The assignee has been notified and can Pay / Close with the bank tracking ID. You can still Pay / Close yourself if needed.",
             canPayNow: actor.canPayClose,
             canAssignPayment: actor.isSa,
           });
         }
       } else if (modal === "assignPayment") {
         const assignee = decodeAssigneeValue(values.assigneeSelection);
-        await assignPayment({
+        const updated = await assignPayment({
           id: expense.id,
           ...assignee,
           note: values.note,
         }).unwrap();
+        const payee = paymentAssigneeName(updated);
         setModal(null);
         form.resetFields();
         setResult({
           kind: "assignPayment",
-          title: "Assigned for payment",
-          description:
-            "The selected person has been notified and can Pay / Close. You can still Pay / Close yourself.",
+          title: payee ? `Assigned to ${payee}` : "Assigned for payment",
+          description: payee
+            ? `${payee} has been notified and can Pay / Close this claim. You can still Pay / Close yourself.`
+            : "The assignee has been notified and can Pay / Close. You can still Pay / Close yourself.",
           canPayNow: actor.canPayClose,
         });
       } else if (modal === "payClose") {
@@ -246,7 +360,7 @@ export default function WorkflowActions({ expense, brand = "#1a3a70" }) {
   if (!expense) return null;
 
   const modalTitle = {
-    accept: "Accept claim",
+    accept: "Approve claim",
     forward: "Forward",
     reject: "Reject",
     finalApprove: "Final approve",
@@ -292,10 +406,12 @@ export default function WorkflowActions({ expense, brand = "#1a3a70" }) {
         {flags.showAssigneeActions && (
           <>
             <Button
+              type="primary"
               icon={<CheckCircleOutlined />}
-              onClick={() => setModal("accept")}
+              style={{ background: "#16a34a", borderColor: "#16a34a" }}
+              onClick={openApprove}
             >
-              Accept
+              Approve
             </Button>
             <Button
               type="primary"
@@ -372,7 +488,9 @@ export default function WorkflowActions({ expense, brand = "#1a3a70" }) {
                 ? paymentRoute === "SELF"
                   ? "Approve"
                   : "Approve & send for payment"
-                : modal === "assignPayment"
+                : modal === "accept"
+                  ? "Approve"
+                  : modal === "assignPayment"
                   ? "Assign"
                   : "Confirm"
         }
@@ -389,6 +507,7 @@ export default function WorkflowActions({ expense, brand = "#1a3a70" }) {
         width={
           modal === "payClose" ||
           modal === "finalApprove" ||
+          modal === "accept" ||
           modal === "assignPayment"
             ? 520
             : 480
@@ -407,7 +526,20 @@ export default function WorkflowActions({ expense, brand = "#1a3a70" }) {
                     ? "Assign payment to"
                     : "First person"
               }
-              rules={[{ required: true, message: "Select a person" }]}
+              extra={
+                modal === "assignPayment"
+                  ? "They will be notified to Pay / Close with the bank tracking ID."
+                  : undefined
+              }
+              rules={[
+                {
+                  required: true,
+                  message:
+                    modal === "assignPayment"
+                      ? "Select who should Pay / Close this claim"
+                      : "Select a person",
+                },
+              ]}
             >
               <AssigneeSelect
                 usersOnly={modal === "assignPayment"}
@@ -420,8 +552,21 @@ export default function WorkflowActions({ expense, brand = "#1a3a70" }) {
             </Form.Item>
           )}
 
+          {modal === "accept" && (
+            <ApproveAmountFields
+              expense={expense}
+              approveMode={approveMode}
+              form={form}
+            />
+          )}
+
           {modal === "finalApprove" && (
             <>
+              <ApproveAmountFields
+                expense={expense}
+                approveMode={approveMode}
+                form={form}
+              />
               <Form.Item
                 name="paymentRoute"
                 label="After approval"
@@ -459,18 +604,33 @@ export default function WorkflowActions({ expense, brand = "#1a3a70" }) {
                   label={
                     paymentRoute === "SELF"
                       ? "Also assign for payment (optional)"
-                      : "Send payment to"
+                      : "Assign for payment"
+                  }
+                  extra={
+                    paymentRoute === "SELF"
+                      ? "Optional — they can Pay / Close on your behalf. You can still Pay / Close yourself."
+                      : "This person will be notified to Pay / Close with the bank tracking ID."
                   }
                   rules={
                     paymentRoute === "ASSIGN"
-                      ? [{ required: true, message: "Select a person" }]
+                      ? [
+                          {
+                            required: true,
+                            message:
+                              "Select who should Pay / Close this claim",
+                          },
+                        ]
                       : []
                   }
                 >
                   <AssigneeSelect
                     allowClear={paymentRoute === "SELF"}
                     usersOnly
-                    placeholder="Search admin name or email…"
+                    placeholder={
+                      paymentRoute === "SELF"
+                        ? "Search admin to assign (optional)…"
+                        : "Search admin name or email…"
+                    }
                   />
                 </Form.Item>
               )}
@@ -499,6 +659,11 @@ export default function WorkflowActions({ expense, brand = "#1a3a70" }) {
               <Form.Item
                 name="paidAmount"
                 label="Paid amount"
+                extra={
+                  expense.approvedAmount != null
+                    ? `Approved ₹${Number(expense.approvedAmount).toLocaleString("en-IN")} · Claimed ₹${Number(expense.amount).toLocaleString("en-IN")}`
+                    : `Claimed ₹${Number(expense.amount).toLocaleString("en-IN")}`
+                }
                 rules={[{ required: true, message: "Required" }]}
               >
                 <InputNumber min={0.01} style={{ width: "100%" }} prefix="₹" />
@@ -514,7 +679,7 @@ export default function WorkflowActions({ expense, brand = "#1a3a70" }) {
                 <TextArea rows={2} maxLength={500} showCount />
               </Form.Item>
             </>
-          ) : (
+          ) : modal !== "finalApprove" ? (
             <Form.Item
               name="note"
               label={
@@ -534,7 +699,7 @@ export default function WorkflowActions({ expense, brand = "#1a3a70" }) {
             >
               <TextArea rows={3} maxLength={500} showCount />
             </Form.Item>
-          )}
+          ) : null}
         </Form>
       </Modal>
 

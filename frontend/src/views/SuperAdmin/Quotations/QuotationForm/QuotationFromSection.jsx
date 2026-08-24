@@ -7,8 +7,8 @@ const { Text, Paragraph } = Typography;
 
 /**
  * PDF footer "From," sign-off — visible on every create/edit.
- * Admin: prefilled from profile (Fill from profile resets blanks/overrides).
- * Technician: all four required, empty by default.
+ * Prefills from profile (Fill from profile resets). Technicians: all four required;
+ * designation defaults to "Technician" when the profile has none.
  */
 export default function QuotationFromSection({
   required = false,
@@ -35,7 +35,7 @@ export default function QuotationFromSection({
         style={{ marginBottom: 16 }}
         message={
           required
-            ? "Enter who this quotation is from — all fields are required."
+            ? "Prefilled from your profile — confirm name, designation, phone, and email before saving."
             : "Prefilled from your profile (designation is optional). Edit any field before saving."
         }
         action={

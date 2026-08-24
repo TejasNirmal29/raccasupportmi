@@ -13,6 +13,10 @@ import {
   FormOutlined,
   CalendarOutlined,
   SettingOutlined,
+  TeamOutlined,
+  ContainerOutlined,
+  FileTextOutlined,
+  AppstoreOutlined,
 } from "@ant-design/icons";
 import { MODULE } from "@hooks/useModulePermission";
 
@@ -24,12 +28,15 @@ export const NAV_GROUP = {
 const COMMON_PATH_PREFIXES = [
   "/super-admin/customers",
   "/super-admin/vendors",
+  "/super-admin/products",
+  "/technician/products",
   "/super-admin/warranty",
   "/super-admin/departments",
   "/super-admin/roles",
   "/super-admin/categories",
   "/super-admin/profile",
   "/super-admin/quotations/settings",
+  "/super-admin/delivery-challans/settings",
   "/super-admin/admins",
   "/super-admin/audit-trail",
   "/help",
@@ -45,6 +52,21 @@ export function isBranchScopedPath(pathname) {
   return !COMMON_PATH_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
+}
+
+/** Whether a nav tile / drawer item should show for the current user. */
+export function isNavItemVisible(item, { can, isSystemAdmin = false }) {
+  if (item.key === "end-of-day" || item.alwaysShow) return true;
+  if (item.systemAdminOnly && !isSystemAdmin) return false;
+  if (item.modulesAny?.length) {
+    return item.modulesAny.some((entry) =>
+      can(entry.module, entry.action || "view"),
+    );
+  }
+  if (item.module && !can(item.module, item.moduleAction || "view")) {
+    return false;
+  }
+  return true;
 }
 
 /**
@@ -110,12 +132,32 @@ export const NAV_CONFIG = {
         group: NAV_GROUP.BRANCH,
       },
       {
+        key: "delivery-challans",
+        label: "Delivery Challans",
+        icon: <FileTextOutlined />,
+        path: "/super-admin/delivery-challans",
+        color: "#c2410c",
+        module: MODULE.DELIVERY_CHALLANS,
+        moduleAction: "view",
+        group: NAV_GROUP.BRANCH,
+      },
+      {
         key: "purchase-enquiries",
-        label: "Purchase Inquiries",
+        label: "Purchase Enquiries",
         icon: <FormOutlined />,
         path: "/super-admin/purchase-enquiries",
         color: "#0e7490",
         module: MODULE.PURCHASE_ENQUIRY,
+        moduleAction: "view",
+        group: NAV_GROUP.BRANCH,
+      },
+      {
+        key: "products",
+        label: "Products",
+        icon: <AppstoreOutlined />,
+        path: "/super-admin/products",
+        color: "#7c3aed",
+        module: MODULE.INVENTORY,
         moduleAction: "view",
         group: NAV_GROUP.BRANCH,
       },
@@ -136,6 +178,26 @@ export const NAV_CONFIG = {
         path: "/super-admin/warranty",
         color: "#16a34a",
         module: MODULE.WARRANTY,
+        moduleAction: "view",
+        group: NAV_GROUP.COMMON,
+      },
+      {
+        key: "customers",
+        label: "Customers",
+        icon: <TeamOutlined />,
+        path: "/super-admin/customers",
+        color: "#059669",
+        module: MODULE.CUSTOMERS,
+        moduleAction: "view",
+        group: NAV_GROUP.COMMON,
+      },
+      {
+        key: "vendors",
+        label: "Vendors",
+        icon: <ContainerOutlined />,
+        path: "/super-admin/vendors",
+        color: "#0d9488",
+        module: MODULE.VENDORS,
         moduleAction: "view",
         group: NAV_GROUP.COMMON,
       },
@@ -233,6 +295,16 @@ export const NAV_CONFIG = {
         path: "/technician/quotations",
         color: "#7c3aed",
         module: MODULE.QUOTATIONS,
+        moduleAction: "view",
+        group: NAV_GROUP.BRANCH,
+      },
+      {
+        key: "products",
+        label: "Products",
+        icon: <AppstoreOutlined />,
+        path: "/technician/products",
+        color: "#7c3aed",
+        module: MODULE.INVENTORY,
         moduleAction: "view",
         group: NAV_GROUP.BRANCH,
       },

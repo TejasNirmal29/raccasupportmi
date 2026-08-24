@@ -32,14 +32,6 @@ export interface ITicket {
   productCategory: { id: string; name: string };
   otherProduct: string | null;
 
-  // ── Issue type ────────────────────────────────────────────────────────────
-  issueTypeId: string | null;
-  issueType: { id: string; name: string } | null;
-
-  // ── Job type (mandatory) ──────────────────────────────────────────────────
-  jobTypeId: string;
-  jobType: { id: string; name: string; isOther: boolean } | null;
-
   // ── Warranty / serial ─────────────────────────────────────────────────────
   serialNumber: string | null;
   warrantyId: string | null;
@@ -121,8 +113,6 @@ export interface CreateTicketData {
   secondaryPhone?: string | null;
   productCategoryId: string;
   otherProduct?: string | null;
-  issueTypeId?: string | null;
-  jobTypeId: string;
   serialNumber?: string | null;
   warrantyId?: string | null;
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus;
@@ -135,7 +125,6 @@ export interface CreateTicketData {
   createdByUserId?: string | null;
   createdByTechId?: string | null;
   source: $Enums.TicketSource;
-  otherJobType?: string | null;
   branchId: string;
 }
 
@@ -147,8 +136,6 @@ export interface UpdateTicketData {
   serviceLocation?: string | null;
   secondaryPhone?: string | null;
   serialNumber?: string | null;
-  issueTypeId?: string | null;
-  jobTypeId?: string;
   otherProduct?: string | null;
   technicianId?: string | null;
   assignedById?: string | null;
@@ -159,7 +146,6 @@ export interface UpdateTicketData {
   proofPhotoUrls?: string[];
   closedAt?: Date | null;
   warrantyId?: string | null;
-  otherJobType?: string | null;
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus;
 }
 
@@ -180,7 +166,6 @@ export interface TicketFilters {
   priority?: TicketPriority;
   technicianId?: string;
   productCategoryId?: string;
-  jobTypeId?: string;
   search?: string;
   fromDate?: Date;
   toDate?: Date;

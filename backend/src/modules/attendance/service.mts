@@ -3,11 +3,19 @@ import { prisma } from "@/lib/prisma.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 import { getTechnicianPrimaryBranchId } from "@/lib/branch-scope.mts";
-import { istTodayUtcMidnight, istYmd } from "@/utils/istDate.mts";
+import {
+  addCalendarDaysYmd,
+  combineIstDateTime,
+  istTodayUtcMidnight,
+  istYmd,
+  ymdFromDateOnly,
+} from "@/utils/istDate.mts";
+import { segmentHoursWorked } from "@/utils/attendanceHours.mts";
 import type {
   EveningClockOutDtoType,
   MorningClockInDtoType,
   MyAttendanceHistoryQueryDtoType,
+  UpdateAttendanceSettingsDtoType,
   VisitClockInDtoType,
 } from "./dto.mts";
 import type { Prisma } from "@prisma/client.ts";
@@ -34,13 +42,12 @@ const segmentSelect = {
 
 function mapSegment(
   row: Prisma.ClockLogGetPayload<{ select: typeof segmentSelect }>,
+  asOf?: Date,
 ) {
-  const hoursWorked =
-    row.clockOut != null
-      ? Math.round(
-          ((row.clockOut.getTime() - row.clockIn.getTime()) / 3_600_000) * 100,
-        ) / 100
-      : null;
+  const hoursWorked = segmentHoursWorked(row.clockIn, row.clockOut, {
+    isOpen: row.isOpen,
+    asOf,
+  });
   return {
     id: row.id,
     date:
@@ -106,13 +113,56 @@ class AttendanceService {
   async getToday(actor: JWTPayload) {
     this.assertTechnician(actor);
     const today = istTodayUtcMidnight();
+    const asOf = new Date();
     const rows = await prisma.clockLog.findMany({
       where: { technicianId: actor.id, date: today },
       select: segmentSelect,
       orderBy: [{ sequence: "asc" }, { clockIn: "asc" }],
     });
-    const segments = rows.map(mapSegment);
-    const status = dayStatus(segments);
+    const todaySegments = rows.map((row) => mapSegment(row, asOf));
+
+    // IMPORTANT:
+    // An open attendance session can "carry over" into the next calendar day
+    // (e.g. clock-in after `autoClockOutTime`). In that case, todaySegments
+    // might be empty even though the technician still has an active session.
+    // The mobile app must treat that as "ON_SHIFT" to avoid blocking
+    // morning clock-in and to allow continuing the open session.
+    const openSegments = await prisma.clockLog.findMany({
+      where: { technicianId: actor.id, isOpen: true, clockOut: null },
+      select: segmentSelect,
+      orderBy: [{ date: "asc" }, { sequence: "asc" }],
+    });
+
+    let status: DayStatus;
+    if (openSegments.length > 0) {
+      status = "ON_SHIFT";
+    } else {
+      // If the shift started yesterday but the technician clocked out today,
+      // the `clockLog.date` field still belongs to yesterday. In that case
+      // today's `findMany({ date: today })` returns empty, and we must
+      // treat it as ENDED (not NOT_STARTED).
+      const end = new Date(today);
+      end.setUTCDate(end.getUTCDate() + 1);
+      const hasClosedToday = await prisma.clockLog.findFirst({
+        where: { technicianId: actor.id, clockOut: { gte: today, lt: end } },
+        select: { id: true },
+      });
+
+      status = todaySegments.length > 0 ? dayStatus(todaySegments) : hasClosedToday ? "ENDED" : "NOT_STARTED";
+    }
+    const openSegmentsMapped = openSegments.map((row) =>
+      mapSegment(row, asOf),
+    );
+
+    // Return the actual open segment even if its stored `date` isn't "today",
+    // so the client can display the current session correctly.
+    const byId = new Map<string, ReturnType<typeof mapSegment>>();
+    for (const s of todaySegments) byId.set(s.id, s);
+    for (const s of openSegmentsMapped) byId.set(s.id, s);
+    const segments = [...byId.values()].sort((a, b) => {
+      if (a.date !== b.date) return a.date.localeCompare(b.date);
+      return (a.sequence ?? 0) - (b.sequence ?? 0);
+    });
     return {
       date: istYmd(new Date()),
       status,
@@ -255,21 +305,9 @@ class AttendanceService {
     const created = await prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`attendance:${actor.id}`}))`;
 
-      const morning = await tx.clockLog.findFirst({
-        where: { technicianId: actor.id, date: today, kind: "MORNING" },
-        select: { id: true },
-      });
-      if (!morning) {
-        throw new AppError(
-          "Morning clock-in is required before visit clock-in",
-          400,
-        );
-      }
-
       const open = await tx.clockLog.findFirst({
         where: {
           technicianId: actor.id,
-          date: today,
           isOpen: true,
           clockOut: null,
         },
@@ -277,10 +315,7 @@ class AttendanceService {
         select: { id: true, placeName: true },
       });
       if (!open) {
-        throw new AppError(
-          "Today's shift has already ended. Start again tomorrow with morning clock-in.",
-          400,
-        );
+        throw new AppError("No open attendance session to continue", 400);
       }
 
       const maxSeq = await tx.clockLog.aggregate({
@@ -338,7 +373,6 @@ class AttendanceService {
       const open = await tx.clockLog.findFirst({
         where: {
           technicianId: actor.id,
-          date: today,
           isOpen: true,
           clockOut: null,
         },
@@ -369,6 +403,109 @@ class AttendanceService {
 
     return this.getToday(actor);
   }
+
+  private mapSettings(row: {
+    autoClockOutEnabled: boolean;
+    autoClockOutTime: string;
+  }) {
+    return {
+      autoClockOutEnabled: row.autoClockOutEnabled,
+      autoClockOutTime: row.autoClockOutTime,
+    };
+  }
+
+  async getOrCreateSettings() {
+    const existing = await prisma.attendanceSettings.findUnique({
+      where: { id: "default" },
+    });
+    if (existing) return this.mapSettings(existing);
+    const created = await prisma.attendanceSettings.create({
+      data: {
+        id: "default",
+        autoClockOutEnabled: true,
+        autoClockOutTime: "18:00",
+      },
+    });
+    return this.mapSettings(created);
+  }
+
+  async updateSettings(dto: UpdateAttendanceSettingsDtoType) {
+    await this.getOrCreateSettings();
+    const updated = await prisma.attendanceSettings.update({
+      where: { id: "default" },
+      data: {
+        ...(dto.autoClockOutEnabled !== undefined && {
+          autoClockOutEnabled: dto.autoClockOutEnabled,
+        }),
+        ...(dto.autoClockOutTime !== undefined && {
+          autoClockOutTime: dto.autoClockOutTime,
+        }),
+      },
+    });
+    const mapped = this.mapSettings(updated);
+    await this.autoClockOutOverdue();
+    return mapped;
+  }
+
+  /**
+   * Close open segments whose auto clock-out cutoff (settings time on that
+   * IST calendar day, or the next day if they clocked in after it) is past.
+   */
+  async autoClockOutOverdue(now = new Date()): Promise<number> {
+    const settings = await this.getOrCreateSettings();
+    if (!settings.autoClockOutEnabled) return 0;
+
+    const open = await prisma.clockLog.findMany({
+      where: { isOpen: true, clockOut: null },
+      select: { id: true, date: true, clockIn: true },
+    });
+    if (open.length === 0) return 0;
+
+    const toClose: { id: string; clockOut: Date }[] = [];
+    for (const row of open) {
+      const cutoff = autoClockOutCutoff(
+        ymdFromDateOnly(row.date),
+        row.clockIn,
+        settings.autoClockOutTime,
+      );
+      if (!cutoff) continue;
+      if (
+        now.getTime() >= cutoff.getTime() &&
+        row.clockIn.getTime() < cutoff.getTime()
+      ) {
+        toClose.push({ id: row.id, clockOut: cutoff });
+      }
+    }
+    if (toClose.length === 0) return 0;
+
+    // Only close rows that are still open — never overwrite a manual clock-out.
+    const results = await prisma.$transaction(
+      toClose.map((row) =>
+        prisma.clockLog.updateMany({
+          where: { id: row.id, isOpen: true, clockOut: null },
+          data: {
+            isOpen: false,
+            clockOut: row.clockOut,
+            clockOutPlaceName: "Auto clock-out",
+          },
+        }),
+      ),
+    );
+    return results.reduce((n, r) => n + r.count, 0);
+  }
+}
+
+function autoClockOutCutoff(
+  dateYmd: string,
+  clockIn: Date,
+  hm: string,
+): Date | null {
+  let cutoff = combineIstDateTime(dateYmd, hm);
+  if (!cutoff) return null;
+  if (clockIn.getTime() >= cutoff.getTime()) {
+    cutoff = combineIstDateTime(addCalendarDaysYmd(dateYmd, 1), hm);
+  }
+  return cutoff;
 }
 
 export default new AttendanceService();

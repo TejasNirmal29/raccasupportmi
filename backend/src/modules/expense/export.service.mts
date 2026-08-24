@@ -8,6 +8,7 @@ interface ExpenseExportRow {
   "Other Category": string | null;
   "Spent At": string;
   Amount: number;
+  "Approved Amount": number | null;
   Description: string | null;
   "Customer Name": string | null;
   "PO Number": string | null;
@@ -68,6 +69,7 @@ class ExpenseExportService {
       "Other Category": expense.otherCategory,
       "Spent At": new Date(expense.spentAt).toLocaleDateString("en-IN"),
       Amount: expense.amount,
+      "Approved Amount": expense.approvedAmount,
       Description: expense.description,
       "Customer Name": expense.customerName,
       "PO Number": expense.poNumber,
@@ -105,6 +107,7 @@ class ExpenseExportService {
         "Other Category": "",
         "Spent At": "",
         Amount: 0,
+        "Approved Amount": null,
         Description: "",
         "Customer Name": "",
         "PO Number": "",

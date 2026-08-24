@@ -1,6 +1,6 @@
 // src/modules/catalog/interface.mts
 // ─────────────────────────────────────────────────────────────────────────────
-// Shared interfaces for: ProductCategory, IssueType, JobType, CustomerCategory
+// Shared interfaces for: ProductCategory, CustomerCategory, CustomerType
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ─── Generic pagination wrapper ───────────────────────────────────────────────
@@ -46,72 +46,6 @@ export interface UpdateProductCategoryData {
 }
 
 export interface ProductCategoryFilters {
-  page: number;
-  limit: number;
-  search?: string;
-}
-
-// ══════════════════════════════════════════════════════════════════════════════
-// ISSUE TYPE
-// ══════════════════════════════════════════════════════════════════════════════
-
-export interface IIssueType {
-  id: string;
-  name: string;
-  isDefault: boolean;
-  isOther: boolean;
-  sortOrder: number;
-  productCategoryId: string;
-  productCategory: { id: string; name: string };
-}
-
-export interface IIssueTypeOption {
-  id: string;
-  name: string;
-}
-
-export interface CreateIssueTypeData {
-  name: string;
-  sortOrder: number;
-  productCategoryId: string;
-}
-
-export interface UpdateIssueTypeData {
-  name?: string;
-  sortOrder?: number;
-}
-
-export interface IssueTypeFilters {
-  page: number;
-  limit: number;
-  search?: string;
-  productCategoryId?: string;
-}
-
-// ══════════════════════════════════════════════════════════════════════════════
-// JOB TYPE
-// ══════════════════════════════════════════════════════════════════════════════
-
-export interface IJobType {
-  id: string;
-  name: string;
-  isDefault: boolean;
-  sortOrder: number;
-}
-
-export interface IJobTypeOption extends IOption {}
-
-export interface CreateJobTypeData {
-  name: string;
-  sortOrder: number;
-}
-
-export interface UpdateJobTypeData {
-  name?: string;
-  sortOrder?: number;
-}
-
-export interface JobTypeFilters {
   page: number;
   limit: number;
   search?: string;

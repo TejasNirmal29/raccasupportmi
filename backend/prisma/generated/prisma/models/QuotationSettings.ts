@@ -163,6 +163,7 @@ export type QuotationSettingsCountAggregateOutputType = {
   stampImagePath: number
   pdfTemplate: number
   excelTemplate: number
+  termsPresets: number
   defaultGstRate: number
   gstEnabled: number
   reverseCharge: number
@@ -311,6 +312,7 @@ export type QuotationSettingsCountAggregateInputType = {
   stampImagePath?: true
   pdfTemplate?: true
   excelTemplate?: true
+  termsPresets?: true
   defaultGstRate?: true
   gstEnabled?: true
   reverseCharge?: true
@@ -446,6 +448,7 @@ export type QuotationSettingsGroupByOutputType = {
   stampImagePath: string | null
   pdfTemplate: runtime.JsonValue | null
   excelTemplate: runtime.JsonValue | null
+  termsPresets: runtime.JsonValue | null
   defaultGstRate: runtime.Decimal | null
   gstEnabled: boolean
   reverseCharge: boolean
@@ -517,6 +520,7 @@ export type QuotationSettingsWhereInput = {
   stampImagePath?: Prisma.StringNullableFilter<"QuotationSettings"> | string | null
   pdfTemplate?: Prisma.JsonNullableFilter<"QuotationSettings">
   excelTemplate?: Prisma.JsonNullableFilter<"QuotationSettings">
+  termsPresets?: Prisma.JsonNullableFilter<"QuotationSettings">
   defaultGstRate?: Prisma.DecimalNullableFilter<"QuotationSettings"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gstEnabled?: Prisma.BoolFilter<"QuotationSettings"> | boolean
   reverseCharge?: Prisma.BoolFilter<"QuotationSettings"> | boolean
@@ -565,6 +569,7 @@ export type QuotationSettingsOrderByWithRelationInput = {
   stampImagePath?: Prisma.SortOrderInput | Prisma.SortOrder
   pdfTemplate?: Prisma.SortOrderInput | Prisma.SortOrder
   excelTemplate?: Prisma.SortOrderInput | Prisma.SortOrder
+  termsPresets?: Prisma.SortOrderInput | Prisma.SortOrder
   defaultGstRate?: Prisma.SortOrderInput | Prisma.SortOrder
   gstEnabled?: Prisma.SortOrder
   reverseCharge?: Prisma.SortOrder
@@ -616,6 +621,7 @@ export type QuotationSettingsWhereUniqueInput = Prisma.AtLeast<{
   stampImagePath?: Prisma.StringNullableFilter<"QuotationSettings"> | string | null
   pdfTemplate?: Prisma.JsonNullableFilter<"QuotationSettings">
   excelTemplate?: Prisma.JsonNullableFilter<"QuotationSettings">
+  termsPresets?: Prisma.JsonNullableFilter<"QuotationSettings">
   defaultGstRate?: Prisma.DecimalNullableFilter<"QuotationSettings"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gstEnabled?: Prisma.BoolFilter<"QuotationSettings"> | boolean
   reverseCharge?: Prisma.BoolFilter<"QuotationSettings"> | boolean
@@ -664,6 +670,7 @@ export type QuotationSettingsOrderByWithAggregationInput = {
   stampImagePath?: Prisma.SortOrderInput | Prisma.SortOrder
   pdfTemplate?: Prisma.SortOrderInput | Prisma.SortOrder
   excelTemplate?: Prisma.SortOrderInput | Prisma.SortOrder
+  termsPresets?: Prisma.SortOrderInput | Prisma.SortOrder
   defaultGstRate?: Prisma.SortOrderInput | Prisma.SortOrder
   gstEnabled?: Prisma.SortOrder
   reverseCharge?: Prisma.SortOrder
@@ -720,6 +727,7 @@ export type QuotationSettingsScalarWhereWithAggregatesInput = {
   stampImagePath?: Prisma.StringNullableWithAggregatesFilter<"QuotationSettings"> | string | null
   pdfTemplate?: Prisma.JsonNullableWithAggregatesFilter<"QuotationSettings">
   excelTemplate?: Prisma.JsonNullableWithAggregatesFilter<"QuotationSettings">
+  termsPresets?: Prisma.JsonNullableWithAggregatesFilter<"QuotationSettings">
   defaultGstRate?: Prisma.DecimalNullableWithAggregatesFilter<"QuotationSettings"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gstEnabled?: Prisma.BoolWithAggregatesFilter<"QuotationSettings"> | boolean
   reverseCharge?: Prisma.BoolWithAggregatesFilter<"QuotationSettings"> | boolean
@@ -768,6 +776,7 @@ export type QuotationSettingsCreateInput = {
   stampImagePath?: string | null
   pdfTemplate?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excelTemplate?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  termsPresets?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   defaultGstRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gstEnabled?: boolean
   reverseCharge?: boolean
@@ -816,6 +825,7 @@ export type QuotationSettingsUncheckedCreateInput = {
   stampImagePath?: string | null
   pdfTemplate?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excelTemplate?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  termsPresets?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   defaultGstRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gstEnabled?: boolean
   reverseCharge?: boolean
@@ -864,6 +874,7 @@ export type QuotationSettingsUpdateInput = {
   stampImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdfTemplate?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excelTemplate?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  termsPresets?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   defaultGstRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   reverseCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -912,6 +923,7 @@ export type QuotationSettingsUncheckedUpdateInput = {
   stampImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdfTemplate?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excelTemplate?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  termsPresets?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   defaultGstRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   reverseCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -960,6 +972,7 @@ export type QuotationSettingsCreateManyInput = {
   stampImagePath?: string | null
   pdfTemplate?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excelTemplate?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  termsPresets?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   defaultGstRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gstEnabled?: boolean
   reverseCharge?: boolean
@@ -1008,6 +1021,7 @@ export type QuotationSettingsUpdateManyMutationInput = {
   stampImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdfTemplate?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excelTemplate?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  termsPresets?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   defaultGstRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   reverseCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1056,6 +1070,7 @@ export type QuotationSettingsUncheckedUpdateManyInput = {
   stampImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdfTemplate?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excelTemplate?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  termsPresets?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   defaultGstRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   reverseCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1104,6 +1119,7 @@ export type QuotationSettingsCountOrderByAggregateInput = {
   stampImagePath?: Prisma.SortOrder
   pdfTemplate?: Prisma.SortOrder
   excelTemplate?: Prisma.SortOrder
+  termsPresets?: Prisma.SortOrder
   defaultGstRate?: Prisma.SortOrder
   gstEnabled?: Prisma.SortOrder
   reverseCharge?: Prisma.SortOrder
@@ -1252,6 +1268,7 @@ export type QuotationSettingsSelect<ExtArgs extends runtime.Types.Extensions.Int
   stampImagePath?: boolean
   pdfTemplate?: boolean
   excelTemplate?: boolean
+  termsPresets?: boolean
   defaultGstRate?: boolean
   gstEnabled?: boolean
   reverseCharge?: boolean
@@ -1300,6 +1317,7 @@ export type QuotationSettingsSelectCreateManyAndReturn<ExtArgs extends runtime.T
   stampImagePath?: boolean
   pdfTemplate?: boolean
   excelTemplate?: boolean
+  termsPresets?: boolean
   defaultGstRate?: boolean
   gstEnabled?: boolean
   reverseCharge?: boolean
@@ -1348,6 +1366,7 @@ export type QuotationSettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   stampImagePath?: boolean
   pdfTemplate?: boolean
   excelTemplate?: boolean
+  termsPresets?: boolean
   defaultGstRate?: boolean
   gstEnabled?: boolean
   reverseCharge?: boolean
@@ -1396,6 +1415,7 @@ export type QuotationSettingsSelectScalar = {
   stampImagePath?: boolean
   pdfTemplate?: boolean
   excelTemplate?: boolean
+  termsPresets?: boolean
   defaultGstRate?: boolean
   gstEnabled?: boolean
   reverseCharge?: boolean
@@ -1405,7 +1425,7 @@ export type QuotationSettingsSelectScalar = {
   updatedAt?: boolean
 }
 
-export type QuotationSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "companyName" | "companyAddress" | "companyCity" | "companyState" | "companyPincode" | "companyPhone" | "companyEmail" | "companyGstin" | "companyGstState" | "pan" | "bankName" | "bankAccount" | "ifsc" | "bankAccounts" | "defaultTerms" | "defaultUom" | "defaultValidityDays" | "defaultWarranty" | "defaultDelivery" | "introText" | "closingText" | "signatoryName" | "signatoryTitle" | "website" | "defaultCurrency" | "bankBranch" | "bankAccountName" | "swift" | "upiQrPath" | "logoPath" | "headerBannerPath" | "letterheadPath" | "footerImagePath" | "signatureImagePath" | "stampImagePath" | "pdfTemplate" | "excelTemplate" | "defaultGstRate" | "gstEnabled" | "reverseCharge" | "salespersonDefaultId" | "notificationSettings" | "createdAt" | "updatedAt", ExtArgs["result"]["quotationSettings"]>
+export type QuotationSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "companyName" | "companyAddress" | "companyCity" | "companyState" | "companyPincode" | "companyPhone" | "companyEmail" | "companyGstin" | "companyGstState" | "pan" | "bankName" | "bankAccount" | "ifsc" | "bankAccounts" | "defaultTerms" | "defaultUom" | "defaultValidityDays" | "defaultWarranty" | "defaultDelivery" | "introText" | "closingText" | "signatoryName" | "signatoryTitle" | "website" | "defaultCurrency" | "bankBranch" | "bankAccountName" | "swift" | "upiQrPath" | "logoPath" | "headerBannerPath" | "letterheadPath" | "footerImagePath" | "signatureImagePath" | "stampImagePath" | "pdfTemplate" | "excelTemplate" | "termsPresets" | "defaultGstRate" | "gstEnabled" | "reverseCharge" | "salespersonDefaultId" | "notificationSettings" | "createdAt" | "updatedAt", ExtArgs["result"]["quotationSettings"]>
 
 export type $QuotationSettingsPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "QuotationSettings"
@@ -1455,6 +1475,10 @@ export type $QuotationSettingsPayload<ExtArgs extends runtime.Types.Extensions.I
     stampImagePath: string | null
     pdfTemplate: runtime.JsonValue | null
     excelTemplate: runtime.JsonValue | null
+    /**
+     * Category term templates: { IT, ELV, NETWORKING, SOFTWARE }
+     */
+    termsPresets: runtime.JsonValue | null
     defaultGstRate: runtime.Decimal | null
     gstEnabled: boolean
     reverseCharge: boolean
@@ -1923,6 +1947,7 @@ export interface QuotationSettingsFieldRefs {
   readonly stampImagePath: Prisma.FieldRef<"QuotationSettings", 'String'>
   readonly pdfTemplate: Prisma.FieldRef<"QuotationSettings", 'Json'>
   readonly excelTemplate: Prisma.FieldRef<"QuotationSettings", 'Json'>
+  readonly termsPresets: Prisma.FieldRef<"QuotationSettings", 'Json'>
   readonly defaultGstRate: Prisma.FieldRef<"QuotationSettings", 'Decimal'>
   readonly gstEnabled: Prisma.FieldRef<"QuotationSettings", 'Boolean'>
   readonly reverseCharge: Prisma.FieldRef<"QuotationSettings", 'Boolean'>

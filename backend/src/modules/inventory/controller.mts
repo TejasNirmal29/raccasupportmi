@@ -13,6 +13,7 @@ import type {
   InventorySerialListQueryDtoType,
   InventorySerialLookupQueryDtoType,
   InventorySerialSearchQueryDtoType,
+  InventoryProductSearchQueryDtoType,
   SerialIdParamDtoType,
   StockAddDtoType,
   StockAdjustDtoType,
@@ -27,6 +28,21 @@ function getParsedParams<T>(req: Request): T {
 
 function getParsedQuery<T>(req: Request): T {
   return ((req as AuthRequest).parsedQuery ?? req.parsedQuery) as T;
+}
+
+function sendDownload(
+  res: Response,
+  buffer: Buffer,
+  filename: string,
+  contentType: string,
+) {
+  res.setHeader("Content-Type", contentType);
+  res.setHeader(
+    "Content-Disposition",
+    `attachment; filename="${filename.replace(/"/g, "")}"`,
+  );
+  res.setHeader("Content-Length", buffer.length);
+  res.send(buffer);
 }
 
 class InventoryController {
@@ -62,6 +78,13 @@ class InventoryController {
       (req as AuthRequest).user,
     );
     HttpResponse.ok(res, serials, "Serial numbers fetched successfully");
+  };
+
+  searchProducts = async (req: Request, res: Response): Promise<void> => {
+    const products = await inventoryService.searchProducts(
+      getParsedQuery<InventoryProductSearchQueryDtoType>(req),
+    );
+    HttpResponse.ok(res, products, "Products fetched successfully");
   };
 
   listSerials = async (req: Request, res: Response): Promise<void> => {
@@ -172,6 +195,54 @@ class InventoryController {
       req.ip,
     );
     HttpResponse.ok(res, null, "Inventory item deleted successfully");
+  };
+
+  downloadProductTemplate = async (
+    _req: Request,
+    res: Response,
+  ): Promise<void> => {
+    const buffer = await inventoryService.buildProductBulkTemplate();
+    sendDownload(
+      res,
+      buffer,
+      "product-bulk-template.xlsx",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+  };
+
+  uploadProductsSheet = async (req: Request, res: Response): Promise<void> => {
+    const file = (
+      req as AuthRequest & {
+        uploadedSpreadsheet?: { buffer: Buffer; fileName: string };
+      }
+    ).uploadedSpreadsheet;
+    if (!file) {
+      HttpResponse.badRequest(res, "No file uploaded");
+      return;
+    }
+    const result = await inventoryService.bulkCreateProductsFromSheet(
+      file.buffer,
+      file.fileName,
+      (req as AuthRequest).user,
+      req.ip,
+    );
+    if (result.totalCreated === 0) {
+      res.status(200).json({
+        success: false,
+        message: "No products could be created",
+        data: result,
+      });
+      return;
+    }
+    if (result.totalFailed > 0) {
+      res.status(207).json({
+        success: true,
+        message: `${result.totalCreated} product(s) created, ${result.totalFailed} failed`,
+        data: result,
+      });
+      return;
+    }
+    HttpResponse.ok(res, result, `${result.totalCreated} product(s) created`);
   };
 }
 

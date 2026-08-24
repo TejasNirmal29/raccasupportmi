@@ -38,6 +38,10 @@ export const ReviewLeaveDto = z.object({
 });
 export type ReviewLeaveDtoType = z.infer<typeof ReviewLeaveDto>;
 
+const ymd = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD");
+
 export const LeaveListQueryDto = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(25),
@@ -46,6 +50,9 @@ export const LeaveListQueryDto = z.object({
   userId: z.string().cuid().optional(),
   technicianId: z.string().cuid().optional(),
   branchId: z.string().min(1).optional(),
+  search: z.string().trim().optional(),
+  dateFrom: ymd.optional(),
+  dateTo: ymd.optional(),
 });
 export type LeaveListQueryDtoType = z.infer<typeof LeaveListQueryDto>;
 

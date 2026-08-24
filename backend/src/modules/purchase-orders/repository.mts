@@ -43,7 +43,12 @@ export const purchaseOrderInclude = {
   vendor: { select: poVendorSelect },
   branch: { select: poBranchSelect },
   sourceQuotation: { select: { id: true, quoteNo: true, status: true } },
-  lineItems: { orderBy: { sortOrder: "asc" as const } },
+  lineItems: {
+    orderBy: { sortOrder: "asc" as const },
+    include: {
+      product: { select: { id: true, name: true, sku: true } },
+    },
+  },
 } satisfies Prisma.PurchaseOrderInclude;
 
 /** Slim include for list endpoints. */

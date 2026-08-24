@@ -196,6 +196,16 @@ export default function AdminExpenseDetail() {
                     label="Amount"
                     value={<Text strong style={{ color: BRAND, fontSize: 15 }}>{formatExpenseINR(expense.amount)}</Text>}
                   />
+                  {expense.approvedAmount != null && (
+                    <KV
+                      label="Approved amount"
+                      value={
+                        <Text strong style={{ color: "#16a34a", fontSize: 15 }}>
+                          {formatExpenseINR(expense.approvedAmount)}
+                        </Text>
+                      }
+                    />
+                  )}
                   <KV label="Date Spent" value={formatExpenseDate(expense.spentAt)} />
                   <KV label="Submitted"  value={formatExpenseDate(expense.createdAt)} />
                 </div>

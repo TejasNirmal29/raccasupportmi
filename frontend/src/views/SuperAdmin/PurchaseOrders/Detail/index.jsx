@@ -201,7 +201,8 @@ export default function PurchaseOrderDetail() {
     !po.receivedAt &&
     (po.status === "SENT" || po.status === "ACCEPTED") &&
     (po.lineItems ?? []).some(
-      (line) => line.sku?.trim() || line.hsnSac?.trim(),
+      (line) =>
+        line.productId || line.sku?.trim() || line.hsnSac?.trim(),
     );
 
   return (
@@ -414,7 +415,24 @@ export default function PurchaseOrderDetail() {
                   {text || "—"}
                 </span>
               ) },
-              { title: "HSN/SAC", dataIndex: "hsnSac", width: 100 },
+              {
+                title: "Product",
+                key: "product",
+                width: 160,
+                render: (_, row) =>
+                  row.product
+                    ? `${row.product.name}${row.product.sku ? ` (${row.product.sku})` : ""}`
+                    : row.productId
+                      ? "Linked"
+                      : "—",
+              },
+              {
+                title: "SKU / HSN",
+                key: "skuHsn",
+                width: 120,
+                render: (_, row) =>
+                  row.sku?.trim() || row.hsnSac?.trim() || "—",
+              },
               { title: "Qty", dataIndex: "quantity", width: 80 },
               { title: "UOM", dataIndex: "uom", width: 80 },
               {

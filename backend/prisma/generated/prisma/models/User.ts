@@ -433,6 +433,7 @@ export type UserWhereInput = {
   leaveApprovals?: Prisma.LeaveRequestListRelationFilter
   createdEnquiries?: Prisma.PurchaseEnquiryListRelationFilter
   createdCustomerPos?: Prisma.CustomerPurchaseOrderListRelationFilter
+  createdDeliveryChallans?: Prisma.DeliveryChallanListRelationFilter
   permissionOverrides?: Prisma.ActorPermissionOverrideListRelationFilter
   hrFormReviews?: Prisma.HrFormSubmissionListRelationFilter
   hrFormAttachments?: Prisma.HrFormAttachmentListRelationFilter
@@ -500,6 +501,7 @@ export type UserOrderByWithRelationInput = {
   leaveApprovals?: Prisma.LeaveRequestOrderByRelationAggregateInput
   createdEnquiries?: Prisma.PurchaseEnquiryOrderByRelationAggregateInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderOrderByRelationAggregateInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanOrderByRelationAggregateInput
   permissionOverrides?: Prisma.ActorPermissionOverrideOrderByRelationAggregateInput
   hrFormReviews?: Prisma.HrFormSubmissionOrderByRelationAggregateInput
   hrFormAttachments?: Prisma.HrFormAttachmentOrderByRelationAggregateInput
@@ -570,6 +572,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   leaveApprovals?: Prisma.LeaveRequestListRelationFilter
   createdEnquiries?: Prisma.PurchaseEnquiryListRelationFilter
   createdCustomerPos?: Prisma.CustomerPurchaseOrderListRelationFilter
+  createdDeliveryChallans?: Prisma.DeliveryChallanListRelationFilter
   permissionOverrides?: Prisma.ActorPermissionOverrideListRelationFilter
   hrFormReviews?: Prisma.HrFormSubmissionListRelationFilter
   hrFormAttachments?: Prisma.HrFormAttachmentListRelationFilter
@@ -705,6 +708,7 @@ export type UserCreateInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -770,6 +774,7 @@ export type UserUncheckedCreateInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -835,6 +840,7 @@ export type UserUpdateInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -900,6 +906,7 @@ export type UserUncheckedUpdateInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -1733,6 +1740,22 @@ export type UserUpdateOneWithoutCreatedCustomerPosNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedCustomerPosInput, Prisma.UserUpdateWithoutCreatedCustomerPosInput>, Prisma.UserUncheckedUpdateWithoutCreatedCustomerPosInput>
 }
 
+export type UserCreateNestedOneWithoutCreatedDeliveryChallansInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedDeliveryChallansInput, Prisma.UserUncheckedCreateWithoutCreatedDeliveryChallansInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedDeliveryChallansInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutCreatedDeliveryChallansNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedDeliveryChallansInput, Prisma.UserUncheckedCreateWithoutCreatedDeliveryChallansInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedDeliveryChallansInput
+  upsert?: Prisma.UserUpsertWithoutCreatedDeliveryChallansInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedDeliveryChallansInput, Prisma.UserUpdateWithoutCreatedDeliveryChallansInput>, Prisma.UserUncheckedUpdateWithoutCreatedDeliveryChallansInput>
+}
+
 export type UserCreateNestedOneWithoutLeaveRequestsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutLeaveRequestsInput, Prisma.UserUncheckedCreateWithoutLeaveRequestsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutLeaveRequestsInput
@@ -1825,6 +1848,7 @@ export type UserCreateWithoutHrFormReviewsInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
 }
@@ -1889,6 +1913,7 @@ export type UserUncheckedCreateWithoutHrFormReviewsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
 }
@@ -1969,6 +1994,7 @@ export type UserUpdateWithoutHrFormReviewsInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
 }
@@ -2033,6 +2059,7 @@ export type UserUncheckedUpdateWithoutHrFormReviewsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
 }
@@ -2097,6 +2124,7 @@ export type UserCreateWithoutHrFormAttachmentsInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
 }
@@ -2161,6 +2189,7 @@ export type UserUncheckedCreateWithoutHrFormAttachmentsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
 }
@@ -2241,6 +2270,7 @@ export type UserUpdateWithoutHrFormAttachmentsInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
 }
@@ -2305,6 +2335,7 @@ export type UserUncheckedUpdateWithoutHrFormAttachmentsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
 }
@@ -2368,6 +2399,7 @@ export type UserCreateWithoutUserBranchesInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -2432,6 +2464,7 @@ export type UserUncheckedCreateWithoutUserBranchesInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -2512,6 +2545,7 @@ export type UserUpdateWithoutUserBranchesInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -2576,6 +2610,7 @@ export type UserUncheckedUpdateWithoutUserBranchesInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -2640,6 +2675,7 @@ export type UserCreateWithoutCreatedWarrantiesInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -2704,6 +2740,7 @@ export type UserUncheckedCreateWithoutCreatedWarrantiesInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -2784,6 +2821,7 @@ export type UserUpdateWithoutCreatedWarrantiesInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -2848,6 +2886,7 @@ export type UserUncheckedUpdateWithoutCreatedWarrantiesInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -2912,6 +2951,7 @@ export type UserCreateWithoutCreatedTicketsInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -2976,6 +3016,7 @@ export type UserUncheckedCreateWithoutCreatedTicketsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -3045,6 +3086,7 @@ export type UserCreateWithoutAssignedTicketsInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -3109,6 +3151,7 @@ export type UserUncheckedCreateWithoutAssignedTicketsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -3189,6 +3232,7 @@ export type UserUpdateWithoutCreatedTicketsInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -3253,6 +3297,7 @@ export type UserUncheckedUpdateWithoutCreatedTicketsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -3328,6 +3373,7 @@ export type UserUpdateWithoutAssignedTicketsInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -3392,6 +3438,7 @@ export type UserUncheckedUpdateWithoutAssignedTicketsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -3456,6 +3503,7 @@ export type UserCreateWithoutTicketAssignmentsInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -3520,6 +3568,7 @@ export type UserUncheckedCreateWithoutTicketAssignmentsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -3600,6 +3649,7 @@ export type UserUpdateWithoutTicketAssignmentsInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -3664,6 +3714,7 @@ export type UserUncheckedUpdateWithoutTicketAssignmentsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -3728,6 +3779,7 @@ export type UserCreateWithoutAuditLogsInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -3792,6 +3844,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -3872,6 +3925,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -3936,6 +3990,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -4000,6 +4055,7 @@ export type UserCreateWithoutNotificationsInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -4064,6 +4120,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -4144,6 +4201,7 @@ export type UserUpdateWithoutNotificationsInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -4208,6 +4266,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -4272,6 +4331,7 @@ export type UserCreateWithoutApprovalGivenExpensesInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -4336,6 +4396,7 @@ export type UserUncheckedCreateWithoutApprovalGivenExpensesInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -4405,6 +4466,7 @@ export type UserCreateWithoutAssignedExpensesInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -4469,6 +4531,7 @@ export type UserUncheckedCreateWithoutAssignedExpensesInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -4538,6 +4601,7 @@ export type UserCreateWithoutApprovedExpensesInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -4602,6 +4666,7 @@ export type UserUncheckedCreateWithoutApprovedExpensesInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -4671,6 +4736,7 @@ export type UserCreateWithoutPaidExpensesInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -4735,6 +4801,7 @@ export type UserUncheckedCreateWithoutPaidExpensesInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -4804,6 +4871,7 @@ export type UserCreateWithoutClosedExpensesInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -4868,6 +4936,7 @@ export type UserUncheckedCreateWithoutClosedExpensesInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -4937,6 +5006,7 @@ export type UserCreateWithoutSubmittedExpensesInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -5001,6 +5071,7 @@ export type UserUncheckedCreateWithoutSubmittedExpensesInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -5081,6 +5152,7 @@ export type UserUpdateWithoutApprovalGivenExpensesInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -5145,6 +5217,7 @@ export type UserUncheckedUpdateWithoutApprovalGivenExpensesInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -5220,6 +5293,7 @@ export type UserUpdateWithoutAssignedExpensesInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -5284,6 +5358,7 @@ export type UserUncheckedUpdateWithoutAssignedExpensesInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -5359,6 +5434,7 @@ export type UserUpdateWithoutApprovedExpensesInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -5423,6 +5499,7 @@ export type UserUncheckedUpdateWithoutApprovedExpensesInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -5498,6 +5575,7 @@ export type UserUpdateWithoutPaidExpensesInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -5562,6 +5640,7 @@ export type UserUncheckedUpdateWithoutPaidExpensesInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -5637,6 +5716,7 @@ export type UserUpdateWithoutClosedExpensesInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -5701,6 +5781,7 @@ export type UserUncheckedUpdateWithoutClosedExpensesInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -5776,6 +5857,7 @@ export type UserUpdateWithoutSubmittedExpensesInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -5840,6 +5922,7 @@ export type UserUncheckedUpdateWithoutSubmittedExpensesInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -5904,6 +5987,7 @@ export type UserCreateWithoutExpenseAssignmentEventsActorInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -5968,6 +6052,7 @@ export type UserUncheckedCreateWithoutExpenseAssignmentEventsActorInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -6037,6 +6122,7 @@ export type UserCreateWithoutExpenseAssignmentEventsFromInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -6101,6 +6187,7 @@ export type UserUncheckedCreateWithoutExpenseAssignmentEventsFromInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -6170,6 +6257,7 @@ export type UserCreateWithoutExpenseAssignmentEventsToInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -6234,6 +6322,7 @@ export type UserUncheckedCreateWithoutExpenseAssignmentEventsToInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -6314,6 +6403,7 @@ export type UserUpdateWithoutExpenseAssignmentEventsActorInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -6378,6 +6468,7 @@ export type UserUncheckedUpdateWithoutExpenseAssignmentEventsActorInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -6453,6 +6544,7 @@ export type UserUpdateWithoutExpenseAssignmentEventsFromInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -6517,6 +6609,7 @@ export type UserUncheckedUpdateWithoutExpenseAssignmentEventsFromInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -6592,6 +6685,7 @@ export type UserUpdateWithoutExpenseAssignmentEventsToInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -6656,6 +6750,7 @@ export type UserUncheckedUpdateWithoutExpenseAssignmentEventsToInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -6720,6 +6815,7 @@ export type UserCreateWithoutExpenseStatusChangesInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -6784,6 +6880,7 @@ export type UserUncheckedCreateWithoutExpenseStatusChangesInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -6864,6 +6961,7 @@ export type UserUpdateWithoutExpenseStatusChangesInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -6928,6 +7026,7 @@ export type UserUncheckedUpdateWithoutExpenseStatusChangesInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -6992,6 +7091,7 @@ export type UserCreateWithoutExpenseCommentsInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -7056,6 +7156,7 @@ export type UserUncheckedCreateWithoutExpenseCommentsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -7136,6 +7237,7 @@ export type UserUpdateWithoutExpenseCommentsInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -7200,6 +7302,7 @@ export type UserUncheckedUpdateWithoutExpenseCommentsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -7264,6 +7367,7 @@ export type UserCreateWithoutExpenseAttachmentsInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -7328,6 +7432,7 @@ export type UserUncheckedCreateWithoutExpenseAttachmentsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -7408,6 +7513,7 @@ export type UserUpdateWithoutExpenseAttachmentsInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -7472,6 +7578,7 @@ export type UserUncheckedUpdateWithoutExpenseAttachmentsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -7536,6 +7643,7 @@ export type UserCreateWithoutSalesQuotationsInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -7600,6 +7708,7 @@ export type UserUncheckedCreateWithoutSalesQuotationsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -7669,6 +7778,7 @@ export type UserCreateWithoutApprovedQuotationsInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -7733,6 +7843,7 @@ export type UserUncheckedCreateWithoutApprovedQuotationsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -7802,6 +7913,7 @@ export type UserCreateWithoutCreatedQuotationsInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -7866,6 +7978,7 @@ export type UserUncheckedCreateWithoutCreatedQuotationsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -7946,6 +8059,7 @@ export type UserUpdateWithoutSalesQuotationsInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -8010,6 +8124,7 @@ export type UserUncheckedUpdateWithoutSalesQuotationsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -8085,6 +8200,7 @@ export type UserUpdateWithoutApprovedQuotationsInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -8149,6 +8265,7 @@ export type UserUncheckedUpdateWithoutApprovedQuotationsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -8224,6 +8341,7 @@ export type UserUpdateWithoutCreatedQuotationsInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -8288,6 +8406,7 @@ export type UserUncheckedUpdateWithoutCreatedQuotationsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -8352,6 +8471,7 @@ export type UserCreateWithoutQuotationCommentsInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -8416,6 +8536,7 @@ export type UserUncheckedCreateWithoutQuotationCommentsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -8496,6 +8617,7 @@ export type UserUpdateWithoutQuotationCommentsInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -8560,6 +8682,7 @@ export type UserUncheckedUpdateWithoutQuotationCommentsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -8624,6 +8747,7 @@ export type UserCreateWithoutQuotationApprovalsRequestedInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -8688,6 +8812,7 @@ export type UserUncheckedCreateWithoutQuotationApprovalsRequestedInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -8757,6 +8882,7 @@ export type UserCreateWithoutQuotationApprovalsGivenInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -8821,6 +8947,7 @@ export type UserUncheckedCreateWithoutQuotationApprovalsGivenInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -8901,6 +9028,7 @@ export type UserUpdateWithoutQuotationApprovalsRequestedInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -8965,6 +9093,7 @@ export type UserUncheckedUpdateWithoutQuotationApprovalsRequestedInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -9040,6 +9169,7 @@ export type UserUpdateWithoutQuotationApprovalsGivenInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -9104,6 +9234,7 @@ export type UserUncheckedUpdateWithoutQuotationApprovalsGivenInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -9168,6 +9299,7 @@ export type UserCreateWithoutCreatedPurchaseOrdersInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -9232,6 +9364,7 @@ export type UserUncheckedCreateWithoutCreatedPurchaseOrdersInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -9301,6 +9434,7 @@ export type UserCreateWithoutApprovedPurchaseOrdersInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -9365,6 +9499,7 @@ export type UserUncheckedCreateWithoutApprovedPurchaseOrdersInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -9445,6 +9580,7 @@ export type UserUpdateWithoutCreatedPurchaseOrdersInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -9509,6 +9645,7 @@ export type UserUncheckedUpdateWithoutCreatedPurchaseOrdersInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -9584,6 +9721,7 @@ export type UserUpdateWithoutApprovedPurchaseOrdersInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -9648,6 +9786,7 @@ export type UserUncheckedUpdateWithoutApprovedPurchaseOrdersInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -9712,6 +9851,7 @@ export type UserCreateWithoutDepartmentInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -9776,6 +9916,7 @@ export type UserUncheckedCreateWithoutDepartmentInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -9900,6 +10041,7 @@ export type UserCreateWithoutOrgRoleInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -9964,6 +10106,7 @@ export type UserUncheckedCreateWithoutOrgRoleInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -10055,6 +10198,7 @@ export type UserCreateWithoutPermissionOverridesInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
 }
@@ -10119,6 +10263,7 @@ export type UserUncheckedCreateWithoutPermissionOverridesInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
 }
@@ -10199,6 +10344,7 @@ export type UserUpdateWithoutPermissionOverridesInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
 }
@@ -10263,6 +10409,7 @@ export type UserUncheckedUpdateWithoutPermissionOverridesInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
 }
@@ -10326,6 +10473,7 @@ export type UserCreateWithoutCreatedEnquiriesInput = {
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -10390,6 +10538,7 @@ export type UserUncheckedCreateWithoutCreatedEnquiriesInput = {
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -10470,6 +10619,7 @@ export type UserUpdateWithoutCreatedEnquiriesInput = {
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -10534,6 +10684,7 @@ export type UserUncheckedUpdateWithoutCreatedEnquiriesInput = {
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -10598,6 +10749,7 @@ export type UserCreateWithoutCreatedCustomerPosInput = {
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -10662,6 +10814,7 @@ export type UserUncheckedCreateWithoutCreatedCustomerPosInput = {
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -10742,6 +10895,7 @@ export type UserUpdateWithoutCreatedCustomerPosInput = {
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -10806,6 +10960,283 @@ export type UserUncheckedUpdateWithoutCreatedCustomerPosInput = {
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
+  hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
+  hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+}
+
+export type UserCreateWithoutCreatedDeliveryChallansInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeUserInput
+  paidExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutPaidByInput
+  closedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutClosedByInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutUserInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByUserInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByUserInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorUserInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromUserInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToUserInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
+  hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
+  hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
+}
+
+export type UserUncheckedCreateWithoutCreatedDeliveryChallansInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeUserInput
+  paidExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutPaidByInput
+  closedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutClosedByInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutUserInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByUserInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByUserInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorUserInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromUserInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToUserInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
+  hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
+  hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+}
+
+export type UserCreateOrConnectWithoutCreatedDeliveryChallansInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedDeliveryChallansInput, Prisma.UserUncheckedCreateWithoutCreatedDeliveryChallansInput>
+}
+
+export type UserUpsertWithoutCreatedDeliveryChallansInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCreatedDeliveryChallansInput, Prisma.UserUncheckedUpdateWithoutCreatedDeliveryChallansInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedDeliveryChallansInput, Prisma.UserUncheckedCreateWithoutCreatedDeliveryChallansInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCreatedDeliveryChallansInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCreatedDeliveryChallansInput, Prisma.UserUncheckedUpdateWithoutCreatedDeliveryChallansInput>
+}
+
+export type UserUpdateWithoutCreatedDeliveryChallansInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeUserNestedInput
+  paidExpenses?: Prisma.ExpenseReportUpdateManyWithoutPaidByNestedInput
+  closedExpenses?: Prisma.ExpenseReportUpdateManyWithoutClosedByNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutUserNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByUserNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByUserNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorUserNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromUserNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToUserNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
+  hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
+  hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCreatedDeliveryChallansInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  paidExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutPaidByNestedInput
+  closedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutClosedByNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutUserNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByUserNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorUserNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromUserNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToUserNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -10870,6 +11301,7 @@ export type UserCreateWithoutLeaveRequestsInput = {
   leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -10934,6 +11366,7 @@ export type UserUncheckedCreateWithoutLeaveRequestsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -11003,6 +11436,7 @@ export type UserCreateWithoutLeaveApprovalsInput = {
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
@@ -11067,6 +11501,7 @@ export type UserUncheckedCreateWithoutLeaveApprovalsInput = {
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -11147,6 +11582,7 @@ export type UserUpdateWithoutLeaveRequestsInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -11211,6 +11647,7 @@ export type UserUncheckedUpdateWithoutLeaveRequestsInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -11286,6 +11723,7 @@ export type UserUpdateWithoutLeaveApprovalsInput = {
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -11350,6 +11788,7 @@ export type UserUncheckedUpdateWithoutLeaveApprovalsInput = {
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -11444,6 +11883,7 @@ export type UserUpdateWithoutDepartmentInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -11508,6 +11948,7 @@ export type UserUncheckedUpdateWithoutDepartmentInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -11632,6 +12073,7 @@ export type UserUpdateWithoutOrgRoleInput = {
   leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -11696,6 +12138,7 @@ export type UserUncheckedUpdateWithoutOrgRoleInput = {
   leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
   createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -11768,6 +12211,7 @@ export type UserCountOutputType = {
   leaveApprovals: number
   createdEnquiries: number
   createdCustomerPos: number
+  createdDeliveryChallans: number
   permissionOverrides: number
   hrFormReviews: number
   hrFormAttachments: number
@@ -11805,6 +12249,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   leaveApprovals?: boolean | UserCountOutputTypeCountLeaveApprovalsArgs
   createdEnquiries?: boolean | UserCountOutputTypeCountCreatedEnquiriesArgs
   createdCustomerPos?: boolean | UserCountOutputTypeCountCreatedCustomerPosArgs
+  createdDeliveryChallans?: boolean | UserCountOutputTypeCountCreatedDeliveryChallansArgs
   permissionOverrides?: boolean | UserCountOutputTypeCountPermissionOverridesArgs
   hrFormReviews?: boolean | UserCountOutputTypeCountHrFormReviewsArgs
   hrFormAttachments?: boolean | UserCountOutputTypeCountHrFormAttachmentsArgs
@@ -12040,6 +12485,13 @@ export type UserCountOutputTypeCountCreatedCustomerPosArgs<ExtArgs extends runti
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountCreatedDeliveryChallansArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DeliveryChallanWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountPermissionOverridesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ActorPermissionOverrideWhereInput
 }
@@ -12121,6 +12573,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   leaveApprovals?: boolean | Prisma.User$leaveApprovalsArgs<ExtArgs>
   createdEnquiries?: boolean | Prisma.User$createdEnquiriesArgs<ExtArgs>
   createdCustomerPos?: boolean | Prisma.User$createdCustomerPosArgs<ExtArgs>
+  createdDeliveryChallans?: boolean | Prisma.User$createdDeliveryChallansArgs<ExtArgs>
   permissionOverrides?: boolean | Prisma.User$permissionOverridesArgs<ExtArgs>
   hrFormReviews?: boolean | Prisma.User$hrFormReviewsArgs<ExtArgs>
   hrFormAttachments?: boolean | Prisma.User$hrFormAttachmentsArgs<ExtArgs>
@@ -12259,6 +12712,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   leaveApprovals?: boolean | Prisma.User$leaveApprovalsArgs<ExtArgs>
   createdEnquiries?: boolean | Prisma.User$createdEnquiriesArgs<ExtArgs>
   createdCustomerPos?: boolean | Prisma.User$createdCustomerPosArgs<ExtArgs>
+  createdDeliveryChallans?: boolean | Prisma.User$createdDeliveryChallansArgs<ExtArgs>
   permissionOverrides?: boolean | Prisma.User$permissionOverridesArgs<ExtArgs>
   hrFormReviews?: boolean | Prisma.User$hrFormReviewsArgs<ExtArgs>
   hrFormAttachments?: boolean | Prisma.User$hrFormAttachmentsArgs<ExtArgs>
@@ -12309,6 +12763,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     leaveApprovals: Prisma.$LeaveRequestPayload<ExtArgs>[]
     createdEnquiries: Prisma.$PurchaseEnquiryPayload<ExtArgs>[]
     createdCustomerPos: Prisma.$CustomerPurchaseOrderPayload<ExtArgs>[]
+    createdDeliveryChallans: Prisma.$DeliveryChallanPayload<ExtArgs>[]
     permissionOverrides: Prisma.$ActorPermissionOverridePayload<ExtArgs>[]
     hrFormReviews: Prisma.$HrFormSubmissionPayload<ExtArgs>[]
     hrFormAttachments: Prisma.$HrFormAttachmentPayload<ExtArgs>[]
@@ -12769,6 +13224,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   leaveApprovals<T extends Prisma.User$leaveApprovalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$leaveApprovalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdEnquiries<T extends Prisma.User$createdEnquiriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdEnquiriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseEnquiryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdCustomerPos<T extends Prisma.User$createdCustomerPosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdCustomerPosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerPurchaseOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdDeliveryChallans<T extends Prisma.User$createdDeliveryChallansArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdDeliveryChallansArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DeliveryChallanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   permissionOverrides<T extends Prisma.User$permissionOverridesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$permissionOverridesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActorPermissionOverridePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   hrFormReviews<T extends Prisma.User$hrFormReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$hrFormReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HrFormSubmissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   hrFormAttachments<T extends Prisma.User$hrFormAttachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$hrFormAttachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HrFormAttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -14009,6 +14465,30 @@ export type User$createdCustomerPosArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.CustomerPurchaseOrderScalarFieldEnum | Prisma.CustomerPurchaseOrderScalarFieldEnum[]
+}
+
+/**
+ * User.createdDeliveryChallans
+ */
+export type User$createdDeliveryChallansArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DeliveryChallan
+   */
+  select?: Prisma.DeliveryChallanSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DeliveryChallan
+   */
+  omit?: Prisma.DeliveryChallanOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DeliveryChallanInclude<ExtArgs> | null
+  where?: Prisma.DeliveryChallanWhereInput
+  orderBy?: Prisma.DeliveryChallanOrderByWithRelationInput | Prisma.DeliveryChallanOrderByWithRelationInput[]
+  cursor?: Prisma.DeliveryChallanWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DeliveryChallanScalarFieldEnum | Prisma.DeliveryChallanScalarFieldEnum[]
 }
 
 /**

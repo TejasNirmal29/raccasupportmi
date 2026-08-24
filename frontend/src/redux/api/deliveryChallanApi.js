@@ -1,0 +1,178 @@
+import { baseApi } from "@redux/api/baseApi";
+
+export const deliveryChallanApi = baseApi.injectEndpoints({
+  overrideExisting: false,
+  endpoints: (builder) => ({
+    listDeliveryChallans: builder.query({
+      query: (params) => ({ url: "/delivery-challans", method: "GET", params }),
+      providesTags: (result) =>
+        result?.data?.data
+          ? [
+              ...result.data.data.map(({ id }) => ({
+                type: "DeliveryChallans",
+                id,
+              })),
+              { type: "DeliveryChallans", id: "LIST" },
+            ]
+          : [{ type: "DeliveryChallans", id: "LIST" }],
+    }),
+
+    getNextDeliveryChallanNo: builder.query({
+      query: () => ({ url: "/delivery-challans/next-dc-no", method: "GET" }),
+    }),
+
+    getDeliveryChallanSettings: builder.query({
+      query: () => ({ url: "/delivery-challans/settings", method: "GET" }),
+      providesTags: [{ type: "DeliveryChallanSettings", id: "DEFAULT" }],
+    }),
+
+    updateDeliveryChallanSettings: builder.mutation({
+      query: (body) => ({
+        url: "/delivery-challans/settings",
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: [{ type: "DeliveryChallanSettings", id: "DEFAULT" }],
+    }),
+
+    uploadDeliveryChallanSettingsImage: builder.mutation({
+      query: ({ slot, file }) => {
+        const formData = new FormData();
+        formData.append("file", file);
+        return {
+          url: `/delivery-challans/settings/${slot}`,
+          method: "POST",
+          body: formData,
+        };
+      },
+      invalidatesTags: [{ type: "DeliveryChallanSettings", id: "DEFAULT" }],
+    }),
+
+    removeDeliveryChallanSettingsImage: builder.mutation({
+      query: (slot) => ({
+        url: `/delivery-challans/settings/${slot}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: [{ type: "DeliveryChallanSettings", id: "DEFAULT" }],
+    }),
+
+    getDeliveryChallanById: builder.query({
+      query: (id) => ({ url: `/delivery-challans/${id}`, method: "GET" }),
+      providesTags: (result, error, id) => [{ type: "DeliveryChallans", id }],
+    }),
+
+    createDeliveryChallan: builder.mutation({
+      query: (body) => ({ url: "/delivery-challans", method: "POST", body }),
+      invalidatesTags: [{ type: "DeliveryChallans", id: "LIST" }],
+    }),
+
+    updateDeliveryChallan: builder.mutation({
+      query: ({ id, ...body }) => ({
+        url: `/delivery-challans/${id}`,
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: (result, error, { id }) => [
+        { type: "DeliveryChallans", id },
+        { type: "DeliveryChallans", id: "LIST" },
+      ],
+    }),
+
+    deleteDeliveryChallan: builder.mutation({
+      query: (id) => ({ url: `/delivery-challans/${id}`, method: "DELETE" }),
+      invalidatesTags: (result, error, id) => [
+        { type: "DeliveryChallans", id },
+        { type: "DeliveryChallans", id: "LIST" },
+      ],
+    }),
+
+    dispatchDeliveryChallan: builder.mutation({
+      query: (id) => ({
+        url: `/delivery-challans/${id}/dispatch`,
+        method: "POST",
+      }),
+      invalidatesTags: (result, error, id) => [
+        { type: "DeliveryChallans", id },
+        { type: "DeliveryChallans", id: "LIST" },
+        { type: "InventoryItems", id: "LIST" },
+        { type: "InventorySerials", id: "SEARCH" },
+        { type: "Warranty", id: "LIST" },
+      ],
+    }),
+
+    cancelDeliveryChallan: builder.mutation({
+      query: (id) => ({
+        url: `/delivery-challans/${id}/cancel`,
+        method: "POST",
+      }),
+      invalidatesTags: (result, error, id) => [
+        { type: "DeliveryChallans", id },
+        { type: "DeliveryChallans", id: "LIST" },
+      ],
+    }),
+
+    uploadDeliveryChallanSignatory: builder.mutation({
+      query: ({ id, file }) => {
+        const formData = new FormData();
+        formData.append("file", file);
+        return {
+          url: `/delivery-challans/${id}/signatory`,
+          method: "POST",
+          body: formData,
+        };
+      },
+      invalidatesTags: (result, error, { id }) => [
+        { type: "DeliveryChallans", id },
+      ],
+    }),
+
+    removeDeliveryChallanSignatory: builder.mutation({
+      query: (id) => ({
+        url: `/delivery-challans/${id}/signatory`,
+        method: "DELETE",
+      }),
+      invalidatesTags: (result, error, id) => [
+        { type: "DeliveryChallans", id },
+      ],
+    }),
+
+    addDeliveryChallanInventorySerials: builder.mutation({
+      query: (body) => ({
+        url: "/delivery-challans/inventory-serials",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: [
+        { type: "InventorySerials", id: "SEARCH" },
+        { type: "InventoryItems", id: "LIST" },
+      ],
+    }),
+
+    exportDeliveryChallanPdf: builder.query({
+      query: (id) => ({
+        url: `/delivery-challans/${id}/export/pdf`,
+        method: "GET",
+        responseType: "blob",
+      }),
+    }),
+  }),
+});
+
+export const {
+  useListDeliveryChallansQuery,
+  useGetNextDeliveryChallanNoQuery,
+  useGetDeliveryChallanSettingsQuery,
+  useUpdateDeliveryChallanSettingsMutation,
+  useUploadDeliveryChallanSettingsImageMutation,
+  useRemoveDeliveryChallanSettingsImageMutation,
+  useGetDeliveryChallanByIdQuery,
+  useCreateDeliveryChallanMutation,
+  useUpdateDeliveryChallanMutation,
+  useDeleteDeliveryChallanMutation,
+  useDispatchDeliveryChallanMutation,
+  useCancelDeliveryChallanMutation,
+  useUploadDeliveryChallanSignatoryMutation,
+  useRemoveDeliveryChallanSignatoryMutation,
+  useAddDeliveryChallanInventorySerialsMutation,
+  useLazyExportDeliveryChallanPdfQuery,
+} = deliveryChallanApi;

@@ -239,7 +239,13 @@ export const AuditAction = {
   LEAVE_APPROVED: 'LEAVE_APPROVED',
   LEAVE_REJECTED: 'LEAVE_REJECTED',
   LEAVE_CANCELLED: 'LEAVE_CANCELLED',
-  PURCHASE_ORDER_RECEIVED: 'PURCHASE_ORDER_RECEIVED'
+  PURCHASE_ORDER_RECEIVED: 'PURCHASE_ORDER_RECEIVED',
+  DELIVERY_CHALLAN_CREATED: 'DELIVERY_CHALLAN_CREATED',
+  DELIVERY_CHALLAN_UPDATED: 'DELIVERY_CHALLAN_UPDATED',
+  DELIVERY_CHALLAN_DELETED: 'DELIVERY_CHALLAN_DELETED',
+  DELIVERY_CHALLAN_DISPATCHED: 'DELIVERY_CHALLAN_DISPATCHED',
+  DELIVERY_CHALLAN_CANCELLED: 'DELIVERY_CHALLAN_CANCELLED',
+  DELIVERY_CHALLAN_SETTINGS_UPDATED: 'DELIVERY_CHALLAN_SETTINGS_UPDATED'
 } as const
 
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction]
@@ -296,6 +302,7 @@ export const AppModule = {
   PURCHASE_ENQUIRY: 'PURCHASE_ENQUIRY',
   PURCHASE_ORDERS: 'PURCHASE_ORDERS',
   CUSTOMER_POS: 'CUSTOMER_POS',
+  DELIVERY_CHALLANS: 'DELIVERY_CHALLANS',
   INVENTORY: 'INVENTORY',
   EXPENSES: 'EXPENSES',
   ATTENDANCE: 'ATTENDANCE',
@@ -333,6 +340,34 @@ export const CustomerPoStatus = {
 } as const
 
 export type CustomerPoStatus = (typeof CustomerPoStatus)[keyof typeof CustomerPoStatus]
+
+
+export const DeliveryChallanStatus = {
+  DRAFT: 'DRAFT',
+  DISPATCHED: 'DISPATCHED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type DeliveryChallanStatus = (typeof DeliveryChallanStatus)[keyof typeof DeliveryChallanStatus]
+
+
+export const DeliveryChallanRemark = {
+  REGULAR_SALES: 'REGULAR_SALES',
+  DEMO: 'DEMO',
+  RETURN: 'RETURN',
+  REPLACEMENT: 'REPLACEMENT',
+  OTHERS: 'OTHERS'
+} as const
+
+export type DeliveryChallanRemark = (typeof DeliveryChallanRemark)[keyof typeof DeliveryChallanRemark]
+
+
+export const DeliveryChallanSignatoryMode = {
+  EMPTY: 'EMPTY',
+  IMAGE: 'IMAGE'
+} as const
+
+export type DeliveryChallanSignatoryMode = (typeof DeliveryChallanSignatoryMode)[keyof typeof DeliveryChallanSignatoryMode]
 
 
 export const LeaveStatus = {

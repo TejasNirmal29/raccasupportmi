@@ -44,8 +44,6 @@ export const ENTITY_COLORS = {
   ExpenseReport: "gold",
   Warranty: "cyan",
   ProductCategory: "magenta",
-  IssueType: "orange",
-  JobType: "lime",
   Quotation: "blue",
   QuotationSettings: "magenta",
 };
@@ -59,7 +57,6 @@ const DETAIL_LABELS = {
   ticketNo: "Ticket Number",
   warrantyLinkStatus: "Warranty Link Status",
   customerId: "Customer ID",
-  jobTypeId: "Job Type ID",
   priority: "Priority",
 };
 

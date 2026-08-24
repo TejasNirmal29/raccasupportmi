@@ -7,6 +7,7 @@ import JWTService, {
 import MailerService from "@/lib/nodeMailerService.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import AuditService from "@/utils/audit.service.mts";
+import { hoursBetween } from "@/utils/attendanceHours.mts";
 import authRepository from "./repository.mts";
 import { buildGreeting } from "./greeting.mts";
 import type {
@@ -175,6 +176,8 @@ class AuthService {
         id: tech.id,
         techId: tech.techId,
         name: tech.fullName,
+        email: tech.email,
+        phone: tech.phone,
         role: tech.role,
         quotationCanCreate: Boolean(tech.quotationCanCreate),
         quotationCanEdit: Boolean(tech.quotationCanEdit),
@@ -382,6 +385,8 @@ class AuthService {
         id: tech.id,
         techId: tech.techId,
         name: tech.fullName,
+        email: tech.email,
+        phone: tech.phone,
         role: tech.role,
         orgRoleId: resolved.orgRoleId,
         selfScoped: true,
@@ -489,9 +494,7 @@ class AuthService {
       openLog.id,
       dto.location,
     );
-    const hoursWorked =
-      Math.round(((clockOut.getTime() - clockIn.getTime()) / 3_600_000) * 100) /
-      100;
+    const hoursWorked = hoursBetween(clockIn, clockOut);
 
     void AuditService.log({
       action: AuditAction.CLOCK_OUT,

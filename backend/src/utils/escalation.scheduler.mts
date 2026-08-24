@@ -153,7 +153,11 @@ async function run(): Promise<void> {
             ...assignedTechnicians.map((technician) => technician.email),
             HELPDESK_EMAIL,
           ]),
-        );
+        ).filter((email) => Boolean(email?.trim()));
+
+        if (recipients.length === 0) {
+          continue;
+        }
 
         // Raw promise — NO .catch() so Promise.allSettled sees real failures
         emailTasks.push(

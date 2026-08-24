@@ -28,6 +28,7 @@ import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import { useNotifier } from "@components/NotificationProvider";
 import CustomerSearchSelect from "@components/CustomerSearchSelect";
+import ProductSearchSelect from "@components/ProductSearchSelect";
 import { useCreateWarrantyMutation } from "@redux/api/warrantyApi";
 import { useGetProductCategoryOptionsQuery } from "@redux/api/serviceApi";
 import { computeWarrantyExpiry } from "../warrantyUtils";
@@ -128,6 +129,7 @@ export default function WarrantyCreate() {
   const onFinish = async (values) => {
     const formData = new FormData();
     formData.append("customerId", values.customerId);
+    if (values.productId) formData.append("productId", values.productId);
     formData.append("productCategoryId", values.productCategoryId);
     formData.append("serialNumber", values.serialNumber?.trim());
     formData.append("startDate", values.startDate.toISOString());
@@ -255,6 +257,25 @@ export default function WarrantyCreate() {
 
             {/* ── 2. Product & Category ────────────────────────────────────── */}
             <SectionLabel>Product & Category</SectionLabel>
+
+            <Form.Item name="productId" label="Catalog product (optional)">
+              <ProductSearchSelect
+                placeholder="Search product to pre-fill category & warranty…"
+                onSelect={(_id, product) => {
+                  if (!product) return;
+                  const patch = { productId: product.id };
+                  if (product.productCategoryId) {
+                    patch.productCategoryId = product.productCategoryId;
+                  }
+                  if (product.defaultWarrantyMonths != null) {
+                    const total = Number(product.defaultWarrantyMonths);
+                    patch.periodYears = Math.floor(total / 12);
+                    patch.periodMonths = total % 12;
+                  }
+                  form.setFieldsValue(patch);
+                }}
+              />
+            </Form.Item>
 
             <Row gutter={16}>
               <Col xs={24} md={12}>

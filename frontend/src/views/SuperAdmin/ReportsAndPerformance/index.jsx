@@ -490,7 +490,9 @@ const timesheetCols = [
     align: "center",
     render: (v) =>
       v != null ? (
-        <Tag color={v >= 8 ? "green" : v >= 6 ? "orange" : "red"}>{v}h</Tag>
+        <Tag color={v >= 8 ? "green" : v >= 6 ? "orange" : "red"}>
+          {Number(v).toFixed(2)}h
+        </Tag>
       ) : (
         <Tag color="default">Absent</Tag>
       ),
@@ -1066,7 +1068,10 @@ function TechnicianDetailPanel({ data, isFetching }) {
           {
             icon: <ClockCircleOutlined />,
             label: "Total Hours",
-            value: ts?.totalHours ?? 0,
+            value:
+              ts?.totalHours != null
+                ? Number(ts.totalHours).toFixed(2)
+                : "0.00",
             color: C.sky,
             suffix: "h",
           },

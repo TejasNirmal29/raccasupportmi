@@ -4,6 +4,7 @@ export const CreateWarrantyDto = z
   .object({
     customerId: z.string().cuid("Invalid customer ID"),
     productCategoryId: z.string().cuid("Invalid category ID"),
+    productId: z.string().cuid("Invalid product ID").optional().nullable(),
     serialNumber: z.string().min(1).max(100).trim(),
     description: z.string().max(500).trim().optional(),
     startDate: z.coerce.date(),
@@ -25,6 +26,12 @@ export const UpdateWarrantyDto = z
     periodMonths: z.coerce.number().int().min(0).max(11).optional(),
     status: z.enum(["ACTIVE", "EXPIRED", "VOID"]).optional(),
     invoiceUrl: z.string().optional(),
+    productId: z
+      .union([z.string().cuid("Invalid product ID"), z.literal("")])
+      .optional()
+      .nullable()
+      .transform((v) => (v === "" ? null : v)),
+    productCategoryId: z.string().cuid("Invalid category ID").optional(),
   })
   .refine(
     (d) =>
@@ -33,7 +40,9 @@ export const UpdateWarrantyDto = z
       d.periodYears !== undefined ||
       d.periodMonths !== undefined ||
       d.status !== undefined ||
-      d.invoiceUrl !== undefined,
+      d.invoiceUrl !== undefined ||
+      d.productId !== undefined ||
+      d.productCategoryId !== undefined,
     { message: "At least one field required" },
   );
 export type UpdateWarrantyDtoType = z.infer<typeof UpdateWarrantyDto>;

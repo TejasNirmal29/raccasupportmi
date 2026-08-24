@@ -1,0 +1,177 @@
+import { z } from "zod";
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .nullable()
+    .transform((v) => (v === "" ? null : v));
+
+const decimalField = (label: string, min = 0) =>
+  z.coerce.number({ error: `${label} is required` }).min(min);
+
+const REMARKS = [
+  "REGULAR_SALES",
+  "DEMO",
+  "RETURN",
+  "REPLACEMENT",
+  "OTHERS",
+] as const;
+
+const lineSerialSchema = z
+  .object({
+    inventorySerialId: z.string().cuid("Invalid serial ID").optional().nullable(),
+    serialNumber: z.string().trim().min(1).max(100),
+  })
+  .refine((s) => Boolean(s.serialNumber.trim()), {
+    message: "Serial number is required",
+  });
+
+const lineItemSchema = z
+  .object({
+    sortOrder: z.coerce.number().int().min(0).optional(),
+    description: z.string().trim().min(1).max(20000),
+    sku: optionalText(50),
+    uom: optionalText(20),
+    hsnSac: optionalText(50),
+    quantity: decimalField("Quantity", 0.01),
+    unitPrice: z.coerce.number().min(0).optional().nullable(),
+    productId: z.string().cuid("Invalid product ID").optional().nullable(),
+    remark: z.enum(REMARKS).default("REGULAR_SALES"),
+    remarkOther: optionalText(200),
+    serials: z.array(lineSerialSchema).optional().default([]),
+  })
+  .superRefine((line, ctx) => {
+    if (line.remark === "OTHERS" && !line.remarkOther?.trim()) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["remarkOther"],
+        message: "Enter a remark when Others is selected",
+      });
+    }
+    if (!line.description?.trim()) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["description"],
+        message: "Item name is required",
+      });
+    }
+    const serials = line.serials ?? [];
+    const qty = Number(line.quantity);
+    if (serials.length > 0 && Number.isFinite(qty)) {
+      if (Math.abs(serials.length - qty) > 0.001) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["serials"],
+          message: `Serial count (${serials.length}) must match quantity (${qty})`,
+        });
+      }
+    }
+    const nums = serials.map((s) => s.serialNumber.trim().toLowerCase());
+    if (new Set(nums).size !== nums.length) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["serials"],
+        message: "Duplicate serial numbers on the same line are not allowed",
+      });
+    }
+  });
+
+const shippingFields = {
+  shippingCompanyName: optionalText(200),
+  shippingContactName: optionalText(120),
+  shippingPhone: optionalText(30),
+  shippingAddress: optionalText(2000),
+  shippingCity: optionalText(100),
+  shippingState: optionalText(100),
+  shippingPincode: optionalText(12),
+  shippingGstNumber: optionalText(20),
+};
+
+export const CreateDeliveryChallanDto = z.object({
+  dcNo: z.string().trim().min(1).max(40),
+  customerId: z.string().cuid("Invalid customer ID"),
+  branchId: z.string().min(1).optional(),
+  challanDate: z.coerce.date(),
+  customerPoNumber: optionalText(80),
+  customerPoDate: z.coerce.date().optional().nullable(),
+  transportMode: optionalText(120),
+  addWarranty: z.boolean().optional().default(false),
+  totalAmount: z.coerce.number().min(0).optional().nullable(),
+  notes: optionalText(2000),
+  signatoryMode: z.enum(["EMPTY", "IMAGE"]).optional().default("EMPTY"),
+  signatoryName: optionalText(120),
+  ...shippingFields,
+  lineItems: z.array(lineItemSchema).min(1),
+});
+export type CreateDeliveryChallanDtoType = z.infer<
+  typeof CreateDeliveryChallanDto
+>;
+
+export const UpdateDeliveryChallanDto = z
+  .object({
+    dcNo: z.string().trim().min(1).max(40).optional(),
+    customerId: z.string().cuid("Invalid customer ID").optional(),
+    branchId: z.string().min(1).optional(),
+    challanDate: z.coerce.date().optional(),
+    customerPoNumber: optionalText(80),
+    customerPoDate: z.coerce.date().optional().nullable(),
+    transportMode: optionalText(120),
+    addWarranty: z.boolean().optional(),
+    totalAmount: z.coerce.number().min(0).optional().nullable(),
+    notes: optionalText(2000),
+    signatoryMode: z.enum(["EMPTY", "IMAGE"]).optional(),
+    signatoryName: optionalText(120),
+    ...shippingFields,
+    lineItems: z.array(lineItemSchema).min(1).optional(),
+  })
+  .refine((d) => Object.keys(d).length > 0, {
+    message: "At least one field must be provided",
+  });
+export type UpdateDeliveryChallanDtoType = z.infer<
+  typeof UpdateDeliveryChallanDto
+>;
+
+export const DeliveryChallanListQueryDto = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(25),
+  search: z.string().trim().optional(),
+  status: z.enum(["DRAFT", "DISPATCHED", "CANCELLED"]).optional(),
+  customerId: z.string().cuid("Invalid customer ID").optional(),
+  branchId: z.string().min(1).optional(),
+});
+export type DeliveryChallanListQueryDtoType = z.infer<
+  typeof DeliveryChallanListQueryDto
+>;
+
+export const IdParamDto = z.object({ id: z.string().cuid("Invalid ID") });
+export type IdParamDtoType = z.infer<typeof IdParamDto>;
+
+export const AddDcInventorySerialsDto = z.object({
+  productId: z.string().cuid("Invalid product ID"),
+  branchId: z.string().min(1, "branchId is required"),
+  serialNumbers: z
+    .array(z.string().trim().min(1).max(100))
+    .min(1)
+    .max(100),
+});
+export type AddDcInventorySerialsDtoType = z.infer<
+  typeof AddDcInventorySerialsDto
+>;
+
+export const DEFAULT_DC_ACKNOWLEDGMENT =
+  "Received the above mentioned goods in good order & condition.";
+
+export const UpdateDeliveryChallanSettingsDto = z.object({
+  defaultRemark: z.enum(REMARKS).optional(),
+  defaultAddWarranty: z.boolean().optional(),
+  defaultUom: optionalText(20),
+  defaultTransportMode: optionalText(120),
+  acknowledgmentText: optionalText(500),
+  defaultSignatoryName: optionalText(120),
+});
+export type UpdateDeliveryChallanSettingsDtoType = z.infer<
+  typeof UpdateDeliveryChallanSettingsDto
+>;

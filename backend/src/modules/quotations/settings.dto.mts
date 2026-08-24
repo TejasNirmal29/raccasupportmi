@@ -36,6 +36,15 @@ export const UpdateQuotationSettingsDto = z.object({
   bankAccountName: optionalText(120),
   swift: optionalText(20),
   defaultTerms: optionalText(8000),
+  termsPresets: z
+    .object({
+      IT: optionalText(8000),
+      ELV: optionalText(8000),
+      NETWORKING: optionalText(8000),
+      SOFTWARE: optionalText(8000),
+    })
+    .optional()
+    .nullable(),
   defaultUom: optionalText(20),
   defaultValidityDays: z.coerce.number().int().min(1).max(365).optional(),
   defaultWarranty: optionalText(500),

@@ -24,7 +24,7 @@ import quotationRepository, {
 import { computeQuotationTotals, extractGstStateCode } from "./gst.mts";
 import { resolveCompanyStateFromGstCode } from "./gst-state-codes.mts";
 import { customerContactPhone } from "../customer/contact.mts";
-import { DEFAULT_LINE_UOM, lineSkuHsn } from "./line-item-codes.mts";
+import { DEFAULT_LINE_UOM } from "./line-item-codes.mts";
 import quotationSettingsService from "./settings.service.mts";
 import quotationExportService from "./export.service.mts";
 import quotationStatsService from "./stats.service.mts";
@@ -34,6 +34,7 @@ import quotationApprovalService, {
 } from "./approval.service.mts";
 import quotationWorkflowService from "./workflow.service.mts";
 import { createDraftEnquiryFromQuotationInTx } from "../purchase-enquiries/from-quotation.mts";
+import { validateAndApplyProductSnapshots } from "../inventory/product-validate.mts";
 import quotationEmailService from "./email.service.mts";
 import {
   buildExportContext,
@@ -57,6 +58,50 @@ import type { IQuotationSettings } from "./settings.service.mts";
 import type { BrandingSlot } from "./branding-upload.mts";
 import { resolveFromSignOff } from "./from-signoff.mts";
 import { assertQuotationStatusTransition } from "./status-machine.mts";
+
+function quotationLineCreateData(
+  li: {
+    sortOrder: number;
+    description: string;
+    sku?: string | null;
+    hsnSac?: string | null;
+    uom?: string | null;
+    quantity: number;
+    unitPrice: number;
+    discountPercent?: number;
+    taxableAmount: number;
+    gstRate: number;
+    cgst: number;
+    sgst: number;
+    igst: number;
+    lineTotal: number;
+    warrantyMonths?: number | null;
+    warrantyNotes?: string | null;
+    productId?: string | null;
+  },
+  defaultUom: string,
+) {
+  return {
+    sortOrder: li.sortOrder,
+    lineType: "PRODUCT" as const,
+    productId: li.productId ?? null,
+    description: li.description,
+    sku: li.sku?.trim() || null,
+    uom: li.uom ?? defaultUom,
+    hsnSac: li.hsnSac?.trim() || null,
+    quantity: li.quantity,
+    unitPrice: li.unitPrice,
+    discountPercent: li.discountPercent ?? 0,
+    taxableAmount: li.taxableAmount,
+    gstRate: li.gstRate,
+    cgst: li.cgst,
+    sgst: li.sgst,
+    igst: li.igst,
+    lineTotal: li.lineTotal,
+    warrantyMonths: li.warrantyMonths ?? null,
+    warrantyNotes: li.warrantyNotes ?? null,
+  };
+}
 
 function resolveAddresses(
   dto: CreateQuotationDtoType | UpdateQuotationDtoType,
@@ -425,9 +470,13 @@ class QuotationService {
         400,
       );
     }
+    const lineItems = await validateAndApplyProductSnapshots(
+      dto.lineItems,
+      "quote",
+    );
     const lineItemsForTotals = gstEnabled
-      ? dto.lineItems
-      : dto.lineItems.map((li) => ({ ...li, gstRate: 0 }));
+      ? lineItems
+      : lineItems.map((li) => ({ ...li, gstRate: 0 }));
 
     const totals = computeQuotationTotals(lineItemsForTotals, {
       companyGstState: gstEnabled ? companyGstState : null,
@@ -475,6 +524,7 @@ class QuotationService {
           currency: dto.currency ?? settings.defaultCurrency ?? "INR",
           salespersonUserId: dto.salespersonUserId ?? settings.salespersonDefaultId ?? null,
           terms: dto.terms ?? settings.defaultTerms ?? null,
+          termsCategory: dto.termsCategory ?? "GENERAL",
           notes: dto.notes ?? null,
           fromName: fromSignOff.fromName,
           fromTitle: fromSignOff.fromTitle,
@@ -485,25 +535,12 @@ class QuotationService {
           createdByTechId: actor.role === "TECHNICIAN" ? actor.id : null,
           createdByActorName: actor.name,
           lineItems: {
-            create: totals.lineItems.map((li) => ({
-              sortOrder: li.sortOrder,
-              lineType: "PRODUCT",
-              description: li.description,
-              sku: lineSkuHsn(li),
-              uom: li.uom ?? settings.defaultUom ?? DEFAULT_LINE_UOM,
-              hsnSac: lineSkuHsn(li),
-              quantity: li.quantity,
-              unitPrice: li.unitPrice,
-              discountPercent: li.discountPercent ?? 0,
-              taxableAmount: li.taxableAmount,
-              gstRate: li.gstRate,
-              cgst: li.cgst,
-              sgst: li.sgst,
-              igst: li.igst,
-              lineTotal: li.lineTotal,
-              warrantyMonths: li.warrantyMonths ?? null,
-              warrantyNotes: li.warrantyNotes ?? null,
-            })),
+            create: totals.lineItems.map((li) =>
+              quotationLineCreateData(
+                li,
+                settings.defaultUom ?? DEFAULT_LINE_UOM,
+              ),
+            ),
           },
         },
         include: quotationInclude,
@@ -607,7 +644,7 @@ class QuotationService {
         : (existing.placeOfSupply ?? addresses.billingState);
 
     const lineSource = dto.lineItems
-      ? dto.lineItems
+      ? await validateAndApplyProductSnapshots(dto.lineItems, "quote")
       : existing.lineItems.map((li) => ({
           lineType: "PRODUCT" as const,
           description: li.description,
@@ -620,6 +657,7 @@ class QuotationService {
           gstRate: li.gstRate,
           warrantyMonths: li.warrantyMonths,
           warrantyNotes: li.warrantyNotes,
+          productId: li.productId,
         }));
 
     const companyGstState =
@@ -739,6 +777,10 @@ class QuotationService {
               ? dto.salespersonUserId
               : existing.salespersonUserId,
           terms: dto.terms !== undefined ? dto.terms : existing.terms,
+          termsCategory:
+            dto.termsCategory !== undefined
+              ? dto.termsCategory
+              : existing.termsCategory,
           notes: dto.notes !== undefined ? dto.notes : existing.notes,
           fromName: fromSignOff.fromName,
           fromTitle: fromSignOff.fromTitle,
@@ -747,25 +789,14 @@ class QuotationService {
           ...(dto.lineItems
             ? {
                 lineItems: {
-                  create: totals.lineItems.map((li) => ({
-                    sortOrder: li.sortOrder,
-                    lineType: "PRODUCT" as const,
-                    description: li.description,
-                    sku: lineSkuHsn(li),
-                    uom: li.uom ?? existing.lineItems[li.sortOrder]?.uom ?? DEFAULT_LINE_UOM,
-                    hsnSac: lineSkuHsn(li),
-                    quantity: li.quantity,
-                    unitPrice: li.unitPrice,
-                    discountPercent: li.discountPercent ?? 0,
-                    taxableAmount: li.taxableAmount,
-                    gstRate: li.gstRate,
-                    cgst: li.cgst,
-                    sgst: li.sgst,
-                    igst: li.igst,
-                    lineTotal: li.lineTotal,
-                    warrantyMonths: li.warrantyMonths ?? null,
-                    warrantyNotes: li.warrantyNotes ?? null,
-                  })),
+                  create: totals.lineItems.map((li) =>
+                    quotationLineCreateData(
+                      li,
+                      li.uom ??
+                        existing.lineItems[li.sortOrder]?.uom ??
+                        DEFAULT_LINE_UOM,
+                    ),
+                  ),
                 },
               }
             : {}),

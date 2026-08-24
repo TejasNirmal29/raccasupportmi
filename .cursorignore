@@ -1,0 +1,37 @@
+﻿# Dependencies
+backend/node_modules/
+frontend/node_modules/
+
+# Prisma auto-generated client (source of truth: schema.prisma)
+backend/prisma/generated/
+
+# Build output
+backend/dist/
+backend/build/
+frontend/dist/
+frontend/build/
+
+# Env & secrets
+backend/.env
+backend/.env.*
+frontend/.env
+frontend/.env.*
+infra/*.env*
+.deploy/
+.deploy/**
+
+# Logs & runtime data
+backend/logs/
+**/*.log
+**/coverage/
+**/.cache/
+
+# Uploads / local storage
+data/uploads/
+frontend/data/uploads/
+infra/storage/data/
+
+# OS / IDE noise
+**/.DS_Store
+**/Thumbs.db
+**/.idea/

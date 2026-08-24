@@ -133,8 +133,9 @@ type FromInput = {
 
 /**
  * Resolve closing From sign-off.
- * Admin: fill blanks from profile (name/phone/email/optional designation).
- * Technician: submitted values only; all four required.
+ * Admin & technician: fill blanks from profile (name/phone/email/optional designation).
+ * Technicians default designation to "Technician" when profile has none.
+ * All four fields must be present after merge.
  */
 export function resolveFromSignOff(options: {
   actor: JWTPayload;
@@ -156,30 +157,34 @@ export function resolveFromSignOff(options: {
     fromEmail: body.fromEmail?.trim() || existing?.fromEmail || null,
   };
 
-  if (actorType === ActorType.TECHNICIAN) {
-    if (
-      !submitted.fromName ||
-      !submitted.fromTitle ||
-      !submitted.fromPhone ||
-      !submitted.fromEmail
-    ) {
-      throw new AppError(
-        "From sign-off requires name, title, phone, and email",
-        400,
-      );
-    }
-    return submitted;
-  }
-
-  return {
+  const isTech = actorType === ActorType.TECHNICIAN;
+  const filled: FromSignOff = {
     fromName: submitted.fromName || actor.name?.trim() || null,
     fromTitle:
-      submitted.fromTitle || profileContact?.designation?.trim() || null,
+      submitted.fromTitle ||
+      profileContact?.designation?.trim() ||
+      (isTech ? "Technician" : null),
     fromPhone:
       submitted.fromPhone || profileContact?.phone?.trim() || null,
     fromEmail:
       submitted.fromEmail || profileContact?.email?.trim() || null,
   };
+
+  if (isTech) {
+    if (
+      !filled.fromName ||
+      !filled.fromTitle ||
+      !filled.fromPhone ||
+      !filled.fromEmail
+    ) {
+      throw new AppError(
+        "From sign-off requires name, designation, phone, and email. Update your profile or enter them on the form.",
+        400,
+      );
+    }
+  }
+
+  return filled;
 }
 
 export function hasFromSignOff(signOff: FromSignOff | null | undefined): boolean {

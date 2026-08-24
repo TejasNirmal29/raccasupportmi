@@ -819,7 +819,7 @@ function buildGuides(navigate) {
                 Admins can bulk <Term>Mark Sent</Term>. System Admins can bulk delete.
               </>,
             ]}
-            tip="Technicians must fill From / sign-off. Admins can autofill From from profile (including designation)."
+            tip="From / sign-off is prefilled from your profile (technicians default designation to Technician). Use Fill from profile to refresh."
             links={[
               { to: "/super-admin/quotations", label: "Admin Quotations" },
               { to: "/technician/quotations", label: "Technician Quotations" },

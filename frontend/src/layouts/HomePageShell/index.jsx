@@ -1,6 +1,16 @@
 import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Flex, Typography, Grid, Card, Tooltip, Modal, Input } from "antd";
+import {
+  Flex,
+  Typography,
+  Grid,
+  Card,
+  Tooltip,
+  Modal,
+  Input,
+  Popover,
+  Collapse,
+} from "antd";
 import {
   ClockCircleOutlined,
   ExclamationCircleOutlined,
@@ -16,7 +26,8 @@ const STATUS_GREEN = "#10b981";
 const STATUS_RED = "#ef4444";
 
 export function HomePageShell({
-  items,
+  items = [],
+  categories,
   clockedIn = false,
   clockOutLoading = false,
   onClockOut,
@@ -28,16 +39,28 @@ export function HomePageShell({
   const screens = useBreakpoint();
   const navigate = useNavigate();
 
-  // 4 icons per row on all breakpoints; cards shrink on mobile
   const cols = 4;
+  const isMobile = !screens.md;
+  const useCategoryNav = Boolean(categories?.length);
+
+  const allCategoryItems = useMemo(() => {
+    if (!useCategoryNav) return items;
+    return categories.flatMap((cat) => cat.items);
+  }, [useCategoryNav, categories, items]);
+
+  const searchableItems = useCategoryNav ? allCategoryItems : items;
 
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return items;
-    return items.filter((item) =>
-      [item.label, item.key].filter(Boolean).join(" ").toLowerCase().includes(q),
+    if (!q) return searchableItems;
+    return searchableItems.filter((item) =>
+      [item.label, item.key, item.categoryLabel]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .includes(q),
     );
-  }, [items, search]);
+  }, [searchableItems, search]);
 
   const handleCardClick = (item) => {
     if (item.key === "end-of-day") {
@@ -58,7 +81,172 @@ export function HomePageShell({
     navigate(item.path);
   };
 
-  const isMobile = !screens.md;
+  const showSearchResults = search.trim().length > 0;
+
+  const renderMenuGrid = (menuItems, gridKeyPrefix = "item") => (
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+        gap: isMobile ? 10 : screens.lg ? 24 : 16,
+        alignItems: "stretch",
+      }}
+    >
+      {menuItems.map((item) => (
+        <MenuCard
+          key={`${gridKeyPrefix}-${item.key}`}
+          item={item}
+          clockedIn={clockedIn}
+          clockOutLoading={clockOutLoading}
+          onClick={() => handleCardClick(item)}
+        />
+      ))}
+    </div>
+  );
+
+  const renderCategoryPopoverContent = (categoryItems) => (
+    <div
+      style={{
+        width: isMobile ? 280 : 420,
+        maxWidth: "90vw",
+        padding: "4px 0",
+      }}
+    >
+      {renderMenuGrid(categoryItems, "pop")}
+    </div>
+  );
+
+  const renderCategoryNav = () => {
+    if (isMobile) {
+      return (
+        <Collapse
+          accordion
+          bordered={false}
+          style={{
+            background: "transparent",
+          }}
+          items={categories.map((category) => ({
+            key: category.key,
+            label: (
+              <Text
+                strong
+                style={{
+                  fontSize: 15,
+                  color: "#fff",
+                  letterSpacing: "0.02em",
+                }}
+              >
+                {category.label}
+              </Text>
+            ),
+            style: {
+              marginBottom: 8,
+              background: "rgba(255,255,255,0.1)",
+              borderRadius: 12,
+              border: "1px solid rgba(255,255,255,0.18)",
+            },
+            children: renderMenuGrid(category.items, category.key),
+          }))}
+        />
+      );
+    }
+
+    return (
+      <Flex
+        wrap="wrap"
+        justify="center"
+        align="center"
+        gap={isMobile ? 16 : 32}
+        style={{ padding: "8px 0 24px" }}
+      >
+        {categories.map((category) => (
+          <Popover
+            key={category.key}
+            trigger="hover"
+            placement="bottom"
+            mouseEnterDelay={0.12}
+            mouseLeaveDelay={0.15}
+            content={renderCategoryPopoverContent(category.items)}
+            overlayInnerStyle={{
+              borderRadius: 16,
+              padding: 12,
+              boxShadow: "0 12px 40px rgba(0,0,0,0.2)",
+            }}
+          >
+            <button
+              type="button"
+              className="home-category-word"
+              style={{
+                background: "transparent",
+                border: "none",
+                cursor: "pointer",
+                padding: "12px 8px",
+                fontSize: screens.lg ? 22 : 18,
+                fontWeight: 700,
+                color: "#fff",
+                letterSpacing: "0.02em",
+                textAlign: "center",
+                fontFamily: "inherit",
+                borderBottom: "2px solid transparent",
+                transition: "border-color 0.2s, opacity 0.2s",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderBottomColor = GOLD;
+                e.currentTarget.style.opacity = "1";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderBottomColor = "transparent";
+                e.currentTarget.style.opacity = "0.92";
+              }}
+            >
+              {category.label}
+            </button>
+          </Popover>
+        ))}
+      </Flex>
+    );
+  };
+
+  const renderMainContent = () => {
+    if (showSearchResults) {
+      if (filteredItems.length === 0) {
+        return (
+          <div
+            style={{
+              textAlign: "center",
+              padding: "24px 12px",
+              color: "rgba(255,255,255,0.85)",
+              fontSize: isMobile ? 13 : 15,
+            }}
+          >
+            No modules match “{search.trim()}”
+          </div>
+        );
+      }
+      return renderMenuGrid(filteredItems);
+    }
+
+    if (useCategoryNav) {
+      return renderCategoryNav();
+    }
+
+    if (filteredItems.length === 0) {
+      return (
+        <div
+          style={{
+            textAlign: "center",
+            padding: "24px 12px",
+            color: "rgba(255,255,255,0.85)",
+            fontSize: isMobile ? 13 : 15,
+          }}
+        >
+          No modules available
+        </div>
+      );
+    }
+
+    return renderMenuGrid(filteredItems);
+  };
 
   return (
     <Flex
@@ -80,7 +268,6 @@ export function HomePageShell({
     >
       {contextHolder}
 
-      {/* Top-right: clock status pill — sticky inside home, never over header */}
       {role !== "superadmin" && (
         <div
           style={{
@@ -132,7 +319,6 @@ export function HomePageShell({
         </div>
       )}
 
-      {/* Top search — long glass bar, white text */}
       <div
         style={{
           width: "100%",
@@ -169,42 +355,12 @@ export function HomePageShell({
       <div
         style={{
           width: "100%",
-          maxWidth: isMobile ? "100%" : 920,
+          maxWidth: isMobile ? "100%" : useCategoryNav && !showSearchResults ? 960 : 920,
           margin: isMobile ? "8px auto 24px" : "12px auto 32px",
           boxSizing: "border-box",
         }}
       >
-        {filteredItems.length === 0 ? (
-          <div
-            style={{
-              textAlign: "center",
-              padding: "24px 12px",
-              color: "rgba(255,255,255,0.85)",
-              fontSize: isMobile ? 13 : 15,
-            }}
-          >
-            No modules match “{search.trim()}”
-          </div>
-        ) : (
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-              gap: isMobile ? 10 : screens.lg ? 24 : 16,
-              alignItems: "stretch",
-            }}
-          >
-            {filteredItems.map((item) => (
-              <MenuCard
-                key={item.key}
-                item={item}
-                clockedIn={clockedIn}
-                clockOutLoading={clockOutLoading}
-                onClick={() => handleCardClick(item)}
-              />
-            ))}
-          </div>
-        )}
+        {renderMainContent()}
       </div>
 
       <Flex
@@ -252,7 +408,6 @@ function MenuCard({ item, onClick, clockedIn, clockOutLoading }) {
   const isMobile = !screens.md;
   const isCompact = !screens.lg;
 
-  // Sized for a 4-column row; tighter on phones
   const iconSize = isMobile ? 36 : isCompact ? 48 : 56;
 
   const isEndOfDay = item.key === "end-of-day";
@@ -338,7 +493,6 @@ function MenuCard({ item, onClick, clockedIn, clockOutLoading }) {
         gap={isMobile ? 6 : 12}
         style={{ height: "100%", width: "100%", minWidth: 0 }}
       >
-        {/* Fixed icon slot so every tile’s icon lines up in the row */}
         <Flex
           align="center"
           justify="center"
@@ -370,7 +524,6 @@ function MenuCard({ item, onClick, clockedIn, clockOutLoading }) {
           )}
         </Flex>
 
-        {/* Fixed label band so long names wrap evenly under icons */}
         <Flex
           vertical
           gap={isMobile ? 0 : 4}

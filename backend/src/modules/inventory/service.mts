@@ -18,6 +18,10 @@ import {
 } from "@/lib/branch-scope.mts";
 import inventoryRepository from "./repository.mts";
 import { computeWarrantyEnd } from "./warranty-status.mts";
+import {
+  buildProductBulkTemplate as buildProductBulkTemplateWorkbook,
+  bulkCreateProductsFromSheet as importProductsFromSheet,
+} from "./product-bulk.mts";
 import type { IInventorySerial } from "./interface.mts";
 import type {
   CreateInventoryItemDtoType,
@@ -25,6 +29,7 @@ import type {
   InventoryItemListQueryDtoType,
   InventorySerialLookupQueryDtoType,
   InventorySerialSearchQueryDtoType,
+  InventoryProductSearchQueryDtoType,
   StockAdjustDtoType,
   StockAddDtoType,
   StockOutDtoType,
@@ -106,6 +111,50 @@ function assertTechnicianCannotEditSerial(actor: JWTPayload) {
   }
 }
 
+function resolveRequireSerialNumbers(
+  trackInventory: boolean,
+  requireSerialNumbers?: boolean,
+): boolean {
+  if (!trackInventory) return false;
+  return requireSerialNumbers ?? true;
+}
+
+function assertStockAddMatchesSerialPolicy(
+  item: { trackInventory: boolean; requireSerialNumbers: boolean },
+  hasSerialNumbers: boolean,
+) {
+  if (!item.trackInventory) {
+    throw new AppError("This product does not track inventory", 400);
+  }
+  if (item.requireSerialNumbers && !hasSerialNumbers) {
+    throw new AppError("Serial numbers are required for this product", 400);
+  }
+  if (!item.requireSerialNumbers && hasSerialNumbers) {
+    throw new AppError(
+      "This product uses quantity-only stock tracking; do not enter serial numbers",
+      400,
+    );
+  }
+}
+
+function assertStockOutMatchesSerialPolicy(
+  item: { requireSerialNumbers: boolean },
+  bySerial: boolean,
+) {
+  if (item.requireSerialNumbers && !bySerial) {
+    throw new AppError(
+      "This product requires stock out by serial number",
+      400,
+    );
+  }
+  if (!item.requireSerialNumbers && bySerial) {
+    throw new AppError(
+      "This product uses quantity-only stock tracking",
+      400,
+    );
+  }
+}
+
 class InventoryService {
   private async ensureExists(id: string) {
     const item = await inventoryRepository.findById(id);
@@ -128,6 +177,9 @@ class InventoryService {
       isActive: query.isActive,
       includeDeleted,
       productCategoryId: query.productCategoryId,
+      ...(query.trackInventory !== undefined
+        ? { trackInventory: query.trackInventory }
+        : {}),
       ...(branchId !== undefined ? { branchId } : {}),
     });
   }
@@ -175,36 +227,36 @@ class InventoryService {
       customerId: query.customerId,
       status: query.status,
       limit: query.limit,
-      inventoryItemId: query.inventoryItemId,
+      productId: query.productId,
       ...(branchId !== undefined ? { branchId } : {}),
     });
   }
 
   async listSerials(
-    inventoryItemId: string,
+    productId: string,
     actor: JWTPayload,
     branchIdQuery?: string | null,
   ) {
-    await this.ensureExists(inventoryItemId);
+    await this.ensureExists(productId);
     const branchFilter = await resolveBranchFilter(actor, branchIdQuery);
     const branchId = branchScopeFrom(branchFilter);
 
     return inventoryRepository.findSerialsByItemId(
-      inventoryItemId,
+      productId,
       false,
       branchId,
     );
   }
 
   async addSerials(
-    inventoryItemId: string,
+    productId: string,
     dto: AddInventorySerialsDtoType,
     actor: JWTPayload,
     ip?: string,
   ) {
     const serialNumbers = normalizeSerialNumbers(dto.serialNumbers);
     const result = await this.addStock(
-      inventoryItemId,
+      productId,
       {
         branchId: dto.branchId,
         quantity: serialNumbers.length,
@@ -215,23 +267,23 @@ class InventoryService {
       ip,
     );
     return {
-      item: await inventoryRepository.findById(inventoryItemId),
+      item: await inventoryRepository.findById(productId),
       serials: result.serials,
     };
   }
 
   async updateSerial(
-    inventoryItemId: string,
+    productId: string,
     serialId: string,
     dto: UpdateInventorySerialDtoType,
     actor: JWTPayload,
     ip?: string,
   ) {
     assertTechnicianCannotEditSerial(actor);
-    const item = await this.ensureExists(inventoryItemId);
+    const item = await this.ensureExists(productId);
     const serial = await inventoryRepository.findSerialById(
       serialId,
-      inventoryItemId,
+      productId,
     );
     if (!serial) throw new AppError("Serial number not found", 404);
     if (serial.status !== "IN_STOCK") {
@@ -250,7 +302,7 @@ class InventoryService {
         item,
         serial,
         serials: await inventoryRepository.findSerialsByItemId(
-          inventoryItemId,
+          productId,
           false,
           serial.branchId ?? undefined,
         ),
@@ -292,7 +344,7 @@ class InventoryService {
       item,
       serial: updated,
       serials: await inventoryRepository.findSerialsByItemId(
-        inventoryItemId,
+        productId,
         false,
         serial.branchId ?? undefined,
       ),
@@ -300,7 +352,7 @@ class InventoryService {
   }
 
   async deleteSerial(
-    inventoryItemId: string,
+    productId: string,
     serialId: string,
     actor: JWTPayload,
     ip?: string,
@@ -311,8 +363,8 @@ class InventoryService {
         403,
       );
     }
-    const item = await this.ensureExists(inventoryItemId);
-    const serial = await inventoryRepository.findSerialById(serialId, inventoryItemId);
+    const item = await this.ensureExists(productId);
+    const serial = await inventoryRepository.findSerialById(serialId, productId);
     if (!serial) throw new AppError("Serial number not found", 404);
     if (serial.status !== "IN_STOCK") {
       throw new AppError("Only in-stock serials can be retired", 422);
@@ -326,19 +378,19 @@ class InventoryService {
       if (serial.branchId) {
         try {
           await inventoryRepository.decrementBranchStockIfEnough(
-            inventoryItemId,
+            productId,
             serial.branchId,
             1,
             tx,
           );
           const stock = await inventoryRepository.getBranchStock(
-            inventoryItemId,
+            productId,
             serial.branchId,
             tx,
           );
           await inventoryRepository.createMovement(
             {
-              inventoryItemId,
+              productId,
               branchId: serial.branchId,
               type: InventoryMovementType.SUBTRACT,
               quantity: 1,
@@ -363,8 +415,8 @@ class InventoryService {
 
     void AuditService.log({
       action: AuditAction.INVENTORY_SERIAL_DELETED,
-      entityType: "InventoryItem",
-      entityId: inventoryItemId,
+      entityType: "Product",
+      entityId: productId,
       ...auditActorFields(actor),
       detail: {
         sku: item.sku,
@@ -377,9 +429,9 @@ class InventoryService {
     }).catch((err) => console.error("[audit] INVENTORY_SERIAL_DELETED failed:", err));
 
     return {
-      item: await inventoryRepository.findById(inventoryItemId),
+      item: await inventoryRepository.findById(productId),
       serials: await inventoryRepository.findSerialsByItemId(
-        inventoryItemId,
+        productId,
         false,
         serial.branchId ?? undefined,
       ),
@@ -421,6 +473,7 @@ class InventoryService {
           expiresAt,
           status: WarrantyStatus.ACTIVE,
           inventorySerialId: serial.id,
+          productId: serial.productId,
         },
       });
     }
@@ -450,6 +503,7 @@ class InventoryService {
         createdByActorType:
           actor.role === "TECHNICIAN" ? ActorType.TECHNICIAN : ActorType.USER,
         inventorySerialId: serial.id,
+        productId: serial.productId,
       },
     });
   }
@@ -460,7 +514,7 @@ class InventoryService {
    * created here because Warranty.serialNumber is required.
    */
   private async executeQuantityStockOut(
-    inventoryItemId: string,
+    productId: string,
     item: { sku: string; productCategoryId: string | null },
     dto: StockOutDtoType,
     actor: JWTPayload,
@@ -491,12 +545,12 @@ class InventoryService {
     try {
       await prisma.$transaction(async (tx) => {
         const serialCount = await inventoryRepository.countInStockSerials(
-          inventoryItemId,
+          productId,
           dto.branchId,
           tx,
         );
         const stockBefore = await inventoryRepository.getBranchStock(
-          inventoryItemId,
+          productId,
           dto.branchId,
           tx,
         );
@@ -514,19 +568,19 @@ class InventoryService {
         }
 
         await inventoryRepository.decrementBranchStockIfEnough(
-          inventoryItemId,
+          productId,
           dto.branchId,
           saleQty,
           tx,
         );
         const stockAfter = await inventoryRepository.getBranchStock(
-          inventoryItemId,
+          productId,
           dto.branchId,
           tx,
         );
         await inventoryRepository.createMovement(
           {
-            inventoryItemId,
+            productId,
             branchId: dto.branchId,
             type: isSale
               ? InventoryMovementType.SALE
@@ -554,8 +608,8 @@ class InventoryService {
       action: isSale
         ? AuditAction.INVENTORY_SALE_REGISTERED
         : AuditAction.INVENTORY_STOCK_SUBTRACTED,
-      entityType: "InventoryItem",
-      entityId: inventoryItemId,
+      entityType: "Product",
+      entityId: productId,
       ...auditActorFields(actor),
       detail: {
         sku: item.sku,
@@ -573,7 +627,7 @@ class InventoryService {
     );
 
     return {
-      item: await inventoryRepository.findById(inventoryItemId),
+      item: await inventoryRepository.findById(productId),
       serials: [] as IInventorySerial[],
       warrantyIds: [] as string[],
       quantity: saleQty,
@@ -586,7 +640,7 @@ class InventoryService {
    * Used by item-scoped Out and global Out.
    */
   private async executeStockOut(
-    inventoryItemId: string,
+    productId: string,
     item: { sku: string; productCategoryId: string | null },
     dto: StockOutDtoType,
     actor: JWTPayload,
@@ -609,7 +663,7 @@ class InventoryService {
 
     if (isQuantityOnlyStockOut(dto)) {
       return this.executeQuantityStockOut(
-        inventoryItemId,
+        productId,
         item,
         dto,
         actor,
@@ -627,7 +681,7 @@ class InventoryService {
     }
 
     for (const serial of serials) {
-      if (serial.inventoryItemId !== inventoryItemId) {
+      if (serial.productId !== productId) {
         throw new AppError(
           `Serial ${serial.serialNumber} does not belong to this item`,
           400,
@@ -669,19 +723,19 @@ class InventoryService {
         );
 
         await inventoryRepository.decrementBranchStockIfEnough(
-          inventoryItemId,
+          productId,
           dto.branchId,
           saleQty,
           tx,
         );
         const stockAfter = await inventoryRepository.getBranchStock(
-          inventoryItemId,
+          productId,
           dto.branchId,
           tx,
         );
         await inventoryRepository.createMovement(
           {
-            inventoryItemId,
+            productId,
             branchId: dto.branchId,
             type: customerId
               ? InventoryMovementType.SALE
@@ -754,7 +808,7 @@ class InventoryService {
     }).catch((err) => console.error("[audit] stock out failed:", err));
 
     return {
-      item: await inventoryRepository.findById(inventoryItemId),
+      item: await inventoryRepository.findById(productId),
       serials: outcome.serials,
       warrantyIds: outcome.warrantyIds,
       quantity: saleQty,
@@ -763,33 +817,36 @@ class InventoryService {
   }
 
   async stockOutForItem(
-    inventoryItemId: string,
+    productId: string,
     dto: StockOutDtoType,
     actor: JWTPayload,
     ip?: string,
   ) {
-    const item = await this.ensureExists(inventoryItemId);
+    const item = await this.ensureExists(productId);
+    const bySerial = !isQuantityOnlyStockOut(dto);
+    assertStockOutMatchesSerialPolicy(item, bySerial);
     if (isQuantityOnlyStockOut(dto)) {
-      return this.executeQuantityStockOut(inventoryItemId, item, dto, actor, ip);
+      return this.executeQuantityStockOut(productId, item, dto, actor, ip);
     }
-    return this.executeStockOut(inventoryItemId, item, dto, actor, ip);
+    return this.executeStockOut(productId, item, dto, actor, ip);
   }
 
   /**
    * Global Out: serialized units must share one item + match branch.
-   * Quantity-only outs must include inventoryItemId.
+   * Quantity-only outs must include productId.
    */
   async stockOut(dto: StockOutDtoType, actor: JWTPayload, ip?: string) {
     if (isQuantityOnlyStockOut(dto)) {
-      const inventoryItemId = dto.inventoryItemId;
-      if (!inventoryItemId) {
+      const productId = dto.productId;
+      if (!productId) {
         throw new AppError(
           "Select an inventory item to remove quantity without serials",
           400,
         );
       }
-      const item = await this.ensureExists(inventoryItemId);
-      return this.executeQuantityStockOut(inventoryItemId, item, dto, actor, ip);
+      const item = await this.ensureExists(productId);
+      assertStockOutMatchesSerialPolicy(item, false);
+      return this.executeQuantityStockOut(productId, item, dto, actor, ip);
     }
 
     const serialIds = stockOutSerialIds(dto);
@@ -797,31 +854,62 @@ class InventoryService {
     if (serials.length !== serialIds.length) {
       throw new AppError("One or more serials were not found", 400);
     }
-    const itemIds = new Set(serials.map((s) => s.inventoryItemId));
+    const itemIds = new Set(serials.map((s) => s.productId));
     if (itemIds.size !== 1) {
       throw new AppError(
         "All selected serials must belong to the same inventory item",
         400,
       );
     }
-    const inventoryItemId = serials[0]!.inventoryItemId;
-    const item = await this.ensureExists(inventoryItemId);
-    return this.executeStockOut(inventoryItemId, item, dto, actor, ip);
+    const productId = serials[0]!.productId;
+    const item = await this.ensureExists(productId);
+    assertStockOutMatchesSerialPolicy(item, true);
+    return this.executeStockOut(productId, item, dto, actor, ip);
+  }
+
+  async searchProducts(query: InventoryProductSearchQueryDtoType) {
+    return inventoryRepository.searchProducts(query.q, query.limit);
+  }
+
+  /** Validate product exists and is active (for document line items). */
+  async ensureActiveProduct(productId: string) {
+    const product = await inventoryRepository.findActiveById(productId);
+    if (!product) throw new AppError("Product not found or inactive", 404);
+    return product;
+  }
+
+  async findActiveProductsByIds(ids: string[]) {
+    return inventoryRepository.findActiveByIds(ids);
   }
 
   // ── Create / update / delete ─────────────────────────────────────────────
 
   async create(dto: CreateInventoryItemDtoType, actor: JWTPayload, ip?: string) {
     assertTechnicianCannotMutateItem(actor);
-    const conflict = await inventoryRepository.findBySku(dto.sku);
-    if (conflict) throw new AppError("SKU already exists", 409);
+    const sku = dto.sku?.trim() || null;
+    if (sku) {
+      const conflict = await inventoryRepository.findBySku(sku);
+      if (conflict) throw new AppError("SKU already exists", 409);
+    }
+
+    const trackInventory = dto.trackInventory ?? false;
+    const requireSerialNumbers = resolveRequireSerialNumbers(
+      trackInventory,
+      dto.requireSerialNumbers,
+    );
 
     const item = await inventoryRepository.create({
-      sku: dto.sku,
+      sku,
       name: dto.name,
       description: dto.description ?? null,
+      hsnSac: dto.hsnSac ?? null,
       unit: dto.unit ?? null,
       unitPrice: dto.unitPrice ?? null,
+      purchasePrice: dto.purchasePrice ?? null,
+      defaultGstRate: dto.defaultGstRate ?? null,
+      defaultWarrantyMonths: dto.defaultWarrantyMonths ?? null,
+      trackInventory,
+      requireSerialNumbers,
       reorderLevel: dto.reorderLevel ?? null,
       isActive: dto.isActive ?? true,
       productCategoryId: dto.productCategoryId ?? null,
@@ -829,7 +917,7 @@ class InventoryService {
 
     void AuditService.log({
       action: AuditAction.INVENTORY_ITEM_CREATED,
-      entityType: "InventoryItem",
+      entityType: "Product",
       entityId: item.id,
       ...auditActorFields(actor),
       detail: { sku: item.sku, name: item.name },
@@ -839,6 +927,19 @@ class InventoryService {
     return item;
   }
 
+  async buildProductBulkTemplate() {
+    return buildProductBulkTemplateWorkbook();
+  }
+
+  async bulkCreateProductsFromSheet(
+    buffer: Buffer,
+    fileName: string,
+    actor: JWTPayload,
+    ip?: string,
+  ) {
+    return importProductsFromSheet(buffer, fileName, actor, ip);
+  }
+
   async update(
     id: string,
     dto: UpdateInventoryItemDtoType,
@@ -846,19 +947,46 @@ class InventoryService {
     ip?: string,
   ) {
     assertTechnicianCannotMutateItem(actor);
-    await this.ensureExists(id);
+    const existing = await this.ensureExists(id);
 
-    if (dto.sku) {
-      const conflict = await inventoryRepository.findBySku(dto.sku, id);
+    if (dto.sku?.trim()) {
+      const conflict = await inventoryRepository.findBySku(dto.sku.trim(), id);
       if (conflict) throw new AppError("SKU already exists", 409);
     }
 
+    const trackInventory =
+      dto.trackInventory !== undefined
+        ? dto.trackInventory
+        : existing.trackInventory;
+    if (dto.requireSerialNumbers === true && trackInventory === false) {
+      throw new AppError(
+        "Enable inventory tracking before requiring serial numbers",
+        400,
+      );
+    }
+    const requireSerialNumbers =
+      trackInventory === false
+        ? false
+        : dto.requireSerialNumbers !== undefined
+          ? dto.requireSerialNumbers
+          : undefined;
+
     const item = await inventoryRepository.update(id, {
-      ...(dto.sku !== undefined && { sku: dto.sku }),
+      ...(dto.sku !== undefined && { sku: dto.sku?.trim() || null }),
       ...(dto.name !== undefined && { name: dto.name }),
       ...(dto.description !== undefined && { description: dto.description }),
+      ...(dto.hsnSac !== undefined && { hsnSac: dto.hsnSac }),
       ...(dto.unit !== undefined && { unit: dto.unit }),
       ...(dto.unitPrice !== undefined && { unitPrice: dto.unitPrice }),
+      ...(dto.purchasePrice !== undefined && { purchasePrice: dto.purchasePrice }),
+      ...(dto.defaultGstRate !== undefined && {
+        defaultGstRate: dto.defaultGstRate,
+      }),
+      ...(dto.defaultWarrantyMonths !== undefined && {
+        defaultWarrantyMonths: dto.defaultWarrantyMonths,
+      }),
+      ...(dto.trackInventory !== undefined && { trackInventory }),
+      ...(requireSerialNumbers !== undefined && { requireSerialNumbers }),
       ...(dto.reorderLevel !== undefined && { reorderLevel: dto.reorderLevel }),
       ...(dto.isActive !== undefined && { isActive: dto.isActive }),
       ...(dto.productCategoryId !== undefined && {
@@ -868,7 +996,7 @@ class InventoryService {
 
     void AuditService.log({
       action: AuditAction.INVENTORY_ITEM_UPDATED,
-      entityType: "InventoryItem",
+      entityType: "Product",
       entityId: item.id,
       ...auditActorFields(actor),
       detail: { changes: dto },
@@ -887,7 +1015,7 @@ class InventoryService {
 
     void AuditService.log({
       action: AuditAction.INVENTORY_ITEM_DELETED,
-      entityType: "InventoryItem",
+      entityType: "Product",
       entityId: id,
       ...auditActorFields(actor),
       detail: { sku: existing.sku, name: existing.name, softDelete: true },
@@ -898,18 +1026,20 @@ class InventoryService {
   // ── Stock (serial-driven add / out) ───────────────────────────────────────
 
   async addStock(
-    inventoryItemId: string,
+    productId: string,
     dto: StockAddDtoType,
     actor: JWTPayload,
     ip?: string,
   ) {
-    const item = await this.ensureExists(inventoryItemId);
+    const item = await this.ensureExists(productId);
     await assertUserCanAccessBranch(actor, dto.branchId);
 
     const serialNumbers = dto.serialNumbers
       ? normalizeSerialNumbers(dto.serialNumbers)
       : [];
     const hasSerialNumbers = serialNumbers.length > 0;
+
+    assertStockAddMatchesSerialPolicy(item, hasSerialNumbers);
 
     // If serial numbers are provided, Zod already ensures qty matches serial count.
     if (hasSerialNumbers) {
@@ -928,7 +1058,7 @@ class InventoryService {
       result = await prisma.$transaction(async (tx) => {
         const serials = hasSerialNumbers
           ? await inventoryRepository.addSerials(
-              inventoryItemId,
+              productId,
               serialNumbers,
               dto.branchId,
               tx,
@@ -936,20 +1066,20 @@ class InventoryService {
           : [];
 
         await inventoryRepository.incrementBranchStock(
-          inventoryItemId,
+          productId,
           dto.branchId,
           dto.quantity,
           tx,
         );
         const stock = await inventoryRepository.getBranchStock(
-          inventoryItemId,
+          productId,
           dto.branchId,
           tx,
         );
         const next = Number(stock?.quantity ?? 0);
         await inventoryRepository.createMovement(
           {
-            inventoryItemId,
+            productId,
             branchId: dto.branchId,
             type: InventoryMovementType.ADD,
             quantity: dto.quantity,
@@ -973,8 +1103,8 @@ class InventoryService {
 
     void AuditService.log({
       action: AuditAction.INVENTORY_STOCK_ADDED,
-      entityType: "InventoryItem",
-      entityId: inventoryItemId,
+      entityType: "Product",
+      entityId: productId,
       ...auditActorFields(actor),
       detail: {
         sku: item.sku,
@@ -987,7 +1117,7 @@ class InventoryService {
     }).catch((err) => console.error("[audit] stock add failed:", err));
 
     return {
-      inventoryItemId,
+      productId,
       branchId: dto.branchId,
       quantity: result.quantity,
       serials: result.serials,
@@ -996,7 +1126,7 @@ class InventoryService {
 
   /** Quantity-only subtract (no customer / warranty). Same stock rules as Out. */
   async subtractStock(
-    inventoryItemId: string,
+    productId: string,
     dto: StockAdjustDtoType,
     actor: JWTPayload,
     ip?: string,
@@ -1005,9 +1135,9 @@ class InventoryService {
     if (!Number.isFinite(qty) || qty < 1) {
       throw new AppError("Quantity must be a whole number greater than 0", 400);
     }
-    const item = await this.ensureExists(inventoryItemId);
+    const item = await this.ensureExists(productId);
     return this.executeQuantityStockOut(
-      inventoryItemId,
+      productId,
       item,
       {
         branchId: dto.branchId,

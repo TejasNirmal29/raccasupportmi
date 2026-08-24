@@ -27,8 +27,6 @@ export const ticketInclude = {
     },
   },
   productCategory: { select: { id: true, name: true } },
-  issueType: { select: { id: true, name: true } },
-  jobType: { select: { id: true, name: true, isOther: true } },
   warranty: {
     select: { id: true, warrantyNo: true, status: true, expiresAt: true },
   },
@@ -73,8 +71,6 @@ export const ticketListSelect = {
     },
   },
   productCategory: { select: { id: true, name: true } },
-  issueType: { select: { id: true, name: true } },
-  jobType: { select: { id: true, name: true, isOther: true } },
   technician: { select: { id: true, techId: true, fullName: true } },
   createdByUser: { select: { name: true } },
   createdByTech: { select: { fullName: true } },
@@ -122,7 +118,6 @@ class TicketRepository implements ITicketRepository {
     if (filters.productCategoryId) {
       whereParts.push({ productCategoryId: filters.productCategoryId });
     }
-    if (filters.jobTypeId) whereParts.push({ jobTypeId: filters.jobTypeId });
     if (filters.branchId) whereParts.push({ branchId: filters.branchId });
     if (filters.fromDate || filters.toDate) {
       whereParts.push({

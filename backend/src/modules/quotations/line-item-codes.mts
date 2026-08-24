@@ -3,7 +3,7 @@ export function lineSkuHsn(item: {
   hsnSac?: string | null;
   sku?: string | null;
 } | null | undefined): string | null {
-  const value = item?.hsnSac?.trim() || item?.sku?.trim() || "";
+  const value = item?.sku?.trim() || item?.hsnSac?.trim() || "";
   return value || null;
 }
 

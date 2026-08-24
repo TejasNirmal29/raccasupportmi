@@ -19,6 +19,12 @@ import type {
 } from "./dto.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 import { AuditAction, ActorType } from "@prisma/client.ts";
+import {
+  assertUserCanAccessBranch,
+  canViewAllBranches,
+  resolveCreateBranchId,
+  resolveHomeBranchFilter,
+} from "@/lib/branch-scope.mts";
 
 /** Only accept GST image paths written under the customers upload tree. */
 function sanitizeGstImageUrl(
@@ -37,31 +43,47 @@ function sanitizeGstImageUrl(
 
 class CustomerService {
   // ─── Search ───────────────────────────────────────────────────────────────
-  // Customer typeahead is intentionally NOT branch-scoped — any authenticated
-  // actor with search permission can find customers from every branch.
   async searchCustomers(
     q: string,
     limit: number,
-    _actor: JWTPayload,
-    _branchIdQuery?: string | null,
+    actor: JWTPayload,
+    branchIdQuery?: string | null,
   ): Promise<ICustomerSearchResult[]> {
-    return customerRepository.searchCustomers(q, limit, {});
+    const homeBranchFilter = await resolveHomeBranchFilter(actor, branchIdQuery);
+    return customerRepository.searchCustomers(q, limit, homeBranchFilter);
   }
 
   // Lightweight search for technicians: only id + companyName
   async searchCustomersLite(
     q: string,
     limit: number,
-    _actor: JWTPayload,
-    _branchIdQuery?: string | null,
+    actor: JWTPayload,
+    branchIdQuery?: string | null,
   ): Promise<{ id: string; companyName: string }[]> {
-    return customerRepository.searchCustomersLite(q, limit, {});
+    const homeBranchFilter = await resolveHomeBranchFilter(actor, branchIdQuery);
+    return customerRepository.searchCustomersLite(q, limit, homeBranchFilter);
   }
 
   // ─── Helpers ──────────────────────────────────────────────────────────────
   private async ensureExists(id: string): Promise<ICustomer> {
     const customer = await customerRepository.findById(id);
     if (!customer) throw new AppError("Customer not found", 404);
+    return customer;
+  }
+
+  private async ensureAccessible(
+    id: string,
+    actor: JWTPayload,
+  ): Promise<ICustomer> {
+    const customer = await this.ensureExists(id);
+    if (customer.homeBranchId) {
+      await assertUserCanAccessBranch(actor, customer.homeBranchId);
+    } else if (!(await canViewAllBranches(actor))) {
+      throw new AppError(
+        "Customer has no home branch; only company-wide users can access it",
+        403,
+      );
+    }
     return customer;
   }
 
@@ -98,8 +120,12 @@ class CustomerService {
   // ─── List ─────────────────────────────────────────────────────────────────
   async getAllCustomers(
     query: CustomerListQueryDtoType,
-    _actor: JWTPayload,
+    actor: JWTPayload,
   ): Promise<PaginatedCustomers> {
+    const homeBranchFilter = await resolveHomeBranchFilter(
+      actor,
+      query.branchId,
+    );
     return customerRepository.findAll({
       page: query.page,
       limit: query.limit,
@@ -111,15 +137,20 @@ class CustomerService {
       pocPhone: query.pocPhone,
       pocEmail: query.pocEmail,
       gstNumber: query.gstNumber,
+      ...(Object.keys(homeBranchFilter).length > 0
+        ? { homeBranchFilter }
+        : {}),
     });
   }
 
-  async getCustomerOptions(_actor: JWTPayload): Promise<CustomerOption[]> {
-    return customerRepository.findOptions();
+  async getCustomerOptions(actor: JWTPayload): Promise<CustomerOption[]> {
+    const homeBranchFilter = await resolveHomeBranchFilter(actor, undefined);
+    return customerRepository.findOptions(homeBranchFilter);
   }
 
-  async getCustomerById(id: string, _actor?: JWTPayload): Promise<ICustomer> {
-    return this.ensureExists(id);
+  async getCustomerById(id: string, actor?: JWTPayload): Promise<ICustomer> {
+    if (!actor) return this.ensureExists(id);
+    return this.ensureAccessible(id, actor);
   }
 
   // ─── Create ──────────────────────────────────────────────────────────────
@@ -137,6 +168,8 @@ class CustomerService {
       ? (dto.productCategoryIds ?? [])
       : [];
 
+    const homeBranchId = await resolveCreateBranchId(actor, null);
+
     const customer = await customerRepository.create({
       customerId,
       companyName: dto.companyName,
@@ -153,7 +186,7 @@ class CustomerService {
       categoryId: dto.categoryId,
       customerTypeId: dto.customerTypeId,
       productCategoryIds,
-      homeBranchId: null,
+      homeBranchId,
       isActive: dto.isActive ?? true,
     });
 
@@ -182,7 +215,7 @@ class CustomerService {
     actor: JWTPayload,
     ip?: string,
   ): Promise<ICustomer> {
-    const existing = await this.ensureExists(id);
+    const existing = await this.ensureAccessible(id, actor);
 
     if (dto.categoryId) await this.ensureCategoryExists(dto.categoryId);
 
@@ -299,7 +332,7 @@ class CustomerService {
   // ─── Export all customers ────────────────────────────────────────────────────
   async exportAllCustomers(
     filters: Omit<CustomerFilters, "page" | "limit"> | undefined,
-    _actor: JWTPayload,
+    actor: JWTPayload,
   ): Promise<ICustomer[]> {
     const {
       search,
@@ -310,7 +343,10 @@ class CustomerService {
       pocPhone,
       pocEmail,
       gstNumber,
+      homeBranchFilter: existingFilter,
     } = filters ?? {};
+    const homeBranchFilter =
+      existingFilter ?? (await resolveHomeBranchFilter(actor, undefined));
     return customerRepository
       .findAll({
         page: 1,
@@ -323,6 +359,9 @@ class CustomerService {
         ...(pocPhone !== undefined && { pocPhone }),
         ...(pocEmail !== undefined && { pocEmail }),
         ...(gstNumber !== undefined && { gstNumber }),
+        ...(Object.keys(homeBranchFilter).length > 0
+          ? { homeBranchFilter }
+          : {}),
       })
       .then((result) => result.data);
   }

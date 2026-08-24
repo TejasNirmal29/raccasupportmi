@@ -206,3 +206,47 @@ services:
       - /tmp
     <<: *security-defaults
     command: node dist/index.mjs
+
+  staging_backup:
+    container_name: staging_backup
+    image: postgres:16-alpine
+    restart: unless-stopped
+    user: root
+    env_file:
+      - .env.staging
+    environment:
+      PGPASSWORD: "${DB_PASSWORD}"
+      DB_HOST: staging_database
+      DB_USER: "${DB_USER}"
+      DB_NAME: "${DB_NAME}"
+      BACKUP_DIR: /backups
+      BACKUP_ENCRYPTION_KEY: "${BACKUP_ENCRYPTION_KEY:-}"
+      BACKUP_PROTECT_MODE: "${BACKUP_PROTECT_MODE:-none}"
+      BACKUP_SCHEDULE: "${BACKUP_SCHEDULE:-0 4 * * *}"
+      BACKUP_RETENTION_DAYS: "${BACKUP_RETENTION_DAYS:-3}"
+      BACKUP_STATUS_DIR: /tmp
+      BACKUP_STATUS_FILE: /tmp/racca-backup-scheduler-status.txt
+      TZ: "${BACKUP_TZ:-Asia/Kolkata}"
+    volumes:
+      - ${DATA_ROOT}/backups:/backups
+      - ${DATA_ROOT}/uploads:/uploads:ro
+      - ./scripts/racca-run-backup.sh:/run-backup.sh:ro
+      - ./scripts/racca-backup-scheduler.sh:/backup-scheduler.sh:ro
+    networks:
+      - staging_backend_net
+    depends_on:
+      staging_database:
+        condition: service_healthy
+    command: sh -c "apk add --no-cache openssl tar gzip postgresql-client e2fsprogs >/dev/null && touch /tmp/deps-ready && tr -d '\\015' < /backup-scheduler.sh | sh"
+    healthcheck:
+      test: [ "CMD-SHELL", "test -f /tmp/deps-ready" ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    logging: *default-logging
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp
+    <<: *security-defaults

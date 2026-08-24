@@ -10,19 +10,20 @@ import {
   DatePicker,
   InputNumber,
   Tooltip,
+  Flex,
 } from "antd";
 import {
   PlusOutlined,
   CheckOutlined,
   CloseOutlined,
   StopOutlined,
+  FilterFilled,
 } from "@ant-design/icons";
 import dayjs from "dayjs";
 
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import DataTable from "@components/DataTable";
-import FilterBar from "@components/FilterBar";
 import PageActionBar from "@components/PageActionBar";
 import StatusTag from "@components/StatusTag";
 import { useNotifier } from "@components/NotificationProvider";
@@ -37,6 +38,7 @@ import {
   useCancelLeaveRequestMutation,
 } from "@redux/api/leaveApi";
 
+const { RangePicker } = DatePicker;
 const BRAND = "#ea580c";
 
 const STATUS_COLORS = {
@@ -46,6 +48,11 @@ const STATUS_COLORS = {
   CANCELLED: "default",
 };
 
+const STATUS_OPTIONS = Object.keys(STATUS_COLORS).map((v) => ({
+  value: v,
+  label: v,
+}));
+
 const LEAVE_TYPES = [
   { value: "CASUAL", label: "Casual" },
   { value: "SICK", label: "Sick" },
@@ -54,6 +61,88 @@ const LEAVE_TYPES = [
   { value: "OTHER", label: "Other" },
 ];
 
+function ColumnFilterDropdown({
+  type,
+  options,
+  selectedKeys,
+  setSelectedKeys,
+  confirm,
+  clearFilters,
+}) {
+  return (
+    <Card
+      size="small"
+      bordered={false}
+      style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.15)", padding: 4 }}
+      onKeyDown={(e) => e.stopPropagation()}
+    >
+      <div style={{ marginBottom: 10 }}>
+        {type === "date" ? (
+          <RangePicker
+            size="small"
+            value={selectedKeys[0]}
+            onChange={(val) => setSelectedKeys(val ? [val] : [])}
+            style={{ width: 220 }}
+          />
+        ) : type === "text" ? (
+          <Input
+            size="small"
+            allowClear
+            placeholder="Employee name or ID…"
+            value={selectedKeys[0] ?? ""}
+            onChange={(e) =>
+              setSelectedKeys(e.target.value ? [e.target.value] : [])
+            }
+            style={{ width: 200 }}
+          />
+        ) : (
+          <Select
+            size="small"
+            showSearch
+            allowClear
+            value={selectedKeys[0]}
+            onChange={(val) => setSelectedKeys(val ? [val] : [])}
+            style={{ width: 160 }}
+            options={options}
+          />
+        )}
+      </div>
+      <Flex justify="space-between">
+        <Button
+          type="link"
+          size="small"
+          danger
+          onClick={() => {
+            clearFilters?.();
+            confirm();
+          }}
+        >
+          Reset
+        </Button>
+        <Button
+          type="primary"
+          size="small"
+          style={{ background: BRAND, borderRadius: 4 }}
+          onClick={() => confirm()}
+        >
+          Apply
+        </Button>
+      </Flex>
+    </Card>
+  );
+}
+
+function colFilter(type, options = []) {
+  return {
+    filterIcon: (filtered) => (
+      <FilterFilled style={{ color: filtered ? BRAND : "#bfbfbf" }} />
+    ),
+    filterDropdown: (props) => (
+      <ColumnFilterDropdown type={type} options={options} {...props} />
+    ),
+  };
+}
+
 export default function LeaveList() {
   const notify = useNotifier();
   const { can } = useModulePermission();
@@ -61,12 +150,14 @@ export default function LeaveList() {
   const canCreate = can(MODULE.LEAVE, "create");
   const { branchQueryParam, createBranchId, membershipError } = useBranch();
 
+  const [search, setSearch] = useState(undefined);
+  const [dateRange, setDateRange] = useState([]);
   const [status, setStatus] = useState(undefined);
   const [leaveType, setLeaveType] = useState(undefined);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
   const [createOpen, setCreateOpen] = useState(false);
-  const [reviewOpen, setReviewOpen] = useState(null); // { id, action }
+  const [reviewOpen, setReviewOpen] = useState(null);
   const [form] = Form.useForm();
   const [reviewForm] = Form.useForm();
 
@@ -76,9 +167,16 @@ export default function LeaveList() {
       limit,
       status,
       leaveType,
+      search: search || undefined,
+      dateFrom: dateRange?.[0]
+        ? dayjs(dateRange[0]).format("YYYY-MM-DD")
+        : undefined,
+      dateTo: dateRange?.[1]
+        ? dayjs(dateRange[1]).format("YYYY-MM-DD")
+        : undefined,
       branchId: branchQueryParam,
     }),
-    [page, limit, status, leaveType, branchQueryParam],
+    [page, limit, status, leaveType, search, dateRange, branchQueryParam],
   );
 
   const { data: response, isFetching } = useListLeaveRequestsQuery(params, {
@@ -152,98 +250,152 @@ export default function LeaveList() {
     }
   };
 
-  const columns = [
-    {
-      title: "Employee",
-      key: "who",
-      render: (_, row) =>
-        row.user?.name || row.technician?.fullName || "—",
-    },
-    {
-      title: "Type",
-      dataIndex: "leaveType",
-      key: "leaveType",
-      width: 100,
-    },
-    {
-      title: "From",
-      dataIndex: "startDate",
-      key: "startDate",
-      width: 110,
-      render: (v) => (v ? dayjs(v).format("DD-MMM-YYYY") : "—"),
-    },
-    {
-      title: "To",
-      dataIndex: "endDate",
-      key: "endDate",
-      width: 110,
-      render: (v) => (v ? dayjs(v).format("DD-MMM-YYYY") : "—"),
-    },
-    {
-      title: "Days",
-      dataIndex: "days",
-      key: "days",
-      width: 70,
-    },
-    {
-      title: "Status",
-      dataIndex: "status",
-      key: "status",
-      width: 110,
-      render: (s) => <StatusTag status={s} colors={STATUS_COLORS} />,
-    },
-    {
-      title: "Reason",
-      dataIndex: "reason",
-      key: "reason",
-      ellipsis: true,
-      render: (v) => v || "—",
-    },
-    {
-      title: "Actions",
-      key: "actions",
-      width: 180,
-      fixed: "right",
-      render: (_, row) => (
-        <Space size="small">
-          {canApprove && row.status === "PENDING" && (
-            <>
-              <Tooltip title="Approve">
+  const handleTableChange = (
+    currentPage,
+    pageSize,
+    filters,
+    _sorter,
+    extra,
+  ) => {
+    setLimit(pageSize);
+
+    if (filters == null || typeof filters !== "object") {
+      setPage(currentPage);
+      return;
+    }
+
+    if (extra?.action === "paginate" || extra?.action === "sort") {
+      setPage(currentPage);
+      return;
+    }
+
+    if (Object.prototype.hasOwnProperty.call(filters, "who")) {
+      setSearch(filters.who?.[0] || undefined);
+    }
+    if (Object.prototype.hasOwnProperty.call(filters, "startDate")) {
+      setDateRange(filters.startDate?.[0] || []);
+    }
+    if (Object.prototype.hasOwnProperty.call(filters, "status")) {
+      setStatus(filters.status?.[0] || undefined);
+    }
+    if (Object.prototype.hasOwnProperty.call(filters, "leaveType")) {
+      setLeaveType(filters.leaveType?.[0] || undefined);
+    }
+    setPage(1);
+  };
+
+  const columns = useMemo(
+    () => [
+      {
+        title: "Employee",
+        key: "who",
+        ...colFilter("text"),
+        filteredValue: search ? [search] : null,
+        onFilter: () => true,
+        render: (_, row) =>
+          row.user?.name || row.technician?.fullName || "—",
+      },
+      {
+        title: "Type",
+        dataIndex: "leaveType",
+        key: "leaveType",
+        width: 100,
+        ...colFilter("select", LEAVE_TYPES),
+        filteredValue: leaveType ? [leaveType] : null,
+        onFilter: () => true,
+        render: (t) => LEAVE_TYPES.find((x) => x.value === t)?.label ?? t,
+      },
+      {
+        title: "From",
+        dataIndex: "startDate",
+        key: "startDate",
+        width: 110,
+        ...colFilter("date"),
+        filteredValue: dateRange.length ? [dateRange] : null,
+        onFilter: () => true,
+        render: (v) => (v ? dayjs(v).format("DD-MMM-YYYY") : "—"),
+      },
+      {
+        title: "To",
+        dataIndex: "endDate",
+        key: "endDate",
+        width: 110,
+        render: (v) => (v ? dayjs(v).format("DD-MMM-YYYY") : "—"),
+      },
+      {
+        title: "Days",
+        dataIndex: "days",
+        key: "days",
+        width: 70,
+      },
+      {
+        title: "Status",
+        dataIndex: "status",
+        key: "status",
+        width: 110,
+        ...colFilter("select", STATUS_OPTIONS),
+        filteredValue: status ? [status] : null,
+        onFilter: () => true,
+        render: (s) => <StatusTag status={s} colors={STATUS_COLORS} />,
+      },
+      {
+        title: "Reason",
+        dataIndex: "reason",
+        key: "reason",
+        ellipsis: true,
+        render: (v) => v || "—",
+      },
+      {
+        title: "Actions",
+        key: "actions",
+        width: 180,
+        fixed: "right",
+        render: (_, row) => (
+          <Space size="small">
+            {canApprove && row.status === "PENDING" && (
+              <>
+                <Tooltip title="Approve">
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<CheckOutlined style={{ color: "#16a34a" }} />}
+                    aria-label="Approve leave"
+                    onClick={() =>
+                      setReviewOpen({ id: row.id, action: "approve" })
+                    }
+                  />
+                </Tooltip>
+                <Tooltip title="Reject">
+                  <Button
+                    type="text"
+                    size="small"
+                    danger
+                    icon={<CloseOutlined />}
+                    aria-label="Reject leave"
+                    onClick={() =>
+                      setReviewOpen({ id: row.id, action: "reject" })
+                    }
+                  />
+                </Tooltip>
+              </>
+            )}
+            {["PENDING", "APPROVED"].includes(row.status) && (
+              <Tooltip title="Cancel leave">
                 <Button
                   type="text"
                   size="small"
-                  icon={<CheckOutlined style={{ color: "#16a34a" }} />}
-                  aria-label="Approve leave"
-                  onClick={() => setReviewOpen({ id: row.id, action: "approve" })}
+                  icon={<StopOutlined />}
+                  aria-label="Cancel leave"
+                  onClick={() => handleCancel(row.id)}
                 />
               </Tooltip>
-              <Tooltip title="Reject">
-                <Button
-                  type="text"
-                  size="small"
-                  danger
-                  icon={<CloseOutlined />}
-                  aria-label="Reject leave"
-                  onClick={() => setReviewOpen({ id: row.id, action: "reject" })}
-                />
-              </Tooltip>
-            </>
-          )}
-          {["PENDING", "APPROVED"].includes(row.status) && (
-            <Tooltip title="Cancel leave">
-              <Button
-                type="text"
-                size="small"
-                icon={<StopOutlined />}
-                aria-label="Cancel leave"
-                onClick={() => handleCancel(row.id)}
-              />
-            </Tooltip>
-          )}
-        </Space>
-      ),
-    },
-  ];
+            )}
+          </Space>
+        ),
+      },
+    ],
+    [search, dateRange, status, leaveType, canApprove],
+  );
 
   return (
     <AppLayout>
@@ -271,44 +423,13 @@ export default function LeaveList() {
           ) : null
         }
       >
-        <FilterBar>
-          <Select
-            allowClear
-            placeholder="Status"
-            style={{ width: 160 }}
-            options={Object.keys(STATUS_COLORS).map((v) => ({
-              value: v,
-              label: v,
-            }))}
-            value={status}
-            onChange={(v) => {
-              setStatus(v);
-              setPage(1);
-            }}
-          />
-          <Select
-            allowClear
-            placeholder="Leave type"
-            style={{ width: 160 }}
-            options={LEAVE_TYPES}
-            value={leaveType}
-            onChange={(v) => {
-              setLeaveType(v);
-              setPage(1);
-            }}
-          />
-        </FilterBar>
-
         <Card className="page-table-card" styles={{ body: { padding: 0 } }}>
           <DataTable
             dataSource={rows}
             columns={columns}
             meta={meta}
             loading={isFetching}
-            onChange={(p, l) => {
-              setPage(p);
-              setLimit(l);
-            }}
+            onChange={handleTableChange}
           />
         </Card>
       </PageShell>

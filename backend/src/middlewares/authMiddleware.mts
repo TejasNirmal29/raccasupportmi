@@ -305,8 +305,16 @@ export const requireModulePermission =
           res.status(401).json({ success: false, message: "Unauthorized" });
           return;
         }
-        if (dbUser.isSystemAdmin || !dbUser.orgRoleId) {
+        if (dbUser.isSystemAdmin) {
           next();
+          return;
+        }
+        if (!dbUser.orgRoleId) {
+          res.status(403).json({
+            success: false,
+            message:
+              "Forbidden: assign an organization role before accessing modules",
+          });
           return;
         }
       }
@@ -364,8 +372,16 @@ export const requireAnyModulePermission =
           res.status(401).json({ success: false, message: "Unauthorized" });
           return;
         }
-        if (dbUser.isSystemAdmin || !dbUser.orgRoleId) {
+        if (dbUser.isSystemAdmin) {
           next();
+          return;
+        }
+        if (!dbUser.orgRoleId) {
+          res.status(403).json({
+            success: false,
+            message:
+              "Forbidden: assign an organization role before accessing modules",
+          });
           return;
         }
       }

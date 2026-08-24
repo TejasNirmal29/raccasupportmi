@@ -47,3 +47,28 @@ export function istYear(date: Date): number {
 function utcMidnightFromYmd(ymd: string): Date {
   return new Date(`${ymd}T00:00:00.000Z`);
 }
+
+export function ymdFromDateOnly(date: Date | string): string {
+  if (typeof date === "string") return date.slice(0, 10);
+  return date.toISOString().slice(0, 10);
+}
+
+/** Combine YYYY-MM-DD + HH:mm as an instant in Asia/Kolkata. */
+export function combineIstDateTime(ymd: string, hm: string): Date | null {
+  const day = String(ymd || "").slice(0, 10);
+  const match = String(hm || "")
+    .trim()
+    .match(/^(\d{1,2}):(\d{2})$/);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !match) return null;
+  const hh = match[1]!.padStart(2, "0");
+  const mm = match[2]!;
+  const instant = new Date(`${day}T${hh}:${mm}:00+05:30`);
+  return Number.isNaN(instant.getTime()) ? null : instant;
+}
+
+export function addCalendarDaysYmd(ymd: string, days: number): string {
+  const base = utcMidnightFromYmd(ymd.slice(0, 10));
+  if (Number.isNaN(base.getTime())) return ymd;
+  base.setUTCDate(base.getUTCDate() + days);
+  return base.toISOString().slice(0, 10);
+}

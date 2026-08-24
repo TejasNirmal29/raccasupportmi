@@ -1,6 +1,7 @@
 // src/views/SuperAdmin/PurchaseOrders/purchaseOrderUtils.js
 import dayjs from "dayjs";
 import { storedUomOrNull, DEFAULT_UOM } from "@constants/uom";
+import { lineSkuHsnBlank } from "@views/SuperAdmin/Inventory/productUtils";
 
 export const PO_STATUS_COLORS = {
   DRAFT: "default",
@@ -65,10 +66,11 @@ export const PO_LINE_LIMITS = {
   description: 20000,
   sku: 50,
   uom: 20,
-  hsnSac: 20,
+  hsnSac: 50,
 };
 
 export const EMPTY_PO_LINE_ITEM = {
+  productId: null,
   description: undefined,
   sku: undefined,
   uom: DEFAULT_UOM,
@@ -81,23 +83,30 @@ export const EMPTY_PO_LINE_ITEM = {
 
 export function isFilledPoLineItem(item) {
   return Boolean(
-    item?.description?.trim() && item.quantity != null && item.unitPrice != null,
+    item?.description?.trim() &&
+      item.quantity != null &&
+      item.unitPrice != null &&
+      lineSkuHsnBlank(item),
   );
 }
 
 export function mapPoLineItemsPayload(lineItems) {
   return (lineItems ?? [])
     .filter(isFilledPoLineItem)
-    .map((item, index) => ({
-      sortOrder: index,
-      lineType: "PRODUCT",
-      description: item.description.trim(),
-      sku: item.sku?.trim() || null,
-      uom: storedUomOrNull(item.uom),
-      hsnSac: item.hsnSac?.trim() || null,
-      quantity: Number(item.quantity),
-      unitPrice: Number(item.unitPrice),
-      discountPercent: Number(item.discountPercent) || 0,
-      gstRate: Number(item.gstRate) || 0,
-    }));
+    .map((item, index) => {
+      const code = lineSkuHsnBlank(item) || null;
+      return {
+        sortOrder: index,
+        lineType: "PRODUCT",
+        productId: item.productId || null,
+        description: item.description.trim(),
+        sku: code,
+        uom: storedUomOrNull(item.uom),
+        hsnSac: code,
+        quantity: Number(item.quantity),
+        unitPrice: Number(item.unitPrice),
+        discountPercent: Number(item.discountPercent) || 0,
+        gstRate: Number(item.gstRate) || 0,
+      };
+    });
 }

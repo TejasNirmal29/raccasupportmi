@@ -1,6 +1,6 @@
 // src/modules/catalog/dto.mts
 // ─────────────────────────────────────────────────────────────────────────────
-// Zod DTOs for: ProductCategory, IssueType, JobType, CustomerCategory
+// Zod DTOs for: ProductCategory, CustomerCategory, CustomerType
 // ─────────────────────────────────────────────────────────────────────────────
 import { z } from "zod";
 
@@ -75,85 +75,6 @@ export const ProductCategoryListQueryDto = z
 export type ProductCategoryListQueryDtoType = z.infer<
   typeof ProductCategoryListQueryDto
 >;
-
-// ══════════════════════════════════════════════════════════════════════════════
-// ISSUE TYPE
-// ══════════════════════════════════════════════════════════════════════════════
-
-export const CreateIssueTypeDto = z.object({
-  name: nameField(),
-  sortOrder: sortOrderField(),
-  productCategoryId: cuidField("productCategoryId"),
-});
-
-export type CreateIssueTypeDtoType = z.infer<typeof CreateIssueTypeDto>;
-
-export const UpdateIssueTypeDto = z
-  .object({
-    name: nameField().optional(),
-    sortOrder: z.number().int().min(0).optional(),
-  })
-  .superRefine((d, ctx) => {
-    if (d.name === undefined && d.sortOrder === undefined) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "At least one field must be provided",
-      });
-    }
-  });
-
-export type UpdateIssueTypeDtoType = z.infer<typeof UpdateIssueTypeDto>;
-
-export const IssueTypeListQueryDto = z
-  .object({
-    ...paginationFields,
-    search: z.string().trim().optional(),
-    productCategoryId: z.string().optional(),
-  })
-  .transform((raw) => ({
-    ...parsePagination(raw),
-    search: raw.search,
-    productCategoryId: raw.productCategoryId,
-  }));
-export type IssueTypeListQueryDtoType = z.infer<typeof IssueTypeListQueryDto>;
-
-// Option query — filter by productCategoryId (required for options endpoint)
-export const IssueTypeOptionQueryDto = z.object({
-  productCategoryId: cuidField("productCategoryId"),
-});
-export type IssueTypeOptionQueryDtoType = z.infer<
-  typeof IssueTypeOptionQueryDto
->;
-
-// ══════════════════════════════════════════════════════════════════════════════
-// JOB TYPE
-// ══════════════════════════════════════════════════════════════════════════════
-
-export const CreateJobTypeDto = z.object({
-  name: nameField(),
-  sortOrder: sortOrderField(),
-});
-export type CreateJobTypeDtoType = z.infer<typeof CreateJobTypeDto>;
-
-export const UpdateJobTypeDto = z
-  .object({
-    name: nameField().optional(),
-    sortOrder: z.number().int().min(0).optional(),
-  })
-  .superRefine((d, ctx) => {
-    if (d.name === undefined && d.sortOrder === undefined) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "At least one field must be provided",
-      });
-    }
-  });
-export type UpdateJobTypeDtoType = z.infer<typeof UpdateJobTypeDto>;
-
-export const JobTypeListQueryDto = z
-  .object({ ...paginationFields, search: z.string().trim().optional() })
-  .transform((raw) => ({ ...parsePagination(raw), search: raw.search }));
-export type JobTypeListQueryDtoType = z.infer<typeof JobTypeListQueryDto>;
 
 // ══════════════════════════════════════════════════════════════════════════════
 // CUSTOMER CATEGORY

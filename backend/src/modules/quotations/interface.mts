@@ -40,6 +40,8 @@ export interface QuotationLineItemRow {
 
   warrantyNotes: string | null;
 
+  productId: string | null;
+
 }
 
 
@@ -205,6 +207,8 @@ export interface IQuotation {
   shippingGstNumber: string | null;
 
   terms: string | null;
+
+  termsCategory: string | null;
 
   notes: string | null;
 

@@ -3,15 +3,33 @@
 import { z } from "zod";
 
 const nullableDescription = z.string().trim().max(1000).optional().nullable();
+const optionalHsn = z.string().trim().max(80).optional().nullable();
+const optionalGstRate = z.coerce.number().min(0).max(100).optional().nullable();
+const optionalWarrantyMonths = z.coerce.number().int().min(1).max(120).optional().nullable();
 
 // ─── Create / Update item ─────────────────────────────────────────────────────
 
+const optionalSku = z
+  .string()
+  .trim()
+  .max(80)
+  .optional()
+  .nullable()
+  .transform((v) => (v === undefined ? undefined : v || null));
+
 export const CreateInventoryItemDto = z.object({
-  sku: z.string().trim().min(1).max(80),
+  sku: optionalSku,
   name: z.string().trim().min(1).max(200),
   description: nullableDescription,
+  hsnSac: optionalHsn,
   unit: z.string().trim().max(40).optional().nullable(),
   unitPrice: z.coerce.number().min(0).optional().nullable(),
+  purchasePrice: z.coerce.number().min(0).optional().nullable(),
+  defaultGstRate: optionalGstRate,
+  defaultWarrantyMonths: optionalWarrantyMonths,
+  trackInventory: z.coerce.boolean().optional().default(false),
+  /** When trackInventory is on: require serial numbers on stock in/out (default true). */
+  requireSerialNumbers: z.coerce.boolean().optional().default(true),
   reorderLevel: z.coerce.number().min(0).optional().nullable(),
   isActive: z.coerce.boolean().optional().default(true),
   productCategoryId: z
@@ -22,10 +40,30 @@ export const CreateInventoryItemDto = z.object({
 });
 export type CreateInventoryItemDtoType = z.infer<typeof CreateInventoryItemDto>;
 
-export const UpdateInventoryItemDto = CreateInventoryItemDto.partial().refine(
-  (data) => Object.keys(data).length > 0,
-  { message: "At least one field must be provided" },
-);
+export const UpdateInventoryItemDto = z
+  .object({
+    sku: optionalSku,
+    name: z.string().trim().min(1).max(200).optional(),
+    description: nullableDescription,
+    hsnSac: optionalHsn,
+    unit: z.string().trim().max(40).optional().nullable(),
+    unitPrice: z.coerce.number().min(0).optional().nullable(),
+    purchasePrice: z.coerce.number().min(0).optional().nullable(),
+    defaultGstRate: optionalGstRate,
+    defaultWarrantyMonths: optionalWarrantyMonths,
+    trackInventory: z.coerce.boolean().optional(),
+    requireSerialNumbers: z.coerce.boolean().optional(),
+    reorderLevel: z.coerce.number().min(0).optional().nullable(),
+    isActive: z.coerce.boolean().optional(),
+    productCategoryId: z
+      .string()
+      .cuid("Invalid category ID")
+      .optional()
+      .nullable(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "At least one field must be provided",
+  });
 export type UpdateInventoryItemDtoType = z.infer<typeof UpdateInventoryItemDto>;
 
 // ─── List / get queries ───────────────────────────────────────────────────────
@@ -38,6 +76,7 @@ export const InventoryItemListQueryDto = z.object({
   includeDeleted: z.coerce.boolean().optional(),
   productCategoryId: z.string().cuid("Invalid category ID").optional(),
   branchId: z.string().min(1).optional(),
+  trackInventory: z.coerce.boolean().optional(),
 });
 export type InventoryItemListQueryDtoType = z.infer<
   typeof InventoryItemListQueryDto
@@ -48,6 +87,14 @@ export const InventoryItemGetQueryDto = z.object({
 });
 export type InventoryItemGetQueryDtoType = z.infer<
   typeof InventoryItemGetQueryDto
+>;
+
+export const InventoryProductSearchQueryDto = z.object({
+  q: z.string().trim().min(1).max(100),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+});
+export type InventoryProductSearchQueryDtoType = z.infer<
+  typeof InventoryProductSearchQueryDto
 >;
 
 // ─── Stock add (serial-driven) ────────────────────────────────────────────────
@@ -151,7 +198,7 @@ export const StockOutDto = z.preprocess(
         .int("Quantity must be a whole number")
         .positive("Quantity must be greater than 0")
         .optional(),
-      inventoryItemId: z.string().cuid("Invalid inventory item ID").optional(),
+      productId: z.string().cuid("Invalid inventory item ID").optional(),
       customerId: z.string().cuid("Invalid customerId").optional(),
       branchId: z.string().min(1, "branchId is required"),
       soldAt: z.coerce.date().optional(),
@@ -226,7 +273,7 @@ export const InventorySerialSearchQueryDto = z.object({
   status: z.enum(["IN_STOCK", "SOLD", "RETIRED"]).optional(),
   limit: z.coerce.number().int().min(1).max(50).default(25),
   branchId: z.string().min(1).optional(),
-  inventoryItemId: z.string().cuid("Invalid inventoryItemId").optional(),
+  productId: z.string().cuid("Invalid productId").optional(),
 });
 export type InventorySerialSearchQueryDtoType = z.infer<
   typeof InventorySerialSearchQueryDto
@@ -257,3 +304,93 @@ export const SerialIdParamDto = z.object({
   serialId: z.string().cuid("Invalid serial ID"),
 });
 export type SerialIdParamDtoType = z.infer<typeof SerialIdParamDto>;
+
+// ─── Bulk product import ──────────────────────────────────────────────────────
+
+const emptyToUndefined = (v: unknown) => {
+  if (v === undefined || v === null) return undefined;
+  if (typeof v === "string" && v.trim() === "") return undefined;
+  return v;
+};
+
+const optionalSheetText = (max: number) =>
+  z.preprocess(
+    emptyToUndefined,
+    z.string().trim().max(max).optional().nullable(),
+  );
+
+const optionalSheetNumber = z.preprocess(
+  emptyToUndefined,
+  z.coerce.number().min(0).optional().nullable(),
+);
+
+const optionalSheetWarranty = z.preprocess(
+  emptyToUndefined,
+  z.coerce.number().int().min(1).max(120).optional().nullable(),
+);
+
+/** Spreadsheet row — Product Name required. Always creates catalog-only products. */
+export const BulkProductSheetRowSchema = z.object({
+  name: z.string().trim().min(1).max(200),
+  sku: optionalSheetText(80),
+  hsnSac: optionalSheetText(80),
+  unit: optionalSheetText(40),
+  category: optionalSheetText(120),
+  unitPrice: optionalSheetNumber,
+  purchasePrice: optionalSheetNumber,
+  defaultGstRate: z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().min(0).max(100).optional().nullable(),
+  ),
+  defaultWarrantyMonths: optionalSheetWarranty,
+  description: optionalSheetText(1000),
+});
+export type BulkProductSheetRowType = z.infer<typeof BulkProductSheetRowSchema>;
+
+export const PRODUCT_SHEET_ALIASES: Record<string, string> = {
+  name: "name",
+  productname: "name",
+  product: "name",
+  itemname: "name",
+  item: "name",
+  sku: "sku",
+  code: "sku",
+  productsku: "sku",
+  hsn: "hsnSac",
+  hsnsac: "hsnSac",
+  hsncode: "hsnSac",
+  unit: "unit",
+  uom: "unit",
+  category: "category",
+  productcategory: "category",
+  categoryname: "category",
+  unitprice: "unitPrice",
+  sellingprice: "unitPrice",
+  price: "unitPrice",
+  purchaseprice: "purchasePrice",
+  cost: "purchasePrice",
+  defaultgstrate: "defaultGstRate",
+  gst: "defaultGstRate",
+  gstrate: "defaultGstRate",
+  defaultgst: "defaultGstRate",
+  defaultwarrantymonths: "defaultWarrantyMonths",
+  warranty: "defaultWarrantyMonths",
+  warrantymonths: "defaultWarrantyMonths",
+  description: "description",
+  desc: "description",
+};
+
+export interface BulkProductRowError {
+  index: number;
+  excelRow?: number;
+  name: string | null;
+  errors: string[];
+}
+
+export interface BulkProductCreateResult {
+  totalSubmitted: number;
+  totalCreated: number;
+  totalFailed: number;
+  created: Array<{ id: string; name: string; sku: string | null }>;
+  failed: BulkProductRowError[];
+}

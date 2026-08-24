@@ -38,7 +38,7 @@ export type InventoryMovementSumAggregateOutputType = {
 
 export type InventoryMovementMinAggregateOutputType = {
   id: string | null
-  inventoryItemId: string | null
+  productId: string | null
   branchId: string | null
   type: $Enums.InventoryMovementType | null
   quantity: runtime.Decimal | null
@@ -52,7 +52,7 @@ export type InventoryMovementMinAggregateOutputType = {
 
 export type InventoryMovementMaxAggregateOutputType = {
   id: string | null
-  inventoryItemId: string | null
+  productId: string | null
   branchId: string | null
   type: $Enums.InventoryMovementType | null
   quantity: runtime.Decimal | null
@@ -66,7 +66,7 @@ export type InventoryMovementMaxAggregateOutputType = {
 
 export type InventoryMovementCountAggregateOutputType = {
   id: number
-  inventoryItemId: number
+  productId: number
   branchId: number
   type: number
   quantity: number
@@ -92,7 +92,7 @@ export type InventoryMovementSumAggregateInputType = {
 
 export type InventoryMovementMinAggregateInputType = {
   id?: true
-  inventoryItemId?: true
+  productId?: true
   branchId?: true
   type?: true
   quantity?: true
@@ -106,7 +106,7 @@ export type InventoryMovementMinAggregateInputType = {
 
 export type InventoryMovementMaxAggregateInputType = {
   id?: true
-  inventoryItemId?: true
+  productId?: true
   branchId?: true
   type?: true
   quantity?: true
@@ -120,7 +120,7 @@ export type InventoryMovementMaxAggregateInputType = {
 
 export type InventoryMovementCountAggregateInputType = {
   id?: true
-  inventoryItemId?: true
+  productId?: true
   branchId?: true
   type?: true
   quantity?: true
@@ -221,7 +221,7 @@ export type InventoryMovementGroupByArgs<ExtArgs extends runtime.Types.Extension
 
 export type InventoryMovementGroupByOutputType = {
   id: string
-  inventoryItemId: string
+  productId: string
   branchId: string
   type: $Enums.InventoryMovementType
   quantity: runtime.Decimal
@@ -258,7 +258,7 @@ export type InventoryMovementWhereInput = {
   OR?: Prisma.InventoryMovementWhereInput[]
   NOT?: Prisma.InventoryMovementWhereInput | Prisma.InventoryMovementWhereInput[]
   id?: Prisma.StringFilter<"InventoryMovement"> | string
-  inventoryItemId?: Prisma.StringFilter<"InventoryMovement"> | string
+  productId?: Prisma.StringFilter<"InventoryMovement"> | string
   branchId?: Prisma.StringFilter<"InventoryMovement"> | string
   type?: Prisma.EnumInventoryMovementTypeFilter<"InventoryMovement"> | $Enums.InventoryMovementType
   quantity?: Prisma.DecimalFilter<"InventoryMovement"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -268,13 +268,13 @@ export type InventoryMovementWhereInput = {
   referenceId?: Prisma.StringNullableFilter<"InventoryMovement"> | string | null
   createdByUserId?: Prisma.StringNullableFilter<"InventoryMovement"> | string | null
   createdAt?: Prisma.DateTimeFilter<"InventoryMovement"> | Date | string
-  inventoryItem?: Prisma.XOR<Prisma.InventoryItemScalarRelationFilter, Prisma.InventoryItemWhereInput>
+  product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
   branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
 }
 
 export type InventoryMovementOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  inventoryItemId?: Prisma.SortOrder
+  productId?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
@@ -284,7 +284,7 @@ export type InventoryMovementOrderByWithRelationInput = {
   referenceId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  inventoryItem?: Prisma.InventoryItemOrderByWithRelationInput
+  product?: Prisma.ProductOrderByWithRelationInput
   branch?: Prisma.BranchOrderByWithRelationInput
 }
 
@@ -293,7 +293,7 @@ export type InventoryMovementWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.InventoryMovementWhereInput | Prisma.InventoryMovementWhereInput[]
   OR?: Prisma.InventoryMovementWhereInput[]
   NOT?: Prisma.InventoryMovementWhereInput | Prisma.InventoryMovementWhereInput[]
-  inventoryItemId?: Prisma.StringFilter<"InventoryMovement"> | string
+  productId?: Prisma.StringFilter<"InventoryMovement"> | string
   branchId?: Prisma.StringFilter<"InventoryMovement"> | string
   type?: Prisma.EnumInventoryMovementTypeFilter<"InventoryMovement"> | $Enums.InventoryMovementType
   quantity?: Prisma.DecimalFilter<"InventoryMovement"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -303,13 +303,13 @@ export type InventoryMovementWhereUniqueInput = Prisma.AtLeast<{
   referenceId?: Prisma.StringNullableFilter<"InventoryMovement"> | string | null
   createdByUserId?: Prisma.StringNullableFilter<"InventoryMovement"> | string | null
   createdAt?: Prisma.DateTimeFilter<"InventoryMovement"> | Date | string
-  inventoryItem?: Prisma.XOR<Prisma.InventoryItemScalarRelationFilter, Prisma.InventoryItemWhereInput>
+  product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
   branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
 }, "id">
 
 export type InventoryMovementOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  inventoryItemId?: Prisma.SortOrder
+  productId?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
@@ -331,7 +331,7 @@ export type InventoryMovementScalarWhereWithAggregatesInput = {
   OR?: Prisma.InventoryMovementScalarWhereWithAggregatesInput[]
   NOT?: Prisma.InventoryMovementScalarWhereWithAggregatesInput | Prisma.InventoryMovementScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"InventoryMovement"> | string
-  inventoryItemId?: Prisma.StringWithAggregatesFilter<"InventoryMovement"> | string
+  productId?: Prisma.StringWithAggregatesFilter<"InventoryMovement"> | string
   branchId?: Prisma.StringWithAggregatesFilter<"InventoryMovement"> | string
   type?: Prisma.EnumInventoryMovementTypeWithAggregatesFilter<"InventoryMovement"> | $Enums.InventoryMovementType
   quantity?: Prisma.DecimalWithAggregatesFilter<"InventoryMovement"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -353,13 +353,13 @@ export type InventoryMovementCreateInput = {
   referenceId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
-  inventoryItem: Prisma.InventoryItemCreateNestedOneWithoutMovementsInput
+  product: Prisma.ProductCreateNestedOneWithoutMovementsInput
   branch: Prisma.BranchCreateNestedOneWithoutInventoryMovementsInput
 }
 
 export type InventoryMovementUncheckedCreateInput = {
   id?: string
-  inventoryItemId: string
+  productId: string
   branchId: string
   type: $Enums.InventoryMovementType
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -381,13 +381,13 @@ export type InventoryMovementUpdateInput = {
   referenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  inventoryItem?: Prisma.InventoryItemUpdateOneRequiredWithoutMovementsNestedInput
+  product?: Prisma.ProductUpdateOneRequiredWithoutMovementsNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutInventoryMovementsNestedInput
 }
 
 export type InventoryMovementUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  inventoryItemId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInventoryMovementTypeFieldUpdateOperationsInput | $Enums.InventoryMovementType
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -401,7 +401,7 @@ export type InventoryMovementUncheckedUpdateInput = {
 
 export type InventoryMovementCreateManyInput = {
   id?: string
-  inventoryItemId: string
+  productId: string
   branchId: string
   type: $Enums.InventoryMovementType
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -427,7 +427,7 @@ export type InventoryMovementUpdateManyMutationInput = {
 
 export type InventoryMovementUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  inventoryItemId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInventoryMovementTypeFieldUpdateOperationsInput | $Enums.InventoryMovementType
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -451,7 +451,7 @@ export type InventoryMovementOrderByRelationAggregateInput = {
 
 export type InventoryMovementCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  inventoryItemId?: Prisma.SortOrder
+  productId?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
@@ -470,7 +470,7 @@ export type InventoryMovementAvgOrderByAggregateInput = {
 
 export type InventoryMovementMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  inventoryItemId?: Prisma.SortOrder
+  productId?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
@@ -484,7 +484,7 @@ export type InventoryMovementMaxOrderByAggregateInput = {
 
 export type InventoryMovementMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  inventoryItemId?: Prisma.SortOrder
+  productId?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
@@ -543,45 +543,45 @@ export type InventoryMovementUncheckedUpdateManyWithoutBranchNestedInput = {
   deleteMany?: Prisma.InventoryMovementScalarWhereInput | Prisma.InventoryMovementScalarWhereInput[]
 }
 
-export type InventoryMovementCreateNestedManyWithoutInventoryItemInput = {
-  create?: Prisma.XOR<Prisma.InventoryMovementCreateWithoutInventoryItemInput, Prisma.InventoryMovementUncheckedCreateWithoutInventoryItemInput> | Prisma.InventoryMovementCreateWithoutInventoryItemInput[] | Prisma.InventoryMovementUncheckedCreateWithoutInventoryItemInput[]
-  connectOrCreate?: Prisma.InventoryMovementCreateOrConnectWithoutInventoryItemInput | Prisma.InventoryMovementCreateOrConnectWithoutInventoryItemInput[]
-  createMany?: Prisma.InventoryMovementCreateManyInventoryItemInputEnvelope
+export type InventoryMovementCreateNestedManyWithoutProductInput = {
+  create?: Prisma.XOR<Prisma.InventoryMovementCreateWithoutProductInput, Prisma.InventoryMovementUncheckedCreateWithoutProductInput> | Prisma.InventoryMovementCreateWithoutProductInput[] | Prisma.InventoryMovementUncheckedCreateWithoutProductInput[]
+  connectOrCreate?: Prisma.InventoryMovementCreateOrConnectWithoutProductInput | Prisma.InventoryMovementCreateOrConnectWithoutProductInput[]
+  createMany?: Prisma.InventoryMovementCreateManyProductInputEnvelope
   connect?: Prisma.InventoryMovementWhereUniqueInput | Prisma.InventoryMovementWhereUniqueInput[]
 }
 
-export type InventoryMovementUncheckedCreateNestedManyWithoutInventoryItemInput = {
-  create?: Prisma.XOR<Prisma.InventoryMovementCreateWithoutInventoryItemInput, Prisma.InventoryMovementUncheckedCreateWithoutInventoryItemInput> | Prisma.InventoryMovementCreateWithoutInventoryItemInput[] | Prisma.InventoryMovementUncheckedCreateWithoutInventoryItemInput[]
-  connectOrCreate?: Prisma.InventoryMovementCreateOrConnectWithoutInventoryItemInput | Prisma.InventoryMovementCreateOrConnectWithoutInventoryItemInput[]
-  createMany?: Prisma.InventoryMovementCreateManyInventoryItemInputEnvelope
+export type InventoryMovementUncheckedCreateNestedManyWithoutProductInput = {
+  create?: Prisma.XOR<Prisma.InventoryMovementCreateWithoutProductInput, Prisma.InventoryMovementUncheckedCreateWithoutProductInput> | Prisma.InventoryMovementCreateWithoutProductInput[] | Prisma.InventoryMovementUncheckedCreateWithoutProductInput[]
+  connectOrCreate?: Prisma.InventoryMovementCreateOrConnectWithoutProductInput | Prisma.InventoryMovementCreateOrConnectWithoutProductInput[]
+  createMany?: Prisma.InventoryMovementCreateManyProductInputEnvelope
   connect?: Prisma.InventoryMovementWhereUniqueInput | Prisma.InventoryMovementWhereUniqueInput[]
 }
 
-export type InventoryMovementUpdateManyWithoutInventoryItemNestedInput = {
-  create?: Prisma.XOR<Prisma.InventoryMovementCreateWithoutInventoryItemInput, Prisma.InventoryMovementUncheckedCreateWithoutInventoryItemInput> | Prisma.InventoryMovementCreateWithoutInventoryItemInput[] | Prisma.InventoryMovementUncheckedCreateWithoutInventoryItemInput[]
-  connectOrCreate?: Prisma.InventoryMovementCreateOrConnectWithoutInventoryItemInput | Prisma.InventoryMovementCreateOrConnectWithoutInventoryItemInput[]
-  upsert?: Prisma.InventoryMovementUpsertWithWhereUniqueWithoutInventoryItemInput | Prisma.InventoryMovementUpsertWithWhereUniqueWithoutInventoryItemInput[]
-  createMany?: Prisma.InventoryMovementCreateManyInventoryItemInputEnvelope
+export type InventoryMovementUpdateManyWithoutProductNestedInput = {
+  create?: Prisma.XOR<Prisma.InventoryMovementCreateWithoutProductInput, Prisma.InventoryMovementUncheckedCreateWithoutProductInput> | Prisma.InventoryMovementCreateWithoutProductInput[] | Prisma.InventoryMovementUncheckedCreateWithoutProductInput[]
+  connectOrCreate?: Prisma.InventoryMovementCreateOrConnectWithoutProductInput | Prisma.InventoryMovementCreateOrConnectWithoutProductInput[]
+  upsert?: Prisma.InventoryMovementUpsertWithWhereUniqueWithoutProductInput | Prisma.InventoryMovementUpsertWithWhereUniqueWithoutProductInput[]
+  createMany?: Prisma.InventoryMovementCreateManyProductInputEnvelope
   set?: Prisma.InventoryMovementWhereUniqueInput | Prisma.InventoryMovementWhereUniqueInput[]
   disconnect?: Prisma.InventoryMovementWhereUniqueInput | Prisma.InventoryMovementWhereUniqueInput[]
   delete?: Prisma.InventoryMovementWhereUniqueInput | Prisma.InventoryMovementWhereUniqueInput[]
   connect?: Prisma.InventoryMovementWhereUniqueInput | Prisma.InventoryMovementWhereUniqueInput[]
-  update?: Prisma.InventoryMovementUpdateWithWhereUniqueWithoutInventoryItemInput | Prisma.InventoryMovementUpdateWithWhereUniqueWithoutInventoryItemInput[]
-  updateMany?: Prisma.InventoryMovementUpdateManyWithWhereWithoutInventoryItemInput | Prisma.InventoryMovementUpdateManyWithWhereWithoutInventoryItemInput[]
+  update?: Prisma.InventoryMovementUpdateWithWhereUniqueWithoutProductInput | Prisma.InventoryMovementUpdateWithWhereUniqueWithoutProductInput[]
+  updateMany?: Prisma.InventoryMovementUpdateManyWithWhereWithoutProductInput | Prisma.InventoryMovementUpdateManyWithWhereWithoutProductInput[]
   deleteMany?: Prisma.InventoryMovementScalarWhereInput | Prisma.InventoryMovementScalarWhereInput[]
 }
 
-export type InventoryMovementUncheckedUpdateManyWithoutInventoryItemNestedInput = {
-  create?: Prisma.XOR<Prisma.InventoryMovementCreateWithoutInventoryItemInput, Prisma.InventoryMovementUncheckedCreateWithoutInventoryItemInput> | Prisma.InventoryMovementCreateWithoutInventoryItemInput[] | Prisma.InventoryMovementUncheckedCreateWithoutInventoryItemInput[]
-  connectOrCreate?: Prisma.InventoryMovementCreateOrConnectWithoutInventoryItemInput | Prisma.InventoryMovementCreateOrConnectWithoutInventoryItemInput[]
-  upsert?: Prisma.InventoryMovementUpsertWithWhereUniqueWithoutInventoryItemInput | Prisma.InventoryMovementUpsertWithWhereUniqueWithoutInventoryItemInput[]
-  createMany?: Prisma.InventoryMovementCreateManyInventoryItemInputEnvelope
+export type InventoryMovementUncheckedUpdateManyWithoutProductNestedInput = {
+  create?: Prisma.XOR<Prisma.InventoryMovementCreateWithoutProductInput, Prisma.InventoryMovementUncheckedCreateWithoutProductInput> | Prisma.InventoryMovementCreateWithoutProductInput[] | Prisma.InventoryMovementUncheckedCreateWithoutProductInput[]
+  connectOrCreate?: Prisma.InventoryMovementCreateOrConnectWithoutProductInput | Prisma.InventoryMovementCreateOrConnectWithoutProductInput[]
+  upsert?: Prisma.InventoryMovementUpsertWithWhereUniqueWithoutProductInput | Prisma.InventoryMovementUpsertWithWhereUniqueWithoutProductInput[]
+  createMany?: Prisma.InventoryMovementCreateManyProductInputEnvelope
   set?: Prisma.InventoryMovementWhereUniqueInput | Prisma.InventoryMovementWhereUniqueInput[]
   disconnect?: Prisma.InventoryMovementWhereUniqueInput | Prisma.InventoryMovementWhereUniqueInput[]
   delete?: Prisma.InventoryMovementWhereUniqueInput | Prisma.InventoryMovementWhereUniqueInput[]
   connect?: Prisma.InventoryMovementWhereUniqueInput | Prisma.InventoryMovementWhereUniqueInput[]
-  update?: Prisma.InventoryMovementUpdateWithWhereUniqueWithoutInventoryItemInput | Prisma.InventoryMovementUpdateWithWhereUniqueWithoutInventoryItemInput[]
-  updateMany?: Prisma.InventoryMovementUpdateManyWithWhereWithoutInventoryItemInput | Prisma.InventoryMovementUpdateManyWithWhereWithoutInventoryItemInput[]
+  update?: Prisma.InventoryMovementUpdateWithWhereUniqueWithoutProductInput | Prisma.InventoryMovementUpdateWithWhereUniqueWithoutProductInput[]
+  updateMany?: Prisma.InventoryMovementUpdateManyWithWhereWithoutProductInput | Prisma.InventoryMovementUpdateManyWithWhereWithoutProductInput[]
   deleteMany?: Prisma.InventoryMovementScalarWhereInput | Prisma.InventoryMovementScalarWhereInput[]
 }
 
@@ -599,12 +599,12 @@ export type InventoryMovementCreateWithoutBranchInput = {
   referenceId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
-  inventoryItem: Prisma.InventoryItemCreateNestedOneWithoutMovementsInput
+  product: Prisma.ProductCreateNestedOneWithoutMovementsInput
 }
 
 export type InventoryMovementUncheckedCreateWithoutBranchInput = {
   id?: string
-  inventoryItemId: string
+  productId: string
   type: $Enums.InventoryMovementType
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAfter: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -646,7 +646,7 @@ export type InventoryMovementScalarWhereInput = {
   OR?: Prisma.InventoryMovementScalarWhereInput[]
   NOT?: Prisma.InventoryMovementScalarWhereInput | Prisma.InventoryMovementScalarWhereInput[]
   id?: Prisma.StringFilter<"InventoryMovement"> | string
-  inventoryItemId?: Prisma.StringFilter<"InventoryMovement"> | string
+  productId?: Prisma.StringFilter<"InventoryMovement"> | string
   branchId?: Prisma.StringFilter<"InventoryMovement"> | string
   type?: Prisma.EnumInventoryMovementTypeFilter<"InventoryMovement"> | $Enums.InventoryMovementType
   quantity?: Prisma.DecimalFilter<"InventoryMovement"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -658,7 +658,7 @@ export type InventoryMovementScalarWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"InventoryMovement"> | Date | string
 }
 
-export type InventoryMovementCreateWithoutInventoryItemInput = {
+export type InventoryMovementCreateWithoutProductInput = {
   id?: string
   type: $Enums.InventoryMovementType
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -671,7 +671,7 @@ export type InventoryMovementCreateWithoutInventoryItemInput = {
   branch: Prisma.BranchCreateNestedOneWithoutInventoryMovementsInput
 }
 
-export type InventoryMovementUncheckedCreateWithoutInventoryItemInput = {
+export type InventoryMovementUncheckedCreateWithoutProductInput = {
   id?: string
   branchId: string
   type: $Enums.InventoryMovementType
@@ -684,35 +684,35 @@ export type InventoryMovementUncheckedCreateWithoutInventoryItemInput = {
   createdAt?: Date | string
 }
 
-export type InventoryMovementCreateOrConnectWithoutInventoryItemInput = {
+export type InventoryMovementCreateOrConnectWithoutProductInput = {
   where: Prisma.InventoryMovementWhereUniqueInput
-  create: Prisma.XOR<Prisma.InventoryMovementCreateWithoutInventoryItemInput, Prisma.InventoryMovementUncheckedCreateWithoutInventoryItemInput>
+  create: Prisma.XOR<Prisma.InventoryMovementCreateWithoutProductInput, Prisma.InventoryMovementUncheckedCreateWithoutProductInput>
 }
 
-export type InventoryMovementCreateManyInventoryItemInputEnvelope = {
-  data: Prisma.InventoryMovementCreateManyInventoryItemInput | Prisma.InventoryMovementCreateManyInventoryItemInput[]
+export type InventoryMovementCreateManyProductInputEnvelope = {
+  data: Prisma.InventoryMovementCreateManyProductInput | Prisma.InventoryMovementCreateManyProductInput[]
   skipDuplicates?: boolean
 }
 
-export type InventoryMovementUpsertWithWhereUniqueWithoutInventoryItemInput = {
+export type InventoryMovementUpsertWithWhereUniqueWithoutProductInput = {
   where: Prisma.InventoryMovementWhereUniqueInput
-  update: Prisma.XOR<Prisma.InventoryMovementUpdateWithoutInventoryItemInput, Prisma.InventoryMovementUncheckedUpdateWithoutInventoryItemInput>
-  create: Prisma.XOR<Prisma.InventoryMovementCreateWithoutInventoryItemInput, Prisma.InventoryMovementUncheckedCreateWithoutInventoryItemInput>
+  update: Prisma.XOR<Prisma.InventoryMovementUpdateWithoutProductInput, Prisma.InventoryMovementUncheckedUpdateWithoutProductInput>
+  create: Prisma.XOR<Prisma.InventoryMovementCreateWithoutProductInput, Prisma.InventoryMovementUncheckedCreateWithoutProductInput>
 }
 
-export type InventoryMovementUpdateWithWhereUniqueWithoutInventoryItemInput = {
+export type InventoryMovementUpdateWithWhereUniqueWithoutProductInput = {
   where: Prisma.InventoryMovementWhereUniqueInput
-  data: Prisma.XOR<Prisma.InventoryMovementUpdateWithoutInventoryItemInput, Prisma.InventoryMovementUncheckedUpdateWithoutInventoryItemInput>
+  data: Prisma.XOR<Prisma.InventoryMovementUpdateWithoutProductInput, Prisma.InventoryMovementUncheckedUpdateWithoutProductInput>
 }
 
-export type InventoryMovementUpdateManyWithWhereWithoutInventoryItemInput = {
+export type InventoryMovementUpdateManyWithWhereWithoutProductInput = {
   where: Prisma.InventoryMovementScalarWhereInput
-  data: Prisma.XOR<Prisma.InventoryMovementUpdateManyMutationInput, Prisma.InventoryMovementUncheckedUpdateManyWithoutInventoryItemInput>
+  data: Prisma.XOR<Prisma.InventoryMovementUpdateManyMutationInput, Prisma.InventoryMovementUncheckedUpdateManyWithoutProductInput>
 }
 
 export type InventoryMovementCreateManyBranchInput = {
   id?: string
-  inventoryItemId: string
+  productId: string
   type: $Enums.InventoryMovementType
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAfter: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -733,12 +733,12 @@ export type InventoryMovementUpdateWithoutBranchInput = {
   referenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  inventoryItem?: Prisma.InventoryItemUpdateOneRequiredWithoutMovementsNestedInput
+  product?: Prisma.ProductUpdateOneRequiredWithoutMovementsNestedInput
 }
 
 export type InventoryMovementUncheckedUpdateWithoutBranchInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  inventoryItemId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInventoryMovementTypeFieldUpdateOperationsInput | $Enums.InventoryMovementType
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAfter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -751,7 +751,7 @@ export type InventoryMovementUncheckedUpdateWithoutBranchInput = {
 
 export type InventoryMovementUncheckedUpdateManyWithoutBranchInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  inventoryItemId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInventoryMovementTypeFieldUpdateOperationsInput | $Enums.InventoryMovementType
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAfter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -762,7 +762,7 @@ export type InventoryMovementUncheckedUpdateManyWithoutBranchInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type InventoryMovementCreateManyInventoryItemInput = {
+export type InventoryMovementCreateManyProductInput = {
   id?: string
   branchId: string
   type: $Enums.InventoryMovementType
@@ -775,7 +775,7 @@ export type InventoryMovementCreateManyInventoryItemInput = {
   createdAt?: Date | string
 }
 
-export type InventoryMovementUpdateWithoutInventoryItemInput = {
+export type InventoryMovementUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInventoryMovementTypeFieldUpdateOperationsInput | $Enums.InventoryMovementType
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -788,7 +788,7 @@ export type InventoryMovementUpdateWithoutInventoryItemInput = {
   branch?: Prisma.BranchUpdateOneRequiredWithoutInventoryMovementsNestedInput
 }
 
-export type InventoryMovementUncheckedUpdateWithoutInventoryItemInput = {
+export type InventoryMovementUncheckedUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInventoryMovementTypeFieldUpdateOperationsInput | $Enums.InventoryMovementType
@@ -801,7 +801,7 @@ export type InventoryMovementUncheckedUpdateWithoutInventoryItemInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type InventoryMovementUncheckedUpdateManyWithoutInventoryItemInput = {
+export type InventoryMovementUncheckedUpdateManyWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInventoryMovementTypeFieldUpdateOperationsInput | $Enums.InventoryMovementType
@@ -818,7 +818,7 @@ export type InventoryMovementUncheckedUpdateManyWithoutInventoryItemInput = {
 
 export type InventoryMovementSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  inventoryItemId?: boolean
+  productId?: boolean
   branchId?: boolean
   type?: boolean
   quantity?: boolean
@@ -828,13 +828,13 @@ export type InventoryMovementSelect<ExtArgs extends runtime.Types.Extensions.Int
   referenceId?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
-  inventoryItem?: boolean | Prisma.InventoryItemDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inventoryMovement"]>
 
 export type InventoryMovementSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  inventoryItemId?: boolean
+  productId?: boolean
   branchId?: boolean
   type?: boolean
   quantity?: boolean
@@ -844,13 +844,13 @@ export type InventoryMovementSelectCreateManyAndReturn<ExtArgs extends runtime.T
   referenceId?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
-  inventoryItem?: boolean | Prisma.InventoryItemDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inventoryMovement"]>
 
 export type InventoryMovementSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  inventoryItemId?: boolean
+  productId?: boolean
   branchId?: boolean
   type?: boolean
   quantity?: boolean
@@ -860,13 +860,13 @@ export type InventoryMovementSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   referenceId?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
-  inventoryItem?: boolean | Prisma.InventoryItemDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inventoryMovement"]>
 
 export type InventoryMovementSelectScalar = {
   id?: boolean
-  inventoryItemId?: boolean
+  productId?: boolean
   branchId?: boolean
   type?: boolean
   quantity?: boolean
@@ -878,29 +878,29 @@ export type InventoryMovementSelectScalar = {
   createdAt?: boolean
 }
 
-export type InventoryMovementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "inventoryItemId" | "branchId" | "type" | "quantity" | "balanceAfter" | "reason" | "referenceType" | "referenceId" | "createdByUserId" | "createdAt", ExtArgs["result"]["inventoryMovement"]>
+export type InventoryMovementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "productId" | "branchId" | "type" | "quantity" | "balanceAfter" | "reason" | "referenceType" | "referenceId" | "createdByUserId" | "createdAt", ExtArgs["result"]["inventoryMovement"]>
 export type InventoryMovementInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  inventoryItem?: boolean | Prisma.InventoryItemDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }
 export type InventoryMovementIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  inventoryItem?: boolean | Prisma.InventoryItemDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }
 export type InventoryMovementIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  inventoryItem?: boolean | Prisma.InventoryItemDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }
 
 export type $InventoryMovementPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "InventoryMovement"
   objects: {
-    inventoryItem: Prisma.$InventoryItemPayload<ExtArgs>
+    product: Prisma.$ProductPayload<ExtArgs>
     branch: Prisma.$BranchPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    inventoryItemId: string
+    productId: string
     branchId: string
     type: $Enums.InventoryMovementType
     quantity: runtime.Decimal
@@ -1304,7 +1304,7 @@ readonly fields: InventoryMovementFieldRefs;
  */
 export interface Prisma__InventoryMovementClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  inventoryItem<T extends Prisma.InventoryItemDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItemDefaultArgs<ExtArgs>>): Prisma.Prisma__InventoryItemClient<runtime.Types.Result.GetResult<Prisma.$InventoryItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  product<T extends Prisma.ProductDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductDefaultArgs<ExtArgs>>): Prisma.Prisma__ProductClient<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   branch<T extends Prisma.BranchDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BranchDefaultArgs<ExtArgs>>): Prisma.Prisma__BranchClient<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1336,7 +1336,7 @@ export interface Prisma__InventoryMovementClient<T, Null = never, ExtArgs extend
  */
 export interface InventoryMovementFieldRefs {
   readonly id: Prisma.FieldRef<"InventoryMovement", 'String'>
-  readonly inventoryItemId: Prisma.FieldRef<"InventoryMovement", 'String'>
+  readonly productId: Prisma.FieldRef<"InventoryMovement", 'String'>
   readonly branchId: Prisma.FieldRef<"InventoryMovement", 'String'>
   readonly type: Prisma.FieldRef<"InventoryMovement", 'InventoryMovementType'>
   readonly quantity: Prisma.FieldRef<"InventoryMovement", 'Decimal'>

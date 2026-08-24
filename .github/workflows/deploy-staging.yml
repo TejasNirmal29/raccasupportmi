@@ -162,7 +162,10 @@ jobs:
           RATE_LIMIT_MAX=500
           AUTH_RATE_LIMIT_MAX=20
 
-          HELPDESK_EMAIL=tejasnirmal252@gmail.com
+          HELPDESK_EMAIL="$HELPDESK_EMAIL"
+
+          BACKUP_ENCRYPTION_KEY="$BACKUP_ENCRYPTION_KEY"
+          BACKUP_RETENTION_DAYS=3
 
           GITHUB_REPOSITORY_OWNER="$OWNER_LOWER"
           ENVEOF
@@ -187,6 +190,8 @@ jobs:
           STAGING_SMTP_USER: ${{ secrets.STAGING_SMTP_USER }}
           STAGING_SMTP_PASS: ${{ secrets.STAGING_SMTP_PASS }}
           COMPANY_GST_STATE: ${{ secrets.COMPANY_GST_STATE }}
+          HELPDESK_EMAIL: ${{ secrets.HELPDESK_EMAIL }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
 
       - name: Ensure staging app directory exists on server
         uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
@@ -314,23 +319,37 @@ jobs:
             docker compose -f docker-compose.staging.yml up -d --no-build
 
             # Wait for backend
+            BACKEND_OK=0
             for i in $(seq 1 24); do
               if wget -q --timeout=3 -O- http://127.0.0.1:8002/api/v1/health >/dev/null 2>&1; then
                 echo "✅ Staging backend healthy"
+                BACKEND_OK=1
                 break
               fi
               echo "  waiting... attempt ${i}/24"
               sleep 5
             done
+            if [ "${BACKEND_OK}" != "1" ]; then
+              echo "❌ Staging backend failed health check"
+              docker compose -f docker-compose.staging.yml logs --tail=80 staging_backend || true
+              exit 1
+            fi
 
             # Wait for frontend
+            FRONTEND_OK=0
             for i in $(seq 1 12); do
               if wget -q --timeout=3 -O- http://127.0.0.1:3002/health >/dev/null 2>&1; then
                 echo "✅ Staging frontend healthy"
+                FRONTEND_OK=1
                 break
               fi
               sleep 5
             done
+            if [ "${FRONTEND_OK}" != "1" ]; then
+              echo "❌ Staging frontend failed health check"
+              docker compose -f docker-compose.staging.yml logs --tail=80 staging_frontend || true
+              exit 1
+            fi
 
             echo "✅ Staging deployed — https://iravya.tejasnirmal.dev"
             docker image prune -f

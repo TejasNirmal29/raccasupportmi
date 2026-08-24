@@ -237,26 +237,9 @@ export default function TechnicianTicketList() {
           </Tag>
         ),
       },
+
       {
-        title: "Job Type",
-        dataIndex: "jobTypeId",
-        width: 150,
-        render: (_, row) => {
-          const jt = row.jobType?.name ?? "—";
-          const other =
-            row.jobType?.isOther && row.otherJobType
-              ? `: ${row.otherJobType}`
-              : "";
-          return (
-            <Tag
-              color="geekblue"
-              style={{ borderRadius: 12, padding: "2px 10px" }}
-            >
-              {jt + other}
-            </Tag>
-          );
-        },
-      },
+        title: "Priority",
       {
         title: "Priority",
         dataIndex: "priority",

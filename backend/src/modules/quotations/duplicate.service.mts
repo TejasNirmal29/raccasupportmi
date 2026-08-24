@@ -14,7 +14,6 @@ import quotationRepository, {
 import type { IQuotation } from "./interface.mts";
 import workflowService from "./workflow.service.mts";
 import { computeQuotationTotals } from "./gst.mts";
-import { lineSkuHsn } from "./line-item-codes.mts";
 import quotationSettingsService from "./settings.service.mts";
 
 class QuotationDuplicateService {
@@ -52,15 +51,16 @@ class QuotationDuplicateService {
       source.lineItems.map((li) => ({
         lineType: "PRODUCT" as const,
         description: li.description,
-        sku: lineSkuHsn(li),
+        sku: li.sku,
         uom: li.uom,
-        hsnSac: lineSkuHsn(li),
+        hsnSac: li.hsnSac,
         quantity: li.quantity,
         unitPrice: li.unitPrice,
         discountPercent: li.discountPercent,
         gstRate: li.gstRate,
         warrantyMonths: li.warrantyMonths,
         warrantyNotes: li.warrantyNotes,
+        productId: li.productId,
       })),
       {
         companyGstState: gstEnabled ? companyGstState : null,
@@ -74,7 +74,7 @@ class QuotationDuplicateService {
     issueDate.setHours(0, 0, 0, 0);
     const validUntil = new Date(issueDate);
     validUntil.setDate(
-      validUntil.getDate() + (Number(settings.defaultValidityDays) || 30),
+      validUntil.getDate() + (Number(settings.defaultValidityDays) || 7),
     );
 
     const created = await prisma.$transaction(async (tx) => {
@@ -115,6 +115,7 @@ class QuotationDuplicateService {
           shippingPincode: source.shippingPincode,
           shippingGstNumber: source.shippingGstNumber,
           terms: source.terms,
+          termsCategory: source.termsCategory ?? "GENERAL",
           notes: source.notes,
           fromName: source.fromName,
           fromTitle: source.fromTitle,
@@ -131,10 +132,11 @@ class QuotationDuplicateService {
             create: totals.lineItems.map((li) => ({
               sortOrder: li.sortOrder,
               lineType: (li.lineType as "PRODUCT" | "CONFIG") || "PRODUCT",
+              productId: li.productId ?? null,
               description: li.description,
-              sku: lineSkuHsn(li),
+              sku: li.sku?.trim() || null,
               uom: li.uom ?? null,
-              hsnSac: lineSkuHsn(li),
+              hsnSac: li.hsnSac?.trim() || null,
               quantity: li.quantity,
               unitPrice: li.unitPrice,
               discountPercent: li.discountPercent ?? 0,

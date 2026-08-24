@@ -4,26 +4,33 @@ import { prisma } from "@/lib/prisma.mts";
 import { InventorySerialStatus, InventoryMovementType, Prisma } from "@prisma/client.ts";
 import { deriveWarrantyStatus } from "./warranty-status.mts";
 import type {
-  IInventoryItem,
+  IProduct,
   IInventorySerial,
-  InventoryItemFilters,
+  ProductFilters,
   SerialSearchFilters,
-  PaginatedInventoryItems,
+  PaginatedProducts,
   PaginatedInventorySerials,
-  CreateInventoryItemData,
-  UpdateInventoryItemData,
+  CreateProductData,
+  UpdateProductData,
   RegisterSaleData,
+  IProductSearchResult,
 } from "./interface.mts";
 
 // ─── Selects ──────────────────────────────────────────────────────────────────
 
-const inventoryItemSelect = {
+const productSelect = {
   id: true,
   sku: true,
   name: true,
   description: true,
+  hsnSac: true,
   unit: true,
   unitPrice: true,
+  purchasePrice: true,
+  defaultGstRate: true,
+  defaultWarrantyMonths: true,
+  trackInventory: true,
+  requireSerialNumbers: true,
   reorderLevel: true,
   isActive: true,
   deletedAt: true,
@@ -31,7 +38,24 @@ const inventoryItemSelect = {
   updatedAt: true,
   productCategoryId: true,
   productCategory: { select: { id: true, name: true } },
-} satisfies Prisma.InventoryItemSelect;
+} satisfies Prisma.ProductSelect;
+
+const productSearchSelect = {
+  id: true,
+  sku: true,
+  name: true,
+  description: true,
+  hsnSac: true,
+  unit: true,
+  unitPrice: true,
+  purchasePrice: true,
+  defaultGstRate: true,
+  defaultWarrantyMonths: true,
+  trackInventory: true,
+  requireSerialNumbers: true,
+  productCategoryId: true,
+  productCategory: { select: { id: true, name: true } },
+} satisfies Prisma.ProductSelect;
 
 function branchStockSelect(branchId: string) {
   return {
@@ -43,12 +67,12 @@ function branchStockSelect(branchId: string) {
         branch: { select: { id: true, name: true, code: true } },
       },
     },
-  } satisfies Prisma.InventoryItemSelect;
+  } satisfies Prisma.ProductSelect;
 }
 
 function branchStocksSelectForScope(
   branchId?: string | { in: string[] },
-): Prisma.InventoryItemSelect {
+): Prisma.ProductSelect {
   if (typeof branchId === "string") {
     return branchStockSelect(branchId);
   }
@@ -79,7 +103,7 @@ function branchStocksSelectForScope(
 
 const inventorySerialSelect = {
   id: true,
-  inventoryItemId: true,
+  productId: true,
   branchId: true,
   serialNumber: true,
   status: true,
@@ -91,7 +115,7 @@ const inventorySerialSelect = {
   customer: {
     select: { id: true, customerId: true, companyName: true },
   },
-  inventoryItem: {
+  product: {
     select: { id: true, sku: true, name: true, productCategoryId: true },
   },
   warranty: {
@@ -106,10 +130,10 @@ const inventorySerialSelect = {
   },
 } satisfies Prisma.InventoryItemSerialSelect;
 
-type InventoryItemRow = Prisma.InventoryItemGetPayload<{
-  select: typeof inventoryItemSelect;
+type ProductRow = Prisma.ProductGetPayload<{
+  select: typeof productSelect;
 }>;
-type InventoryItemRowWithStock = InventoryItemRow & {
+type ProductRowWithStock = ProductRow & {
   branchStocks?: {
     branchId: string;
     quantity: unknown;
@@ -122,19 +146,56 @@ type InventorySerialRow = Prisma.InventoryItemSerialGetPayload<{
 
 // ─── Mappers ──────────────────────────────────────────────────────────────────
 
-function mapItem(row: InventoryItemRow): IInventoryItem {
+function mapItem(row: ProductRow): IProduct {
+  const unitPrice = row.unitPrice != null ? Number(row.unitPrice) : null;
   return {
     id: row.id,
     sku: row.sku,
     name: row.name,
     description: row.description,
+    hsnSac: row.hsnSac,
     unit: row.unit,
-    unitPrice: row.unitPrice != null ? Number(row.unitPrice) : null,
+    unitPrice,
+    sellingPrice: unitPrice,
+    purchasePrice:
+      row.purchasePrice != null ? Number(row.purchasePrice) : null,
+    defaultGstRate:
+      row.defaultGstRate != null ? Number(row.defaultGstRate) : null,
+    defaultWarrantyMonths: row.defaultWarrantyMonths,
+    trackInventory: row.trackInventory,
+    requireSerialNumbers: row.requireSerialNumbers,
     reorderLevel: row.reorderLevel != null ? Number(row.reorderLevel) : null,
     isActive: row.isActive,
     deletedAt: row.deletedAt,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
+    productCategoryId: row.productCategoryId,
+    productCategory: row.productCategory,
+  };
+}
+
+type ProductSearchRow = Prisma.ProductGetPayload<{
+  select: typeof productSearchSelect;
+}>;
+
+function mapProductSearch(row: ProductSearchRow): IProductSearchResult {
+  const unitPrice = row.unitPrice != null ? Number(row.unitPrice) : null;
+  return {
+    id: row.id,
+    sku: row.sku,
+    name: row.name,
+    description: row.description,
+    hsnSac: row.hsnSac,
+    unit: row.unit,
+    unitPrice,
+    sellingPrice: unitPrice,
+    purchasePrice:
+      row.purchasePrice != null ? Number(row.purchasePrice) : null,
+    defaultGstRate:
+      row.defaultGstRate != null ? Number(row.defaultGstRate) : null,
+    defaultWarrantyMonths: row.defaultWarrantyMonths,
+    trackInventory: row.trackInventory,
+    requireSerialNumbers: row.requireSerialNumbers,
     productCategoryId: row.productCategoryId,
     productCategory: row.productCategory,
   };
@@ -156,8 +217,8 @@ function mapBranchStocks(
   }));
 }
 
-function mapItemWithStock(row: InventoryItemRowWithStock): IInventoryItem {
-  const base = mapItem(row as InventoryItemRow);
+function mapItemWithStock(row: ProductRowWithStock): IProduct {
+  const base = mapItem(row as ProductRow);
   const stock = row.branchStocks?.[0];
   return {
     ...base,
@@ -165,8 +226,8 @@ function mapItemWithStock(row: InventoryItemRowWithStock): IInventoryItem {
   };
 }
 
-function mapItemWithAllStocks(row: InventoryItemRowWithStock): IInventoryItem {
-  const base = mapItem(row as InventoryItemRow);
+function mapItemWithAllStocks(row: ProductRowWithStock): IProduct {
+  const base = mapItem(row as ProductRow);
   const branchStocks = mapBranchStocks(row.branchStocks);
   const totalQuantity = branchStocks.reduce((sum, s) => sum + s.quantity, 0);
   return {
@@ -185,7 +246,7 @@ function mapSerial(row: InventorySerialRow): IInventorySerial {
       : null;
   return {
     id: row.id,
-    inventoryItemId: row.inventoryItemId,
+    productId: row.productId,
     branchId: row.branchId,
     serialNumber: row.serialNumber,
     status: row.status,
@@ -197,7 +258,7 @@ function mapSerial(row: InventorySerialRow): IInventorySerial {
     warrantyMonths,
     warrantyNotes: null,
     warrantyStatus: deriveWarrantyStatus(warrantyStart, warrantyEnd),
-    item: row.inventoryItem,
+    item: row.product,
     deletedAt: row.deletedAt,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
@@ -207,8 +268,8 @@ function mapSerial(row: InventorySerialRow): IInventorySerial {
 // ─── Where builders ───────────────────────────────────────────────────────────
 
 function activeItemWhere(
-  extra: Prisma.InventoryItemWhereInput = {},
-): Prisma.InventoryItemWhereInput {
+  extra: Prisma.ProductWhereInput = {},
+): Prisma.ProductWhereInput {
   return { deletedAt: null, ...extra };
 }
 
@@ -234,11 +295,12 @@ function paginate(page = 1, limit = 25) {
 class InventoryRepository {
   private searchWhere(
     search: string,
-  ): NonNullable<Prisma.InventoryItemWhereInput["OR"]> {
+  ): NonNullable<Prisma.ProductWhereInput["OR"]> {
     return [
       { sku: { contains: search, mode: "insensitive" } },
       { name: { contains: search, mode: "insensitive" } },
       { description: { contains: search, mode: "insensitive" } },
+      { hsnSac: { contains: search, mode: "insensitive" } },
       { unit: { contains: search, mode: "insensitive" } },
       {
         serials: {
@@ -251,13 +313,16 @@ class InventoryRepository {
     ];
   }
 
-  async findAll(filters: InventoryItemFilters): Promise<PaginatedInventoryItems> {
+  async findAll(filters: ProductFilters): Promise<PaginatedProducts> {
     const { skip, take, page, limit } = paginate(filters.page, filters.limit);
 
-    const baseWhere: Prisma.InventoryItemWhereInput = {
+    const baseWhere: Prisma.ProductWhereInput = {
       ...(filters.isActive !== undefined && { isActive: filters.isActive }),
       ...(filters.productCategoryId && {
         productCategoryId: filters.productCategoryId,
+      }),
+      ...(filters.trackInventory !== undefined && {
+        trackInventory: filters.trackInventory,
       }),
       ...(filters.search && { OR: this.searchWhere(filters.search) }),
     };
@@ -266,24 +331,24 @@ class InventoryRepository {
     const singleBranchId =
       typeof filters.branchId === "string" ? filters.branchId : undefined;
     const select = {
-      ...inventoryItemSelect,
+      ...productSelect,
       ...branchStocksSelectForScope(filters.branchId),
     };
 
     const [rows, total] = await Promise.all([
-      prisma.inventoryItem.findMany({
+      prisma.product.findMany({
         where,
         skip,
         take,
         orderBy: { createdAt: "desc" },
         select,
       }),
-      prisma.inventoryItem.count({ where }),
+      prisma.product.count({ where }),
     ]);
 
     const mapped = singleBranchId
-      ? (rows as InventoryItemRowWithStock[]).map(mapItemWithStock)
-      : (rows as InventoryItemRowWithStock[]).map(mapItemWithAllStocks);
+      ? (rows as ProductRowWithStock[]).map(mapItemWithStock)
+      : (rows as ProductRowWithStock[]).map(mapItemWithAllStocks);
 
     return {
       data: mapped,
@@ -295,25 +360,27 @@ class InventoryRepository {
     id: string,
     includeDeleted = false,
     branchId?: string | { in: string[] },
-  ): Promise<IInventoryItem | null> {
+  ): Promise<IProduct | null> {
     const where = includeDeleted ? { id } : activeItemWhere({ id });
     const singleBranchId = typeof branchId === "string" ? branchId : undefined;
     const select = {
-      ...inventoryItemSelect,
+      ...productSelect,
       ...branchStocksSelectForScope(branchId),
     };
 
-    const row = await prisma.inventoryItem.findFirst({ where, select });
+    const row = await prisma.product.findFirst({ where, select });
     if (!row) return null;
     return singleBranchId
-      ? mapItemWithStock(row as InventoryItemRowWithStock)
-      : mapItemWithAllStocks(row as InventoryItemRowWithStock);
+      ? mapItemWithStock(row as ProductRowWithStock)
+      : mapItemWithAllStocks(row as ProductRowWithStock);
   }
 
   async findBySku(sku: string, excludeId?: string) {
-    return prisma.inventoryItem.findFirst({
+    const value = sku.trim();
+    if (!value) return null;
+    return prisma.product.findFirst({
       where: activeItemWhere({
-        sku,
+        sku: value,
         ...(excludeId ? { id: { not: excludeId } } : {}),
       }),
       select: { id: true },
@@ -321,12 +388,12 @@ class InventoryRepository {
   }
 
   async findSerialsByItemId(
-    inventoryItemId: string,
+    productId: string,
     includeDeleted = false,
     branchId?: string | { in: string[] },
   ): Promise<IInventorySerial[]> {
     const extra: Prisma.InventoryItemSerialWhereInput = {
-      inventoryItemId,
+      productId,
       ...(branchId !== undefined && { branchId }),
     };
     const where = includeDeleted ? extra : activeSerialWhere(extra);
@@ -341,12 +408,12 @@ class InventoryRepository {
 
   async findSerialById(
     serialId: string,
-    inventoryItemId: string,
+    productId: string,
     includeDeleted = false,
   ): Promise<IInventorySerial | null> {
     const extra: Prisma.InventoryItemSerialWhereInput = {
       id: serialId,
-      inventoryItemId,
+      productId,
     };
     const where = includeDeleted ? extra : activeSerialWhere(extra);
 
@@ -360,7 +427,7 @@ class InventoryRepository {
   async findItemBySerialNumber(
     serialNumber: string,
     branchId?: string | { in: string[] },
-  ): Promise<{ item: IInventoryItem; serial: IInventorySerial } | null> {
+  ): Promise<{ item: IProduct; serial: IInventorySerial } | null> {
     const row = await prisma.inventoryItemSerial.findFirst({
       where: activeSerialWhere({
         serialNumber: { equals: serialNumber, mode: "insensitive" },
@@ -371,7 +438,7 @@ class InventoryRepository {
     if (!row) return null;
 
     const serial = mapSerial(row);
-    const item = await this.findById(serial.inventoryItemId);
+    const item = await this.findById(serial.productId);
     return item ? { item, serial } : null;
   }
 
@@ -381,14 +448,14 @@ class InventoryRepository {
       ...(filters.customerId && { customerId: filters.customerId }),
       ...(filters.status && { status: filters.status }),
       ...(filters.branchId !== undefined && { branchId: filters.branchId }),
-      ...(filters.inventoryItemId && {
-        inventoryItemId: filters.inventoryItemId,
+      ...(filters.productId && {
+        productId: filters.productId,
       }),
       ...(filters.search && {
         OR: [
           { serialNumber: { contains: filters.search, mode: "insensitive" } },
           {
-            inventoryItem: {
+            product: {
               OR: [
                 { name: { contains: filters.search, mode: "insensitive" } },
                 { sku: { contains: filters.search, mode: "insensitive" } },
@@ -430,13 +497,13 @@ class InventoryRepository {
   }
 
   async countInStockSerials(
-    inventoryItemId: string,
+    productId: string,
     branchId: string,
     tx: Prisma.TransactionClient = prisma,
   ): Promise<number> {
     return tx.inventoryItemSerial.count({
       where: activeSerialWhere({
-        inventoryItemId,
+        productId,
         branchId,
         status: InventorySerialStatus.IN_STOCK,
       }),
@@ -458,22 +525,43 @@ class InventoryRepository {
     return rows.map(mapSerial);
   }
 
+  /** Resolve in-stock serials by number for a product + branch (case-insensitive). */
+  async findInStockSerialsByNumbers(
+    productId: string,
+    branchId: string,
+    serialNumbers: string[],
+  ): Promise<IInventorySerial[]> {
+    if (serialNumbers.length === 0) return [];
+    const rows = await prisma.inventoryItemSerial.findMany({
+      where: activeSerialWhere({
+        productId,
+        branchId,
+        status: InventorySerialStatus.IN_STOCK,
+        OR: serialNumbers.map((serialNumber) => ({
+          serialNumber: { equals: serialNumber, mode: "insensitive" },
+        })),
+      }),
+      select: inventorySerialSelect,
+    });
+    return rows.map(mapSerial);
+  }
+
   async addSerials(
-    inventoryItemId: string,
+    productId: string,
     serialNumbers: string[],
     branchId: string,
     tx: Prisma.TransactionClient = prisma,
   ): Promise<IInventorySerial[]> {
     await tx.inventoryItemSerial.createMany({
       data: serialNumbers.map((serialNumber) => ({
-        inventoryItemId,
+        productId,
         serialNumber,
         branchId,
         status: InventorySerialStatus.IN_STOCK,
       })),
     });
     const rows = await tx.inventoryItemSerial.findMany({
-      where: activeSerialWhere({ inventoryItemId, branchId }),
+      where: activeSerialWhere({ productId, branchId }),
       orderBy: [{ status: "asc" }, { createdAt: "asc" }],
       select: inventorySerialSelect,
     });
@@ -532,32 +620,94 @@ class InventoryRepository {
     return rows.map(mapSerial);
   }
 
-  async create(data: CreateInventoryItemData): Promise<IInventoryItem> {
-    const row = await prisma.inventoryItem.create({
+  async searchProducts(q: string, limit: number): Promise<IProductSearchResult[]> {
+    const rows = await prisma.product.findMany({
+      where: activeItemWhere({
+        isActive: true,
+        OR: this.searchWhere(q),
+      }),
+      select: productSearchSelect,
+      orderBy: { name: "asc" },
+      take: limit,
+    });
+    return rows.map(mapProductSearch);
+  }
+
+  async findActiveById(id: string): Promise<IProductSearchResult | null> {
+    const row = await prisma.product.findFirst({
+      where: activeItemWhere({ id, isActive: true }),
+      select: productSearchSelect,
+    });
+    return row ? mapProductSearch(row) : null;
+  }
+
+  async findActiveByIds(ids: string[]): Promise<IProductSearchResult[]> {
+    if (ids.length === 0) return [];
+    const unique = [...new Set(ids)];
+    const rows = await prisma.product.findMany({
+      where: activeItemWhere({
+        id: { in: unique },
+        isActive: true,
+      }),
+      select: productSearchSelect,
+    });
+    return rows.map(mapProductSearch);
+  }
+
+  async create(data: CreateProductData): Promise<IProduct> {
+    const row = await prisma.product.create({
       data: {
-        sku: data.sku,
+        sku: data.sku?.trim() || null,
         name: data.name,
         description: data.description ?? null,
+        hsnSac: data.hsnSac ?? null,
         unit: data.unit ?? null,
         unitPrice: data.unitPrice ?? null,
+        purchasePrice: data.purchasePrice ?? null,
+        defaultGstRate: data.defaultGstRate ?? null,
+        defaultWarrantyMonths: data.defaultWarrantyMonths ?? null,
+        trackInventory: data.trackInventory ?? false,
+        requireSerialNumbers:
+          data.trackInventory === false
+            ? false
+            : (data.requireSerialNumbers ?? true),
         reorderLevel: data.reorderLevel ?? null,
         isActive: data.isActive ?? true,
         productCategoryId: data.productCategoryId ?? null,
       },
-      select: inventoryItemSelect,
+      select: productSelect,
     });
     return mapItem(row);
   }
 
-  async update(id: string, data: UpdateInventoryItemData): Promise<IInventoryItem> {
-    const row = await prisma.inventoryItem.update({
+  async update(id: string, data: UpdateProductData): Promise<IProduct> {
+    const row = await prisma.product.update({
       where: { id },
       data: {
         ...(data.sku !== undefined && { sku: data.sku }),
         ...(data.name !== undefined && { name: data.name }),
         ...(data.description !== undefined && { description: data.description }),
+        ...(data.hsnSac !== undefined && { hsnSac: data.hsnSac }),
         ...(data.unit !== undefined && { unit: data.unit }),
         ...(data.unitPrice !== undefined && { unitPrice: data.unitPrice }),
+        ...(data.purchasePrice !== undefined && {
+          purchasePrice: data.purchasePrice,
+        }),
+        ...(data.defaultGstRate !== undefined && {
+          defaultGstRate: data.defaultGstRate,
+        }),
+        ...(data.defaultWarrantyMonths !== undefined && {
+          defaultWarrantyMonths: data.defaultWarrantyMonths,
+        }),
+        ...(data.trackInventory !== undefined && {
+          trackInventory: data.trackInventory,
+        }),
+        ...(data.requireSerialNumbers !== undefined && {
+          requireSerialNumbers: data.requireSerialNumbers,
+        }),
+        ...(data.trackInventory === false && {
+          requireSerialNumbers: false,
+        }),
         ...(data.reorderLevel !== undefined && {
           reorderLevel: data.reorderLevel,
         }),
@@ -566,7 +716,7 @@ class InventoryRepository {
           productCategoryId: data.productCategoryId,
         }),
       },
-      select: inventoryItemSelect,
+      select: productSelect,
     });
     return mapItem(row);
   }
@@ -574,12 +724,12 @@ class InventoryRepository {
   async softDeleteItem(id: string): Promise<void> {
     const now = new Date();
     await prisma.$transaction(async (tx) => {
-      await tx.inventoryItem.update({
+      await tx.product.update({
         where: { id },
         data: { deletedAt: now, isActive: false },
       });
       await tx.inventoryItemSerial.updateMany({
-        where: { inventoryItemId: id, deletedAt: null },
+        where: { productId: id, deletedAt: null },
         data: { deletedAt: now, status: InventorySerialStatus.RETIRED },
       });
     });
@@ -588,52 +738,52 @@ class InventoryRepository {
   // ─── Branch stock (bulk quantity tracking, independent of serials) ─────────
 
   async getBranchStock(
-    inventoryItemId: string,
+    productId: string,
     branchId: string,
     tx: Prisma.TransactionClient = prisma,
   ) {
     return tx.inventoryBranchStock.findUnique({
-      where: { inventoryItemId_branchId: { inventoryItemId, branchId } },
+      where: { productId_branchId: { productId, branchId } },
     });
   }
 
   async upsertBranchStock(
-    inventoryItemId: string,
+    productId: string,
     branchId: string,
     quantity: number,
     tx: Prisma.TransactionClient = prisma,
   ) {
     return tx.inventoryBranchStock.upsert({
-      where: { inventoryItemId_branchId: { inventoryItemId, branchId } },
+      where: { productId_branchId: { productId, branchId } },
       update: { quantity },
-      create: { inventoryItemId, branchId, quantity },
+      create: { productId, branchId, quantity },
     });
   }
 
   /** Atomic increment (creates row at amount if missing). */
   async incrementBranchStock(
-    inventoryItemId: string,
+    productId: string,
     branchId: string,
     amount: number,
     tx: Prisma.TransactionClient = prisma,
   ) {
     return tx.inventoryBranchStock.upsert({
-      where: { inventoryItemId_branchId: { inventoryItemId, branchId } },
+      where: { productId_branchId: { productId, branchId } },
       update: { quantity: { increment: amount } },
-      create: { inventoryItemId, branchId, quantity: amount },
+      create: { productId, branchId, quantity: amount },
     });
   }
 
   /** Atomic decrement; throws INSUFFICIENT_STOCK if qty would go negative. */
   async decrementBranchStockIfEnough(
-    inventoryItemId: string,
+    productId: string,
     branchId: string,
     amount: number,
     tx: Prisma.TransactionClient = prisma,
   ): Promise<void> {
     const updated = await tx.inventoryBranchStock.updateMany({
       where: {
-        inventoryItemId,
+        productId,
         branchId,
         quantity: { gte: amount },
       },
@@ -642,7 +792,7 @@ class InventoryRepository {
     if (updated.count === 1) return;
 
     const existing = await tx.inventoryBranchStock.findUnique({
-      where: { inventoryItemId_branchId: { inventoryItemId, branchId } },
+      where: { productId_branchId: { productId, branchId } },
     });
     if (!existing) {
       throw new Error("INSUFFICIENT_STOCK");
@@ -652,7 +802,7 @@ class InventoryRepository {
 
   async createMovement(
     data: {
-      inventoryItemId: string;
+      productId: string;
       branchId: string;
       type: InventoryMovementType;
       quantity: number;
@@ -667,7 +817,7 @@ class InventoryRepository {
   ): Promise<void> {
     await tx.inventoryMovement.create({
       data: {
-        inventoryItemId: data.inventoryItemId,
+        productId: data.productId,
         branchId: data.branchId,
         type: data.type,
         quantity: data.quantity,

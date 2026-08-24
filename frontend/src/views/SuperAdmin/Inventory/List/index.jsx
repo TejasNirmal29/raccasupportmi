@@ -21,6 +21,7 @@ import {
   EditOutlined,
   InboxOutlined,
   ClearOutlined,
+  UploadOutlined,
 } from "@ant-design/icons";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useDebounce } from "use-debounce";
@@ -32,9 +33,11 @@ import FilterBar from "@components/FilterBar";
 import PageActionBar from "@components/PageActionBar";
 import StatusTag from "@components/StatusTag";
 import { PageEmpty } from "@components/PageStates";
+import BulkImportModal from "@components/BulkImportModal";
 import {
   useListInventoryItemsQuery,
   useAddInventoryStockMutation,
+  useUpdateInventoryItemMutation,
 } from "@redux/api/inventoryApi";
 import { useGetProductCategoryOptionsQuery } from "@redux/api/serviceApi";
 import { useBranch } from "@contexts/BranchContext";
@@ -48,8 +51,15 @@ import {
 } from "../inventoryUtils";
 import StockAdjustModal, { parseSerialLines } from "../StockAdjustModal";
 import StockOutModal from "../StockOutModal";
+import AddToInventoryModal from "../AddToInventoryModal";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
-import { inventoryBasePath } from "../inventoryPaths";
+import {
+  inventoryBasePath,
+  isProductsCatalogPath,
+  inventoryStockPath,
+  productsCatalogPath,
+  homePath,
+} from "../inventoryPaths";
 
 const { Text } = Typography;
 const BRAND = "var(--brand, #701a40)";
@@ -58,9 +68,16 @@ export default function InventoryList() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const base = inventoryBasePath(pathname);
+  const catalogMode = isProductsCatalogPath(pathname);
+  const stockBase = inventoryStockPath(pathname);
+  const catalogBase = productsCatalogPath(pathname);
   const notify = useNotifier();
   const { can, isTechnician, isSuperAdmin } = useModulePermission();
-  const canCreate = can(MODULE.INVENTORY, "create") && isSuperAdmin && !isTechnician;
+  const canCreate =
+    catalogMode &&
+    can(MODULE.INVENTORY, "create") &&
+    isSuperAdmin &&
+    !isTechnician;
   const canEditItem = can(MODULE.INVENTORY, "edit") && isSuperAdmin && !isTechnician;
   const {
     branchQueryParam,
@@ -99,7 +116,7 @@ export default function InventoryList() {
           : activeFilter === "inactive"
             ? false
             : undefined,
-      branchId: branchQueryParam,
+      ...(catalogMode ? {} : { branchId: branchQueryParam, trackInventory: true }),
     }),
     [
       page,
@@ -108,17 +125,24 @@ export default function InventoryList() {
       categoryFilter,
       activeFilter,
       branchQueryParam,
+      catalogMode,
     ],
   );
 
-  const { data: response, isFetching } = useListInventoryItemsQuery(params, {
-    skip: branchQueryParam === undefined || membershipError,
+  const { data: response, isFetching, refetch } = useListInventoryItemsQuery(params, {
+    skip: catalogMode
+      ? false
+      : branchQueryParam === undefined || membershipError,
   });
 
   const [addStock, { isLoading: adding }] = useAddInventoryStockMutation();
+  const [updateItem, { isLoading: addingToInventory }] =
+    useUpdateInventoryItemMutation();
 
   const [adjustItem, setAdjustItem] = useState(null);
   const [outState, setOutState] = useState(null); // null | { item? }
+  const [addToInvItem, setAddToInvItem] = useState(null);
+  const [bulkOpen, setBulkOpen] = useState(false);
   const [stockForm] = Form.useForm();
 
   const rows = response?.data?.data ?? [];
@@ -135,7 +159,7 @@ export default function InventoryList() {
   }, [rows, stockFilter, scopedToBranch]);
 
   const hasFilters = Boolean(
-    search || categoryFilter || activeFilter || stockFilter,
+    search || categoryFilter || activeFilter || (!catalogMode && stockFilter),
   );
 
   const handleReset = () => {
@@ -165,7 +189,6 @@ export default function InventoryList() {
     stockForm.setFieldsValue({
       branchId: createBranchId || undefined,
       quantity: 1,
-      requireSerials: true,
       serialText: "",
       reason: undefined,
     });
@@ -176,7 +199,8 @@ export default function InventoryList() {
     if (!adjustItem) return;
     try {
       const values = await stockForm.validateFields();
-      const serialNumbers = values.requireSerials
+      const requireSerials = adjustItem.requireSerialNumbers !== false;
+      const serialNumbers = requireSerials
         ? parseSerialLines(values.serialText)
         : undefined;
       const branchName =
@@ -185,12 +209,12 @@ export default function InventoryList() {
         id: adjustItem.id,
         branchId: values.branchId,
         quantity: values.quantity,
-        ...(values.requireSerials ? { serialNumbers } : {}),
+        ...(requireSerials ? { serialNumbers } : {}),
         reason: values.reason || null,
       }).unwrap();
       notify("success", {
         message: `Stock added to ${adjustItem.name}`,
-        description: values.requireSerials
+        description: requireSerials
           ? `+${values.quantity} serial(s) → ${branchName}`
           : `+${values.quantity} quantity → ${branchName}`,
       });
@@ -204,7 +228,31 @@ export default function InventoryList() {
     }
   };
 
-  const canAdjust = Boolean(createBranchId || branches.length) && can(MODULE.INVENTORY, "edit");
+  const addToInventory = async ({ requireSerialNumbers, reorderLevel }) => {
+    if (!addToInvItem) return;
+    try {
+      await updateItem({
+        id: addToInvItem.id,
+        trackInventory: true,
+        requireSerialNumbers,
+        reorderLevel,
+      }).unwrap();
+      notify("success", { message: `${addToInvItem.name} added to Inventory` });
+      const dest = `${stockBase}/${addToInvItem.id}`;
+      setAddToInvItem(null);
+      navigate(dest);
+    } catch (err) {
+      notify("error", {
+        message: "Could not add to Inventory",
+        description: Helpers.errorHandler(err),
+      });
+    }
+  };
+
+  const canAdjust =
+    !catalogMode &&
+    Boolean(createBranchId || branches.length) &&
+    can(MODULE.INVENTORY, "edit");
 
   const columns = [
     {
@@ -234,60 +282,68 @@ export default function InventoryList() {
       width: 110,
       render: (v) => formatInventoryPrice(v) ?? "—",
     },
-      {
-      title: scopedToBranch ? "Branch stock" : "In stock",
-      key: "stock",
-      width: 150,
-      render: (_, row) => {
-        const qty = scopedToBranch
-          ? (row.branchQuantity ?? 0)
-          : (row.totalQuantity ?? null);
-        const status = stockStatus(qty, row.reorderLevel);
-        const branchTip =
-          !scopedToBranch && Array.isArray(row.branchStocks)
-            ? row.branchStocks
-                .map(
-                  (s) =>
-                    `${s.branch?.name || s.branchId}: ${s.quantity}${row.unit ? ` ${row.unit}` : ""}`,
-                )
-                .join(" · ") || "No branch stock"
-            : undefined;
-        return (
-          <Tooltip title={branchTip}>
-            <Space size={8} align="center">
-              <Text strong style={{ fontSize: 15 }}>
-                {qty == null ? "—" : qty}
-              </Text>
-              {qty != null ? (
-                <StatusTag
-                  status={status.key}
-                  label={status.label}
-                  colors={STOCK_STATUS_COLORS}
-                />
-              ) : null}
-            </Space>
-          </Tooltip>
-        );
-      },
-    },
-    {
-      title: "Status",
-      dataIndex: "isActive",
-      key: "isActive",
-      width: 100,
-      render: (isActive) => (
-        <StatusTag
-          status={isActive === false ? "INACTIVE" : "ACTIVE"}
-          label={isActive === false ? "Inactive" : "Active"}
-          colors={ITEM_ACTIVE_COLORS}
-        />
-      ),
-    },
+    ...(!catalogMode
+      ? [
+          {
+            title: scopedToBranch ? "Branch stock" : "In stock",
+            key: "stock",
+            width: 150,
+            render: (_, row) => {
+              const qty = scopedToBranch
+                ? (row.branchQuantity ?? 0)
+                : (row.totalQuantity ?? null);
+              const status = stockStatus(qty, row.reorderLevel);
+              const branchTip =
+                !scopedToBranch && Array.isArray(row.branchStocks)
+                  ? row.branchStocks
+                      .map(
+                        (s) =>
+                          `${s.branch?.name || s.branchId}: ${s.quantity}${row.unit ? ` ${row.unit}` : ""}`,
+                      )
+                      .join(" · ") || "No branch stock"
+                  : undefined;
+              return (
+                <Tooltip title={branchTip}>
+                  <Space size={8} align="center">
+                    <Text strong style={{ fontSize: 15 }}>
+                      {qty == null ? "—" : qty}
+                    </Text>
+                    {qty != null ? (
+                      <StatusTag
+                        status={status.key}
+                        label={status.label}
+                        colors={STOCK_STATUS_COLORS}
+                      />
+                    ) : null}
+                  </Space>
+                </Tooltip>
+              );
+            },
+          },
+        ]
+      : []),
+    ...(!catalogMode
+      ? [
+          {
+            title: "Status",
+            dataIndex: "isActive",
+            key: "isActive",
+            width: 100,
+            render: (isActive) => (
+              <StatusTag
+                status={isActive === false ? "INACTIVE" : "ACTIVE"}
+                label={isActive === false ? "Inactive" : "Active"}
+                colors={ITEM_ACTIVE_COLORS}
+              />
+            ),
+          },
+        ]
+      : []),
     {
       title: "Actions",
       key: "actions",
       fixed: "right",
-      width: 110,
+      width: catalogMode ? 140 : 110,
       onCell: () => ({ onClick: (e) => e.stopPropagation() }),
       render: (_, row) => (
         <Space size={0}>
@@ -315,6 +371,7 @@ export default function InventoryList() {
                     itemName: row.name,
                     itemUnit: row.unit,
                     reorderLevel: row.reorderLevel,
+                    requireSerialNumbers: row.requireSerialNumbers,
                     hasProductCategory: Boolean(
                       row.productCategoryId || row.productCategory?.id,
                     ),
@@ -326,17 +383,53 @@ export default function InventoryList() {
               />
             </Tooltip>
           )}
-          {canEditItem && (
-            <Tooltip title="Edit">
+          {catalogMode &&
+          canEditItem &&
+          row.trackInventory === false ? (
+            <Tooltip title="Add to Inventory">
+              <Button
+                type="text"
+                size="small"
+                icon={<InboxOutlined />}
+                aria-label="Add to Inventory"
+                loading={addingToInventory && addToInvItem?.id === row.id}
+                onClick={() => setAddToInvItem(row)}
+              />
+            </Tooltip>
+          ) : null}
+          {catalogMode && row.trackInventory !== false ? (
+            <Tooltip title="Open inventory">
+              <Button
+                type="text"
+                size="small"
+                icon={<InboxOutlined />}
+                aria-label="Open inventory"
+                onClick={() => navigate(`${stockBase}/${row.id}`)}
+              />
+            </Tooltip>
+          ) : null}
+          {canEditItem && catalogMode ? (
+            <Tooltip title="Edit product">
               <Button
                 type="text"
                 size="small"
                 icon={<EditOutlined />}
-                aria-label="Edit item"
-                onClick={() => navigate(`${base}/${row.id}/edit`)}
+                aria-label="Edit product"
+                onClick={() => navigate(`${catalogBase}/${row.id}/edit`)}
               />
             </Tooltip>
-          )}
+          ) : null}
+          {canEditItem && !catalogMode ? (
+            <Tooltip title="Inventory settings">
+              <Button
+                type="text"
+                size="small"
+                icon={<EditOutlined />}
+                aria-label="Inventory settings"
+                onClick={() => navigate(`${stockBase}/${row.id}/edit`)}
+              />
+            </Tooltip>
+          ) : null}
         </Space>
       ),
     },
@@ -355,14 +448,16 @@ export default function InventoryList() {
   return (
     <AppLayout>
       <PageShell
-        title="Inventory"
+        title={catalogMode ? "Products" : "Inventory"}
         subtitle={
-          scopedToBranch && selectedBranch
-            ? `Branch stock · ${selectedBranch.name} (${selectedBranch.code})`
-            : "Catalog, pricing & stock across branches"
+          catalogMode
+            ? "Catalog of products. Add a product to Inventory only when you need to track stock."
+            : scopedToBranch && selectedBranch
+              ? `Branch stock · ${selectedBranch.name} (${selectedBranch.code})`
+              : "Stock for products added to Inventory"
         }
-        roleTag="Inventory"
-        backPath="/super-admin/home"
+        roleTag={catalogMode ? "Products" : "Inventory"}
+        backPath={homePath(pathname)}
         extra={
           <PageActionBar>
             {canAdjust && (
@@ -375,6 +470,14 @@ export default function InventoryList() {
             )}
             {canCreate && (
               <Button
+                icon={<UploadOutlined />}
+                onClick={() => setBulkOpen(true)}
+              >
+                Bulk upload
+              </Button>
+            )}
+            {canCreate && (
+              <Button
                 type="primary"
                 icon={<PlusOutlined />}
                 style={{
@@ -382,9 +485,9 @@ export default function InventoryList() {
                   borderColor: BRAND,
                   borderRadius: 8,
                 }}
-                onClick={() => navigate(`${base}/new`)}
+                onClick={() => navigate(`${catalogBase}/new`)}
               >
-                New Item
+                New Product
               </Button>
             )}
           </PageActionBar>
@@ -426,6 +529,7 @@ export default function InventoryList() {
                 setPage(1);
               }}
             />
+            {!catalogMode ? (
             <Select
               allowClear
               placeholder="Active"
@@ -440,6 +544,8 @@ export default function InventoryList() {
                 setPage(1);
               }}
             />
+            ) : null}
+            {!catalogMode ? (
             <Select
               allowClear
               placeholder="Stock"
@@ -455,9 +561,10 @@ export default function InventoryList() {
                 setPage(1);
               }}
             />
+            ) : null}
           </FilterBar>
 
-          {stockSummary && scopedToBranch ? (
+          {stockSummary && scopedToBranch && !catalogMode ? (
             <Row gutter={[12, 12]}>
               <Col xs={8}>
                 <Card size="small" styles={{ body: { padding: "12px 16px" } }}>
@@ -494,18 +601,32 @@ export default function InventoryList() {
             </Row>
           ) : null}
 
-          {membershipError ? (
+          {membershipError && !catalogMode ? (
             <PageEmpty
               title="No branch assigned"
               description="Contact an administrator to get branch access."
             />
           ) : emptyCatalog ? (
             <PageEmpty
-              title="No inventory items yet"
-              description="Create a catalog item, then add stock per branch. Serial numbers are optional."
-              actionLabel={canCreate ? "New Item" : undefined}
+              title={catalogMode ? "No products yet" : "No inventory items"}
+              description={
+                catalogMode
+                  ? "Create a catalog product. Add it to Inventory only when you need to track stock."
+                  : "Add a product to Inventory from Products, then manage stock here."
+              }
+              actionLabel={
+                catalogMode
+                  ? canCreate
+                    ? "New Product"
+                    : undefined
+                  : "Go to Products"
+              }
               onAction={
-                canCreate ? () => navigate(`${base}/new`) : undefined
+                catalogMode
+                  ? canCreate
+                    ? () => navigate(`${catalogBase}/new`)
+                    : undefined
+                  : () => navigate(catalogBase)
               }
             />
           ) : emptyFiltered ? (
@@ -546,6 +667,7 @@ export default function InventoryList() {
         itemName={adjustItem?.name}
         itemUnit={adjustItem?.unit}
         reorderLevel={adjustItem?.reorderLevel}
+        requireSerialNumbers={adjustItem?.requireSerialNumbers}
         fallbackQty={
           scopedToBranch ? (adjustItem?.branchQuantity ?? 0) : 0
         }
@@ -559,8 +681,48 @@ export default function InventoryList() {
         itemUnit={outState?.itemUnit || null}
         reorderLevel={outState?.reorderLevel}
         hasProductCategory={Boolean(outState?.hasProductCategory)}
+        requireSerialNumbers={outState?.requireSerialNumbers}
         fallbackQty={outState?.fallbackQty ?? 0}
       />
+
+      <AddToInventoryModal
+        open={Boolean(addToInvItem)}
+        productName={addToInvItem?.name}
+        loading={addingToInventory}
+        onCancel={() => setAddToInvItem(null)}
+        onConfirm={addToInventory}
+      />
+
+      {catalogMode ? (
+        <BulkImportModal
+          open={bulkOpen}
+          onClose={() => setBulkOpen(false)}
+          title="Bulk upload products"
+          templateUrl="/inventory/products/template"
+          uploadUrl="/inventory/products/upload"
+          templateFilename="product-bulk-template.xlsx"
+          entityLabel="products"
+          accent={BRAND}
+          requiredFields={["Product Name"]}
+          optionalFields={[
+            "SKU",
+            "HSN",
+            "UOM",
+            "Category",
+            "Selling Price",
+            "Purchase Price",
+            "Default GST %",
+            "Default Warranty (months)",
+            "Description",
+          ]}
+          tips={[
+            "Fill only tab 1_Fill_Products. Keep the blue header row.",
+            "Imported products stay in the catalog — Add to Inventory later for stock.",
+            "SKU must be unique when filled. Category must match an existing name.",
+          ]}
+          onSuccess={() => refetch()}
+        />
+      ) : null}
     </AppLayout>
   );
 }

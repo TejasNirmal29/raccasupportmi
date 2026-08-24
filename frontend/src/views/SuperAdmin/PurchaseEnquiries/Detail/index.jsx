@@ -154,7 +154,23 @@ export default function PurchaseEnquiryDetail() {
       render: (v, _, i) => (v ?? i) + 1,
     },
     { title: "Description", dataIndex: "description" },
-    { title: "SKU", dataIndex: "sku", width: 100, render: (v) => v || "—" },
+    {
+      title: "Product",
+      key: "product",
+      width: 160,
+      render: (_, row) =>
+        row.product
+          ? `${row.product.name}${row.product.sku ? ` (${row.product.sku})` : ""}`
+          : row.productId
+            ? "Linked"
+            : "—",
+    },
+    {
+      title: "SKU / HSN",
+      key: "skuHsn",
+      width: 120,
+      render: (_, row) => row.sku?.trim() || row.hsnSac?.trim() || "—",
+    },
     { title: "UOM", dataIndex: "uom", width: 80, render: (v) => v || "—" },
     { title: "Qty", dataIndex: "quantity", width: 80 },
     { title: "Notes", dataIndex: "notes", render: (v) => v || "—" },

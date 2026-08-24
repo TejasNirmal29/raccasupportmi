@@ -10,7 +10,12 @@ import type {
 } from "./interface.mts";
 
 export const purchaseEnquiryInclude = {
-  lineItems: { orderBy: { sortOrder: "asc" as const } },
+  lineItems: {
+    orderBy: { sortOrder: "asc" as const },
+    include: {
+      product: { select: { id: true, name: true, sku: true } },
+    },
+  },
   branch: { select: { id: true, name: true, code: true } },
   vendor: { select: { id: true, name: true, code: true } },
   convertedPurchaseOrder: { select: { id: true, poNo: true } },
@@ -33,9 +38,12 @@ function mapLine(
     sortOrder: row.sortOrder,
     description: row.description,
     sku: row.sku,
+    hsnSac: row.hsnSac,
     uom: row.uom,
     quantity: toNum(row.quantity),
     notes: row.notes,
+    productId: row.productId,
+    product: row.product ?? null,
   };
 }
 

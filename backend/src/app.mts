@@ -15,6 +15,10 @@ import {
   startQuotationExpireScheduler,
   stopQuotationExpireScheduler,
 } from "@/utils/quotation.scheduler.mts";
+import {
+  startAttendanceAutoClockOutScheduler,
+  stopAttendanceAutoClockOutScheduler,
+} from "@/utils/attendance.scheduler.mts";
 import { getDbStatus, shutdownDb } from "@/lib/prisma.mts";
 import { cleanupUploadOnError } from "@/middlewares/upload.mts";
 import { log } from "console";
@@ -148,6 +152,8 @@ const server = app.listen(PORT, () => {
     console.log("[scheduler] Escalation scheduler started.");
     startQuotationExpireScheduler();
     console.log("[scheduler] Quotation expire scheduler started.");
+    startAttendanceAutoClockOutScheduler();
+    console.log("[scheduler] Attendance auto clock-out started.");
   } catch (err) {
     console.error("[scheduler] FATAL — could not start:", err);
     process.exit(1);
@@ -198,6 +204,7 @@ async function handleGracefulShutdown(signal: string): Promise<void> {
     // Step 1 — Stop background jobs. No new escalation tasks can be queued.
     stopEscalationScheduler();
     stopQuotationExpireScheduler();
+    stopAttendanceAutoClockOutScheduler();
     console.log("[system] Scheduler stopped.");
 
     // Step 2 — Stop accepting new HTTP connections.

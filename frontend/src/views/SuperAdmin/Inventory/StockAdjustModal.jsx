@@ -12,7 +12,6 @@ import {
   Tag,
   Space,
   Spin,
-  Switch,
 } from "antd";
 import {
   PlusCircleOutlined,
@@ -84,11 +83,13 @@ export default function StockAdjustModal({
   itemUnit,
   reorderLevel,
   fallbackQty = 0,
+  /** From product master — when true, serial numbers are mandatory on add stock */
+  requireSerialNumbers = true,
 }) {
+  const requireSerials = requireSerialNumbers !== false;
   const { branches, createBranchId, selectedBranchId, canViewAll } = useBranch();
   const watchedBranchId = Form.useWatch("branchId", form);
   const watchedQty = Form.useWatch("quantity", form);
-  const requireSerials = Form.useWatch("requireSerials", form) ?? true;
   const watchedSerials = Form.useWatch("serialText", form);
 
   const selectedId = watchedBranchId || createBranchId || undefined;
@@ -162,13 +163,6 @@ export default function StockAdjustModal({
     }
   }, [open, requireSerials, form]);
 
-  useEffect(() => {
-    if (!open) return;
-    if (form.getFieldValue("requireSerials") === undefined) {
-      form.setFieldsValue({ requireSerials: true });
-    }
-  }, [open, form]);
-
   return (
     <Modal
       open={open}
@@ -207,32 +201,7 @@ export default function StockAdjustModal({
         />
       ) : null}
 
-      <Alert
-        type="info"
-        showIcon
-        style={{ marginBottom: 14 }}
-        message={requireSerials ? "Serial numbers are required" : "Quantity-only add"}
-        description={
-          requireSerials
-            ? "Enter serial numbers and quantity. Quantity must equal the serial count."
-            : "Serial numbers are optional. Stock will increase by quantity only (no serial rows are created)."
-        }
-      />
-
       <Form form={form} layout="vertical" style={{ marginTop: 4 }}>
-        <Form.Item
-          name="requireSerials"
-          label="Serial numbers required"
-          valuePropName="checked"
-          extra={
-            requireSerials
-              ? "You must enter exact quantity serial numbers."
-              : "Quantity-only add: stock increases by quantity without serial rows."
-          }
-        >
-          <Switch checkedChildren="Yes" unCheckedChildren="No" />
-        </Form.Item>
-
         <Form.Item
           name="branchId"
           label={

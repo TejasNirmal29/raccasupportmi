@@ -61,10 +61,28 @@ function resolveConfig(): { secret: string; expiresIn: string } {
 }
 
 function resolvePasswordResetConfig(): { secret: string; expiresIn: string } {
-  const secret =
-    process.env.PASSWORD_RESET_SECRET?.trim() || process.env.JWT_SECRET;
+  const dedicated = process.env.PASSWORD_RESET_SECRET?.trim();
+  const isProdLike =
+    process.env.NODE_ENV === "production" ||
+    process.env.APP_ENV === "staging" ||
+    process.env.APP_ENV === "production";
+
+  if (!dedicated) {
+    if (isProdLike) {
+      throw new Error(
+        "PASSWORD_RESET_SECRET must be set (do not reuse JWT_SECRET)",
+      );
+    }
+  }
+
+  const secret = dedicated || process.env.JWT_SECRET;
   if (!secret) {
     throw new Error("PASSWORD_RESET_SECRET or JWT_SECRET is not defined.");
+  }
+  if (!dedicated && process.env.JWT_SECRET) {
+    console.warn(
+      "[jwt] PASSWORD_RESET_SECRET unset — falling back to JWT_SECRET (dev only)",
+    );
   }
 
   const expiresIn = process.env.PASSWORD_RESET_EXPIRATION ?? "5m";
@@ -78,13 +96,33 @@ function resolvePasswordResetConfig(): { secret: string; expiresIn: string } {
 }
 
 function resolveMfaChallengeConfig(): { secret: string; expiresIn: string } {
+  const dedicated = process.env.MFA_CHALLENGE_SECRET?.trim();
+  const isProdLike =
+    process.env.NODE_ENV === "production" ||
+    process.env.APP_ENV === "staging" ||
+    process.env.APP_ENV === "production";
+
+  if (!dedicated) {
+    if (isProdLike) {
+      throw new Error(
+        "MFA_CHALLENGE_SECRET must be set (do not reuse JWT_SECRET)",
+      );
+    }
+  }
+
   const secret =
-    process.env.MFA_CHALLENGE_SECRET?.trim() ||
+    dedicated ||
     process.env.PASSWORD_RESET_SECRET?.trim() ||
     process.env.JWT_SECRET;
   if (!secret) {
-    throw new Error("JWT_SECRET is not defined for MFA challenge tokens.");
+    throw new Error("MFA_CHALLENGE_SECRET or JWT_SECRET is not defined.");
   }
+  if (!dedicated) {
+    console.warn(
+      "[jwt] MFA_CHALLENGE_SECRET unset — falling back (dev only)",
+    );
+  }
+
   const expiresIn = process.env.MFA_CHALLENGE_EXPIRATION ?? "5m";
   if (!/^\d+$/.test(expiresIn) && !/^\d+\s*(s|m|h|d|w|y)$/.test(expiresIn)) {
     throw new Error(

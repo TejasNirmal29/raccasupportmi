@@ -37,6 +37,8 @@ import {
 } from "@redux/api/purchaseEnquiryApi";
 import { useGetQuotationSettingsQuery } from "@redux/api/quotationApi";
 import VendorSelect from "../../PurchaseOrders/VendorSelect";
+import ProductLinePicker from "@components/ProductLinePicker";
+import { applyProductToEnquiryLine, SKU_HSN_LINE_MAX, lineSkuHsnBlank } from "@views/SuperAdmin/Inventory/productUtils";
 import {
   EMPTY_ENQUIRY_LINE,
   isEnquiryEditable,
@@ -111,8 +113,10 @@ export default function PurchaseEnquiryCreateEdit() {
       lineItems:
         enq.lineItems?.length > 0
           ? enq.lineItems.map((li) => ({
+              productId: li.productId ?? null,
               description: li.description,
               sku: li.sku,
+              hsnSac: lineSkuHsnBlank(li),
               uom: li.uom,
               quantity: Number(li.quantity),
               notes: li.notes,
@@ -376,64 +380,104 @@ export default function PurchaseEnquiryCreateEdit() {
               {(fields, { add, remove, move }) => (
                 <>
                   {fields.map((field, index) => (
-                    <Row
-                      gutter={8}
+                    <div
                       key={field.key}
-                      align="middle"
-                      style={{ marginBottom: 8 }}
+                      style={{
+                        marginBottom: 12,
+                        padding: 12,
+                        border: "1px solid #f0f0f0",
+                        borderRadius: 8,
+                        background: "#fafafa",
+                      }}
                     >
-                      <Col xs={24} md={8}>
-                        <Form.Item
-                          name={[field.name, "description"]}
-                          label={index === 0 ? "Description" : undefined}
-                          rules={[{ required: true, message: "Required" }]}
-                          style={{ marginBottom: 8 }}
+                      <Form.Item name={[field.name, "productId"]} hidden>
+                        <Input />
+                      </Form.Item>
+                      <Form.Item
+                        label={index === 0 ? "Product" : undefined}
+                        style={{ marginBottom: 8 }}
+                      >
+                        <ProductLinePicker
+                          fieldName={field.name}
+                          applyProduct={applyProductToEnquiryLine}
+                        />
+                      </Form.Item>
+                      <Form.Item
+                        name={[field.name, "description"]}
+                        label={index === 0 ? "Description" : undefined}
+                        rules={[{ required: true, message: "Required" }]}
+                        style={{ marginBottom: 8 }}
+                      >
+                        <Input placeholder="Item / part description" />
+                      </Form.Item>
+                      <Row gutter={[12, 8]} align="top">
+                        <Col xs={24} sm={12} md={8}>
+                          <Form.Item
+                            name={[field.name, "hsnSac"]}
+                            label={index === 0 ? "SKU / HSN" : undefined}
+                            rules={[
+                              {
+                                required: true,
+                                whitespace: true,
+                                message: "Enter SKU / HSN",
+                              },
+                              { max: SKU_HSN_LINE_MAX },
+                            ]}
+                            style={{ marginBottom: 0 }}
+                          >
+                            <Input
+                              placeholder="SKU / HSN"
+                              maxLength={SKU_HSN_LINE_MAX}
+                            />
+                          </Form.Item>
+                        </Col>
+                        <Col xs={12} sm={6} md={4}>
+                          <Form.Item
+                            name={[field.name, "uom"]}
+                            label={index === 0 ? "UOM" : undefined}
+                            rules={uomFieldRules({ max: 20 })}
+                            style={{ marginBottom: 0 }}
+                          >
+                            <UomSelect
+                              placeholder={defaultUom || DEFAULT_UOM}
+                            />
+                          </Form.Item>
+                        </Col>
+                        <Col xs={12} sm={6} md={4}>
+                          <Form.Item
+                            name={[field.name, "quantity"]}
+                            label={index === 0 ? "Qty" : undefined}
+                            rules={[{ required: true, message: "Required" }]}
+                            style={{ marginBottom: 0 }}
+                          >
+                            <InputNumber
+                              min={0.01}
+                              style={{ width: "100%" }}
+                            />
+                          </Form.Item>
+                        </Col>
+                        <Col xs={20} sm={18} md={6}>
+                          <Form.Item
+                            name={[field.name, "notes"]}
+                            label={index === 0 ? "Notes" : undefined}
+                            style={{ marginBottom: 0 }}
+                          >
+                            <Input placeholder="Line notes" />
+                          </Form.Item>
+                        </Col>
+                        <Col
+                          xs={4}
+                          sm={6}
+                          md={2}
+                          style={{
+                            display: "flex",
+                            alignItems: "flex-start",
+                            justifyContent: "flex-end",
+                            paddingTop: index === 0 ? 30 : 4,
+                          }}
                         >
-                          <Input placeholder="Item / part description" />
-                        </Form.Item>
-                      </Col>
-                      <Col xs={12} md={3}>
-                        <Form.Item
-                          name={[field.name, "sku"]}
-                          label={index === 0 ? "SKU" : undefined}
-                          style={{ marginBottom: 8 }}
-                        >
-                          <Input placeholder="SKU" />
-                        </Form.Item>
-                      </Col>
-                      <Col xs={12} md={4}>
-                        <Form.Item
-                          name={[field.name, "uom"]}
-                          label={index === 0 ? "UOM" : undefined}
-                          rules={uomFieldRules({ max: 20 })}
-                          style={{ marginBottom: 8 }}
-                        >
-                          <UomSelect placeholder={defaultUom || DEFAULT_UOM} />
-                        </Form.Item>
-                      </Col>
-                      <Col xs={12} md={3}>
-                        <Form.Item
-                          name={[field.name, "quantity"]}
-                          label={index === 0 ? "Qty" : undefined}
-                          rules={[{ required: true, message: "Required" }]}
-                          style={{ marginBottom: 8 }}
-                        >
-                          <InputNumber min={0.01} style={{ width: "100%" }} />
-                        </Form.Item>
-                      </Col>
-                      <Col xs={20} md={4}>
-                        <Form.Item
-                          name={[field.name, "notes"]}
-                          label={index === 0 ? "Notes" : undefined}
-                          style={{ marginBottom: 8 }}
-                        >
-                          <Input placeholder="Line notes" />
-                        </Form.Item>
-                      </Col>
-                      <Col xs={4} md={2}>
-                        <Space size={0}>
-                          {fields.length > 1 && (
-                            <>
+                          {fields.length > 1 ? (
+                            <Space size={0}>
                               <Button
                                 type="text"
                                 icon={<ArrowUpOutlined />}
@@ -455,11 +499,11 @@ export default function PurchaseEnquiryCreateEdit() {
                                 aria-label="Remove line"
                                 onClick={() => remove(field.name)}
                               />
-                            </>
-                          )}
-                        </Space>
-                      </Col>
-                    </Row>
+                            </Space>
+                          ) : null}
+                        </Col>
+                      </Row>
+                    </div>
                   ))}
                   <Button
                     type="dashed"

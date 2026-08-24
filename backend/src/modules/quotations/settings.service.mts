@@ -12,6 +12,11 @@ import {
   normalizeBankAccountsInput,
   resolveBankAccounts,
 } from "./from-signoff.mts";
+import {
+  DEFAULT_TERMS_PRESETS,
+  normalizeTermsPresets,
+  type TermsPresetKey,
+} from "./terms-presets.mts";
 
 export const DEFAULT_QUOTATION_TERMS = `Terms of Sale
 
@@ -100,6 +105,7 @@ export interface IQuotationSettings {
   signatureImagePath: string | null;
   stampImagePath: string | null;
   defaultTerms: string | null;
+  termsPresets: Record<TermsPresetKey, string>;
   defaultUom: string | null;
   defaultValidityDays: number;
   defaultWarranty: string | null;
@@ -143,9 +149,11 @@ function mapSettings(row: any): IQuotationSettings {
   return {
     ...row,
     bankAccounts,
-    defaultValidityDays: row.defaultValidityDays ?? 30,
+    defaultValidityDays: row.defaultValidityDays ?? 7,
     defaultUom: row.defaultUom ?? "No.",
     defaultCurrency: row.defaultCurrency ?? "INR",
+    defaultTerms: row.defaultTerms ?? DEFAULT_QUOTATION_TERMS,
+    termsPresets: normalizeTermsPresets(row.termsPresets),
     defaultGstRate: dec(row.defaultGstRate),
     gstEnabled: row.gstEnabled ?? true,
     reverseCharge: row.reverseCharge ?? false,
@@ -169,9 +177,10 @@ class QuotationSettingsService {
       data: {
         id: "default",
         defaultUom: "No.",
-        defaultValidityDays: 30,
+        defaultValidityDays: 7,
         defaultCurrency: "INR",
         defaultTerms: DEFAULT_QUOTATION_TERMS,
+        termsPresets: DEFAULT_TERMS_PRESETS,
         introText: DEFAULT_INTRO,
         closingText: DEFAULT_CLOSING,
         companyGstState: process.env.COMPANY_GST_STATE?.trim() || null,
@@ -185,7 +194,7 @@ class QuotationSettingsService {
   async update(
     dto: UpdateQuotationSettingsDtoType,
   ): Promise<IQuotationSettings> {
-    await this.getOrCreate();
+    const current = await this.getOrCreate();
 
     const data: Record<string, unknown> = { ...dto };
     if (dto.companyGstState !== undefined) {
@@ -196,6 +205,20 @@ class QuotationSettingsService {
     }
     if (dto.defaultUom !== undefined) {
       data.defaultUom = dto.defaultUom ?? "No.";
+    }
+    if (dto.termsPresets !== undefined) {
+      if (dto.termsPresets === null) {
+        data.termsPresets = DEFAULT_TERMS_PRESETS;
+      } else {
+        data.termsPresets = normalizeTermsPresets({
+          ...current.termsPresets,
+          ...Object.fromEntries(
+            Object.entries(dto.termsPresets).filter(
+              ([, v]) => typeof v === "string" && v.trim(),
+            ),
+          ),
+        });
+      }
     }
     if (dto.pdfTemplate === null) delete data.pdfTemplate;
     if (dto.excelTemplate === null) delete data.excelTemplate;

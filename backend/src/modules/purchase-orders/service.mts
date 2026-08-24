@@ -51,9 +51,9 @@ import {
   purchaseOrderPdfFilename,
 } from "./pdf/generatePurchaseOrderPDF.mts";
 import { settingsToOrgRecord } from "../quotations/quotation-letter-common.mts";
-import { lineSkuHsn } from "../quotations/line-item-codes.mts";
 import { resolveCompanyStateFromGstCode } from "../quotations/gst-state-codes.mts";
 import inventoryRepository from "../inventory/repository.mts";
+import { validateAndApplyProductSnapshots } from "../inventory/product-validate.mts";
 
 interface PoLineInput {
   sortOrder?: number;
@@ -66,6 +66,7 @@ interface PoLineInput {
   unitPrice: number;
   discountPercent?: number;
   gstRate?: number;
+  productId?: string | null;
 }
 
 function computePoTotals(
@@ -88,6 +89,7 @@ function computePoTotals(
       unitPrice: item.unitPrice,
       discountPercent: item.discountPercent ?? 0,
       gstRate: item.gstRate ?? 0,
+      productId: item.productId ?? null,
     })),
     {
       companyGstState: options.companyGstState,
@@ -175,9 +177,12 @@ async function deliveryAddressFromBranch(
   );
 }
 
-const lineItemCreateData = (line: QuotationTotals["lineItems"][number]) => ({
+const lineItemCreateData = (
+  line: QuotationTotals["lineItems"][number] & { productId?: string | null },
+) => ({
   sortOrder: line.sortOrder,
   lineType: (line.lineType ?? "PRODUCT") as "PRODUCT" | "CONFIG",
+  productId: line.productId ?? null,
   description: line.description,
   sku: line.sku ?? null,
   uom: line.uom ?? null,
@@ -248,7 +253,12 @@ class PurchaseOrderService {
     const placeOfSupply =
       dto.placeOfSupply ?? extractGstStateCode(vendor.gstNumber) ?? undefined;
 
-    const totals = computePoTotals(dto.lineItems, {
+    const lineItems = await validateAndApplyProductSnapshots(
+      dto.lineItems,
+      "po",
+    );
+
+    const totals = computePoTotals(lineItems, {
       companyGstState,
       vendorGstNumber: vendor.gstNumber,
       placeOfSupply,
@@ -328,7 +338,11 @@ class PurchaseOrderService {
 
     let totalsUpdate: QuotationTotals | null = null;
     if (dto.lineItems?.length) {
-      totalsUpdate = computePoTotals(dto.lineItems, {
+      const lineItems = await validateAndApplyProductSnapshots(
+        dto.lineItems,
+        "po",
+      );
+      totalsUpdate = computePoTotals(lineItems, {
         companyGstState,
         vendorGstNumber: vendor.gstNumber,
         placeOfSupply,
@@ -338,6 +352,7 @@ class PurchaseOrderService {
         existing.lineItems.map((l) => ({
           sortOrder: l.sortOrder,
           lineType: l.lineType,
+          productId: l.productId,
           description: l.description,
           sku: l.sku,
           uom: l.uom,
@@ -620,10 +635,11 @@ class PurchaseOrderService {
       productLines.map((l) => ({
         sortOrder: l.sortOrder,
         lineType: "PRODUCT" as const,
+        productId: l.productId,
         description: l.description,
         sku: l.sku?.trim() || null,
         uom: l.uom,
-        hsnSac: lineSkuHsn(l),
+        hsnSac: l.hsnSac?.trim() || null,
         quantity: Number(l.quantity),
         unitPrice: Number(l.unitPrice),
         discountPercent: Number(l.discountPercent),
@@ -848,7 +864,7 @@ class PurchaseOrderService {
     purchaseOrder: IPurchaseOrder;
     received: Array<{
       sku: string;
-      inventoryItemId: string;
+      productId: string;
       quantity: number;
       balanceAfter: number;
     }>;
@@ -889,42 +905,54 @@ class PurchaseOrderService {
       );
     }
 
-    type ReceiveLine = { sku: string; quantity: number };
+    type ReceiveLine = {
+      quantity: number;
+      productId?: string | null;
+      sku?: string | null;
+    };
     const toReceive: ReceiveLine[] = [];
 
     if (dto.lines?.length) {
       for (const line of dto.lines) {
+        let productId: string | null = null;
         let sku = line.sku?.trim() || null;
-        if (!sku && line.lineItemId) {
+        if (line.lineItemId) {
           const poLine = existing.lineItems.find((l) => l.id === line.lineItemId);
-          sku = poLine?.sku?.trim() || poLine?.hsnSac?.trim() || null;
+          productId = poLine?.productId ?? null;
+          if (!sku) {
+            sku = poLine?.sku?.trim() || poLine?.hsnSac?.trim() || null;
+          }
         }
-        if (!sku) {
+        if (!productId && !sku) {
           throw new AppError(
-            "Each receive line needs a sku (or a lineItemId with sku / HSN)",
+            "Each receive line needs a product link or SKU (or a lineItemId with product/SKU)",
             400,
           );
         }
-        toReceive.push({ sku, quantity: line.quantity });
+        toReceive.push({ productId, sku, quantity: line.quantity });
       }
     } else {
       for (const line of existing.lineItems) {
-        const sku = line.sku?.trim() || line.hsnSac?.trim();
-        if (!sku) continue;
-        toReceive.push({ sku, quantity: line.quantity });
+        const sku = line.sku?.trim() || line.hsnSac?.trim() || null;
+        if (!line.productId && !sku) continue;
+        toReceive.push({
+          productId: line.productId,
+          sku,
+          quantity: line.quantity,
+        });
       }
     }
 
     if (!toReceive.length) {
       throw new AppError(
-        "No receivable lines with SKU (or HSN matching inventory SKU) found on this purchase order",
+        "No receivable lines with a linked product or SKU found on this purchase order",
         400,
       );
     }
 
     const received: Array<{
       sku: string;
-      inventoryItemId: string;
+      productId: string;
       quantity: number;
       balanceAfter: number;
     }> = [];
@@ -954,14 +982,46 @@ class PurchaseOrderService {
       }
 
       for (const line of toReceive) {
-        const item = await tx.inventoryItem.findFirst({
-          where: { sku: line.sku, deletedAt: null },
-          select: { id: true, sku: true },
-        });
+        let item: {
+          id: string;
+          sku: string;
+          trackInventory: boolean;
+        } | null = null;
+
+        if (line.productId) {
+          item = await tx.product.findFirst({
+            where: { id: line.productId, deletedAt: null, isActive: true },
+            select: { id: true, sku: true, trackInventory: true },
+          });
+          if (item && !item.trackInventory) {
+            skipped.push({
+              sku: item.sku,
+              reason: "Product does not track inventory",
+            });
+            continue;
+          }
+        }
+
+        if (!item && line.sku) {
+          item = await tx.product.findFirst({
+            where: { sku: line.sku, deletedAt: null },
+            select: { id: true, sku: true, trackInventory: true },
+          });
+          if (item && !item.trackInventory) {
+            skipped.push({
+              sku: item.sku,
+              reason: "Product does not track inventory",
+            });
+            continue;
+          }
+        }
+
         if (!item) {
           skipped.push({
-            sku: line.sku,
-            reason: "No inventory item matched this SKU",
+            sku: line.sku ?? null,
+            reason: line.productId
+              ? "Linked product not found"
+              : "No inventory item matched this SKU",
           });
           continue;
         }
@@ -975,7 +1035,7 @@ class PurchaseOrderService {
         const balanceAfter = Number(stock.quantity);
         await inventoryRepository.createMovement(
           {
-            inventoryItemId: item.id,
+            productId: item.id,
             branchId: existing.branchId,
             type: InventoryMovementType.PO_RECEIVE,
             quantity: line.quantity,
@@ -989,7 +1049,7 @@ class PurchaseOrderService {
         );
         received.push({
           sku: item.sku,
-          inventoryItemId: item.id,
+          productId: item.id,
           quantity: line.quantity,
           balanceAfter,
         });

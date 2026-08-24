@@ -96,7 +96,11 @@ export default function ClaimProgress({ expense, brand = "#1a3a70" }) {
           message={flags.showPayClose ? "Ready for payment" : "Awaiting payment"}
           description={
             flags.showPayClose
-              ? "Use Pay / Close above to enter the bank tracking ID and mark this claim Paid."
+              ? `Use Pay / Close above to enter the bank tracking ID and mark this claim Paid${
+                  expense.approvedAmount != null
+                    ? ` (approved ₹${Number(expense.approvedAmount).toLocaleString("en-IN")})`
+                    : ""
+                }.`
               : assigneeDisplayName(expense)
                 ? `Waiting for ${assigneeDisplayName(expense)} to record payment (System Admin can still Pay / Close or re-assign).`
                 : "System Admin or Accounts will record payment."
@@ -139,6 +143,11 @@ export default function ClaimProgress({ expense, brand = "#1a3a70" }) {
                 <Descriptions.Item label="Transaction tracking ID">
                   {expense.paymentRef || "—"}
                 </Descriptions.Item>
+                {expense.approvedAmount != null ? (
+                  <Descriptions.Item label="Approved amount">
+                    {`₹${Number(expense.approvedAmount).toLocaleString("en-IN")}`}
+                  </Descriptions.Item>
+                ) : null}
                 <Descriptions.Item label="Paid amount">
                   {expense.paidAmount != null
                     ? `₹${Number(expense.paidAmount).toLocaleString("en-IN")}`

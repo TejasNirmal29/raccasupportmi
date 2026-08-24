@@ -1,4 +1,5 @@
-// src/redux/api/inventoryApi.js
+// Product catalog CRUD lives under /inventory (same REST paths).
+// Stock add/out and serials are inventory operations on a product.
 import { baseApi } from "@redux/api/baseApi";
 
 export const inventoryApi = baseApi.injectEndpoints({
@@ -27,6 +28,14 @@ export const inventoryApi = baseApi.injectEndpoints({
       providesTags: (result, error, arg) => [
         { type: "InventoryItems", id: arg?.id },
       ],
+    }),
+
+    searchInventoryItems: builder.query({
+      query: (params) => ({
+        url: "/inventory/products/search",
+        method: "GET",
+        params,
+      }),
     }),
 
     lookupInventoryBySerial: builder.query({
@@ -183,6 +192,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 
 export const {
   useListInventoryItemsQuery,
+  useSearchInventoryItemsQuery,
   useGetInventoryItemQuery,
   useLazyLookupInventoryBySerialQuery,
   useSearchInventorySerialsQuery,

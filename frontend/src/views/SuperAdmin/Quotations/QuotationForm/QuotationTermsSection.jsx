@@ -1,19 +1,65 @@
-import React from "react";
-import { Form, Input, Alert, Collapse, Typography } from "antd";
+import React, { useEffect, useRef } from "react";
+import { Form, Input, Alert, Radio, Typography, Modal } from "antd";
 import { SettingOutlined } from "@ant-design/icons";
 import { Link } from "react-router-dom";
 import useQuotationBasePath from "@hooks/useQuotationBasePath";
+import {
+  TERMS_CATEGORY_OPTIONS,
+  resolveTermsForCategory,
+} from "../quotationUtils";
 
-const { Link: TextLink } = Typography;
+const { Link: TextLink, Text } = Typography;
 
-export default function QuotationTermsSection({
-  form,
-  settingsNote,
-  noteOverrideOpen,
-  setNoteOverrideOpen,
-}) {
+export default function QuotationTermsSection({ form, settings }) {
   const base = useQuotationBasePath();
   const settingsPath = `${base}/settings`;
+  const seededFromCategoryRef = useRef(null);
+  const categoryRef = useRef(form.getFieldValue("termsCategory") || "GENERAL");
+  const watchedTerms = Form.useWatch("terms", form);
+  const watchedCategory = Form.useWatch("termsCategory", form);
+
+  useEffect(() => {
+    if (watchedCategory) categoryRef.current = watchedCategory;
+  }, [watchedCategory]);
+
+  useEffect(() => {
+    if (watchedTerms != null && seededFromCategoryRef.current == null) {
+      seededFromCategoryRef.current = watchedTerms;
+    }
+  }, [watchedTerms]);
+
+  const applyCategory = (category) => {
+    const nextText = resolveTermsForCategory(category, settings);
+    form.setFieldsValue({
+      termsCategory: category,
+      terms: nextText,
+    });
+    seededFromCategoryRef.current = nextText;
+    categoryRef.current = category;
+  };
+
+  const handleCategoryChange = (e) => {
+    const next = e.target.value;
+    const prev = categoryRef.current || "GENERAL";
+    const currentTerms = form.getFieldValue("terms")?.trim() || "";
+    const seeded = seededFromCategoryRef.current?.trim() || "";
+    const hasEdits = Boolean(currentTerms) && currentTerms !== seeded;
+
+    if (!hasEdits) {
+      applyCategory(next);
+      return;
+    }
+
+    form.setFieldValue("termsCategory", prev);
+    Modal.confirm({
+      title: "Replace terms?",
+      content:
+        "You edited the terms on this quote. Selecting another category will replace the text with that preset.",
+      okText: "Replace",
+      cancelText: "Keep current",
+      onOk: () => applyCategory(next),
+    });
+  };
 
   return (
     <>
@@ -35,47 +81,56 @@ export default function QuotationTermsSection({
         type="info"
         showIcon
         icon={<SettingOutlined />}
-        style={{ marginBottom: noteOverrideOpen ? 12 : 0 }}
-        message="Terms use your quotation template"
+        style={{ marginBottom: 16 }}
+        message="Choose a terms preset, then edit for this quote"
         description={
           <span>
-            Configure under{" "}
-            <Link to={settingsPath}>Quotations → Settings</Link>.
-            {!settingsNote && (
+            Manage preset text under{" "}
+            <Link to={settingsPath}>Quotations → Settings</Link>
+            {!settings?.defaultTerms?.trim() ? (
               <>
-                {" "}
-                <TextLink href={settingsPath}>Add terms</TextLink>{" "}
-                before exporting.
+                .{" "}
+                <TextLink href={settingsPath}>Add General terms</TextLink> if
+                needed.
               </>
+            ) : (
+              "."
             )}
           </span>
         }
       />
 
-      <Collapse
-        ghost
-        activeKey={noteOverrideOpen ? ["note"] : []}
-        onChange={(keys) => {
-          const open = keys.includes("note");
-          setNoteOverrideOpen(open);
-          if (!open) form.setFieldValue("terms", undefined);
-        }}
-        items={[
-          {
-            key: "note",
-            label: "Override terms for this quote only (optional)",
-            children: (
-              <Form.Item
-                name="terms"
-                label="Custom terms"
-                rules={[{ max: 12000, message: "Max 12000 characters" }]}
-              >
-                <Input.TextArea rows={8} maxLength={12000} showCount />
-              </Form.Item>
-            ),
-          },
-        ]}
-      />
+      <Form.Item
+        name="termsCategory"
+        label="Terms category"
+        rules={[{ required: true, message: "Select a category" }]}
+        style={{ marginBottom: 12 }}
+      >
+        <Radio.Group
+          optionType="button"
+          buttonStyle="solid"
+          options={TERMS_CATEGORY_OPTIONS}
+          onChange={handleCategoryChange}
+        />
+      </Form.Item>
+
+      <Form.Item
+        name="terms"
+        label="Terms & Conditions"
+        extra="Editable for this quote only. Changing category can refill from the preset."
+        rules={[{ max: 12000, message: "Max 12000 characters" }]}
+      >
+        <Input.TextArea
+          rows={10}
+          maxLength={12000}
+          showCount
+          placeholder="Select a category to load terms, or type custom terms"
+        />
+      </Form.Item>
+
+      <Text type="secondary" style={{ fontSize: 12, display: "block" }}>
+        PDF uses the text saved on this quote. Presets are templates only.
+      </Text>
     </>
   );
 }

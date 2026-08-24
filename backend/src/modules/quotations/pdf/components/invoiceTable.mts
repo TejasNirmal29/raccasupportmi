@@ -109,7 +109,7 @@ function buildCols(
   options?: InvoiceTableOptions,
 ): TableCol[] {
   const headers = getInvoiceTableHeaders(gstEnabled).map((text) =>
-    text === "SKU/HSN" && options?.hsnHeader ? options.hsnHeader : text,
+    text === "SKU / HSN" && options?.hsnHeader ? options.hsnHeader : text,
   );
   const ratios = gstEnabled
     ? INVOICE_TABLE_COL_RATIO_GST

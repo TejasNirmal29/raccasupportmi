@@ -26,10 +26,12 @@ import {
   EyeOutlined,
   FieldTimeOutlined,
   SearchOutlined,
+  SettingOutlined,
   TeamOutlined,
   UploadOutlined,
   UserOutlined,
 } from "@ant-design/icons";
+import { useNavigate } from "react-router-dom";
 import { useDebounce } from "use-debounce";
 import dayjs from "dayjs";
 
@@ -145,6 +147,7 @@ function SummaryCard({ icon, label, value, color = BRAND, sub }) {
 
 export default function AttendanceList() {
   const notify = useNotifier();
+  const navigate = useNavigate();
   const { can } = useModulePermission();
   const canEdit = can(MODULE.ATTENDANCE, "edit");
   const { branchQueryParam, hydrated, membershipError } = useBranch();
@@ -450,6 +453,12 @@ export default function AttendanceList() {
                 technicianId,
               }}
             />
+            <Button
+              icon={<SettingOutlined />}
+              onClick={() => navigate("/super-admin/attendance/settings")}
+            >
+              Settings
+            </Button>
             {canEdit ? (
               <Button
                 icon={<UploadOutlined />}
@@ -576,7 +585,7 @@ export default function AttendanceList() {
                   value={summary.uniqueTechnicians ?? 0}
                   sub={
                     summary.totalHours != null
-                      ? `${Number(summary.totalHours).toFixed(1)} hrs logged`
+                      ? `${Number(summary.totalHours).toFixed(2)} hrs logged`
                       : undefined
                   }
                   color="#7c3aed"

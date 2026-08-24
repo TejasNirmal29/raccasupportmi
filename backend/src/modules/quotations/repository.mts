@@ -30,7 +30,12 @@ const quotationInclude = {
   branch: {
     select: { id: true, name: true, code: true },
   },
-  lineItems: { orderBy: { sortOrder: "asc" as const } },
+  lineItems: {
+    orderBy: { sortOrder: "asc" as const },
+    include: {
+      product: { select: { id: true, name: true, sku: true } },
+    },
+  },
   statusHistory: { orderBy: { createdAt: "asc" as const } },
   comments: { orderBy: { createdAt: "asc" as const } },
   attachments: { orderBy: { createdAt: "desc" as const } },
@@ -129,7 +134,27 @@ class QuotationRepository {
             OR: [
               { companyName: { contains: q, mode: "insensitive" } },
               { customerId: { contains: q, mode: "insensitive" } },
+              { pocName: { contains: q, mode: "insensitive" } },
             ],
+          },
+        },
+        {
+          lineItems: {
+            some: {
+              OR: [
+                { description: { contains: q, mode: "insensitive" } },
+                { sku: { contains: q, mode: "insensitive" } },
+                { hsnSac: { contains: q, mode: "insensitive" } },
+                {
+                  product: {
+                    OR: [
+                      { name: { contains: q, mode: "insensitive" } },
+                      { sku: { contains: q, mode: "insensitive" } },
+                    ],
+                  },
+                },
+              ],
+            },
           },
         },
       ];

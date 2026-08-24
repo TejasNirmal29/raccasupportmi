@@ -20,7 +20,12 @@ import type {
   WarrantyListQueryDtoType,
 } from "./dto.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
-import { assertActorCanAccessCustomer } from "@/lib/branch-scope.mts";
+import {
+  assertActorCanAccessCustomer,
+  assertUserCanAccessBranch,
+  resolveHomeBranchFilter,
+} from "@/lib/branch-scope.mts";
+import inventoryService from "../inventory/service.mts";
 
 function computeExpiresAt(start: Date, years: number, months: number): Date {
   const d = new Date(start);
@@ -36,16 +41,35 @@ class WarrantyService {
     return w;
   }
 
-  async getAll(
-    q: WarrantyListQueryDtoType,
-    _actor: JWTPayload,
-  ): Promise<PaginatedWarranties> {
-    const { branchId: _ignored, ...rest } = q;
-    return warrantyRepository.findAll(rest);
+  private async ensureAccessible(
+    id: string,
+    actor: JWTPayload,
+  ): Promise<IWarranty> {
+    const w = await this.ensureExists(id);
+    const homeBranchId = w.customer?.homeBranchId;
+    if (!homeBranchId) {
+      throw new AppError("Warranty customer has no home branch", 403);
+    }
+    await assertUserCanAccessBranch(actor, homeBranchId);
+    return w;
   }
 
-  async getById(id: string, _actor: JWTPayload): Promise<IWarranty> {
-    return this.ensureExists(id);
+  async getAll(
+    q: WarrantyListQueryDtoType,
+    actor: JWTPayload,
+  ): Promise<PaginatedWarranties> {
+    const { branchId, ...rest } = q;
+    const homeBranchFilter = await resolveHomeBranchFilter(actor, branchId);
+    return warrantyRepository.findAll({
+      ...rest,
+      ...(Object.keys(homeBranchFilter).length > 0
+        ? { homeBranchFilter }
+        : {}),
+    });
+  }
+
+  async getById(id: string, actor: JWTPayload): Promise<IWarranty> {
+    return this.ensureAccessible(id, actor);
   }
 
   async lookup(
@@ -123,6 +147,16 @@ class WarrantyService {
       dto.periodMonths,
     );
 
+    let productCategoryId = dto.productCategoryId;
+    let productId: string | null = dto.productId ?? null;
+    if (dto.productId) {
+      const product = await inventoryService.ensureActiveProduct(dto.productId);
+      productId = product.id;
+      if (product.productCategoryId) {
+        productCategoryId = product.productCategoryId;
+      }
+    }
+
     const warranty = await prisma.$transaction(async (tx) => {
       const c = await tx.idCounter.upsert({
         where: { prefix: "WTY" },
@@ -136,7 +170,8 @@ class WarrantyService {
         data: {
           warrantyNo,
           customerId: dto.customerId,
-          productCategoryId: dto.productCategoryId,
+          productCategoryId,
+          productId,
           serialNumber: dto.serialNumber,
           description: dto.description,
           startDate: dto.startDate,
@@ -180,12 +215,29 @@ class WarrantyService {
     actorType: ActorType,
     ip?: string,
   ): Promise<IWarranty> {
-    const existing = await this.ensureExists(id);
+    const existing = await this.ensureAccessible(id, actor);
 
     const startDate = dto.startDate ?? existing.startDate;
     const years = dto.periodYears ?? existing.periodYears;
     const months = dto.periodMonths ?? existing.periodMonths;
     const expiresAt = computeExpiresAt(startDate, years, months);
+
+    let productId = existing.productId;
+    let productCategoryId = existing.productCategoryId;
+    if (dto.productId !== undefined) {
+      if (dto.productId) {
+        const product = await inventoryService.ensureActiveProduct(dto.productId);
+        productId = product.id;
+        if (product.productCategoryId) {
+          productCategoryId = product.productCategoryId;
+        }
+      } else {
+        productId = null;
+      }
+    }
+    if (dto.productCategoryId) {
+      productCategoryId = dto.productCategoryId;
+    }
 
     // Delete old invoice if a new one is uploaded
     if (dto.invoiceUrl && existing.invoiceUrl) {
@@ -193,8 +245,14 @@ class WarrantyService {
     }
 
     const updated = await warrantyRepository.update(id, {
-      ...dto,
+      description: dto.description,
+      startDate: dto.startDate,
+      periodYears: dto.periodYears,
+      periodMonths: dto.periodMonths,
+      status: dto.status,
       expiresAt,
+      productId,
+      productCategoryId,
       ...(dto.invoiceUrl !== undefined && { invoiceUrl: dto.invoiceUrl }),
     });
 
@@ -220,7 +278,7 @@ class WarrantyService {
     actorType: ActorType,
     ip?: string,
   ): Promise<void> {
-    const existing = await this.ensureExists(id);
+    const existing = await this.ensureAccessible(id, actor);
 
     const linked = await warrantyRepository.countLinkedTickets(id);
     if (linked > 0)
@@ -256,7 +314,7 @@ class WarrantyService {
     ticketLimit: number,
     actor: JWTPayload,
   ): Promise<{ warranty: IWarranty; tickets: any }> {
-    const warranty = await this.ensureExists(id);
+    const warranty = await this.ensureAccessible(id, actor);
     const tickets = await warrantyRepository.findLinkedTickets(
       id,
       ticketPage,
@@ -268,14 +326,18 @@ class WarrantyService {
   // ─── Export all warranties ───────────────────────────────────────────────────
   async exportAllWarranties(
     filters: Omit<WarrantyListQueryDtoType, "page" | "limit"> | undefined,
-    _actor: JWTPayload,
+    actor: JWTPayload,
   ): Promise<IWarranty[]> {
-    const { branchId: _ignored, ...rest } = filters ?? {};
+    const { branchId, ...rest } = filters ?? {};
+    const homeBranchFilter = await resolveHomeBranchFilter(actor, branchId);
     return warrantyRepository
       .findAll({
         page: 1,
         limit: 999999,
         ...rest,
+        ...(Object.keys(homeBranchFilter).length > 0
+          ? { homeBranchFilter }
+          : {}),
       })
       .then((result) => result.data);
   }

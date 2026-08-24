@@ -12,6 +12,7 @@ export interface QuotationLineItemInput {
   gstRate: number;
   warrantyMonths?: number | null;
   warrantyNotes?: string | null;
+  productId?: string | null;
 }
 
 export interface ComputedLineItem extends QuotationLineItemInput {

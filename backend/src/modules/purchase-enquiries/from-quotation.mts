@@ -8,7 +8,6 @@ import type { Prisma } from "@prisma/client.ts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import AuditService from "@/utils/audit.service.mts";
 import { generateEnquiryNo } from "@/utils/generateEntityNo.mts";
-import { lineSkuHsn } from "../quotations/line-item-codes.mts";
 
 type Tx = Prisma.TransactionClient;
 
@@ -76,8 +75,10 @@ export async function createDraftEnquiryFromQuotationInTx(
       lineItems: {
         create: productLines.map((line, idx) => ({
           sortOrder: line.sortOrder ?? idx,
+          productId: line.productId,
           description: line.description,
-          sku: lineSkuHsn(line),
+          sku: line.sku?.trim() || null,
+          hsnSac: line.hsnSac?.trim() || null,
           uom: line.uom,
           quantity: line.quantity,
           notes: null,

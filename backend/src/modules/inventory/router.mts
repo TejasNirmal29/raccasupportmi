@@ -10,6 +10,7 @@ import authMiddleware, {
 } from "@/middlewares/authMiddleware.mts";
 import { validate } from "@/lib/validator.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
+import { spreadsheetUploadMiddleware } from "@/middlewares/upload.mts";
 import {
   AddInventorySerialsDto,
   CreateInventoryItemDto,
@@ -19,6 +20,7 @@ import {
   InventorySerialListQueryDto,
   InventorySerialLookupQueryDto,
   InventorySerialSearchQueryDto,
+  InventoryProductSearchQueryDto,
   SerialIdParamDto,
   StockAddDto,
   StockAdjustDto,
@@ -50,6 +52,30 @@ router.post(
   requireModulePermission(AppModule.INVENTORY, "edit"),
   validate(StockOutDto),
   asyncHandler(controller.stockOut),
+);
+
+// NOTE: path must not be bare "/search" — Express 5 can treat that segment
+// oddly vs "/:id". Keep this above "/:id".
+router.get(
+  "/products/search",
+  requireModulePermission(AppModule.INVENTORY, "view"),
+  validate(InventoryProductSearchQueryDto, "query"),
+  asyncHandler(controller.searchProducts),
+);
+
+router.get(
+  "/products/template",
+  requireRole("SUPER_ADMIN"),
+  requireModulePermission(AppModule.INVENTORY, "create"),
+  asyncHandler(controller.downloadProductTemplate),
+);
+
+router.post(
+  "/products/upload",
+  requireRole("SUPER_ADMIN"),
+  requireModulePermission(AppModule.INVENTORY, "create"),
+  spreadsheetUploadMiddleware(),
+  asyncHandler(controller.uploadProductsSheet),
 );
 
 router.get(
@@ -93,7 +119,7 @@ router.patch(
 
 router.delete(
   "/:id/serials/:serialId",
-  requireModulePermission(AppModule.INVENTORY, "view"),
+  requireModulePermission(AppModule.INVENTORY, "edit"),
   validate(SerialIdParamDto, "params"),
   asyncHandler(controller.deleteSerial),
 );

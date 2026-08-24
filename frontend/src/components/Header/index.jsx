@@ -18,7 +18,7 @@ import {
 } from "@ant-design/icons";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { NAV_CONFIG, isBranchScopedPath } from "@components/NavigationConfig";
+import { NAV_CONFIG, isBranchScopedPath, isNavItemVisible } from "@components/NavigationConfig";
 import Logo from "@components/Logo";
 import useModulePermission from "@hooks/useModulePermission";
 import BranchSwitcher from "@components/BranchSwitcher";
@@ -46,17 +46,8 @@ const AppHeader = () => {
     : "technician";
   const config = NAV_CONFIG[role];
   const drawerItems = (config?.items || []).filter((item) => {
-    if (item.key === "end-of-day" || item.alwaysShow) return true;
-    if (item.systemAdminOnly && !isSystemAdmin) return false;
-    if (item.modulesAny?.length) {
-      return item.modulesAny.some((entry) =>
-        can(entry.module, entry.action || "view"),
-      );
-    }
-    if (item.module && !can(item.module, item.moduleAction || "view")) {
-      return false;
-    }
-    return true;
+    if (item.key === "end-of-day") return true;
+    return isNavItemVisible(item, { can, isSystemAdmin });
   });
   const displayRole = config?.label || "Portal";
   const displayName = user?.name || "User";

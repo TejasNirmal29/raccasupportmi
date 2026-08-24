@@ -9,7 +9,7 @@
 //   enum InventorySerialStatus { IN_STOCK SOLD RETIRED }
 //   enum InventoryMovementType { ADD SUBTRACT SALE ADJUST }
 //
-//   model InventoryItem {
+//   model Product {
 //     id                String    @id @default(cuid())
 //     sku               String    @unique
 //     name              String
@@ -31,20 +31,20 @@
 //   }
 //
 //   model InventoryBranchStock {
-//     id              String        @id @default(cuid())
-//     inventoryItemId String
-//     inventoryItem   InventoryItem @relation(fields: [inventoryItemId], references: [id], onDelete: Cascade)
-//     branchId        String
-//     branch          Branch        @relation(fields: [branchId], references: [id], onDelete: Cascade)
-//     quantity        Decimal       @default(0) @db.Decimal(12, 2)
-//     updatedAt       DateTime      @updatedAt
-//     @@unique([inventoryItemId, branchId])
+//     id        String  @id @default(cuid())
+//     productId String
+//     product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+//     branchId  String
+//     branch    Branch  @relation(fields: [branchId], references: [id], onDelete: Cascade)
+//     quantity  Decimal @default(0) @db.Decimal(12, 2)
+//     updatedAt DateTime @updatedAt
+//     @@unique([productId, branchId])
 //   }
 //
 //   model InventoryMovement {
 //     id              String                @id @default(cuid())
-//     inventoryItemId String
-//     inventoryItem   InventoryItem         @relation(fields: [inventoryItemId], references: [id], onDelete: Cascade)
+//     productId       String
+//     product         Product               @relation(fields: [productId], references: [id], onDelete: Cascade)
 //     branchId        String
 //     branch          Branch                @relation(fields: [branchId], references: [id], onDelete: Restrict)
 //     type            InventoryMovementType
@@ -57,8 +57,8 @@
 //
 //   model InventoryItemSerial {
 //     id              String                @id @default(cuid())
-//     inventoryItemId String
-//     inventoryItem   InventoryItem         @relation(fields: [inventoryItemId], references: [id], onDelete: Cascade)
+//     productId       String
+//     product         Product               @relation(fields: [productId], references: [id], onDelete: Cascade)
 //     branchId        String?
 //     branch          Branch?               @relation(fields: [branchId], references: [id], onDelete: SetNull)
 //     serialNumber    String                @unique
@@ -91,13 +91,20 @@ import type { DerivedWarrantyStatus } from "./warranty-status.mts";
 
 // ─── Core entities ────────────────────────────────────────────────────────────
 
-export interface IInventoryItem {
+export interface IProduct {
   id: string;
-  sku: string;
+  sku: string | null;
   name: string;
   description: string | null;
+  hsnSac: string | null;
   unit: string | null;
   unitPrice: number | null;
+  sellingPrice: number | null;
+  purchasePrice: number | null;
+  defaultGstRate: number | null;
+  defaultWarrantyMonths: number | null;
+  trackInventory: boolean;
+  requireSerialNumbers: boolean;
   reorderLevel: number | null;
   isActive: boolean;
   deletedAt: Date | null;
@@ -119,7 +126,7 @@ export interface IInventoryItem {
 
 export interface IInventorySerial {
   id: string;
-  inventoryItemId: string;
+  productId: string;
   branchId: string | null;
   serialNumber: string;
   status: InventorySerialStatus;
@@ -133,7 +140,7 @@ export interface IInventorySerial {
   warrantyStatus: DerivedWarrantyStatus;
   item: {
     id: string;
-    sku: string;
+    sku: string | null;
     name: string;
     productCategoryId: string | null;
   };
@@ -151,8 +158,8 @@ export interface PaginationMeta {
   totalPages: number;
 }
 
-export interface PaginatedInventoryItems {
-  data: IInventoryItem[];
+export interface PaginatedProducts {
+  data: IProduct[];
   meta: PaginationMeta;
 }
 
@@ -161,13 +168,31 @@ export interface PaginatedInventorySerials {
   meta: PaginationMeta;
 }
 
+export interface IProductSearchResult {
+  id: string;
+  sku: string | null;
+  name: string;
+  description: string | null;
+  hsnSac: string | null;
+  unit: string | null;
+  unitPrice: number | null;
+  sellingPrice: number | null;
+  purchasePrice: number | null;
+  defaultGstRate: number | null;
+  defaultWarrantyMonths: number | null;
+  trackInventory: boolean;
+  requireSerialNumbers: boolean;
+  productCategoryId: string | null;
+  productCategory: { id: string; name: string } | null;
+}
+
 // ─── Branch scope (mirrors the shape returned by lib/branch-scope.mts) ───────
 
 export type BranchScope = string | { in: string[] } | undefined;
 
 // ─── Filters ─────────────────────────────────────────────────────────────────
 
-export interface InventoryItemFilters {
+export interface ProductFilters {
   page?: number;
   limit?: number;
   search?: string;
@@ -175,6 +200,7 @@ export interface InventoryItemFilters {
   includeDeleted?: boolean;
   productCategoryId?: string;
   branchId?: BranchScope;
+  trackInventory?: boolean;
 }
 
 export interface SerialSearchFilters {
@@ -183,23 +209,29 @@ export interface SerialSearchFilters {
   status?: InventorySerialStatus;
   limit?: number;
   branchId?: BranchScope;
-  inventoryItemId?: string;
+  productId?: string;
 }
 
 // ─── Repository data shapes ───────────────────────────────────────────────────
 
-export interface CreateInventoryItemData {
-  sku: string;
+export interface CreateProductData {
+  sku?: string | null;
   name: string;
   description?: string | null;
+  hsnSac?: string | null;
   unit?: string | null;
   unitPrice?: number | null;
+  purchasePrice?: number | null;
+  defaultGstRate?: number | null;
+  defaultWarrantyMonths?: number | null;
+  trackInventory?: boolean;
+  requireSerialNumbers?: boolean;
   reorderLevel?: number | null;
   isActive?: boolean;
   productCategoryId?: string | null;
 }
 
-export type UpdateInventoryItemData = Partial<CreateInventoryItemData>;
+export type UpdateProductData = Partial<CreateProductData>;
 
 export interface RegisterSaleData {
   customerId: string | null;
@@ -207,7 +239,7 @@ export interface RegisterSaleData {
 }
 
 export interface StockAdjustResult {
-  inventoryItemId: string;
+  productId: string;
   branchId: string;
   quantity: number;
 }

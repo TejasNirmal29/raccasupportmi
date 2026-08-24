@@ -34,9 +34,6 @@ export type TicketMinAggregateOutputType = {
   secondaryPhone: string | null
   productCategoryId: string | null
   otherProduct: string | null
-  issueTypeId: string | null
-  jobTypeId: string | null
-  otherJobType: string | null
   serialNumber: string | null
   warrantyId: string | null
   warrantyLinkStatus: $Enums.WarrantyLinkStatus | null
@@ -67,9 +64,6 @@ export type TicketMaxAggregateOutputType = {
   secondaryPhone: string | null
   productCategoryId: string | null
   otherProduct: string | null
-  issueTypeId: string | null
-  jobTypeId: string | null
-  otherJobType: string | null
   serialNumber: string | null
   warrantyId: string | null
   warrantyLinkStatus: $Enums.WarrantyLinkStatus | null
@@ -100,9 +94,6 @@ export type TicketCountAggregateOutputType = {
   secondaryPhone: number
   productCategoryId: number
   otherProduct: number
-  issueTypeId: number
-  jobTypeId: number
-  otherJobType: number
   serialNumber: number
   warrantyId: number
   warrantyLinkStatus: number
@@ -136,9 +127,6 @@ export type TicketMinAggregateInputType = {
   secondaryPhone?: true
   productCategoryId?: true
   otherProduct?: true
-  issueTypeId?: true
-  jobTypeId?: true
-  otherJobType?: true
   serialNumber?: true
   warrantyId?: true
   warrantyLinkStatus?: true
@@ -169,9 +157,6 @@ export type TicketMaxAggregateInputType = {
   secondaryPhone?: true
   productCategoryId?: true
   otherProduct?: true
-  issueTypeId?: true
-  jobTypeId?: true
-  otherJobType?: true
   serialNumber?: true
   warrantyId?: true
   warrantyLinkStatus?: true
@@ -202,9 +187,6 @@ export type TicketCountAggregateInputType = {
   secondaryPhone?: true
   productCategoryId?: true
   otherProduct?: true
-  issueTypeId?: true
-  jobTypeId?: true
-  otherJobType?: true
   serialNumber?: true
   warrantyId?: true
   warrantyLinkStatus?: true
@@ -309,9 +291,6 @@ export type TicketGroupByOutputType = {
   secondaryPhone: string | null
   productCategoryId: string
   otherProduct: string | null
-  issueTypeId: string | null
-  jobTypeId: string
-  otherJobType: string | null
   serialNumber: string | null
   warrantyId: string | null
   warrantyLinkStatus: $Enums.WarrantyLinkStatus
@@ -364,9 +343,6 @@ export type TicketWhereInput = {
   secondaryPhone?: Prisma.StringNullableFilter<"Ticket"> | string | null
   productCategoryId?: Prisma.StringFilter<"Ticket"> | string
   otherProduct?: Prisma.StringNullableFilter<"Ticket"> | string | null
-  issueTypeId?: Prisma.StringNullableFilter<"Ticket"> | string | null
-  jobTypeId?: Prisma.StringFilter<"Ticket"> | string
-  otherJobType?: Prisma.StringNullableFilter<"Ticket"> | string | null
   serialNumber?: Prisma.StringNullableFilter<"Ticket"> | string | null
   warrantyId?: Prisma.StringNullableFilter<"Ticket"> | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFilter<"Ticket"> | $Enums.WarrantyLinkStatus
@@ -388,8 +364,6 @@ export type TicketWhereInput = {
   closedAt?: Prisma.DateTimeNullableFilter<"Ticket"> | Date | string | null
   customer?: Prisma.XOR<Prisma.CustomerScalarRelationFilter, Prisma.CustomerWhereInput>
   productCategory?: Prisma.XOR<Prisma.ProductCategoryScalarRelationFilter, Prisma.ProductCategoryWhereInput>
-  issueType?: Prisma.XOR<Prisma.IssueTypeNullableScalarRelationFilter, Prisma.IssueTypeWhereInput> | null
-  jobType?: Prisma.XOR<Prisma.JobTypeScalarRelationFilter, Prisma.JobTypeWhereInput>
   warranty?: Prisma.XOR<Prisma.WarrantyNullableScalarRelationFilter, Prisma.WarrantyWhereInput> | null
   technician?: Prisma.XOR<Prisma.TechnicianNullableScalarRelationFilter, Prisma.TechnicianWhereInput> | null
   createdByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -412,9 +386,6 @@ export type TicketOrderByWithRelationInput = {
   secondaryPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   productCategoryId?: Prisma.SortOrder
   otherProduct?: Prisma.SortOrderInput | Prisma.SortOrder
-  issueTypeId?: Prisma.SortOrderInput | Prisma.SortOrder
-  jobTypeId?: Prisma.SortOrder
-  otherJobType?: Prisma.SortOrderInput | Prisma.SortOrder
   serialNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   warrantyId?: Prisma.SortOrderInput | Prisma.SortOrder
   warrantyLinkStatus?: Prisma.SortOrder
@@ -436,8 +407,6 @@ export type TicketOrderByWithRelationInput = {
   closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   customer?: Prisma.CustomerOrderByWithRelationInput
   productCategory?: Prisma.ProductCategoryOrderByWithRelationInput
-  issueType?: Prisma.IssueTypeOrderByWithRelationInput
-  jobType?: Prisma.JobTypeOrderByWithRelationInput
   warranty?: Prisma.WarrantyOrderByWithRelationInput
   technician?: Prisma.TechnicianOrderByWithRelationInput
   createdByUser?: Prisma.UserOrderByWithRelationInput
@@ -463,9 +432,6 @@ export type TicketWhereUniqueInput = Prisma.AtLeast<{
   secondaryPhone?: Prisma.StringNullableFilter<"Ticket"> | string | null
   productCategoryId?: Prisma.StringFilter<"Ticket"> | string
   otherProduct?: Prisma.StringNullableFilter<"Ticket"> | string | null
-  issueTypeId?: Prisma.StringNullableFilter<"Ticket"> | string | null
-  jobTypeId?: Prisma.StringFilter<"Ticket"> | string
-  otherJobType?: Prisma.StringNullableFilter<"Ticket"> | string | null
   serialNumber?: Prisma.StringNullableFilter<"Ticket"> | string | null
   warrantyId?: Prisma.StringNullableFilter<"Ticket"> | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFilter<"Ticket"> | $Enums.WarrantyLinkStatus
@@ -487,8 +453,6 @@ export type TicketWhereUniqueInput = Prisma.AtLeast<{
   closedAt?: Prisma.DateTimeNullableFilter<"Ticket"> | Date | string | null
   customer?: Prisma.XOR<Prisma.CustomerScalarRelationFilter, Prisma.CustomerWhereInput>
   productCategory?: Prisma.XOR<Prisma.ProductCategoryScalarRelationFilter, Prisma.ProductCategoryWhereInput>
-  issueType?: Prisma.XOR<Prisma.IssueTypeNullableScalarRelationFilter, Prisma.IssueTypeWhereInput> | null
-  jobType?: Prisma.XOR<Prisma.JobTypeScalarRelationFilter, Prisma.JobTypeWhereInput>
   warranty?: Prisma.XOR<Prisma.WarrantyNullableScalarRelationFilter, Prisma.WarrantyWhereInput> | null
   technician?: Prisma.XOR<Prisma.TechnicianNullableScalarRelationFilter, Prisma.TechnicianWhereInput> | null
   createdByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -511,9 +475,6 @@ export type TicketOrderByWithAggregationInput = {
   secondaryPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   productCategoryId?: Prisma.SortOrder
   otherProduct?: Prisma.SortOrderInput | Prisma.SortOrder
-  issueTypeId?: Prisma.SortOrderInput | Prisma.SortOrder
-  jobTypeId?: Prisma.SortOrder
-  otherJobType?: Prisma.SortOrderInput | Prisma.SortOrder
   serialNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   warrantyId?: Prisma.SortOrderInput | Prisma.SortOrder
   warrantyLinkStatus?: Prisma.SortOrder
@@ -551,9 +512,6 @@ export type TicketScalarWhereWithAggregatesInput = {
   secondaryPhone?: Prisma.StringNullableWithAggregatesFilter<"Ticket"> | string | null
   productCategoryId?: Prisma.StringWithAggregatesFilter<"Ticket"> | string
   otherProduct?: Prisma.StringNullableWithAggregatesFilter<"Ticket"> | string | null
-  issueTypeId?: Prisma.StringNullableWithAggregatesFilter<"Ticket"> | string | null
-  jobTypeId?: Prisma.StringWithAggregatesFilter<"Ticket"> | string
-  otherJobType?: Prisma.StringNullableWithAggregatesFilter<"Ticket"> | string | null
   serialNumber?: Prisma.StringNullableWithAggregatesFilter<"Ticket"> | string | null
   warrantyId?: Prisma.StringNullableWithAggregatesFilter<"Ticket"> | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusWithAggregatesFilter<"Ticket"> | $Enums.WarrantyLinkStatus
@@ -583,7 +541,6 @@ export type TicketCreateInput = {
   source?: $Enums.TicketSource
   secondaryPhone?: string | null
   otherProduct?: string | null
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
   issueBrief: string
@@ -599,8 +556,6 @@ export type TicketCreateInput = {
   closedAt?: Date | string | null
   customer: Prisma.CustomerCreateNestedOneWithoutTicketsInput
   productCategory: Prisma.ProductCategoryCreateNestedOneWithoutTicketsInput
-  issueType?: Prisma.IssueTypeCreateNestedOneWithoutTicketsInput
-  jobType: Prisma.JobTypeCreateNestedOneWithoutTicketsInput
   warranty?: Prisma.WarrantyCreateNestedOneWithoutTicketsInput
   technician?: Prisma.TechnicianCreateNestedOneWithoutAssignedTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
@@ -623,9 +578,6 @@ export type TicketUncheckedCreateInput = {
   secondaryPhone?: string | null
   productCategoryId: string
   otherProduct?: string | null
-  issueTypeId?: string | null
-  jobTypeId: string
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyId?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
@@ -659,7 +611,6 @@ export type TicketUpdateInput = {
   source?: Prisma.EnumTicketSourceFieldUpdateOperationsInput | $Enums.TicketSource
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
   issueBrief?: Prisma.StringFieldUpdateOperationsInput | string
@@ -675,8 +626,6 @@ export type TicketUpdateInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customer?: Prisma.CustomerUpdateOneRequiredWithoutTicketsNestedInput
   productCategory?: Prisma.ProductCategoryUpdateOneRequiredWithoutTicketsNestedInput
-  issueType?: Prisma.IssueTypeUpdateOneWithoutTicketsNestedInput
-  jobType?: Prisma.JobTypeUpdateOneRequiredWithoutTicketsNestedInput
   warranty?: Prisma.WarrantyUpdateOneWithoutTicketsNestedInput
   technician?: Prisma.TechnicianUpdateOneWithoutAssignedTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
@@ -699,9 +648,6 @@ export type TicketUncheckedUpdateInput = {
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  issueTypeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  jobTypeId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
@@ -737,9 +683,6 @@ export type TicketCreateManyInput = {
   secondaryPhone?: string | null
   productCategoryId: string
   otherProduct?: string | null
-  issueTypeId?: string | null
-  jobTypeId: string
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyId?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
@@ -769,7 +712,6 @@ export type TicketUpdateManyMutationInput = {
   source?: Prisma.EnumTicketSourceFieldUpdateOperationsInput | $Enums.TicketSource
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
   issueBrief?: Prisma.StringFieldUpdateOperationsInput | string
@@ -795,9 +737,6 @@ export type TicketUncheckedUpdateManyInput = {
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  issueTypeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  jobTypeId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
@@ -839,9 +778,6 @@ export type TicketCountOrderByAggregateInput = {
   secondaryPhone?: Prisma.SortOrder
   productCategoryId?: Prisma.SortOrder
   otherProduct?: Prisma.SortOrder
-  issueTypeId?: Prisma.SortOrder
-  jobTypeId?: Prisma.SortOrder
-  otherJobType?: Prisma.SortOrder
   serialNumber?: Prisma.SortOrder
   warrantyId?: Prisma.SortOrder
   warrantyLinkStatus?: Prisma.SortOrder
@@ -873,9 +809,6 @@ export type TicketMaxOrderByAggregateInput = {
   secondaryPhone?: Prisma.SortOrder
   productCategoryId?: Prisma.SortOrder
   otherProduct?: Prisma.SortOrder
-  issueTypeId?: Prisma.SortOrder
-  jobTypeId?: Prisma.SortOrder
-  otherJobType?: Prisma.SortOrder
   serialNumber?: Prisma.SortOrder
   warrantyId?: Prisma.SortOrder
   warrantyLinkStatus?: Prisma.SortOrder
@@ -906,9 +839,6 @@ export type TicketMinOrderByAggregateInput = {
   secondaryPhone?: Prisma.SortOrder
   productCategoryId?: Prisma.SortOrder
   otherProduct?: Prisma.SortOrder
-  issueTypeId?: Prisma.SortOrder
-  jobTypeId?: Prisma.SortOrder
-  otherJobType?: Prisma.SortOrder
   serialNumber?: Prisma.SortOrder
   warrantyId?: Prisma.SortOrder
   warrantyLinkStatus?: Prisma.SortOrder
@@ -1233,90 +1163,6 @@ export type TicketUncheckedUpdateManyWithoutProductCategoryNestedInput = {
   deleteMany?: Prisma.TicketScalarWhereInput | Prisma.TicketScalarWhereInput[]
 }
 
-export type TicketCreateNestedManyWithoutIssueTypeInput = {
-  create?: Prisma.XOR<Prisma.TicketCreateWithoutIssueTypeInput, Prisma.TicketUncheckedCreateWithoutIssueTypeInput> | Prisma.TicketCreateWithoutIssueTypeInput[] | Prisma.TicketUncheckedCreateWithoutIssueTypeInput[]
-  connectOrCreate?: Prisma.TicketCreateOrConnectWithoutIssueTypeInput | Prisma.TicketCreateOrConnectWithoutIssueTypeInput[]
-  createMany?: Prisma.TicketCreateManyIssueTypeInputEnvelope
-  connect?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
-}
-
-export type TicketUncheckedCreateNestedManyWithoutIssueTypeInput = {
-  create?: Prisma.XOR<Prisma.TicketCreateWithoutIssueTypeInput, Prisma.TicketUncheckedCreateWithoutIssueTypeInput> | Prisma.TicketCreateWithoutIssueTypeInput[] | Prisma.TicketUncheckedCreateWithoutIssueTypeInput[]
-  connectOrCreate?: Prisma.TicketCreateOrConnectWithoutIssueTypeInput | Prisma.TicketCreateOrConnectWithoutIssueTypeInput[]
-  createMany?: Prisma.TicketCreateManyIssueTypeInputEnvelope
-  connect?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
-}
-
-export type TicketUpdateManyWithoutIssueTypeNestedInput = {
-  create?: Prisma.XOR<Prisma.TicketCreateWithoutIssueTypeInput, Prisma.TicketUncheckedCreateWithoutIssueTypeInput> | Prisma.TicketCreateWithoutIssueTypeInput[] | Prisma.TicketUncheckedCreateWithoutIssueTypeInput[]
-  connectOrCreate?: Prisma.TicketCreateOrConnectWithoutIssueTypeInput | Prisma.TicketCreateOrConnectWithoutIssueTypeInput[]
-  upsert?: Prisma.TicketUpsertWithWhereUniqueWithoutIssueTypeInput | Prisma.TicketUpsertWithWhereUniqueWithoutIssueTypeInput[]
-  createMany?: Prisma.TicketCreateManyIssueTypeInputEnvelope
-  set?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
-  disconnect?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
-  delete?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
-  connect?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
-  update?: Prisma.TicketUpdateWithWhereUniqueWithoutIssueTypeInput | Prisma.TicketUpdateWithWhereUniqueWithoutIssueTypeInput[]
-  updateMany?: Prisma.TicketUpdateManyWithWhereWithoutIssueTypeInput | Prisma.TicketUpdateManyWithWhereWithoutIssueTypeInput[]
-  deleteMany?: Prisma.TicketScalarWhereInput | Prisma.TicketScalarWhereInput[]
-}
-
-export type TicketUncheckedUpdateManyWithoutIssueTypeNestedInput = {
-  create?: Prisma.XOR<Prisma.TicketCreateWithoutIssueTypeInput, Prisma.TicketUncheckedCreateWithoutIssueTypeInput> | Prisma.TicketCreateWithoutIssueTypeInput[] | Prisma.TicketUncheckedCreateWithoutIssueTypeInput[]
-  connectOrCreate?: Prisma.TicketCreateOrConnectWithoutIssueTypeInput | Prisma.TicketCreateOrConnectWithoutIssueTypeInput[]
-  upsert?: Prisma.TicketUpsertWithWhereUniqueWithoutIssueTypeInput | Prisma.TicketUpsertWithWhereUniqueWithoutIssueTypeInput[]
-  createMany?: Prisma.TicketCreateManyIssueTypeInputEnvelope
-  set?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
-  disconnect?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
-  delete?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
-  connect?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
-  update?: Prisma.TicketUpdateWithWhereUniqueWithoutIssueTypeInput | Prisma.TicketUpdateWithWhereUniqueWithoutIssueTypeInput[]
-  updateMany?: Prisma.TicketUpdateManyWithWhereWithoutIssueTypeInput | Prisma.TicketUpdateManyWithWhereWithoutIssueTypeInput[]
-  deleteMany?: Prisma.TicketScalarWhereInput | Prisma.TicketScalarWhereInput[]
-}
-
-export type TicketCreateNestedManyWithoutJobTypeInput = {
-  create?: Prisma.XOR<Prisma.TicketCreateWithoutJobTypeInput, Prisma.TicketUncheckedCreateWithoutJobTypeInput> | Prisma.TicketCreateWithoutJobTypeInput[] | Prisma.TicketUncheckedCreateWithoutJobTypeInput[]
-  connectOrCreate?: Prisma.TicketCreateOrConnectWithoutJobTypeInput | Prisma.TicketCreateOrConnectWithoutJobTypeInput[]
-  createMany?: Prisma.TicketCreateManyJobTypeInputEnvelope
-  connect?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
-}
-
-export type TicketUncheckedCreateNestedManyWithoutJobTypeInput = {
-  create?: Prisma.XOR<Prisma.TicketCreateWithoutJobTypeInput, Prisma.TicketUncheckedCreateWithoutJobTypeInput> | Prisma.TicketCreateWithoutJobTypeInput[] | Prisma.TicketUncheckedCreateWithoutJobTypeInput[]
-  connectOrCreate?: Prisma.TicketCreateOrConnectWithoutJobTypeInput | Prisma.TicketCreateOrConnectWithoutJobTypeInput[]
-  createMany?: Prisma.TicketCreateManyJobTypeInputEnvelope
-  connect?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
-}
-
-export type TicketUpdateManyWithoutJobTypeNestedInput = {
-  create?: Prisma.XOR<Prisma.TicketCreateWithoutJobTypeInput, Prisma.TicketUncheckedCreateWithoutJobTypeInput> | Prisma.TicketCreateWithoutJobTypeInput[] | Prisma.TicketUncheckedCreateWithoutJobTypeInput[]
-  connectOrCreate?: Prisma.TicketCreateOrConnectWithoutJobTypeInput | Prisma.TicketCreateOrConnectWithoutJobTypeInput[]
-  upsert?: Prisma.TicketUpsertWithWhereUniqueWithoutJobTypeInput | Prisma.TicketUpsertWithWhereUniqueWithoutJobTypeInput[]
-  createMany?: Prisma.TicketCreateManyJobTypeInputEnvelope
-  set?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
-  disconnect?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
-  delete?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
-  connect?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
-  update?: Prisma.TicketUpdateWithWhereUniqueWithoutJobTypeInput | Prisma.TicketUpdateWithWhereUniqueWithoutJobTypeInput[]
-  updateMany?: Prisma.TicketUpdateManyWithWhereWithoutJobTypeInput | Prisma.TicketUpdateManyWithWhereWithoutJobTypeInput[]
-  deleteMany?: Prisma.TicketScalarWhereInput | Prisma.TicketScalarWhereInput[]
-}
-
-export type TicketUncheckedUpdateManyWithoutJobTypeNestedInput = {
-  create?: Prisma.XOR<Prisma.TicketCreateWithoutJobTypeInput, Prisma.TicketUncheckedCreateWithoutJobTypeInput> | Prisma.TicketCreateWithoutJobTypeInput[] | Prisma.TicketUncheckedCreateWithoutJobTypeInput[]
-  connectOrCreate?: Prisma.TicketCreateOrConnectWithoutJobTypeInput | Prisma.TicketCreateOrConnectWithoutJobTypeInput[]
-  upsert?: Prisma.TicketUpsertWithWhereUniqueWithoutJobTypeInput | Prisma.TicketUpsertWithWhereUniqueWithoutJobTypeInput[]
-  createMany?: Prisma.TicketCreateManyJobTypeInputEnvelope
-  set?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
-  disconnect?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
-  delete?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
-  connect?: Prisma.TicketWhereUniqueInput | Prisma.TicketWhereUniqueInput[]
-  update?: Prisma.TicketUpdateWithWhereUniqueWithoutJobTypeInput | Prisma.TicketUpdateWithWhereUniqueWithoutJobTypeInput[]
-  updateMany?: Prisma.TicketUpdateManyWithWhereWithoutJobTypeInput | Prisma.TicketUpdateManyWithWhereWithoutJobTypeInput[]
-  deleteMany?: Prisma.TicketScalarWhereInput | Prisma.TicketScalarWhereInput[]
-}
-
 export type TicketCreateNestedManyWithoutWarrantyInput = {
   create?: Prisma.XOR<Prisma.TicketCreateWithoutWarrantyInput, Prisma.TicketUncheckedCreateWithoutWarrantyInput> | Prisma.TicketCreateWithoutWarrantyInput[] | Prisma.TicketUncheckedCreateWithoutWarrantyInput[]
   connectOrCreate?: Prisma.TicketCreateOrConnectWithoutWarrantyInput | Prisma.TicketCreateOrConnectWithoutWarrantyInput[]
@@ -1454,7 +1300,6 @@ export type TicketCreateWithoutCreatedByUserInput = {
   source?: $Enums.TicketSource
   secondaryPhone?: string | null
   otherProduct?: string | null
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
   issueBrief: string
@@ -1470,8 +1315,6 @@ export type TicketCreateWithoutCreatedByUserInput = {
   closedAt?: Date | string | null
   customer: Prisma.CustomerCreateNestedOneWithoutTicketsInput
   productCategory: Prisma.ProductCategoryCreateNestedOneWithoutTicketsInput
-  issueType?: Prisma.IssueTypeCreateNestedOneWithoutTicketsInput
-  jobType: Prisma.JobTypeCreateNestedOneWithoutTicketsInput
   warranty?: Prisma.WarrantyCreateNestedOneWithoutTicketsInput
   technician?: Prisma.TechnicianCreateNestedOneWithoutAssignedTicketsInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedTicketsInput
@@ -1493,9 +1336,6 @@ export type TicketUncheckedCreateWithoutCreatedByUserInput = {
   secondaryPhone?: string | null
   productCategoryId: string
   otherProduct?: string | null
-  issueTypeId?: string | null
-  jobTypeId: string
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyId?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
@@ -1538,7 +1378,6 @@ export type TicketCreateWithoutAssignedByInput = {
   source?: $Enums.TicketSource
   secondaryPhone?: string | null
   otherProduct?: string | null
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
   issueBrief: string
@@ -1554,8 +1393,6 @@ export type TicketCreateWithoutAssignedByInput = {
   closedAt?: Date | string | null
   customer: Prisma.CustomerCreateNestedOneWithoutTicketsInput
   productCategory: Prisma.ProductCategoryCreateNestedOneWithoutTicketsInput
-  issueType?: Prisma.IssueTypeCreateNestedOneWithoutTicketsInput
-  jobType: Prisma.JobTypeCreateNestedOneWithoutTicketsInput
   warranty?: Prisma.WarrantyCreateNestedOneWithoutTicketsInput
   technician?: Prisma.TechnicianCreateNestedOneWithoutAssignedTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
@@ -1577,9 +1414,6 @@ export type TicketUncheckedCreateWithoutAssignedByInput = {
   secondaryPhone?: string | null
   productCategoryId: string
   otherProduct?: string | null
-  issueTypeId?: string | null
-  jobTypeId: string
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyId?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
@@ -1643,9 +1477,6 @@ export type TicketScalarWhereInput = {
   secondaryPhone?: Prisma.StringNullableFilter<"Ticket"> | string | null
   productCategoryId?: Prisma.StringFilter<"Ticket"> | string
   otherProduct?: Prisma.StringNullableFilter<"Ticket"> | string | null
-  issueTypeId?: Prisma.StringNullableFilter<"Ticket"> | string | null
-  jobTypeId?: Prisma.StringFilter<"Ticket"> | string
-  otherJobType?: Prisma.StringNullableFilter<"Ticket"> | string | null
   serialNumber?: Prisma.StringNullableFilter<"Ticket"> | string | null
   warrantyId?: Prisma.StringNullableFilter<"Ticket"> | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFilter<"Ticket"> | $Enums.WarrantyLinkStatus
@@ -1691,7 +1522,6 @@ export type TicketCreateWithoutTechnicianInput = {
   source?: $Enums.TicketSource
   secondaryPhone?: string | null
   otherProduct?: string | null
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
   issueBrief: string
@@ -1707,8 +1537,6 @@ export type TicketCreateWithoutTechnicianInput = {
   closedAt?: Date | string | null
   customer: Prisma.CustomerCreateNestedOneWithoutTicketsInput
   productCategory: Prisma.ProductCategoryCreateNestedOneWithoutTicketsInput
-  issueType?: Prisma.IssueTypeCreateNestedOneWithoutTicketsInput
-  jobType: Prisma.JobTypeCreateNestedOneWithoutTicketsInput
   warranty?: Prisma.WarrantyCreateNestedOneWithoutTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedTicketsInput
@@ -1730,9 +1558,6 @@ export type TicketUncheckedCreateWithoutTechnicianInput = {
   secondaryPhone?: string | null
   productCategoryId: string
   otherProduct?: string | null
-  issueTypeId?: string | null
-  jobTypeId: string
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyId?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
@@ -1775,7 +1600,6 @@ export type TicketCreateWithoutCreatedByTechInput = {
   source?: $Enums.TicketSource
   secondaryPhone?: string | null
   otherProduct?: string | null
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
   issueBrief: string
@@ -1791,8 +1615,6 @@ export type TicketCreateWithoutCreatedByTechInput = {
   closedAt?: Date | string | null
   customer: Prisma.CustomerCreateNestedOneWithoutTicketsInput
   productCategory: Prisma.ProductCategoryCreateNestedOneWithoutTicketsInput
-  issueType?: Prisma.IssueTypeCreateNestedOneWithoutTicketsInput
-  jobType: Prisma.JobTypeCreateNestedOneWithoutTicketsInput
   warranty?: Prisma.WarrantyCreateNestedOneWithoutTicketsInput
   technician?: Prisma.TechnicianCreateNestedOneWithoutAssignedTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
@@ -1814,9 +1636,6 @@ export type TicketUncheckedCreateWithoutCreatedByTechInput = {
   secondaryPhone?: string | null
   productCategoryId: string
   otherProduct?: string | null
-  issueTypeId?: string | null
-  jobTypeId: string
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyId?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
@@ -1891,7 +1710,6 @@ export type TicketCreateWithoutBranchInput = {
   source?: $Enums.TicketSource
   secondaryPhone?: string | null
   otherProduct?: string | null
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
   issueBrief: string
@@ -1907,8 +1725,6 @@ export type TicketCreateWithoutBranchInput = {
   closedAt?: Date | string | null
   customer: Prisma.CustomerCreateNestedOneWithoutTicketsInput
   productCategory: Prisma.ProductCategoryCreateNestedOneWithoutTicketsInput
-  issueType?: Prisma.IssueTypeCreateNestedOneWithoutTicketsInput
-  jobType: Prisma.JobTypeCreateNestedOneWithoutTicketsInput
   warranty?: Prisma.WarrantyCreateNestedOneWithoutTicketsInput
   technician?: Prisma.TechnicianCreateNestedOneWithoutAssignedTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
@@ -1930,9 +1746,6 @@ export type TicketUncheckedCreateWithoutBranchInput = {
   secondaryPhone?: string | null
   productCategoryId: string
   otherProduct?: string | null
-  issueTypeId?: string | null
-  jobTypeId: string
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyId?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
@@ -1991,7 +1804,6 @@ export type TicketCreateWithoutCustomerInput = {
   source?: $Enums.TicketSource
   secondaryPhone?: string | null
   otherProduct?: string | null
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
   issueBrief: string
@@ -2006,8 +1818,6 @@ export type TicketCreateWithoutCustomerInput = {
   updatedAt?: Date | string
   closedAt?: Date | string | null
   productCategory: Prisma.ProductCategoryCreateNestedOneWithoutTicketsInput
-  issueType?: Prisma.IssueTypeCreateNestedOneWithoutTicketsInput
-  jobType: Prisma.JobTypeCreateNestedOneWithoutTicketsInput
   warranty?: Prisma.WarrantyCreateNestedOneWithoutTicketsInput
   technician?: Prisma.TechnicianCreateNestedOneWithoutAssignedTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
@@ -2029,9 +1839,6 @@ export type TicketUncheckedCreateWithoutCustomerInput = {
   secondaryPhone?: string | null
   productCategoryId: string
   otherProduct?: string | null
-  issueTypeId?: string | null
-  jobTypeId: string
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyId?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
@@ -2091,7 +1898,6 @@ export type TicketCreateWithoutProductCategoryInput = {
   source?: $Enums.TicketSource
   secondaryPhone?: string | null
   otherProduct?: string | null
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
   issueBrief: string
@@ -2106,8 +1912,6 @@ export type TicketCreateWithoutProductCategoryInput = {
   updatedAt?: Date | string
   closedAt?: Date | string | null
   customer: Prisma.CustomerCreateNestedOneWithoutTicketsInput
-  issueType?: Prisma.IssueTypeCreateNestedOneWithoutTicketsInput
-  jobType: Prisma.JobTypeCreateNestedOneWithoutTicketsInput
   warranty?: Prisma.WarrantyCreateNestedOneWithoutTicketsInput
   technician?: Prisma.TechnicianCreateNestedOneWithoutAssignedTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
@@ -2129,9 +1933,6 @@ export type TicketUncheckedCreateWithoutProductCategoryInput = {
   customerId: string
   secondaryPhone?: string | null
   otherProduct?: string | null
-  issueTypeId?: string | null
-  jobTypeId: string
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyId?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
@@ -2183,206 +1984,6 @@ export type TicketUpdateManyWithWhereWithoutProductCategoryInput = {
   data: Prisma.XOR<Prisma.TicketUpdateManyMutationInput, Prisma.TicketUncheckedUpdateManyWithoutProductCategoryInput>
 }
 
-export type TicketCreateWithoutIssueTypeInput = {
-  id?: string
-  ticketNo: string
-  status?: $Enums.TicketStatus
-  priority?: $Enums.TicketPriority
-  source?: $Enums.TicketSource
-  secondaryPhone?: string | null
-  otherProduct?: string | null
-  otherJobType?: string | null
-  serialNumber?: string | null
-  warrantyLinkStatus?: $Enums.WarrantyLinkStatus
-  issueBrief: string
-  description?: string | null
-  serviceLocation?: string | null
-  callOutcome?: string | null
-  workNotes?: string | null
-  proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
-  closedByActorId?: string | null
-  closedByActorType?: $Enums.ActorType | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  closedAt?: Date | string | null
-  customer: Prisma.CustomerCreateNestedOneWithoutTicketsInput
-  productCategory: Prisma.ProductCategoryCreateNestedOneWithoutTicketsInput
-  jobType: Prisma.JobTypeCreateNestedOneWithoutTicketsInput
-  warranty?: Prisma.WarrantyCreateNestedOneWithoutTicketsInput
-  technician?: Prisma.TechnicianCreateNestedOneWithoutAssignedTicketsInput
-  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
-  createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedTicketsInput
-  assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedTicketsInput
-  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
-  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTicketInput
-  statusHistory?: Prisma.TicketStatusHistoryCreateNestedManyWithoutTicketInput
-  escalations?: Prisma.TicketEscalationCreateNestedManyWithoutTicketInput
-  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTicketInput
-}
-
-export type TicketUncheckedCreateWithoutIssueTypeInput = {
-  id?: string
-  ticketNo: string
-  status?: $Enums.TicketStatus
-  priority?: $Enums.TicketPriority
-  source?: $Enums.TicketSource
-  customerId: string
-  secondaryPhone?: string | null
-  productCategoryId: string
-  otherProduct?: string | null
-  jobTypeId: string
-  otherJobType?: string | null
-  serialNumber?: string | null
-  warrantyId?: string | null
-  warrantyLinkStatus?: $Enums.WarrantyLinkStatus
-  issueBrief: string
-  description?: string | null
-  serviceLocation?: string | null
-  technicianId?: string | null
-  callOutcome?: string | null
-  workNotes?: string | null
-  proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
-  createdByUserId?: string | null
-  createdByTechId?: string | null
-  assignedById?: string | null
-  closedByActorId?: string | null
-  closedByActorType?: $Enums.ActorType | null
-  branchId: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  closedAt?: Date | string | null
-  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTicketInput
-  statusHistory?: Prisma.TicketStatusHistoryUncheckedCreateNestedManyWithoutTicketInput
-  escalations?: Prisma.TicketEscalationUncheckedCreateNestedManyWithoutTicketInput
-  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTicketInput
-}
-
-export type TicketCreateOrConnectWithoutIssueTypeInput = {
-  where: Prisma.TicketWhereUniqueInput
-  create: Prisma.XOR<Prisma.TicketCreateWithoutIssueTypeInput, Prisma.TicketUncheckedCreateWithoutIssueTypeInput>
-}
-
-export type TicketCreateManyIssueTypeInputEnvelope = {
-  data: Prisma.TicketCreateManyIssueTypeInput | Prisma.TicketCreateManyIssueTypeInput[]
-  skipDuplicates?: boolean
-}
-
-export type TicketUpsertWithWhereUniqueWithoutIssueTypeInput = {
-  where: Prisma.TicketWhereUniqueInput
-  update: Prisma.XOR<Prisma.TicketUpdateWithoutIssueTypeInput, Prisma.TicketUncheckedUpdateWithoutIssueTypeInput>
-  create: Prisma.XOR<Prisma.TicketCreateWithoutIssueTypeInput, Prisma.TicketUncheckedCreateWithoutIssueTypeInput>
-}
-
-export type TicketUpdateWithWhereUniqueWithoutIssueTypeInput = {
-  where: Prisma.TicketWhereUniqueInput
-  data: Prisma.XOR<Prisma.TicketUpdateWithoutIssueTypeInput, Prisma.TicketUncheckedUpdateWithoutIssueTypeInput>
-}
-
-export type TicketUpdateManyWithWhereWithoutIssueTypeInput = {
-  where: Prisma.TicketScalarWhereInput
-  data: Prisma.XOR<Prisma.TicketUpdateManyMutationInput, Prisma.TicketUncheckedUpdateManyWithoutIssueTypeInput>
-}
-
-export type TicketCreateWithoutJobTypeInput = {
-  id?: string
-  ticketNo: string
-  status?: $Enums.TicketStatus
-  priority?: $Enums.TicketPriority
-  source?: $Enums.TicketSource
-  secondaryPhone?: string | null
-  otherProduct?: string | null
-  otherJobType?: string | null
-  serialNumber?: string | null
-  warrantyLinkStatus?: $Enums.WarrantyLinkStatus
-  issueBrief: string
-  description?: string | null
-  serviceLocation?: string | null
-  callOutcome?: string | null
-  workNotes?: string | null
-  proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
-  closedByActorId?: string | null
-  closedByActorType?: $Enums.ActorType | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  closedAt?: Date | string | null
-  customer: Prisma.CustomerCreateNestedOneWithoutTicketsInput
-  productCategory: Prisma.ProductCategoryCreateNestedOneWithoutTicketsInput
-  issueType?: Prisma.IssueTypeCreateNestedOneWithoutTicketsInput
-  warranty?: Prisma.WarrantyCreateNestedOneWithoutTicketsInput
-  technician?: Prisma.TechnicianCreateNestedOneWithoutAssignedTicketsInput
-  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
-  createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedTicketsInput
-  assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedTicketsInput
-  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
-  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTicketInput
-  statusHistory?: Prisma.TicketStatusHistoryCreateNestedManyWithoutTicketInput
-  escalations?: Prisma.TicketEscalationCreateNestedManyWithoutTicketInput
-  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTicketInput
-}
-
-export type TicketUncheckedCreateWithoutJobTypeInput = {
-  id?: string
-  ticketNo: string
-  status?: $Enums.TicketStatus
-  priority?: $Enums.TicketPriority
-  source?: $Enums.TicketSource
-  customerId: string
-  secondaryPhone?: string | null
-  productCategoryId: string
-  otherProduct?: string | null
-  issueTypeId?: string | null
-  otherJobType?: string | null
-  serialNumber?: string | null
-  warrantyId?: string | null
-  warrantyLinkStatus?: $Enums.WarrantyLinkStatus
-  issueBrief: string
-  description?: string | null
-  serviceLocation?: string | null
-  technicianId?: string | null
-  callOutcome?: string | null
-  workNotes?: string | null
-  proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
-  createdByUserId?: string | null
-  createdByTechId?: string | null
-  assignedById?: string | null
-  closedByActorId?: string | null
-  closedByActorType?: $Enums.ActorType | null
-  branchId: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  closedAt?: Date | string | null
-  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTicketInput
-  statusHistory?: Prisma.TicketStatusHistoryUncheckedCreateNestedManyWithoutTicketInput
-  escalations?: Prisma.TicketEscalationUncheckedCreateNestedManyWithoutTicketInput
-  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTicketInput
-}
-
-export type TicketCreateOrConnectWithoutJobTypeInput = {
-  where: Prisma.TicketWhereUniqueInput
-  create: Prisma.XOR<Prisma.TicketCreateWithoutJobTypeInput, Prisma.TicketUncheckedCreateWithoutJobTypeInput>
-}
-
-export type TicketCreateManyJobTypeInputEnvelope = {
-  data: Prisma.TicketCreateManyJobTypeInput | Prisma.TicketCreateManyJobTypeInput[]
-  skipDuplicates?: boolean
-}
-
-export type TicketUpsertWithWhereUniqueWithoutJobTypeInput = {
-  where: Prisma.TicketWhereUniqueInput
-  update: Prisma.XOR<Prisma.TicketUpdateWithoutJobTypeInput, Prisma.TicketUncheckedUpdateWithoutJobTypeInput>
-  create: Prisma.XOR<Prisma.TicketCreateWithoutJobTypeInput, Prisma.TicketUncheckedCreateWithoutJobTypeInput>
-}
-
-export type TicketUpdateWithWhereUniqueWithoutJobTypeInput = {
-  where: Prisma.TicketWhereUniqueInput
-  data: Prisma.XOR<Prisma.TicketUpdateWithoutJobTypeInput, Prisma.TicketUncheckedUpdateWithoutJobTypeInput>
-}
-
-export type TicketUpdateManyWithWhereWithoutJobTypeInput = {
-  where: Prisma.TicketScalarWhereInput
-  data: Prisma.XOR<Prisma.TicketUpdateManyMutationInput, Prisma.TicketUncheckedUpdateManyWithoutJobTypeInput>
-}
-
 export type TicketCreateWithoutWarrantyInput = {
   id?: string
   ticketNo: string
@@ -2391,7 +1992,6 @@ export type TicketCreateWithoutWarrantyInput = {
   source?: $Enums.TicketSource
   secondaryPhone?: string | null
   otherProduct?: string | null
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
   issueBrief: string
@@ -2407,8 +2007,6 @@ export type TicketCreateWithoutWarrantyInput = {
   closedAt?: Date | string | null
   customer: Prisma.CustomerCreateNestedOneWithoutTicketsInput
   productCategory: Prisma.ProductCategoryCreateNestedOneWithoutTicketsInput
-  issueType?: Prisma.IssueTypeCreateNestedOneWithoutTicketsInput
-  jobType: Prisma.JobTypeCreateNestedOneWithoutTicketsInput
   technician?: Prisma.TechnicianCreateNestedOneWithoutAssignedTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedTicketsInput
@@ -2430,9 +2028,6 @@ export type TicketUncheckedCreateWithoutWarrantyInput = {
   secondaryPhone?: string | null
   productCategoryId: string
   otherProduct?: string | null
-  issueTypeId?: string | null
-  jobTypeId: string
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
   issueBrief: string
@@ -2491,7 +2086,6 @@ export type TicketCreateWithoutTicketAssignmentsInput = {
   source?: $Enums.TicketSource
   secondaryPhone?: string | null
   otherProduct?: string | null
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
   issueBrief: string
@@ -2507,8 +2101,6 @@ export type TicketCreateWithoutTicketAssignmentsInput = {
   closedAt?: Date | string | null
   customer: Prisma.CustomerCreateNestedOneWithoutTicketsInput
   productCategory: Prisma.ProductCategoryCreateNestedOneWithoutTicketsInput
-  issueType?: Prisma.IssueTypeCreateNestedOneWithoutTicketsInput
-  jobType: Prisma.JobTypeCreateNestedOneWithoutTicketsInput
   warranty?: Prisma.WarrantyCreateNestedOneWithoutTicketsInput
   technician?: Prisma.TechnicianCreateNestedOneWithoutAssignedTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
@@ -2530,9 +2122,6 @@ export type TicketUncheckedCreateWithoutTicketAssignmentsInput = {
   secondaryPhone?: string | null
   productCategoryId: string
   otherProduct?: string | null
-  issueTypeId?: string | null
-  jobTypeId: string
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyId?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
@@ -2581,7 +2170,6 @@ export type TicketUpdateWithoutTicketAssignmentsInput = {
   source?: Prisma.EnumTicketSourceFieldUpdateOperationsInput | $Enums.TicketSource
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
   issueBrief?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2597,8 +2185,6 @@ export type TicketUpdateWithoutTicketAssignmentsInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customer?: Prisma.CustomerUpdateOneRequiredWithoutTicketsNestedInput
   productCategory?: Prisma.ProductCategoryUpdateOneRequiredWithoutTicketsNestedInput
-  issueType?: Prisma.IssueTypeUpdateOneWithoutTicketsNestedInput
-  jobType?: Prisma.JobTypeUpdateOneRequiredWithoutTicketsNestedInput
   warranty?: Prisma.WarrantyUpdateOneWithoutTicketsNestedInput
   technician?: Prisma.TechnicianUpdateOneWithoutAssignedTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
@@ -2620,9 +2206,6 @@ export type TicketUncheckedUpdateWithoutTicketAssignmentsInput = {
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  issueTypeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  jobTypeId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
@@ -2655,7 +2238,6 @@ export type TicketCreateWithoutStatusHistoryInput = {
   source?: $Enums.TicketSource
   secondaryPhone?: string | null
   otherProduct?: string | null
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
   issueBrief: string
@@ -2671,8 +2253,6 @@ export type TicketCreateWithoutStatusHistoryInput = {
   closedAt?: Date | string | null
   customer: Prisma.CustomerCreateNestedOneWithoutTicketsInput
   productCategory: Prisma.ProductCategoryCreateNestedOneWithoutTicketsInput
-  issueType?: Prisma.IssueTypeCreateNestedOneWithoutTicketsInput
-  jobType: Prisma.JobTypeCreateNestedOneWithoutTicketsInput
   warranty?: Prisma.WarrantyCreateNestedOneWithoutTicketsInput
   technician?: Prisma.TechnicianCreateNestedOneWithoutAssignedTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
@@ -2694,9 +2274,6 @@ export type TicketUncheckedCreateWithoutStatusHistoryInput = {
   secondaryPhone?: string | null
   productCategoryId: string
   otherProduct?: string | null
-  issueTypeId?: string | null
-  jobTypeId: string
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyId?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
@@ -2745,7 +2322,6 @@ export type TicketUpdateWithoutStatusHistoryInput = {
   source?: Prisma.EnumTicketSourceFieldUpdateOperationsInput | $Enums.TicketSource
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
   issueBrief?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2761,8 +2337,6 @@ export type TicketUpdateWithoutStatusHistoryInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customer?: Prisma.CustomerUpdateOneRequiredWithoutTicketsNestedInput
   productCategory?: Prisma.ProductCategoryUpdateOneRequiredWithoutTicketsNestedInput
-  issueType?: Prisma.IssueTypeUpdateOneWithoutTicketsNestedInput
-  jobType?: Prisma.JobTypeUpdateOneRequiredWithoutTicketsNestedInput
   warranty?: Prisma.WarrantyUpdateOneWithoutTicketsNestedInput
   technician?: Prisma.TechnicianUpdateOneWithoutAssignedTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
@@ -2784,9 +2358,6 @@ export type TicketUncheckedUpdateWithoutStatusHistoryInput = {
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  issueTypeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  jobTypeId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
@@ -2819,7 +2390,6 @@ export type TicketCreateWithoutEscalationsInput = {
   source?: $Enums.TicketSource
   secondaryPhone?: string | null
   otherProduct?: string | null
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
   issueBrief: string
@@ -2835,8 +2405,6 @@ export type TicketCreateWithoutEscalationsInput = {
   closedAt?: Date | string | null
   customer: Prisma.CustomerCreateNestedOneWithoutTicketsInput
   productCategory: Prisma.ProductCategoryCreateNestedOneWithoutTicketsInput
-  issueType?: Prisma.IssueTypeCreateNestedOneWithoutTicketsInput
-  jobType: Prisma.JobTypeCreateNestedOneWithoutTicketsInput
   warranty?: Prisma.WarrantyCreateNestedOneWithoutTicketsInput
   technician?: Prisma.TechnicianCreateNestedOneWithoutAssignedTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
@@ -2858,9 +2426,6 @@ export type TicketUncheckedCreateWithoutEscalationsInput = {
   secondaryPhone?: string | null
   productCategoryId: string
   otherProduct?: string | null
-  issueTypeId?: string | null
-  jobTypeId: string
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyId?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
@@ -2909,7 +2474,6 @@ export type TicketUpdateWithoutEscalationsInput = {
   source?: Prisma.EnumTicketSourceFieldUpdateOperationsInput | $Enums.TicketSource
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
   issueBrief?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2925,8 +2489,6 @@ export type TicketUpdateWithoutEscalationsInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customer?: Prisma.CustomerUpdateOneRequiredWithoutTicketsNestedInput
   productCategory?: Prisma.ProductCategoryUpdateOneRequiredWithoutTicketsNestedInput
-  issueType?: Prisma.IssueTypeUpdateOneWithoutTicketsNestedInput
-  jobType?: Prisma.JobTypeUpdateOneRequiredWithoutTicketsNestedInput
   warranty?: Prisma.WarrantyUpdateOneWithoutTicketsNestedInput
   technician?: Prisma.TechnicianUpdateOneWithoutAssignedTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
@@ -2948,9 +2510,6 @@ export type TicketUncheckedUpdateWithoutEscalationsInput = {
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  issueTypeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  jobTypeId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
@@ -2983,7 +2542,6 @@ export type TicketCreateWithoutAuditLogsInput = {
   source?: $Enums.TicketSource
   secondaryPhone?: string | null
   otherProduct?: string | null
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
   issueBrief: string
@@ -2999,8 +2557,6 @@ export type TicketCreateWithoutAuditLogsInput = {
   closedAt?: Date | string | null
   customer: Prisma.CustomerCreateNestedOneWithoutTicketsInput
   productCategory: Prisma.ProductCategoryCreateNestedOneWithoutTicketsInput
-  issueType?: Prisma.IssueTypeCreateNestedOneWithoutTicketsInput
-  jobType: Prisma.JobTypeCreateNestedOneWithoutTicketsInput
   warranty?: Prisma.WarrantyCreateNestedOneWithoutTicketsInput
   technician?: Prisma.TechnicianCreateNestedOneWithoutAssignedTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
@@ -3022,9 +2578,6 @@ export type TicketUncheckedCreateWithoutAuditLogsInput = {
   secondaryPhone?: string | null
   productCategoryId: string
   otherProduct?: string | null
-  issueTypeId?: string | null
-  jobTypeId: string
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyId?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
@@ -3073,7 +2626,6 @@ export type TicketUpdateWithoutAuditLogsInput = {
   source?: Prisma.EnumTicketSourceFieldUpdateOperationsInput | $Enums.TicketSource
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
   issueBrief?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3089,8 +2641,6 @@ export type TicketUpdateWithoutAuditLogsInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customer?: Prisma.CustomerUpdateOneRequiredWithoutTicketsNestedInput
   productCategory?: Prisma.ProductCategoryUpdateOneRequiredWithoutTicketsNestedInput
-  issueType?: Prisma.IssueTypeUpdateOneWithoutTicketsNestedInput
-  jobType?: Prisma.JobTypeUpdateOneRequiredWithoutTicketsNestedInput
   warranty?: Prisma.WarrantyUpdateOneWithoutTicketsNestedInput
   technician?: Prisma.TechnicianUpdateOneWithoutAssignedTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
@@ -3112,9 +2662,6 @@ export type TicketUncheckedUpdateWithoutAuditLogsInput = {
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  issueTypeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  jobTypeId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
@@ -3149,9 +2696,6 @@ export type TicketCreateManyCreatedByUserInput = {
   secondaryPhone?: string | null
   productCategoryId: string
   otherProduct?: string | null
-  issueTypeId?: string | null
-  jobTypeId: string
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyId?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
@@ -3182,9 +2726,6 @@ export type TicketCreateManyAssignedByInput = {
   secondaryPhone?: string | null
   productCategoryId: string
   otherProduct?: string | null
-  issueTypeId?: string | null
-  jobTypeId: string
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyId?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
@@ -3213,7 +2754,6 @@ export type TicketUpdateWithoutCreatedByUserInput = {
   source?: Prisma.EnumTicketSourceFieldUpdateOperationsInput | $Enums.TicketSource
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
   issueBrief?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3229,8 +2769,6 @@ export type TicketUpdateWithoutCreatedByUserInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customer?: Prisma.CustomerUpdateOneRequiredWithoutTicketsNestedInput
   productCategory?: Prisma.ProductCategoryUpdateOneRequiredWithoutTicketsNestedInput
-  issueType?: Prisma.IssueTypeUpdateOneWithoutTicketsNestedInput
-  jobType?: Prisma.JobTypeUpdateOneRequiredWithoutTicketsNestedInput
   warranty?: Prisma.WarrantyUpdateOneWithoutTicketsNestedInput
   technician?: Prisma.TechnicianUpdateOneWithoutAssignedTicketsNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedTicketsNestedInput
@@ -3252,9 +2790,6 @@ export type TicketUncheckedUpdateWithoutCreatedByUserInput = {
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  issueTypeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  jobTypeId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
@@ -3289,9 +2824,6 @@ export type TicketUncheckedUpdateManyWithoutCreatedByUserInput = {
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  issueTypeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  jobTypeId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
@@ -3320,7 +2852,6 @@ export type TicketUpdateWithoutAssignedByInput = {
   source?: Prisma.EnumTicketSourceFieldUpdateOperationsInput | $Enums.TicketSource
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
   issueBrief?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3336,8 +2867,6 @@ export type TicketUpdateWithoutAssignedByInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customer?: Prisma.CustomerUpdateOneRequiredWithoutTicketsNestedInput
   productCategory?: Prisma.ProductCategoryUpdateOneRequiredWithoutTicketsNestedInput
-  issueType?: Prisma.IssueTypeUpdateOneWithoutTicketsNestedInput
-  jobType?: Prisma.JobTypeUpdateOneRequiredWithoutTicketsNestedInput
   warranty?: Prisma.WarrantyUpdateOneWithoutTicketsNestedInput
   technician?: Prisma.TechnicianUpdateOneWithoutAssignedTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
@@ -3359,9 +2888,6 @@ export type TicketUncheckedUpdateWithoutAssignedByInput = {
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  issueTypeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  jobTypeId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
@@ -3396,9 +2922,6 @@ export type TicketUncheckedUpdateManyWithoutAssignedByInput = {
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  issueTypeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  jobTypeId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
@@ -3429,9 +2952,6 @@ export type TicketCreateManyTechnicianInput = {
   secondaryPhone?: string | null
   productCategoryId: string
   otherProduct?: string | null
-  issueTypeId?: string | null
-  jobTypeId: string
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyId?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
@@ -3462,9 +2982,6 @@ export type TicketCreateManyCreatedByTechInput = {
   secondaryPhone?: string | null
   productCategoryId: string
   otherProduct?: string | null
-  issueTypeId?: string | null
-  jobTypeId: string
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyId?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
@@ -3493,7 +3010,6 @@ export type TicketUpdateWithoutTechnicianInput = {
   source?: Prisma.EnumTicketSourceFieldUpdateOperationsInput | $Enums.TicketSource
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
   issueBrief?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3509,8 +3025,6 @@ export type TicketUpdateWithoutTechnicianInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customer?: Prisma.CustomerUpdateOneRequiredWithoutTicketsNestedInput
   productCategory?: Prisma.ProductCategoryUpdateOneRequiredWithoutTicketsNestedInput
-  issueType?: Prisma.IssueTypeUpdateOneWithoutTicketsNestedInput
-  jobType?: Prisma.JobTypeUpdateOneRequiredWithoutTicketsNestedInput
   warranty?: Prisma.WarrantyUpdateOneWithoutTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedTicketsNestedInput
@@ -3532,9 +3046,6 @@ export type TicketUncheckedUpdateWithoutTechnicianInput = {
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  issueTypeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  jobTypeId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
@@ -3569,9 +3080,6 @@ export type TicketUncheckedUpdateManyWithoutTechnicianInput = {
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  issueTypeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  jobTypeId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
@@ -3600,7 +3108,6 @@ export type TicketUpdateWithoutCreatedByTechInput = {
   source?: Prisma.EnumTicketSourceFieldUpdateOperationsInput | $Enums.TicketSource
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
   issueBrief?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3616,8 +3123,6 @@ export type TicketUpdateWithoutCreatedByTechInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customer?: Prisma.CustomerUpdateOneRequiredWithoutTicketsNestedInput
   productCategory?: Prisma.ProductCategoryUpdateOneRequiredWithoutTicketsNestedInput
-  issueType?: Prisma.IssueTypeUpdateOneWithoutTicketsNestedInput
-  jobType?: Prisma.JobTypeUpdateOneRequiredWithoutTicketsNestedInput
   warranty?: Prisma.WarrantyUpdateOneWithoutTicketsNestedInput
   technician?: Prisma.TechnicianUpdateOneWithoutAssignedTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
@@ -3639,9 +3144,6 @@ export type TicketUncheckedUpdateWithoutCreatedByTechInput = {
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  issueTypeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  jobTypeId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
@@ -3676,9 +3178,6 @@ export type TicketUncheckedUpdateManyWithoutCreatedByTechInput = {
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  issueTypeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  jobTypeId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
@@ -3709,9 +3208,6 @@ export type TicketCreateManyBranchInput = {
   secondaryPhone?: string | null
   productCategoryId: string
   otherProduct?: string | null
-  issueTypeId?: string | null
-  jobTypeId: string
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyId?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
@@ -3740,7 +3236,6 @@ export type TicketUpdateWithoutBranchInput = {
   source?: Prisma.EnumTicketSourceFieldUpdateOperationsInput | $Enums.TicketSource
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
   issueBrief?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3756,8 +3251,6 @@ export type TicketUpdateWithoutBranchInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customer?: Prisma.CustomerUpdateOneRequiredWithoutTicketsNestedInput
   productCategory?: Prisma.ProductCategoryUpdateOneRequiredWithoutTicketsNestedInput
-  issueType?: Prisma.IssueTypeUpdateOneWithoutTicketsNestedInput
-  jobType?: Prisma.JobTypeUpdateOneRequiredWithoutTicketsNestedInput
   warranty?: Prisma.WarrantyUpdateOneWithoutTicketsNestedInput
   technician?: Prisma.TechnicianUpdateOneWithoutAssignedTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
@@ -3779,9 +3272,6 @@ export type TicketUncheckedUpdateWithoutBranchInput = {
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  issueTypeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  jobTypeId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
@@ -3816,9 +3306,6 @@ export type TicketUncheckedUpdateManyWithoutBranchInput = {
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  issueTypeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  jobTypeId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
@@ -3848,9 +3335,6 @@ export type TicketCreateManyCustomerInput = {
   secondaryPhone?: string | null
   productCategoryId: string
   otherProduct?: string | null
-  issueTypeId?: string | null
-  jobTypeId: string
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyId?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
@@ -3880,7 +3364,6 @@ export type TicketUpdateWithoutCustomerInput = {
   source?: Prisma.EnumTicketSourceFieldUpdateOperationsInput | $Enums.TicketSource
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
   issueBrief?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3895,8 +3378,6 @@ export type TicketUpdateWithoutCustomerInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   productCategory?: Prisma.ProductCategoryUpdateOneRequiredWithoutTicketsNestedInput
-  issueType?: Prisma.IssueTypeUpdateOneWithoutTicketsNestedInput
-  jobType?: Prisma.JobTypeUpdateOneRequiredWithoutTicketsNestedInput
   warranty?: Prisma.WarrantyUpdateOneWithoutTicketsNestedInput
   technician?: Prisma.TechnicianUpdateOneWithoutAssignedTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
@@ -3918,9 +3399,6 @@ export type TicketUncheckedUpdateWithoutCustomerInput = {
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  issueTypeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  jobTypeId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
@@ -3955,9 +3433,6 @@ export type TicketUncheckedUpdateManyWithoutCustomerInput = {
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  issueTypeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  jobTypeId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
@@ -3988,9 +3463,6 @@ export type TicketCreateManyProductCategoryInput = {
   customerId: string
   secondaryPhone?: string | null
   otherProduct?: string | null
-  issueTypeId?: string | null
-  jobTypeId: string
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyId?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
@@ -4020,7 +3492,6 @@ export type TicketUpdateWithoutProductCategoryInput = {
   source?: Prisma.EnumTicketSourceFieldUpdateOperationsInput | $Enums.TicketSource
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
   issueBrief?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4035,8 +3506,6 @@ export type TicketUpdateWithoutProductCategoryInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customer?: Prisma.CustomerUpdateOneRequiredWithoutTicketsNestedInput
-  issueType?: Prisma.IssueTypeUpdateOneWithoutTicketsNestedInput
-  jobType?: Prisma.JobTypeUpdateOneRequiredWithoutTicketsNestedInput
   warranty?: Prisma.WarrantyUpdateOneWithoutTicketsNestedInput
   technician?: Prisma.TechnicianUpdateOneWithoutAssignedTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
@@ -4058,9 +3527,6 @@ export type TicketUncheckedUpdateWithoutProductCategoryInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  issueTypeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  jobTypeId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
@@ -4095,289 +3561,6 @@ export type TicketUncheckedUpdateManyWithoutProductCategoryInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  issueTypeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  jobTypeId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  warrantyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
-  issueBrief?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  serviceLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  technicianId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  callOutcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  workNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
-  branchId?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-}
-
-export type TicketCreateManyIssueTypeInput = {
-  id?: string
-  ticketNo: string
-  status?: $Enums.TicketStatus
-  priority?: $Enums.TicketPriority
-  source?: $Enums.TicketSource
-  customerId: string
-  secondaryPhone?: string | null
-  productCategoryId: string
-  otherProduct?: string | null
-  jobTypeId: string
-  otherJobType?: string | null
-  serialNumber?: string | null
-  warrantyId?: string | null
-  warrantyLinkStatus?: $Enums.WarrantyLinkStatus
-  issueBrief: string
-  description?: string | null
-  serviceLocation?: string | null
-  technicianId?: string | null
-  callOutcome?: string | null
-  workNotes?: string | null
-  proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
-  createdByUserId?: string | null
-  createdByTechId?: string | null
-  assignedById?: string | null
-  closedByActorId?: string | null
-  closedByActorType?: $Enums.ActorType | null
-  branchId: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  closedAt?: Date | string | null
-}
-
-export type TicketUpdateWithoutIssueTypeInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.EnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus
-  priority?: Prisma.EnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority
-  source?: Prisma.EnumTicketSourceFieldUpdateOperationsInput | $Enums.TicketSource
-  secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
-  issueBrief?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  serviceLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  callOutcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  workNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
-  closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  customer?: Prisma.CustomerUpdateOneRequiredWithoutTicketsNestedInput
-  productCategory?: Prisma.ProductCategoryUpdateOneRequiredWithoutTicketsNestedInput
-  jobType?: Prisma.JobTypeUpdateOneRequiredWithoutTicketsNestedInput
-  warranty?: Prisma.WarrantyUpdateOneWithoutTicketsNestedInput
-  technician?: Prisma.TechnicianUpdateOneWithoutAssignedTicketsNestedInput
-  createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
-  createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedTicketsNestedInput
-  assignedBy?: Prisma.UserUpdateOneWithoutAssignedTicketsNestedInput
-  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
-  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTicketNestedInput
-  statusHistory?: Prisma.TicketStatusHistoryUpdateManyWithoutTicketNestedInput
-  escalations?: Prisma.TicketEscalationUpdateManyWithoutTicketNestedInput
-  auditLogs?: Prisma.AuditLogUpdateManyWithoutTicketNestedInput
-}
-
-export type TicketUncheckedUpdateWithoutIssueTypeInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.EnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus
-  priority?: Prisma.EnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority
-  source?: Prisma.EnumTicketSourceFieldUpdateOperationsInput | $Enums.TicketSource
-  customerId?: Prisma.StringFieldUpdateOperationsInput | string
-  secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  jobTypeId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  warrantyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
-  issueBrief?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  serviceLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  technicianId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  callOutcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  workNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
-  branchId?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTicketNestedInput
-  statusHistory?: Prisma.TicketStatusHistoryUncheckedUpdateManyWithoutTicketNestedInput
-  escalations?: Prisma.TicketEscalationUncheckedUpdateManyWithoutTicketNestedInput
-  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTicketNestedInput
-}
-
-export type TicketUncheckedUpdateManyWithoutIssueTypeInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.EnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus
-  priority?: Prisma.EnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority
-  source?: Prisma.EnumTicketSourceFieldUpdateOperationsInput | $Enums.TicketSource
-  customerId?: Prisma.StringFieldUpdateOperationsInput | string
-  secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  jobTypeId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  warrantyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
-  issueBrief?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  serviceLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  technicianId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  callOutcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  workNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
-  branchId?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-}
-
-export type TicketCreateManyJobTypeInput = {
-  id?: string
-  ticketNo: string
-  status?: $Enums.TicketStatus
-  priority?: $Enums.TicketPriority
-  source?: $Enums.TicketSource
-  customerId: string
-  secondaryPhone?: string | null
-  productCategoryId: string
-  otherProduct?: string | null
-  issueTypeId?: string | null
-  otherJobType?: string | null
-  serialNumber?: string | null
-  warrantyId?: string | null
-  warrantyLinkStatus?: $Enums.WarrantyLinkStatus
-  issueBrief: string
-  description?: string | null
-  serviceLocation?: string | null
-  technicianId?: string | null
-  callOutcome?: string | null
-  workNotes?: string | null
-  proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
-  createdByUserId?: string | null
-  createdByTechId?: string | null
-  assignedById?: string | null
-  closedByActorId?: string | null
-  closedByActorType?: $Enums.ActorType | null
-  branchId: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  closedAt?: Date | string | null
-}
-
-export type TicketUpdateWithoutJobTypeInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.EnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus
-  priority?: Prisma.EnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority
-  source?: Prisma.EnumTicketSourceFieldUpdateOperationsInput | $Enums.TicketSource
-  secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
-  issueBrief?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  serviceLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  callOutcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  workNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
-  closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  customer?: Prisma.CustomerUpdateOneRequiredWithoutTicketsNestedInput
-  productCategory?: Prisma.ProductCategoryUpdateOneRequiredWithoutTicketsNestedInput
-  issueType?: Prisma.IssueTypeUpdateOneWithoutTicketsNestedInput
-  warranty?: Prisma.WarrantyUpdateOneWithoutTicketsNestedInput
-  technician?: Prisma.TechnicianUpdateOneWithoutAssignedTicketsNestedInput
-  createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
-  createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedTicketsNestedInput
-  assignedBy?: Prisma.UserUpdateOneWithoutAssignedTicketsNestedInput
-  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
-  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTicketNestedInput
-  statusHistory?: Prisma.TicketStatusHistoryUpdateManyWithoutTicketNestedInput
-  escalations?: Prisma.TicketEscalationUpdateManyWithoutTicketNestedInput
-  auditLogs?: Prisma.AuditLogUpdateManyWithoutTicketNestedInput
-}
-
-export type TicketUncheckedUpdateWithoutJobTypeInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.EnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus
-  priority?: Prisma.EnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority
-  source?: Prisma.EnumTicketSourceFieldUpdateOperationsInput | $Enums.TicketSource
-  customerId?: Prisma.StringFieldUpdateOperationsInput | string
-  secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  issueTypeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  warrantyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
-  issueBrief?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  serviceLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  technicianId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  callOutcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  workNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  closedByActorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  closedByActorType?: Prisma.NullableEnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType | null
-  branchId?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTicketNestedInput
-  statusHistory?: Prisma.TicketStatusHistoryUncheckedUpdateManyWithoutTicketNestedInput
-  escalations?: Prisma.TicketEscalationUncheckedUpdateManyWithoutTicketNestedInput
-  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTicketNestedInput
-}
-
-export type TicketUncheckedUpdateManyWithoutJobTypeInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.EnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus
-  priority?: Prisma.EnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority
-  source?: Prisma.EnumTicketSourceFieldUpdateOperationsInput | $Enums.TicketSource
-  customerId?: Prisma.StringFieldUpdateOperationsInput | string
-  secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  issueTypeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
@@ -4409,9 +3592,6 @@ export type TicketCreateManyWarrantyInput = {
   secondaryPhone?: string | null
   productCategoryId: string
   otherProduct?: string | null
-  issueTypeId?: string | null
-  jobTypeId: string
-  otherJobType?: string | null
   serialNumber?: string | null
   warrantyLinkStatus?: $Enums.WarrantyLinkStatus
   issueBrief: string
@@ -4440,7 +3620,6 @@ export type TicketUpdateWithoutWarrantyInput = {
   source?: Prisma.EnumTicketSourceFieldUpdateOperationsInput | $Enums.TicketSource
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
   issueBrief?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4456,8 +3635,6 @@ export type TicketUpdateWithoutWarrantyInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customer?: Prisma.CustomerUpdateOneRequiredWithoutTicketsNestedInput
   productCategory?: Prisma.ProductCategoryUpdateOneRequiredWithoutTicketsNestedInput
-  issueType?: Prisma.IssueTypeUpdateOneWithoutTicketsNestedInput
-  jobType?: Prisma.JobTypeUpdateOneRequiredWithoutTicketsNestedInput
   technician?: Prisma.TechnicianUpdateOneWithoutAssignedTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedTicketsNestedInput
@@ -4479,9 +3656,6 @@ export type TicketUncheckedUpdateWithoutWarrantyInput = {
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  issueTypeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  jobTypeId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
   issueBrief?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4516,9 +3690,6 @@ export type TicketUncheckedUpdateManyWithoutWarrantyInput = {
   secondaryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   otherProduct?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  issueTypeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  jobTypeId?: Prisma.StringFieldUpdateOperationsInput | string
-  otherJobType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyLinkStatus?: Prisma.EnumWarrantyLinkStatusFieldUpdateOperationsInput | $Enums.WarrantyLinkStatus
   issueBrief?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4607,9 +3778,6 @@ export type TicketSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   secondaryPhone?: boolean
   productCategoryId?: boolean
   otherProduct?: boolean
-  issueTypeId?: boolean
-  jobTypeId?: boolean
-  otherJobType?: boolean
   serialNumber?: boolean
   warrantyId?: boolean
   warrantyLinkStatus?: boolean
@@ -4631,8 +3799,6 @@ export type TicketSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   closedAt?: boolean
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   productCategory?: boolean | Prisma.ProductCategoryDefaultArgs<ExtArgs>
-  issueType?: boolean | Prisma.Ticket$issueTypeArgs<ExtArgs>
-  jobType?: boolean | Prisma.JobTypeDefaultArgs<ExtArgs>
   warranty?: boolean | Prisma.Ticket$warrantyArgs<ExtArgs>
   technician?: boolean | Prisma.Ticket$technicianArgs<ExtArgs>
   createdByUser?: boolean | Prisma.Ticket$createdByUserArgs<ExtArgs>
@@ -4656,9 +3822,6 @@ export type TicketSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   secondaryPhone?: boolean
   productCategoryId?: boolean
   otherProduct?: boolean
-  issueTypeId?: boolean
-  jobTypeId?: boolean
-  otherJobType?: boolean
   serialNumber?: boolean
   warrantyId?: boolean
   warrantyLinkStatus?: boolean
@@ -4680,8 +3843,6 @@ export type TicketSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   closedAt?: boolean
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   productCategory?: boolean | Prisma.ProductCategoryDefaultArgs<ExtArgs>
-  issueType?: boolean | Prisma.Ticket$issueTypeArgs<ExtArgs>
-  jobType?: boolean | Prisma.JobTypeDefaultArgs<ExtArgs>
   warranty?: boolean | Prisma.Ticket$warrantyArgs<ExtArgs>
   technician?: boolean | Prisma.Ticket$technicianArgs<ExtArgs>
   createdByUser?: boolean | Prisma.Ticket$createdByUserArgs<ExtArgs>
@@ -4700,9 +3861,6 @@ export type TicketSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   secondaryPhone?: boolean
   productCategoryId?: boolean
   otherProduct?: boolean
-  issueTypeId?: boolean
-  jobTypeId?: boolean
-  otherJobType?: boolean
   serialNumber?: boolean
   warrantyId?: boolean
   warrantyLinkStatus?: boolean
@@ -4724,8 +3882,6 @@ export type TicketSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   closedAt?: boolean
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   productCategory?: boolean | Prisma.ProductCategoryDefaultArgs<ExtArgs>
-  issueType?: boolean | Prisma.Ticket$issueTypeArgs<ExtArgs>
-  jobType?: boolean | Prisma.JobTypeDefaultArgs<ExtArgs>
   warranty?: boolean | Prisma.Ticket$warrantyArgs<ExtArgs>
   technician?: boolean | Prisma.Ticket$technicianArgs<ExtArgs>
   createdByUser?: boolean | Prisma.Ticket$createdByUserArgs<ExtArgs>
@@ -4744,9 +3900,6 @@ export type TicketSelectScalar = {
   secondaryPhone?: boolean
   productCategoryId?: boolean
   otherProduct?: boolean
-  issueTypeId?: boolean
-  jobTypeId?: boolean
-  otherJobType?: boolean
   serialNumber?: boolean
   warrantyId?: boolean
   warrantyLinkStatus?: boolean
@@ -4768,12 +3921,10 @@ export type TicketSelectScalar = {
   closedAt?: boolean
 }
 
-export type TicketOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ticketNo" | "status" | "priority" | "source" | "customerId" | "secondaryPhone" | "productCategoryId" | "otherProduct" | "issueTypeId" | "jobTypeId" | "otherJobType" | "serialNumber" | "warrantyId" | "warrantyLinkStatus" | "issueBrief" | "description" | "serviceLocation" | "technicianId" | "callOutcome" | "workNotes" | "proofPhotoUrls" | "createdByUserId" | "createdByTechId" | "assignedById" | "closedByActorId" | "closedByActorType" | "branchId" | "createdAt" | "updatedAt" | "closedAt", ExtArgs["result"]["ticket"]>
+export type TicketOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ticketNo" | "status" | "priority" | "source" | "customerId" | "secondaryPhone" | "productCategoryId" | "otherProduct" | "serialNumber" | "warrantyId" | "warrantyLinkStatus" | "issueBrief" | "description" | "serviceLocation" | "technicianId" | "callOutcome" | "workNotes" | "proofPhotoUrls" | "createdByUserId" | "createdByTechId" | "assignedById" | "closedByActorId" | "closedByActorType" | "branchId" | "createdAt" | "updatedAt" | "closedAt", ExtArgs["result"]["ticket"]>
 export type TicketInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   productCategory?: boolean | Prisma.ProductCategoryDefaultArgs<ExtArgs>
-  issueType?: boolean | Prisma.Ticket$issueTypeArgs<ExtArgs>
-  jobType?: boolean | Prisma.JobTypeDefaultArgs<ExtArgs>
   warranty?: boolean | Prisma.Ticket$warrantyArgs<ExtArgs>
   technician?: boolean | Prisma.Ticket$technicianArgs<ExtArgs>
   createdByUser?: boolean | Prisma.Ticket$createdByUserArgs<ExtArgs>
@@ -4789,8 +3940,6 @@ export type TicketInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
 export type TicketIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   productCategory?: boolean | Prisma.ProductCategoryDefaultArgs<ExtArgs>
-  issueType?: boolean | Prisma.Ticket$issueTypeArgs<ExtArgs>
-  jobType?: boolean | Prisma.JobTypeDefaultArgs<ExtArgs>
   warranty?: boolean | Prisma.Ticket$warrantyArgs<ExtArgs>
   technician?: boolean | Prisma.Ticket$technicianArgs<ExtArgs>
   createdByUser?: boolean | Prisma.Ticket$createdByUserArgs<ExtArgs>
@@ -4801,8 +3950,6 @@ export type TicketIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
 export type TicketIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   productCategory?: boolean | Prisma.ProductCategoryDefaultArgs<ExtArgs>
-  issueType?: boolean | Prisma.Ticket$issueTypeArgs<ExtArgs>
-  jobType?: boolean | Prisma.JobTypeDefaultArgs<ExtArgs>
   warranty?: boolean | Prisma.Ticket$warrantyArgs<ExtArgs>
   technician?: boolean | Prisma.Ticket$technicianArgs<ExtArgs>
   createdByUser?: boolean | Prisma.Ticket$createdByUserArgs<ExtArgs>
@@ -4816,8 +3963,6 @@ export type $TicketPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   objects: {
     customer: Prisma.$CustomerPayload<ExtArgs>
     productCategory: Prisma.$ProductCategoryPayload<ExtArgs>
-    issueType: Prisma.$IssueTypePayload<ExtArgs> | null
-    jobType: Prisma.$JobTypePayload<ExtArgs>
     warranty: Prisma.$WarrantyPayload<ExtArgs> | null
     technician: Prisma.$TechnicianPayload<ExtArgs> | null
     createdByUser: Prisma.$UserPayload<ExtArgs> | null
@@ -4839,9 +3984,6 @@ export type $TicketPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     secondaryPhone: string | null
     productCategoryId: string
     otherProduct: string | null
-    issueTypeId: string | null
-    jobTypeId: string
-    otherJobType: string | null
     serialNumber: string | null
     warrantyId: string | null
     warrantyLinkStatus: $Enums.WarrantyLinkStatus
@@ -5257,8 +4399,6 @@ export interface Prisma__TicketClient<T, Null = never, ExtArgs extends runtime.T
   readonly [Symbol.toStringTag]: "PrismaPromise"
   customer<T extends Prisma.CustomerDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerDefaultArgs<ExtArgs>>): Prisma.Prisma__CustomerClient<runtime.Types.Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   productCategory<T extends Prisma.ProductCategoryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductCategoryDefaultArgs<ExtArgs>>): Prisma.Prisma__ProductCategoryClient<runtime.Types.Result.GetResult<Prisma.$ProductCategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  issueType<T extends Prisma.Ticket$issueTypeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ticket$issueTypeArgs<ExtArgs>>): Prisma.Prisma__IssueTypeClient<runtime.Types.Result.GetResult<Prisma.$IssueTypePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  jobType<T extends Prisma.JobTypeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.JobTypeDefaultArgs<ExtArgs>>): Prisma.Prisma__JobTypeClient<runtime.Types.Result.GetResult<Prisma.$JobTypePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   warranty<T extends Prisma.Ticket$warrantyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ticket$warrantyArgs<ExtArgs>>): Prisma.Prisma__WarrantyClient<runtime.Types.Result.GetResult<Prisma.$WarrantyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   technician<T extends Prisma.Ticket$technicianArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ticket$technicianArgs<ExtArgs>>): Prisma.Prisma__TechnicianClient<runtime.Types.Result.GetResult<Prisma.$TechnicianPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   createdByUser<T extends Prisma.Ticket$createdByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ticket$createdByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -5307,9 +4447,6 @@ export interface TicketFieldRefs {
   readonly secondaryPhone: Prisma.FieldRef<"Ticket", 'String'>
   readonly productCategoryId: Prisma.FieldRef<"Ticket", 'String'>
   readonly otherProduct: Prisma.FieldRef<"Ticket", 'String'>
-  readonly issueTypeId: Prisma.FieldRef<"Ticket", 'String'>
-  readonly jobTypeId: Prisma.FieldRef<"Ticket", 'String'>
-  readonly otherJobType: Prisma.FieldRef<"Ticket", 'String'>
   readonly serialNumber: Prisma.FieldRef<"Ticket", 'String'>
   readonly warrantyId: Prisma.FieldRef<"Ticket", 'String'>
   readonly warrantyLinkStatus: Prisma.FieldRef<"Ticket", 'WarrantyLinkStatus'>
@@ -5727,25 +4864,6 @@ export type TicketDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Limit how many Tickets to delete.
    */
   limit?: number
-}
-
-/**
- * Ticket.issueType
- */
-export type Ticket$issueTypeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the IssueType
-   */
-  select?: Prisma.IssueTypeSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the IssueType
-   */
-  omit?: Prisma.IssueTypeOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.IssueTypeInclude<ExtArgs> | null
-  where?: Prisma.IssueTypeWhereInput
 }
 
 /**

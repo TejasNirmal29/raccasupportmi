@@ -22,11 +22,11 @@ function applyExportBranchWhere(
  * Passing branchId as the 2nd arg incorrectly treats it as includeDeleted.
  */
 function findSerialsCallArgs(
-  inventoryItemId: string,
+  productId: string,
   includeDeleted: boolean,
   branchId?: string,
 ): [string, boolean, string | undefined] {
-  return [inventoryItemId, includeDeleted, branchId];
+  return [productId, includeDeleted, branchId];
 }
 
 describe("export branch scoping (ticket/expense pattern)", () => {

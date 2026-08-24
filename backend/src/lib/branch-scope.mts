@@ -208,15 +208,13 @@ export async function resolveCreateBranchId(
 
 /**
  * Resolve an active customer for create/link flows.
- * Customer selection is global (search is not branch-scoped), so any actor
- * who can create tickets/quotes/etc. may attach any active customer.
+ * Enforces home-branch access when the customer is assigned to a branch.
  */
 export async function assertActorCanAccessCustomer(
   actor: BranchActor,
   customerId: string,
   options: { requireActive?: boolean } = {},
 ): Promise<{ id: string; homeBranchId: string | null; companyName: string }> {
-  void actor;
   const customer = await prisma.customer.findFirst({
     where: {
       id: customerId,
@@ -225,6 +223,14 @@ export async function assertActorCanAccessCustomer(
     select: { id: true, homeBranchId: true, companyName: true },
   });
   if (!customer) throw new AppError("Customer not found or inactive", 404);
+  if (customer.homeBranchId) {
+    await assertUserCanAccessBranch(actor, customer.homeBranchId);
+  } else if (!(await canViewAllBranches(actor))) {
+    throw new AppError(
+      "Customer has no home branch; only company-wide users can access it",
+      403,
+    );
+  }
   return customer;
 }
 

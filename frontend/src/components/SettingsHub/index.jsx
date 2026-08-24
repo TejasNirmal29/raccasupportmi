@@ -6,14 +6,13 @@ import {
   AppstoreOutlined,
   AuditOutlined,
   BankOutlined,
-  ContainerOutlined,
+  ClockCircleOutlined,
   FileProtectOutlined,
   IdcardOutlined,
   LockOutlined,
   SafetyCertificateOutlined,
   SafetyOutlined,
   SettingOutlined,
-  TeamOutlined,
   UserOutlined,
 } from "@ant-design/icons";
 import { MODULE } from "@hooks/useModulePermission";
@@ -83,30 +82,8 @@ export const SUPER_ADMIN_SETTINGS_GROUPS = [
   {
     id: "masters",
     title: "Masters",
-    subtitle: "Customers, vendors, and catalog",
+    subtitle: "Catalog and category masters",
     items: [
-      {
-        key: "customers",
-        title: "Customers",
-        desc: "Customer directory and bulk import",
-        path: "/super-admin/customers",
-        color: "#059669",
-        icon: <TeamOutlined />,
-        module: MODULE.CUSTOMERS,
-        moduleAction: "view",
-        panel: "customers",
-      },
-      {
-        key: "vendors",
-        title: "Vendors",
-        desc: "Vendor directory for purchasing",
-        path: "/super-admin/vendors",
-        color: "#0d9488",
-        icon: <ContainerOutlined />,
-        module: MODULE.VENDORS,
-        moduleAction: "view",
-        panel: "vendors",
-      },
       {
         key: "categories",
         title: "Categories",
@@ -123,7 +100,7 @@ export const SUPER_ADMIN_SETTINGS_GROUPS = [
   {
     id: "access",
     title: "Access & documents",
-    subtitle: "Roles, permissions, and quotation configuration",
+    subtitle: "Roles, permissions, quotes, and delivery challans",
     items: [
       {
         key: "roles",
@@ -145,6 +122,28 @@ export const SUPER_ADMIN_SETTINGS_GROUPS = [
         icon: <FileProtectOutlined />,
         systemAdminOnly: true,
         panel: "quotation-settings",
+      },
+      {
+        key: "delivery-challan-settings",
+        title: "Delivery Challan settings",
+        desc: "PDF letterhead, default remark, warranty, and authorised signatory",
+        path: "/super-admin/delivery-challans/settings",
+        color: "#c2410c",
+        icon: <FileProtectOutlined />,
+        module: MODULE.DELIVERY_CHALLANS,
+        moduleAction: "view",
+        panel: "delivery-challan-settings",
+      },
+      {
+        key: "attendance-settings",
+        title: "Attendance settings",
+        desc: "Auto clock-out time when a technician forgets to clock out",
+        path: "/super-admin/attendance/settings",
+        color: "#701a40",
+        icon: <ClockCircleOutlined />,
+        module: MODULE.ATTENDANCE,
+        moduleAction: "view",
+        panel: "attendance-settings",
       },
       {
         key: "audit",
@@ -236,14 +235,18 @@ const PANEL_COMPONENTS = {
   technicians: lazy(() => import("@views/SuperAdmin/Technicians")),
   branches: lazy(() => import("@views/SuperAdmin/Branches")),
   departments: lazy(() => import("@views/SuperAdmin/Departments")),
-  customers: lazy(() => import("@views/SuperAdmin/Customers")),
-  vendors: lazy(() => import("@views/SuperAdmin/Vendors")),
   admins: lazy(() => import("@views/SuperAdmin/Admin")),
   roles: lazy(() => import("@views/SuperAdmin/Roles")),
   categories: lazy(() => import("@views/SuperAdmin/Services")),
   audit: lazy(() => import("@views/SuperAdmin/AuditTrail")),
   "quotation-settings": lazy(
     () => import("@views/SuperAdmin/Quotations/QuotationSettings"),
+  ),
+  "delivery-challan-settings": lazy(
+    () => import("@views/SuperAdmin/DeliveryChallans/Settings"),
+  ),
+  "attendance-settings": lazy(
+    () => import("@views/SuperAdmin/Attendance/Settings"),
   ),
   "admin-profile": lazy(() => import("@views/SuperAdmin/Admin/EditAdmin")),
   "tech-profile": lazy(() => import("@views/Technician/ProfileUpdate")),

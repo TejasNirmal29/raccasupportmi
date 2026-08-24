@@ -26,10 +26,12 @@ import {
   MailOutlined,
   QrcodeOutlined,
   ReloadOutlined,
+  SearchOutlined,
   UploadOutlined,
 } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { useSelector } from "react-redux";
+import { useDebounce } from "use-debounce";
 
 import DataTable from "@components/DataTable";
 import FilterBar from "@components/FilterBar";
@@ -97,6 +99,8 @@ export default function FormLinkTab({ kind }) {
   const slug = isOnboarding ? "onboarding" : "retirement";
 
   const [status, setStatus] = useState(undefined);
+  const [search, setSearch] = useState("");
+  const [debouncedSearch] = useDebounce(search, 600);
   const [pagination, setPagination] = useState({ page: 1, limit: 10 });
   const [approveRow, setApproveRow] = useState(null);
   const [passwordModal, setPasswordModal] = useState(null);
@@ -116,10 +120,11 @@ export default function FormLinkTab({ kind }) {
     () => ({
       kind,
       status: status || undefined,
+      search: debouncedSearch || undefined,
       page: pagination.page,
       limit: pagination.limit,
     }),
-    [kind, status, pagination.page, pagination.limit],
+    [kind, status, debouncedSearch, pagination.page, pagination.limit],
   );
   const { data: submissionsRes, isFetching } =
     useListHrFormSubmissionsQuery(queryParams);
@@ -589,6 +594,17 @@ export default function FormLinkTab({ kind }) {
       </Card>
 
       <FilterBar>
+        <Input
+          placeholder="Search name, email, phone, tech ID, city"
+          prefix={<SearchOutlined style={{ color: "#bfbfbf" }} />}
+          style={{ width: 320, borderRadius: 8 }}
+          value={search}
+          allowClear
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPagination((p) => ({ ...p, page: 1 }));
+          }}
+        />
         <Select
           value={status}
           allowClear

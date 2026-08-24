@@ -47,6 +47,11 @@ import {
 import {
   createDraftEnquiryFromQuotationInTx,
 } from "./from-quotation.mts";
+import { validateAndApplyProductSnapshots } from "../inventory/product-validate.mts";
+import inventoryService from "../inventory/service.mts";
+import {
+  productToPoLineSnapshot,
+} from "../inventory/product-snapshot.mts";
 
 class PurchaseEnquiryService {
   private async ensureExists(
@@ -95,6 +100,11 @@ class PurchaseEnquiryService {
       if (!vendor) throw new AppError("Vendor not found", 404);
     }
 
+    const lineItems = await validateAndApplyProductSnapshots(
+      dto.lineItems,
+      "enquiry",
+    );
+
     const row = await prisma.$transaction(async (tx) => {
       const enqNo = await generateEnquiryNo(tx);
       return tx.purchaseEnquiry.create({
@@ -109,10 +119,12 @@ class PurchaseEnquiryService {
           validUntil: dto.validUntil ?? null,
           createdByUserId: actor.id,
           lineItems: {
-            create: dto.lineItems.map((line, idx) => ({
+            create: lineItems.map((line, idx) => ({
               sortOrder: line.sortOrder ?? idx,
+              productId: line.productId ?? null,
               description: line.description,
               sku: line.sku ?? null,
+              hsnSac: line.hsnSac ?? null,
               uom: line.uom ?? null,
               quantity: line.quantity,
               notes: line.notes ?? null,
@@ -180,8 +192,16 @@ class PurchaseEnquiryService {
       if (!vendor) throw new AppError("Vendor not found", 404);
     }
 
+    let lineItems = dto.lineItems;
+    if (dto.lineItems?.length) {
+      lineItems = await validateAndApplyProductSnapshots(
+        dto.lineItems,
+        "enquiry",
+      );
+    }
+
     await prisma.$transaction(async (tx) => {
-      if (dto.lineItems?.length) {
+      if (lineItems?.length) {
         await tx.purchaseEnquiryLineItem.deleteMany({
           where: { enquiryId: id },
         });
@@ -196,13 +216,15 @@ class PurchaseEnquiryService {
           ...(dto.notes !== undefined && { notes: dto.notes }),
           ...(dto.issueDate && { issueDate: dto.issueDate }),
           ...(dto.validUntil !== undefined && { validUntil: dto.validUntil }),
-          ...(dto.lineItems?.length
+          ...(lineItems?.length
             ? {
                 lineItems: {
-                  create: dto.lineItems.map((line, idx) => ({
+                  create: lineItems.map((line, idx) => ({
                     sortOrder: line.sortOrder ?? idx,
+                    productId: line.productId ?? null,
                     description: line.description,
                     sku: line.sku ?? null,
+                    hsnSac: line.hsnSac ?? null,
                     uom: line.uom ?? null,
                     quantity: line.quantity,
                     notes: line.notes ?? null,
@@ -307,6 +329,12 @@ class PurchaseEnquiryService {
     const validUntil = new Date(issueDate);
     validUntil.setDate(validUntil.getDate() + 30);
 
+    const productIds = existing.lineItems
+      .map((l) => l.productId)
+      .filter((id): id is string => Boolean(id));
+    const products = await inventoryService.findActiveProductsByIds(productIds);
+    const productsById = new Map(products.map((p) => [p.id, p]));
+
     const result = await prisma.$transaction(async (tx) => {
       const poNo = await generatePurchaseOrderNo(tx);
       const po = await tx.purchaseOrder.create({
@@ -320,22 +348,35 @@ class PurchaseEnquiryService {
           notes: dto.notes ?? existing.notes ?? null,
           createdByUserId: actor.id,
           lineItems: {
-            create: existing.lineItems.map((line) => ({
-              sortOrder: line.sortOrder,
-              lineType: "PRODUCT" as const,
-              description: line.description,
-              sku: line.sku,
-              uom: line.uom,
-              quantity: line.quantity,
-              unitPrice: 0,
-              discountPercent: 0,
-              taxableAmount: 0,
-              gstRate: 0,
-              cgst: 0,
-              sgst: 0,
-              igst: 0,
-              lineTotal: 0,
-            })),
+            create: existing.lineItems.map((line) => {
+              const product = line.productId
+                ? productsById.get(line.productId)
+                : null;
+              const snap = product ? productToPoLineSnapshot(product) : null;
+              const unitPrice = snap?.unitPrice ?? 0;
+              const gstRate = snap?.gstRate ?? 0;
+              const qty = Number(line.quantity) || 0;
+              const taxable = Math.round(qty * unitPrice * 100) / 100;
+              const tax = Math.round(taxable * (gstRate / 100) * 100) / 100;
+              return {
+                sortOrder: line.sortOrder,
+                lineType: "PRODUCT" as const,
+                productId: line.productId,
+                description: line.description,
+                sku: line.sku ?? snap?.sku ?? null,
+                hsnSac: line.hsnSac ?? snap?.hsnSac ?? null,
+                uom: line.uom ?? snap?.uom ?? null,
+                quantity: line.quantity,
+                unitPrice,
+                discountPercent: 0,
+                taxableAmount: taxable,
+                gstRate,
+                cgst: 0,
+                sgst: 0,
+                igst: tax,
+                lineTotal: Math.round((taxable + tax) * 100) / 100,
+              };
+            }),
           },
         },
         include: purchaseOrderInclude,

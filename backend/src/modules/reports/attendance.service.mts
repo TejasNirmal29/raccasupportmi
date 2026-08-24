@@ -11,6 +11,10 @@ import {
   parseSpreadsheetBuffer,
 } from "@/utils/spreadsheetImport.mts";
 import { istYmd } from "@/utils/istDate.mts";
+import {
+  segmentHoursWorked,
+  sumHoursFromIntervals,
+} from "@/utils/attendanceHours.mts";
 import { BRAND, XL, buildCsv, fmtDate } from "@/utils/exportTheme.mts";
 import ExcelJS from "exceljs";
 import type {
@@ -47,12 +51,9 @@ function mapAttendanceRow(row: {
     city: string | null;
   };
 }) {
-  const hoursWorked =
-    row.clockOut != null
-      ? Math.round(
-          ((row.clockOut.getTime() - row.clockIn.getTime()) / 3_600_000) * 100,
-        ) / 100
-      : null;
+  const hoursWorked = segmentHoursWorked(row.clockIn, row.clockOut, {
+    isOpen: row.isOpen,
+  });
   return {
     id: row.id,
     // Stable calendar day for clients (avoid local TZ shift on @db.Date)
@@ -318,16 +319,21 @@ class AttendanceReportService {
       byDay.set(key, list);
     }
 
+    const asOf = new Date();
     const data = pageKeys.map((k) => {
       const key = dayKeyStr(k);
       const segs = byDay.get(key) ?? [];
       const morning = segs.find((s) => s.kind === "MORNING") ?? segs[0] ?? null;
       const last = segs[segs.length - 1] ?? null;
       const isOpen = segs.some((s) => s.isOpen);
-      const totalHours =
-        Math.round(
-          segs.reduce((sum, s) => sum + (s.hoursWorked ?? 0), 0) * 100,
-        ) / 100;
+      const totalHours = sumHoursFromIntervals(
+        segs.map((s) => ({
+          clockIn: new Date(s.clockIn),
+          clockOut: s.clockOut ? new Date(s.clockOut) : null,
+          isOpen: s.isOpen,
+        })),
+        { asOf: isOpen ? asOf : undefined },
+      );
       const visits = segs.filter((s) => s.kind === "VISIT");
       return {
         id: key,
@@ -347,7 +353,18 @@ class AttendanceReportService {
         segmentCount: segs.length,
         totalHours,
         isOpen,
-        segments: segs,
+        segments: segs.map((s) =>
+          s.isOpen
+            ? {
+                ...s,
+                hoursWorked: segmentHoursWorked(
+                  new Date(s.clockIn),
+                  s.clockOut ? new Date(s.clockOut) : null,
+                  { isOpen: true, asOf },
+                ),
+              }
+            : s,
+        ),
       };
     });
 
@@ -355,15 +372,13 @@ class AttendanceReportService {
       where: { ...baseWhere, isOpen: false, clockOut: { not: null } },
       select: { clockIn: true, clockOut: true },
     });
-    const totalHours =
-      Math.round(
-        closedForHours.reduce((sum, row) => {
-          if (!row.clockOut) return sum;
-          return (
-            sum + (row.clockOut.getTime() - row.clockIn.getTime()) / 3_600_000
-          );
-        }, 0) * 10,
-      ) / 10;
+    const totalHours = sumHoursFromIntervals(
+      closedForHours.map((row) => ({
+        clockIn: row.clockIn,
+        clockOut: row.clockOut,
+        isOpen: false,
+      })),
+    );
 
     return {
       data,

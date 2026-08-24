@@ -9,9 +9,6 @@ const cuidField = (label: string) => z.string().cuid(`Invalid ${label} format`);
 export const CreateTicketDto = z.object({
   customerId: cuidField("customerId"),
   productCategoryId: cuidField("productCategoryId"),
-  jobTypeId: cuidField("jobTypeId"),
-
-  issueTypeId: cuidField("issueTypeId").optional(),
   otherProduct: z.string().min(2).max(100).trim().optional(),
 
   serialNumber: z.string().min(1).max(100).trim().optional(),
@@ -19,7 +16,6 @@ export const CreateTicketDto = z.object({
     .string()
     .regex(/^[6-9]\d{9}$/, "Must be a valid 10-digit Indian mobile number")
     .optional(),
-  otherJobType: z.string().min(2).max(200).trim().optional(),
   priority: z.enum(TicketPriority).default(TicketPriority.NORMAL),
   issueBrief: z
     .string({ error: "Issue brief is required" })
@@ -50,10 +46,7 @@ export const UpdateTicketDto = z
       .regex(/^[6-9]\d{9}$/, "Must be a valid 10-digit Indian mobile number")
       .nullable()
       .optional(),
-    issueTypeId: cuidField("issueTypeId").nullable().optional(),
-    jobTypeId: cuidField("jobTypeId").optional(),
     otherProduct: z.string().min(2).max(100).trim().nullable().optional(),
-    otherJobType: z.string().min(2).max(200).trim().nullable().optional(),
   })
   .superRefine((d, ctx) => {
     const hasField = Object.values(d).some((v) => v !== undefined);
@@ -123,7 +116,6 @@ export const TicketListQueryDto = z
     priority: z.enum(TicketPriority).optional(),
     search: z.string().trim().optional(),
     productCategoryId: z.string().optional(),
-    jobTypeId: z.string().optional(),
     technicianId: z.string().optional(),
     fromDate: z
       .string()

@@ -54,7 +54,7 @@ export const EXPENSE_PAYMENT_METHODS = [
 
 export const EXPENSE_ASSIGNMENT_ACTION_LABELS = {
   ASSIGN: "Assigned",
-  ACCEPT: "Accepted",
+  ACCEPT: "Approved",
   FORWARD: "Forwarded",
   REJECT: "Rejected",
   FINAL_APPROVE: "Final approved",

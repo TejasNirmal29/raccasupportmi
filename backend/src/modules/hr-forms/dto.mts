@@ -113,6 +113,7 @@ export const HrFormSubmissionListQueryDto = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(10),
   kind: z.nativeEnum(HrFormKind).optional(),
   status: z.nativeEnum(HrFormSubmissionStatus).optional(),
+  search: z.string().trim().optional(),
 });
 export type HrFormSubmissionListQueryDtoType = z.infer<
   typeof HrFormSubmissionListQueryDto

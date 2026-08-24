@@ -335,14 +335,6 @@ export default function TechnicianTicketView() {
                       {ticket.productCategory?.name}
                       {ticket.otherProduct ? ` — ${ticket.otherProduct}` : ""}
                     </Tag>
-                    {ticket.issueType && (
-                      <Tag
-                        color="volcano"
-                        style={{ borderRadius: 20, fontSize: 11 }}
-                      >
-                        {ticket.issueType.name}
-                      </Tag>
-                    )}
                   </Flex>
                 }
               >
@@ -633,24 +625,6 @@ export default function TechnicianTicketView() {
                   {ticket.otherProduct && (
                     <KV label="Product" value={ticket.otherProduct} />
                   )}
-                  <KV
-                    label="Issue Type"
-                    value={ticket.issueType?.name ?? "N/A"}
-                  />
-                  <KV
-                    label="Job Type"
-                    value={
-                      <Tag
-                        color="geekblue"
-                        style={{ borderRadius: 20, fontSize: 11, margin: 0 }}
-                      >
-                        {ticket.jobType?.name}
-                        {ticket.jobType?.isOther && ticket.otherJobType
-                          ? `: ${ticket.otherJobType}`
-                          : null}
-                      </Tag>
-                    }
-                  />
                   <KV
                     label="Priority"
                     value={

@@ -29,6 +29,7 @@ import {
   useUpdateWarrantyMutation,
 } from "@redux/api/warrantyApi";
 import GstDownloadButton from "@components/GstDownloadButton";
+import ProductSearchSelect from "@components/ProductSearchSelect";
 import {
   WARRANTY_STATUS_COLORS,
   WARRANTY_STATUS_OPTIONS,
@@ -62,6 +63,7 @@ export default function WarrantyEdit() {
         periodMonths: warranty.periodMonths,
         status: warranty.status,
         description: warranty.description || "",
+        productId: warranty.productId || undefined,
       });
     }
   }, [warranty, form]);
@@ -74,6 +76,11 @@ export default function WarrantyEdit() {
     if (values.status) formData.append("status", values.status);
     if (values.description)
       formData.append("description", values.description.trim());
+    if (values.productId) {
+      formData.append("productId", values.productId);
+    } else if (warranty.productId && !values.productId) {
+      formData.append("productId", "");
+    }
 
     if (values.invoiceFile?.fileList?.length) {
       const fileObj = values.invoiceFile.fileList[0];
@@ -175,14 +182,41 @@ export default function WarrantyEdit() {
             </Descriptions.Item>
           </Descriptions>
           <Text type="secondary" style={{ fontSize: 12 }}>
-            Customer, serial number and category cannot be changed after
-            creation.
+            Customer and serial number cannot be changed after creation.
+            Catalog product can be updated below.
           </Text>
         </Card>
 
         <Card style={{ borderRadius: 12 }}>
           <Form form={form} layout="vertical" onFinish={onFinish} size="large">
             <Title level={5}>Edit details</Title>
+            <Form.Item name="productId" label="Catalog product (optional)">
+              <ProductSearchSelect
+                initialProduct={
+                  warranty.productId
+                    ? {
+                        id: warranty.productId,
+                        name: warranty.product?.name,
+                        sku: warranty.product?.sku,
+                      }
+                    : null
+                }
+                placeholder="Link a catalog product…"
+                onSelect={(_id, product) => {
+                  if (!product) {
+                    form.setFieldsValue({ productId: undefined });
+                    return;
+                  }
+                  const patch = { productId: product.id };
+                  if (product.defaultWarrantyMonths != null) {
+                    const total = Number(product.defaultWarrantyMonths);
+                    patch.periodYears = Math.floor(total / 12);
+                    patch.periodMonths = total % 12;
+                  }
+                  form.setFieldsValue(patch);
+                }}
+              />
+            </Form.Item>
             <Row gutter={16}>
               <Col xs={24} md={12}>
                 <Form.Item

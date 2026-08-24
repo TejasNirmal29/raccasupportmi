@@ -19,8 +19,9 @@ import {
   ExportOutlined,
   InboxOutlined,
   AppstoreOutlined,
+  SettingOutlined,
 } from "@ant-design/icons";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import { useNotifier } from "@components/NotificationProvider";
@@ -31,17 +32,24 @@ import {
   useListInventorySerialsQuery,
   useAddInventoryStockMutation,
   useDeleteInventoryItemMutation,
+  useUpdateInventoryItemMutation,
 } from "@redux/api/inventoryApi";
 import InventorySerialNumbersCard from "../SerialNumbersCard";
 import StockAdjustModal, { parseSerialLines } from "../StockAdjustModal";
 import StockOutModal from "../StockOutModal";
+import AddToInventoryModal from "../AddToInventoryModal";
 import {
   formatInventoryPrice,
   stockStatus,
   STOCK_STATUS_COLORS,
   ITEM_ACTIVE_COLORS,
 } from "../inventoryUtils";
-import { inventoryBasePath } from "../inventoryPaths";
+import {
+  inventoryBasePath,
+  isProductsCatalogPath,
+  inventoryStockPath,
+  productsCatalogPath,
+} from "../inventoryPaths";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 import { PageLoading, PageEmpty } from "@components/PageStates";
 import PageActionBar from "@components/PageActionBar";
@@ -55,6 +63,9 @@ export default function InventoryDetail() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const base = inventoryBasePath(pathname);
+  const catalogMode = isProductsCatalogPath(pathname);
+  const stockBase = inventoryStockPath(pathname);
+  const catalogBase = productsCatalogPath(pathname);
   const notify = useNotifier();
   const [modal, contextHolder] = Modal.useModal();
   const { can, isSystemAdmin, isSuperAdmin, isTechnician } = useModulePermission();
@@ -66,6 +77,7 @@ export default function InventoryDetail() {
   } = useBranch();
   const [addOpen, setAddOpen] = useState(false);
   const [outOpen, setOutOpen] = useState(false);
+  const [addToInvOpen, setAddToInvOpen] = useState(false);
   const [stockForm] = Form.useForm();
 
   const scopedToBranch =
@@ -76,15 +88,18 @@ export default function InventoryDetail() {
     { id, branchId: queryBranchId },
     { skip: !id },
   );
+  const item = response?.data;
+  const tracksInventory = item?.trackInventory !== false;
   const { data: serialsRes } = useListInventorySerialsQuery(
     { id, branchId: queryBranchId },
-    { skip: !id },
+    { skip: !id || !tracksInventory },
   );
   const [addStock, { isLoading: adding }] = useAddInventoryStockMutation();
   const [deleteInventoryItem, { isLoading: deleting }] =
     useDeleteInventoryItemMutation();
+  const [updateItem, { isLoading: addingToInventory }] =
+    useUpdateInventoryItemMutation();
 
-  const item = response?.data;
   const serials = serialsRes?.data ?? [];
   const inStockSerials = useMemo(
     () => serials.filter((s) => s.status === "IN_STOCK"),
@@ -129,15 +144,36 @@ export default function InventoryDetail() {
 
   const totalStatus = stockStatus(totalStock, item?.reorderLevel);
   const canAdjust =
+    !catalogMode &&
+    tracksInventory &&
     Boolean(createBranchId || branches.length) &&
     can(MODULE.INVENTORY, "edit");
   const canEditItem = can(MODULE.INVENTORY, "edit") && isSuperAdmin && !isTechnician;
   const canDeleteItem = isSystemAdmin && !isTechnician;
 
+  const addToInventory = async ({ requireSerialNumbers, reorderLevel }) => {
+    try {
+      await updateItem({
+        id,
+        trackInventory: true,
+        requireSerialNumbers,
+        reorderLevel,
+      }).unwrap();
+      notify("success", { message: "Added to Inventory" });
+      setAddToInvOpen(false);
+      navigate(`${stockBase}/${id}`);
+    } catch (err) {
+      notify("error", {
+        message: "Could not add to Inventory",
+        description: Helpers.errorHandler(err),
+      });
+    }
+  };
+
   const handleDelete = async () => {
     try {
       await deleteInventoryItem(id).unwrap();
-      notify("success", { message: "Inventory item deleted" });
+      notify("success", { message: "Product deleted" });
       navigate(base);
     } catch (err) {
       notify("error", {
@@ -149,8 +185,8 @@ export default function InventoryDetail() {
 
   const confirmDelete = () => {
     modal.confirm({
-      title: "Delete inventory item?",
-      content: `Delete ${item?.name ?? "this item"}? Only Super Admin can delete inventory items. History is kept.`,
+      title: "Delete product?",
+      content: `Delete ${item?.name ?? "this product"}? Only Super Admin can delete products. History is kept.`,
       okText: "Delete",
       okButtonProps: { danger: true },
       onOk: handleDelete,
@@ -162,7 +198,6 @@ export default function InventoryDetail() {
     stockForm.setFieldsValue({
       branchId: createBranchId || undefined,
       quantity: 1,
-      requireSerials: true,
       serialText: "",
       reason: undefined,
     });
@@ -172,7 +207,8 @@ export default function InventoryDetail() {
   const submitAdd = async () => {
     try {
       const values = await stockForm.validateFields();
-      const serialNumbers = values.requireSerials
+      const requireSerials = item.requireSerialNumbers !== false;
+      const serialNumbers = requireSerials
         ? parseSerialLines(values.serialText)
         : undefined;
       const branchName =
@@ -181,12 +217,12 @@ export default function InventoryDetail() {
         id,
         branchId: values.branchId,
         quantity: values.quantity,
-        ...(values.requireSerials ? { serialNumbers } : {}),
+        ...(requireSerials ? { serialNumbers } : {}),
         reason: values.reason || null,
       }).unwrap();
       notify("success", {
         message: "Stock added",
-        description: values.requireSerials
+        description: requireSerials
           ? `+${values.quantity} serial(s) added to ${branchName}`
           : `+${values.quantity} quantity added to ${branchName}`,
       });
@@ -204,12 +240,12 @@ export default function InventoryDetail() {
     return (
       <AppLayout>
         <PageShell
-          title="Inventory Item"
+          title="Product"
           subtitle="Loading..."
-          roleTag="Inventory"
+          roleTag="Products"
           backPath={base}
         >
-          <PageLoading tip="Loading item…" />
+          <PageLoading tip="Loading product…" />
         </PageShell>
       </AppLayout>
     );
@@ -219,20 +255,24 @@ export default function InventoryDetail() {
     return (
       <AppLayout>
         <PageShell
-          title="Inventory Item"
+          title="Product"
           subtitle="Not found"
-          roleTag="Inventory"
+          roleTag="Products"
           backPath={base}
         >
           <PageEmpty
-            title="Item not found"
-            description="This inventory item could not be loaded."
-            actionLabel="Back to inventory"
+            title="Product not found"
+            description="This product could not be loaded."
+            actionLabel="Back to products"
             onAction={() => navigate(base)}
           />
         </PageShell>
       </AppLayout>
     );
+  }
+
+  if (!catalogMode && item.trackInventory === false) {
+    return <Navigate to={`${catalogBase}/${id}`} replace />;
   }
 
   const stockColumns = [
@@ -271,15 +311,33 @@ export default function InventoryDetail() {
   return (
     <AppLayout>
       <PageShell
-        title={item.name || "Inventory Item"}
+        title={item.name || "Product"}
         subtitle={
           [item.sku, item.unit].filter(Boolean).join(" · ") ||
-          "Inventory details"
+          "Product details"
         }
-        roleTag="Inventory"
+        roleTag={catalogMode ? "Products" : "Inventory"}
         backPath={base}
         extra={
           <PageActionBar>
+            {catalogMode && canEditItem && item.trackInventory === false ? (
+              <Button
+                type="primary"
+                icon={<InboxOutlined />}
+                onClick={() => setAddToInvOpen(true)}
+                style={{ background: BRAND, borderColor: BRAND }}
+              >
+                Add to Inventory
+              </Button>
+            ) : null}
+            {catalogMode && item.trackInventory !== false ? (
+              <Button
+                icon={<InboxOutlined />}
+                onClick={() => navigate(`${stockBase}/${id}`)}
+              >
+                Open inventory
+              </Button>
+            ) : null}
             {canAdjust && (
               <Button
                 type="primary"
@@ -300,15 +358,24 @@ export default function InventoryDetail() {
                 Out
               </Button>
             )}
-            {canEditItem && (
+            {canEditItem ? (
               <Button
                 icon={<EditOutlined />}
-                onClick={() => navigate(`${base}/${id}/edit`)}
-                aria-label="Edit item"
+                onClick={() => navigate(`${catalogBase}/${id}/edit`)}
+                aria-label="Edit product"
               >
-                Edit
+                Edit product
               </Button>
-            )}
+            ) : null}
+            {canEditItem && !catalogMode && tracksInventory ? (
+              <Button
+                icon={<SettingOutlined />}
+                onClick={() => navigate(`${stockBase}/${id}/edit`)}
+                aria-label="Inventory settings"
+              >
+                Settings
+              </Button>
+            ) : null}
             {canDeleteItem && (
               <Button
                 danger
@@ -324,7 +391,7 @@ export default function InventoryDetail() {
         }
       >
         {contextHolder}
-        {isTechnician && (
+        {isTechnician && tracksInventory && !catalogMode && (
           <Alert
             type="info"
             showIcon
@@ -333,6 +400,16 @@ export default function InventoryDetail() {
             description="You can add stock, take stock out, and delete in-stock serial numbers. Item details (name, SKU, price) cannot be changed."
           />
         )}
+        {catalogMode && item.trackInventory === false ? (
+          <Alert
+            type="info"
+            showIcon
+            style={{ marginBottom: 16, borderRadius: 8 }}
+            message="Not in Inventory"
+            description="This product is in the catalog only. Add it to Inventory when you need to track stock."
+          />
+        ) : null}
+        {tracksInventory && !catalogMode ? (
         <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
           <Col xs={24} sm={12} md={8}>
             <Card size="small">
@@ -405,7 +482,7 @@ export default function InventoryDetail() {
           <Col xs={24} sm={12} md={8}>
             <Card size="small">
               <Statistic
-                title="Price per unit"
+                title="Selling price"
                 value={formatInventoryPrice(item.unitPrice) ?? "—"}
               />
               {item.reorderLevel != null ? (
@@ -417,8 +494,17 @@ export default function InventoryDetail() {
             </Card>
           </Col>
         </Row>
+        ) : !catalogMode ? (
+          <Alert
+            type="info"
+            showIcon
+            style={{ marginBottom: 16, borderRadius: 8 }}
+            message="Non-stock product"
+            description="Inventory tracking is off for this product. It can appear on quotes and POs but will not receive stock."
+          />
+        ) : null}
 
-        {!scopedToBranch ? (
+        {tracksInventory && !scopedToBranch && !catalogMode ? (
           <Card
             title="Stock by branch"
             bordered={false}
@@ -441,17 +527,40 @@ export default function InventoryDetail() {
           </Card>
         ) : null}
 
-        <Card title="Item details" bordered={false} style={{ borderRadius: 12 }}>
+        <Card title="Product details" bordered={false} style={{ borderRadius: 12 }}>
           <Descriptions column={{ xs: 1, sm: 2, md: 3 }} bordered size="small">
             <Descriptions.Item label="Name">{item.name || "—"}</Descriptions.Item>
             <Descriptions.Item label="SKU">{item.sku || "—"}</Descriptions.Item>
+            <Descriptions.Item label="HSN">{item.hsnSac || "—"}</Descriptions.Item>
             <Descriptions.Item label="Unit">{item.unit || "—"}</Descriptions.Item>
             <Descriptions.Item label="Category">
               {item.productCategory?.name || "—"}
             </Descriptions.Item>
-            <Descriptions.Item label="Price per unit">
+            <Descriptions.Item label="Selling price">
               {formatInventoryPrice(item.unitPrice) ?? "—"}
             </Descriptions.Item>
+            <Descriptions.Item label="Purchase price">
+              {formatInventoryPrice(item.purchasePrice) ?? "—"}
+            </Descriptions.Item>
+            <Descriptions.Item label="Default GST %">
+              {item.defaultGstRate != null ? `${item.defaultGstRate}%` : "—"}
+            </Descriptions.Item>
+            <Descriptions.Item label="Default warranty">
+              {item.defaultWarrantyMonths != null
+                ? `${item.defaultWarrantyMonths} mo`
+                : "—"}
+            </Descriptions.Item>
+            {!catalogMode && tracksInventory ? (
+              <Descriptions.Item label="Serial numbers">
+                {item.requireSerialNumbers !== false ? "Required" : "Not required"}
+              </Descriptions.Item>
+            ) : null}
+            {!catalogMode && tracksInventory ? (
+              <Descriptions.Item label="Reorder level">
+                {item.reorderLevel != null ? item.reorderLevel : "—"}
+              </Descriptions.Item>
+            ) : null}
+            {!catalogMode ? (
             <Descriptions.Item label="Status">
               {item.isActive === false ? (
                 <StatusTag
@@ -467,6 +576,7 @@ export default function InventoryDetail() {
                 />
               )}
             </Descriptions.Item>
+            ) : null}
             <Descriptions.Item label="Description" span={3}>
               <Paragraph style={{ marginBottom: 0, whiteSpace: "pre-wrap" }}>
                 {item.description || "—"}
@@ -475,7 +585,17 @@ export default function InventoryDetail() {
           </Descriptions>
         </Card>
 
+        {!catalogMode && tracksInventory && item.requireSerialNumbers !== false ? (
         <InventorySerialNumbersCard itemId={id} listBranchId={queryBranchId} />
+        ) : !catalogMode && tracksInventory ? (
+          <Alert
+            type="info"
+            showIcon
+            style={{ marginBottom: 16, borderRadius: 8 }}
+            message="Quantity-only tracking"
+            description="This product does not require serial numbers. Stock is tracked by quantity only."
+          />
+        ) : null}
       </PageShell>
 
       <StockAdjustModal
@@ -488,6 +608,7 @@ export default function InventoryDetail() {
         itemName={item.name}
         itemUnit={item.unit}
         reorderLevel={item.reorderLevel}
+        requireSerialNumbers={item.requireSerialNumbers}
         fallbackQty={
           scopedToBranch ? (item.branchQuantity ?? 0) : (totalStock ?? 0)
         }
@@ -500,12 +621,21 @@ export default function InventoryDetail() {
         itemName={item.name}
         itemUnit={item.unit}
         reorderLevel={item.reorderLevel}
+        requireSerialNumbers={item.requireSerialNumbers}
         hasProductCategory={Boolean(
           item.productCategoryId || item.productCategory?.id,
         )}
         fallbackQty={
           scopedToBranch ? (item.branchQuantity ?? 0) : (totalStock ?? 0)
         }
+      />
+
+      <AddToInventoryModal
+        open={addToInvOpen}
+        productName={item.name}
+        loading={addingToInventory}
+        onCancel={() => setAddToInvOpen(false)}
+        onConfirm={addToInventory}
       />
     </AppLayout>
   );

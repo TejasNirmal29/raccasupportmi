@@ -13,6 +13,8 @@ export interface IWarranty {
   };
   productCategoryId: string;
   productCategory: { id: string; name: string };
+  productId: string | null;
+  product?: { id: string; name: string; sku: string } | null;
   serialNumber: string;
   description: string | null;
   startDate: Date;
@@ -74,6 +76,8 @@ export interface UpdateWarrantyData {
   expiresAt?: Date;
   invoiceUrl?: string;
   status?: WarrantyStatus;
+  productId?: string | null;
+  productCategoryId?: string;
 }
 
 export interface WarrantyLookupResult {

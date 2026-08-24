@@ -39,7 +39,6 @@ import TicketsExportButton from "./ExportButton";
 import { useListTicketsQuery } from "@redux/api/ticketApi";
 import {
   useGetProductCategoryOptionsQuery,
-  useGetJobTypeOptionsQuery,
 } from "@redux/api/serviceApi";
 import Helpers from "@helpers/common";
 import { useBranch } from "@contexts/BranchContext";
@@ -108,20 +107,14 @@ export default function AdminTicketList() {
   const [statusFilter, setStatusFilter] = useState(undefined);
   const [priorityFilter, setPriorityFilter] = useState(undefined);
   const [categoryFilter, setCategoryFilter] = useState(undefined);
-  const [jobTypeFilter, setJobTypeFilter] = useState(undefined);
 
   // Fetch Options
   const { data: categoryRes } = useGetProductCategoryOptionsQuery();
-  const { data: jobTypeRes } = useGetJobTypeOptionsQuery();
 
   const categoryOptions = useMemo(
     () =>
       (categoryRes?.data ?? []).map((c) => ({ label: c.name, value: c.id })),
     [categoryRes],
-  );
-  const jobTypeOptions = useMemo(
-    () => (jobTypeRes?.data ?? []).map((j) => ({ label: j.name, value: j.id })),
-    [jobTypeRes],
   );
 
   // Transform states into DTO format
@@ -133,7 +126,6 @@ export default function AdminTicketList() {
       status: statusFilter,
       priority: priorityFilter,
       productCategoryId: categoryFilter,
-      jobTypeId: jobTypeFilter,
       fromDate: dateRange?.[0]
         ? dayjs(dateRange[0]).format("YYYY-MM-DD")
         : undefined,
@@ -149,7 +141,6 @@ export default function AdminTicketList() {
       statusFilter,
       priorityFilter,
       categoryFilter,
-      jobTypeFilter,
       dateRange,
       branchQueryParam,
     ],
@@ -165,7 +156,6 @@ export default function AdminTicketList() {
     setStatusFilter(undefined);
     setPriorityFilter(undefined);
     setCategoryFilter(undefined);
-    setJobTypeFilter(undefined);
     setPage(1);
   };
 
@@ -174,8 +164,7 @@ export default function AdminTicketList() {
     dateRange.length > 0 ||
     statusFilter ||
     priorityFilter ||
-    categoryFilter ||
-    jobTypeFilter;
+    categoryFilter;
 
   // ── Column Filter UI ──────────────────────────────────────────────────────
   const getColumnFilterProps = (dataIndex, type, options = []) => ({
@@ -287,29 +276,6 @@ export default function AdminTicketList() {
             {row.productCategory?.name || "—"}
           </Tag>
         ),
-      },
-
-      {
-        title: "Job Type",
-        dataIndex: "jobTypeId",
-        width: 150,
-        ...getColumnFilterProps("Job Type", "select", jobTypeOptions),
-        filteredValue: jobTypeFilter ? [jobTypeFilter] : null,
-        render: (_, row) => {
-          const jt = row.jobType?.name ?? "—";
-          const other =
-            row.jobType?.isOther && row.otherJobType
-              ? `: ${row.otherJobType}`
-              : "";
-          return (
-            <Tag
-              color="geekblue"
-              style={{ borderRadius: 12, padding: "2px 10px" }}
-            >
-              {jt + other}
-            </Tag>
-          );
-        },
       },
 
       {
@@ -427,11 +393,9 @@ export default function AdminTicketList() {
     [
       navigate,
       categoryOptions,
-      jobTypeOptions,
       statusFilter,
       priorityFilter,
       categoryFilter,
-      jobTypeFilter,
       dateRange,
     ],
   );
@@ -461,9 +425,6 @@ export default function AdminTicketList() {
     }
     if (Object.prototype.hasOwnProperty.call(filters, "productCategoryId")) {
       setCategoryFilter(filters.productCategoryId?.[0]);
-    }
-    if (Object.prototype.hasOwnProperty.call(filters, "jobTypeId")) {
-      setJobTypeFilter(filters.jobTypeId?.[0]);
     }
     setPage(1);
   };

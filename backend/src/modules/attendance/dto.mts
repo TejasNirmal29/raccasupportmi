@@ -33,3 +33,17 @@ export const MyAttendanceHistoryQueryDto = z.object({
 export type MyAttendanceHistoryQueryDtoType = z.infer<
   typeof MyAttendanceHistoryQueryDto
 >;
+
+const HH_MM = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export const UpdateAttendanceSettingsDto = z.object({
+  autoClockOutEnabled: z.boolean().optional(),
+  autoClockOutTime: z
+    .string()
+    .trim()
+    .regex(HH_MM, "Use 24-hour HH:mm (e.g. 18:00)")
+    .optional(),
+});
+export type UpdateAttendanceSettingsDtoType = z.infer<
+  typeof UpdateAttendanceSettingsDto
+>;

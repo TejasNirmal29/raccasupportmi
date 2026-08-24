@@ -92,6 +92,11 @@ export type TechnicianBranch = Prisma.TechnicianBranchModel
  */
 export type ClockLog = Prisma.ClockLogModel
 /**
+ * Model AttendanceSettings
+ * Company-wide attendance policy (singleton id = "default").
+ */
+export type AttendanceSettings = Prisma.AttendanceSettingsModel
+/**
  * Model CustomerType
  * 
  */
@@ -111,16 +116,6 @@ export type Customer = Prisma.CustomerModel
  * 
  */
 export type ProductCategory = Prisma.ProductCategoryModel
-/**
- * Model IssueType
- * 
- */
-export type IssueType = Prisma.IssueTypeModel
-/**
- * Model JobType
- * 
- */
-export type JobType = Prisma.JobTypeModel
 /**
  * Model Warranty
  * 
@@ -222,10 +217,10 @@ export type QuotationAttachment = Prisma.QuotationAttachmentModel
  */
 export type QuotationApproval = Prisma.QuotationApprovalModel
 /**
- * Model InventoryItem
+ * Model Product
  * 
  */
-export type InventoryItem = Prisma.InventoryItemModel
+export type Product = Prisma.ProductModel
 /**
  * Model InventoryBranchStock
  * 
@@ -292,6 +287,26 @@ export type PurchaseEnquiryLineItem = Prisma.PurchaseEnquiryLineItemModel
  * 
  */
 export type CustomerPurchaseOrder = Prisma.CustomerPurchaseOrderModel
+/**
+ * Model DeliveryChallan
+ * 
+ */
+export type DeliveryChallan = Prisma.DeliveryChallanModel
+/**
+ * Model DeliveryChallanLineItem
+ * 
+ */
+export type DeliveryChallanLineItem = Prisma.DeliveryChallanLineItemModel
+/**
+ * Model DeliveryChallanLineSerial
+ * 
+ */
+export type DeliveryChallanLineSerial = Prisma.DeliveryChallanLineSerialModel
+/**
+ * Model DeliveryChallanSettings
+ * Company-wide Delivery Challan defaults (singleton id = "default").
+ */
+export type DeliveryChallanSettings = Prisma.DeliveryChallanSettingsModel
 /**
  * Model LeaveRequest
  * 

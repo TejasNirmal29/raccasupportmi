@@ -62,13 +62,14 @@ const lineItemSchema = z.object({
   description: z.string().trim().min(1).max(10000),
   sku: optionalText(50),
   uom: optionalText(20),
-  hsnSac: optionalText(80),
+  hsnSac: optionalText(50),
   quantity: decimalField("Quantity", 0.01),
   unitPrice: decimalField("Unit price"),
   discountPercent: decimalField("Discount percent").max(100).default(0),
   gstRate: decimalField("GST rate").max(100).optional().default(0),
   warrantyMonths: z.coerce.number().int().min(1).max(120).optional().nullable(),
   warrantyNotes: optionalText(500),
+  productId: z.string().cuid("Invalid product ID").optional().nullable(),
 });
 
 export const CreateQuotationDto = z.object({
@@ -82,6 +83,10 @@ export const CreateQuotationDto = z.object({
   currency: optionalText(10),
   salespersonUserId: z.string().cuid().optional().nullable(),
   terms: optionalText(12000),
+  termsCategory: z
+    .enum(["GENERAL", "IT", "ELV", "NETWORKING", "SOFTWARE"])
+    .optional()
+    .nullable(),
   notes: optionalText(2000),
   fromName: optionalText(120),
   fromTitle: optionalText(120),
@@ -112,6 +117,10 @@ export const UpdateQuotationDto = z
     currency: optionalText(10),
     salespersonUserId: z.string().cuid().optional().nullable(),
     terms: optionalText(12000),
+    termsCategory: z
+      .enum(["GENERAL", "IT", "ELV", "NETWORKING", "SOFTWARE"])
+      .optional()
+      .nullable(),
     notes: optionalText(2000),
     fromName: optionalText(120),
     fromTitle: optionalText(120),

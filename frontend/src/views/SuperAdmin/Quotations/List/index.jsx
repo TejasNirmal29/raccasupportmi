@@ -585,13 +585,13 @@ export default function QuotationList() {
         <Input
           allowClear
           prefix={<SearchOutlined />}
-          placeholder="Search quote no / customer"
+          placeholder="Search by customer, quote no, or product"
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);
             setPagination((p) => ({ ...p, page: 1 }));
           }}
-          style={{ width: 320, maxWidth: "100%", borderRadius: 8 }}
+          style={{ width: 380, maxWidth: "100%", borderRadius: 8 }}
         />
       </FilterBar>
 

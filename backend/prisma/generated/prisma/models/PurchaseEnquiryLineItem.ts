@@ -42,9 +42,11 @@ export type PurchaseEnquiryLineItemMinAggregateOutputType = {
   sortOrder: number | null
   description: string | null
   sku: string | null
+  hsnSac: string | null
   uom: string | null
   quantity: runtime.Decimal | null
   notes: string | null
+  productId: string | null
 }
 
 export type PurchaseEnquiryLineItemMaxAggregateOutputType = {
@@ -53,9 +55,11 @@ export type PurchaseEnquiryLineItemMaxAggregateOutputType = {
   sortOrder: number | null
   description: string | null
   sku: string | null
+  hsnSac: string | null
   uom: string | null
   quantity: runtime.Decimal | null
   notes: string | null
+  productId: string | null
 }
 
 export type PurchaseEnquiryLineItemCountAggregateOutputType = {
@@ -64,9 +68,11 @@ export type PurchaseEnquiryLineItemCountAggregateOutputType = {
   sortOrder: number
   description: number
   sku: number
+  hsnSac: number
   uom: number
   quantity: number
   notes: number
+  productId: number
   _all: number
 }
 
@@ -87,9 +93,11 @@ export type PurchaseEnquiryLineItemMinAggregateInputType = {
   sortOrder?: true
   description?: true
   sku?: true
+  hsnSac?: true
   uom?: true
   quantity?: true
   notes?: true
+  productId?: true
 }
 
 export type PurchaseEnquiryLineItemMaxAggregateInputType = {
@@ -98,9 +106,11 @@ export type PurchaseEnquiryLineItemMaxAggregateInputType = {
   sortOrder?: true
   description?: true
   sku?: true
+  hsnSac?: true
   uom?: true
   quantity?: true
   notes?: true
+  productId?: true
 }
 
 export type PurchaseEnquiryLineItemCountAggregateInputType = {
@@ -109,9 +119,11 @@ export type PurchaseEnquiryLineItemCountAggregateInputType = {
   sortOrder?: true
   description?: true
   sku?: true
+  hsnSac?: true
   uom?: true
   quantity?: true
   notes?: true
+  productId?: true
   _all?: true
 }
 
@@ -207,9 +219,11 @@ export type PurchaseEnquiryLineItemGroupByOutputType = {
   sortOrder: number
   description: string
   sku: string | null
+  hsnSac: string | null
   uom: string | null
   quantity: runtime.Decimal
   notes: string | null
+  productId: string | null
   _count: PurchaseEnquiryLineItemCountAggregateOutputType | null
   _avg: PurchaseEnquiryLineItemAvgAggregateOutputType | null
   _sum: PurchaseEnquiryLineItemSumAggregateOutputType | null
@@ -241,10 +255,13 @@ export type PurchaseEnquiryLineItemWhereInput = {
   sortOrder?: Prisma.IntFilter<"PurchaseEnquiryLineItem"> | number
   description?: Prisma.StringFilter<"PurchaseEnquiryLineItem"> | string
   sku?: Prisma.StringNullableFilter<"PurchaseEnquiryLineItem"> | string | null
+  hsnSac?: Prisma.StringNullableFilter<"PurchaseEnquiryLineItem"> | string | null
   uom?: Prisma.StringNullableFilter<"PurchaseEnquiryLineItem"> | string | null
   quantity?: Prisma.DecimalFilter<"PurchaseEnquiryLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   notes?: Prisma.StringNullableFilter<"PurchaseEnquiryLineItem"> | string | null
+  productId?: Prisma.StringNullableFilter<"PurchaseEnquiryLineItem"> | string | null
   enquiry?: Prisma.XOR<Prisma.PurchaseEnquiryScalarRelationFilter, Prisma.PurchaseEnquiryWhereInput>
+  product?: Prisma.XOR<Prisma.ProductNullableScalarRelationFilter, Prisma.ProductWhereInput> | null
 }
 
 export type PurchaseEnquiryLineItemOrderByWithRelationInput = {
@@ -253,10 +270,13 @@ export type PurchaseEnquiryLineItemOrderByWithRelationInput = {
   sortOrder?: Prisma.SortOrder
   description?: Prisma.SortOrder
   sku?: Prisma.SortOrderInput | Prisma.SortOrder
+  hsnSac?: Prisma.SortOrderInput | Prisma.SortOrder
   uom?: Prisma.SortOrderInput | Prisma.SortOrder
   quantity?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  productId?: Prisma.SortOrderInput | Prisma.SortOrder
   enquiry?: Prisma.PurchaseEnquiryOrderByWithRelationInput
+  product?: Prisma.ProductOrderByWithRelationInput
 }
 
 export type PurchaseEnquiryLineItemWhereUniqueInput = Prisma.AtLeast<{
@@ -268,10 +288,13 @@ export type PurchaseEnquiryLineItemWhereUniqueInput = Prisma.AtLeast<{
   sortOrder?: Prisma.IntFilter<"PurchaseEnquiryLineItem"> | number
   description?: Prisma.StringFilter<"PurchaseEnquiryLineItem"> | string
   sku?: Prisma.StringNullableFilter<"PurchaseEnquiryLineItem"> | string | null
+  hsnSac?: Prisma.StringNullableFilter<"PurchaseEnquiryLineItem"> | string | null
   uom?: Prisma.StringNullableFilter<"PurchaseEnquiryLineItem"> | string | null
   quantity?: Prisma.DecimalFilter<"PurchaseEnquiryLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   notes?: Prisma.StringNullableFilter<"PurchaseEnquiryLineItem"> | string | null
+  productId?: Prisma.StringNullableFilter<"PurchaseEnquiryLineItem"> | string | null
   enquiry?: Prisma.XOR<Prisma.PurchaseEnquiryScalarRelationFilter, Prisma.PurchaseEnquiryWhereInput>
+  product?: Prisma.XOR<Prisma.ProductNullableScalarRelationFilter, Prisma.ProductWhereInput> | null
 }, "id">
 
 export type PurchaseEnquiryLineItemOrderByWithAggregationInput = {
@@ -280,9 +303,11 @@ export type PurchaseEnquiryLineItemOrderByWithAggregationInput = {
   sortOrder?: Prisma.SortOrder
   description?: Prisma.SortOrder
   sku?: Prisma.SortOrderInput | Prisma.SortOrder
+  hsnSac?: Prisma.SortOrderInput | Prisma.SortOrder
   uom?: Prisma.SortOrderInput | Prisma.SortOrder
   quantity?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  productId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.PurchaseEnquiryLineItemCountOrderByAggregateInput
   _avg?: Prisma.PurchaseEnquiryLineItemAvgOrderByAggregateInput
   _max?: Prisma.PurchaseEnquiryLineItemMaxOrderByAggregateInput
@@ -299,9 +324,11 @@ export type PurchaseEnquiryLineItemScalarWhereWithAggregatesInput = {
   sortOrder?: Prisma.IntWithAggregatesFilter<"PurchaseEnquiryLineItem"> | number
   description?: Prisma.StringWithAggregatesFilter<"PurchaseEnquiryLineItem"> | string
   sku?: Prisma.StringNullableWithAggregatesFilter<"PurchaseEnquiryLineItem"> | string | null
+  hsnSac?: Prisma.StringNullableWithAggregatesFilter<"PurchaseEnquiryLineItem"> | string | null
   uom?: Prisma.StringNullableWithAggregatesFilter<"PurchaseEnquiryLineItem"> | string | null
   quantity?: Prisma.DecimalWithAggregatesFilter<"PurchaseEnquiryLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   notes?: Prisma.StringNullableWithAggregatesFilter<"PurchaseEnquiryLineItem"> | string | null
+  productId?: Prisma.StringNullableWithAggregatesFilter<"PurchaseEnquiryLineItem"> | string | null
 }
 
 export type PurchaseEnquiryLineItemCreateInput = {
@@ -309,10 +336,12 @@ export type PurchaseEnquiryLineItemCreateInput = {
   sortOrder?: number
   description: string
   sku?: string | null
+  hsnSac?: string | null
   uom?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   notes?: string | null
   enquiry: Prisma.PurchaseEnquiryCreateNestedOneWithoutLineItemsInput
+  product?: Prisma.ProductCreateNestedOneWithoutPurchaseEnquiryLinesInput
 }
 
 export type PurchaseEnquiryLineItemUncheckedCreateInput = {
@@ -321,9 +350,11 @@ export type PurchaseEnquiryLineItemUncheckedCreateInput = {
   sortOrder?: number
   description: string
   sku?: string | null
+  hsnSac?: string | null
   uom?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   notes?: string | null
+  productId?: string | null
 }
 
 export type PurchaseEnquiryLineItemUpdateInput = {
@@ -331,10 +362,12 @@ export type PurchaseEnquiryLineItemUpdateInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   description?: Prisma.StringFieldUpdateOperationsInput | string
   sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hsnSac?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enquiry?: Prisma.PurchaseEnquiryUpdateOneRequiredWithoutLineItemsNestedInput
+  product?: Prisma.ProductUpdateOneWithoutPurchaseEnquiryLinesNestedInput
 }
 
 export type PurchaseEnquiryLineItemUncheckedUpdateInput = {
@@ -343,9 +376,11 @@ export type PurchaseEnquiryLineItemUncheckedUpdateInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   description?: Prisma.StringFieldUpdateOperationsInput | string
   sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hsnSac?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PurchaseEnquiryLineItemCreateManyInput = {
@@ -354,9 +389,11 @@ export type PurchaseEnquiryLineItemCreateManyInput = {
   sortOrder?: number
   description: string
   sku?: string | null
+  hsnSac?: string | null
   uom?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   notes?: string | null
+  productId?: string | null
 }
 
 export type PurchaseEnquiryLineItemUpdateManyMutationInput = {
@@ -364,6 +401,7 @@ export type PurchaseEnquiryLineItemUpdateManyMutationInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   description?: Prisma.StringFieldUpdateOperationsInput | string
   sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hsnSac?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -375,9 +413,11 @@ export type PurchaseEnquiryLineItemUncheckedUpdateManyInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   description?: Prisma.StringFieldUpdateOperationsInput | string
   sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hsnSac?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PurchaseEnquiryLineItemListRelationFilter = {
@@ -396,9 +436,11 @@ export type PurchaseEnquiryLineItemCountOrderByAggregateInput = {
   sortOrder?: Prisma.SortOrder
   description?: Prisma.SortOrder
   sku?: Prisma.SortOrder
+  hsnSac?: Prisma.SortOrder
   uom?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  productId?: Prisma.SortOrder
 }
 
 export type PurchaseEnquiryLineItemAvgOrderByAggregateInput = {
@@ -412,9 +454,11 @@ export type PurchaseEnquiryLineItemMaxOrderByAggregateInput = {
   sortOrder?: Prisma.SortOrder
   description?: Prisma.SortOrder
   sku?: Prisma.SortOrder
+  hsnSac?: Prisma.SortOrder
   uom?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  productId?: Prisma.SortOrder
 }
 
 export type PurchaseEnquiryLineItemMinOrderByAggregateInput = {
@@ -423,14 +467,58 @@ export type PurchaseEnquiryLineItemMinOrderByAggregateInput = {
   sortOrder?: Prisma.SortOrder
   description?: Prisma.SortOrder
   sku?: Prisma.SortOrder
+  hsnSac?: Prisma.SortOrder
   uom?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  productId?: Prisma.SortOrder
 }
 
 export type PurchaseEnquiryLineItemSumOrderByAggregateInput = {
   sortOrder?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
+}
+
+export type PurchaseEnquiryLineItemCreateNestedManyWithoutProductInput = {
+  create?: Prisma.XOR<Prisma.PurchaseEnquiryLineItemCreateWithoutProductInput, Prisma.PurchaseEnquiryLineItemUncheckedCreateWithoutProductInput> | Prisma.PurchaseEnquiryLineItemCreateWithoutProductInput[] | Prisma.PurchaseEnquiryLineItemUncheckedCreateWithoutProductInput[]
+  connectOrCreate?: Prisma.PurchaseEnquiryLineItemCreateOrConnectWithoutProductInput | Prisma.PurchaseEnquiryLineItemCreateOrConnectWithoutProductInput[]
+  createMany?: Prisma.PurchaseEnquiryLineItemCreateManyProductInputEnvelope
+  connect?: Prisma.PurchaseEnquiryLineItemWhereUniqueInput | Prisma.PurchaseEnquiryLineItemWhereUniqueInput[]
+}
+
+export type PurchaseEnquiryLineItemUncheckedCreateNestedManyWithoutProductInput = {
+  create?: Prisma.XOR<Prisma.PurchaseEnquiryLineItemCreateWithoutProductInput, Prisma.PurchaseEnquiryLineItemUncheckedCreateWithoutProductInput> | Prisma.PurchaseEnquiryLineItemCreateWithoutProductInput[] | Prisma.PurchaseEnquiryLineItemUncheckedCreateWithoutProductInput[]
+  connectOrCreate?: Prisma.PurchaseEnquiryLineItemCreateOrConnectWithoutProductInput | Prisma.PurchaseEnquiryLineItemCreateOrConnectWithoutProductInput[]
+  createMany?: Prisma.PurchaseEnquiryLineItemCreateManyProductInputEnvelope
+  connect?: Prisma.PurchaseEnquiryLineItemWhereUniqueInput | Prisma.PurchaseEnquiryLineItemWhereUniqueInput[]
+}
+
+export type PurchaseEnquiryLineItemUpdateManyWithoutProductNestedInput = {
+  create?: Prisma.XOR<Prisma.PurchaseEnquiryLineItemCreateWithoutProductInput, Prisma.PurchaseEnquiryLineItemUncheckedCreateWithoutProductInput> | Prisma.PurchaseEnquiryLineItemCreateWithoutProductInput[] | Prisma.PurchaseEnquiryLineItemUncheckedCreateWithoutProductInput[]
+  connectOrCreate?: Prisma.PurchaseEnquiryLineItemCreateOrConnectWithoutProductInput | Prisma.PurchaseEnquiryLineItemCreateOrConnectWithoutProductInput[]
+  upsert?: Prisma.PurchaseEnquiryLineItemUpsertWithWhereUniqueWithoutProductInput | Prisma.PurchaseEnquiryLineItemUpsertWithWhereUniqueWithoutProductInput[]
+  createMany?: Prisma.PurchaseEnquiryLineItemCreateManyProductInputEnvelope
+  set?: Prisma.PurchaseEnquiryLineItemWhereUniqueInput | Prisma.PurchaseEnquiryLineItemWhereUniqueInput[]
+  disconnect?: Prisma.PurchaseEnquiryLineItemWhereUniqueInput | Prisma.PurchaseEnquiryLineItemWhereUniqueInput[]
+  delete?: Prisma.PurchaseEnquiryLineItemWhereUniqueInput | Prisma.PurchaseEnquiryLineItemWhereUniqueInput[]
+  connect?: Prisma.PurchaseEnquiryLineItemWhereUniqueInput | Prisma.PurchaseEnquiryLineItemWhereUniqueInput[]
+  update?: Prisma.PurchaseEnquiryLineItemUpdateWithWhereUniqueWithoutProductInput | Prisma.PurchaseEnquiryLineItemUpdateWithWhereUniqueWithoutProductInput[]
+  updateMany?: Prisma.PurchaseEnquiryLineItemUpdateManyWithWhereWithoutProductInput | Prisma.PurchaseEnquiryLineItemUpdateManyWithWhereWithoutProductInput[]
+  deleteMany?: Prisma.PurchaseEnquiryLineItemScalarWhereInput | Prisma.PurchaseEnquiryLineItemScalarWhereInput[]
+}
+
+export type PurchaseEnquiryLineItemUncheckedUpdateManyWithoutProductNestedInput = {
+  create?: Prisma.XOR<Prisma.PurchaseEnquiryLineItemCreateWithoutProductInput, Prisma.PurchaseEnquiryLineItemUncheckedCreateWithoutProductInput> | Prisma.PurchaseEnquiryLineItemCreateWithoutProductInput[] | Prisma.PurchaseEnquiryLineItemUncheckedCreateWithoutProductInput[]
+  connectOrCreate?: Prisma.PurchaseEnquiryLineItemCreateOrConnectWithoutProductInput | Prisma.PurchaseEnquiryLineItemCreateOrConnectWithoutProductInput[]
+  upsert?: Prisma.PurchaseEnquiryLineItemUpsertWithWhereUniqueWithoutProductInput | Prisma.PurchaseEnquiryLineItemUpsertWithWhereUniqueWithoutProductInput[]
+  createMany?: Prisma.PurchaseEnquiryLineItemCreateManyProductInputEnvelope
+  set?: Prisma.PurchaseEnquiryLineItemWhereUniqueInput | Prisma.PurchaseEnquiryLineItemWhereUniqueInput[]
+  disconnect?: Prisma.PurchaseEnquiryLineItemWhereUniqueInput | Prisma.PurchaseEnquiryLineItemWhereUniqueInput[]
+  delete?: Prisma.PurchaseEnquiryLineItemWhereUniqueInput | Prisma.PurchaseEnquiryLineItemWhereUniqueInput[]
+  connect?: Prisma.PurchaseEnquiryLineItemWhereUniqueInput | Prisma.PurchaseEnquiryLineItemWhereUniqueInput[]
+  update?: Prisma.PurchaseEnquiryLineItemUpdateWithWhereUniqueWithoutProductInput | Prisma.PurchaseEnquiryLineItemUpdateWithWhereUniqueWithoutProductInput[]
+  updateMany?: Prisma.PurchaseEnquiryLineItemUpdateManyWithWhereWithoutProductInput | Prisma.PurchaseEnquiryLineItemUpdateManyWithWhereWithoutProductInput[]
+  deleteMany?: Prisma.PurchaseEnquiryLineItemScalarWhereInput | Prisma.PurchaseEnquiryLineItemScalarWhereInput[]
 }
 
 export type PurchaseEnquiryLineItemCreateNestedManyWithoutEnquiryInput = {
@@ -475,14 +563,82 @@ export type PurchaseEnquiryLineItemUncheckedUpdateManyWithoutEnquiryNestedInput 
   deleteMany?: Prisma.PurchaseEnquiryLineItemScalarWhereInput | Prisma.PurchaseEnquiryLineItemScalarWhereInput[]
 }
 
+export type PurchaseEnquiryLineItemCreateWithoutProductInput = {
+  id?: string
+  sortOrder?: number
+  description: string
+  sku?: string | null
+  hsnSac?: string | null
+  uom?: string | null
+  quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  notes?: string | null
+  enquiry: Prisma.PurchaseEnquiryCreateNestedOneWithoutLineItemsInput
+}
+
+export type PurchaseEnquiryLineItemUncheckedCreateWithoutProductInput = {
+  id?: string
+  enquiryId: string
+  sortOrder?: number
+  description: string
+  sku?: string | null
+  hsnSac?: string | null
+  uom?: string | null
+  quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  notes?: string | null
+}
+
+export type PurchaseEnquiryLineItemCreateOrConnectWithoutProductInput = {
+  where: Prisma.PurchaseEnquiryLineItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.PurchaseEnquiryLineItemCreateWithoutProductInput, Prisma.PurchaseEnquiryLineItemUncheckedCreateWithoutProductInput>
+}
+
+export type PurchaseEnquiryLineItemCreateManyProductInputEnvelope = {
+  data: Prisma.PurchaseEnquiryLineItemCreateManyProductInput | Prisma.PurchaseEnquiryLineItemCreateManyProductInput[]
+  skipDuplicates?: boolean
+}
+
+export type PurchaseEnquiryLineItemUpsertWithWhereUniqueWithoutProductInput = {
+  where: Prisma.PurchaseEnquiryLineItemWhereUniqueInput
+  update: Prisma.XOR<Prisma.PurchaseEnquiryLineItemUpdateWithoutProductInput, Prisma.PurchaseEnquiryLineItemUncheckedUpdateWithoutProductInput>
+  create: Prisma.XOR<Prisma.PurchaseEnquiryLineItemCreateWithoutProductInput, Prisma.PurchaseEnquiryLineItemUncheckedCreateWithoutProductInput>
+}
+
+export type PurchaseEnquiryLineItemUpdateWithWhereUniqueWithoutProductInput = {
+  where: Prisma.PurchaseEnquiryLineItemWhereUniqueInput
+  data: Prisma.XOR<Prisma.PurchaseEnquiryLineItemUpdateWithoutProductInput, Prisma.PurchaseEnquiryLineItemUncheckedUpdateWithoutProductInput>
+}
+
+export type PurchaseEnquiryLineItemUpdateManyWithWhereWithoutProductInput = {
+  where: Prisma.PurchaseEnquiryLineItemScalarWhereInput
+  data: Prisma.XOR<Prisma.PurchaseEnquiryLineItemUpdateManyMutationInput, Prisma.PurchaseEnquiryLineItemUncheckedUpdateManyWithoutProductInput>
+}
+
+export type PurchaseEnquiryLineItemScalarWhereInput = {
+  AND?: Prisma.PurchaseEnquiryLineItemScalarWhereInput | Prisma.PurchaseEnquiryLineItemScalarWhereInput[]
+  OR?: Prisma.PurchaseEnquiryLineItemScalarWhereInput[]
+  NOT?: Prisma.PurchaseEnquiryLineItemScalarWhereInput | Prisma.PurchaseEnquiryLineItemScalarWhereInput[]
+  id?: Prisma.StringFilter<"PurchaseEnquiryLineItem"> | string
+  enquiryId?: Prisma.StringFilter<"PurchaseEnquiryLineItem"> | string
+  sortOrder?: Prisma.IntFilter<"PurchaseEnquiryLineItem"> | number
+  description?: Prisma.StringFilter<"PurchaseEnquiryLineItem"> | string
+  sku?: Prisma.StringNullableFilter<"PurchaseEnquiryLineItem"> | string | null
+  hsnSac?: Prisma.StringNullableFilter<"PurchaseEnquiryLineItem"> | string | null
+  uom?: Prisma.StringNullableFilter<"PurchaseEnquiryLineItem"> | string | null
+  quantity?: Prisma.DecimalFilter<"PurchaseEnquiryLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  notes?: Prisma.StringNullableFilter<"PurchaseEnquiryLineItem"> | string | null
+  productId?: Prisma.StringNullableFilter<"PurchaseEnquiryLineItem"> | string | null
+}
+
 export type PurchaseEnquiryLineItemCreateWithoutEnquiryInput = {
   id?: string
   sortOrder?: number
   description: string
   sku?: string | null
+  hsnSac?: string | null
   uom?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   notes?: string | null
+  product?: Prisma.ProductCreateNestedOneWithoutPurchaseEnquiryLinesInput
 }
 
 export type PurchaseEnquiryLineItemUncheckedCreateWithoutEnquiryInput = {
@@ -490,9 +646,11 @@ export type PurchaseEnquiryLineItemUncheckedCreateWithoutEnquiryInput = {
   sortOrder?: number
   description: string
   sku?: string | null
+  hsnSac?: string | null
   uom?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   notes?: string | null
+  productId?: string | null
 }
 
 export type PurchaseEnquiryLineItemCreateOrConnectWithoutEnquiryInput = {
@@ -521,18 +679,52 @@ export type PurchaseEnquiryLineItemUpdateManyWithWhereWithoutEnquiryInput = {
   data: Prisma.XOR<Prisma.PurchaseEnquiryLineItemUpdateManyMutationInput, Prisma.PurchaseEnquiryLineItemUncheckedUpdateManyWithoutEnquiryInput>
 }
 
-export type PurchaseEnquiryLineItemScalarWhereInput = {
-  AND?: Prisma.PurchaseEnquiryLineItemScalarWhereInput | Prisma.PurchaseEnquiryLineItemScalarWhereInput[]
-  OR?: Prisma.PurchaseEnquiryLineItemScalarWhereInput[]
-  NOT?: Prisma.PurchaseEnquiryLineItemScalarWhereInput | Prisma.PurchaseEnquiryLineItemScalarWhereInput[]
-  id?: Prisma.StringFilter<"PurchaseEnquiryLineItem"> | string
-  enquiryId?: Prisma.StringFilter<"PurchaseEnquiryLineItem"> | string
-  sortOrder?: Prisma.IntFilter<"PurchaseEnquiryLineItem"> | number
-  description?: Prisma.StringFilter<"PurchaseEnquiryLineItem"> | string
-  sku?: Prisma.StringNullableFilter<"PurchaseEnquiryLineItem"> | string | null
-  uom?: Prisma.StringNullableFilter<"PurchaseEnquiryLineItem"> | string | null
-  quantity?: Prisma.DecimalFilter<"PurchaseEnquiryLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  notes?: Prisma.StringNullableFilter<"PurchaseEnquiryLineItem"> | string | null
+export type PurchaseEnquiryLineItemCreateManyProductInput = {
+  id?: string
+  enquiryId: string
+  sortOrder?: number
+  description: string
+  sku?: string | null
+  hsnSac?: string | null
+  uom?: string | null
+  quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  notes?: string | null
+}
+
+export type PurchaseEnquiryLineItemUpdateWithoutProductInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hsnSac?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enquiry?: Prisma.PurchaseEnquiryUpdateOneRequiredWithoutLineItemsNestedInput
+}
+
+export type PurchaseEnquiryLineItemUncheckedUpdateWithoutProductInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  enquiryId?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hsnSac?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type PurchaseEnquiryLineItemUncheckedUpdateManyWithoutProductInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  enquiryId?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hsnSac?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PurchaseEnquiryLineItemCreateManyEnquiryInput = {
@@ -540,9 +732,11 @@ export type PurchaseEnquiryLineItemCreateManyEnquiryInput = {
   sortOrder?: number
   description: string
   sku?: string | null
+  hsnSac?: string | null
   uom?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   notes?: string | null
+  productId?: string | null
 }
 
 export type PurchaseEnquiryLineItemUpdateWithoutEnquiryInput = {
@@ -550,9 +744,11 @@ export type PurchaseEnquiryLineItemUpdateWithoutEnquiryInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   description?: Prisma.StringFieldUpdateOperationsInput | string
   sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hsnSac?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  product?: Prisma.ProductUpdateOneWithoutPurchaseEnquiryLinesNestedInput
 }
 
 export type PurchaseEnquiryLineItemUncheckedUpdateWithoutEnquiryInput = {
@@ -560,9 +756,11 @@ export type PurchaseEnquiryLineItemUncheckedUpdateWithoutEnquiryInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   description?: Prisma.StringFieldUpdateOperationsInput | string
   sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hsnSac?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PurchaseEnquiryLineItemUncheckedUpdateManyWithoutEnquiryInput = {
@@ -570,9 +768,11 @@ export type PurchaseEnquiryLineItemUncheckedUpdateManyWithoutEnquiryInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   description?: Prisma.StringFieldUpdateOperationsInput | string
   sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hsnSac?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -583,10 +783,13 @@ export type PurchaseEnquiryLineItemSelect<ExtArgs extends runtime.Types.Extensio
   sortOrder?: boolean
   description?: boolean
   sku?: boolean
+  hsnSac?: boolean
   uom?: boolean
   quantity?: boolean
   notes?: boolean
+  productId?: boolean
   enquiry?: boolean | Prisma.PurchaseEnquiryDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.PurchaseEnquiryLineItem$productArgs<ExtArgs>
 }, ExtArgs["result"]["purchaseEnquiryLineItem"]>
 
 export type PurchaseEnquiryLineItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -595,10 +798,13 @@ export type PurchaseEnquiryLineItemSelectCreateManyAndReturn<ExtArgs extends run
   sortOrder?: boolean
   description?: boolean
   sku?: boolean
+  hsnSac?: boolean
   uom?: boolean
   quantity?: boolean
   notes?: boolean
+  productId?: boolean
   enquiry?: boolean | Prisma.PurchaseEnquiryDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.PurchaseEnquiryLineItem$productArgs<ExtArgs>
 }, ExtArgs["result"]["purchaseEnquiryLineItem"]>
 
 export type PurchaseEnquiryLineItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -607,10 +813,13 @@ export type PurchaseEnquiryLineItemSelectUpdateManyAndReturn<ExtArgs extends run
   sortOrder?: boolean
   description?: boolean
   sku?: boolean
+  hsnSac?: boolean
   uom?: boolean
   quantity?: boolean
   notes?: boolean
+  productId?: boolean
   enquiry?: boolean | Prisma.PurchaseEnquiryDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.PurchaseEnquiryLineItem$productArgs<ExtArgs>
 }, ExtArgs["result"]["purchaseEnquiryLineItem"]>
 
 export type PurchaseEnquiryLineItemSelectScalar = {
@@ -619,26 +828,32 @@ export type PurchaseEnquiryLineItemSelectScalar = {
   sortOrder?: boolean
   description?: boolean
   sku?: boolean
+  hsnSac?: boolean
   uom?: boolean
   quantity?: boolean
   notes?: boolean
+  productId?: boolean
 }
 
-export type PurchaseEnquiryLineItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "enquiryId" | "sortOrder" | "description" | "sku" | "uom" | "quantity" | "notes", ExtArgs["result"]["purchaseEnquiryLineItem"]>
+export type PurchaseEnquiryLineItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "enquiryId" | "sortOrder" | "description" | "sku" | "hsnSac" | "uom" | "quantity" | "notes" | "productId", ExtArgs["result"]["purchaseEnquiryLineItem"]>
 export type PurchaseEnquiryLineItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   enquiry?: boolean | Prisma.PurchaseEnquiryDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.PurchaseEnquiryLineItem$productArgs<ExtArgs>
 }
 export type PurchaseEnquiryLineItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   enquiry?: boolean | Prisma.PurchaseEnquiryDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.PurchaseEnquiryLineItem$productArgs<ExtArgs>
 }
 export type PurchaseEnquiryLineItemIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   enquiry?: boolean | Prisma.PurchaseEnquiryDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.PurchaseEnquiryLineItem$productArgs<ExtArgs>
 }
 
 export type $PurchaseEnquiryLineItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "PurchaseEnquiryLineItem"
   objects: {
     enquiry: Prisma.$PurchaseEnquiryPayload<ExtArgs>
+    product: Prisma.$ProductPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -646,9 +861,11 @@ export type $PurchaseEnquiryLineItemPayload<ExtArgs extends runtime.Types.Extens
     sortOrder: number
     description: string
     sku: string | null
+    hsnSac: string | null
     uom: string | null
     quantity: runtime.Decimal
     notes: string | null
+    productId: string | null
   }, ExtArgs["result"]["purchaseEnquiryLineItem"]>
   composites: {}
 }
@@ -1044,6 +1261,7 @@ readonly fields: PurchaseEnquiryLineItemFieldRefs;
 export interface Prisma__PurchaseEnquiryLineItemClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   enquiry<T extends Prisma.PurchaseEnquiryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PurchaseEnquiryDefaultArgs<ExtArgs>>): Prisma.Prisma__PurchaseEnquiryClient<runtime.Types.Result.GetResult<Prisma.$PurchaseEnquiryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  product<T extends Prisma.PurchaseEnquiryLineItem$productArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PurchaseEnquiryLineItem$productArgs<ExtArgs>>): Prisma.Prisma__ProductClient<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1078,9 +1296,11 @@ export interface PurchaseEnquiryLineItemFieldRefs {
   readonly sortOrder: Prisma.FieldRef<"PurchaseEnquiryLineItem", 'Int'>
   readonly description: Prisma.FieldRef<"PurchaseEnquiryLineItem", 'String'>
   readonly sku: Prisma.FieldRef<"PurchaseEnquiryLineItem", 'String'>
+  readonly hsnSac: Prisma.FieldRef<"PurchaseEnquiryLineItem", 'String'>
   readonly uom: Prisma.FieldRef<"PurchaseEnquiryLineItem", 'String'>
   readonly quantity: Prisma.FieldRef<"PurchaseEnquiryLineItem", 'Decimal'>
   readonly notes: Prisma.FieldRef<"PurchaseEnquiryLineItem", 'String'>
+  readonly productId: Prisma.FieldRef<"PurchaseEnquiryLineItem", 'String'>
 }
     
 
@@ -1479,6 +1699,25 @@ export type PurchaseEnquiryLineItemDeleteManyArgs<ExtArgs extends runtime.Types.
    * Limit how many PurchaseEnquiryLineItems to delete.
    */
   limit?: number
+}
+
+/**
+ * PurchaseEnquiryLineItem.product
+ */
+export type PurchaseEnquiryLineItem$productArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Product
+   */
+  select?: Prisma.ProductSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Product
+   */
+  omit?: Prisma.ProductOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductInclude<ExtArgs> | null
+  where?: Prisma.ProductWhereInput
 }
 
 /**

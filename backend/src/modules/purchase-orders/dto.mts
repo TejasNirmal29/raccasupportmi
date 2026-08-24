@@ -32,11 +32,12 @@ const lineItemSchema = z.object({
   description: z.string().trim().min(1).max(20000),
   sku: optionalText(50),
   uom: optionalText(20),
-  hsnSac: optionalText(20),
+  hsnSac: optionalText(50),
   quantity: decimalField("Quantity", 0.01),
   unitPrice: decimalField("Unit price"),
   discountPercent: decimalField("Discount percent").max(100).default(0),
   gstRate: decimalField("GST rate").max(100).default(0),
+  productId: z.string().cuid("Invalid product ID").optional().nullable(),
 });
 
 // ─── Purchase order ───────────────────────────────────────────────────────────

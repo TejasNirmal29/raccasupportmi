@@ -44,6 +44,12 @@ import {
   toPoDatePayload,
   isPoEditable,
 } from "../purchaseOrderUtils";
+import ProductLinePicker from "@components/ProductLinePicker";
+import {
+  applyProductToPoLine,
+  SKU_HSN_LINE_MAX,
+  lineSkuHsnBlank,
+} from "@views/SuperAdmin/Inventory/productUtils";
 
 const { TextArea } = Input;
 const { Text, Title } = Typography;
@@ -119,10 +125,11 @@ export default function PurchaseOrderCreateEdit() {
         billingGstNumber: po.billingGstNumber,
         lineItems: po.lineItems?.length
           ? po.lineItems.map((li) => ({
+              productId: li.productId ?? null,
               description: li.description,
               sku: li.sku,
               uom: li.uom,
-              hsnSac: li.hsnSac,
+              hsnSac: lineSkuHsnBlank(li),
               quantity: Number(li.quantity),
               unitPrice: Number(li.unitPrice),
               discountPercent: Number(li.discountPercent) || 0,
@@ -556,6 +563,20 @@ export default function PurchaseOrderCreateEdit() {
                       }}
                     >
                       <Row gutter={[8, 0]} align="top">
+                        <Col xs={24}>
+                          <Form.Item name={[field.name, "productId"]} hidden>
+                            <Input />
+                          </Form.Item>
+                          <Form.Item
+                            label={index === 0 ? "Product" : undefined}
+                            style={{ marginBottom: 8 }}
+                          >
+                            <ProductLinePicker
+                              fieldName={field.name}
+                              applyProduct={applyProductToPoLine}
+                            />
+                          </Form.Item>
+                        </Col>
                         <Col xs={24} md={22}>
                           <Form.Item
                             name={[field.name, "description"]}
@@ -608,36 +629,33 @@ export default function PurchaseOrderCreateEdit() {
                           )}
                         </Col>
                       </Row>
-                      <Row gutter={8} align="middle">
-                        <Col xs={12} md={3}>
+                      <Row gutter={[12, 8]} align="top">
+                        <Col xs={24} sm={12} md={6}>
                           <Form.Item
-                            name={[field.name, "sku"]}
-                            label={index === 0 ? "SKU" : undefined}
-                            rules={[{ max: PO_LINE_LIMITS.sku }]}
-                            style={{ marginBottom: 0 }}
-                            extra={
+                            name={[field.name, "hsnSac"]}
+                            label={index === 0 ? "SKU / HSN" : undefined}
+                            tooltip={
                               index === 0
-                                ? "Needed to receive into inventory"
+                                ? "Used for inventory receive when no product is linked"
                                 : undefined
                             }
+                            rules={[
+                              {
+                                required: true,
+                                whitespace: true,
+                                message: "Enter SKU / HSN",
+                              },
+                              { max: SKU_HSN_LINE_MAX },
+                            ]}
+                            style={{ marginBottom: 0 }}
                           >
                             <Input
-                              maxLength={PO_LINE_LIMITS.sku}
-                              placeholder="Inventory SKU"
+                              maxLength={SKU_HSN_LINE_MAX}
+                              placeholder="SKU / HSN"
                             />
                           </Form.Item>
                         </Col>
-                        <Col xs={12} md={3}>
-                          <Form.Item
-                            name={[field.name, "hsnSac"]}
-                            label={index === 0 ? "HSN/SAC" : undefined}
-                            rules={[{ max: PO_LINE_LIMITS.hsnSac }]}
-                            style={{ marginBottom: 0 }}
-                          >
-                            <Input maxLength={PO_LINE_LIMITS.hsnSac} />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={12} md={3}>
+                        <Col xs={12} sm={6} md={3}>
                           <Form.Item
                             name={[field.name, "quantity"]}
                             label={index === 0 ? "Qty" : undefined}
@@ -647,7 +665,7 @@ export default function PurchaseOrderCreateEdit() {
                             <InputNumber min={0.01} style={{ width: "100%" }} />
                           </Form.Item>
                         </Col>
-                        <Col xs={12} md={3}>
+                        <Col xs={12} sm={6} md={3}>
                           <Form.Item
                             name={[field.name, "uom"]}
                             label={index === 0 ? "UOM" : undefined}
@@ -657,17 +675,17 @@ export default function PurchaseOrderCreateEdit() {
                             <UomSelect placeholder={DEFAULT_UOM} />
                           </Form.Item>
                         </Col>
-                        <Col xs={12} md={4}>
+                        <Col xs={12} sm={8} md={4}>
                           <Form.Item
                             name={[field.name, "unitPrice"]}
-                            label={index === 0 ? "Unit Price" : undefined}
+                            label={index === 0 ? "Unit price" : undefined}
                             rules={[{ required: true, message: "Required" }]}
                             style={{ marginBottom: 0 }}
                           >
                             <InputNumber min={0} style={{ width: "100%" }} />
                           </Form.Item>
                         </Col>
-                        <Col xs={12} md={3}>
+                        <Col xs={12} sm={8} md={3}>
                           <Form.Item
                             name={[field.name, "discountPercent"]}
                             label={index === 0 ? "Disc %" : undefined}
@@ -676,7 +694,7 @@ export default function PurchaseOrderCreateEdit() {
                             <InputNumber min={0} max={100} style={{ width: "100%" }} />
                           </Form.Item>
                         </Col>
-                        <Col xs={12} md={3}>
+                        <Col xs={12} sm={8} md={3}>
                           <Form.Item
                             name={[field.name, "gstRate"]}
                             label={index === 0 ? "GST %" : undefined}
@@ -685,8 +703,13 @@ export default function PurchaseOrderCreateEdit() {
                             <InputNumber min={0} max={100} style={{ width: "100%" }} />
                           </Form.Item>
                         </Col>
-                        <Col xs={24} md={3}>
-                          <div style={{ paddingTop: index === 0 ? 30 : 4 }}>
+                        <Col xs={24} sm={24} md={2}>
+                          <div
+                            style={{
+                              paddingTop: index === 0 ? 30 : 4,
+                              textAlign: "right",
+                            }}
+                          >
                             <Text type="secondary" style={{ fontSize: 12 }}>
                               Amount
                             </Text>

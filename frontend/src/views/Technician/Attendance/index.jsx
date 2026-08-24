@@ -94,7 +94,7 @@ function SegmentTimeline({ segments }) {
                 <Text type="secondary">
                   In {formatTime(seg.clockIn)}
                   {seg.clockOut ? ` · Out ${formatTime(seg.clockOut)}` : ""}
-                  {seg.hoursWorked != null ? ` · ${seg.hoursWorked}h` : ""}
+                  {seg.hoursWorked != null ? ` · ${Number(seg.hoursWorked).toFixed(2)}h` : ""}
                 </Text>
               </div>
               {seg.clockOutPlaceName ? (
@@ -257,7 +257,7 @@ export default function TechnicianAttendance() {
   if (!canView) {
     return (
       <AppLayout>
-        <PageShell title="Attendance">
+        <PageShell title="Attendance" backPath="/technician/home">
           <PageEmpty description="You do not have permission to view attendance" />
         </PageShell>
       </AppLayout>
@@ -269,6 +269,7 @@ export default function TechnicianAttendance() {
       <PageShell
         title="Attendance"
         subtitle="Morning clock-in, visit places with map links, evening clock-out"
+        backPath="/technician/home"
       >
         <Space direction="vertical" size={16} style={{ width: "100%" }}>
           <Card loading={todayLoading} styles={{ body: { padding: 16 } }}>

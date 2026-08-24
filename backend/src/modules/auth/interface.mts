@@ -84,6 +84,8 @@ export interface TechnicianLoginResult {
     id: string;
     techId: string;
     name: string;
+    email: string;
+    phone: string;
     role: string;
     orgRoleId?: string | null;
     selfScoped?: boolean;

@@ -236,50 +236,11 @@ class TicketService {
       );
     }
 
-    // ── 3. Validate issue type ────────────────────────────────────────────────
-    let issueIsOther = false;
-    if (dto.issueTypeId) {
-      const issue = await prisma.issueType.findFirst({
-        where: {
-          id: dto.issueTypeId,
-          productCategoryId: dto.productCategoryId,
-        },
-        select: { id: true, isOther: true },
-      });
-      if (!issue) {
-        throw new AppError(
-          "Issue type not found or does not belong to the selected product category",
-          404,
-        );
-      }
-      issueIsOther = issue.isOther;
-    }
-
     if (!dto.issueBrief?.trim()) {
       throw new AppError("issueBrief is required", 422);
     }
 
-    // ── 4. Validate job type ──────────────────────────────────────────────────
-    const jobType = await prisma.jobType.findUnique({
-      where: { id: dto.jobTypeId },
-      select: { id: true, isOther: true },
-    });
-    if (!jobType) throw new AppError("Job type not found", 404);
-
-    if (jobType.isOther && !dto.otherJobType?.trim()) {
-      throw new AppError(
-        'otherJobType is required when job type is "Other"',
-        422,
-      );
-    }
-    if (!jobType.isOther && dto.otherJobType) {
-      throw new AppError(
-        'otherJobType is only allowed when job type is "Other"',
-        422,
-      );
-    }
-
-    // ── 5. Validate technician(s) (if provided) ───────────────────────────────
+    // ── 3. Validate technician(s) (if provided) ───────────────────────────────
     const isTech = actor.role === Role.TECHNICIAN;
     const technicianId = isTech ? actor.id : (dto.technicianId ?? null);
     const assignedById = technicianId && !isTech ? actor.id : null;
@@ -291,7 +252,7 @@ class TicketService {
       dto.technicianIds.forEach((id) => techsToAssign.add(id));
     }
 
-    // ── 6. Auto-resolve warranty link from serial number ──────────────────────
+    // ── 4. Auto-resolve warranty link from serial number ──────────────────────
     const { warrantyId, warrantyLinkStatus } = await resolveWarrantyLink(
       customer.id,
       dto.serialNumber,
@@ -336,7 +297,7 @@ class TicketService {
       }
     }
 
-    // ── 7. Create ticket + initial status history in one transaction ──────────
+    // ── 5. Create ticket + initial status history in one transaction ──────────
     const ticket = await prisma.$transaction(
       async (tx) => {
         const ticketNo = await generateTicketNo(tx);
@@ -350,11 +311,6 @@ class TicketService {
             productCategoryId: dto.productCategoryId,
             otherProduct: category.isOther
               ? (dto.otherProduct?.trim() ?? null)
-              : null,
-            issueTypeId: dto.issueTypeId ?? null,
-            jobTypeId: dto.jobTypeId,
-            otherJobType: jobType.isOther
-              ? (dto.otherJobType?.trim() ?? null)
               : null,
             serialNumber: dto.serialNumber ?? null,
             warrantyId,
@@ -407,7 +363,7 @@ class TicketService {
     // Ensure ticket was created
     if (!ticket) throw new AppError("Ticket creation failed", 500);
 
-    // ── 8. Fire-and-forget: audit + notifications + customer email ────────────
+    // ── 6. Fire-and-forget: audit + notifications + customer email ────────────
     void AuditService.log({
       action: AuditAction.TICKET_CREATED,
       entityType: "Ticket",
@@ -418,7 +374,6 @@ class TicketService {
       detail: {
         ticketNo: ticket.ticketNo,
         customerId: customer.id,
-        jobTypeId: dto.jobTypeId,
         warrantyLinkStatus,
         priority: dto.priority,
       },
@@ -523,7 +478,6 @@ class TicketService {
       status: query.status,
       priority: query.priority,
       productCategoryId: query.productCategoryId,
-      jobTypeId: query.jobTypeId,
       // TECHNICIAN always scoped to own tickets; admin can optionally filter by tech
       technicianId: actor.role === "TECHNICIAN" ? actor.id : query.technicianId,
       search: query.search,
@@ -561,44 +515,6 @@ class TicketService {
     if (ticket.status === TicketStatus.DONE)
       throw new AppError("Cannot edit a closed ticket", 422);
 
-    // Validate jobType if changing
-    if (dto.jobTypeId) {
-      const jt = await prisma.jobType.findUnique({
-        where: { id: dto.jobTypeId },
-        select: { id: true, isOther: true },
-      });
-      if (!jt) throw new AppError("Job type not found", 404);
-
-      if (jt.isOther && !dto.otherJobType?.trim()) {
-        throw new AppError(
-          'otherJobType is required when job type is "Other"',
-          422,
-        );
-      }
-      if (!jt.isOther && dto.otherJobType) {
-        throw new AppError(
-          'otherJobType is only allowed when job type is "Other"',
-          422,
-        );
-      }
-    }
-
-    // Validate issueType if changing (must belong to same product category)
-    if (dto.issueTypeId) {
-      const it = await prisma.issueType.findFirst({
-        where: {
-          id: dto.issueTypeId,
-          productCategoryId: ticket.productCategoryId,
-        },
-        select: { id: true },
-      });
-      if (!it)
-        throw new AppError(
-          "Issue type not found or does not belong to this ticket's product category",
-          404,
-        );
-    }
-
     // Track changes for audit
     const changes: Record<string, { from: unknown; to: unknown }> = {};
     const trackable: (keyof UpdateTicketDtoType)[] = [
@@ -608,9 +524,6 @@ class TicketService {
       "serviceLocation",
       "secondaryPhone",
       "serialNumber",
-      "issueTypeId",
-      "jobTypeId",
-      "otherJobType",
       "otherProduct",
     ];
     for (const key of trackable) {
@@ -658,13 +571,6 @@ class TicketService {
           }),
           ...(dto.serialNumber !== undefined && {
             serialNumber: dto.serialNumber,
-          }),
-          ...(dto.issueTypeId !== undefined && {
-            issueTypeId: dto.issueTypeId,
-          }),
-          ...(dto.jobTypeId !== undefined && { jobTypeId: dto.jobTypeId }),
-          ...(dto.otherJobType !== undefined && {
-            otherJobType: dto.otherJobType,
           }),
           ...(dto.otherProduct !== undefined && {
             otherProduct: dto.otherProduct,
@@ -1199,7 +1105,6 @@ class TicketService {
         ...(q.status && { status: q.status }),
         ...(q.priority && { priority: q.priority }),
         ...(q.productCategoryId && { productCategoryId: q.productCategoryId }),
-        ...(q.jobTypeId && { jobTypeId: q.jobTypeId }),
         ...(q.search && {
           OR: [
             { ticketNo: { contains: q.search, mode: "insensitive" } },
@@ -1237,8 +1142,6 @@ class TicketService {
           },
         },
         productCategory: { select: { id: true, name: true } },
-        issueType: { select: { id: true, name: true } },
-        jobType: { select: { id: true, name: true, isOther: true } },
         warranty: {
           select: { id: true, warrantyNo: true, status: true, expiresAt: true },
         },

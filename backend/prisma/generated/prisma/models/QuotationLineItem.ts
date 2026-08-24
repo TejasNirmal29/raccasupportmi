@@ -74,6 +74,7 @@ export type QuotationLineItemMinAggregateOutputType = {
   lineTotal: runtime.Decimal | null
   warrantyMonths: number | null
   warrantyNotes: string | null
+  productId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -98,6 +99,7 @@ export type QuotationLineItemMaxAggregateOutputType = {
   lineTotal: runtime.Decimal | null
   warrantyMonths: number | null
   warrantyNotes: string | null
+  productId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -122,6 +124,7 @@ export type QuotationLineItemCountAggregateOutputType = {
   lineTotal: number
   warrantyMonths: number
   warrantyNotes: number
+  productId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -176,6 +179,7 @@ export type QuotationLineItemMinAggregateInputType = {
   lineTotal?: true
   warrantyMonths?: true
   warrantyNotes?: true
+  productId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -200,6 +204,7 @@ export type QuotationLineItemMaxAggregateInputType = {
   lineTotal?: true
   warrantyMonths?: true
   warrantyNotes?: true
+  productId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -224,6 +229,7 @@ export type QuotationLineItemCountAggregateInputType = {
   lineTotal?: true
   warrantyMonths?: true
   warrantyNotes?: true
+  productId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -335,6 +341,7 @@ export type QuotationLineItemGroupByOutputType = {
   lineTotal: runtime.Decimal
   warrantyMonths: number | null
   warrantyNotes: string | null
+  productId: string | null
   createdAt: Date
   updatedAt: Date
   _count: QuotationLineItemCountAggregateOutputType | null
@@ -382,9 +389,11 @@ export type QuotationLineItemWhereInput = {
   lineTotal?: Prisma.DecimalFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: Prisma.IntNullableFilter<"QuotationLineItem"> | number | null
   warrantyNotes?: Prisma.StringNullableFilter<"QuotationLineItem"> | string | null
+  productId?: Prisma.StringNullableFilter<"QuotationLineItem"> | string | null
   createdAt?: Prisma.DateTimeFilter<"QuotationLineItem"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"QuotationLineItem"> | Date | string
   quotation?: Prisma.XOR<Prisma.QuotationScalarRelationFilter, Prisma.QuotationWhereInput>
+  product?: Prisma.XOR<Prisma.ProductNullableScalarRelationFilter, Prisma.ProductWhereInput> | null
 }
 
 export type QuotationLineItemOrderByWithRelationInput = {
@@ -407,9 +416,11 @@ export type QuotationLineItemOrderByWithRelationInput = {
   lineTotal?: Prisma.SortOrder
   warrantyMonths?: Prisma.SortOrderInput | Prisma.SortOrder
   warrantyNotes?: Prisma.SortOrderInput | Prisma.SortOrder
+  productId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   quotation?: Prisma.QuotationOrderByWithRelationInput
+  product?: Prisma.ProductOrderByWithRelationInput
 }
 
 export type QuotationLineItemWhereUniqueInput = Prisma.AtLeast<{
@@ -435,9 +446,11 @@ export type QuotationLineItemWhereUniqueInput = Prisma.AtLeast<{
   lineTotal?: Prisma.DecimalFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: Prisma.IntNullableFilter<"QuotationLineItem"> | number | null
   warrantyNotes?: Prisma.StringNullableFilter<"QuotationLineItem"> | string | null
+  productId?: Prisma.StringNullableFilter<"QuotationLineItem"> | string | null
   createdAt?: Prisma.DateTimeFilter<"QuotationLineItem"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"QuotationLineItem"> | Date | string
   quotation?: Prisma.XOR<Prisma.QuotationScalarRelationFilter, Prisma.QuotationWhereInput>
+  product?: Prisma.XOR<Prisma.ProductNullableScalarRelationFilter, Prisma.ProductWhereInput> | null
 }, "id">
 
 export type QuotationLineItemOrderByWithAggregationInput = {
@@ -460,6 +473,7 @@ export type QuotationLineItemOrderByWithAggregationInput = {
   lineTotal?: Prisma.SortOrder
   warrantyMonths?: Prisma.SortOrderInput | Prisma.SortOrder
   warrantyNotes?: Prisma.SortOrderInput | Prisma.SortOrder
+  productId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.QuotationLineItemCountOrderByAggregateInput
@@ -492,6 +506,7 @@ export type QuotationLineItemScalarWhereWithAggregatesInput = {
   lineTotal?: Prisma.DecimalWithAggregatesFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: Prisma.IntNullableWithAggregatesFilter<"QuotationLineItem"> | number | null
   warrantyNotes?: Prisma.StringNullableWithAggregatesFilter<"QuotationLineItem"> | string | null
+  productId?: Prisma.StringNullableWithAggregatesFilter<"QuotationLineItem"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"QuotationLineItem"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"QuotationLineItem"> | Date | string
 }
@@ -518,6 +533,7 @@ export type QuotationLineItemCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   quotation: Prisma.QuotationCreateNestedOneWithoutLineItemsInput
+  product?: Prisma.ProductCreateNestedOneWithoutQuotationLineItemsInput
 }
 
 export type QuotationLineItemUncheckedCreateInput = {
@@ -540,6 +556,7 @@ export type QuotationLineItemUncheckedCreateInput = {
   lineTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: number | null
   warrantyNotes?: string | null
+  productId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -566,6 +583,7 @@ export type QuotationLineItemUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotation?: Prisma.QuotationUpdateOneRequiredWithoutLineItemsNestedInput
+  product?: Prisma.ProductUpdateOneWithoutQuotationLineItemsNestedInput
 }
 
 export type QuotationLineItemUncheckedUpdateInput = {
@@ -588,6 +606,7 @@ export type QuotationLineItemUncheckedUpdateInput = {
   lineTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warrantyNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -612,6 +631,7 @@ export type QuotationLineItemCreateManyInput = {
   lineTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: number | null
   warrantyNotes?: string | null
+  productId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -659,6 +679,7 @@ export type QuotationLineItemUncheckedUpdateManyInput = {
   lineTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warrantyNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -693,6 +714,7 @@ export type QuotationLineItemCountOrderByAggregateInput = {
   lineTotal?: Prisma.SortOrder
   warrantyMonths?: Prisma.SortOrder
   warrantyNotes?: Prisma.SortOrder
+  productId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -731,6 +753,7 @@ export type QuotationLineItemMaxOrderByAggregateInput = {
   lineTotal?: Prisma.SortOrder
   warrantyMonths?: Prisma.SortOrder
   warrantyNotes?: Prisma.SortOrder
+  productId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -755,6 +778,7 @@ export type QuotationLineItemMinOrderByAggregateInput = {
   lineTotal?: Prisma.SortOrder
   warrantyMonths?: Prisma.SortOrder
   warrantyNotes?: Prisma.SortOrder
+  productId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -819,6 +843,48 @@ export type EnumQuotationLineTypeFieldUpdateOperationsInput = {
   set?: $Enums.QuotationLineType
 }
 
+export type QuotationLineItemCreateNestedManyWithoutProductInput = {
+  create?: Prisma.XOR<Prisma.QuotationLineItemCreateWithoutProductInput, Prisma.QuotationLineItemUncheckedCreateWithoutProductInput> | Prisma.QuotationLineItemCreateWithoutProductInput[] | Prisma.QuotationLineItemUncheckedCreateWithoutProductInput[]
+  connectOrCreate?: Prisma.QuotationLineItemCreateOrConnectWithoutProductInput | Prisma.QuotationLineItemCreateOrConnectWithoutProductInput[]
+  createMany?: Prisma.QuotationLineItemCreateManyProductInputEnvelope
+  connect?: Prisma.QuotationLineItemWhereUniqueInput | Prisma.QuotationLineItemWhereUniqueInput[]
+}
+
+export type QuotationLineItemUncheckedCreateNestedManyWithoutProductInput = {
+  create?: Prisma.XOR<Prisma.QuotationLineItemCreateWithoutProductInput, Prisma.QuotationLineItemUncheckedCreateWithoutProductInput> | Prisma.QuotationLineItemCreateWithoutProductInput[] | Prisma.QuotationLineItemUncheckedCreateWithoutProductInput[]
+  connectOrCreate?: Prisma.QuotationLineItemCreateOrConnectWithoutProductInput | Prisma.QuotationLineItemCreateOrConnectWithoutProductInput[]
+  createMany?: Prisma.QuotationLineItemCreateManyProductInputEnvelope
+  connect?: Prisma.QuotationLineItemWhereUniqueInput | Prisma.QuotationLineItemWhereUniqueInput[]
+}
+
+export type QuotationLineItemUpdateManyWithoutProductNestedInput = {
+  create?: Prisma.XOR<Prisma.QuotationLineItemCreateWithoutProductInput, Prisma.QuotationLineItemUncheckedCreateWithoutProductInput> | Prisma.QuotationLineItemCreateWithoutProductInput[] | Prisma.QuotationLineItemUncheckedCreateWithoutProductInput[]
+  connectOrCreate?: Prisma.QuotationLineItemCreateOrConnectWithoutProductInput | Prisma.QuotationLineItemCreateOrConnectWithoutProductInput[]
+  upsert?: Prisma.QuotationLineItemUpsertWithWhereUniqueWithoutProductInput | Prisma.QuotationLineItemUpsertWithWhereUniqueWithoutProductInput[]
+  createMany?: Prisma.QuotationLineItemCreateManyProductInputEnvelope
+  set?: Prisma.QuotationLineItemWhereUniqueInput | Prisma.QuotationLineItemWhereUniqueInput[]
+  disconnect?: Prisma.QuotationLineItemWhereUniqueInput | Prisma.QuotationLineItemWhereUniqueInput[]
+  delete?: Prisma.QuotationLineItemWhereUniqueInput | Prisma.QuotationLineItemWhereUniqueInput[]
+  connect?: Prisma.QuotationLineItemWhereUniqueInput | Prisma.QuotationLineItemWhereUniqueInput[]
+  update?: Prisma.QuotationLineItemUpdateWithWhereUniqueWithoutProductInput | Prisma.QuotationLineItemUpdateWithWhereUniqueWithoutProductInput[]
+  updateMany?: Prisma.QuotationLineItemUpdateManyWithWhereWithoutProductInput | Prisma.QuotationLineItemUpdateManyWithWhereWithoutProductInput[]
+  deleteMany?: Prisma.QuotationLineItemScalarWhereInput | Prisma.QuotationLineItemScalarWhereInput[]
+}
+
+export type QuotationLineItemUncheckedUpdateManyWithoutProductNestedInput = {
+  create?: Prisma.XOR<Prisma.QuotationLineItemCreateWithoutProductInput, Prisma.QuotationLineItemUncheckedCreateWithoutProductInput> | Prisma.QuotationLineItemCreateWithoutProductInput[] | Prisma.QuotationLineItemUncheckedCreateWithoutProductInput[]
+  connectOrCreate?: Prisma.QuotationLineItemCreateOrConnectWithoutProductInput | Prisma.QuotationLineItemCreateOrConnectWithoutProductInput[]
+  upsert?: Prisma.QuotationLineItemUpsertWithWhereUniqueWithoutProductInput | Prisma.QuotationLineItemUpsertWithWhereUniqueWithoutProductInput[]
+  createMany?: Prisma.QuotationLineItemCreateManyProductInputEnvelope
+  set?: Prisma.QuotationLineItemWhereUniqueInput | Prisma.QuotationLineItemWhereUniqueInput[]
+  disconnect?: Prisma.QuotationLineItemWhereUniqueInput | Prisma.QuotationLineItemWhereUniqueInput[]
+  delete?: Prisma.QuotationLineItemWhereUniqueInput | Prisma.QuotationLineItemWhereUniqueInput[]
+  connect?: Prisma.QuotationLineItemWhereUniqueInput | Prisma.QuotationLineItemWhereUniqueInput[]
+  update?: Prisma.QuotationLineItemUpdateWithWhereUniqueWithoutProductInput | Prisma.QuotationLineItemUpdateWithWhereUniqueWithoutProductInput[]
+  updateMany?: Prisma.QuotationLineItemUpdateManyWithWhereWithoutProductInput | Prisma.QuotationLineItemUpdateManyWithWhereWithoutProductInput[]
+  deleteMany?: Prisma.QuotationLineItemScalarWhereInput | Prisma.QuotationLineItemScalarWhereInput[]
+}
+
 export type QuotationLineItemCreateWithoutQuotationInput = {
   id?: string
   sortOrder?: number
@@ -840,6 +906,7 @@ export type QuotationLineItemCreateWithoutQuotationInput = {
   warrantyNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  product?: Prisma.ProductCreateNestedOneWithoutQuotationLineItemsInput
 }
 
 export type QuotationLineItemUncheckedCreateWithoutQuotationInput = {
@@ -861,6 +928,7 @@ export type QuotationLineItemUncheckedCreateWithoutQuotationInput = {
   lineTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: number | null
   warrantyNotes?: string | null
+  productId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -914,8 +982,83 @@ export type QuotationLineItemScalarWhereInput = {
   lineTotal?: Prisma.DecimalFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: Prisma.IntNullableFilter<"QuotationLineItem"> | number | null
   warrantyNotes?: Prisma.StringNullableFilter<"QuotationLineItem"> | string | null
+  productId?: Prisma.StringNullableFilter<"QuotationLineItem"> | string | null
   createdAt?: Prisma.DateTimeFilter<"QuotationLineItem"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"QuotationLineItem"> | Date | string
+}
+
+export type QuotationLineItemCreateWithoutProductInput = {
+  id?: string
+  sortOrder?: number
+  lineType?: $Enums.QuotationLineType
+  description: string
+  sku?: string | null
+  uom?: string | null
+  hsnSac?: string | null
+  quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  taxableAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  gstRate: runtime.Decimal | runtime.DecimalJsLike | number | string
+  cgst?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sgst?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  igst?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  lineTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  warrantyMonths?: number | null
+  warrantyNotes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotation: Prisma.QuotationCreateNestedOneWithoutLineItemsInput
+}
+
+export type QuotationLineItemUncheckedCreateWithoutProductInput = {
+  id?: string
+  quotationId: string
+  sortOrder?: number
+  lineType?: $Enums.QuotationLineType
+  description: string
+  sku?: string | null
+  uom?: string | null
+  hsnSac?: string | null
+  quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  taxableAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  gstRate: runtime.Decimal | runtime.DecimalJsLike | number | string
+  cgst?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sgst?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  igst?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  lineTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  warrantyMonths?: number | null
+  warrantyNotes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type QuotationLineItemCreateOrConnectWithoutProductInput = {
+  where: Prisma.QuotationLineItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.QuotationLineItemCreateWithoutProductInput, Prisma.QuotationLineItemUncheckedCreateWithoutProductInput>
+}
+
+export type QuotationLineItemCreateManyProductInputEnvelope = {
+  data: Prisma.QuotationLineItemCreateManyProductInput | Prisma.QuotationLineItemCreateManyProductInput[]
+  skipDuplicates?: boolean
+}
+
+export type QuotationLineItemUpsertWithWhereUniqueWithoutProductInput = {
+  where: Prisma.QuotationLineItemWhereUniqueInput
+  update: Prisma.XOR<Prisma.QuotationLineItemUpdateWithoutProductInput, Prisma.QuotationLineItemUncheckedUpdateWithoutProductInput>
+  create: Prisma.XOR<Prisma.QuotationLineItemCreateWithoutProductInput, Prisma.QuotationLineItemUncheckedCreateWithoutProductInput>
+}
+
+export type QuotationLineItemUpdateWithWhereUniqueWithoutProductInput = {
+  where: Prisma.QuotationLineItemWhereUniqueInput
+  data: Prisma.XOR<Prisma.QuotationLineItemUpdateWithoutProductInput, Prisma.QuotationLineItemUncheckedUpdateWithoutProductInput>
+}
+
+export type QuotationLineItemUpdateManyWithWhereWithoutProductInput = {
+  where: Prisma.QuotationLineItemScalarWhereInput
+  data: Prisma.XOR<Prisma.QuotationLineItemUpdateManyMutationInput, Prisma.QuotationLineItemUncheckedUpdateManyWithoutProductInput>
 }
 
 export type QuotationLineItemCreateManyQuotationInput = {
@@ -937,6 +1080,7 @@ export type QuotationLineItemCreateManyQuotationInput = {
   lineTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: number | null
   warrantyNotes?: string | null
+  productId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -962,6 +1106,7 @@ export type QuotationLineItemUpdateWithoutQuotationInput = {
   warrantyNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  product?: Prisma.ProductUpdateOneWithoutQuotationLineItemsNestedInput
 }
 
 export type QuotationLineItemUncheckedUpdateWithoutQuotationInput = {
@@ -983,12 +1128,110 @@ export type QuotationLineItemUncheckedUpdateWithoutQuotationInput = {
   lineTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warrantyNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type QuotationLineItemUncheckedUpdateManyWithoutQuotationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  lineType?: Prisma.EnumQuotationLineTypeFieldUpdateOperationsInput | $Enums.QuotationLineType
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hsnSac?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  taxableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  gstRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  cgst?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sgst?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  igst?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  lineTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  warrantyMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warrantyNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type QuotationLineItemCreateManyProductInput = {
+  id?: string
+  quotationId: string
+  sortOrder?: number
+  lineType?: $Enums.QuotationLineType
+  description: string
+  sku?: string | null
+  uom?: string | null
+  hsnSac?: string | null
+  quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  taxableAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  gstRate: runtime.Decimal | runtime.DecimalJsLike | number | string
+  cgst?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sgst?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  igst?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  lineTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  warrantyMonths?: number | null
+  warrantyNotes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type QuotationLineItemUpdateWithoutProductInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  lineType?: Prisma.EnumQuotationLineTypeFieldUpdateOperationsInput | $Enums.QuotationLineType
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hsnSac?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  taxableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  gstRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  cgst?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sgst?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  igst?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  lineTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  warrantyMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warrantyNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotation?: Prisma.QuotationUpdateOneRequiredWithoutLineItemsNestedInput
+}
+
+export type QuotationLineItemUncheckedUpdateWithoutProductInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  quotationId?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  lineType?: Prisma.EnumQuotationLineTypeFieldUpdateOperationsInput | $Enums.QuotationLineType
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hsnSac?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  taxableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  gstRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  cgst?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sgst?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  igst?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  lineTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  warrantyMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warrantyNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type QuotationLineItemUncheckedUpdateManyWithoutProductInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  quotationId?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   lineType?: Prisma.EnumQuotationLineTypeFieldUpdateOperationsInput | $Enums.QuotationLineType
   description?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1032,9 +1275,11 @@ export type QuotationLineItemSelect<ExtArgs extends runtime.Types.Extensions.Int
   lineTotal?: boolean
   warrantyMonths?: boolean
   warrantyNotes?: boolean
+  productId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   quotation?: boolean | Prisma.QuotationDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.QuotationLineItem$productArgs<ExtArgs>
 }, ExtArgs["result"]["quotationLineItem"]>
 
 export type QuotationLineItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1057,9 +1302,11 @@ export type QuotationLineItemSelectCreateManyAndReturn<ExtArgs extends runtime.T
   lineTotal?: boolean
   warrantyMonths?: boolean
   warrantyNotes?: boolean
+  productId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   quotation?: boolean | Prisma.QuotationDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.QuotationLineItem$productArgs<ExtArgs>
 }, ExtArgs["result"]["quotationLineItem"]>
 
 export type QuotationLineItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1082,9 +1329,11 @@ export type QuotationLineItemSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   lineTotal?: boolean
   warrantyMonths?: boolean
   warrantyNotes?: boolean
+  productId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   quotation?: boolean | Prisma.QuotationDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.QuotationLineItem$productArgs<ExtArgs>
 }, ExtArgs["result"]["quotationLineItem"]>
 
 export type QuotationLineItemSelectScalar = {
@@ -1107,25 +1356,30 @@ export type QuotationLineItemSelectScalar = {
   lineTotal?: boolean
   warrantyMonths?: boolean
   warrantyNotes?: boolean
+  productId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type QuotationLineItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "quotationId" | "sortOrder" | "lineType" | "description" | "sku" | "uom" | "hsnSac" | "quantity" | "unitPrice" | "discountPercent" | "taxableAmount" | "gstRate" | "cgst" | "sgst" | "igst" | "lineTotal" | "warrantyMonths" | "warrantyNotes" | "createdAt" | "updatedAt", ExtArgs["result"]["quotationLineItem"]>
+export type QuotationLineItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "quotationId" | "sortOrder" | "lineType" | "description" | "sku" | "uom" | "hsnSac" | "quantity" | "unitPrice" | "discountPercent" | "taxableAmount" | "gstRate" | "cgst" | "sgst" | "igst" | "lineTotal" | "warrantyMonths" | "warrantyNotes" | "productId" | "createdAt" | "updatedAt", ExtArgs["result"]["quotationLineItem"]>
 export type QuotationLineItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   quotation?: boolean | Prisma.QuotationDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.QuotationLineItem$productArgs<ExtArgs>
 }
 export type QuotationLineItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   quotation?: boolean | Prisma.QuotationDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.QuotationLineItem$productArgs<ExtArgs>
 }
 export type QuotationLineItemIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   quotation?: boolean | Prisma.QuotationDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.QuotationLineItem$productArgs<ExtArgs>
 }
 
 export type $QuotationLineItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "QuotationLineItem"
   objects: {
     quotation: Prisma.$QuotationPayload<ExtArgs>
+    product: Prisma.$ProductPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1147,6 +1401,7 @@ export type $QuotationLineItemPayload<ExtArgs extends runtime.Types.Extensions.I
     lineTotal: runtime.Decimal
     warrantyMonths: number | null
     warrantyNotes: string | null
+    productId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["quotationLineItem"]>
@@ -1544,6 +1799,7 @@ readonly fields: QuotationLineItemFieldRefs;
 export interface Prisma__QuotationLineItemClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   quotation<T extends Prisma.QuotationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.QuotationDefaultArgs<ExtArgs>>): Prisma.Prisma__QuotationClient<runtime.Types.Result.GetResult<Prisma.$QuotationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  product<T extends Prisma.QuotationLineItem$productArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.QuotationLineItem$productArgs<ExtArgs>>): Prisma.Prisma__ProductClient<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1592,6 +1848,7 @@ export interface QuotationLineItemFieldRefs {
   readonly lineTotal: Prisma.FieldRef<"QuotationLineItem", 'Decimal'>
   readonly warrantyMonths: Prisma.FieldRef<"QuotationLineItem", 'Int'>
   readonly warrantyNotes: Prisma.FieldRef<"QuotationLineItem", 'String'>
+  readonly productId: Prisma.FieldRef<"QuotationLineItem", 'String'>
   readonly createdAt: Prisma.FieldRef<"QuotationLineItem", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"QuotationLineItem", 'DateTime'>
 }
@@ -1992,6 +2249,25 @@ export type QuotationLineItemDeleteManyArgs<ExtArgs extends runtime.Types.Extens
    * Limit how many QuotationLineItems to delete.
    */
   limit?: number
+}
+
+/**
+ * QuotationLineItem.product
+ */
+export type QuotationLineItem$productArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Product
+   */
+  select?: Prisma.ProductSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Product
+   */
+  omit?: Prisma.ProductOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductInclude<ExtArgs> | null
+  where?: Prisma.ProductWhereInput
 }
 
 /**

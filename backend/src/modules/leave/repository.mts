@@ -52,6 +52,40 @@ function paginate(page = 1, limit = 25) {
   };
 }
 
+function utcMidnightFromYmd(ymd: string): Date {
+  return new Date(`${ymd}T00:00:00.000Z`);
+}
+
+function searchOr(search: string): Prisma.LeaveRequestWhereInput["OR"] {
+  const term = search.trim();
+  return [
+    { user: { name: { contains: term, mode: "insensitive" } } },
+    {
+      technician: {
+        OR: [
+          { fullName: { contains: term, mode: "insensitive" } },
+          { techId: { contains: term, mode: "insensitive" } },
+        ],
+      },
+    },
+  ];
+}
+
+function dateRangeWhere(
+  dateFrom?: string,
+  dateTo?: string,
+): Prisma.LeaveRequestWhereInput | undefined {
+  if (!dateFrom && !dateTo) return undefined;
+  const clause: Prisma.LeaveRequestWhereInput = {};
+  if (dateTo) {
+    clause.startDate = { lte: utcMidnightFromYmd(dateTo) };
+  }
+  if (dateFrom) {
+    clause.endDate = { gte: utcMidnightFromYmd(dateFrom) };
+  }
+  return clause;
+}
+
 class LeaveRepository {
   async findAll(filters: LeaveFilters): Promise<PaginatedLeaveRequests> {
     const { skip, take, page, limit } = paginate(filters.page, filters.limit);
@@ -67,6 +101,8 @@ class LeaveRepository {
             ? filters.branchId
             : { in: filters.branchId.in },
       }),
+      ...(filters.search?.trim() && { OR: searchOr(filters.search) }),
+      ...dateRangeWhere(filters.dateFrom, filters.dateTo),
     };
 
     const [rows, total] = await Promise.all([

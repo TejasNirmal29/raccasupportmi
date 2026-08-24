@@ -1,6 +1,6 @@
 // src/modules/catalog/repository.mts
 // ─────────────────────────────────────────────────────────────────────────────
-// Single repository for: ProductCategory, IssueType, JobType, CustomerCategory
+// Single repository for: ProductCategory, CustomerCategory, CustomerType
 // ─────────────────────────────────────────────────────────────────────────────
 import { prisma } from "@/lib/prisma.mts";
 import { Prisma } from "@prisma/client.ts";
@@ -12,18 +12,6 @@ import type {
   UpdateProductCategoryData,
   ProductCategoryFilters,
   PaginatedResult,
-  // IssueType
-  IIssueType,
-  IIssueTypeOption,
-  CreateIssueTypeData,
-  UpdateIssueTypeData,
-  IssueTypeFilters,
-  // JobType
-  IJobType,
-  IJobTypeOption,
-  CreateJobTypeData,
-  UpdateJobTypeData,
-  JobTypeFilters,
   // CustomerCategory
   ICustomerCategory,
   ICustomerCategoryOption,
@@ -48,23 +36,6 @@ const productCategorySelect = {
   isOther: true,
   sortOrder: true,
 } satisfies Prisma.ProductCategorySelect;
-
-const issueTypeSelect = {
-  id: true,
-  name: true,
-  isDefault: true,
-  isOther: true,
-  sortOrder: true,
-  productCategoryId: true,
-  productCategory: { select: { id: true, name: true } },
-} satisfies Prisma.IssueTypeSelect;
-
-const jobTypeSelect = {
-  id: true,
-  name: true,
-  isDefault: true,
-  sortOrder: true,
-} satisfies Prisma.JobTypeSelect;
 
 const customerCategorySelect = {
   id: true,
@@ -163,177 +134,6 @@ class ProductCategoryRepository {
 
   async countLinkedWarranties(id: string): Promise<number> {
     return prisma.warranty.count({ where: { productCategoryId: id } });
-  }
-}
-
-// ══════════════════════════════════════════════════════════════════════════════
-// ISSUE TYPE REPOSITORY
-// ══════════════════════════════════════════════════════════════════════════════
-
-class IssueTypeRepository {
-  async findAll(f: IssueTypeFilters): Promise<PaginatedResult<IIssueType>> {
-    const skip = (f.page - 1) * f.limit;
-    const where: Prisma.IssueTypeWhereInput = {
-      ...(f.search && { name: { contains: f.search, mode: "insensitive" } }),
-      ...(f.productCategoryId && { productCategoryId: f.productCategoryId }),
-    };
-
-    const [data, total] = await Promise.all([
-      prisma.issueType.findMany({
-        where,
-        select: issueTypeSelect,
-        orderBy: { sortOrder: "asc" },
-        skip,
-        take: f.limit,
-      }),
-      prisma.issueType.count({ where }),
-    ]);
-
-    return {
-      data: data as unknown as IIssueType[],
-      meta: buildMeta(total, f.page, f.limit),
-    };
-  }
-
-  // Options filtered by productCategoryId — used in ticket form dropdowns
-  async findOptionsByCategory(
-    productCategoryId: string,
-  ): Promise<IIssueTypeOption[]> {
-    return prisma.issueType.findMany({
-      where: { productCategoryId },
-      select: { id: true, name: true, isOther: true },
-      orderBy: { sortOrder: "asc" },
-    });
-  }
-  // repository.mts — IssueTypeRepository
-  async createOther(productCategoryId: string): Promise<void> {
-    await prisma.issueType.create({
-      data: {
-        name: "Other Issue",
-        productCategoryId,
-        isDefault: false,
-        isOther: true,
-        sortOrder: 9999, // always sorts last
-      },
-    });
-  }
-  async findById(id: string): Promise<IIssueType | null> {
-    return prisma.issueType.findUnique({
-      where: { id },
-      select: issueTypeSelect,
-    }) as unknown as Promise<IIssueType | null>;
-  }
-
-  async findByNameAndCategory(
-    name: string,
-    productCategoryId: string,
-  ): Promise<IIssueType | null> {
-    return prisma.issueType.findUnique({
-      where: { name_productCategoryId: { name, productCategoryId } },
-      select: issueTypeSelect,
-    }) as unknown as Promise<IIssueType | null>;
-  }
-
-  async create(data: CreateIssueTypeData): Promise<IIssueType> {
-    return prisma.issueType.create({
-      data: {
-        name: data.name,
-        sortOrder: data.sortOrder,
-        productCategoryId: data.productCategoryId,
-        isDefault: false,
-        isOther: false,
-      },
-      select: issueTypeSelect,
-    }) as unknown as Promise<IIssueType>;
-  }
-
-  async update(id: string, data: UpdateIssueTypeData): Promise<IIssueType> {
-    return prisma.issueType.update({
-      where: { id },
-      data,
-      select: issueTypeSelect,
-    }) as unknown as Promise<IIssueType>;
-  }
-
-  async delete(id: string): Promise<void> {
-    await prisma.issueType.delete({ where: { id } });
-  }
-
-  async countLinkedTickets(id: string): Promise<number> {
-    return prisma.ticket.count({ where: { issueTypeId: id } });
-  }
-}
-
-// ══════════════════════════════════════════════════════════════════════════════
-// JOB TYPE REPOSITORY
-// ══════════════════════════════════════════════════════════════════════════════
-
-class JobTypeRepository {
-  async findAll(f: JobTypeFilters): Promise<PaginatedResult<IJobType>> {
-    const skip = (f.page - 1) * f.limit;
-    const where: Prisma.JobTypeWhereInput = {
-      ...(f.search && { name: { contains: f.search, mode: "insensitive" } }),
-    };
-
-    const [data, total] = await Promise.all([
-      prisma.jobType.findMany({
-        where,
-        select: jobTypeSelect,
-        orderBy: { sortOrder: "asc" },
-        skip,
-        take: f.limit,
-      }),
-      prisma.jobType.count({ where }),
-    ]);
-
-    return {
-      data: data as IJobType[],
-      meta: buildMeta(total, f.page, f.limit),
-    };
-  }
-
-  async findAllOptions(): Promise<IJobTypeOption[]> {
-    return prisma.jobType.findMany({
-      select: { id: true, name: true, isOther: true },
-      orderBy: { sortOrder: "asc" },
-    });
-  }
-
-  async findById(id: string): Promise<IJobType | null> {
-    return prisma.jobType.findUnique({
-      where: { id },
-      select: jobTypeSelect,
-    }) as Promise<IJobType | null>;
-  }
-
-  async findByName(name: string): Promise<IJobType | null> {
-    return prisma.jobType.findUnique({
-      where: { name },
-      select: jobTypeSelect,
-    }) as Promise<IJobType | null>;
-  }
-
-  async create(data: CreateJobTypeData): Promise<IJobType> {
-    return prisma.jobType.create({
-      data: { name: data.name, sortOrder: data.sortOrder, isDefault: false },
-      select: jobTypeSelect,
-    }) as Promise<IJobType>;
-  }
-
-  async update(id: string, data: UpdateJobTypeData): Promise<IJobType> {
-    return prisma.jobType.update({
-      where: { id },
-      data,
-      select: jobTypeSelect,
-    }) as Promise<IJobType>;
-  }
-
-  async delete(id: string): Promise<void> {
-    await prisma.jobType.delete({ where: { id } });
-  }
-
-  async countLinkedTickets(id: string): Promise<number> {
-    return prisma.ticket.count({ where: { jobTypeId: id } });
   }
 }
 
@@ -506,8 +306,6 @@ class CustomerTypeRepository {
 
 // ─── Singleton exports ────────────────────────────────────────────────────────
 export const productCategoryRepository = new ProductCategoryRepository();
-export const issueTypeRepository = new IssueTypeRepository();
-export const jobTypeRepository = new JobTypeRepository();
 export const customerCategoryRepository = new CustomerCategoryRepository();
 // Add to singleton exports at the bottom of repository.mts:
 export const customerTypeRepository = new CustomerTypeRepository();

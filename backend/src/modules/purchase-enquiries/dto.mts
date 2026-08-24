@@ -19,9 +19,11 @@ const lineItemSchema = z.object({
   sortOrder: z.coerce.number().int().min(0).optional(),
   description: z.string().trim().min(1).max(10000),
   sku: optionalText(50),
+  hsnSac: optionalText(50),
   uom: optionalText(20),
   quantity: decimalField("Quantity", 0.01),
   notes: optionalText(2000),
+  productId: z.string().cuid("Invalid product ID").optional().nullable(),
 });
 
 function validUntilAfterIssueDate(data: {

@@ -161,7 +161,7 @@ export type BankDetailRow = { label: string; value: string };
 const INVOICE_HEADERS_WITH_GST = [
   "Sr.No",
   "Description of Goods",
-  "SKU/HSN",
+  "SKU / HSN",
   "Qty",
   "Rate",
   "per",
@@ -173,7 +173,7 @@ const INVOICE_HEADERS_WITH_GST = [
 const INVOICE_HEADERS_NO_GST = [
   "Sr.No",
   "Description of Goods",
-  "SKU/HSN",
+  "SKU / HSN",
   "Qty",
   "Rate",
   "per",

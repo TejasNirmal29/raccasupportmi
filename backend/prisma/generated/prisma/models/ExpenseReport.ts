@@ -28,12 +28,14 @@ export type AggregateExpenseReport = {
 
 export type ExpenseReportAvgAggregateOutputType = {
   amount: runtime.Decimal | null
+  approvedAmount: runtime.Decimal | null
   currentLevel: number | null
   paidAmount: runtime.Decimal | null
 }
 
 export type ExpenseReportSumAggregateOutputType = {
   amount: runtime.Decimal | null
+  approvedAmount: runtime.Decimal | null
   currentLevel: number | null
   paidAmount: runtime.Decimal | null
 }
@@ -45,6 +47,7 @@ export type ExpenseReportMinAggregateOutputType = {
   otherCategory: string | null
   spentAt: Date | null
   amount: runtime.Decimal | null
+  approvedAmount: runtime.Decimal | null
   description: string | null
   customerName: string | null
   poNumber: string | null
@@ -87,6 +90,7 @@ export type ExpenseReportMaxAggregateOutputType = {
   otherCategory: string | null
   spentAt: Date | null
   amount: runtime.Decimal | null
+  approvedAmount: runtime.Decimal | null
   description: string | null
   customerName: string | null
   poNumber: string | null
@@ -129,6 +133,7 @@ export type ExpenseReportCountAggregateOutputType = {
   otherCategory: number
   spentAt: number
   amount: number
+  approvedAmount: number
   description: number
   customerName: number
   poNumber: number
@@ -169,12 +174,14 @@ export type ExpenseReportCountAggregateOutputType = {
 
 export type ExpenseReportAvgAggregateInputType = {
   amount?: true
+  approvedAmount?: true
   currentLevel?: true
   paidAmount?: true
 }
 
 export type ExpenseReportSumAggregateInputType = {
   amount?: true
+  approvedAmount?: true
   currentLevel?: true
   paidAmount?: true
 }
@@ -186,6 +193,7 @@ export type ExpenseReportMinAggregateInputType = {
   otherCategory?: true
   spentAt?: true
   amount?: true
+  approvedAmount?: true
   description?: true
   customerName?: true
   poNumber?: true
@@ -228,6 +236,7 @@ export type ExpenseReportMaxAggregateInputType = {
   otherCategory?: true
   spentAt?: true
   amount?: true
+  approvedAmount?: true
   description?: true
   customerName?: true
   poNumber?: true
@@ -270,6 +279,7 @@ export type ExpenseReportCountAggregateInputType = {
   otherCategory?: true
   spentAt?: true
   amount?: true
+  approvedAmount?: true
   description?: true
   customerName?: true
   poNumber?: true
@@ -400,6 +410,7 @@ export type ExpenseReportGroupByOutputType = {
   otherCategory: string | null
   spentAt: Date
   amount: runtime.Decimal
+  approvedAmount: runtime.Decimal | null
   description: string | null
   customerName: string | null
   poNumber: string | null
@@ -466,6 +477,7 @@ export type ExpenseReportWhereInput = {
   otherCategory?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   spentAt?: Prisma.DateTimeFilter<"ExpenseReport"> | Date | string
   amount?: Prisma.DecimalFilter<"ExpenseReport"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.DecimalNullableFilter<"ExpenseReport"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   customerName?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   poNumber?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
@@ -522,6 +534,7 @@ export type ExpenseReportOrderByWithRelationInput = {
   otherCategory?: Prisma.SortOrderInput | Prisma.SortOrder
   spentAt?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  approvedAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   customerName?: Prisma.SortOrderInput | Prisma.SortOrder
   poNumber?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -581,6 +594,7 @@ export type ExpenseReportWhereUniqueInput = Prisma.AtLeast<{
   otherCategory?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   spentAt?: Prisma.DateTimeFilter<"ExpenseReport"> | Date | string
   amount?: Prisma.DecimalFilter<"ExpenseReport"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.DecimalNullableFilter<"ExpenseReport"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   customerName?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   poNumber?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
@@ -637,6 +651,7 @@ export type ExpenseReportOrderByWithAggregationInput = {
   otherCategory?: Prisma.SortOrderInput | Prisma.SortOrder
   spentAt?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  approvedAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   customerName?: Prisma.SortOrderInput | Prisma.SortOrder
   poNumber?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -688,6 +703,7 @@ export type ExpenseReportScalarWhereWithAggregatesInput = {
   otherCategory?: Prisma.StringNullableWithAggregatesFilter<"ExpenseReport"> | string | null
   spentAt?: Prisma.DateTimeWithAggregatesFilter<"ExpenseReport"> | Date | string
   amount?: Prisma.DecimalWithAggregatesFilter<"ExpenseReport"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.DecimalNullableWithAggregatesFilter<"ExpenseReport"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.StringNullableWithAggregatesFilter<"ExpenseReport"> | string | null
   customerName?: Prisma.StringNullableWithAggregatesFilter<"ExpenseReport"> | string | null
   poNumber?: Prisma.StringNullableWithAggregatesFilter<"ExpenseReport"> | string | null
@@ -731,6 +747,7 @@ export type ExpenseReportCreateInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -778,6 +795,7 @@ export type ExpenseReportUncheckedCreateInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -825,6 +843,7 @@ export type ExpenseReportUpdateInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -872,6 +891,7 @@ export type ExpenseReportUncheckedUpdateInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -919,6 +939,7 @@ export type ExpenseReportCreateManyInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -962,6 +983,7 @@ export type ExpenseReportUpdateManyMutationInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -996,6 +1018,7 @@ export type ExpenseReportUncheckedUpdateManyInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1049,6 +1072,7 @@ export type ExpenseReportCountOrderByAggregateInput = {
   otherCategory?: Prisma.SortOrder
   spentAt?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  approvedAmount?: Prisma.SortOrder
   description?: Prisma.SortOrder
   customerName?: Prisma.SortOrder
   poNumber?: Prisma.SortOrder
@@ -1087,6 +1111,7 @@ export type ExpenseReportCountOrderByAggregateInput = {
 
 export type ExpenseReportAvgOrderByAggregateInput = {
   amount?: Prisma.SortOrder
+  approvedAmount?: Prisma.SortOrder
   currentLevel?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
 }
@@ -1098,6 +1123,7 @@ export type ExpenseReportMaxOrderByAggregateInput = {
   otherCategory?: Prisma.SortOrder
   spentAt?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  approvedAmount?: Prisma.SortOrder
   description?: Prisma.SortOrder
   customerName?: Prisma.SortOrder
   poNumber?: Prisma.SortOrder
@@ -1140,6 +1166,7 @@ export type ExpenseReportMinOrderByAggregateInput = {
   otherCategory?: Prisma.SortOrder
   spentAt?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  approvedAmount?: Prisma.SortOrder
   description?: Prisma.SortOrder
   customerName?: Prisma.SortOrder
   poNumber?: Prisma.SortOrder
@@ -1177,6 +1204,7 @@ export type ExpenseReportMinOrderByAggregateInput = {
 
 export type ExpenseReportSumOrderByAggregateInput = {
   amount?: Prisma.SortOrder
+  approvedAmount?: Prisma.SortOrder
   currentLevel?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
 }
@@ -1580,6 +1608,14 @@ export type DecimalFieldUpdateOperationsInput = {
   divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
+export type NullableDecimalFieldUpdateOperationsInput = {
+  set?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
+}
+
 export type ExpenseReportUpdatereceiptUrlInput = {
   set?: string[]
   push?: string | string[]
@@ -1595,14 +1631,6 @@ export type EnumExpenseStatusFieldUpdateOperationsInput = {
 
 export type NullableEnumExpenseQueryTargetFieldUpdateOperationsInput = {
   set?: $Enums.ExpenseQueryTarget | null
-}
-
-export type NullableDecimalFieldUpdateOperationsInput = {
-  set?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type NullableEnumExpensePaymentMethodFieldUpdateOperationsInput = {
@@ -1672,6 +1700,7 @@ export type ExpenseReportCreateWithoutSubmittedByUserInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -1718,6 +1747,7 @@ export type ExpenseReportUncheckedCreateWithoutSubmittedByUserInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -1774,6 +1804,7 @@ export type ExpenseReportCreateWithoutApprovedByInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -1820,6 +1851,7 @@ export type ExpenseReportUncheckedCreateWithoutApprovedByInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -1876,6 +1908,7 @@ export type ExpenseReportCreateWithoutApprovalTakenFromInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -1922,6 +1955,7 @@ export type ExpenseReportUncheckedCreateWithoutApprovalTakenFromInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -1978,6 +2012,7 @@ export type ExpenseReportCreateWithoutAssigneeUserInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -2024,6 +2059,7 @@ export type ExpenseReportUncheckedCreateWithoutAssigneeUserInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -2080,6 +2116,7 @@ export type ExpenseReportCreateWithoutPaidByInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -2126,6 +2163,7 @@ export type ExpenseReportUncheckedCreateWithoutPaidByInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -2182,6 +2220,7 @@ export type ExpenseReportCreateWithoutClosedByInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -2228,6 +2267,7 @@ export type ExpenseReportUncheckedCreateWithoutClosedByInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -2303,6 +2343,7 @@ export type ExpenseReportScalarWhereInput = {
   otherCategory?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   spentAt?: Prisma.DateTimeFilter<"ExpenseReport"> | Date | string
   amount?: Prisma.DecimalFilter<"ExpenseReport"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.DecimalNullableFilter<"ExpenseReport"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   customerName?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
   poNumber?: Prisma.StringNullableFilter<"ExpenseReport"> | string | null
@@ -2426,6 +2467,7 @@ export type ExpenseReportCreateWithoutSubmittedByTechInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -2472,6 +2514,7 @@ export type ExpenseReportUncheckedCreateWithoutSubmittedByTechInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -2528,6 +2571,7 @@ export type ExpenseReportCreateWithoutAssigneeTechInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -2574,6 +2618,7 @@ export type ExpenseReportUncheckedCreateWithoutAssigneeTechInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -2662,6 +2707,7 @@ export type ExpenseReportCreateWithoutBranchInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -2708,6 +2754,7 @@ export type ExpenseReportUncheckedCreateWithoutBranchInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -2780,6 +2827,7 @@ export type ExpenseReportCreateWithoutAssignmentEventsInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -2826,6 +2874,7 @@ export type ExpenseReportUncheckedCreateWithoutAssignmentEventsInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -2888,6 +2937,7 @@ export type ExpenseReportUpdateWithoutAssignmentEventsInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2934,6 +2984,7 @@ export type ExpenseReportUncheckedUpdateWithoutAssignmentEventsInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2980,6 +3031,7 @@ export type ExpenseReportCreateWithoutStatusHistoryInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -3026,6 +3078,7 @@ export type ExpenseReportUncheckedCreateWithoutStatusHistoryInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -3088,6 +3141,7 @@ export type ExpenseReportUpdateWithoutStatusHistoryInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3134,6 +3188,7 @@ export type ExpenseReportUncheckedUpdateWithoutStatusHistoryInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3180,6 +3235,7 @@ export type ExpenseReportCreateWithoutCommentsInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -3226,6 +3282,7 @@ export type ExpenseReportUncheckedCreateWithoutCommentsInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -3288,6 +3345,7 @@ export type ExpenseReportUpdateWithoutCommentsInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3334,6 +3392,7 @@ export type ExpenseReportUncheckedUpdateWithoutCommentsInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3380,6 +3439,7 @@ export type ExpenseReportCreateWithoutAttachmentsInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -3426,6 +3486,7 @@ export type ExpenseReportUncheckedCreateWithoutAttachmentsInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -3488,6 +3549,7 @@ export type ExpenseReportUpdateWithoutAttachmentsInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3534,6 +3596,7 @@ export type ExpenseReportUncheckedUpdateWithoutAttachmentsInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3580,6 +3643,7 @@ export type ExpenseReportCreateManySubmittedByUserInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -3622,6 +3686,7 @@ export type ExpenseReportCreateManyApprovedByInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -3664,6 +3729,7 @@ export type ExpenseReportCreateManyApprovalTakenFromInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -3706,6 +3772,7 @@ export type ExpenseReportCreateManyAssigneeUserInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -3748,6 +3815,7 @@ export type ExpenseReportCreateManyPaidByInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -3790,6 +3858,7 @@ export type ExpenseReportCreateManyClosedByInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -3832,6 +3901,7 @@ export type ExpenseReportUpdateWithoutSubmittedByUserInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3878,6 +3948,7 @@ export type ExpenseReportUncheckedUpdateWithoutSubmittedByUserInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3924,6 +3995,7 @@ export type ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3966,6 +4038,7 @@ export type ExpenseReportUpdateWithoutApprovedByInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4012,6 +4085,7 @@ export type ExpenseReportUncheckedUpdateWithoutApprovedByInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4058,6 +4132,7 @@ export type ExpenseReportUncheckedUpdateManyWithoutApprovedByInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4100,6 +4175,7 @@ export type ExpenseReportUpdateWithoutApprovalTakenFromInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4146,6 +4222,7 @@ export type ExpenseReportUncheckedUpdateWithoutApprovalTakenFromInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4192,6 +4269,7 @@ export type ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4234,6 +4312,7 @@ export type ExpenseReportUpdateWithoutAssigneeUserInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4280,6 +4359,7 @@ export type ExpenseReportUncheckedUpdateWithoutAssigneeUserInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4326,6 +4406,7 @@ export type ExpenseReportUncheckedUpdateManyWithoutAssigneeUserInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4368,6 +4449,7 @@ export type ExpenseReportUpdateWithoutPaidByInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4414,6 +4496,7 @@ export type ExpenseReportUncheckedUpdateWithoutPaidByInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4460,6 +4543,7 @@ export type ExpenseReportUncheckedUpdateManyWithoutPaidByInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4502,6 +4586,7 @@ export type ExpenseReportUpdateWithoutClosedByInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4548,6 +4633,7 @@ export type ExpenseReportUncheckedUpdateWithoutClosedByInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4594,6 +4680,7 @@ export type ExpenseReportUncheckedUpdateManyWithoutClosedByInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4636,6 +4723,7 @@ export type ExpenseReportCreateManySubmittedByTechInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -4678,6 +4766,7 @@ export type ExpenseReportCreateManyAssigneeTechInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -4720,6 +4809,7 @@ export type ExpenseReportUpdateWithoutSubmittedByTechInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4766,6 +4856,7 @@ export type ExpenseReportUncheckedUpdateWithoutSubmittedByTechInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4812,6 +4903,7 @@ export type ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4854,6 +4946,7 @@ export type ExpenseReportUpdateWithoutAssigneeTechInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4900,6 +4993,7 @@ export type ExpenseReportUncheckedUpdateWithoutAssigneeTechInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4946,6 +5040,7 @@ export type ExpenseReportUncheckedUpdateManyWithoutAssigneeTechInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4988,6 +5083,7 @@ export type ExpenseReportCreateManyBranchInput = {
   otherCategory?: string | null
   spentAt: Date | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: string | null
   customerName?: string | null
   poNumber?: string | null
@@ -5030,6 +5126,7 @@ export type ExpenseReportUpdateWithoutBranchInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5076,6 +5173,7 @@ export type ExpenseReportUncheckedUpdateWithoutBranchInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5122,6 +5220,7 @@ export type ExpenseReportUncheckedUpdateManyWithoutBranchInput = {
   otherCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   poNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5222,6 +5321,7 @@ export type ExpenseReportSelect<ExtArgs extends runtime.Types.Extensions.Interna
   otherCategory?: boolean
   spentAt?: boolean
   amount?: boolean
+  approvedAmount?: boolean
   description?: boolean
   customerName?: boolean
   poNumber?: boolean
@@ -5279,6 +5379,7 @@ export type ExpenseReportSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   otherCategory?: boolean
   spentAt?: boolean
   amount?: boolean
+  approvedAmount?: boolean
   description?: boolean
   customerName?: boolean
   poNumber?: boolean
@@ -5331,6 +5432,7 @@ export type ExpenseReportSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   otherCategory?: boolean
   spentAt?: boolean
   amount?: boolean
+  approvedAmount?: boolean
   description?: boolean
   customerName?: boolean
   poNumber?: boolean
@@ -5383,6 +5485,7 @@ export type ExpenseReportSelectScalar = {
   otherCategory?: boolean
   spentAt?: boolean
   amount?: boolean
+  approvedAmount?: boolean
   description?: boolean
   customerName?: boolean
   poNumber?: boolean
@@ -5419,7 +5522,7 @@ export type ExpenseReportSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ExpenseReportOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "expenseNo" | "category" | "otherCategory" | "spentAt" | "amount" | "description" | "customerName" | "poNumber" | "receiptUrl" | "approvalTakenFromType" | "approvalTakenFromId" | "approvalTakenFromName" | "status" | "rejectionReason" | "queryTarget" | "currentLevel" | "assigneeUserId" | "assigneeTechId" | "approvedById" | "approvedByName" | "approvedAt" | "paymentRef" | "paidAt" | "paidAmount" | "paymentMethod" | "paymentNote" | "paidById" | "paidByName" | "closedAt" | "closedById" | "closedByName" | "closeReason" | "submittedByUserId" | "submittedByTechId" | "submittedByActorName" | "submittedByActorType" | "branchId" | "createdAt" | "updatedAt", ExtArgs["result"]["expenseReport"]>
+export type ExpenseReportOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "expenseNo" | "category" | "otherCategory" | "spentAt" | "amount" | "approvedAmount" | "description" | "customerName" | "poNumber" | "receiptUrl" | "approvalTakenFromType" | "approvalTakenFromId" | "approvalTakenFromName" | "status" | "rejectionReason" | "queryTarget" | "currentLevel" | "assigneeUserId" | "assigneeTechId" | "approvedById" | "approvedByName" | "approvedAt" | "paymentRef" | "paidAt" | "paidAmount" | "paymentMethod" | "paymentNote" | "paidById" | "paidByName" | "closedAt" | "closedById" | "closedByName" | "closeReason" | "submittedByUserId" | "submittedByTechId" | "submittedByActorName" | "submittedByActorType" | "branchId" | "createdAt" | "updatedAt", ExtArgs["result"]["expenseReport"]>
 export type ExpenseReportInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   approvalTakenFrom?: boolean | Prisma.ExpenseReport$approvalTakenFromArgs<ExtArgs>
   assigneeUser?: boolean | Prisma.ExpenseReport$assigneeUserArgs<ExtArgs>
@@ -5483,6 +5586,10 @@ export type $ExpenseReportPayload<ExtArgs extends runtime.Types.Extensions.Inter
     otherCategory: string | null
     spentAt: Date
     amount: runtime.Decimal
+    /**
+     * Amount approved at final-approve (defaults to claimed `amount` when omitted)
+     */
+    approvedAmount: runtime.Decimal | null
     description: string | null
     customerName: string | null
     poNumber: string | null
@@ -5959,6 +6066,7 @@ export interface ExpenseReportFieldRefs {
   readonly otherCategory: Prisma.FieldRef<"ExpenseReport", 'String'>
   readonly spentAt: Prisma.FieldRef<"ExpenseReport", 'DateTime'>
   readonly amount: Prisma.FieldRef<"ExpenseReport", 'Decimal'>
+  readonly approvedAmount: Prisma.FieldRef<"ExpenseReport", 'Decimal'>
   readonly description: Prisma.FieldRef<"ExpenseReport", 'String'>
   readonly customerName: Prisma.FieldRef<"ExpenseReport", 'String'>
   readonly poNumber: Prisma.FieldRef<"ExpenseReport", 'String'>

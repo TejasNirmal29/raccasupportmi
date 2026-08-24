@@ -1,0 +1,284 @@
+import React from "react";
+import {
+  Descriptions,
+  Button,
+  Space,
+  Table,
+  Card,
+  Typography,
+  Modal,
+} from "antd";
+import {
+  EditOutlined,
+  DeleteOutlined,
+  SendOutlined,
+  StopOutlined,
+} from "@ant-design/icons";
+import { useNavigate, useParams } from "react-router-dom";
+import AppLayout from "@layouts/index";
+import PageShell from "@layouts/PageShell";
+import { useNotifier } from "@components/NotificationProvider";
+import Helpers from "@helpers/common";
+import useModulePermission, { MODULE } from "@hooks/useModulePermission";
+import { PageLoading, PageEmpty } from "@components/PageStates";
+import PageActionBar from "@components/PageActionBar";
+import StatusTag from "@components/StatusTag";
+import {
+  useGetDeliveryChallanByIdQuery,
+  useDeleteDeliveryChallanMutation,
+  useDispatchDeliveryChallanMutation,
+  useCancelDeliveryChallanMutation,
+} from "@redux/api/deliveryChallanApi";
+import {
+  DC_STATUS_COLORS,
+  DC_REMARK_LABEL,
+  formatDcDate,
+  isDcEditable,
+} from "../deliveryChallanUtils";
+import DeliveryChallanExportButtons from "../DeliveryChallanExportButtons";
+
+const { Text, Paragraph } = Typography;
+const BRAND = "#701a40";
+
+export default function DeliveryChallanDetail() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const notify = useNotifier();
+  const { can } = useModulePermission();
+  const { data: response, isLoading, isError } = useGetDeliveryChallanByIdQuery(
+    id,
+    { skip: !id },
+  );
+  const [dispatchDc, { isLoading: dispatching }] =
+    useDispatchDeliveryChallanMutation();
+  const [cancelDc, { isLoading: cancelling }] =
+    useCancelDeliveryChallanMutation();
+  const [deleteDc, { isLoading: deleting }] = useDeleteDeliveryChallanMutation();
+
+  const dc = response?.data;
+  const canEdit = can(MODULE.DELIVERY_CHALLANS, "edit");
+  const canApprove = can(MODULE.DELIVERY_CHALLANS, "approve");
+  const canDelete = can(MODULE.DELIVERY_CHALLANS, "delete");
+
+  if (isLoading) {
+    return (
+      <AppLayout>
+        <PageLoading />
+      </AppLayout>
+    );
+  }
+  if (isError || !dc) {
+    return (
+      <AppLayout>
+        <PageEmpty title="Delivery challan not found" />
+      </AppLayout>
+    );
+  }
+
+  const handleDispatch = () => {
+    Modal.confirm({
+      title: "Dispatch this challan?",
+      content:
+        "Inventory serials on this challan will be marked sold and stock will be reduced. This cannot be undone.",
+      okText: "Dispatch",
+      onOk: async () => {
+        try {
+          await dispatchDc(id).unwrap();
+          notify("success", { message: "Delivery challan dispatched" });
+        } catch (err) {
+          notify("error", {
+            message: "Dispatch failed",
+            description: Helpers.errorHandler(err),
+          });
+          throw err;
+        }
+      },
+    });
+  };
+
+  const handleCancel = () => {
+    Modal.confirm({
+      title: "Cancel this draft?",
+      okText: "Cancel challan",
+      okButtonProps: { danger: true },
+      onOk: async () => {
+        try {
+          await cancelDc(id).unwrap();
+          notify("success", { message: "Delivery challan cancelled" });
+        } catch (err) {
+          notify("error", {
+            message: "Cancel failed",
+            description: Helpers.errorHandler(err),
+          });
+          throw err;
+        }
+      },
+    });
+  };
+
+  const handleDelete = () => {
+    Modal.confirm({
+      title: "Delete this challan?",
+      okText: "Delete",
+      okButtonProps: { danger: true },
+      onOk: async () => {
+        try {
+          await deleteDc(id).unwrap();
+          notify("success", { message: "Delivery challan deleted" });
+          navigate("/super-admin/delivery-challans");
+        } catch (err) {
+          notify("error", {
+            message: "Delete failed",
+            description: Helpers.errorHandler(err),
+          });
+          throw err;
+        }
+      },
+    });
+  };
+
+  const lineColumns = [
+    { title: "#", key: "sr", width: 48, render: (_, __, i) => i + 1 },
+    {
+      title: "Item",
+      dataIndex: "description",
+      render: (v, row) => (
+        <div>
+          <div>{v}</div>
+          {(row.serials ?? []).length > 0 ? (
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              {(row.serials ?? []).map((s) => `S/N ${s.serialNumber}`).join(" · ")}
+            </Text>
+          ) : null}
+        </div>
+      ),
+    },
+    {
+      title: "Qty",
+      key: "qty",
+      width: 100,
+      render: (_, row) =>
+        `${row.quantity}${row.uom ? ` ${row.uom}` : ""}`,
+    },
+    {
+      title: "Remark",
+      key: "remark",
+      width: 160,
+      render: (_, row) =>
+        row.remark === "OTHERS"
+          ? row.remarkOther || "Others"
+          : DC_REMARK_LABEL[row.remark] || row.remark,
+    },
+  ];
+
+  return (
+    <AppLayout>
+      <PageShell
+        title={dc.dcNo}
+        subtitle={dc.customer?.companyName}
+        roleTag="Sales"
+        backPath="/super-admin/delivery-challans"
+        extra={
+          <PageActionBar>
+            <DeliveryChallanExportButtons
+              dcId={dc.id}
+              dcNo={dc.dcNo}
+              customerName={dc.customer?.companyName}
+              challanDate={dc.challanDate}
+            />
+            {isDcEditable(dc.status) && canEdit && (
+              <Button
+                icon={<EditOutlined />}
+                onClick={() =>
+                  navigate(`/super-admin/delivery-challans/${dc.id}/edit`)
+                }
+              >
+                Edit
+              </Button>
+            )}
+            {isDcEditable(dc.status) && canApprove && (
+              <Button
+                type="primary"
+                icon={<SendOutlined />}
+                loading={dispatching}
+                style={{ background: BRAND }}
+                onClick={handleDispatch}
+              >
+                Dispatch
+              </Button>
+            )}
+            {isDcEditable(dc.status) && canEdit && (
+              <Button
+                icon={<StopOutlined />}
+                loading={cancelling}
+                onClick={handleCancel}
+              >
+                Cancel
+              </Button>
+            )}
+            {isDcEditable(dc.status) && canDelete && (
+              <Button
+                danger
+                icon={<DeleteOutlined />}
+                loading={deleting}
+                onClick={handleDelete}
+              >
+                Delete
+              </Button>
+            )}
+          </PageActionBar>
+        }
+      >
+        <Space direction="vertical" size="middle" style={{ width: "100%" }}>
+          <Card>
+            <Descriptions column={{ xs: 1, sm: 2, md: 3 }} size="small">
+              <Descriptions.Item label="Status">
+                <StatusTag status={dc.status} colors={DC_STATUS_COLORS} />
+              </Descriptions.Item>
+              <Descriptions.Item label="Date">
+                {formatDcDate(dc.challanDate)}
+              </Descriptions.Item>
+              <Descriptions.Item label="Branch">
+                {dc.branch?.name || "—"}
+              </Descriptions.Item>
+              <Descriptions.Item label="PO No">
+                {dc.customerPoNumber || "—"}
+              </Descriptions.Item>
+              <Descriptions.Item label="PO Date">
+                {formatDcDate(dc.customerPoDate)}
+              </Descriptions.Item>
+              <Descriptions.Item label="Courier">
+                {dc.transportMode || "—"}
+              </Descriptions.Item>
+              <Descriptions.Item label="Customer" span={2}>
+                {dc.shippingCompanyName || dc.customer?.companyName}
+              </Descriptions.Item>
+              <Descriptions.Item label="Add warranty">
+                {dc.addWarranty ? "Yes" : "No"}
+              </Descriptions.Item>
+              <Descriptions.Item label="Total amount">
+                {dc.totalAmount != null
+                  ? Number(dc.totalAmount).toLocaleString("en-IN")
+                  : "—"}
+              </Descriptions.Item>
+            </Descriptions>
+            {dc.shippingAddress ? (
+              <Paragraph type="secondary" style={{ marginTop: 8, marginBottom: 0 }}>
+                {dc.shippingAddress}
+                {dc.shippingCity ? `, ${dc.shippingCity}` : ""}
+              </Paragraph>
+            ) : null}
+          </Card>
+          <Card title="Line items">
+            <Table
+              rowKey="id"
+              pagination={false}
+              dataSource={dc.lineItems ?? []}
+              columns={lineColumns}
+            />
+          </Card>
+        </Space>
+      </PageShell>
+    </AppLayout>
+  );
+}

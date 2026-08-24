@@ -54,12 +54,18 @@ class LeaveService {
     query: LeaveListQueryDtoType,
     actor: JWTPayload,
   ): Promise<PaginatedLeaveRequests> {
+    const listFilters = {
+      page: query.page,
+      limit: query.limit,
+      status: query.status,
+      leaveType: query.leaveType,
+      dateFrom: query.dateFrom,
+      dateTo: query.dateTo,
+    };
+
     if (actor.role === "TECHNICIAN") {
       return leaveRepository.findAll({
-        page: query.page,
-        limit: query.limit,
-        status: query.status,
-        leaveType: query.leaveType,
+        ...listFilters,
         technicianId: actor.id,
       });
     }
@@ -69,13 +75,11 @@ class LeaveService {
       "branchId" in branchFilter ? branchFilter.branchId : undefined;
 
     return leaveRepository.findAll({
-      page: query.page,
-      limit: query.limit,
-      status: query.status,
-      leaveType: query.leaveType,
+      ...listFilters,
       userId: query.userId,
       technicianId: query.technicianId,
       branchId,
+      search: query.search,
     });
   }
 

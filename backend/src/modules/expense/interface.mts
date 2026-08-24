@@ -72,6 +72,7 @@ export interface IExpenseReport {
   otherCategory: string | null;
   spentAt: Date;
   amount: number;
+  approvedAmount: number | null;
   description: string | null;
   branchId: string;
 
@@ -179,6 +180,7 @@ export interface UpdateExpenseData {
   approvedById?: string | null;
   approvedByName?: string | null;
   approvedAt?: Date | null;
+  approvedAmount?: number | null;
 
   assigneeUserId?: string | null;
   assigneeTechId?: string | null;
@@ -209,6 +211,7 @@ export interface ApproveExpenseData {
   approvedById?: string | null;
   approvedByName?: string | null;
   approvedAt?: Date | null;
+  approvedAmount?: number | null;
   assigneeUserId?: string | null;
   assigneeTechId?: string | null;
   paymentRef?: string | null;

@@ -146,8 +146,8 @@ export default function PurchaseEnquiryList() {
   return (
     <AppLayout>
       <PageShell
-        title="Purchase Enquiry"
-        subtitle="Vendor RFQs before purchase orders"
+        title="Purchase Enquiries"
+        subtitle="Vendor RFQs before purchase orders — pick products from the catalog"
         roleTag="Purchase Enquiries"
         backPath="/super-admin/home"
         extra={
@@ -180,7 +180,7 @@ export default function PurchaseEnquiryList() {
             }
           >
             <Input
-              placeholder="Search enquiry no or subject…"
+              placeholder="Search inquiry no or subject…"
               prefix={<SearchOutlined />}
               allowClear
               style={{ width: 280 }}

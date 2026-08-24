@@ -26,7 +26,7 @@ export type AggregateInventoryItemSerial = {
 
 export type InventoryItemSerialMinAggregateOutputType = {
   id: string | null
-  inventoryItemId: string | null
+  productId: string | null
   branchId: string | null
   serialNumber: string | null
   status: $Enums.InventorySerialStatus | null
@@ -39,7 +39,7 @@ export type InventoryItemSerialMinAggregateOutputType = {
 
 export type InventoryItemSerialMaxAggregateOutputType = {
   id: string | null
-  inventoryItemId: string | null
+  productId: string | null
   branchId: string | null
   serialNumber: string | null
   status: $Enums.InventorySerialStatus | null
@@ -52,7 +52,7 @@ export type InventoryItemSerialMaxAggregateOutputType = {
 
 export type InventoryItemSerialCountAggregateOutputType = {
   id: number
-  inventoryItemId: number
+  productId: number
   branchId: number
   serialNumber: number
   status: number
@@ -67,7 +67,7 @@ export type InventoryItemSerialCountAggregateOutputType = {
 
 export type InventoryItemSerialMinAggregateInputType = {
   id?: true
-  inventoryItemId?: true
+  productId?: true
   branchId?: true
   serialNumber?: true
   status?: true
@@ -80,7 +80,7 @@ export type InventoryItemSerialMinAggregateInputType = {
 
 export type InventoryItemSerialMaxAggregateInputType = {
   id?: true
-  inventoryItemId?: true
+  productId?: true
   branchId?: true
   serialNumber?: true
   status?: true
@@ -93,7 +93,7 @@ export type InventoryItemSerialMaxAggregateInputType = {
 
 export type InventoryItemSerialCountAggregateInputType = {
   id?: true
-  inventoryItemId?: true
+  productId?: true
   branchId?: true
   serialNumber?: true
   status?: true
@@ -179,7 +179,7 @@ export type InventoryItemSerialGroupByArgs<ExtArgs extends runtime.Types.Extensi
 
 export type InventoryItemSerialGroupByOutputType = {
   id: string
-  inventoryItemId: string
+  productId: string
   branchId: string | null
   serialNumber: string
   status: $Enums.InventorySerialStatus
@@ -213,7 +213,7 @@ export type InventoryItemSerialWhereInput = {
   OR?: Prisma.InventoryItemSerialWhereInput[]
   NOT?: Prisma.InventoryItemSerialWhereInput | Prisma.InventoryItemSerialWhereInput[]
   id?: Prisma.StringFilter<"InventoryItemSerial"> | string
-  inventoryItemId?: Prisma.StringFilter<"InventoryItemSerial"> | string
+  productId?: Prisma.StringFilter<"InventoryItemSerial"> | string
   branchId?: Prisma.StringNullableFilter<"InventoryItemSerial"> | string | null
   serialNumber?: Prisma.StringFilter<"InventoryItemSerial"> | string
   status?: Prisma.EnumInventorySerialStatusFilter<"InventoryItemSerial"> | $Enums.InventorySerialStatus
@@ -222,15 +222,16 @@ export type InventoryItemSerialWhereInput = {
   deletedAt?: Prisma.DateTimeNullableFilter<"InventoryItemSerial"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"InventoryItemSerial"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InventoryItemSerial"> | Date | string
-  inventoryItem?: Prisma.XOR<Prisma.InventoryItemScalarRelationFilter, Prisma.InventoryItemWhereInput>
+  product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
   branch?: Prisma.XOR<Prisma.BranchNullableScalarRelationFilter, Prisma.BranchWhereInput> | null
   customer?: Prisma.XOR<Prisma.CustomerNullableScalarRelationFilter, Prisma.CustomerWhereInput> | null
   warranty?: Prisma.XOR<Prisma.WarrantyNullableScalarRelationFilter, Prisma.WarrantyWhereInput> | null
+  deliveryChallanSerials?: Prisma.DeliveryChallanLineSerialListRelationFilter
 }
 
 export type InventoryItemSerialOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  inventoryItemId?: Prisma.SortOrder
+  productId?: Prisma.SortOrder
   branchId?: Prisma.SortOrderInput | Prisma.SortOrder
   serialNumber?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -239,10 +240,11 @@ export type InventoryItemSerialOrderByWithRelationInput = {
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  inventoryItem?: Prisma.InventoryItemOrderByWithRelationInput
+  product?: Prisma.ProductOrderByWithRelationInput
   branch?: Prisma.BranchOrderByWithRelationInput
   customer?: Prisma.CustomerOrderByWithRelationInput
   warranty?: Prisma.WarrantyOrderByWithRelationInput
+  deliveryChallanSerials?: Prisma.DeliveryChallanLineSerialOrderByRelationAggregateInput
 }
 
 export type InventoryItemSerialWhereUniqueInput = Prisma.AtLeast<{
@@ -250,7 +252,7 @@ export type InventoryItemSerialWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.InventoryItemSerialWhereInput | Prisma.InventoryItemSerialWhereInput[]
   OR?: Prisma.InventoryItemSerialWhereInput[]
   NOT?: Prisma.InventoryItemSerialWhereInput | Prisma.InventoryItemSerialWhereInput[]
-  inventoryItemId?: Prisma.StringFilter<"InventoryItemSerial"> | string
+  productId?: Prisma.StringFilter<"InventoryItemSerial"> | string
   branchId?: Prisma.StringNullableFilter<"InventoryItemSerial"> | string | null
   serialNumber?: Prisma.StringFilter<"InventoryItemSerial"> | string
   status?: Prisma.EnumInventorySerialStatusFilter<"InventoryItemSerial"> | $Enums.InventorySerialStatus
@@ -259,15 +261,16 @@ export type InventoryItemSerialWhereUniqueInput = Prisma.AtLeast<{
   deletedAt?: Prisma.DateTimeNullableFilter<"InventoryItemSerial"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"InventoryItemSerial"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InventoryItemSerial"> | Date | string
-  inventoryItem?: Prisma.XOR<Prisma.InventoryItemScalarRelationFilter, Prisma.InventoryItemWhereInput>
+  product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
   branch?: Prisma.XOR<Prisma.BranchNullableScalarRelationFilter, Prisma.BranchWhereInput> | null
   customer?: Prisma.XOR<Prisma.CustomerNullableScalarRelationFilter, Prisma.CustomerWhereInput> | null
   warranty?: Prisma.XOR<Prisma.WarrantyNullableScalarRelationFilter, Prisma.WarrantyWhereInput> | null
+  deliveryChallanSerials?: Prisma.DeliveryChallanLineSerialListRelationFilter
 }, "id">
 
 export type InventoryItemSerialOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  inventoryItemId?: Prisma.SortOrder
+  productId?: Prisma.SortOrder
   branchId?: Prisma.SortOrderInput | Prisma.SortOrder
   serialNumber?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -286,7 +289,7 @@ export type InventoryItemSerialScalarWhereWithAggregatesInput = {
   OR?: Prisma.InventoryItemSerialScalarWhereWithAggregatesInput[]
   NOT?: Prisma.InventoryItemSerialScalarWhereWithAggregatesInput | Prisma.InventoryItemSerialScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"InventoryItemSerial"> | string
-  inventoryItemId?: Prisma.StringWithAggregatesFilter<"InventoryItemSerial"> | string
+  productId?: Prisma.StringWithAggregatesFilter<"InventoryItemSerial"> | string
   branchId?: Prisma.StringNullableWithAggregatesFilter<"InventoryItemSerial"> | string | null
   serialNumber?: Prisma.StringWithAggregatesFilter<"InventoryItemSerial"> | string
   status?: Prisma.EnumInventorySerialStatusWithAggregatesFilter<"InventoryItemSerial"> | $Enums.InventorySerialStatus
@@ -305,15 +308,16 @@ export type InventoryItemSerialCreateInput = {
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  inventoryItem: Prisma.InventoryItemCreateNestedOneWithoutSerialsInput
+  product: Prisma.ProductCreateNestedOneWithoutSerialsInput
   branch?: Prisma.BranchCreateNestedOneWithoutInventoryItemSerialsInput
   customer?: Prisma.CustomerCreateNestedOneWithoutInventorySerialsInput
   warranty?: Prisma.WarrantyCreateNestedOneWithoutInventorySerialInput
+  deliveryChallanSerials?: Prisma.DeliveryChallanLineSerialCreateNestedManyWithoutInventorySerialInput
 }
 
 export type InventoryItemSerialUncheckedCreateInput = {
   id?: string
-  inventoryItemId: string
+  productId: string
   branchId?: string | null
   serialNumber: string
   status?: $Enums.InventorySerialStatus
@@ -323,6 +327,7 @@ export type InventoryItemSerialUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   warranty?: Prisma.WarrantyUncheckedCreateNestedOneWithoutInventorySerialInput
+  deliveryChallanSerials?: Prisma.DeliveryChallanLineSerialUncheckedCreateNestedManyWithoutInventorySerialInput
 }
 
 export type InventoryItemSerialUpdateInput = {
@@ -333,15 +338,16 @@ export type InventoryItemSerialUpdateInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  inventoryItem?: Prisma.InventoryItemUpdateOneRequiredWithoutSerialsNestedInput
+  product?: Prisma.ProductUpdateOneRequiredWithoutSerialsNestedInput
   branch?: Prisma.BranchUpdateOneWithoutInventoryItemSerialsNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutInventorySerialsNestedInput
   warranty?: Prisma.WarrantyUpdateOneWithoutInventorySerialNestedInput
+  deliveryChallanSerials?: Prisma.DeliveryChallanLineSerialUpdateManyWithoutInventorySerialNestedInput
 }
 
 export type InventoryItemSerialUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  inventoryItemId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInventorySerialStatusFieldUpdateOperationsInput | $Enums.InventorySerialStatus
@@ -351,11 +357,12 @@ export type InventoryItemSerialUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   warranty?: Prisma.WarrantyUncheckedUpdateOneWithoutInventorySerialNestedInput
+  deliveryChallanSerials?: Prisma.DeliveryChallanLineSerialUncheckedUpdateManyWithoutInventorySerialNestedInput
 }
 
 export type InventoryItemSerialCreateManyInput = {
   id?: string
-  inventoryItemId: string
+  productId: string
   branchId?: string | null
   serialNumber: string
   status?: $Enums.InventorySerialStatus
@@ -378,7 +385,7 @@ export type InventoryItemSerialUpdateManyMutationInput = {
 
 export type InventoryItemSerialUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  inventoryItemId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInventorySerialStatusFieldUpdateOperationsInput | $Enums.InventorySerialStatus
@@ -406,7 +413,7 @@ export type InventoryItemSerialNullableScalarRelationFilter = {
 
 export type InventoryItemSerialCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  inventoryItemId?: Prisma.SortOrder
+  productId?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
   serialNumber?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -419,7 +426,7 @@ export type InventoryItemSerialCountOrderByAggregateInput = {
 
 export type InventoryItemSerialMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  inventoryItemId?: Prisma.SortOrder
+  productId?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
   serialNumber?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -432,7 +439,7 @@ export type InventoryItemSerialMaxOrderByAggregateInput = {
 
 export type InventoryItemSerialMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  inventoryItemId?: Prisma.SortOrder
+  productId?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
   serialNumber?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -543,50 +550,66 @@ export type InventoryItemSerialUpdateOneWithoutWarrantyNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryItemSerialUpdateToOneWithWhereWithoutWarrantyInput, Prisma.InventoryItemSerialUpdateWithoutWarrantyInput>, Prisma.InventoryItemSerialUncheckedUpdateWithoutWarrantyInput>
 }
 
-export type InventoryItemSerialCreateNestedManyWithoutInventoryItemInput = {
-  create?: Prisma.XOR<Prisma.InventoryItemSerialCreateWithoutInventoryItemInput, Prisma.InventoryItemSerialUncheckedCreateWithoutInventoryItemInput> | Prisma.InventoryItemSerialCreateWithoutInventoryItemInput[] | Prisma.InventoryItemSerialUncheckedCreateWithoutInventoryItemInput[]
-  connectOrCreate?: Prisma.InventoryItemSerialCreateOrConnectWithoutInventoryItemInput | Prisma.InventoryItemSerialCreateOrConnectWithoutInventoryItemInput[]
-  createMany?: Prisma.InventoryItemSerialCreateManyInventoryItemInputEnvelope
+export type InventoryItemSerialCreateNestedManyWithoutProductInput = {
+  create?: Prisma.XOR<Prisma.InventoryItemSerialCreateWithoutProductInput, Prisma.InventoryItemSerialUncheckedCreateWithoutProductInput> | Prisma.InventoryItemSerialCreateWithoutProductInput[] | Prisma.InventoryItemSerialUncheckedCreateWithoutProductInput[]
+  connectOrCreate?: Prisma.InventoryItemSerialCreateOrConnectWithoutProductInput | Prisma.InventoryItemSerialCreateOrConnectWithoutProductInput[]
+  createMany?: Prisma.InventoryItemSerialCreateManyProductInputEnvelope
   connect?: Prisma.InventoryItemSerialWhereUniqueInput | Prisma.InventoryItemSerialWhereUniqueInput[]
 }
 
-export type InventoryItemSerialUncheckedCreateNestedManyWithoutInventoryItemInput = {
-  create?: Prisma.XOR<Prisma.InventoryItemSerialCreateWithoutInventoryItemInput, Prisma.InventoryItemSerialUncheckedCreateWithoutInventoryItemInput> | Prisma.InventoryItemSerialCreateWithoutInventoryItemInput[] | Prisma.InventoryItemSerialUncheckedCreateWithoutInventoryItemInput[]
-  connectOrCreate?: Prisma.InventoryItemSerialCreateOrConnectWithoutInventoryItemInput | Prisma.InventoryItemSerialCreateOrConnectWithoutInventoryItemInput[]
-  createMany?: Prisma.InventoryItemSerialCreateManyInventoryItemInputEnvelope
+export type InventoryItemSerialUncheckedCreateNestedManyWithoutProductInput = {
+  create?: Prisma.XOR<Prisma.InventoryItemSerialCreateWithoutProductInput, Prisma.InventoryItemSerialUncheckedCreateWithoutProductInput> | Prisma.InventoryItemSerialCreateWithoutProductInput[] | Prisma.InventoryItemSerialUncheckedCreateWithoutProductInput[]
+  connectOrCreate?: Prisma.InventoryItemSerialCreateOrConnectWithoutProductInput | Prisma.InventoryItemSerialCreateOrConnectWithoutProductInput[]
+  createMany?: Prisma.InventoryItemSerialCreateManyProductInputEnvelope
   connect?: Prisma.InventoryItemSerialWhereUniqueInput | Prisma.InventoryItemSerialWhereUniqueInput[]
 }
 
-export type InventoryItemSerialUpdateManyWithoutInventoryItemNestedInput = {
-  create?: Prisma.XOR<Prisma.InventoryItemSerialCreateWithoutInventoryItemInput, Prisma.InventoryItemSerialUncheckedCreateWithoutInventoryItemInput> | Prisma.InventoryItemSerialCreateWithoutInventoryItemInput[] | Prisma.InventoryItemSerialUncheckedCreateWithoutInventoryItemInput[]
-  connectOrCreate?: Prisma.InventoryItemSerialCreateOrConnectWithoutInventoryItemInput | Prisma.InventoryItemSerialCreateOrConnectWithoutInventoryItemInput[]
-  upsert?: Prisma.InventoryItemSerialUpsertWithWhereUniqueWithoutInventoryItemInput | Prisma.InventoryItemSerialUpsertWithWhereUniqueWithoutInventoryItemInput[]
-  createMany?: Prisma.InventoryItemSerialCreateManyInventoryItemInputEnvelope
+export type InventoryItemSerialUpdateManyWithoutProductNestedInput = {
+  create?: Prisma.XOR<Prisma.InventoryItemSerialCreateWithoutProductInput, Prisma.InventoryItemSerialUncheckedCreateWithoutProductInput> | Prisma.InventoryItemSerialCreateWithoutProductInput[] | Prisma.InventoryItemSerialUncheckedCreateWithoutProductInput[]
+  connectOrCreate?: Prisma.InventoryItemSerialCreateOrConnectWithoutProductInput | Prisma.InventoryItemSerialCreateOrConnectWithoutProductInput[]
+  upsert?: Prisma.InventoryItemSerialUpsertWithWhereUniqueWithoutProductInput | Prisma.InventoryItemSerialUpsertWithWhereUniqueWithoutProductInput[]
+  createMany?: Prisma.InventoryItemSerialCreateManyProductInputEnvelope
   set?: Prisma.InventoryItemSerialWhereUniqueInput | Prisma.InventoryItemSerialWhereUniqueInput[]
   disconnect?: Prisma.InventoryItemSerialWhereUniqueInput | Prisma.InventoryItemSerialWhereUniqueInput[]
   delete?: Prisma.InventoryItemSerialWhereUniqueInput | Prisma.InventoryItemSerialWhereUniqueInput[]
   connect?: Prisma.InventoryItemSerialWhereUniqueInput | Prisma.InventoryItemSerialWhereUniqueInput[]
-  update?: Prisma.InventoryItemSerialUpdateWithWhereUniqueWithoutInventoryItemInput | Prisma.InventoryItemSerialUpdateWithWhereUniqueWithoutInventoryItemInput[]
-  updateMany?: Prisma.InventoryItemSerialUpdateManyWithWhereWithoutInventoryItemInput | Prisma.InventoryItemSerialUpdateManyWithWhereWithoutInventoryItemInput[]
+  update?: Prisma.InventoryItemSerialUpdateWithWhereUniqueWithoutProductInput | Prisma.InventoryItemSerialUpdateWithWhereUniqueWithoutProductInput[]
+  updateMany?: Prisma.InventoryItemSerialUpdateManyWithWhereWithoutProductInput | Prisma.InventoryItemSerialUpdateManyWithWhereWithoutProductInput[]
   deleteMany?: Prisma.InventoryItemSerialScalarWhereInput | Prisma.InventoryItemSerialScalarWhereInput[]
 }
 
-export type InventoryItemSerialUncheckedUpdateManyWithoutInventoryItemNestedInput = {
-  create?: Prisma.XOR<Prisma.InventoryItemSerialCreateWithoutInventoryItemInput, Prisma.InventoryItemSerialUncheckedCreateWithoutInventoryItemInput> | Prisma.InventoryItemSerialCreateWithoutInventoryItemInput[] | Prisma.InventoryItemSerialUncheckedCreateWithoutInventoryItemInput[]
-  connectOrCreate?: Prisma.InventoryItemSerialCreateOrConnectWithoutInventoryItemInput | Prisma.InventoryItemSerialCreateOrConnectWithoutInventoryItemInput[]
-  upsert?: Prisma.InventoryItemSerialUpsertWithWhereUniqueWithoutInventoryItemInput | Prisma.InventoryItemSerialUpsertWithWhereUniqueWithoutInventoryItemInput[]
-  createMany?: Prisma.InventoryItemSerialCreateManyInventoryItemInputEnvelope
+export type InventoryItemSerialUncheckedUpdateManyWithoutProductNestedInput = {
+  create?: Prisma.XOR<Prisma.InventoryItemSerialCreateWithoutProductInput, Prisma.InventoryItemSerialUncheckedCreateWithoutProductInput> | Prisma.InventoryItemSerialCreateWithoutProductInput[] | Prisma.InventoryItemSerialUncheckedCreateWithoutProductInput[]
+  connectOrCreate?: Prisma.InventoryItemSerialCreateOrConnectWithoutProductInput | Prisma.InventoryItemSerialCreateOrConnectWithoutProductInput[]
+  upsert?: Prisma.InventoryItemSerialUpsertWithWhereUniqueWithoutProductInput | Prisma.InventoryItemSerialUpsertWithWhereUniqueWithoutProductInput[]
+  createMany?: Prisma.InventoryItemSerialCreateManyProductInputEnvelope
   set?: Prisma.InventoryItemSerialWhereUniqueInput | Prisma.InventoryItemSerialWhereUniqueInput[]
   disconnect?: Prisma.InventoryItemSerialWhereUniqueInput | Prisma.InventoryItemSerialWhereUniqueInput[]
   delete?: Prisma.InventoryItemSerialWhereUniqueInput | Prisma.InventoryItemSerialWhereUniqueInput[]
   connect?: Prisma.InventoryItemSerialWhereUniqueInput | Prisma.InventoryItemSerialWhereUniqueInput[]
-  update?: Prisma.InventoryItemSerialUpdateWithWhereUniqueWithoutInventoryItemInput | Prisma.InventoryItemSerialUpdateWithWhereUniqueWithoutInventoryItemInput[]
-  updateMany?: Prisma.InventoryItemSerialUpdateManyWithWhereWithoutInventoryItemInput | Prisma.InventoryItemSerialUpdateManyWithWhereWithoutInventoryItemInput[]
+  update?: Prisma.InventoryItemSerialUpdateWithWhereUniqueWithoutProductInput | Prisma.InventoryItemSerialUpdateWithWhereUniqueWithoutProductInput[]
+  updateMany?: Prisma.InventoryItemSerialUpdateManyWithWhereWithoutProductInput | Prisma.InventoryItemSerialUpdateManyWithWhereWithoutProductInput[]
   deleteMany?: Prisma.InventoryItemSerialScalarWhereInput | Prisma.InventoryItemSerialScalarWhereInput[]
 }
 
 export type EnumInventorySerialStatusFieldUpdateOperationsInput = {
   set?: $Enums.InventorySerialStatus
+}
+
+export type InventoryItemSerialCreateNestedOneWithoutDeliveryChallanSerialsInput = {
+  create?: Prisma.XOR<Prisma.InventoryItemSerialCreateWithoutDeliveryChallanSerialsInput, Prisma.InventoryItemSerialUncheckedCreateWithoutDeliveryChallanSerialsInput>
+  connectOrCreate?: Prisma.InventoryItemSerialCreateOrConnectWithoutDeliveryChallanSerialsInput
+  connect?: Prisma.InventoryItemSerialWhereUniqueInput
+}
+
+export type InventoryItemSerialUpdateOneWithoutDeliveryChallanSerialsNestedInput = {
+  create?: Prisma.XOR<Prisma.InventoryItemSerialCreateWithoutDeliveryChallanSerialsInput, Prisma.InventoryItemSerialUncheckedCreateWithoutDeliveryChallanSerialsInput>
+  connectOrCreate?: Prisma.InventoryItemSerialCreateOrConnectWithoutDeliveryChallanSerialsInput
+  upsert?: Prisma.InventoryItemSerialUpsertWithoutDeliveryChallanSerialsInput
+  disconnect?: Prisma.InventoryItemSerialWhereInput | boolean
+  delete?: Prisma.InventoryItemSerialWhereInput | boolean
+  connect?: Prisma.InventoryItemSerialWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryItemSerialUpdateToOneWithWhereWithoutDeliveryChallanSerialsInput, Prisma.InventoryItemSerialUpdateWithoutDeliveryChallanSerialsInput>, Prisma.InventoryItemSerialUncheckedUpdateWithoutDeliveryChallanSerialsInput>
 }
 
 export type InventoryItemSerialCreateWithoutBranchInput = {
@@ -597,14 +620,15 @@ export type InventoryItemSerialCreateWithoutBranchInput = {
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  inventoryItem: Prisma.InventoryItemCreateNestedOneWithoutSerialsInput
+  product: Prisma.ProductCreateNestedOneWithoutSerialsInput
   customer?: Prisma.CustomerCreateNestedOneWithoutInventorySerialsInput
   warranty?: Prisma.WarrantyCreateNestedOneWithoutInventorySerialInput
+  deliveryChallanSerials?: Prisma.DeliveryChallanLineSerialCreateNestedManyWithoutInventorySerialInput
 }
 
 export type InventoryItemSerialUncheckedCreateWithoutBranchInput = {
   id?: string
-  inventoryItemId: string
+  productId: string
   serialNumber: string
   status?: $Enums.InventorySerialStatus
   customerId?: string | null
@@ -613,6 +637,7 @@ export type InventoryItemSerialUncheckedCreateWithoutBranchInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   warranty?: Prisma.WarrantyUncheckedCreateNestedOneWithoutInventorySerialInput
+  deliveryChallanSerials?: Prisma.DeliveryChallanLineSerialUncheckedCreateNestedManyWithoutInventorySerialInput
 }
 
 export type InventoryItemSerialCreateOrConnectWithoutBranchInput = {
@@ -646,7 +671,7 @@ export type InventoryItemSerialScalarWhereInput = {
   OR?: Prisma.InventoryItemSerialScalarWhereInput[]
   NOT?: Prisma.InventoryItemSerialScalarWhereInput | Prisma.InventoryItemSerialScalarWhereInput[]
   id?: Prisma.StringFilter<"InventoryItemSerial"> | string
-  inventoryItemId?: Prisma.StringFilter<"InventoryItemSerial"> | string
+  productId?: Prisma.StringFilter<"InventoryItemSerial"> | string
   branchId?: Prisma.StringNullableFilter<"InventoryItemSerial"> | string | null
   serialNumber?: Prisma.StringFilter<"InventoryItemSerial"> | string
   status?: Prisma.EnumInventorySerialStatusFilter<"InventoryItemSerial"> | $Enums.InventorySerialStatus
@@ -665,14 +690,15 @@ export type InventoryItemSerialCreateWithoutCustomerInput = {
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  inventoryItem: Prisma.InventoryItemCreateNestedOneWithoutSerialsInput
+  product: Prisma.ProductCreateNestedOneWithoutSerialsInput
   branch?: Prisma.BranchCreateNestedOneWithoutInventoryItemSerialsInput
   warranty?: Prisma.WarrantyCreateNestedOneWithoutInventorySerialInput
+  deliveryChallanSerials?: Prisma.DeliveryChallanLineSerialCreateNestedManyWithoutInventorySerialInput
 }
 
 export type InventoryItemSerialUncheckedCreateWithoutCustomerInput = {
   id?: string
-  inventoryItemId: string
+  productId: string
   branchId?: string | null
   serialNumber: string
   status?: $Enums.InventorySerialStatus
@@ -681,6 +707,7 @@ export type InventoryItemSerialUncheckedCreateWithoutCustomerInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   warranty?: Prisma.WarrantyUncheckedCreateNestedOneWithoutInventorySerialInput
+  deliveryChallanSerials?: Prisma.DeliveryChallanLineSerialUncheckedCreateNestedManyWithoutInventorySerialInput
 }
 
 export type InventoryItemSerialCreateOrConnectWithoutCustomerInput = {
@@ -717,14 +744,15 @@ export type InventoryItemSerialCreateWithoutWarrantyInput = {
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  inventoryItem: Prisma.InventoryItemCreateNestedOneWithoutSerialsInput
+  product: Prisma.ProductCreateNestedOneWithoutSerialsInput
   branch?: Prisma.BranchCreateNestedOneWithoutInventoryItemSerialsInput
   customer?: Prisma.CustomerCreateNestedOneWithoutInventorySerialsInput
+  deliveryChallanSerials?: Prisma.DeliveryChallanLineSerialCreateNestedManyWithoutInventorySerialInput
 }
 
 export type InventoryItemSerialUncheckedCreateWithoutWarrantyInput = {
   id?: string
-  inventoryItemId: string
+  productId: string
   branchId?: string | null
   serialNumber: string
   status?: $Enums.InventorySerialStatus
@@ -733,6 +761,7 @@ export type InventoryItemSerialUncheckedCreateWithoutWarrantyInput = {
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deliveryChallanSerials?: Prisma.DeliveryChallanLineSerialUncheckedCreateNestedManyWithoutInventorySerialInput
 }
 
 export type InventoryItemSerialCreateOrConnectWithoutWarrantyInput = {
@@ -759,14 +788,15 @@ export type InventoryItemSerialUpdateWithoutWarrantyInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  inventoryItem?: Prisma.InventoryItemUpdateOneRequiredWithoutSerialsNestedInput
+  product?: Prisma.ProductUpdateOneRequiredWithoutSerialsNestedInput
   branch?: Prisma.BranchUpdateOneWithoutInventoryItemSerialsNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutInventorySerialsNestedInput
+  deliveryChallanSerials?: Prisma.DeliveryChallanLineSerialUpdateManyWithoutInventorySerialNestedInput
 }
 
 export type InventoryItemSerialUncheckedUpdateWithoutWarrantyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  inventoryItemId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInventorySerialStatusFieldUpdateOperationsInput | $Enums.InventorySerialStatus
@@ -775,9 +805,10 @@ export type InventoryItemSerialUncheckedUpdateWithoutWarrantyInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveryChallanSerials?: Prisma.DeliveryChallanLineSerialUncheckedUpdateManyWithoutInventorySerialNestedInput
 }
 
-export type InventoryItemSerialCreateWithoutInventoryItemInput = {
+export type InventoryItemSerialCreateWithoutProductInput = {
   id?: string
   serialNumber: string
   status?: $Enums.InventorySerialStatus
@@ -788,10 +819,66 @@ export type InventoryItemSerialCreateWithoutInventoryItemInput = {
   branch?: Prisma.BranchCreateNestedOneWithoutInventoryItemSerialsInput
   customer?: Prisma.CustomerCreateNestedOneWithoutInventorySerialsInput
   warranty?: Prisma.WarrantyCreateNestedOneWithoutInventorySerialInput
+  deliveryChallanSerials?: Prisma.DeliveryChallanLineSerialCreateNestedManyWithoutInventorySerialInput
 }
 
-export type InventoryItemSerialUncheckedCreateWithoutInventoryItemInput = {
+export type InventoryItemSerialUncheckedCreateWithoutProductInput = {
   id?: string
+  branchId?: string | null
+  serialNumber: string
+  status?: $Enums.InventorySerialStatus
+  customerId?: string | null
+  soldAt?: Date | string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  warranty?: Prisma.WarrantyUncheckedCreateNestedOneWithoutInventorySerialInput
+  deliveryChallanSerials?: Prisma.DeliveryChallanLineSerialUncheckedCreateNestedManyWithoutInventorySerialInput
+}
+
+export type InventoryItemSerialCreateOrConnectWithoutProductInput = {
+  where: Prisma.InventoryItemSerialWhereUniqueInput
+  create: Prisma.XOR<Prisma.InventoryItemSerialCreateWithoutProductInput, Prisma.InventoryItemSerialUncheckedCreateWithoutProductInput>
+}
+
+export type InventoryItemSerialCreateManyProductInputEnvelope = {
+  data: Prisma.InventoryItemSerialCreateManyProductInput | Prisma.InventoryItemSerialCreateManyProductInput[]
+  skipDuplicates?: boolean
+}
+
+export type InventoryItemSerialUpsertWithWhereUniqueWithoutProductInput = {
+  where: Prisma.InventoryItemSerialWhereUniqueInput
+  update: Prisma.XOR<Prisma.InventoryItemSerialUpdateWithoutProductInput, Prisma.InventoryItemSerialUncheckedUpdateWithoutProductInput>
+  create: Prisma.XOR<Prisma.InventoryItemSerialCreateWithoutProductInput, Prisma.InventoryItemSerialUncheckedCreateWithoutProductInput>
+}
+
+export type InventoryItemSerialUpdateWithWhereUniqueWithoutProductInput = {
+  where: Prisma.InventoryItemSerialWhereUniqueInput
+  data: Prisma.XOR<Prisma.InventoryItemSerialUpdateWithoutProductInput, Prisma.InventoryItemSerialUncheckedUpdateWithoutProductInput>
+}
+
+export type InventoryItemSerialUpdateManyWithWhereWithoutProductInput = {
+  where: Prisma.InventoryItemSerialScalarWhereInput
+  data: Prisma.XOR<Prisma.InventoryItemSerialUpdateManyMutationInput, Prisma.InventoryItemSerialUncheckedUpdateManyWithoutProductInput>
+}
+
+export type InventoryItemSerialCreateWithoutDeliveryChallanSerialsInput = {
+  id?: string
+  serialNumber: string
+  status?: $Enums.InventorySerialStatus
+  soldAt?: Date | string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  product: Prisma.ProductCreateNestedOneWithoutSerialsInput
+  branch?: Prisma.BranchCreateNestedOneWithoutInventoryItemSerialsInput
+  customer?: Prisma.CustomerCreateNestedOneWithoutInventorySerialsInput
+  warranty?: Prisma.WarrantyCreateNestedOneWithoutInventorySerialInput
+}
+
+export type InventoryItemSerialUncheckedCreateWithoutDeliveryChallanSerialsInput = {
+  id?: string
+  productId: string
   branchId?: string | null
   serialNumber: string
   status?: $Enums.InventorySerialStatus
@@ -803,35 +890,53 @@ export type InventoryItemSerialUncheckedCreateWithoutInventoryItemInput = {
   warranty?: Prisma.WarrantyUncheckedCreateNestedOneWithoutInventorySerialInput
 }
 
-export type InventoryItemSerialCreateOrConnectWithoutInventoryItemInput = {
+export type InventoryItemSerialCreateOrConnectWithoutDeliveryChallanSerialsInput = {
   where: Prisma.InventoryItemSerialWhereUniqueInput
-  create: Prisma.XOR<Prisma.InventoryItemSerialCreateWithoutInventoryItemInput, Prisma.InventoryItemSerialUncheckedCreateWithoutInventoryItemInput>
+  create: Prisma.XOR<Prisma.InventoryItemSerialCreateWithoutDeliveryChallanSerialsInput, Prisma.InventoryItemSerialUncheckedCreateWithoutDeliveryChallanSerialsInput>
 }
 
-export type InventoryItemSerialCreateManyInventoryItemInputEnvelope = {
-  data: Prisma.InventoryItemSerialCreateManyInventoryItemInput | Prisma.InventoryItemSerialCreateManyInventoryItemInput[]
-  skipDuplicates?: boolean
+export type InventoryItemSerialUpsertWithoutDeliveryChallanSerialsInput = {
+  update: Prisma.XOR<Prisma.InventoryItemSerialUpdateWithoutDeliveryChallanSerialsInput, Prisma.InventoryItemSerialUncheckedUpdateWithoutDeliveryChallanSerialsInput>
+  create: Prisma.XOR<Prisma.InventoryItemSerialCreateWithoutDeliveryChallanSerialsInput, Prisma.InventoryItemSerialUncheckedCreateWithoutDeliveryChallanSerialsInput>
+  where?: Prisma.InventoryItemSerialWhereInput
 }
 
-export type InventoryItemSerialUpsertWithWhereUniqueWithoutInventoryItemInput = {
-  where: Prisma.InventoryItemSerialWhereUniqueInput
-  update: Prisma.XOR<Prisma.InventoryItemSerialUpdateWithoutInventoryItemInput, Prisma.InventoryItemSerialUncheckedUpdateWithoutInventoryItemInput>
-  create: Prisma.XOR<Prisma.InventoryItemSerialCreateWithoutInventoryItemInput, Prisma.InventoryItemSerialUncheckedCreateWithoutInventoryItemInput>
+export type InventoryItemSerialUpdateToOneWithWhereWithoutDeliveryChallanSerialsInput = {
+  where?: Prisma.InventoryItemSerialWhereInput
+  data: Prisma.XOR<Prisma.InventoryItemSerialUpdateWithoutDeliveryChallanSerialsInput, Prisma.InventoryItemSerialUncheckedUpdateWithoutDeliveryChallanSerialsInput>
 }
 
-export type InventoryItemSerialUpdateWithWhereUniqueWithoutInventoryItemInput = {
-  where: Prisma.InventoryItemSerialWhereUniqueInput
-  data: Prisma.XOR<Prisma.InventoryItemSerialUpdateWithoutInventoryItemInput, Prisma.InventoryItemSerialUncheckedUpdateWithoutInventoryItemInput>
+export type InventoryItemSerialUpdateWithoutDeliveryChallanSerialsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  serialNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumInventorySerialStatusFieldUpdateOperationsInput | $Enums.InventorySerialStatus
+  soldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  product?: Prisma.ProductUpdateOneRequiredWithoutSerialsNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutInventoryItemSerialsNestedInput
+  customer?: Prisma.CustomerUpdateOneWithoutInventorySerialsNestedInput
+  warranty?: Prisma.WarrantyUpdateOneWithoutInventorySerialNestedInput
 }
 
-export type InventoryItemSerialUpdateManyWithWhereWithoutInventoryItemInput = {
-  where: Prisma.InventoryItemSerialScalarWhereInput
-  data: Prisma.XOR<Prisma.InventoryItemSerialUpdateManyMutationInput, Prisma.InventoryItemSerialUncheckedUpdateManyWithoutInventoryItemInput>
+export type InventoryItemSerialUncheckedUpdateWithoutDeliveryChallanSerialsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumInventorySerialStatusFieldUpdateOperationsInput | $Enums.InventorySerialStatus
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  warranty?: Prisma.WarrantyUncheckedUpdateOneWithoutInventorySerialNestedInput
 }
 
 export type InventoryItemSerialCreateManyBranchInput = {
   id?: string
-  inventoryItemId: string
+  productId: string
   serialNumber: string
   status?: $Enums.InventorySerialStatus
   customerId?: string | null
@@ -849,14 +954,15 @@ export type InventoryItemSerialUpdateWithoutBranchInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  inventoryItem?: Prisma.InventoryItemUpdateOneRequiredWithoutSerialsNestedInput
+  product?: Prisma.ProductUpdateOneRequiredWithoutSerialsNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutInventorySerialsNestedInput
   warranty?: Prisma.WarrantyUpdateOneWithoutInventorySerialNestedInput
+  deliveryChallanSerials?: Prisma.DeliveryChallanLineSerialUpdateManyWithoutInventorySerialNestedInput
 }
 
 export type InventoryItemSerialUncheckedUpdateWithoutBranchInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  inventoryItemId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
   serialNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInventorySerialStatusFieldUpdateOperationsInput | $Enums.InventorySerialStatus
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -865,11 +971,12 @@ export type InventoryItemSerialUncheckedUpdateWithoutBranchInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   warranty?: Prisma.WarrantyUncheckedUpdateOneWithoutInventorySerialNestedInput
+  deliveryChallanSerials?: Prisma.DeliveryChallanLineSerialUncheckedUpdateManyWithoutInventorySerialNestedInput
 }
 
 export type InventoryItemSerialUncheckedUpdateManyWithoutBranchInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  inventoryItemId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
   serialNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInventorySerialStatusFieldUpdateOperationsInput | $Enums.InventorySerialStatus
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -881,7 +988,7 @@ export type InventoryItemSerialUncheckedUpdateManyWithoutBranchInput = {
 
 export type InventoryItemSerialCreateManyCustomerInput = {
   id?: string
-  inventoryItemId: string
+  productId: string
   branchId?: string | null
   serialNumber: string
   status?: $Enums.InventorySerialStatus
@@ -899,14 +1006,15 @@ export type InventoryItemSerialUpdateWithoutCustomerInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  inventoryItem?: Prisma.InventoryItemUpdateOneRequiredWithoutSerialsNestedInput
+  product?: Prisma.ProductUpdateOneRequiredWithoutSerialsNestedInput
   branch?: Prisma.BranchUpdateOneWithoutInventoryItemSerialsNestedInput
   warranty?: Prisma.WarrantyUpdateOneWithoutInventorySerialNestedInput
+  deliveryChallanSerials?: Prisma.DeliveryChallanLineSerialUpdateManyWithoutInventorySerialNestedInput
 }
 
 export type InventoryItemSerialUncheckedUpdateWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  inventoryItemId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInventorySerialStatusFieldUpdateOperationsInput | $Enums.InventorySerialStatus
@@ -915,11 +1023,12 @@ export type InventoryItemSerialUncheckedUpdateWithoutCustomerInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   warranty?: Prisma.WarrantyUncheckedUpdateOneWithoutInventorySerialNestedInput
+  deliveryChallanSerials?: Prisma.DeliveryChallanLineSerialUncheckedUpdateManyWithoutInventorySerialNestedInput
 }
 
 export type InventoryItemSerialUncheckedUpdateManyWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  inventoryItemId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInventorySerialStatusFieldUpdateOperationsInput | $Enums.InventorySerialStatus
@@ -929,7 +1038,7 @@ export type InventoryItemSerialUncheckedUpdateManyWithoutCustomerInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type InventoryItemSerialCreateManyInventoryItemInput = {
+export type InventoryItemSerialCreateManyProductInput = {
   id?: string
   branchId?: string | null
   serialNumber: string
@@ -941,7 +1050,7 @@ export type InventoryItemSerialCreateManyInventoryItemInput = {
   updatedAt?: Date | string
 }
 
-export type InventoryItemSerialUpdateWithoutInventoryItemInput = {
+export type InventoryItemSerialUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   serialNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInventorySerialStatusFieldUpdateOperationsInput | $Enums.InventorySerialStatus
@@ -952,9 +1061,10 @@ export type InventoryItemSerialUpdateWithoutInventoryItemInput = {
   branch?: Prisma.BranchUpdateOneWithoutInventoryItemSerialsNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutInventorySerialsNestedInput
   warranty?: Prisma.WarrantyUpdateOneWithoutInventorySerialNestedInput
+  deliveryChallanSerials?: Prisma.DeliveryChallanLineSerialUpdateManyWithoutInventorySerialNestedInput
 }
 
-export type InventoryItemSerialUncheckedUpdateWithoutInventoryItemInput = {
+export type InventoryItemSerialUncheckedUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.StringFieldUpdateOperationsInput | string
@@ -965,9 +1075,10 @@ export type InventoryItemSerialUncheckedUpdateWithoutInventoryItemInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   warranty?: Prisma.WarrantyUncheckedUpdateOneWithoutInventorySerialNestedInput
+  deliveryChallanSerials?: Prisma.DeliveryChallanLineSerialUncheckedUpdateManyWithoutInventorySerialNestedInput
 }
 
-export type InventoryItemSerialUncheckedUpdateManyWithoutInventoryItemInput = {
+export type InventoryItemSerialUncheckedUpdateManyWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.StringFieldUpdateOperationsInput | string
@@ -980,10 +1091,39 @@ export type InventoryItemSerialUncheckedUpdateManyWithoutInventoryItemInput = {
 }
 
 
+/**
+ * Count Type InventoryItemSerialCountOutputType
+ */
+
+export type InventoryItemSerialCountOutputType = {
+  deliveryChallanSerials: number
+}
+
+export type InventoryItemSerialCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  deliveryChallanSerials?: boolean | InventoryItemSerialCountOutputTypeCountDeliveryChallanSerialsArgs
+}
+
+/**
+ * InventoryItemSerialCountOutputType without action
+ */
+export type InventoryItemSerialCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InventoryItemSerialCountOutputType
+   */
+  select?: Prisma.InventoryItemSerialCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * InventoryItemSerialCountOutputType without action
+ */
+export type InventoryItemSerialCountOutputTypeCountDeliveryChallanSerialsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DeliveryChallanLineSerialWhereInput
+}
+
 
 export type InventoryItemSerialSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  inventoryItemId?: boolean
+  productId?: boolean
   branchId?: boolean
   serialNumber?: boolean
   status?: boolean
@@ -992,15 +1132,17 @@ export type InventoryItemSerialSelect<ExtArgs extends runtime.Types.Extensions.I
   deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  inventoryItem?: boolean | Prisma.InventoryItemDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.InventoryItemSerial$branchArgs<ExtArgs>
   customer?: boolean | Prisma.InventoryItemSerial$customerArgs<ExtArgs>
   warranty?: boolean | Prisma.InventoryItemSerial$warrantyArgs<ExtArgs>
+  deliveryChallanSerials?: boolean | Prisma.InventoryItemSerial$deliveryChallanSerialsArgs<ExtArgs>
+  _count?: boolean | Prisma.InventoryItemSerialCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inventoryItemSerial"]>
 
 export type InventoryItemSerialSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  inventoryItemId?: boolean
+  productId?: boolean
   branchId?: boolean
   serialNumber?: boolean
   status?: boolean
@@ -1009,14 +1151,14 @@ export type InventoryItemSerialSelectCreateManyAndReturn<ExtArgs extends runtime
   deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  inventoryItem?: boolean | Prisma.InventoryItemDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.InventoryItemSerial$branchArgs<ExtArgs>
   customer?: boolean | Prisma.InventoryItemSerial$customerArgs<ExtArgs>
 }, ExtArgs["result"]["inventoryItemSerial"]>
 
 export type InventoryItemSerialSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  inventoryItemId?: boolean
+  productId?: boolean
   branchId?: boolean
   serialNumber?: boolean
   status?: boolean
@@ -1025,14 +1167,14 @@ export type InventoryItemSerialSelectUpdateManyAndReturn<ExtArgs extends runtime
   deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  inventoryItem?: boolean | Prisma.InventoryItemDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.InventoryItemSerial$branchArgs<ExtArgs>
   customer?: boolean | Prisma.InventoryItemSerial$customerArgs<ExtArgs>
 }, ExtArgs["result"]["inventoryItemSerial"]>
 
 export type InventoryItemSerialSelectScalar = {
   id?: boolean
-  inventoryItemId?: boolean
+  productId?: boolean
   branchId?: boolean
   serialNumber?: boolean
   status?: boolean
@@ -1043,20 +1185,22 @@ export type InventoryItemSerialSelectScalar = {
   updatedAt?: boolean
 }
 
-export type InventoryItemSerialOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "inventoryItemId" | "branchId" | "serialNumber" | "status" | "customerId" | "soldAt" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["inventoryItemSerial"]>
+export type InventoryItemSerialOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "productId" | "branchId" | "serialNumber" | "status" | "customerId" | "soldAt" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["inventoryItemSerial"]>
 export type InventoryItemSerialInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  inventoryItem?: boolean | Prisma.InventoryItemDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.InventoryItemSerial$branchArgs<ExtArgs>
   customer?: boolean | Prisma.InventoryItemSerial$customerArgs<ExtArgs>
   warranty?: boolean | Prisma.InventoryItemSerial$warrantyArgs<ExtArgs>
+  deliveryChallanSerials?: boolean | Prisma.InventoryItemSerial$deliveryChallanSerialsArgs<ExtArgs>
+  _count?: boolean | Prisma.InventoryItemSerialCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type InventoryItemSerialIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  inventoryItem?: boolean | Prisma.InventoryItemDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.InventoryItemSerial$branchArgs<ExtArgs>
   customer?: boolean | Prisma.InventoryItemSerial$customerArgs<ExtArgs>
 }
 export type InventoryItemSerialIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  inventoryItem?: boolean | Prisma.InventoryItemDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.InventoryItemSerial$branchArgs<ExtArgs>
   customer?: boolean | Prisma.InventoryItemSerial$customerArgs<ExtArgs>
 }
@@ -1064,14 +1208,15 @@ export type InventoryItemSerialIncludeUpdateManyAndReturn<ExtArgs extends runtim
 export type $InventoryItemSerialPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "InventoryItemSerial"
   objects: {
-    inventoryItem: Prisma.$InventoryItemPayload<ExtArgs>
+    product: Prisma.$ProductPayload<ExtArgs>
     branch: Prisma.$BranchPayload<ExtArgs> | null
     customer: Prisma.$CustomerPayload<ExtArgs> | null
     warranty: Prisma.$WarrantyPayload<ExtArgs> | null
+    deliveryChallanSerials: Prisma.$DeliveryChallanLineSerialPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    inventoryItemId: string
+    productId: string
     branchId: string | null
     serialNumber: string
     status: $Enums.InventorySerialStatus
@@ -1474,10 +1619,11 @@ readonly fields: InventoryItemSerialFieldRefs;
  */
 export interface Prisma__InventoryItemSerialClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  inventoryItem<T extends Prisma.InventoryItemDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItemDefaultArgs<ExtArgs>>): Prisma.Prisma__InventoryItemClient<runtime.Types.Result.GetResult<Prisma.$InventoryItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  product<T extends Prisma.ProductDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductDefaultArgs<ExtArgs>>): Prisma.Prisma__ProductClient<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   branch<T extends Prisma.InventoryItemSerial$branchArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItemSerial$branchArgs<ExtArgs>>): Prisma.Prisma__BranchClient<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   customer<T extends Prisma.InventoryItemSerial$customerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItemSerial$customerArgs<ExtArgs>>): Prisma.Prisma__CustomerClient<runtime.Types.Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   warranty<T extends Prisma.InventoryItemSerial$warrantyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItemSerial$warrantyArgs<ExtArgs>>): Prisma.Prisma__WarrantyClient<runtime.Types.Result.GetResult<Prisma.$WarrantyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  deliveryChallanSerials<T extends Prisma.InventoryItemSerial$deliveryChallanSerialsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItemSerial$deliveryChallanSerialsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DeliveryChallanLineSerialPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1508,7 +1654,7 @@ export interface Prisma__InventoryItemSerialClient<T, Null = never, ExtArgs exte
  */
 export interface InventoryItemSerialFieldRefs {
   readonly id: Prisma.FieldRef<"InventoryItemSerial", 'String'>
-  readonly inventoryItemId: Prisma.FieldRef<"InventoryItemSerial", 'String'>
+  readonly productId: Prisma.FieldRef<"InventoryItemSerial", 'String'>
   readonly branchId: Prisma.FieldRef<"InventoryItemSerial", 'String'>
   readonly serialNumber: Prisma.FieldRef<"InventoryItemSerial", 'String'>
   readonly status: Prisma.FieldRef<"InventoryItemSerial", 'InventorySerialStatus'>
@@ -1972,6 +2118,30 @@ export type InventoryItemSerial$warrantyArgs<ExtArgs extends runtime.Types.Exten
    */
   include?: Prisma.WarrantyInclude<ExtArgs> | null
   where?: Prisma.WarrantyWhereInput
+}
+
+/**
+ * InventoryItemSerial.deliveryChallanSerials
+ */
+export type InventoryItemSerial$deliveryChallanSerialsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DeliveryChallanLineSerial
+   */
+  select?: Prisma.DeliveryChallanLineSerialSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DeliveryChallanLineSerial
+   */
+  omit?: Prisma.DeliveryChallanLineSerialOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DeliveryChallanLineSerialInclude<ExtArgs> | null
+  where?: Prisma.DeliveryChallanLineSerialWhereInput
+  orderBy?: Prisma.DeliveryChallanLineSerialOrderByWithRelationInput | Prisma.DeliveryChallanLineSerialOrderByWithRelationInput[]
+  cursor?: Prisma.DeliveryChallanLineSerialWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DeliveryChallanLineSerialScalarFieldEnum | Prisma.DeliveryChallanLineSerialScalarFieldEnum[]
 }
 
 /**

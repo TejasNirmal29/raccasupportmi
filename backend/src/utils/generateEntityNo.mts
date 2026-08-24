@@ -16,6 +16,7 @@ const PURCHASE_ORDER_COUNTER_LOCK = 2003;
 const VENDOR_COUNTER_LOCK = 2004;
 const ENQUIRY_COUNTER_LOCK = 2005;
 const EXPENSE_COUNTER_LOCK = 2006;
+const DELIVERY_CHALLAN_COUNTER_LOCK = 2007;
 
 // ── Ticket number ─────────────────────────────────────────────────────────────
 
@@ -86,4 +87,47 @@ export async function generateExpenseNo(
 ): Promise<string> {
   const n = await nextIdCounter(tx, "EXP", EXPENSE_COUNTER_LOCK);
   return `EXP-${String(n).padStart(5, "0")}`;
+}
+
+export async function generateDeliveryChallanNo(
+  tx: Prisma.TransactionClient,
+): Promise<string> {
+  const n = await nextIdCounter(tx, "DC", DELIVERY_CHALLAN_COUNTER_LOCK);
+  return `DC-${String(n).padStart(4, "0")}`;
+}
+
+export function formatDeliveryChallanNo(n: number): string {
+  return `DC-${String(n).padStart(4, "0")}`;
+}
+
+/** Suggest next DC-0001 without consuming the counter. */
+export async function peekNextDeliveryChallanNo(
+  tx: Prisma.TransactionClient,
+): Promise<string> {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(${DELIVERY_CHALLAN_COUNTER_LOCK})`;
+  const counter = await tx.idCounter.findUnique({ where: { prefix: "DC" } });
+  return formatDeliveryChallanNo((counter?.lastValue ?? 0) + 1);
+}
+
+/** Keep IdCounter at least as high as a user-typed DC-NNNN value. */
+export async function bumpDeliveryChallanCounterIfNeeded(
+  tx: Prisma.TransactionClient,
+  dcNo: string,
+): Promise<void> {
+  const match = /^DC-(\d+)$/i.exec(dcNo.trim());
+  if (!match) return;
+  const n = Number(match[1]);
+  if (!Number.isFinite(n) || n < 1) return;
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(${DELIVERY_CHALLAN_COUNTER_LOCK})`;
+  const existing = await tx.idCounter.findUnique({ where: { prefix: "DC" } });
+  if (!existing) {
+    await tx.idCounter.create({ data: { prefix: "DC", lastValue: n } });
+    return;
+  }
+  if (n > existing.lastValue) {
+    await tx.idCounter.update({
+      where: { prefix: "DC" },
+      data: { lastValue: n },
+    });
+  }
 }

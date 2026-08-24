@@ -8,6 +8,7 @@ import {
 } from "@ant-design/icons";
 import CustomerSearchSelect from "@components/CustomerSearchSelect";
 import { customerContactPhone } from "@views/SuperAdmin/Customers/customerContact";
+import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 import {
   getAllowedStatusOptions,
   QUOTATION_DATE_FORMAT,
@@ -23,6 +24,8 @@ export default function QuotationDetailsSection({
   currentStatus = "DRAFT",
   statusDisabled = false,
 }) {
+  const { can } = useModulePermission();
+  const canCreateCustomer = can(MODULE.CUSTOMERS, "create");
   const customer = selectedCustomer || initialCustomer;
   const formStatus = Form.useWatch("status", form);
   const statusOptions = useMemo(
@@ -66,10 +69,16 @@ export default function QuotationDetailsSection({
             name="customerId"
             label="Bill-to customer"
             rules={[{ required: true, message: "Select a customer" }]}
+            extra={
+              canCreateCustomer
+                ? "Search existing, or add a new customer if not found"
+                : undefined
+            }
           >
             <CustomerSearchSelect
               size="large"
               initialCustomer={initialCustomer}
+              allowCreate={canCreateCustomer}
               onSelect={(customerId, nextCustomer) => {
                 const currentId = form.getFieldValue("customerId");
                 // Re-picking the same customer must not wipe customized billing.

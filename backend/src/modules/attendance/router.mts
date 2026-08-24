@@ -12,11 +12,28 @@ import {
   EveningClockOutDto,
   MorningClockInDto,
   MyAttendanceHistoryQueryDto,
+  UpdateAttendanceSettingsDto,
   VisitClockInDto,
 } from "./dto.mts";
 
 const router = Router();
 router.use(authMiddleware);
+
+router.get(
+  "/settings",
+  requireRole("SUPER_ADMIN"),
+  requireModulePermission(AppModule.ATTENDANCE, "view"),
+  asyncHandler(controller.getSettings),
+);
+
+router.patch(
+  "/settings",
+  requireRole("SUPER_ADMIN"),
+  requireModulePermission(AppModule.ATTENDANCE, "edit"),
+  validate(UpdateAttendanceSettingsDto),
+  asyncHandler(controller.updateSettings),
+);
+
 router.use(requireRole("TECHNICIAN"));
 
 router.get(

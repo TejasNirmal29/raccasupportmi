@@ -15,6 +15,7 @@ import {
   Prisma,
 } from "@prisma/client.ts";
 import { prisma } from "@/lib/prisma.mts";
+import { phoneDigitsForSearch } from "@/lib/phone.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 import AuditService from "@/utils/audit.service.mts";
@@ -395,10 +396,26 @@ class HrFormService {
   }
 
   async listSubmissions(query: HrFormSubmissionListQueryDtoType) {
-    const where = {
+    const search = query.search?.trim();
+    const where: Prisma.HrFormSubmissionWhereInput = {
       ...(query.kind ? { kind: query.kind } : {}),
       ...(query.status ? { status: query.status } : {}),
     };
+    if (search) {
+      const phoneDigits = phoneDigitsForSearch(search);
+      const or: Prisma.HrFormSubmissionWhereInput[] = [
+        { fullName: { contains: search, mode: "insensitive" } },
+        { email: { contains: search, mode: "insensitive" } },
+        { techId: { contains: search, mode: "insensitive" } },
+        { city: { contains: search, mode: "insensitive" } },
+      ];
+      if (phoneDigits) {
+        or.push({ phone: { contains: phoneDigits } });
+      } else {
+        or.push({ phone: { contains: search, mode: "insensitive" } });
+      }
+      where.OR = or;
+    }
     const skip = (query.page - 1) * query.limit;
     const [total, data] = await Promise.all([
       prisma.hrFormSubmission.count({ where }),

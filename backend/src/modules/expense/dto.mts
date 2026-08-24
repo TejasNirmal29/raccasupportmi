@@ -381,9 +381,25 @@ export type AssigneeSearchQueryDtoType = z.infer<typeof AssigneeSearchQueryDto>;
 
 export const AcceptExpenseDto = z.preprocess(
   (v) => v ?? {},
-  z.object({
-    note: z.string().trim().min(1).max(500).optional(),
-  }),
+  z
+    .object({
+      note: z.string().trim().min(1).max(500).optional(),
+      /**
+       * FULL = approve claimed amount; CUSTOM = approve a lower/equal amount
+       * (approvedAmount required when CUSTOM).
+       */
+      approveMode: z.enum(["FULL", "CUSTOM"]).default("FULL"),
+      approvedAmount: amountField.optional(),
+    })
+    .superRefine((data, ctx) => {
+      if (data.approveMode === "CUSTOM" && data.approvedAmount == null) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Enter the approved amount",
+          path: ["approvedAmount"],
+        });
+      }
+    }),
 );
 export type AcceptExpenseDtoType = z.infer<typeof AcceptExpenseDto>;
 
@@ -408,12 +424,28 @@ export const FinalApproveExpenseDto = z.preprocess(
   z
     .object({
       note: z.string().trim().min(1).max(500).optional(),
+      /**
+       * FULL = approve claimed amount; CUSTOM = approve a lower/equal amount
+       * (approvedAmount required when CUSTOM).
+       */
+      approveMode: z.enum(["FULL", "CUSTOM"]).default("FULL"),
+      /** Required when approveMode is CUSTOM; must be > 0 and ≤ claimed amount */
+      approvedAmount: amountField.optional(),
       /** ASSIGN = hand payment to a searched admin; SELF = System Admin can pay now (optional admin assignee also allowed) */
       paymentRoute: z.enum(["ASSIGN", "SELF"]),
       assigneeType: z.literal("USER").optional(),
       assigneeId: z.string().cuid("Invalid assignee ID").optional(),
     })
     .superRefine((data, ctx) => {
+      if (data.approveMode === "CUSTOM") {
+        if (data.approvedAmount == null) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Enter the approved amount",
+            path: ["approvedAmount"],
+          });
+        }
+      }
       if (data.paymentRoute === "ASSIGN") {
         if (!data.assigneeType || !data.assigneeId) {
           ctx.addIssue({

@@ -34,7 +34,7 @@ import {
 const HEADERS_GST = [
   "Sr.No",
   "Description",
-  "SKU/HSN",
+  "SKU / HSN",
   "Qty",
   "Rate",
   "UOM",
@@ -46,7 +46,7 @@ const HEADERS_GST = [
 const HEADERS_NO_GST = [
   "Sr.No",
   "Description",
-  "SKU/HSN",
+  "SKU / HSN",
   "Qty",
   "Rate",
   "UOM",

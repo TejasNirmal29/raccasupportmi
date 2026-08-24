@@ -18,8 +18,6 @@ interface TicketExportRow {
   "Secondary Phone": string;
   "Product Category": string;
   "Other Product": string;
-  "Issue Type": string;
-  "Job Type": string;
   "Serial Number": string;
   "Warranty No.": string;
   "Warranty Status": string;
@@ -56,8 +54,6 @@ const COLUMNS: { header: string; key: keyof TicketExportRow; width: number }[] =
     { header: "Secondary Phone", key: "Secondary Phone", width: 16 },
     { header: "Product Category", key: "Product Category", width: 18 },
     { header: "Other Product", key: "Other Product", width: 16 },
-    { header: "Issue Type", key: "Issue Type", width: 16 },
-    { header: "Job Type", key: "Job Type", width: 16 },
     { header: "Serial Number", key: "Serial Number", width: 16 },
     { header: "Warranty No.", key: "Warranty No.", width: 14 },
     { header: "Warranty Status", key: "Warranty Status", width: 15 },
@@ -139,8 +135,6 @@ class TicketExportService {
       "Secondary Phone": this.str(ticket.secondaryPhone),
       "Product Category": ticket.productCategory.name,
       "Other Product": this.str(ticket.otherProduct),
-      "Issue Type": this.str(ticket.issueType?.name),
-      "Job Type": this.str(ticket.jobType?.name),
       "Serial Number": this.str(ticket.serialNumber),
       "Warranty No.": this.str(ticket.warranty?.warrantyNo),
       "Warranty Status": this.str(ticket.warranty?.status),

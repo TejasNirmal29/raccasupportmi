@@ -1,6 +1,6 @@
 // src/modules/catalog/service.mts
 // ─────────────────────────────────────────────────────────────────────────────
-// Single service for: ProductCategory, IssueType, JobType, CustomerCategory
+// Single service for: ProductCategory, CustomerCategory, CustomerType
 // ─────────────────────────────────────────────────────────────────────────────
 import { AuditAction, Prisma, ActorType } from "@prisma/client.ts";
 import { AppError } from "@/middlewares/error.middleware.mts";
@@ -8,8 +8,6 @@ import AuditService from "@/utils/audit.service.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 import {
   productCategoryRepository,
-  issueTypeRepository,
-  jobTypeRepository,
   customerCategoryRepository,
   customerTypeRepository,
 } from "./repository.mts";
@@ -18,12 +16,6 @@ import type {
   IProductCategory,
   IProductCategoryOption,
   PaginatedResult,
-  // IssueType
-  IIssueType,
-  IIssueTypeOption,
-  // JobType
-  IJobType,
-  IJobTypeOption,
   // CustomerCategory
   ICustomerCategory,
   ICustomerCategoryOption,
@@ -36,15 +28,6 @@ import type {
   CreateProductCategoryDtoType,
   UpdateProductCategoryDtoType,
   ProductCategoryListQueryDtoType,
-  // IssueType
-  CreateIssueTypeDtoType,
-  UpdateIssueTypeDtoType,
-  IssueTypeListQueryDtoType,
-  IssueTypeOptionQueryDtoType,
-  // JobType
-  CreateJobTypeDtoType,
-  UpdateJobTypeDtoType,
-  JobTypeListQueryDtoType,
   // CustomerCategory
   CreateCustomerCategoryDtoType,
   UpdateCustomerCategoryDtoType,
@@ -114,9 +97,6 @@ class ProductCategoryService {
     } catch (e) {
       handleUniqueViolation(e);
     }
-
-    // ── Auto-create the default "Other Issue" for this product category ──
-    await issueTypeRepository.createOther(category.id);
 
     void AuditService.log({
       action: AuditAction.PRODUCT_CATEGORY_CREATED,
@@ -227,298 +207,6 @@ class ProductCategoryService {
     }).catch((err) =>
       console.error("[audit] PRODUCT_CATEGORY_DELETED failed:", err),
     );
-  }
-}
-
-// ══════════════════════════════════════════════════════════════════════════════
-// ISSUE TYPE SERVICE
-// ══════════════════════════════════════════════════════════════════════════════
-
-class IssueTypeService {
-  async getAll(
-    query: IssueTypeListQueryDtoType,
-  ): Promise<PaginatedResult<IIssueType>> {
-    return issueTypeRepository.findAll({
-      page: query.page,
-      limit: query.limit,
-      search: query.search,
-      productCategoryId: query.productCategoryId,
-    });
-  }
-
-  // Dropdown options scoped to a specific product category
-  async getOptions(
-    query: IssueTypeOptionQueryDtoType,
-  ): Promise<IIssueTypeOption[]> {
-    return issueTypeRepository.findOptionsByCategory(query.productCategoryId);
-  }
-
-  async getById(id: string): Promise<IIssueType> {
-    const issue = await issueTypeRepository.findById(id);
-    if (!issue) throw new AppError("Issue type not found", 404);
-    return issue;
-  }
-
-  async create(
-    dto: CreateIssueTypeDtoType,
-    actor: JWTPayload,
-    ip?: string,
-  ): Promise<IIssueType> {
-    // Check name uniqueness within the same product category
-    const existing = await issueTypeRepository.findByNameAndCategory(
-      dto.name,
-      dto.productCategoryId,
-    );
-    if (existing) {
-      throw new AppError(
-        "An issue type with this name already exists in this category",
-        409,
-      );
-    }
-
-    let issueType!: IIssueType;
-    try {
-      issueType = await issueTypeRepository.create({
-        name: dto.name,
-        sortOrder: dto.sortOrder ?? 0,
-        productCategoryId: dto.productCategoryId,
-      });
-    } catch (e) {
-      handleUniqueViolation(e);
-    }
-
-    void AuditService.log({
-      action: AuditAction.ISSUE_TYPE_CREATED,
-      entityType: "IssueType",
-      entityId: issueType.id,
-      actorName: actor.name,
-      actorType: ActorType.USER,
-      performedByUserId: actor.id,
-      detail: {
-        name: issueType.name,
-        productCategoryId: issueType.productCategoryId,
-      },
-      ipAddress: ip,
-    }).catch((err) => console.error("[audit] ISSUE_TYPE_CREATED failed:", err));
-
-    return issueType;
-  }
-
-  async update(
-    id: string,
-    dto: UpdateIssueTypeDtoType,
-    actor: JWTPayload,
-    ip?: string,
-  ): Promise<IIssueType> {
-    const existing = await issueTypeRepository.findById(id);
-    if (!existing) throw new AppError("Issue type not found", 404);
-
-    if (existing.isDefault || existing.isOther) {
-      throw new AppError("System issue types cannot be modified", 400);
-    }
-
-    // Check name uniqueness within the same category if name is changing
-    if (dto.name !== undefined && dto.name !== existing.name) {
-      const taken = await issueTypeRepository.findByNameAndCategory(
-        dto.name,
-        existing.productCategoryId,
-      );
-      if (taken) {
-        throw new AppError(
-          "An issue type with this name already exists in this category",
-          409,
-        );
-      }
-    }
-
-    let updated!: IIssueType;
-    try {
-      updated = await issueTypeRepository.update(id, {
-        ...(dto.name !== undefined && { name: dto.name }),
-        ...(dto.sortOrder !== undefined && { sortOrder: dto.sortOrder }),
-      });
-    } catch (e) {
-      handleUniqueViolation(e);
-    }
-
-    void AuditService.log({
-      action: AuditAction.ISSUE_TYPE_UPDATED,
-      entityType: "IssueType",
-      entityId: id,
-      actorName: actor.name,
-      actorType: ActorType.USER,
-      performedByUserId: actor.id,
-      detail: { changes: dto },
-      ipAddress: ip,
-    }).catch((err) => console.error("[audit] ISSUE_TYPE_UPDATED failed:", err));
-
-    return updated;
-  }
-
-  async delete(id: string, actor: JWTPayload, ip?: string): Promise<void> {
-    const existing = await issueTypeRepository.findById(id);
-    if (!existing) throw new AppError("Issue type not found", 404);
-
-    if (existing.isDefault || existing.isOther) {
-      throw new AppError("System issue types cannot be deleted", 400);
-    }
-
-    const ticketCount = await issueTypeRepository.countLinkedTickets(id);
-    if (ticketCount > 0) {
-      throw new AppError(
-        `Cannot delete — ${ticketCount} ticket(s) are linked to this issue type`,
-        409,
-      );
-    }
-
-    await issueTypeRepository.delete(id);
-
-    void AuditService.log({
-      action: AuditAction.ISSUE_TYPE_DELETED,
-      entityType: "IssueType",
-      entityId: id,
-      actorName: actor.name,
-      actorType: ActorType.USER,
-      performedByUserId: actor.id,
-      detail: {
-        name: existing.name,
-        productCategoryId: existing.productCategoryId,
-      },
-      ipAddress: ip,
-    }).catch((err) => console.error("[audit] ISSUE_TYPE_DELETED failed:", err));
-  }
-}
-
-// ══════════════════════════════════════════════════════════════════════════════
-// JOB TYPE SERVICE
-// ══════════════════════════════════════════════════════════════════════════════
-
-class JobTypeService {
-  async getAll(
-    query: JobTypeListQueryDtoType,
-  ): Promise<PaginatedResult<IJobType>> {
-    return jobTypeRepository.findAll({
-      page: query.page,
-      limit: query.limit,
-      search: query.search,
-    });
-  }
-
-  async getOptions(): Promise<IJobTypeOption[]> {
-    return jobTypeRepository.findAllOptions();
-  }
-
-  async getById(id: string): Promise<IJobType> {
-    const jobType = await jobTypeRepository.findById(id);
-    if (!jobType) throw new AppError("Job type not found", 404);
-    return jobType;
-  }
-
-  async create(
-    dto: CreateJobTypeDtoType,
-    actor: JWTPayload,
-    ip?: string,
-  ): Promise<IJobType> {
-    const existing = await jobTypeRepository.findByName(dto.name);
-    if (existing)
-      throw new AppError("A job type with this name already exists", 409);
-
-    let jobType!: IJobType;
-    try {
-      jobType = await jobTypeRepository.create({
-        name: dto.name,
-        sortOrder: dto.sortOrder ?? 0,
-      });
-    } catch (e) {
-      handleUniqueViolation(e);
-    }
-
-    void AuditService.log({
-      action: AuditAction.JOB_TYPE_CREATED,
-      entityType: "JobType",
-      entityId: jobType.id,
-      actorName: actor.name,
-      actorType: ActorType.USER,
-      performedByUserId: actor.id,
-      detail: { name: jobType.name, sortOrder: jobType.sortOrder },
-      ipAddress: ip,
-    }).catch((err) => console.error("[audit] JOB_TYPE_CREATED failed:", err));
-
-    return jobType;
-  }
-
-  async update(
-    id: string,
-    dto: UpdateJobTypeDtoType,
-    actor: JWTPayload,
-    ip?: string,
-  ): Promise<IJobType> {
-    const existing = await jobTypeRepository.findById(id);
-    if (!existing) throw new AppError("Job type not found", 404);
-
-    if (existing.isDefault) {
-      throw new AppError("Default job types cannot be modified", 400);
-    }
-
-    if (dto.name !== undefined && dto.name !== existing.name) {
-      const taken = await jobTypeRepository.findByName(dto.name);
-      if (taken)
-        throw new AppError("A job type with this name already exists", 409);
-    }
-
-    let updated!: IJobType;
-    try {
-      updated = await jobTypeRepository.update(id, {
-        ...(dto.name !== undefined && { name: dto.name }),
-        ...(dto.sortOrder !== undefined && { sortOrder: dto.sortOrder }),
-      });
-    } catch (e) {
-      handleUniqueViolation(e);
-    }
-
-    void AuditService.log({
-      action: AuditAction.JOB_TYPE_UPDATED,
-      entityType: "JobType",
-      entityId: id,
-      actorName: actor.name,
-      actorType: ActorType.USER,
-      performedByUserId: actor.id,
-      detail: { changes: dto },
-      ipAddress: ip,
-    }).catch((err) => console.error("[audit] JOB_TYPE_UPDATED failed:", err));
-
-    return updated;
-  }
-
-  async delete(id: string, actor: JWTPayload, ip?: string): Promise<void> {
-    const existing = await jobTypeRepository.findById(id);
-    if (!existing) throw new AppError("Job type not found", 404);
-
-    if (existing.isDefault) {
-      throw new AppError("Default job types cannot be deleted", 400);
-    }
-
-    // jobType on Ticket uses Restrict — pre-check to give a clear error
-    const ticketCount = await jobTypeRepository.countLinkedTickets(id);
-    if (ticketCount > 0) {
-      throw new AppError(
-        `Cannot delete — ${ticketCount} ticket(s) are linked to this job type`,
-        409,
-      );
-    }
-
-    await jobTypeRepository.delete(id);
-
-    void AuditService.log({
-      action: AuditAction.JOB_TYPE_DELETED,
-      entityType: "JobType",
-      entityId: id,
-      actorName: actor.name,
-      actorType: ActorType.USER,
-      performedByUserId: actor.id,
-      detail: { name: existing.name },
-      ipAddress: ip,
-    }).catch((err) => console.error("[audit] JOB_TYPE_DELETED failed:", err));
   }
 }
 
@@ -828,8 +516,6 @@ class CustomerTypeService {
 
 // ─── Singleton exports ────────────────────────────────────────────────────────
 export const productCategoryService = new ProductCategoryService();
-export const issueTypeService = new IssueTypeService();
-export const jobTypeService = new JobTypeService();
 export const customerCategoryService = new CustomerCategoryService();
 // Add to singleton exports at the bottom of service.mts:
 export const customerTypeService = new CustomerTypeService();

@@ -50,7 +50,7 @@ import {
   QUOTATION_STATUS_COLORS,
   toPlainTextContent,
   canEditQuotationRecord,
-  combinedHsnSku,
+  termsCategoryLabel,
 } from "../quotationUtils";
 import { customerContactPhone } from "@views/SuperAdmin/Customers/customerContact";
 
@@ -132,16 +132,16 @@ export default function QuotationView() {
     isSuperAdmin && can(MODULE.PURCHASE_ENQUIRY, "create");
   const showSendQuote =
     showEdit && quotation?.status === "DRAFT" && canCreateEnquiry;
-  const showPurchaseInquiryButton =
+  const showPurchaseEnquiryButton =
     canManageEnquiry &&
     purchaseEnquiry &&
     (quotation?.status === "SENT" || quotation?.status === "ACCEPTED");
-  const showCreateInquiryButton =
+  const showCreateEnquiryButton =
     canCreateEnquiry &&
     !purchaseEnquiry &&
     (quotation?.status === "SENT" || quotation?.status === "ACCEPTED");
 
-  const openPurchaseInquiry = () => {
+  const openPurchaseEnquiry = () => {
     if (!purchaseEnquiry?.id) return;
     navigate(`/super-admin/purchase-enquiries/${purchaseEnquiry.id}`);
   };
@@ -153,7 +153,7 @@ export default function QuotationView() {
       notify("success", {
         message: "Quote sent",
         description: enquiry
-          ? `Purchase inquiry ${enquiry.enqNo} created as draft.`
+          ? `Purchase enquiry ${enquiry.enqNo} created as draft.`
           : undefined,
       });
       if (enquiry?.id) {
@@ -167,12 +167,12 @@ export default function QuotationView() {
     }
   };
 
-  const handleCreatePurchaseInquiry = async () => {
+  const handleCreatePurchaseEnquiry = async () => {
     try {
       const res = await createEnquiryFromQuote({ quotationId: id }).unwrap();
       const enquiry = res?.data;
       notify("success", {
-        message: "Purchase inquiry created",
+        message: "Purchase enquiry created",
         description: enquiry?.enqNo
           ? `${enquiry.enqNo} saved as draft.`
           : undefined,
@@ -182,7 +182,7 @@ export default function QuotationView() {
       }
     } catch (err) {
       notify("error", {
-        message: "Failed to create purchase inquiry",
+        message: "Failed to create purchase enquiry",
         description: Helpers.errorHandler(err),
       });
     }
@@ -316,21 +316,21 @@ export default function QuotationView() {
                 onClick={handleSendQuote}
                 style={{ background: "#701a40" }}
               >
-                Send & create Purchase Inquiry
+                Send & create Purchase Enquiry
               </Button>
             )}
-            {showPurchaseInquiryButton && (
-              <Button icon={<FileSearchOutlined />} onClick={openPurchaseInquiry}>
-                Purchase Inquiry
+            {showPurchaseEnquiryButton && (
+              <Button icon={<FileSearchOutlined />} onClick={openPurchaseEnquiry}>
+                Purchase Enquiry
               </Button>
             )}
-            {showCreateInquiryButton && (
+            {showCreateEnquiryButton && (
               <Button
                 icon={<FileSearchOutlined />}
                 loading={creatingEnquiry}
-                onClick={handleCreatePurchaseInquiry}
+                onClick={handleCreatePurchaseEnquiry}
               >
-                Create Purchase Inquiry
+                Create Purchase Enquiry
               </Button>
             )}
             {canCreatePo && (
@@ -546,7 +546,13 @@ export default function QuotationView() {
             <Text type="secondary">No line items</Text>
           ) : (
             (quotation.lineItems ?? []).map((item, idx) => {
-              const skuHsn = combinedHsnSku(item);
+              const codeTag =
+                item.sku?.trim() || item.hsnSac?.trim() || null;
+              const productLabel = item.product
+                ? `${item.product.name}${item.product.sku ? ` (${item.product.sku})` : ""}`
+                : item.productId
+                  ? "Linked product"
+                  : null;
               return (
                 <Card
                   key={item.id || idx}
@@ -554,9 +560,12 @@ export default function QuotationView() {
                   size="small"
                   style={{ marginBottom: 8 }}
                   title={
-                    <Space>
+                    <Space wrap>
                       <Text strong>{`Item ${idx + 1}`}</Text>
-                      {skuHsn ? <Tag>{skuHsn}</Tag> : null}
+                      {productLabel ? (
+                        <Tag color="purple">{productLabel}</Tag>
+                      ) : null}
+                      {codeTag ? <Tag>SKU / HSN {codeTag}</Tag> : null}
                       {gstEnabled && item.gstRate != null ? (
                         <Tag>{Number(item.gstRate)}% GST</Tag>
                       ) : null}
@@ -595,6 +604,11 @@ export default function QuotationView() {
               <div style={{ marginBottom: quotation.notes ? 16 : 0 }}>
                 <Title level={5} style={{ marginTop: 0 }}>
                   Terms
+                  {quotation?.termsCategory ? (
+                    <Tag style={{ marginLeft: 8 }}>
+                      {termsCategoryLabel(quotation.termsCategory)}
+                    </Tag>
+                  ) : null}
                   {noteIsTemplateDefault ? (
                     <Tag style={{ marginLeft: 8 }}>Default template</Tag>
                   ) : null}

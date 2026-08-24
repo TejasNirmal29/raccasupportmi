@@ -1,14 +1,12 @@
 // src/modules/catalog/controller.mts
 // ─────────────────────────────────────────────────────────────────────────────
-// Single controller for: ProductCategory, IssueType, JobType, CustomerCategory
+// Single controller for: ProductCategory, CustomerCategory, CustomerType
 // ─────────────────────────────────────────────────────────────────────────────
 import { Request, Response } from "express";
 import HttpResponse from "@/utils/response.mts";
 import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
 import {
   productCategoryService,
-  issueTypeService,
-  jobTypeService,
   customerCategoryService,
   customerTypeService,
 } from "./service.mts";
@@ -17,15 +15,6 @@ import type {
   CreateProductCategoryDtoType,
   UpdateProductCategoryDtoType,
   ProductCategoryListQueryDtoType,
-  // IssueType
-  CreateIssueTypeDtoType,
-  UpdateIssueTypeDtoType,
-  IssueTypeListQueryDtoType,
-  IssueTypeOptionQueryDtoType,
-  // JobType
-  CreateJobTypeDtoType,
-  UpdateJobTypeDtoType,
-  JobTypeListQueryDtoType,
   // CustomerCategory
   CreateCustomerCategoryDtoType,
   UpdateCustomerCategoryDtoType,
@@ -118,126 +107,6 @@ class ProductCategoryController {
       req.ip,
     );
     HttpResponse.ok(res, null, "Product category deleted successfully");
-  };
-}
-
-// ══════════════════════════════════════════════════════════════════════════════
-// ISSUE TYPE CONTROLLER
-// ══════════════════════════════════════════════════════════════════════════════
-
-class IssueTypeController {
-  // GET /issue-types
-  getAll = async (req: Request, res: Response): Promise<void> => {
-    const result = await issueTypeService.getAll(
-      query<IssueTypeListQueryDtoType>(req),
-    );
-    HttpResponse.ok(res, result, "Issue types fetched successfully");
-  };
-
-  // GET /issue-types/options?productCategoryId=xxx
-  getOptions = async (req: Request, res: Response): Promise<void> => {
-    const options = await issueTypeService.getOptions(
-      query<IssueTypeOptionQueryDtoType>(req),
-    );
-    HttpResponse.ok(res, options, "Issue type options fetched successfully");
-  };
-
-  // GET /issue-types/:id
-  getById = async (req: Request, res: Response): Promise<void> => {
-    const issueType = await issueTypeService.getById(
-      params<IdParamDtoType>(req).id,
-    );
-    HttpResponse.ok(res, issueType, "Issue type fetched successfully");
-  };
-
-  // POST /issue-types
-  create = async (req: Request, res: Response): Promise<void> => {
-    const issueType = await issueTypeService.create(
-      body<CreateIssueTypeDtoType>(req),
-      actor(req),
-      req.ip,
-    );
-    HttpResponse.created(res, issueType, "Issue type created successfully");
-  };
-
-  // PATCH /issue-types/:id
-  update = async (req: Request, res: Response): Promise<void> => {
-    const issueType = await issueTypeService.update(
-      params<IdParamDtoType>(req).id,
-      body<UpdateIssueTypeDtoType>(req),
-      actor(req),
-      req.ip,
-    );
-    HttpResponse.ok(res, issueType, "Issue type updated successfully");
-  };
-
-  // DELETE /issue-types/:id
-  delete = async (req: Request, res: Response): Promise<void> => {
-    await issueTypeService.delete(
-      params<IdParamDtoType>(req).id,
-      actor(req),
-      req.ip,
-    );
-    HttpResponse.ok(res, null, "Issue type deleted successfully");
-  };
-}
-
-// ══════════════════════════════════════════════════════════════════════════════
-// JOB TYPE CONTROLLER
-// ══════════════════════════════════════════════════════════════════════════════
-
-class JobTypeController {
-  // GET /job-types
-  getAll = async (req: Request, res: Response): Promise<void> => {
-    const result = await jobTypeService.getAll(
-      query<JobTypeListQueryDtoType>(req),
-    );
-    HttpResponse.ok(res, result, "Job types fetched successfully");
-  };
-
-  // GET /job-types/options
-  getOptions = async (_req: Request, res: Response): Promise<void> => {
-    const options = await jobTypeService.getOptions();
-    HttpResponse.ok(res, options, "Job type options fetched successfully");
-  };
-
-  // GET /job-types/:id
-  getById = async (req: Request, res: Response): Promise<void> => {
-    const jobType = await jobTypeService.getById(
-      params<IdParamDtoType>(req).id,
-    );
-    HttpResponse.ok(res, jobType, "Job type fetched successfully");
-  };
-
-  // POST /job-types
-  create = async (req: Request, res: Response): Promise<void> => {
-    const jobType = await jobTypeService.create(
-      body<CreateJobTypeDtoType>(req),
-      actor(req),
-      req.ip,
-    );
-    HttpResponse.created(res, jobType, "Job type created successfully");
-  };
-
-  // PATCH /job-types/:id
-  update = async (req: Request, res: Response): Promise<void> => {
-    const jobType = await jobTypeService.update(
-      params<IdParamDtoType>(req).id,
-      body<UpdateJobTypeDtoType>(req),
-      actor(req),
-      req.ip,
-    );
-    HttpResponse.ok(res, jobType, "Job type updated successfully");
-  };
-
-  // DELETE /job-types/:id
-  delete = async (req: Request, res: Response): Promise<void> => {
-    await jobTypeService.delete(
-      params<IdParamDtoType>(req).id,
-      actor(req),
-      req.ip,
-    );
-    HttpResponse.ok(res, null, "Job type deleted successfully");
   };
 }
 
@@ -365,8 +234,6 @@ class CustomerTypeController {
 
 // ─── Singleton exports ────────────────────────────────────────────────────────
 export const productCategoryController = new ProductCategoryController();
-export const issueTypeController = new IssueTypeController();
-export const jobTypeController = new JobTypeController();
 export const customerCategoryController = new CustomerCategoryController();
 
 // Add to singleton exports at the bottom of controller.mts:

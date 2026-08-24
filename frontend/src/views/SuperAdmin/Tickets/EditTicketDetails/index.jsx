@@ -29,8 +29,6 @@ import {
   useUpdateTicketMutation,
 } from "@redux/api/ticketApi";
 import {
-  useGetIssueTypeOptionsQuery,
-  useGetJobTypeOptionsQuery,
   useGetProductCategoryOptionsQuery,
 } from "@redux/api/serviceApi";
 import { useLazyLookupWarrantyQuery } from "@redux/api/warrantyApi";
@@ -175,8 +173,6 @@ export default function AdminEditTicket() {
 
   // "Other" state for category, issue type, and job type
   const [isOtherCategory, setIsOtherCategory] = useState(false);
-  const [isOtherJobType, setIsOtherJobType] = useState(false);
-  const [selectedCategoryId, setSelectedCategoryId] = useState(null);
 
   const [serial, setSerial] = useState("");
   const [debouncedSerial] = useDebounce(serial, 600);
@@ -191,12 +187,6 @@ export default function AdminEditTicket() {
   // Fetch all product categories so the user can change category on edit
   const { data: categoryRes } = useGetProductCategoryOptionsQuery();
 
-  const { data: issueTypeRes } = useGetIssueTypeOptionsQuery(
-    { productCategoryId: selectedCategoryId ?? ticket?.productCategoryId },
-    { skip: !selectedCategoryId && !ticket?.productCategoryId },
-  );
-  const { data: jobTypeRes } = useGetJobTypeOptionsQuery();
-
   const categoryOptions = useMemo(
     () =>
       (categoryRes?.data ?? []).map((c) => ({
@@ -205,26 +195,6 @@ export default function AdminEditTicket() {
         isOther: c.isOther,
       })),
     [categoryRes],
-  );
-
-  const issueTypeOptions = useMemo(
-    () =>
-      (issueTypeRes?.data ?? []).map((i) => ({
-        label: i.name,
-        value: i.id,
-        isOther: i.isOther,
-      })),
-    [issueTypeRes],
-  );
-
-  const jobTypeOptions = useMemo(
-    () =>
-      (jobTypeRes?.data ?? []).map((j) => ({
-        label: j.name,
-        value: j.id,
-        isOther: j.isOther,
-      })),
-    [jobTypeRes],
   );
 
   // ── Populate form once ticket loads ──────────────────────────────────────────
@@ -238,26 +208,15 @@ export default function AdminEditTicket() {
         secondaryPhone: ticket.secondaryPhone,
         serialNumber: ticket.serialNumber,
         productCategoryId: ticket.productCategoryId,
-        issueTypeId: ticket.issueTypeId,
-        jobTypeId: ticket.jobTypeId,
         otherProduct: ticket.otherProduct,
-        otherJobType: ticket.otherJobType,
       });
 
-      // Seed local state so dropdowns show conditionally
-      setSelectedCategoryId(ticket.productCategoryId);
       setIsOtherCategory(!!ticket.productCategory?.isOther);
-      setIsOtherJobType(!!ticket.jobType?.isOther);
 
       // Seed serial for initial warranty lookup
       if (ticket.serialNumber) setSerial(ticket.serialNumber);
     }
   }, [ticket, form]);
-  // Handler for job type change (for Other Job Type field)
-  const handleJobTypeChange = (_, opt) => {
-    setIsOtherJobType(!!opt?.isOther);
-    if (!opt?.isOther) form.setFieldValue("otherJobType", undefined);
-  };
 
   // ── Auto-lookup warranty when debounced serial changes ───────────────────────
   useEffect(() => {
@@ -322,12 +281,9 @@ export default function AdminEditTicket() {
   }
 
   // ── Handlers ─────────────────────────────────────────────────────────────────
-  const handleCategoryChange = (val, opt) => {
-    setSelectedCategoryId(val);
+  const handleCategoryChange = (_, opt) => {
     setIsOtherCategory(!!opt?.isOther);
-    // Reset dependent fields when category changes
     form.setFieldsValue({
-      issueTypeId: undefined,
       otherProduct: undefined,
     });
   };
@@ -343,7 +299,6 @@ export default function AdminEditTicket() {
       );
 
       if (!isOtherCategory) delete cleaned.otherProduct;
-      if (!isOtherJobType) delete cleaned.otherJobType;
 
       await updateTicket({
         id,
@@ -369,7 +324,7 @@ export default function AdminEditTicket() {
     <AppLayout>
       <PageShell
         title={`Edit Ticket — ${ticket.ticketNo}`}
-        subtitle="Update issue details, priority, or job type"
+        subtitle="Update issue details and priority"
         backPath={`/super-admin/all-calls/${id}`}
       >
         <Form form={form} layout="vertical" onFinish={onFinish} size="large">
@@ -402,33 +357,6 @@ export default function AdminEditTicket() {
                 </Form.Item>
               </Col>
 
-              {/* Job Type */}
-              <Col xs={24} md={12}>
-                <Form.Item
-                  name="jobTypeId"
-                  label={<Text strong>Job Type</Text>}
-                  rules={[{ required: true }]}
-                >
-                  <Select
-                    placeholder="Select job type"
-                    options={jobTypeOptions}
-                    onChange={handleJobTypeChange}
-                  />
-                </Form.Item>
-              </Col>
-              {/* Other Job Type — shown only when jobType isOther */}
-              {isOtherJobType && (
-                <Col xs={24} md={12}>
-                  <Form.Item
-                    name="otherJobType"
-                    label={<Text strong>Specify Job Type</Text>}
-                    rules={[{ required: true, message: "Required" }]}
-                  >
-                    <Input placeholder="Describe the job type..." />
-                  </Form.Item>
-                </Col>
-              )}
-
               {/* Product Category — editable on edit */}
               <Col xs={24} md={12}>
                 <Form.Item
@@ -456,25 +384,6 @@ export default function AdminEditTicket() {
                   </Form.Item>
                 </Col>
               )}
-
-              {/* Issue Type */}
-              <Col xs={24} md={12}>
-                <Form.Item
-                  name="issueTypeId"
-                  label={<Text strong>Issue Type</Text>}
-                >
-                  <Select
-                    allowClear
-                    placeholder={
-                      (selectedCategoryId ?? ticket?.productCategoryId)
-                        ? "Select issue type"
-                        : "Select category first"
-                    }
-                    options={issueTypeOptions}
-                    disabled={!selectedCategoryId && !ticket?.productCategoryId}
-                  />
-                </Form.Item>
-              </Col>
 
               {/* Issue Brief */}
               <Col span={24}>

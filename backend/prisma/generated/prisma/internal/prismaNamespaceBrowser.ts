@@ -61,12 +61,11 @@ export const ModelName = {
   UserBranch: 'UserBranch',
   TechnicianBranch: 'TechnicianBranch',
   ClockLog: 'ClockLog',
+  AttendanceSettings: 'AttendanceSettings',
   CustomerType: 'CustomerType',
   CustomerCategory: 'CustomerCategory',
   Customer: 'Customer',
   ProductCategory: 'ProductCategory',
-  IssueType: 'IssueType',
-  JobType: 'JobType',
   Warranty: 'Warranty',
   Ticket: 'Ticket',
   TicketAssignment: 'TicketAssignment',
@@ -87,7 +86,7 @@ export const ModelName = {
   QuotationComment: 'QuotationComment',
   QuotationAttachment: 'QuotationAttachment',
   QuotationApproval: 'QuotationApproval',
-  InventoryItem: 'InventoryItem',
+  Product: 'Product',
   InventoryBranchStock: 'InventoryBranchStock',
   InventoryMovement: 'InventoryMovement',
   InventoryItemSerial: 'InventoryItemSerial',
@@ -101,6 +100,10 @@ export const ModelName = {
   PurchaseEnquiry: 'PurchaseEnquiry',
   PurchaseEnquiryLineItem: 'PurchaseEnquiryLineItem',
   CustomerPurchaseOrder: 'CustomerPurchaseOrder',
+  DeliveryChallan: 'DeliveryChallan',
+  DeliveryChallanLineItem: 'DeliveryChallanLineItem',
+  DeliveryChallanLineSerial: 'DeliveryChallanLineSerial',
+  DeliveryChallanSettings: 'DeliveryChallanSettings',
   LeaveRequest: 'LeaveRequest'
 } as const
 
@@ -315,6 +318,17 @@ export const ClockLogScalarFieldEnum = {
 export type ClockLogScalarFieldEnum = (typeof ClockLogScalarFieldEnum)[keyof typeof ClockLogScalarFieldEnum]
 
 
+export const AttendanceSettingsScalarFieldEnum = {
+  id: 'id',
+  autoClockOutEnabled: 'autoClockOutEnabled',
+  autoClockOutTime: 'autoClockOutTime',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AttendanceSettingsScalarFieldEnum = (typeof AttendanceSettingsScalarFieldEnum)[keyof typeof AttendanceSettingsScalarFieldEnum]
+
+
 export const CustomerTypeScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -374,29 +388,6 @@ export const ProductCategoryScalarFieldEnum = {
 export type ProductCategoryScalarFieldEnum = (typeof ProductCategoryScalarFieldEnum)[keyof typeof ProductCategoryScalarFieldEnum]
 
 
-export const IssueTypeScalarFieldEnum = {
-  id: 'id',
-  name: 'name',
-  isDefault: 'isDefault',
-  isOther: 'isOther',
-  sortOrder: 'sortOrder',
-  productCategoryId: 'productCategoryId'
-} as const
-
-export type IssueTypeScalarFieldEnum = (typeof IssueTypeScalarFieldEnum)[keyof typeof IssueTypeScalarFieldEnum]
-
-
-export const JobTypeScalarFieldEnum = {
-  id: 'id',
-  name: 'name',
-  isDefault: 'isDefault',
-  isOther: 'isOther',
-  sortOrder: 'sortOrder'
-} as const
-
-export type JobTypeScalarFieldEnum = (typeof JobTypeScalarFieldEnum)[keyof typeof JobTypeScalarFieldEnum]
-
-
 export const WarrantyScalarFieldEnum = {
   id: 'id',
   warrantyNo: 'warrantyNo',
@@ -415,6 +406,7 @@ export const WarrantyScalarFieldEnum = {
   createdByActorName: 'createdByActorName',
   createdByActorType: 'createdByActorType',
   inventorySerialId: 'inventorySerialId',
+  productId: 'productId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -432,9 +424,6 @@ export const TicketScalarFieldEnum = {
   secondaryPhone: 'secondaryPhone',
   productCategoryId: 'productCategoryId',
   otherProduct: 'otherProduct',
-  issueTypeId: 'issueTypeId',
-  jobTypeId: 'jobTypeId',
-  otherJobType: 'otherJobType',
   serialNumber: 'serialNumber',
   warrantyId: 'warrantyId',
   warrantyLinkStatus: 'warrantyLinkStatus',
@@ -552,6 +541,7 @@ export const ExpenseReportScalarFieldEnum = {
   otherCategory: 'otherCategory',
   spentAt: 'spentAt',
   amount: 'amount',
+  approvedAmount: 'approvedAmount',
   description: 'description',
   customerName: 'customerName',
   poNumber: 'poNumber',
@@ -691,6 +681,7 @@ export const QuotationScalarFieldEnum = {
   shippingPincode: 'shippingPincode',
   shippingGstNumber: 'shippingGstNumber',
   terms: 'terms',
+  termsCategory: 'termsCategory',
   notes: 'notes',
   fromName: 'fromName',
   fromTitle: 'fromTitle',
@@ -736,6 +727,7 @@ export const QuotationLineItemScalarFieldEnum = {
   lineTotal: 'lineTotal',
   warrantyMonths: 'warrantyMonths',
   warrantyNotes: 'warrantyNotes',
+  productId: 'productId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -782,6 +774,7 @@ export const QuotationSettingsScalarFieldEnum = {
   stampImagePath: 'stampImagePath',
   pdfTemplate: 'pdfTemplate',
   excelTemplate: 'excelTemplate',
+  termsPresets: 'termsPresets',
   defaultGstRate: 'defaultGstRate',
   gstEnabled: 'gstEnabled',
   reverseCharge: 'reverseCharge',
@@ -848,27 +841,33 @@ export const QuotationApprovalScalarFieldEnum = {
 export type QuotationApprovalScalarFieldEnum = (typeof QuotationApprovalScalarFieldEnum)[keyof typeof QuotationApprovalScalarFieldEnum]
 
 
-export const InventoryItemScalarFieldEnum = {
+export const ProductScalarFieldEnum = {
   id: 'id',
   sku: 'sku',
   name: 'name',
   description: 'description',
+  hsnSac: 'hsnSac',
   unit: 'unit',
   unitPrice: 'unitPrice',
+  purchasePrice: 'purchasePrice',
+  defaultGstRate: 'defaultGstRate',
+  defaultWarrantyMonths: 'defaultWarrantyMonths',
   reorderLevel: 'reorderLevel',
   productCategoryId: 'productCategoryId',
+  trackInventory: 'trackInventory',
+  requireSerialNumbers: 'requireSerialNumbers',
   isActive: 'isActive',
   deletedAt: 'deletedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
-export type InventoryItemScalarFieldEnum = (typeof InventoryItemScalarFieldEnum)[keyof typeof InventoryItemScalarFieldEnum]
+export type ProductScalarFieldEnum = (typeof ProductScalarFieldEnum)[keyof typeof ProductScalarFieldEnum]
 
 
 export const InventoryBranchStockScalarFieldEnum = {
   id: 'id',
-  inventoryItemId: 'inventoryItemId',
+  productId: 'productId',
   branchId: 'branchId',
   quantity: 'quantity',
   updatedAt: 'updatedAt'
@@ -879,7 +878,7 @@ export type InventoryBranchStockScalarFieldEnum = (typeof InventoryBranchStockSc
 
 export const InventoryMovementScalarFieldEnum = {
   id: 'id',
-  inventoryItemId: 'inventoryItemId',
+  productId: 'productId',
   branchId: 'branchId',
   type: 'type',
   quantity: 'quantity',
@@ -896,7 +895,7 @@ export type InventoryMovementScalarFieldEnum = (typeof InventoryMovementScalarFi
 
 export const InventoryItemSerialScalarFieldEnum = {
   id: 'id',
-  inventoryItemId: 'inventoryItemId',
+  productId: 'productId',
   branchId: 'branchId',
   serialNumber: 'serialNumber',
   status: 'status',
@@ -1004,7 +1003,8 @@ export const PurchaseOrderLineItemScalarFieldEnum = {
   igst: 'igst',
   lineTotal: 'lineTotal',
   warrantyMonths: 'warrantyMonths',
-  warrantyNotes: 'warrantyNotes'
+  warrantyNotes: 'warrantyNotes',
+  productId: 'productId'
 } as const
 
 export type PurchaseOrderLineItemScalarFieldEnum = (typeof PurchaseOrderLineItemScalarFieldEnum)[keyof typeof PurchaseOrderLineItemScalarFieldEnum]
@@ -1097,9 +1097,11 @@ export const PurchaseEnquiryLineItemScalarFieldEnum = {
   sortOrder: 'sortOrder',
   description: 'description',
   sku: 'sku',
+  hsnSac: 'hsnSac',
   uom: 'uom',
   quantity: 'quantity',
-  notes: 'notes'
+  notes: 'notes',
+  productId: 'productId'
 } as const
 
 export type PurchaseEnquiryLineItemScalarFieldEnum = (typeof PurchaseEnquiryLineItemScalarFieldEnum)[keyof typeof PurchaseEnquiryLineItemScalarFieldEnum]
@@ -1124,6 +1126,86 @@ export const CustomerPurchaseOrderScalarFieldEnum = {
 } as const
 
 export type CustomerPurchaseOrderScalarFieldEnum = (typeof CustomerPurchaseOrderScalarFieldEnum)[keyof typeof CustomerPurchaseOrderScalarFieldEnum]
+
+
+export const DeliveryChallanScalarFieldEnum = {
+  id: 'id',
+  dcNo: 'dcNo',
+  branchId: 'branchId',
+  customerId: 'customerId',
+  status: 'status',
+  challanDate: 'challanDate',
+  customerPoNumber: 'customerPoNumber',
+  customerPoDate: 'customerPoDate',
+  transportMode: 'transportMode',
+  shippingCompanyName: 'shippingCompanyName',
+  shippingContactName: 'shippingContactName',
+  shippingPhone: 'shippingPhone',
+  shippingAddress: 'shippingAddress',
+  shippingCity: 'shippingCity',
+  shippingState: 'shippingState',
+  shippingPincode: 'shippingPincode',
+  shippingGstNumber: 'shippingGstNumber',
+  addWarranty: 'addWarranty',
+  totalAmount: 'totalAmount',
+  notes: 'notes',
+  signatoryMode: 'signatoryMode',
+  signatoryName: 'signatoryName',
+  signatoryImagePath: 'signatoryImagePath',
+  isDeleted: 'isDeleted',
+  deletedAt: 'deletedAt',
+  createdByUserId: 'createdByUserId',
+  dispatchedAt: 'dispatchedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DeliveryChallanScalarFieldEnum = (typeof DeliveryChallanScalarFieldEnum)[keyof typeof DeliveryChallanScalarFieldEnum]
+
+
+export const DeliveryChallanLineItemScalarFieldEnum = {
+  id: 'id',
+  deliveryChallanId: 'deliveryChallanId',
+  sortOrder: 'sortOrder',
+  description: 'description',
+  sku: 'sku',
+  uom: 'uom',
+  hsnSac: 'hsnSac',
+  quantity: 'quantity',
+  unitPrice: 'unitPrice',
+  remark: 'remark',
+  remarkOther: 'remarkOther',
+  productId: 'productId'
+} as const
+
+export type DeliveryChallanLineItemScalarFieldEnum = (typeof DeliveryChallanLineItemScalarFieldEnum)[keyof typeof DeliveryChallanLineItemScalarFieldEnum]
+
+
+export const DeliveryChallanLineSerialScalarFieldEnum = {
+  id: 'id',
+  lineItemId: 'lineItemId',
+  inventorySerialId: 'inventorySerialId',
+  serialNumber: 'serialNumber'
+} as const
+
+export type DeliveryChallanLineSerialScalarFieldEnum = (typeof DeliveryChallanLineSerialScalarFieldEnum)[keyof typeof DeliveryChallanLineSerialScalarFieldEnum]
+
+
+export const DeliveryChallanSettingsScalarFieldEnum = {
+  id: 'id',
+  defaultRemark: 'defaultRemark',
+  defaultAddWarranty: 'defaultAddWarranty',
+  defaultUom: 'defaultUom',
+  defaultTransportMode: 'defaultTransportMode',
+  acknowledgmentText: 'acknowledgmentText',
+  defaultSignatoryName: 'defaultSignatoryName',
+  defaultSignatoryImagePath: 'defaultSignatoryImagePath',
+  letterheadPath: 'letterheadPath',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DeliveryChallanSettingsScalarFieldEnum = (typeof DeliveryChallanSettingsScalarFieldEnum)[keyof typeof DeliveryChallanSettingsScalarFieldEnum]
 
 
 export const LeaveRequestScalarFieldEnum = {

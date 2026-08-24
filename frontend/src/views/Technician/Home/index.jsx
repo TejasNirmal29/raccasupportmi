@@ -2,7 +2,7 @@ import React, { useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import AppLayout from "@layouts/index";
 import { HomePageShell } from "@layouts/HomePageShell";
-import { NAV_CONFIG } from "@components/NavigationConfig";
+import { NAV_CONFIG, isNavItemVisible } from "@components/NavigationConfig";
 import useModulePermission from "@hooks/useModulePermission";
 import { useGetMyAttendanceTodayQuery } from "@redux/api/attendanceApi";
 
@@ -17,13 +17,9 @@ export default function ManagerHome() {
   const onShift = todayRes?.data?.status === "ON_SHIFT";
 
   const visibleItems = useMemo(() => {
-    return config.items.filter((item) => {
-      if (item.key === "end-of-day" || item.alwaysShow) return true;
-      if (item.module && !can(item.module, item.moduleAction || "view")) {
-        return false;
-      }
-      return true;
-    });
+    return config.items.filter((item) =>
+      isNavItemVisible(item, { can, isSystemAdmin: false }),
+    );
   }, [config.items, can]);
 
   const handleLogout = useCallback(() => {

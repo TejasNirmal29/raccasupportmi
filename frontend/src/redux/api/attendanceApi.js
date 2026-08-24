@@ -55,6 +55,23 @@ export const attendanceApi = baseApi.injectEndpoints({
         "Attendance",
       ],
     }),
+
+    getAttendanceSettings: builder.query({
+      query: () => ({ url: "/attendance/settings", method: "GET" }),
+      providesTags: [{ type: "Attendance", id: "SETTINGS" }],
+    }),
+
+    updateAttendanceSettings: builder.mutation({
+      query: (body) => ({
+        url: "/attendance/settings",
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: [
+        { type: "Attendance", id: "SETTINGS" },
+        "Attendance",
+      ],
+    }),
   }),
 });
 
@@ -64,4 +81,6 @@ export const {
   useMorningClockInMutation,
   useVisitClockInMutation,
   useEveningClockOutMutation,
+  useGetAttendanceSettingsQuery,
+  useUpdateAttendanceSettingsMutation,
 } = attendanceApi;

@@ -8,15 +8,6 @@ import { lazyPage } from "@navigation/lazyPage";
 // Tab 1 — eager (visible on first render, no lazy penalty)
 import ProductCategoriesTab from "./tabs/ProductCategoriesTab";
 
-// Tabs 2–4 — lazy: each is its own file now, clean default export
-const IssueTypesTab = lazyPage(
-  () => import("./tabs/IssueTypesTab"),
-  "IssueTypesTab",
-);
-const JobTypesTab = lazyPage(
-  () => import("./tabs/JobTypesTab"),
-  "JobTypesTab",
-);
 const CustomerCategoriesTab = lazyPage(
   () => import("./tabs/CustomerCategoriesTab"),
   "CustomerCategoriesTab",
@@ -45,24 +36,6 @@ const TAB_ITEMS = [
     key: "productCategories",
     label: <span>Product Categories</span>,
     children: <ProductCategoriesTab />,
-  },
-  {
-    key: "issueTypes",
-    label: <span>Issue Types</span>,
-    children: (
-      <LazyTab>
-        <IssueTypesTab />
-      </LazyTab>
-    ),
-  },
-  {
-    key: "jobTypes",
-    label: <span>Job Types</span>,
-    children: (
-      <LazyTab>
-        <JobTypesTab />
-      </LazyTab>
-    ),
   },
   {
     key: "customerCategories",
@@ -110,7 +83,7 @@ export default function CatalogPage({ embedded = false }) {
     <AppLayout>
       <PageShell
         title="Categories"
-        subtitle="Manage product categories, issue types, job types, and customer categories"
+        subtitle="Manage product categories, customer categories, and customer types"
         backPath="/super-admin/home"
       >
         {body}

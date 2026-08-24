@@ -94,6 +94,8 @@ export default function StockOutModal({
   reorderLevel = null,
   hasProductCategory = false,
   fallbackQty = 0,
+  /** From product master — when true, stock out must select serial numbers */
+  requireSerialNumbers: requireSerialNumbersProp,
 }) {
   const notify = useNotifier();
   const [form] = Form.useForm();
@@ -103,15 +105,13 @@ export default function StockOutModal({
 
   const [serialSearch, setSerialSearch] = useState("");
   const [itemSearch, setItemSearch] = useState("");
-  const [modeReady, setModeReady] = useState(false);
   const [debouncedSearch] = useDebounce(serialSearch, 300);
   const [debouncedItemSearch] = useDebounce(itemSearch, 300);
 
   const watchedBranchId = Form.useWatch("branchId", form);
   const watchedSerialIds = Form.useWatch("serialIds", form) ?? EMPTY_SERIALS;
   const watchedQty = Form.useWatch("quantity", form);
-  const watchedPickedItemId = Form.useWatch("inventoryItemId", form);
-  const requireSerials = Form.useWatch("requireSerials", form) ?? true;
+  const watchedPickedItemId = Form.useWatch("productId", form);
   const linkCustomer = Form.useWatch("linkCustomer", form);
   const addWarranty = Form.useWatch("addWarranty", form);
 
@@ -120,13 +120,24 @@ export default function StockOutModal({
   const effectiveItemId = itemId || watchedPickedItemId || null;
   const qtyNum = Number(watchedQty) || 0;
 
+  const { data: stockRes, isFetching: stockLoading } = useGetInventoryItemQuery(
+    { id: effectiveItemId, branchId },
+    { skip: !open || !effectiveItemId || !branchId },
+  );
+
+  const itemMeta = stockRes?.data;
+  const requireSerials =
+    requireSerialNumbersProp != null
+      ? requireSerialNumbersProp !== false
+      : itemMeta?.requireSerialNumbers !== false;
+
   const { data: searchRes, isFetching: searching } =
     useSearchInventorySerialsQuery(
       {
         search: debouncedSearch || undefined,
         status: "IN_STOCK",
         branchId: branchId || undefined,
-        inventoryItemId: effectiveItemId || undefined,
+        productId: effectiveItemId || undefined,
         limit: 40,
       },
       { skip: !open || !requireSerials },
@@ -142,11 +153,6 @@ export default function StockOutModal({
       },
       { skip: !open || Boolean(itemId) || requireSerials },
     );
-
-  const { data: stockRes, isFetching: stockLoading } = useGetInventoryItemQuery(
-    { id: effectiveItemId, branchId },
-    { skip: !open || !effectiveItemId || !branchId },
-  );
 
   const { data: serialsRes, isFetching: serialsLoading } =
     useListInventorySerialsQuery(
@@ -191,7 +197,7 @@ export default function StockOutModal({
         : 0;
 
   const unserializedQty = Math.max(0, branchQty - inStockSerialCount);
-  const itemMeta = stockRes?.data;
+
   const resolvedName = itemName || itemMeta?.name || null;
   const resolvedUnit = itemUnit || itemMeta?.unit || null;
   const resolvedReorder =
@@ -214,7 +220,7 @@ export default function StockOutModal({
     return [...byId.values()]
       .filter((s) => s.status === "IN_STOCK")
       .filter((s) => !branchId || s.branchId === branchId)
-      .filter((s) => !effectiveItemId || s.inventoryItemId === effectiveItemId)
+      .filter((s) => !effectiveItemId || s.productId === effectiveItemId)
       .map((s) => ({
         value: s.id,
         label: `${s.serialNumber}${
@@ -263,10 +269,7 @@ export default function StockOutModal({
   );
 
   useEffect(() => {
-    if (!open) {
-      setModeReady(false);
-      return;
-    }
+    if (!open) return;
     form.setFieldsValue({
       branchId: selectedBranchId || createBranchId || branches[0]?.id,
       soldAt: dayjs(),
@@ -275,8 +278,7 @@ export default function StockOutModal({
       warrantyMonths: 12,
       serialIds: [],
       quantity: 1,
-      requireSerials: true,
-      inventoryItemId: itemId || undefined,
+      productId: itemId || undefined,
       customerId: undefined,
       reason: undefined,
       warrantyNotes: undefined,
@@ -286,29 +288,6 @@ export default function StockOutModal({
     // Reset only when the modal opens — not when branch lists get a new array identity.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
-
-  useEffect(() => {
-    if (!open || modeReady) return;
-    if (!effectiveItemId) {
-      setModeReady(true);
-      return;
-    }
-    if (!branchId) return;
-    if (stockLoading || serialsLoading) return;
-    form.setFieldsValue({
-      requireSerials: inStockSerialCount > 0,
-    });
-    setModeReady(true);
-  }, [
-    open,
-    effectiveItemId,
-    branchId,
-    stockLoading,
-    serialsLoading,
-    inStockSerialCount,
-    modeReady,
-    form,
-  ]);
 
   useEffect(() => {
     if (!watchedSerialIds.length) return;
@@ -361,7 +340,7 @@ export default function StockOutModal({
         "reason",
         "linkCustomer",
       ];
-      if (!itemId && !bySerial) fields.push("inventoryItemId");
+      if (!itemId && !bySerial) fields.push("productId");
       if (linkCustomer) {
         fields.push("customerId");
         if (bySerial) {
@@ -372,7 +351,7 @@ export default function StockOutModal({
       const withCustomer = Boolean(values.linkCustomer);
       const withWarranty =
         bySerial && withCustomer && Boolean(values.addWarranty);
-      const scopedItemId = itemId || values.inventoryItemId;
+      const scopedItemId = itemId || values.productId;
       const payload = {
         ...(scopedItemId ? { id: scopedItemId } : {}),
         mode: bySerial ? "SERIAL" : "QUANTITY",
@@ -475,20 +454,6 @@ export default function StockOutModal({
         />
       ) : null}
 
-      <Alert
-        type="info"
-        showIcon
-        style={{ marginBottom: 14 }}
-        message={
-          requireSerials ? "Serial numbers are required" : "Quantity-only out"
-        }
-        description={
-          requireSerials
-            ? "Select in-stock serial numbers. Quantity out equals the serial count."
-            : "Serial numbers are optional. Stock decreases by the quantity you enter (no serial rows are updated)."
-        }
-      />
-
       {mixedStock && !requireSerials ? (
         <Alert
           type="warning"
@@ -499,19 +464,6 @@ export default function StockOutModal({
       ) : null}
 
       <Form form={form} layout="vertical" preserve={false}>
-        <Form.Item
-          name="requireSerials"
-          label="Serial numbers required"
-          valuePropName="checked"
-          extra={
-            requireSerials
-              ? "Remove stock by selecting serial numbers."
-              : "Remove stock by entering a quantity. Use this when stock was added without serials."
-          }
-        >
-          <Switch checkedChildren="Yes" unCheckedChildren="No" />
-        </Form.Item>
-
         <Form.Item
           name="branchId"
           label={
@@ -534,7 +486,7 @@ export default function StockOutModal({
 
         {!itemId && !requireSerials ? (
           <Form.Item
-            name="inventoryItemId"
+            name="productId"
             label="Item"
             rules={[{ required: true, message: "Select an item" }]}
           >

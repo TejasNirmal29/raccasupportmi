@@ -7,6 +7,7 @@ import type {
   EveningClockOutDtoType,
   MorningClockInDtoType,
   MyAttendanceHistoryQueryDtoType,
+  UpdateAttendanceSettingsDtoType,
   VisitClockInDtoType,
 } from "./dto.mts";
 
@@ -50,6 +51,18 @@ class AttendanceController {
       (req as AuthRequest).user,
     );
     HttpResponse.ok(res, data, "Evening clock-out recorded");
+  };
+
+  getSettings = async (_req: Request, res: Response): Promise<void> => {
+    const data = await attendanceService.getOrCreateSettings();
+    HttpResponse.ok(res, data, "Attendance settings fetched");
+  };
+
+  updateSettings = async (req: Request, res: Response): Promise<void> => {
+    const data = await attendanceService.updateSettings(
+      req.body as UpdateAttendanceSettingsDtoType,
+    );
+    HttpResponse.ok(res, data, "Attendance settings saved");
   };
 }
 

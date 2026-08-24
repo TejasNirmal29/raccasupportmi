@@ -2,7 +2,7 @@
 import { baseApi } from "@redux/api/baseApi";
 
 // ─── Tag types to register on baseApi: ───────────────────────────────────────
-//   "ProductCategories" | "IssueTypes" | "JobTypes" | "CustomerCategories"
+//   "ProductCategories" | "CustomerCategories" | "CustomerTypes"
 
 export const catalogApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -46,95 +46,6 @@ export const catalogApi = baseApi.injectEndpoints({
     deleteProductCategory: builder.mutation({
       query: (id) => ({ url: `/productCategories/${id}`, method: "DELETE" }),
       invalidatesTags: ["ProductCategories"],
-    }),
-
-    // ══════════════════════════════════════════════════════════════════════════
-    // ISSUE TYPES   →  /issueTypes
-    // ══════════════════════════════════════════════════════════════════════════
-
-    listIssueTypes: builder.query({
-      query: (params) => ({ url: "/issueTypes", method: "GET", params }),
-      providesTags: ["IssueTypes"],
-    }),
-
-    // Dropdown scoped to a product category — pass { productCategoryId }
-    getIssueTypeOptions: builder.query({
-      query: (params) => ({
-        url: "/issueTypes/options",
-        method: "GET",
-        params,
-      }),
-      providesTags: ["IssueTypes"],
-    }),
-
-    getIssueType: builder.query({
-      query: (id) => `/issueTypes/${id}`,
-      transformResponse: (res) => res.data,
-      providesTags: (result, error, id) => [{ type: "IssueTypes", id }],
-    }),
-
-    createIssueType: builder.mutation({
-      query: (body) => ({ url: "/issueTypes", method: "POST", body }),
-      invalidatesTags: ["IssueTypes"],
-    }),
-
-    updateIssueType: builder.mutation({
-      query: ({ id, ...body }) => ({
-        url: `/issueTypes/${id}`,
-        method: "PATCH",
-        body,
-      }),
-      invalidatesTags: (result, error, { id }) => [
-        "IssueTypes",
-        { type: "IssueTypes", id },
-      ],
-    }),
-
-    deleteIssueType: builder.mutation({
-      query: (id) => ({ url: `/issueTypes/${id}`, method: "DELETE" }),
-      invalidatesTags: ["IssueTypes"],
-    }),
-
-    // ══════════════════════════════════════════════════════════════════════════
-    // JOB TYPES   →  /jobTypes
-    // ══════════════════════════════════════════════════════════════════════════
-
-    listJobTypes: builder.query({
-      query: (params) => ({ url: "/jobTypes", method: "GET", params }),
-      providesTags: ["JobTypes"],
-    }),
-
-    getJobTypeOptions: builder.query({
-      query: () => ({ url: "/jobTypes/options", method: "GET" }),
-      providesTags: ["JobTypes"],
-    }),
-
-    getJobType: builder.query({
-      query: (id) => `/jobTypes/${id}`,
-      transformResponse: (res) => res.data,
-      providesTags: (result, error, id) => [{ type: "JobTypes", id }],
-    }),
-
-    createJobType: builder.mutation({
-      query: (body) => ({ url: "/jobTypes", method: "POST", body }),
-      invalidatesTags: ["JobTypes"],
-    }),
-
-    updateJobType: builder.mutation({
-      query: ({ id, ...body }) => ({
-        url: `/jobTypes/${id}`,
-        method: "PATCH",
-        body,
-      }),
-      invalidatesTags: (result, error, { id }) => [
-        "JobTypes",
-        { type: "JobTypes", id },
-      ],
-    }),
-
-    deleteJobType: builder.mutation({
-      query: (id) => ({ url: `/jobTypes/${id}`, method: "DELETE" }),
-      invalidatesTags: ["JobTypes"],
     }),
 
     // ══════════════════════════════════════════════════════════════════════════
@@ -238,20 +149,6 @@ export const {
   useCreateProductCategoryMutation,
   useUpdateProductCategoryMutation,
   useDeleteProductCategoryMutation,
-  // Issue Types
-  useListIssueTypesQuery,
-  useGetIssueTypeOptionsQuery,
-  useGetIssueTypeQuery,
-  useCreateIssueTypeMutation,
-  useUpdateIssueTypeMutation,
-  useDeleteIssueTypeMutation,
-  // Job Types
-  useListJobTypesQuery,
-  useGetJobTypeOptionsQuery,
-  useGetJobTypeQuery,
-  useCreateJobTypeMutation,
-  useUpdateJobTypeMutation,
-  useDeleteJobTypeMutation,
   // Customer Categories
   useListCustomerCategoriesQuery,
   useGetCustomerCategoryOptionsQuery,

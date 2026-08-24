@@ -1,6 +1,6 @@
 // src/modules/catalog/routes.mts
 // ─────────────────────────────────────────────────────────────────────────────
-// Routes for: ProductCategory, IssueType, JobType, CustomerCategory
+// Routes for: ProductCategory, CustomerCategory, CustomerType
 // All routes require authentication. Write operations require SUPER_ADMIN.
 // Read / options routes are open to both SUPER_ADMIN and TECHNICIAN.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -15,8 +15,6 @@ import { validate } from "@/lib/validator.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
 import {
   productCategoryController,
-  issueTypeController,
-  jobTypeController,
   customerCategoryController,
   customerTypeController,
 } from "./controller.mts";
@@ -25,15 +23,6 @@ import {
   CreateProductCategoryDto,
   UpdateProductCategoryDto,
   ProductCategoryListQueryDto,
-  // IssueType
-  CreateIssueTypeDto,
-  UpdateIssueTypeDto,
-  IssueTypeListQueryDto,
-  IssueTypeOptionQueryDto,
-  // JobType
-  CreateJobTypeDto,
-  UpdateJobTypeDto,
-  JobTypeListQueryDto,
   // CustomerCategory
   CreateCustomerCategoryDto,
   UpdateCustomerCategoryDto,
@@ -105,128 +94,6 @@ productCategoryRouter.delete(
   requireSystemAdmin,
   validate(IdParamDto, "params"),
   asyncHandler(productCategoryController.delete),
-);
-
-// ══════════════════════════════════════════════════════════════════════════════
-// ISSUE TYPE ROUTER  →  mounted at /api/issue-types
-// ══════════════════════════════════════════════════════════════════════════════
-export const issueTypeRouter = Router();
-issueTypeRouter.use(authMiddleware);
-
-// ── Read (SUPER_ADMIN + TECHNICIAN) ──────────────────────────────────────────
-
-// GET /options?productCategoryId=xxx — dropdown scoped to a product category
-issueTypeRouter.get(
-  "/options",
-  requireRole("SUPER_ADMIN", "TECHNICIAN"),
-  validate(IssueTypeOptionQueryDto, "query"),
-  asyncHandler(issueTypeController.getOptions),
-);
-
-// GET / — paginated list with optional search + productCategoryId filter
-issueTypeRouter.get(
-  "/",
-  requireRole("SUPER_ADMIN", "TECHNICIAN"),
-  validate(IssueTypeListQueryDto, "query"),
-  asyncHandler(issueTypeController.getAll),
-);
-
-// GET /:id — single record detail
-issueTypeRouter.get(
-  "/:id",
-  requireRole("SUPER_ADMIN", "TECHNICIAN"),
-  validate(IdParamDto, "params"),
-  asyncHandler(issueTypeController.getById),
-);
-
-// ── Write (SUPER_ADMIN only) ──────────────────────────────────────────────────
-
-// POST / — create (productCategoryId required in body)
-issueTypeRouter.post(
-  "/",
-  requireRole("SUPER_ADMIN"),
-  requireModulePermission(AppModule.SETTINGS, "create"),
-  validate(CreateIssueTypeDto),
-  asyncHandler(issueTypeController.create),
-);
-
-// PATCH /:id — partial update (name, description, sortOrder)
-// Note: productCategoryId cannot be changed after creation
-issueTypeRouter.patch(
-  "/:id",
-  requireRole("SUPER_ADMIN"),
-  requireModulePermission(AppModule.SETTINGS, "edit"),
-  validate(IdParamDto, "params"),
-  validate(UpdateIssueTypeDto),
-  asyncHandler(issueTypeController.update),
-);
-
-// DELETE /:id — hard delete (blocked if tickets exist)
-issueTypeRouter.delete(
-  "/:id",
-  requireSystemAdmin,
-  validate(IdParamDto, "params"),
-  asyncHandler(issueTypeController.delete),
-);
-
-// ══════════════════════════════════════════════════════════════════════════════
-// JOB TYPE ROUTER  →  mounted at /api/job-types
-// ══════════════════════════════════════════════════════════════════════════════
-export const jobTypeRouter = Router();
-jobTypeRouter.use(authMiddleware);
-
-// ── Read (SUPER_ADMIN + TECHNICIAN) ──────────────────────────────────────────
-
-// GET /options — lightweight dropdown (mandatory on ticket form)
-jobTypeRouter.get(
-  "/options",
-  requireRole("SUPER_ADMIN", "TECHNICIAN"),
-  asyncHandler(jobTypeController.getOptions),
-);
-
-// GET / — paginated list with optional search
-jobTypeRouter.get(
-  "/",
-  requireRole("SUPER_ADMIN", "TECHNICIAN"),
-  validate(JobTypeListQueryDto, "query"),
-  asyncHandler(jobTypeController.getAll),
-);
-
-// GET /:id — single record detail
-jobTypeRouter.get(
-  "/:id",
-  requireRole("SUPER_ADMIN", "TECHNICIAN"),
-  validate(IdParamDto, "params"),
-  asyncHandler(jobTypeController.getById),
-);
-
-// ── Write (SUPER_ADMIN only) ──────────────────────────────────────────────────
-
-// POST / — create
-jobTypeRouter.post(
-  "/",
-  requireRole("SUPER_ADMIN"),
-  requireModulePermission(AppModule.SETTINGS, "create"),
-  validate(CreateJobTypeDto),
-  asyncHandler(jobTypeController.create),
-);
-
-// PATCH /:id — partial update (name, sortOrder)
-jobTypeRouter.patch(
-  "/:id",
-  requireRole("SUPER_ADMIN"),
-  requireModulePermission(AppModule.SETTINGS, "edit"),
-  validate(IdParamDto, "params"),
-  validate(UpdateJobTypeDto),
-  asyncHandler(jobTypeController.update),
-);
-
-// DELETE /:id — hard delete (blocked if tickets exist; jobTypeId is mandatory on tickets)
-jobTypeRouter.delete(
-  "/:id",
-  requireSystemAdmin,
-  validate(IdParamDto, "params"),
-  asyncHandler(jobTypeController.delete),
 );
 
 // ══════════════════════════════════════════════════════════════════════════════

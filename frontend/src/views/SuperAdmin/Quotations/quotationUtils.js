@@ -189,7 +189,9 @@ export function estimateIsInterState(
 export const LINE_ITEM_LIMITS = {
   sku: 50,
   uom: 20,
-  hsnSac: 80,
+  hsnSac: 50,
+  /** Unified SKU / HSN blank — capped by `sku` API max when dual-written. */
+  skuHsn: 50,
   product: 200,
   description: 10000,
   warrantyNotes: 500,
@@ -235,6 +237,85 @@ export const QUOTE_NOTE_SAMPLE = `Terms of Sale
 (4) Payment terms are as agreed between the parties.
 (5) Warranty and support are as per manufacturer / supplier policy.
 (6) Title and risk pass to the buyer upon delivery to the agreed ship-to address.`;
+
+export const TERMS_CATEGORY_OPTIONS = [
+  { value: "GENERAL", label: "General" },
+  { value: "IT", label: "IT" },
+  { value: "ELV", label: "ELV" },
+  { value: "NETWORKING", label: "Networking" },
+  { value: "SOFTWARE", label: "Software" },
+];
+
+export const TERMS_PRESET_KEYS = ["IT", "ELV", "NETWORKING", "SOFTWARE"];
+
+export const DEFAULT_TERMS_PRESETS = {
+  IT: `Terms of Sale — IT
+
+(1) Pricing is valid until the expiry date shown on this quote unless otherwise stated.
+(2) GST is applicable as per government regulations.
+(3) Hardware delivery is subject to stock availability and lead times confirmed at order.
+(4) Payment terms are as agreed between the parties.
+(5) Manufacturer warranty applies unless a separate AMC / support agreement is signed.
+(6) Configuration, licensing, and activation credentials (if any) will be shared after payment clearance.
+(7) Title and risk pass to the buyer upon delivery to the agreed ship-to address.`,
+  ELV: `Terms of Sale — ELV
+
+(1) Pricing is valid until the expiry date shown on this quote unless otherwise stated.
+(2) GST is applicable as per government regulations.
+(3) Site readiness (power, civil works, access, and mounting surfaces) is the customer's responsibility unless included in scope.
+(4) Cabling routes and device locations are subject to joint site survey confirmation.
+(5) Payment terms are as agreed between the parties.
+(6) Warranty covers supplied equipment as per manufacturer policy; installation workmanship warranty as stated in the quote.
+(7) Extra materials, rework due to site changes, or out-of-scope civil work will be charged separately.`,
+  NETWORKING: `Terms of Sale — Networking
+
+(1) Pricing is valid until the expiry date shown on this quote unless otherwise stated.
+(2) GST is applicable as per government regulations.
+(3) Network design assumptions are based on information provided; changes may revise BOM and price.
+(4) Structured cabling / rack / UPS readiness (if not in scope) must be available before installation.
+(5) Payment terms are as agreed between the parties.
+(6) Active equipment warranty is as per OEM; configuration backup remains the customer's responsibility after handover.
+(7) Throughput and coverage depend on site conditions, interference, and licensed spectrum where applicable.`,
+  SOFTWARE: `Terms of Sale — Software
+
+(1) Pricing is valid until the expiry date shown on this quote unless otherwise stated.
+(2) GST is applicable as per government regulations.
+(3) License counts, modules, and subscription terms are as listed in this quote.
+(4) Payment terms are as agreed between the parties; licenses are activated after payment clearance.
+(5) Support / AMC (if included) applies only for the stated period and scope.
+(6) Customer must provide required access, environments, and stakeholder availability for implementation.
+(7) Unauthorized copying, redistribution, or use beyond licensed seats is prohibited.`,
+};
+
+export function normalizeTermsPresets(stored) {
+  const base = { ...DEFAULT_TERMS_PRESETS };
+  if (!stored || typeof stored !== "object") return base;
+  for (const key of TERMS_PRESET_KEYS) {
+    const value = stored[key];
+    if (typeof value === "string" && value.trim()) {
+      base[key] = value.trim();
+    }
+  }
+  return base;
+}
+
+/** Resolve terms body for a category from settings. */
+export function resolveTermsForCategory(category, settings) {
+  const key = category || "GENERAL";
+  const presets = normalizeTermsPresets(settings?.termsPresets);
+  if (key === "GENERAL") {
+    return (settings?.defaultTerms?.trim() || QUOTE_NOTE_SAMPLE).trim();
+  }
+  return (presets[key]?.trim() || settings?.defaultTerms?.trim() || "").trim();
+}
+
+export function termsCategoryLabel(category) {
+  return (
+    TERMS_CATEGORY_OPTIONS.find((o) => o.value === category)?.label ||
+    category ||
+    "General"
+  );
+}
 
 export function isHtmlContent(text = "") {
   return /<[a-z][\s\S]*>/i.test(String(text));
@@ -432,11 +513,12 @@ export function bankAccountsPayload(accounts) {
     .filter((a) => Object.values(a).some((v) => typeof v === "string" && v.length > 0));
 }
 
-/** Admin create defaults from logged-in profile (designation optional). */
-export function buildFromSignOffDefaults(user) {
+/** Create defaults from logged-in profile. Technicians get designation "Technician" when unset. */
+export function buildFromSignOffDefaults(user, { isTechnician = false } = {}) {
   return {
     fromName: user?.name?.trim() || "",
-    fromTitle: user?.designation?.trim() || "",
+    fromTitle:
+      user?.designation?.trim() || (isTechnician ? "Technician" : ""),
     fromPhone: user?.phone?.trim() || "",
     fromEmail: user?.email?.trim() || "",
   };

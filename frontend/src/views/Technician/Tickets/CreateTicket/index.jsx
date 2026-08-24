@@ -32,8 +32,6 @@ import { useCreateTicketMutation } from "@redux/api/ticketApi";
 import { useLazyLookupWarrantyQuery } from "@redux/api/warrantyApi";
 import {
   useGetProductCategoryOptionsQuery,
-  useGetIssueTypeOptionsQuery,
-  useGetJobTypeOptionsQuery,
 } from "@redux/api/serviceApi";
 import Helpers from "@helpers/common";
 import { useDebounce } from "use-debounce";
@@ -239,19 +237,12 @@ export default function TechnicianCreateTicket() {
 
   // State hooks (all together, no duplicates)
   const [selectedCustomer, setSelectedCustomer] = useState(null);
-  const [selectedCategoryId, setSelectedCategoryId] = useState(null);
   const [isOtherCategory, setIsOtherCategory] = useState(false);
-  const [isOtherJobType, setIsOtherJobType] = useState(false);
   const [serial, setSerial] = useState("");
   const [debouncedSerial] = useDebounce(serial, 600);
   const [warrantyResult, setWarrantyResult] = useState(null);
   // ── API ──────────────────────────────────────────────────────────────────────
   const { data: categoryRes } = useGetProductCategoryOptionsQuery();
-  const { data: jobTypeRes } = useGetJobTypeOptionsQuery();
-  const { data: issueTypeRes } = useGetIssueTypeOptionsQuery(
-    { productCategoryId: selectedCategoryId },
-    { skip: !selectedCategoryId },
-  );
 
   const [createTicket, { isLoading: isSubmitting }] = useCreateTicketMutation();
   const [lookupWarranty, { isFetching: isLookingUp }] =
@@ -290,35 +281,10 @@ export default function TechnicianCreateTicket() {
       })),
     [categoryRes],
   );
-  const issueTypeOptions = useMemo(
-    () =>
-      (issueTypeRes?.data ?? []).map((i) => ({
-        label: i.name,
-        value: i.id,
-        isOther: i.isOther,
-      })),
-    [issueTypeRes],
-  );
-  const jobTypeOptions = useMemo(
-    () =>
-      (jobTypeRes?.data ?? []).map((j) => ({
-        label: j.name,
-        value: j.id,
-        isOther: j.isOther,
-      })),
-    [jobTypeRes],
-  );
-  // Handler for job type change (for Other Job Type field)
-  const handleJobTypeChange = (_, opt) => {
-    setIsOtherJobType(!!opt?.isOther);
-    form.setFieldValue("otherJobType", undefined);
-  };
 
-  const handleCategoryChange = (val, opt) => {
-    setSelectedCategoryId(val);
+  const handleCategoryChange = (_, opt) => {
     setIsOtherCategory(!!opt?.isOther);
     form.setFieldsValue({
-      issueTypeId: undefined,
       otherProduct: undefined,
     });
   };
@@ -338,10 +304,7 @@ export default function TechnicianCreateTicket() {
       await createTicket({
         customerId: values.customerId,
         productCategoryId: values.productCategoryId,
-        jobTypeId: values.jobTypeId,
-        issueTypeId: values.issueTypeId || undefined,
         otherProduct: values.otherProduct || undefined,
-        otherJobType: values.otherJobType || undefined,
         serialNumber: values.serialNumber || undefined,
         issueBrief: values.issueBrief,
         description: values.description || undefined,
@@ -438,32 +401,6 @@ export default function TechnicianCreateTicket() {
                 </Col>
               )}
 
-              {/* Issue Type */}
-              <Col xs={24} md={12}>
-                <Form.Item
-                  name="issueTypeId"
-                  label="Issue Type"
-                  rules={[
-                    {
-                      required: !isOtherCategory, // Required if not Other Category
-                      message: "Required unless 'Other' category selected",
-                    },
-                  ]}
-                >
-                  <Select
-                    size="large"
-                    allowClear
-                    placeholder={
-                      selectedCategoryId
-                        ? "Select issue type"
-                        : "Select category first"
-                    }
-                    options={issueTypeOptions}
-                    disabled={!selectedCategoryId}
-                  />
-                </Form.Item>
-              </Col>
-
               <Col span={24}>
                 <Form.Item
                   name="issueBrief"
@@ -526,37 +463,6 @@ export default function TechnicianCreateTicket() {
                   notFound={warrantyResult === "NOT_FOUND"}
                 />
               </Col>
-
-              <Col xs={24} md={12}>
-                <Form.Item
-                  name="jobTypeId"
-                  label="Job Type"
-                  rules={[{ required: true, message: "Required" }]}
-                >
-                  <Select
-                    size="large"
-                    placeholder="Select job type"
-                    options={jobTypeOptions}
-                    onChange={handleJobTypeChange}
-                  />
-                </Form.Item>
-              </Col>
-              {/* Other Job Type — shown only when jobType isOther */}
-              {isOtherJobType && (
-                <Col xs={24} md={12}>
-                  <Form.Item
-                    name="otherJobType"
-                    label="Specify Job Type"
-                    rules={[{ required: true, message: "Required" }]}
-                  >
-                    <Input
-                      size="large"
-                      placeholder="Describe the job type..."
-                      style={{ borderRadius: 8 }}
-                    />
-                  </Form.Item>
-                </Col>
-              )}
             </Row>
 
             <HR />

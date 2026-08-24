@@ -50,11 +50,11 @@ import {
   formatQuotationCurrency,
   toQuotationDatePayload,
   formatQuotationDate,
+  resolveTermsForCategory,
   QUOTATION_DATE_FORMAT,
   buildFromSignOffDefaults,
   isQuotationEditable,
   hasPendingQuotationApproval,
-  combinedHsnSku,
 } from "../quotationUtils";
 import { getGstStateName } from "../gstStateCodes";
 import { QuotationModuleShell, Q } from "../design";
@@ -70,6 +70,7 @@ import QuotationEditHeader from "./QuotationEditHeader";
 import PricingSummary from "./PricingSummary";
 import ReviewStep from "./ReviewStep";
 import { FormActionBar } from "./formUi";
+import { lineSkuHsnBlank } from "@views/SuperAdmin/Inventory/productUtils";
 
 dayjs.extend(customParseFormat);
 const { Text } = Typography;
@@ -111,7 +112,8 @@ function isFilledLineItem(item) {
   return Boolean(
     item?.description?.trim() &&
       item.quantity != null &&
-      item.unitPrice != null,
+      item.unitPrice != null &&
+      (item.hsnSac?.trim() || item.sku?.trim()),
   );
 }
 
@@ -119,14 +121,15 @@ function mapLineItemsPayload(values, gstEnabled = true) {
   return (values.lineItems ?? [])
     .filter(isFilledLineItem)
     .map((item, index) => {
-      const skuHsn = item.hsnSac?.trim() || null;
+      const code = lineSkuHsnBlank(item) || null;
       return {
         sortOrder: index,
         lineType: "PRODUCT",
+        productId: item.productId || null,
         description: item.description.trim(),
-        sku: null,
+        sku: code,
         uom: storedUomOrNull(item.uom),
-        hsnSac: skuHsn,
+        hsnSac: code,
         quantity: item.quantity,
         unitPrice: item.unitPrice,
         discountPercent: item.discountPercent ?? 0,
@@ -140,7 +143,7 @@ function mapLineItemsPayload(values, gstEnabled = true) {
 
 function buildQuotationPayload(
   values,
-  { isEdit, noteOverrideOpen, includeLineItems, gstEnabled = true },
+  { isEdit, includeLineItems, gstEnabled = true },
 ) {
   const payload = {
     customerId: values.customerId,
@@ -148,11 +151,8 @@ function buildQuotationPayload(
     issueDate: toQuotationDatePayload(values.issueDate),
     validUntil: toQuotationDatePayload(values.validUntil),
     placeOfSupply: values.billingState?.trim() || null,
-    terms: noteOverrideOpen
-      ? values.terms?.trim()
-        ? values.terms.trim()
-        : null
-      : null,
+    terms: values.terms?.trim() || null,
+    termsCategory: values.termsCategory || "GENERAL",
     notes: values.notes?.trim() || null,
     fromName: values.fromName?.trim() || null,
     fromTitle: values.fromTitle?.trim() || null,
@@ -244,7 +244,6 @@ export default function QuotationForm() {
   const canSaveUnlocked = canSave && !quoteLocked;
   const { data: settingsRes } = useGetQuotationSettingsQuery();
   const settings = settingsRes?.data;
-  const settingsNote = settings?.defaultTerms?.trim() || null;
   const defaultValidityDays = Number(settings?.defaultValidityDays) || 7;
   const defaultUom = settings?.defaultUom?.trim() || DEFAULT_UOM;
   const defaultWarrantyMonths = parseDefaultWarrantyMonths(settings);
@@ -261,7 +260,6 @@ export default function QuotationForm() {
         ? 18
         : 0;
 
-  const [noteOverrideOpen, setNoteOverrideOpen] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [createQuotation, { isLoading: creating }] = useCreateQuotationMutation();
   const [updateQuotation, { isLoading: updating }] = useUpdateQuotationMutation();
@@ -286,8 +284,10 @@ export default function QuotationForm() {
     [lineItems, isInterState, gstEnabled],
   );
 
-  const applyAdminFromDefaults = () => {
-    form.setFieldsValue(buildFromSignOffDefaults(user));
+  const applyFromProfileDefaults = () => {
+    form.setFieldsValue(
+      buildFromSignOffDefaults(user, { isTechnician }),
+    );
   };
 
   useEffect(() => {
@@ -298,18 +298,17 @@ export default function QuotationForm() {
     if (!quotation) return;
     if (hydratedIdRef.current === quotation.id) return;
     hydratedIdRef.current = quotation.id;
-    const hasCustomNote = Boolean(quotation.terms?.trim());
-    setNoteOverrideOpen(hasCustomNote);
     setSelectedCustomer(quotation.customer ?? null);
     const mappedLines =
       quotation.lineItems?.length > 0
         ? quotation.lineItems.map((item) => {
             return {
               lineType: "PRODUCT",
+              productId: item.productId ?? null,
               description: item.description ?? "",
-              sku: "",
+              sku: item.sku ?? "",
               uom: item.uom ?? defaultUom,
-              hsnSac: combinedHsnSku(item),
+              hsnSac: lineSkuHsnBlank(item),
               quantity: Number(item.quantity),
               unitPrice: Number(item.unitPrice),
               discountPercent: Number(item.discountPercent),
@@ -322,6 +321,11 @@ export default function QuotationForm() {
           })
         : [{ ...EMPTY_LINE_ITEM, uom: defaultUom, gstRate: defaultGstRate }];
 
+    const termsCategory = quotation.termsCategory || "GENERAL";
+    const termsText =
+      quotation.terms?.trim() ||
+      resolveTermsForCategory(termsCategory, settings);
+
     form.setFieldsValue({
       customerId: quotation.customerId,
       status: quotation.status,
@@ -333,7 +337,8 @@ export default function QuotationForm() {
         formatQuotationDate(quotation.validUntil),
         QUOTATION_DATE_FORMAT,
       ),
-      terms: hasCustomNote ? quotation.terms : undefined,
+      termsCategory,
+      terms: termsText,
       notes: quotation.notes,
       fromName: quotation.fromName ?? "",
       fromTitle: quotation.fromTitle ?? "",
@@ -342,7 +347,19 @@ export default function QuotationForm() {
       ...quotationToAddressFormValues(quotation),
       lineItems: mappedLines,
     });
-  }, [quotation, form, defaultUom]);
+  }, [quotation, form, defaultUom, defaultGstRate, settings]);
+
+  useEffect(() => {
+    if (isEdit || !settings) return;
+    const currentTerms = form.getFieldValue("terms");
+    const currentCategory = form.getFieldValue("termsCategory");
+    if (currentTerms?.trim()) return;
+    const category = currentCategory || "GENERAL";
+    form.setFieldsValue({
+      termsCategory: category,
+      terms: resolveTermsForCategory(category, settings),
+    });
+  }, [isEdit, settings, form]);
 
   useEffect(() => {
     if (!selectedCustomer?.id) return;
@@ -381,8 +398,8 @@ export default function QuotationForm() {
       patch.lineItems = nextItems;
     }
 
-    if (!isTechnician && !fromAutofillDone.current) {
-      Object.assign(patch, buildFromSignOffDefaults(user));
+    if (!fromAutofillDone.current) {
+      Object.assign(patch, buildFromSignOffDefaults(user, { isTechnician }));
       fromAutofillDone.current = true;
     }
 
@@ -483,8 +500,8 @@ export default function QuotationForm() {
           notify("error", {
             message: "Add at least one product",
             description: gstEnabled
-              ? "Complete description, quantity, price, and GST."
-              : "Complete description, quantity, and price.",
+              ? "Complete description, SKU / HSN, quantity, price, and GST."
+              : "Complete description, SKU / HSN, quantity, and price.",
           });
           if (currentStep !== 1) setWizardStep(1);
           return;
@@ -497,7 +514,6 @@ export default function QuotationForm() {
       const includeLineItems = isEdit || step >= 1 || finish;
       const payload = buildQuotationPayload(values, {
         isEdit,
-        noteOverrideOpen,
         includeLineItems,
         gstEnabled,
       });
@@ -732,6 +748,8 @@ export default function QuotationForm() {
               issueDate: dayjs(),
               validUntil: dayjs().add(defaultValidityDays, "day"),
               shippingSameAsBilling: true,
+              termsCategory: "GENERAL",
+              terms: "",
               lineItems: [{ ...EMPTY_LINE_ITEM, uom: DEFAULT_UOM, gstRate: defaultGstRate }],
               fromName: "",
               fromTitle: "",
@@ -875,12 +893,7 @@ export default function QuotationForm() {
                 title="Subject & terms"
                 icon={<ProfileOutlined style={{ color: Q.brand }} />}
               >
-                <QuotationTermsSection
-                  form={form}
-                  settingsNote={settingsNote}
-                  noteOverrideOpen={noteOverrideOpen}
-                  setNoteOverrideOpen={setNoteOverrideOpen}
-                />
+                <QuotationTermsSection form={form} settings={settings} />
               </FormSection>
 
               <FormSection
@@ -889,8 +902,8 @@ export default function QuotationForm() {
               >
                 <QuotationFromSection
                   required={fromRequired}
-                  showAutofill={!isTechnician}
-                  onAutofill={applyAdminFromDefaults}
+                  showAutofill
+                  onAutofill={applyFromProfileDefaults}
                   companyName={companyName}
                 />
               </FormSection>
@@ -939,7 +952,7 @@ export default function QuotationForm() {
                   : undefined
               }
               tertiaryLabel={
-                showSendEnquiryAction ? "Send & create Purchase Inquiry" : undefined
+                showSendEnquiryAction ? "Send & create Purchase Enquiry" : undefined
               }
               loading={saving}
               disabled={!canSaveUnlocked}

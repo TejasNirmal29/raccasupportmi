@@ -246,6 +246,12 @@ enum AuditAction {
   LEAVE_REJECTED
   LEAVE_CANCELLED
   PURCHASE_ORDER_RECEIVED
+  DELIVERY_CHALLAN_CREATED
+  DELIVERY_CHALLAN_UPDATED
+  DELIVERY_CHALLAN_DELETED
+  DELIVERY_CHALLAN_DISPATCHED
+  DELIVERY_CHALLAN_CANCELLED
+  DELIVERY_CHALLAN_SETTINGS_UPDATED
 }
 
 enum HrFormKind {
@@ -284,6 +290,7 @@ enum AppModule {
   PURCHASE_ENQUIRY
   PURCHASE_ORDERS
   CUSTOMER_POS
+  DELIVERY_CHALLANS
   INVENTORY
   EXPENSES
   ATTENDANCE
@@ -312,6 +319,25 @@ enum CustomerPoStatus {
   RECEIVED
   LINKED
   ARCHIVED
+}
+
+enum DeliveryChallanStatus {
+  DRAFT
+  DISPATCHED
+  CANCELLED
+}
+
+enum DeliveryChallanRemark {
+  REGULAR_SALES
+  DEMO
+  RETURN
+  REPLACEMENT
+  OTHERS
+}
+
+enum DeliveryChallanSignatoryMode {
+  EMPTY
+  IMAGE
 }
 
 enum LeaveStatus {
@@ -488,6 +514,7 @@ model User {
   leaveApprovals        LeaveRequest[]  @relation("LeaveApprovedByUser")
   createdEnquiries      PurchaseEnquiry[] @relation("EnquiryCreatedByUser")
   createdCustomerPos    CustomerPurchaseOrder[] @relation("CustomerPoCreatedByUser")
+  createdDeliveryChallans DeliveryChallan[] @relation("DeliveryChallanCreatedByUser")
   permissionOverrides   ActorPermissionOverride[]
   hrFormReviews         HrFormSubmission[] @relation("HrFormReviewedBy")
   hrFormAttachments     HrFormAttachment[] @relation("HrFormAttachmentUploadedBy")
@@ -670,6 +697,7 @@ model Branch {
   purchaseOrders         PurchaseOrder[]
   purchaseEnquiries      PurchaseEnquiry[]
   customerPurchaseOrders CustomerPurchaseOrder[]
+  deliveryChallans       DeliveryChallan[]
   leaveRequests          LeaveRequest[]
 
   @@index([isActive])
@@ -742,6 +770,18 @@ model ClockLog {
   @@index([technicianId, isOpen])
   @@index([branchId, date])
   @@map("clock_logs")
+}
+
+/// Company-wide attendance policy (singleton id = "default").
+model AttendanceSettings {
+  id                   String   @id @default("default")
+  autoClockOutEnabled  Boolean  @default(true)
+  /// Wall-clock time in Asia/Kolkata, HH:mm (e.g. "18:00")
+  autoClockOutTime     String   @default("18:00")
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@map("attendance_settings")
 }
 
 // ─── Customer Type ────────────────────────────────────────────────────────────
@@ -828,6 +868,7 @@ model Customer {
   quotations  Quotation[]
   inventorySerials InventoryItemSerial[]
   customerPurchaseOrders CustomerPurchaseOrder[]
+  deliveryChallans       DeliveryChallan[]
 
   @@index([isActive, companyName])
   @@index([pocPhone])
@@ -858,61 +899,11 @@ model ProductCategory {
   sortOrder Int     @default(0)
 
   tickets    Ticket[]
-  issueTypes IssueType[]
   warranties Warranty[]
   customers  Customer[] // back-relation for M2M with Customer; Prisma manages the join table
-  inventoryItems InventoryItem[]
+  products Product[]
 
   @@map("product_categories")
-}
-
-// ─── Issue Type ───────────────────────────────────────────────────────────────
-// Specific problem types under a ProductCategory
-// e.g. ProductCategory "Air Conditioner" → IssueTypes: "Not Cooling", "Leaking", "Noisy"
-//
-// isDefault = pre-selected for its category on New Ticket form
-// isOther   = catch-all; drives otherIssue field on Ticket
-// sortOrder = controls display order in dropdowns
-//
-// Hard delete only — no isActive flag
-// Cascades when its parent ProductCategory is deleted
-// Name is unique per ProductCategory (not globally unique)
-model IssueType {
-  id                String          @id @default(cuid())
-  name              String
-  isDefault         Boolean         @default(false)
-  isOther           Boolean         @default(false)
-  sortOrder         Int             @default(0)
-  productCategory   ProductCategory @relation(fields: [productCategoryId], references: [id], onDelete: Cascade)
-  productCategoryId String
-
-  tickets Ticket[]
-
-  @@unique([name, productCategoryId]) // same name can exist under different categories
-  @@index([productCategoryId])
-  @@map("issue_types")
-}
-
-// ─── Job Type ─────────────────────────────────────────────────────────────────
-// What kind of work is being done on the ticket
-// e.g. "Installation", "Repair", "Preventive Maintenance", "Other"
-//
-// isDefault = pre-selected on New Ticket form
-// isOther   = marks the catch-all; when true, Ticket.otherJobType must be filled by app
-// sortOrder = controls display order in dropdowns
-//
-// Hard delete only — no isActive flag
-// MANDATORY on every ticket — jobTypeId on Ticket is non-nullable with no default
-// Cannot be deleted while tickets reference it (Restrict)
-model JobType {
-  id        String   @id @default(cuid())
-  name      String   @unique
-  isDefault Boolean  @default(false)
-  isOther   Boolean  @default(false) // when true, Ticket.otherJobType must be provided
-  sortOrder Int      @default(0)
-  tickets   Ticket[]
-
-  @@map("job_types")
 }
 
 // ─── Warranty ─────────────────────────────────────────────────────────────────
@@ -963,6 +954,9 @@ model Warranty {
   inventorySerialId String?              @unique
   inventorySerial   InventoryItemSerial? @relation(fields: [inventorySerialId], references: [id], onDelete: SetNull)
 
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -971,6 +965,7 @@ model Warranty {
   @@unique([customerId, serialNumber]) // same serial number can't have two warranties per customer
   @@index([customerId])
   @@index([productCategoryId])
+  @@index([productId])
   @@index([serialNumber])
   @@index([status])
   @@index([expiresAt])
@@ -982,7 +977,6 @@ model Warranty {
 // ─── Ticket ───────────────────────────────────────────────────────────────────
 // Core entity — represents a customer support request / field service job
 //
-// jobTypeId is MANDATORY — non-nullable, no default — must be supplied on creation
 // customer and productCategory use Restrict — ticket history must never be orphaned
 // All optional actor/lookup FKs use SetNull so hard deletes don't break ticket records
 //
@@ -1012,14 +1006,6 @@ model Ticket {
   productCategory   ProductCategory @relation(fields: [productCategoryId], references: [id], onDelete: Restrict)
   productCategoryId String
   otherProduct      String? // filled when productCategory.isOther = true
-
-  issueType   IssueType? @relation(fields: [issueTypeId], references: [id], onDelete: SetNull)
-  issueTypeId String? // optional; goes null if issue type is deleted
-
-  // MANDATORY — every ticket must have a job type; cannot be null
-  jobType      JobType @relation(fields: [jobTypeId], references: [id], onDelete: Restrict)
-  jobTypeId    String
-  otherJobType String? // required at app layer when jobType.isOther = true
 
   // Warranty linking fields
   serialNumber       String? // product serial number entered on the ticket
@@ -1068,8 +1054,6 @@ model Ticket {
 
   @@index([closedAt])
   @@index([source])
-  @@index([issueTypeId])
-  @@index([jobTypeId])
   @@index([warrantyId])
   @@index([serialNumber])
   @@index([warrantyLinkStatus])
@@ -1253,8 +1237,10 @@ model ExpenseReport {
   category      ExpenseCategory
   otherCategory String?
   spentAt       DateTime        @db.Date
-  amount        Decimal         @db.Decimal(10, 2)
-  description   String?
+  amount          Decimal  @db.Decimal(10, 2)
+  /// Amount approved at final-approve (defaults to claimed `amount` when omitted)
+  approvedAmount  Decimal? @db.Decimal(10, 2)
+  description     String?
 
   // Logistics-only Fields
   customerName String?
@@ -1482,6 +1468,8 @@ model Quotation {
   shippingGstNumber     String?
 
   terms String?
+  /// Preset key used to seed terms: GENERAL | IT | ELV | NETWORKING | SOFTWARE
+  termsCategory String?
   notes String?
 
   /// Closing "From" sign-off snapshot (frozen on create/update)
@@ -1562,10 +1550,14 @@ model QuotationLineItem {
   warrantyMonths   Int?
   warrantyNotes    String?
 
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([quotationId, sortOrder])
+  @@index([productId])
   @@map("quotation_line_items")
 }
 
@@ -1593,7 +1585,7 @@ model QuotationSettings {
 
   defaultTerms         String?
   defaultUom           String? @default("No.")
-  defaultValidityDays  Int     @default(30)
+  defaultValidityDays  Int     @default(7)
   defaultWarranty      String?
   defaultDelivery      String?
   introText            String?
@@ -1618,6 +1610,9 @@ model QuotationSettings {
 
   pdfTemplate   Json?
   excelTemplate Json?
+
+  /// Category term templates: { IT, ELV, NETWORKING, SOFTWARE }
+  termsPresets Json?
 
   defaultGstRate Decimal? @db.Decimal(5, 2)
   gstEnabled     Boolean  @default(true)
@@ -1700,51 +1695,67 @@ model QuotationApproval {
   @@map("quotation_approvals")
 }
 
-// ─── Inventory ────────────────────────────────────────────────────────────────
-model InventoryItem {
+// ─── Product (catalog master) + Inventory (stock) ─────────────────────────────
+// Product holds catalog + stock-policy fields. Branch qty, serials, and the
+// movement ledger hang off Product via productId.
+model Product {
   id                String   @id @default(cuid())
-  sku               String
+  sku               String?
   name              String
   description       String?
+  hsnSac            String?
   unit              String?
   unitPrice         Decimal? @db.Decimal(12, 2)
+  purchasePrice     Decimal? @db.Decimal(12, 2)
+  defaultGstRate    Decimal? @db.Decimal(5, 2)
+  defaultWarrantyMonths Int?
   reorderLevel      Decimal? @db.Decimal(12, 2)
   productCategoryId String?
   productCategory   ProductCategory? @relation(fields: [productCategoryId], references: [id], onDelete: SetNull)
-  isActive          Boolean  @default(true)
+  trackInventory        Boolean  @default(false)
+  /** When true (default), stock in/out must use serial numbers. When false, quantity-only. */
+  requireSerialNumbers  Boolean  @default(true)
+  isActive              Boolean  @default(true)
   deletedAt         DateTime?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
-  serials      InventoryItemSerial[]
-  branchStocks InventoryBranchStock[]
-  movements    InventoryMovement[]
+  serials              InventoryItemSerial[]
+  branchStocks         InventoryBranchStock[]
+  movements            InventoryMovement[]
+  quotationLineItems   QuotationLineItem[]
+  purchaseEnquiryLines PurchaseEnquiryLineItem[]
+  purchaseOrderLines   PurchaseOrderLineItem[]
+  deliveryChallanLines DeliveryChallanLineItem[]
+  warranties           Warranty[]
 
   @@index([sku])
+  @@index([hsnSac])
+  @@index([isActive, deletedAt, name])
   @@index([isActive, name])
   @@index([deletedAt])
   @@index([productCategoryId])
-  @@map("inventory_items")
+  @@map("products")
 }
 
 model InventoryBranchStock {
-  id              String        @id @default(cuid())
-  inventoryItemId String
-  inventoryItem   InventoryItem @relation(fields: [inventoryItemId], references: [id], onDelete: Cascade)
-  branchId        String
-  branch          Branch        @relation(fields: [branchId], references: [id], onDelete: Cascade)
-  quantity        Decimal       @default(0) @db.Decimal(12, 2)
-  updatedAt       DateTime      @updatedAt
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  branchId  String
+  branch    Branch  @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  quantity  Decimal @default(0) @db.Decimal(12, 2)
+  updatedAt DateTime @updatedAt
 
-  @@unique([inventoryItemId, branchId])
+  @@unique([productId, branchId])
   @@index([branchId])
   @@map("inventory_branch_stocks")
 }
 
 model InventoryMovement {
   id              String                @id @default(cuid())
-  inventoryItemId String
-  inventoryItem   InventoryItem         @relation(fields: [inventoryItemId], references: [id], onDelete: Cascade)
+  productId       String
+  product         Product               @relation(fields: [productId], references: [id], onDelete: Cascade)
   branchId        String
   branch          Branch                @relation(fields: [branchId], references: [id], onDelete: Restrict)
   type            InventoryMovementType
@@ -1757,28 +1768,29 @@ model InventoryMovement {
   createdAt       DateTime              @default(now())
 
   @@index([branchId, createdAt])
-  @@index([inventoryItemId, branchId, createdAt])
+  @@index([productId, branchId, createdAt])
   @@map("inventory_movements")
 }
 
 model InventoryItemSerial {
-  id              String                @id @default(cuid())
-  inventoryItemId String
-  inventoryItem   InventoryItem         @relation(fields: [inventoryItemId], references: [id], onDelete: Cascade)
-  branchId        String?
-  branch          Branch?               @relation(fields: [branchId], references: [id], onDelete: Restrict)
-  serialNumber    String
-  status          InventorySerialStatus @default(IN_STOCK)
-  customerId      String?
-  customer        Customer?             @relation(fields: [customerId], references: [id], onDelete: SetNull)
-  soldAt          DateTime?             @db.Date
-  deletedAt       DateTime?
-  createdAt       DateTime              @default(now())
-  updatedAt       DateTime              @updatedAt
+  id           String                @id @default(cuid())
+  productId    String
+  product      Product               @relation(fields: [productId], references: [id], onDelete: Cascade)
+  branchId     String?
+  branch       Branch?               @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  serialNumber String
+  status       InventorySerialStatus @default(IN_STOCK)
+  customerId   String?
+  customer     Customer?             @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  soldAt       DateTime?             @db.Date
+  deletedAt    DateTime?
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
 
   warranty Warranty?
+  deliveryChallanSerials DeliveryChallanLineSerial[]
 
-  @@index([inventoryItemId])
+  @@index([productId])
   @@index([serialNumber])
   @@index([status])
   @@index([customerId])
@@ -1916,7 +1928,11 @@ model PurchaseOrderLineItem {
   warrantyMonths  Int?
   warrantyNotes   String?
 
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
   @@index([purchaseOrderId, sortOrder])
+  @@index([productId])
   @@map("purchase_order_line_items")
 }
 
@@ -2052,11 +2068,16 @@ model PurchaseEnquiryLineItem {
   sortOrder   Int             @default(0)
   description String
   sku         String?
+  hsnSac      String?
   uom         String?
   quantity    Decimal         @db.Decimal(10, 2)
   notes       String?
 
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
   @@index([enquiryId, sortOrder])
+  @@index([productId])
   @@map("purchase_enquiry_line_items")
 }
 
@@ -2094,6 +2115,120 @@ model CustomerPurchaseOrder {
   @@index([quotationId])
   @@index([isDeleted])
   @@map("customer_purchase_orders")
+}
+
+model DeliveryChallan {
+  id   String @id @default(cuid())
+  dcNo String @unique
+
+  branchId String
+  branch   Branch @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+
+  status      DeliveryChallanStatus @default(DRAFT)
+  challanDate DateTime              @db.Date
+
+  customerPoNumber String?
+  customerPoDate   DateTime? @db.Date
+  transportMode    String?
+
+  shippingCompanyName String?
+  shippingContactName String?
+  shippingPhone       String?
+  shippingAddress     String?
+  shippingCity        String?
+  shippingState       String?
+  shippingPincode     String?
+  shippingGstNumber   String?
+
+  addWarranty Boolean  @default(false)
+  totalAmount Decimal? @db.Decimal(12, 2)
+  notes       String?
+
+  signatoryMode      DeliveryChallanSignatoryMode @default(EMPTY)
+  signatoryName      String?
+  signatoryImagePath String?
+
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime?
+
+  createdByUserId String?
+  createdByUser   User?   @relation("DeliveryChallanCreatedByUser", fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  dispatchedAt DateTime?
+  lineItems    DeliveryChallanLineItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([customerId])
+  @@index([isDeleted])
+  @@index([isDeleted, branchId, status, challanDate])
+  @@index([branchId, status, challanDate])
+  @@index([branchId, createdAt(sort: Desc)])
+  @@map("delivery_challans")
+}
+
+model DeliveryChallanLineItem {
+  id                String          @id @default(cuid())
+  deliveryChallanId String
+  deliveryChallan   DeliveryChallan @relation(fields: [deliveryChallanId], references: [id], onDelete: Cascade)
+  sortOrder         Int             @default(0)
+
+  description String
+  sku         String?
+  uom         String?
+  hsnSac      String?
+  quantity    Decimal  @db.Decimal(12, 3)
+  unitPrice   Decimal? @db.Decimal(12, 2)
+
+  remark      DeliveryChallanRemark @default(REGULAR_SALES)
+  remarkOther String?
+
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  serials DeliveryChallanLineSerial[]
+
+  @@index([deliveryChallanId, sortOrder])
+  @@index([productId])
+  @@map("delivery_challan_line_items")
+}
+
+model DeliveryChallanLineSerial {
+  id         String                  @id @default(cuid())
+  lineItemId String
+  lineItem   DeliveryChallanLineItem @relation(fields: [lineItemId], references: [id], onDelete: Cascade)
+
+  inventorySerialId String?
+  inventorySerial   InventoryItemSerial? @relation(fields: [inventorySerialId], references: [id], onDelete: SetNull)
+  serialNumber      String
+
+  @@index([lineItemId])
+  @@index([inventorySerialId])
+  @@index([serialNumber])
+  @@map("delivery_challan_line_serials")
+}
+
+/// Company-wide Delivery Challan defaults (singleton id = "default").
+model DeliveryChallanSettings {
+  id String @id @default("default")
+
+  defaultRemark          DeliveryChallanRemark @default(REGULAR_SALES)
+  defaultAddWarranty     Boolean               @default(false)
+  defaultUom             String?               @default("No.")
+  defaultTransportMode   String?
+  acknowledgmentText     String?
+  defaultSignatoryName   String?
+  defaultSignatoryImagePath String?
+  letterheadPath         String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("delivery_challan_settings")
 }
 
 // ─── Leave ────────────────────────────────────────────────────────────────────

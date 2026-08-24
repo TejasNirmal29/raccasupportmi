@@ -7,13 +7,15 @@
 //   - Min 2 chars before querying (matches backend limit check)
 //   - Works as a controlled or uncontrolled Form.Item child
 //   - Calls onSelect(id, customerObject) so parent can use the full record
+//   - Optional "New" / empty-state CTA to quick-create a customer
 
 import React, { useState, useMemo, useEffect } from "react";
-import { Select, Tag, Typography, Flex, Avatar, Spin } from "antd";
+import { Select, Tag, Typography, Flex, Avatar, Spin, Button } from "antd";
 import {
   SearchOutlined,
   PhoneOutlined,
   EnvironmentOutlined,
+  PlusOutlined,
 } from "@ant-design/icons";
 import { useDebounce } from "use-debounce";
 import {
@@ -21,10 +23,10 @@ import {
   useLazyGetCustomerQuery,
 } from "@redux/api/customerApi";
 import { customerContactPhone } from "@views/SuperAdmin/Customers/customerContact";
+import QuickCreateCustomerModal from "@components/QuickCreateCustomerModal";
 
 const { Text } = Typography;
 
-// ── What field likely matched — shown as a small badge ───────────────────────
 function guessMatchBadge(customer, q) {
   if (!q || q.length < 2) return null;
   const ql = q.toLowerCase();
@@ -45,14 +47,12 @@ function guessMatchBadge(customer, q) {
   return null;
 }
 
-// ── Rich option card ──────────────────────────────────────────────────────────
 function CustomerOption({ customer, query }) {
   if (!customer) return null;
   const badge = guessMatchBadge(customer, query);
 
   return (
     <div style={{ padding: "6px 2px" }}>
-      {/* Top row: avatar + company + match badge */}
       <Flex align="center" gap={10}>
         <Avatar
           size={32}
@@ -92,7 +92,6 @@ function CustomerOption({ customer, query }) {
             )}
           </Flex>
 
-          {/* Detail chips */}
           <Flex gap={10} wrap="wrap">
             {customer.pocName && (
               <Text style={{ fontSize: 11, color: "#6b7280" }}>
@@ -123,7 +122,6 @@ function CustomerOption({ customer, query }) {
         </div>
       </Flex>
 
-      {/* Bottom row: category + product categories */}
       {(customer.category || customer.productCategories?.length > 0) && (
         <Flex gap={4} wrap="wrap" style={{ marginTop: 6, marginLeft: 42 }}>
           {customer.category && (
@@ -159,7 +157,6 @@ function CustomerOption({ customer, query }) {
   );
 }
 
-// ── Main component ────────────────────────────────────────────────────────────
 export default function CustomerSearchSelect({
   value,
   onChange,
@@ -169,15 +166,16 @@ export default function CustomerSearchSelect({
   size = "large",
   disabled = false,
   style,
+  allowCreate = false,
 }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedQ] = useDebounce(searchTerm, 400);
   const [selectedCustomer, setSelectedCustomer] = useState(initialCustomer);
+  const [createOpen, setCreateOpen] = useState(false);
   const [fetchCustomer] = useLazyGetCustomerQuery();
 
   const shouldQuery = debouncedQ.length >= 2;
 
-  // Platform-wide search — no branch filter. Techs and admins share this endpoint.
   const { data: searchRes, isFetching } = useSearchCustomersQuery(
     {
       q: debouncedQ,
@@ -191,7 +189,6 @@ export default function CustomerSearchSelect({
     return Array.isArray(data) ? data : [];
   }, [searchRes?.data]);
 
-  // Keep selected customer in sync when parent loads edit data
   useEffect(() => {
     if (initialCustomer?.id) {
       setSelectedCustomer(initialCustomer);
@@ -206,7 +203,6 @@ export default function CustomerSearchSelect({
     return name || code || c.id;
   };
 
-  // Build Select options from search results + current selection (so edit shows name, not cuid)
   const options = useMemo(() => {
     const byId = new Map();
     if (selectedCustomer?.id) {
@@ -256,46 +252,109 @@ export default function CustomerSearchSelect({
     onSelect?.(id, next);
   };
 
+  const handleCreated = async (customer) => {
+    setCreateOpen(false);
+    if (!customer?.id) return;
+    setSearchTerm("");
+    setSelectedCustomer(customer);
+    onChange?.(customer.id);
+    const full = await resolveCustomer(customer.id, { customer });
+    setSelectedCustomer(full);
+    onSelect?.(customer.id, full);
+  };
+
+  const emptyState = isFetching ? (
+    <Flex justify="center" style={{ padding: 16 }}>
+      <Spin size="small" />
+    </Flex>
+  ) : searchTerm.length < 2 ? (
+    <div style={{ padding: "12px 16px", color: "#9ca3af", fontSize: 13 }}>
+      Type at least 2 characters to search
+      {allowCreate && !disabled ? (
+        <div style={{ marginTop: 10 }}>
+          <Button
+            type="link"
+            size="small"
+            icon={<PlusOutlined />}
+            style={{ paddingInline: 0 }}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => setCreateOpen(true)}
+          >
+            Add new customer
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  ) : (
+    <div style={{ padding: "12px 16px", color: "#9ca3af", fontSize: 13 }}>
+      No customers found for &quot;{searchTerm}&quot;
+      {allowCreate && !disabled ? (
+        <div style={{ marginTop: 10 }}>
+          <Button
+            type="primary"
+            size="small"
+            icon={<PlusOutlined />}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => setCreateOpen(true)}
+          >
+            Add &quot;{searchTerm.trim()}&quot;
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
+
   return (
-    <Select
-      showSearch
-      allowClear
-      filterOption={false} // server-side search, not client-side filter
-      value={value}
-      size={size}
-      disabled={disabled}
-      style={style}
-      placeholder={
-        <span style={{ color: "#9ca3af" }}>
-          <SearchOutlined style={{ marginRight: 6 }} />
-          {placeholder}
-        </span>
-      }
-      notFoundContent={
-        isFetching ? (
-          <Flex justify="center" style={{ padding: 16 }}>
-            <Spin size="small" />
-          </Flex>
-        ) : searchTerm.length < 2 ? (
-          <div style={{ padding: "12px 16px", color: "#9ca3af", fontSize: 13 }}>
-            Type at least 2 characters to search
-          </div>
-        ) : (
-          <div style={{ padding: "12px 16px", color: "#9ca3af", fontSize: 13 }}>
-            No customers found for "{searchTerm}"
-          </div>
-        )
-      }
-      options={options}
-      optionRender={(opt) => (
-        <CustomerOption customer={opt.data?.customer} query={searchTerm} />
-      )}
-      optionLabelProp="label"
-      onSearch={setSearchTerm}
-      onChange={handleChange}
-      loading={isFetching}
-      dropdownStyle={{ padding: "4px 0" }}
-      listHeight={360}
-    />
+    <>
+      <Flex gap={8} style={style} align="flex-start">
+        <Select
+          showSearch
+          allowClear
+          filterOption={false}
+          value={value}
+          size={size}
+          disabled={disabled}
+          style={{ flex: 1, minWidth: 0 }}
+          placeholder={
+            <span style={{ color: "#9ca3af" }}>
+              <SearchOutlined style={{ marginRight: 6 }} />
+              {placeholder}
+            </span>
+          }
+          notFoundContent={emptyState}
+          options={options}
+          optionRender={(opt) => (
+            <CustomerOption customer={opt.data?.customer} query={searchTerm} />
+          )}
+          optionLabelProp="label"
+          onSearch={setSearchTerm}
+          onChange={handleChange}
+          loading={isFetching}
+          dropdownStyle={{ padding: "4px 0" }}
+          listHeight={360}
+        />
+        {allowCreate && !disabled ? (
+          <Button
+            size={size}
+            icon={<PlusOutlined />}
+            onClick={() => setCreateOpen(true)}
+            aria-label="Add new customer"
+          >
+            New
+          </Button>
+        ) : null}
+      </Flex>
+
+      {allowCreate ? (
+        <QuickCreateCustomerModal
+          open={createOpen}
+          onCancel={() => setCreateOpen(false)}
+          onCreated={handleCreated}
+          initialCompanyName={
+            searchTerm.trim().length >= 2 ? searchTerm.trim() : ""
+          }
+        />
+      ) : null}
+    </>
   );
 }

@@ -18,6 +18,8 @@ import {
   Grid,
   Tag,
   Flex,
+  Table,
+  Modal,
 } from "antd";
 import {
   SaveOutlined,
@@ -28,6 +30,7 @@ import {
   DeleteOutlined,
   UndoOutlined,
   CheckCircleOutlined,
+  EditOutlined,
 } from "@ant-design/icons";
 import { useSelector } from "react-redux";
 
@@ -45,6 +48,9 @@ import {
   QUOTE_NOTE_SAMPLE,
   bankAccountsForForm,
   bankAccountsPayload,
+  normalizeTermsPresets,
+  TERMS_PRESET_KEYS,
+  termsCategoryLabel,
 } from "../quotationUtils";
 import {
   QUOTATION_FOOTER_SPEC,
@@ -126,8 +132,9 @@ function settingsFormValues(settings) {
     pan: settings?.pan,
     bankAccounts: bankAccountsForForm(settings),
     defaultTerms: settings?.defaultTerms || QUOTE_NOTE_SAMPLE,
+    termsPresets: normalizeTermsPresets(settings?.termsPresets),
     defaultUom: settings?.defaultUom || DEFAULT_UOM,
-    defaultValidityDays: settings?.defaultValidityDays ?? 30,
+    defaultValidityDays: settings?.defaultValidityDays ?? 7,
     defaultWarranty: settings?.defaultWarranty,
     defaultDelivery: settings?.defaultDelivery,
     gstEnabled: settings?.gstEnabled !== false,
@@ -263,6 +270,8 @@ export default function QuotationSettingsPage({ embedded = false }) {
   const [form] = Form.useForm();
   const screens = useBreakpoint();
   const [isDirty, setIsDirty] = useState(false);
+  const [editingPreset, setEditingPreset] = useState(null);
+  const [presetDraft, setPresetDraft] = useState("");
 
   const { data: response, isFetching } = useGetQuotationSettingsQuery();
   const [updateSettings, { isLoading: saving }] =
@@ -275,7 +284,27 @@ export default function QuotationSettingsPage({ embedded = false }) {
   const settings = response?.data;
   const companyGstState = Form.useWatch("companyGstState", form);
   const gstEnabled = Form.useWatch("gstEnabled", form) !== false;
+  const termsPresetsWatch = Form.useWatch("termsPresets", form);
   const gstStateLabel = getGstStateName(companyGstState);
+  const termsPresets = normalizeTermsPresets(termsPresetsWatch);
+
+  const openPresetEditor = (key) => {
+    setEditingPreset(key);
+    setPresetDraft(termsPresets[key] || "");
+  };
+
+  const savePresetEditor = () => {
+    if (!editingPreset) return;
+    form.setFieldsValue({
+      termsPresets: {
+        ...termsPresets,
+        [editingPreset]: presetDraft,
+      },
+    });
+    setIsDirty(true);
+    setEditingPreset(null);
+    setPresetDraft("");
+  };
 
   useEffect(() => {
     if (!settings) return;
@@ -298,6 +327,7 @@ export default function QuotationSettingsPage({ embedded = false }) {
         pan: values.pan,
         bankAccounts: bankAccountsPayload(values.bankAccounts),
         defaultTerms: values.defaultTerms,
+        termsPresets: normalizeTermsPresets(values.termsPresets),
         defaultUom: values.defaultUom,
         defaultValidityDays: values.defaultValidityDays,
         defaultWarranty: values.defaultWarranty,
@@ -598,6 +628,7 @@ export default function QuotationSettingsPage({ embedded = false }) {
             <Form.Item
               name="defaultValidityDays"
               label="Default validity (days)"
+              extra="New quotes default to 7 days (1 week) unless changed here"
               rules={[{ required: true, message: "Enter validity days" }]}
             >
               <InputNumber min={1} max={365} style={{ width: "100%" }} />
@@ -640,12 +671,87 @@ export default function QuotationSettingsPage({ embedded = false }) {
             type="info"
             showIcon
             style={{ marginBottom: 16 }}
-            message="Standard terms for all quotations"
-            description="These print at the bottom of every PDF. You can override terms per quote."
+            message="General + category presets"
+            description="General terms are the default. IT / ELV / Networking / Software presets appear when selected on a quote and can still be edited per quote."
           />
-          <Form.Item name="defaultTerms" label="Terms &amp; Conditions">
-            <TextArea rows={10} />
+          <Form.Item name="defaultTerms" label="General terms (default)">
+            <TextArea rows={8} />
           </Form.Item>
+          {TERMS_PRESET_KEYS.map((key) => (
+            <Form.Item key={key} name={["termsPresets", key]} hidden>
+              <TextArea />
+            </Form.Item>
+          ))}
+          <Text strong style={{ display: "block", marginBottom: 8 }}>
+            Category presets
+          </Text>
+          <Table
+            size="small"
+            pagination={false}
+            rowKey="key"
+            dataSource={TERMS_PRESET_KEYS.map((key) => ({
+              key,
+              label: termsCategoryLabel(key),
+              preview: termsPresets[key] || "",
+            }))}
+            columns={[
+              {
+                title: "Category",
+                dataIndex: "label",
+                width: 140,
+                render: (label) => <Tag color="blue">{label}</Tag>,
+              },
+              {
+                title: "Preview",
+                dataIndex: "preview",
+                render: (text) => (
+                  <Text type="secondary" ellipsis style={{ maxWidth: 480 }}>
+                    {(text || "").replace(/\s+/g, " ").slice(0, 140)}
+                    {(text || "").length > 140 ? "…" : ""}
+                  </Text>
+                ),
+              },
+              {
+                title: "",
+                key: "actions",
+                width: 100,
+                render: (_, row) => (
+                  <Button
+                    type="link"
+                    icon={<EditOutlined />}
+                    disabled={!canEdit}
+                    onClick={() => openPresetEditor(row.key)}
+                  >
+                    Edit
+                  </Button>
+                ),
+              },
+            ]}
+          />
+          <Modal
+            title={
+              editingPreset
+                ? `Edit ${termsCategoryLabel(editingPreset)} terms`
+                : "Edit terms"
+            }
+            open={Boolean(editingPreset)}
+            onCancel={() => {
+              setEditingPreset(null);
+              setPresetDraft("");
+            }}
+            onOk={savePresetEditor}
+            okText="Apply"
+            destroyOnClose
+            width={720}
+          >
+            <TextArea
+              rows={14}
+              value={presetDraft}
+              onChange={(e) => setPresetDraft(e.target.value)}
+              maxLength={8000}
+              showCount
+            />
+          </Modal>
         </>
       ),
     },

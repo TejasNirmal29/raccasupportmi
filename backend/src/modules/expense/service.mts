@@ -164,6 +164,30 @@ class ExpenseService {
       : { assigneeUserId: null as string | null, assigneeTechId: id };
   }
 
+  private resolveApprovedAmount(
+    claimedAmount: number,
+    approveMode: "FULL" | "CUSTOM" = "FULL",
+    approvedAmountInput?: number | null,
+  ): number {
+    if (approveMode === "FULL") {
+      return claimedAmount;
+    }
+    if (approvedAmountInput == null) {
+      throw new AppError("Enter the approved amount", 400);
+    }
+    const approvedAmount = Number(approvedAmountInput);
+    if (!(approvedAmount > 0)) {
+      throw new AppError("Approved amount must be greater than 0", 400);
+    }
+    if (approvedAmount > claimedAmount) {
+      throw new AppError(
+        `Approved amount cannot exceed the claimed amount (₹${claimedAmount})`,
+        400,
+      );
+    }
+    return approvedAmount;
+  }
+
   private async pendingClausesForActor(
     actor: JWTPayload,
     orgRoleCode: string | null,
@@ -608,8 +632,25 @@ class ExpenseService {
     }
     this.assertAssigneeActor(existing, actor);
 
+    const claimedAmount = Number(existing.amount);
+    const approveMode = dto.approveMode ?? "FULL";
+    const approvedAmount = this.resolveApprovedAmount(
+      claimedAmount,
+      approveMode,
+      dto.approvedAmount,
+    );
+    const amountNote =
+      approvedAmount === claimedAmount
+        ? `Full amount ₹${claimedAmount}`
+        : `Custom amount ₹${approvedAmount} (claimed ₹${claimedAmount})`;
+    const note = dto.note?.trim() || `Approved (${amountNote})`;
+
+    await expenseRepository.approve(id, {
+      status: ExpenseStatus.PENDING_ASSIGNEE,
+      approvedAmount,
+    });
+
     const { orgRoleCode } = await this.actorContext(actor);
-    const note = dto.note?.trim() || "Accepted this claim";
     await recordAssignmentEvent({
       expenseId: id,
       action: ExpenseAssignmentAction.ACCEPT,
@@ -625,9 +666,16 @@ class ExpenseService {
       AuditAction.EXPENSE_UPDATED,
       id,
       actor,
-      { action: "ACCEPT" },
+      { action: "ACCEPT", approveMode, approvedAmount, claimedAmount },
       ip,
     );
+    await notifySubmitter(existing, {
+      type: NotificationType.EXPENSE_COMMENT,
+      title: "Expense reviewed",
+      body: `${actor.name} approved ${existing.expenseNo} for ₹${approvedAmount}${
+        approvedAmount < claimedAmount ? ` (claimed ₹${claimedAmount})` : ""
+      }.`,
+    });
     return this.ensureExists(id, true);
   }
 
@@ -774,6 +822,14 @@ class ExpenseService {
     // System Admin may final-approve even if not the current assignee (oversight).
     // Assignees who are not System Admin cannot use this path.
 
+    const claimedAmount = Number(existing.amount);
+    const approveMode = dto.approveMode ?? "FULL";
+    const approvedAmount = this.resolveApprovedAmount(
+      claimedAmount,
+      approveMode,
+      dto.approvedAmount,
+    );
+
     const paymentRoute = dto.paymentRoute;
     let assigneeFields: {
       assigneeUserId: string | null;
@@ -794,13 +850,18 @@ class ExpenseService {
       throw new AppError("Select a person to send for payment", 400);
     }
 
+    const amountNote =
+      approvedAmount === claimedAmount
+        ? `Full amount ₹${claimedAmount}`
+        : `Custom amount ₹${approvedAmount} (claimed ₹${claimedAmount})`;
+
     const note =
       dto.note?.trim() ||
       (person
         ? paymentRoute === "SELF"
-          ? `Final approved — System Admin may pay, also assigned to ${person.name}`
-          : `Final approved — sent to ${person.name} for payment`
-        : "Final approved — System Admin will record payment");
+          ? `Final approved (${amountNote}) — System Admin may pay, also assigned to ${person.name}`
+          : `Final approved (${amountNote}) — sent to ${person.name} for payment`
+        : `Final approved (${amountNote}) — System Admin will record payment`);
 
     await expenseRepository.approve(id, {
       status: ExpenseStatus.PENDING_PAYMENT,
@@ -809,6 +870,7 @@ class ExpenseService {
       approvedById: actor.id,
       approvedByName: actor.name,
       approvedAt: new Date(),
+      approvedAmount,
       rejectionReason: null,
     });
     await recordAssignmentEvent({
@@ -838,6 +900,9 @@ class ExpenseService {
       {
         next: ExpenseStatus.PENDING_PAYMENT,
         paymentRoute,
+        approveMode,
+        approvedAmount,
+        claimedAmount,
         ...(person ? { paymentAssignee: person } : {}),
       },
       ip,
@@ -847,9 +912,9 @@ class ExpenseService {
       title: "Expense approved — pending payment",
       body: person
         ? paymentRoute === "SELF"
-          ? `${existing.expenseNo} was final-approved. System Admin may pay, or ${person.name} can Pay / Close.`
-          : `${existing.expenseNo} was final-approved and sent to ${person.name} for payment.`
-        : `${existing.expenseNo} was final-approved. Payment will be recorded by System Admin.`,
+          ? `${existing.expenseNo} was final-approved for ₹${approvedAmount}. System Admin may pay, or ${person.name} can Pay / Close.`
+          : `${existing.expenseNo} was final-approved for ₹${approvedAmount} and sent to ${person.name} for payment.`
+        : `${existing.expenseNo} was final-approved for ₹${approvedAmount}. Payment will be recorded by System Admin.`,
     });
 
     if (person) {
@@ -957,6 +1022,18 @@ class ExpenseService {
     }
     if (normalizeExpenseStatus(existing.status) !== ExpenseStatus.PENDING_PAYMENT) {
       throw new AppError("Pay-close is only available in Pending payment", 400);
+    }
+
+    const claimedAmount = Number(existing.amount);
+    const approvedCeiling =
+      existing.approvedAmount != null
+        ? Number(existing.approvedAmount)
+        : claimedAmount;
+    if (Number(dto.paidAmount) > approvedCeiling) {
+      throw new AppError(
+        `Paid amount cannot exceed the approved amount (₹${approvedCeiling})`,
+        400,
+      );
     }
 
     const note =

@@ -14,6 +14,7 @@ import {
   DatePicker,
   Alert,
 } from "antd";
+import { LockOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { useParams, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
@@ -529,7 +530,7 @@ export default function EditAdmin({ embedded = false }) {
               </>
             )}
 
-            <Space style={{ marginTop: 20 }}>
+            <Space style={{ marginTop: 20 }} wrap>
               <Button
                 type="primary"
                 htmlType="submit"
@@ -538,6 +539,15 @@ export default function EditAdmin({ embedded = false }) {
               >
                 Save Changes
               </Button>
+
+              {isOwnProfile ? (
+                <Button
+                  icon={<LockOutlined />}
+                  onClick={() => navigate("/auth/change-password")}
+                >
+                  Change password
+                </Button>
+              ) : null}
 
               {!embedded ? (
                 <Button onClick={() => navigate(-1)}>Cancel</Button>

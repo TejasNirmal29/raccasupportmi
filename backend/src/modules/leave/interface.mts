@@ -44,4 +44,7 @@ export interface LeaveFilters {
   userId?: string;
   technicianId?: string;
   branchId?: string | { in: string[] };
+  search?: string;
+  dateFrom?: string;
+  dateTo?: string;
 }

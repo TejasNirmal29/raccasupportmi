@@ -1,0 +1,839 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Form,
+  Input,
+  InputNumber,
+  DatePicker,
+  Row,
+  Col,
+  Button,
+  Space,
+  Card,
+  Typography,
+  Select,
+  Radio,
+  Switch,
+  Modal,
+} from "antd";
+import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
+import { useNavigate, useParams } from "react-router-dom";
+import dayjs from "dayjs";
+import { useDebounce } from "use-debounce";
+import AppLayout from "@layouts/index";
+import PageShell from "@layouts/PageShell";
+import { PageLoading, PageEmpty } from "@components/PageStates";
+import { useNotifier } from "@components/NotificationProvider";
+import Helpers from "@helpers/common";
+import { useBranch } from "@contexts/BranchContext";
+import BranchCreateBanner from "@components/BranchCreateBanner";
+import CustomerSearchSelect from "@components/CustomerSearchSelect";
+import ProductSearchSelect from "@components/ProductSearchSelect";
+import UomSelect from "@components/UomSelect";
+import { customerContactPhone } from "@views/SuperAdmin/Customers/customerContact";
+import { useGetQuotationSettingsQuery } from "@redux/api/quotationApi";
+import {
+  useSearchInventorySerialsQuery,
+} from "@redux/api/inventoryApi";
+import {
+  useGetDeliveryChallanByIdQuery,
+  useGetNextDeliveryChallanNoQuery,
+  useGetDeliveryChallanSettingsQuery,
+  useCreateDeliveryChallanMutation,
+  useUpdateDeliveryChallanMutation,
+  useAddDeliveryChallanInventorySerialsMutation,
+} from "@redux/api/deliveryChallanApi";
+import {
+  applyProductToDcLine,
+  patchLineItem,
+} from "@views/SuperAdmin/Inventory/productUtils";
+import useModulePermission, { MODULE } from "@hooks/useModulePermission";
+import {
+  DC_REMARK_OPTIONS,
+  EMPTY_DC_LINE,
+  isDcEditable,
+  mapDcLineItemsPayload,
+  parseSerialLines,
+  toDcDatePayload,
+} from "../deliveryChallanUtils";
+
+const { TextArea } = Input;
+const { Text, Title } = Typography;
+const BRAND = "#701a40";
+
+function applyCustomerToForm(form, customer) {
+  if (!customer) return;
+  form.setFieldsValue({
+    customerId: customer.id,
+    shippingCompanyName: customer.companyName || "",
+    shippingContactName: customer.pocName || "",
+    shippingPhone: customerContactPhone(customer),
+    shippingAddress: customer.address || "",
+    shippingCity: customer.city || "",
+    shippingGstNumber: customer.gstNumber || "",
+  });
+}
+
+function LineProductField({ fieldName, disabled }) {
+  const form = Form.useFormInstance();
+  const productId = Form.useWatch(["lineItems", fieldName, "productId"]);
+  return (
+    <Form.Item label="Product">
+      <ProductSearchSelect
+        disabled={disabled}
+        value={productId || undefined}
+        onSelect={(_pid, product) => {
+          if (!product) {
+            patchLineItem(form, fieldName, {
+              productId: null,
+              inventorySerialIds: [],
+              inventorySerialOptions: [],
+            });
+            return;
+          }
+          patchLineItem(form, fieldName, applyProductToDcLine(product));
+        }}
+      />
+    </Form.Item>
+  );
+}
+
+function LineSerialFields({ fieldName, branchId, disabled }) {
+  const form = Form.useFormInstance();
+  const { can } = useModulePermission();
+  const canAddInventorySerials = can(MODULE.INVENTORY, "create");
+  const productId = Form.useWatch(["lineItems", fieldName, "productId"]);
+  const serialMode = Form.useWatch(["lineItems", fieldName, "serialMode"]);
+  const [search, setSearch] = useState("");
+  const [debounced] = useDebounce(search, 300);
+  const [addOpen, setAddOpen] = useState(false);
+  const [serialText, setSerialText] = useState("");
+  const notify = useNotifier();
+  const [addSerials, { isLoading: adding }] =
+    useAddDeliveryChallanInventorySerialsMutation();
+
+  const { data: serialRes, isFetching } = useSearchInventorySerialsQuery(
+    {
+      search: debounced || undefined,
+      status: "IN_STOCK",
+      branchId: branchId || undefined,
+      productId: productId || undefined,
+      limit: 80,
+    },
+    { skip: !productId || serialMode === "manual" },
+  );
+
+  const hits = serialRes?.data ?? [];
+  const savedRaw = Form.useWatch([
+    "lineItems",
+    fieldName,
+    "inventorySerialOptions",
+  ]);
+  const savedOptions = Array.isArray(savedRaw) ? savedRaw : [];
+  const optionsById = new Map(
+    [...savedOptions, ...hits].map((s) => [s.id, s]),
+  );
+
+  const onAdd = async () => {
+    const numbers = parseSerialLines(serialText);
+    if (!productId) {
+      notify("error", { message: "Select a product first" });
+      return;
+    }
+    if (!numbers.length) {
+      notify("error", { message: "Enter at least one serial number" });
+      return;
+    }
+    try {
+      const result = await addSerials({
+        productId,
+        branchId,
+        serialNumbers: numbers,
+      }).unwrap();
+      const created = result?.data?.serials ?? [];
+      const current = form.getFieldValue(["lineItems", fieldName]) ?? {};
+      const nextOptions = [
+        ...(current.inventorySerialOptions ?? []),
+        ...created,
+      ];
+      const nextIds = [
+        ...new Set([
+          ...(current.inventorySerialIds ?? []),
+          ...created.map((s) => s.id),
+        ]),
+      ];
+      patchLineItem(form, fieldName, {
+        inventorySerialOptions: nextOptions,
+        inventorySerialIds: nextIds,
+        serialMode: "inventory",
+      });
+      setSerialText("");
+      setAddOpen(false);
+      notify("success", { message: "Serials added to inventory" });
+    } catch (err) {
+      notify("error", {
+        message: "Could not add serials",
+        description: Helpers.errorHandler(err),
+      });
+    }
+  };
+
+  return (
+    <>
+      <style>{`
+        .dc-inventory-serial-select.ant-select-multiple .ant-select-selector {
+          min-height: 88px !important;
+          padding-block: 10px !important;
+          align-items: flex-start !important;
+        }
+        .dc-inventory-serial-select.ant-select-multiple .ant-select-selection-overflow {
+          gap: 6px;
+        }
+        .dc-inventory-serial-select .ant-select-selection-item {
+          font-size: 14px;
+          line-height: 24px;
+          height: 28px;
+          margin-block: 2px;
+        }
+        .dc-inventory-serial-select .ant-select-selection-placeholder {
+          font-size: 15px;
+          inset-inline-start: 12px !important;
+        }
+        .dc-inventory-serial-select .ant-select-selection-search-input {
+          font-size: 15px !important;
+        }
+      `}</style>
+      <Form.Item name={[fieldName, "serialMode"]} label="Serials">
+        <Radio.Group disabled={disabled} size="large">
+          <Radio.Button value="inventory">From inventory</Radio.Button>
+          <Radio.Button value="manual">Type manually</Radio.Button>
+        </Radio.Group>
+      </Form.Item>
+      {serialMode !== "manual" ? (
+        <Space direction="vertical" style={{ width: "100%" }} size={10}>
+          <Form.Item
+            name={[fieldName, "inventorySerialIds"]}
+            label="Inventory serials"
+            dependencies={[
+              ["lineItems", fieldName, "quantity"],
+              ["lineItems", fieldName, "productId"],
+              ["lineItems", fieldName, "requireSerialNumbers"],
+            ]}
+            rules={[
+              {
+                validator: async (_, value) => {
+                  const line =
+                    form.getFieldValue(["lineItems", fieldName]) ?? {};
+                  const qty = Number(line.quantity) || 0;
+                  const ids = Array.isArray(value) ? value : [];
+                  const requires =
+                    line.requireSerialNumbers !== false && Boolean(productId);
+
+                  if (requires && ids.length === 0) {
+                    throw new Error("Select at least one inventory serial");
+                  }
+                  if (ids.length > 0 && qty > 0 && ids.length !== qty) {
+                    throw new Error(
+                      `Select ${qty} serial${qty === 1 ? "" : "s"} to match quantity`,
+                    );
+                  }
+                  if (new Set(ids).size !== ids.length) {
+                    throw new Error("Duplicate inventory serials are not allowed");
+                  }
+                },
+              },
+            ]}
+            extra="Search and select in-stock serials for this product"
+          >
+            <Select
+              mode="multiple"
+              size="large"
+              showSearch
+              allowClear
+              filterOption={false}
+              listHeight={480}
+              optionFilterProp="label"
+              maxTagCount="responsive"
+              popupMatchSelectWidth
+              dropdownStyle={{ minWidth: 420, padding: 8 }}
+              className="dc-inventory-serial-select"
+              style={{ width: "100%", minHeight: 88 }}
+              disabled={disabled || !productId}
+              placeholder={
+                productId
+                  ? "Search and select inventory serials…"
+                  : "Select a product first"
+              }
+              loading={isFetching}
+              onSearch={setSearch}
+              notFoundContent={
+                isFetching
+                  ? "Searching…"
+                  : debounced
+                    ? "No in-stock serials found"
+                    : "Type a serial number to search"
+              }
+              options={[...optionsById.values()].map((s) => ({
+                value: s.id,
+                label: s.serialNumber,
+              }))}
+              optionRender={(option) => (
+                <div style={{ padding: "6px 0", fontSize: 15, lineHeight: 1.4 }}>
+                  {option.label}
+                </div>
+              )}
+              onChange={(ids) => {
+                patchLineItem(form, fieldName, {
+                  inventorySerialIds: ids,
+                  inventorySerialOptions: ids
+                    .map((id) => optionsById.get(id))
+                    .filter(Boolean),
+                });
+              }}
+            />
+          </Form.Item>
+          {canAddInventorySerials ? (
+            <Button
+              size="large"
+              disabled={disabled || !productId || !branchId}
+              onClick={() => setAddOpen(true)}
+            >
+              Add serials to inventory
+            </Button>
+          ) : null}
+        </Space>
+      ) : (
+        <Form.Item
+          name={[fieldName, "manualSerialText"]}
+          label="Serial numbers"
+          extra="One serial per line, or comma-separated"
+          dependencies={[
+            ["lineItems", fieldName, "quantity"],
+            ["lineItems", fieldName, "productId"],
+            ["lineItems", fieldName, "requireSerialNumbers"],
+          ]}
+          rules={[
+            {
+              validator: async (_, value) => {
+                const line =
+                  form.getFieldValue(["lineItems", fieldName]) ?? {};
+                const qty = Number(line.quantity) || 0;
+                const nums = parseSerialLines(value);
+                const requires =
+                  line.requireSerialNumbers !== false && Boolean(productId);
+
+                if (requires && nums.length === 0) {
+                  throw new Error("Enter at least one serial number");
+                }
+                if (nums.length > 0 && qty > 0 && nums.length !== qty) {
+                  throw new Error(
+                    `Enter ${qty} serial${qty === 1 ? "" : "s"} to match quantity`,
+                  );
+                }
+                const lower = nums.map((n) => n.toLowerCase());
+                if (new Set(lower).size !== lower.length) {
+                  throw new Error("Duplicate serial numbers are not allowed");
+                }
+              },
+            },
+          ]}
+        >
+          <TextArea
+            rows={6}
+            disabled={disabled}
+            placeholder="Paste or type serial numbers…"
+            style={{ fontSize: 15, minHeight: 120 }}
+          />
+        </Form.Item>
+      )}
+      <Modal
+        title="Add serials to inventory"
+        open={addOpen}
+        onCancel={() => setAddOpen(false)}
+        onOk={onAdd}
+        confirmLoading={adding}
+        okText="Add"
+        width={560}
+      >
+        <TextArea
+          rows={8}
+          value={serialText}
+          onChange={(e) => setSerialText(e.target.value)}
+          placeholder="Paste serial numbers, one per line"
+          style={{ fontSize: 15 }}
+        />
+      </Modal>
+    </>
+  );
+}
+
+export default function DeliveryChallanCreateEdit() {
+  const { id } = useParams();
+  const isEdit = Boolean(id);
+  const navigate = useNavigate();
+  const notify = useNotifier();
+  const [form] = Form.useForm();
+  const { createBranchId, membershipError } = useBranch();
+  const [customerSeed, setCustomerSeed] = useState(null);
+
+  const { data: settingsRes } = useGetQuotationSettingsQuery();
+  const settings = settingsRes?.data;
+  const { data: dcSettingsRes } = useGetDeliveryChallanSettingsQuery();
+  const dcSettings = dcSettingsRes?.data;
+  const appliedDcDefaults = useRef(false);
+  const { data: nextNoRes } = useGetNextDeliveryChallanNoQuery(undefined, {
+    skip: isEdit,
+  });
+  const { data: existingRes, isLoading } = useGetDeliveryChallanByIdQuery(id, {
+    skip: !isEdit,
+  });
+  const [createDc, { isLoading: creating }] = useCreateDeliveryChallanMutation();
+  const [updateDc, { isLoading: updating }] = useUpdateDeliveryChallanMutation();
+
+  const existing = existingRes?.data;
+  const locked = isEdit && existing && !isDcEditable(existing.status);
+
+  useEffect(() => {
+    if (isEdit || !dcSettings || appliedDcDefaults.current) return;
+    appliedDcDefaults.current = true;
+    const line = form.getFieldValue("lineItems")?.[0] ?? {};
+    form.setFieldsValue({
+      transportMode:
+        form.getFieldValue("transportMode") || dcSettings.defaultTransportMode,
+      addWarranty: Boolean(dcSettings.defaultAddWarranty),
+      lineItems: [
+        {
+          ...EMPTY_DC_LINE,
+          ...line,
+          remark: dcSettings.defaultRemark || line.remark || "REGULAR_SALES",
+          uom: dcSettings.defaultUom || line.uom || "No.",
+        },
+      ],
+    });
+  }, [isEdit, dcSettings, form]);
+
+  useEffect(() => {
+    if (!isEdit && nextNoRes?.data?.dcNo && !form.getFieldValue("dcNo")) {
+      form.setFieldsValue({ dcNo: nextNoRes.data.dcNo });
+    }
+  }, [isEdit, nextNoRes, form]);
+
+  useEffect(() => {
+    if (!existing) return;
+    setCustomerSeed(existing.customer ?? null);
+    form.setFieldsValue({
+      dcNo: existing.dcNo,
+      customerId: existing.customerId,
+      challanDate: existing.challanDate ? dayjs(existing.challanDate) : null,
+      customerPoNumber: existing.customerPoNumber,
+      customerPoDate: existing.customerPoDate
+        ? dayjs(existing.customerPoDate)
+        : null,
+      transportMode: existing.transportMode,
+      addWarranty: existing.addWarranty,
+      totalAmount: existing.totalAmount,
+      notes: existing.notes,
+      shippingCompanyName: existing.shippingCompanyName,
+      shippingContactName: existing.shippingContactName,
+      shippingPhone: existing.shippingPhone,
+      shippingAddress: existing.shippingAddress,
+      shippingCity: existing.shippingCity,
+      shippingState: existing.shippingState,
+      shippingPincode: existing.shippingPincode,
+      shippingGstNumber: existing.shippingGstNumber,
+      lineItems: (existing.lineItems ?? []).map((line) => {
+        const inv = (line.serials ?? []).filter((s) => s.inventorySerialId);
+        const manual = (line.serials ?? []).filter((s) => !s.inventorySerialId);
+        return {
+          ...EMPTY_DC_LINE,
+          productId: line.productId,
+          description: line.description,
+          sku: line.sku,
+          hsnSac: line.hsnSac,
+          uom: line.uom,
+          quantity: line.quantity,
+          unitPrice: line.unitPrice,
+          remark: line.remark,
+          remarkOther: line.remarkOther,
+          serialMode: inv.length ? "inventory" : "manual",
+          inventorySerialIds: inv.map((s) => s.inventorySerialId),
+          inventorySerialOptions: inv.map((s) => ({
+            id: s.inventorySerialId,
+            serialNumber: s.serialNumber,
+          })),
+          manualSerialText: manual.map((s) => s.serialNumber).join("\n"),
+        };
+      }),
+    });
+  }, [existing, form]);
+
+  const initialValues = useMemo(
+    () => ({
+      dcNo: "",
+      challanDate: dayjs(),
+      addWarranty: false,
+      lineItems: [{ ...EMPTY_DC_LINE }],
+    }),
+    [],
+  );
+
+  const save = async (values) => {
+    const payload = {
+      dcNo: values.dcNo.trim(),
+      customerId: values.customerId,
+      // Branch is set only on create; edit keeps the challan's existing branch.
+      ...(isEdit ? {} : { branchId: createBranchId || undefined }),
+      challanDate: toDcDatePayload(values.challanDate),
+      customerPoNumber: values.customerPoNumber || null,
+      customerPoDate: values.customerPoDate
+        ? toDcDatePayload(values.customerPoDate)
+        : null,
+      transportMode: values.transportMode || null,
+      addWarranty: Boolean(values.addWarranty),
+      totalAmount:
+        values.totalAmount === undefined || values.totalAmount === null
+          ? null
+          : Number(values.totalAmount),
+      notes: values.notes || null,
+      shippingCompanyName: values.shippingCompanyName || null,
+      shippingContactName: values.shippingContactName || null,
+      shippingPhone: values.shippingPhone || null,
+      shippingAddress: values.shippingAddress || null,
+      shippingCity: values.shippingCity || null,
+      shippingState: values.shippingState || null,
+      shippingPincode: values.shippingPincode || null,
+      shippingGstNumber: values.shippingGstNumber || null,
+      lineItems: mapDcLineItemsPayload(values.lineItems),
+    };
+
+    try {
+      let saved;
+      if (isEdit) {
+        saved = await updateDc({ id, ...payload }).unwrap();
+      } else {
+        saved = await createDc(payload).unwrap();
+      }
+      const savedId = saved?.data?.id || id;
+      notify("success", {
+        message: isEdit ? "Delivery challan updated" : "Delivery challan created",
+      });
+      navigate(`/super-admin/delivery-challans/${savedId}`);
+    } catch (err) {
+      notify("error", {
+        message: "Save failed",
+        description: Helpers.errorHandler(err),
+      });
+    }
+  };
+
+  if (isEdit && isLoading) {
+    return (
+      <AppLayout>
+        <PageLoading />
+      </AppLayout>
+    );
+  }
+  if (isEdit && !existing) {
+    return (
+      <AppLayout>
+        <PageEmpty title="Delivery challan not found" />
+      </AppLayout>
+    );
+  }
+
+  return (
+    <AppLayout>
+      <PageShell
+        title={isEdit ? `Edit ${existing?.dcNo || "challan"}` : "New Delivery Challan"}
+        subtitle="Header, DC number, products, and serials"
+        roleTag="Sales"
+        backPath="/super-admin/delivery-challans"
+      >
+        <BranchCreateBanner />
+        {membershipError ? (
+          <PageEmpty title="No branch assigned" />
+        ) : (
+          <Form
+            form={form}
+            layout="vertical"
+            initialValues={initialValues}
+            onFinish={save}
+            disabled={locked}
+            scrollToFirstError={{ behavior: "smooth", block: "center" }}
+            validateTrigger={["onChange", "onBlur"]}
+          >
+            <Space direction="vertical" size="middle" style={{ width: "100%" }}>
+              <Card title="Header">
+                <Title level={5} style={{ marginTop: 0 }}>
+                  {settings?.companyName || "Company letterhead"}
+                </Title>
+                <Text type="secondary">
+                  {[settings?.companyAddress, settings?.companyCity]
+                    .filter(Boolean)
+                    .join(", ") || "Letterhead from Quotes settings is used on the PDF."}
+                </Text>
+                {settings?.companyGstin ? (
+                  <div>
+                    <Text type="secondary">GSTIN: {settings.companyGstin}</Text>
+                  </div>
+                ) : null}
+              </Card>
+
+              <Card title="Challan details">
+                <Row gutter={16}>
+                  <Col xs={24} md={8}>
+                    <Form.Item
+                      name="dcNo"
+                      label="DC No"
+                      rules={[{ required: true, message: "Enter DC number" }]}
+                    >
+                      <Input size="large" placeholder="DC-0001" />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={8}>
+                    <Form.Item
+                      name="challanDate"
+                      label="Date"
+                      rules={[{ required: true, message: "Select date" }]}
+                    >
+                      <DatePicker size="large" style={{ width: "100%" }} />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={8}>
+                    <Form.Item name="transportMode" label="Courier / transport">
+                      <Input size="large" placeholder="e.g. Bluedart" />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={8}>
+                    <Form.Item name="customerPoNumber" label="PO No">
+                      <Input size="large" />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={8}>
+                    <Form.Item name="customerPoDate" label="PO Date">
+                      <DatePicker size="large" style={{ width: "100%" }} />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={8}>
+                    <Form.Item name="totalAmount" label="Total amount (optional)">
+                      <InputNumber
+                        size="large"
+                        style={{ width: "100%" }}
+                        min={0}
+                      />
+                    </Form.Item>
+                  </Col>
+                </Row>
+              </Card>
+
+              <Card title="Customer">
+                <Form.Item
+                  name="customerId"
+                  label="Customer"
+                  rules={[{ required: true, message: "Select a customer" }]}
+                >
+                  <CustomerSearchSelect
+                    size="large"
+                    initialCustomer={customerSeed}
+                    onSelect={(_id, customer) =>
+                      applyCustomerToForm(form, customer)
+                    }
+                  />
+                </Form.Item>
+                <Row gutter={16}>
+                  <Col xs={24} md={12}>
+                    <Form.Item name="shippingCompanyName" label="Company / ship-to">
+                      <Input />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={12}>
+                    <Form.Item name="shippingContactName" label="Contact">
+                      <Input />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={12}>
+                    <Form.Item name="shippingPhone" label="Phone">
+                      <Input />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={12}>
+                    <Form.Item name="shippingCity" label="City">
+                      <Input />
+                    </Form.Item>
+                  </Col>
+                  <Col span={24}>
+                    <Form.Item name="shippingAddress" label="Address">
+                      <TextArea rows={2} />
+                    </Form.Item>
+                  </Col>
+                </Row>
+              </Card>
+
+              <Card title="Line items">
+                <Form.List name="lineItems">
+                  {(fields, { add, remove }) => (
+                    <Space direction="vertical" style={{ width: "100%" }} size="middle">
+                      {fields.map((field) => (
+                        <Card
+                          key={field.key}
+                          size="small"
+                          extra={
+                            fields.length > 1 && !locked ? (
+                              <Button
+                                type="text"
+                                danger
+                                icon={<DeleteOutlined />}
+                                onClick={() => remove(field.name)}
+                              />
+                            ) : null
+                          }
+                        >
+                          <Form.Item name={[field.name, "productId"]} hidden>
+                            <Input />
+                          </Form.Item>
+                          <LineProductField
+                            fieldName={field.name}
+                            disabled={locked}
+                          />
+                          <Form.Item
+                            name={[field.name, "description"]}
+                            label="Item name"
+                            rules={[{ required: true, message: "Enter item name" }]}
+                          >
+                            <TextArea rows={2} />
+                          </Form.Item>
+                          <Row gutter={12}>
+                            <Col xs={12} md={6}>
+                              <Form.Item
+                                name={[field.name, "quantity"]}
+                                label="Qty"
+                                rules={[
+                                  { required: true, message: "Enter quantity" },
+                                  {
+                                    type: "number",
+                                    min: 0.01,
+                                    message: "Quantity must be greater than 0",
+                                  },
+                                ]}
+                              >
+                                <InputNumber
+                                  size="large"
+                                  min={0.01}
+                                  style={{ width: "100%" }}
+                                />
+                              </Form.Item>
+                            </Col>
+                            <Col xs={12} md={6}>
+                              <Form.Item
+                                name={[field.name, "uom"]}
+                                label="UOM"
+                                rules={[
+                                  { required: true, message: "Select UOM" },
+                                ]}
+                              >
+                                <UomSelect />
+                              </Form.Item>
+                            </Col>
+                            <Col xs={12} md={6}>
+                              <Form.Item name={[field.name, "sku"]} label="SKU / HSN">
+                                <Input size="large" />
+                              </Form.Item>
+                            </Col>
+                            <Col xs={12} md={6}>
+                              <Form.Item
+                                name={[field.name, "remark"]}
+                                label="Remark"
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: "Select a remark",
+                                  },
+                                ]}
+                              >
+                                <Select size="large" options={DC_REMARK_OPTIONS} />
+                              </Form.Item>
+                            </Col>
+                          </Row>
+                          <Form.Item
+                            noStyle
+                            shouldUpdate={(prev, next) =>
+                              prev.lineItems?.[field.name]?.remark !==
+                              next.lineItems?.[field.name]?.remark
+                            }
+                          >
+                            {() =>
+                              form.getFieldValue([
+                                "lineItems",
+                                field.name,
+                                "remark",
+                              ]) === "OTHERS" ? (
+                                <Form.Item
+                                  name={[field.name, "remarkOther"]}
+                                  label="Other remark"
+                                  rules={[
+                                    {
+                                      required: true,
+                                      message: "Enter a remark",
+                                    },
+                                  ]}
+                                >
+                                  <Input />
+                                </Form.Item>
+                              ) : null
+                            }
+                          </Form.Item>
+                          <LineSerialFields
+                            fieldName={field.name}
+                            branchId={createBranchId}
+                            disabled={locked}
+                          />
+                        </Card>
+                      ))}
+                      {!locked ? (
+                        <Button
+                          icon={<PlusOutlined />}
+                          onClick={() =>
+                            add({
+                              ...EMPTY_DC_LINE,
+                              remark:
+                                dcSettings?.defaultRemark || "REGULAR_SALES",
+                              uom: dcSettings?.defaultUom || "No.",
+                            })
+                          }
+                        >
+                          Add line
+                        </Button>
+                      ) : null}
+                    </Space>
+                  )}
+                </Form.List>
+                <Form.Item
+                  name="addWarranty"
+                  label="Add warranty on dispatch (Regular Sales + inventory serials)"
+                  valuePropName="checked"
+                  style={{ marginTop: 16 }}
+                >
+                  <Switch />
+                </Form.Item>
+              </Card>
+
+              <Space>
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  loading={creating || updating}
+                  style={{ background: BRAND }}
+                  disabled={locked}
+                >
+                  {isEdit ? "Save" : "Create draft"}
+                </Button>
+                <Button onClick={() => navigate("/super-admin/delivery-challans")}>
+                  Back
+                </Button>
+              </Space>
+            </Space>
+          </Form>
+        )}
+      </PageShell>
+    </AppLayout>
+  );
+}

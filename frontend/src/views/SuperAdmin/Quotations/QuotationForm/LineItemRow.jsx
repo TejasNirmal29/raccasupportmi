@@ -1,13 +1,33 @@
 import React, { useMemo } from "react";
-import { Form, Input, InputNumber, Button, Card, Row, Col, Typography, Space } from "antd";
-import { DeleteOutlined, ArrowUpOutlined, ArrowDownOutlined } from "@ant-design/icons";
+import {
+  Form,
+  Input,
+  InputNumber,
+  Button,
+  Card,
+  Row,
+  Col,
+  Typography,
+  Space,
+} from "antd";
+import {
+  DeleteOutlined,
+  ArrowUpOutlined,
+  ArrowDownOutlined,
+  CloseCircleOutlined,
+} from "@ant-design/icons";
 import UomSelect from "@components/UomSelect";
+import ProductSearchSelect from "@components/ProductSearchSelect";
 import { uomFieldRules, DEFAULT_UOM } from "@constants/uom";
 import {
   computeLinePreview,
   formatQuotationCurrency,
   LINE_ITEM_LIMITS,
 } from "../quotationUtils";
+import {
+  applyProductToQuoteLine,
+  SKU_HSN_LINE_MAX,
+} from "@views/SuperAdmin/Inventory/productUtils";
 import { Q } from "../design/tokens";
 
 const { Text } = Typography;
@@ -26,6 +46,8 @@ export default function LineItemRow({
   defaultWarrantyMonths,
   gstEnabled = true,
 }) {
+  const form = Form.useFormInstance();
+  const productId = Form.useWatch(["lineItems", name, "productId"]);
   const qty = Form.useWatch(["lineItems", name, "quantity"]);
   const unitPrice = Form.useWatch(["lineItems", name, "unitPrice"]);
   const discountPercent = Form.useWatch(["lineItems", name, "discountPercent"]);
@@ -47,6 +69,25 @@ export default function LineItemRow({
 
   const fieldLabel = (text) => (showLabels ? text : undefined);
 
+  const patchLine = (patch) => {
+    const items = [...(form.getFieldValue("lineItems") ?? [])];
+    if (!items[name]) return;
+    items[name] = { ...items[name], ...patch };
+    form.setFieldsValue({ lineItems: items });
+  };
+
+  const handleProductSelect = (_id, product) => {
+    if (!product) {
+      patchLine({ productId: null });
+      return;
+    }
+    patchLine(applyProductToQuoteLine(product));
+  };
+
+  const clearProduct = () => {
+    patchLine({ productId: null });
+  };
+
   return (
     <Card
       size="small"
@@ -58,6 +99,29 @@ export default function LineItemRow({
       }}
       styles={{ body: { padding: "14px 14px 10px" } }}
     >
+      <Form.Item {...restField} name={[name, "productId"]} hidden>
+        <Input />
+      </Form.Item>
+
+      <Form.Item label={fieldLabel("Product")} style={{ marginBottom: 10 }}>
+        <Space.Compact style={{ width: "100%" }}>
+          <ProductSearchSelect
+            value={productId || undefined}
+            onChange={(id) => {
+              if (!id) patchLine({ productId: null });
+            }}
+            onSelect={handleProductSelect}
+            placeholder="Search catalog product (optional)"
+            style={{ flex: 1 }}
+          />
+          {productId ? (
+            <Button icon={<CloseCircleOutlined />} onClick={clearProduct}>
+              Clear
+            </Button>
+          ) : null}
+        </Space.Compact>
+      </Form.Item>
+
       <Form.Item
         {...restField}
         name={[name, "description"]}
@@ -76,21 +140,24 @@ export default function LineItemRow({
       </Form.Item>
 
       <Row gutter={[12, 8]} align="top">
-        <Col xs={12} md={8} lg={6}>
+        <Col xs={24} sm={12} md={gstEnabled ? 6 : 8} lg={gstEnabled ? 6 : 8}>
           <Form.Item
             {...restField}
             name={[name, "hsnSac"]}
-            label={fieldLabel("SKU/HSN")}
-            rules={[{ max: LINE_ITEM_LIMITS.hsnSac }]}
+            label={fieldLabel("SKU / HSN")}
+            rules={[
+              { required: true, whitespace: true, message: "Enter SKU / HSN" },
+              { max: SKU_HSN_LINE_MAX },
+            ]}
           >
             <Input
               size="large"
               placeholder="SKU / HSN"
-              maxLength={LINE_ITEM_LIMITS.hsnSac}
+              maxLength={SKU_HSN_LINE_MAX}
             />
           </Form.Item>
         </Col>
-        <Col xs={12} md={6} lg={4}>
+        <Col xs={12} sm={12} md={4} lg={gstEnabled ? 3 : 4}>
           <Form.Item
             {...restField}
             name={[name, "uom"]}
@@ -100,7 +167,7 @@ export default function LineItemRow({
             <UomSelect size="large" placeholder={defaultUom || DEFAULT_UOM} />
           </Form.Item>
         </Col>
-        <Col xs={8} md={4} lg={3}>
+        <Col xs={12} sm={8} md={gstEnabled ? 3 : 4} lg={gstEnabled ? 3 : 4}>
           <Form.Item
             {...restField}
             name={[name, "quantity"]}
@@ -110,7 +177,7 @@ export default function LineItemRow({
             <InputNumber min={0.01} step={1} size="large" style={{ width: "100%" }} />
           </Form.Item>
         </Col>
-        <Col xs={8} md={6} lg={4}>
+        <Col xs={12} sm={8} md={gstEnabled ? 4 : 5} lg={gstEnabled ? 4 : 5}>
           <Form.Item
             {...restField}
             name={[name, "unitPrice"]}
@@ -127,7 +194,7 @@ export default function LineItemRow({
             />
           </Form.Item>
         </Col>
-        <Col xs={8} md={4} lg={3}>
+        <Col xs={12} sm={8} md={3} lg={3}>
           <Form.Item
             {...restField}
             name={[name, "discountPercent"]}
@@ -137,7 +204,7 @@ export default function LineItemRow({
           </Form.Item>
         </Col>
         {gstEnabled ? (
-          <Col xs={8} md={4} lg={4}>
+          <Col xs={12} sm={8} md={4} lg={5}>
             <Form.Item
               {...restField}
               name={[name, "gstRate"]}
@@ -236,6 +303,7 @@ export default function LineItemRow({
 
 export const EMPTY_LINE_ITEM = {
   lineType: "PRODUCT",
+  productId: null,
   description: "",
   sku: "",
   uom: "",
