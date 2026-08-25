@@ -306,7 +306,6 @@ export async function generatePurchaseOrderPdf(
     );
 
     const poTableOpts = {
-      maxDetailLines: 200,
       hsnHeader: "SKU / HSN",
       preserveDescription: true,
     };

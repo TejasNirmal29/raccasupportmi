@@ -11,6 +11,7 @@ import {
   loadPermissionsForActor,
   type ModuleAction,
 } from "@/lib/module-permissions.mts";
+import { isMfaRequiredGlobally } from "@/modules/auth/mfa.service.mts";
 
 // ─── Augment Express Request ──────────────────────────────────────────────────
 declare global {
@@ -23,6 +24,15 @@ declare global {
 
 export interface AuthRequest extends Request {
   user: JWTPayload;
+}
+
+function isMfaEnrollmentAllowedPath(req: Request): boolean {
+  const url = (req.originalUrl || req.url || "").split("?")[0];
+  return (
+    /\/auth\/mfa\/(status|setup\/start|setup\/confirm)\/?$/.test(url) ||
+    /\/auth\/logout\/?$/.test(url) ||
+    /\/auth\/technician\/clock-out\/?$/.test(url)
+  );
 }
 
 // ─── Auth Middleware ───────────────────────────────────────────────────────────
@@ -97,6 +107,7 @@ const authMiddleware = async (
   let dbTokenVersion: number | null = null;
   let dbIsSystemAdmin: boolean | undefined;
   let dbSuperAdminLevel: SuperAdminLevel | null | undefined;
+  let mfaEnrolled = false;
 
   try {
     if (decoded.role === "SUPER_ADMIN") {
@@ -106,17 +117,27 @@ const authMiddleware = async (
           tokenVersion: true,
           isSystemAdmin: true,
           superAdminLevel: true,
+          mfaEnabled: true,
+          totpSecretEncrypted: true,
         },
       });
       dbTokenVersion = user?.tokenVersion ?? null;
       dbIsSystemAdmin = user?.isSystemAdmin;
       dbSuperAdminLevel = user?.superAdminLevel ?? null;
+      mfaEnrolled = Boolean(user?.mfaEnabled && user?.totpSecretEncrypted);
     } else if (decoded.role === "TECHNICIAN") {
       const technician = await prisma.technician.findFirst({
         where: { id: decoded.id, isActive: true },
-        select: { tokenVersion: true },
+        select: {
+          tokenVersion: true,
+          mfaEnabled: true,
+          totpSecretEncrypted: true,
+        },
       });
       dbTokenVersion = technician?.tokenVersion ?? null;
+      mfaEnrolled = Boolean(
+        technician?.mfaEnabled && technician?.totpSecretEncrypted,
+      );
     } else {
       // Unknown role in token — reject hard; never trust it
       res
@@ -137,6 +158,16 @@ const authMiddleware = async (
     res.status(401).json({
       success: false,
       message: "Unauthorized: Session expired. Please log in again",
+    });
+    return;
+  }
+
+  // ── 5b. MFA required: unenrolled sessions may only enroll / logout / clock-out
+  if (isMfaRequiredGlobally() && !mfaEnrolled && !isMfaEnrollmentAllowedPath(req)) {
+    res.status(403).json({
+      success: false,
+      mfaEnrollmentRequired: true,
+      message: "MFA enrollment required before continuing",
     });
     return;
   }

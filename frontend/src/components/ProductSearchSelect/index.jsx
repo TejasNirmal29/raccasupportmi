@@ -1,18 +1,19 @@
 import React, { useMemo, useState, useEffect } from "react";
-import { Select, Tag, Typography, Flex, Spin } from "antd";
+import { Select, Tag, Typography, Flex } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
 import { useDebounce } from "use-debounce";
-import { useSearchInventoryItemsQuery, useGetInventoryItemQuery } from "@redux/api/inventoryApi";
+import { useSearchInventoryItemsQuery } from "@redux/api/inventoryApi";
+import SearchSelectEmpty from "@components/SearchSelectEmpty";
 
 const { Text } = Typography;
 
-function ProductOption({ product, query }) {
+function ProductOption({ product }) {
   if (!product) return null;
   const price =
     product.sellingPrice ?? product.unitPrice ?? product.purchasePrice;
 
   return (
-    <div style={{ padding: "6px 2px" }}>
+    <div style={{ padding: "4px 2px" }}>
       <Flex align="center" gap={8} wrap="wrap">
         <Text strong ellipsis style={{ fontSize: 13, maxWidth: 280 }}>
           {product.name}
@@ -29,12 +30,12 @@ function ProductOption({ product, query }) {
       <Flex gap={12} wrap="wrap" style={{ marginTop: 4 }}>
         {product.hsnSac ? (
           <Text type="secondary" style={{ fontSize: 11 }}>
-            HSN: {product.hsnSac}
+            HSN {product.hsnSac}
           </Text>
         ) : null}
         {product.unit ? (
           <Text type="secondary" style={{ fontSize: 11 }}>
-            UOM: {product.unit}
+            {product.unit}
           </Text>
         ) : null}
         {price != null ? (
@@ -48,15 +49,6 @@ function ProductOption({ product, query }) {
           </Text>
         ) : null}
       </Flex>
-      {query && product.description ? (
-        <Text
-          type="secondary"
-          ellipsis
-          style={{ fontSize: 11, display: "block", marginTop: 2 }}
-        >
-          {product.description}
-        </Text>
-      ) : null}
     </div>
   );
 }
@@ -66,24 +58,16 @@ export default function ProductSearchSelect({
   onChange,
   onSelect,
   initialProduct = null,
-  placeholder = "Search products by name, SKU or HSN…",
+  placeholder = "Type product name, SKU, or HSN (stock not required)…",
   size = "large",
   disabled = false,
   style,
 }) {
   const [searchTerm, setSearchTerm] = useState("");
-  const [debouncedQ] = useDebounce(searchTerm, 400);
+  const [debouncedQ] = useDebounce(searchTerm, 250);
   const [selectedProduct, setSelectedProduct] = useState(initialProduct);
 
   const shouldQuery = debouncedQ.trim().length >= 1;
-
-  const seedProduct =
-    initialProduct?.id && initialProduct.id === value ? initialProduct : null;
-
-  const { data: lookupRes } = useGetInventoryItemQuery(
-    { id: value },
-    { skip: !value || Boolean(seedProduct) },
-  );
 
   const { data: searchRes, isFetching } = useSearchInventoryItemsQuery(
     { q: debouncedQ.trim(), limit: 15 },
@@ -100,15 +84,13 @@ export default function ProductSearchSelect({
       setSelectedProduct(null);
       return;
     }
-    if (seedProduct) {
-      setSelectedProduct(seedProduct);
+    if (initialProduct?.id === value) {
+      setSelectedProduct(initialProduct);
       return;
     }
-    const lookedUp = lookupRes?.data;
-    if (lookedUp?.id === value) {
-      setSelectedProduct(lookedUp);
-    }
-  }, [value, seedProduct, lookupRes?.data]);
+    const fromSearch = products.find((p) => p.id === value);
+    if (fromSearch) setSelectedProduct(fromSearch);
+  }, [value, initialProduct, products]);
 
   const productLabel = (p) => {
     if (!p) return undefined;
@@ -158,34 +140,25 @@ export default function ProductSearchSelect({
       showSearch
       allowClear
       filterOption={false}
+      defaultActiveFirstOption
+      autoClearSearchValue
       value={value}
       size={size}
       disabled={disabled}
       style={style}
-      placeholder={
-        <span style={{ color: "#9ca3af" }}>
-          <SearchOutlined style={{ marginRight: 6 }} />
-          {placeholder}
-        </span>
-      }
+      suffixIcon={<SearchOutlined style={{ color: "#9ca3af" }} />}
+      placeholder={placeholder}
       notFoundContent={
-        isFetching ? (
-          <Flex justify="center" style={{ padding: 16 }}>
-            <Spin size="small" />
-          </Flex>
-        ) : !searchTerm.trim() ? (
-          <div style={{ padding: "12px 16px", color: "#9ca3af", fontSize: 13 }}>
-            Type to search the product catalog
-          </div>
-        ) : (
-          <div style={{ padding: "12px 16px", color: "#9ca3af", fontSize: 13 }}>
-            No products found for "{searchTerm}"
-          </div>
-        )
+        <SearchSelectEmpty
+          loading={isFetching}
+          query={searchTerm}
+          hint="Type a name, SKU, or HSN — includes non-stock catalog items"
+          emptyLabel={`No products match “${searchTerm.trim()}”`}
+        />
       }
       options={options}
       optionRender={(opt) => (
-        <ProductOption product={opt.data?.product} query={searchTerm} />
+        <ProductOption product={opt.data?.product} />
       )}
       optionLabelProp="label"
       onSearch={setSearchTerm}
@@ -193,6 +166,7 @@ export default function ProductSearchSelect({
       loading={isFetching}
       dropdownStyle={{ padding: "4px 0" }}
       listHeight={320}
+      popupMatchSelectWidth
     />
   );
 }

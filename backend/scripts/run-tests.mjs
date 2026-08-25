@@ -1,6 +1,8 @@
 /**
  * Cross-platform test runner — avoids shell/glob differences between
  * Windows (local) and Linux (GitHub Actions).
+ * Always exits non-zero when any test fails (Node TAP can report fail: N
+ * with exit 0 on some Windows/Node combinations).
  */
 import { readdir } from "node:fs/promises";
 import { spawn } from "node:child_process";
@@ -23,13 +25,41 @@ if (files.length === 0) {
 const child = spawn(
   process.execPath,
   ["--import", "tsx", "--test", ...files],
-  { stdio: "inherit", cwd: backendRoot, env: process.env },
+  { cwd: backendRoot, env: process.env, shell: false },
 );
 
-child.on("exit", (code, signal) => {
+let stdout = "";
+let stderr = "";
+
+child.stdout?.on("data", (chunk) => {
+  const text = String(chunk);
+  stdout += text;
+  process.stdout.write(text);
+});
+child.stderr?.on("data", (chunk) => {
+  const text = String(chunk);
+  stderr += text;
+  process.stderr.write(text);
+});
+
+child.on("close", (code, signal) => {
   if (signal) {
     process.kill(process.pid, signal);
     return;
   }
-  process.exit(code ?? 1);
+
+  const failMatch = /# fail (\d+)/.exec(stdout);
+  const failedCount = failMatch ? Number(failMatch[1]) : 0;
+  if (failedCount > 0) {
+    process.exit(1);
+  }
+  if (code && code !== 0) {
+    process.exit(code);
+  }
+  if (stderr.includes("ERR_TEST_FAILURE") || /not ok \d+/.test(stdout)) {
+    // Belt-and-suspenders if TAP footer is missing
+    const notOk = [...stdout.matchAll(/^not ok \d+/gm)];
+    if (notOk.length > 0) process.exit(1);
+  }
+  process.exit(0);
 });

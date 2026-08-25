@@ -3,8 +3,10 @@ import {
   buildAddressCards,
   buildQuoteMetaCells,
   buildQuotationSellerLines,
+  getInvoiceTableHeaders,
   isGstEnabledForQuote,
 } from "../../export-dataBuilders.mts";
+import { quoteColumnVisibility } from "../../quote-columns.mts";
 import { buildInvoiceSummaryRows } from "../../export-invoice-summary.mts";
 import {
   formatInrAmountInWords,
@@ -23,40 +25,26 @@ import {
   applyBorder,
   applyRangeBorder,
   cellFont,
-  COL_LAST_GST,
-  COL_LAST_NO_GST,
   FILL_HEADER,
   FILL_SECTION,
   FILL_STRIPE,
   FILL_TOTAL,
 } from "../styles.mts";
 
-const HEADERS_GST = [
-  "Sr.No",
-  "Description",
-  "SKU / HSN",
-  "Qty",
-  "Rate",
-  "UOM",
-  "Disc %",
-  "GST %",
-  "Amount",
-] as const;
-
-const HEADERS_NO_GST = [
-  "Sr.No",
-  "Description",
-  "SKU / HSN",
-  "Qty",
-  "Rate",
-  "UOM",
-  "Disc %",
-  "Amount",
-] as const;
-
-const INR_FORMAT = '₹#,##0.00';
+const INR_FORMAT = "₹#,##0.##";
 const QTY_FORMAT = "#,##0.###";
 const PCT_FORMAT = "0.##";
+
+function excelColLetter(n: number): string {
+  let s = "";
+  let x = n;
+  while (x > 0) {
+    const m = (x - 1) % 26;
+    s = String.fromCharCode(65 + m) + s;
+    x = Math.floor((x - 1) / 26);
+  }
+  return s || "A";
+}
 
 function writeKv(
   ws: ExcelJS.Worksheet,
@@ -106,8 +94,11 @@ export function renderExcelSheet(wb: ExcelJS.Workbook, prepared: ExcelPreparedCo
   const { quotation, organization, settings, letter, termLines, customerLines } =
     prepared;
   const gstEnabled = isGstEnabledForQuote(quotation, settings);
-  const colLast = gstEnabled ? COL_LAST_GST : COL_LAST_NO_GST;
-  const headers = gstEnabled ? HEADERS_GST : HEADERS_NO_GST;
+  const colVis = quoteColumnVisibility(quotation, settings);
+  const headers = getInvoiceTableHeaders(colVis).map((h) =>
+    h === "Description of Goods" ? "Description" : h === "per" ? "UOM" : h,
+  );
+  const colLast = headers.length;
   const defaultUom = letter.defaultUom || DEFAULT_LINE_UOM;
   let r = 1;
 
@@ -202,20 +193,23 @@ export function renderExcelSheet(wb: ExcelJS.Workbook, prepared: ExcelPreparedCo
   const dataStart = r;
   quotation.lineItems.forEach((item, index) => {
     const row = ws.getRow(r);
-    const values: (string | number)[] = [
-      index + 1,
-      productDescriptionWithWarranty(item),
-      lineSkuHsn(item) || "",
-      item.quantity,
-      item.unitPrice,
-      item.uom?.trim() || defaultUom,
-      item.discountPercent || 0,
-    ];
-    if (gstEnabled) values.push(Number(item.gstRate) || 0);
+    const values: (string | number)[] = [index + 1, productDescriptionWithWarranty(item)];
+    if (colVis.showSkuHsn) values.push(lineSkuHsn(item) || "");
+    values.push(item.quantity, item.unitPrice);
+    if (colVis.showUom) values.push(item.uom?.trim() || defaultUom);
+    if (colVis.showDiscount) values.push(item.discountPercent || 0);
+    if (colVis.gstEnabled) values.push(Number(item.gstRate) || 0);
     values.push(item.taxableAmount);
 
     const amountIdx = values.length - 1;
-    const gstIdx = gstEnabled ? amountIdx - 1 : -1;
+    const descIdx = 1;
+    const qtyIdx = colVis.showSkuHsn ? 3 : 2;
+    const rateIdx = qtyIdx + 1;
+    const uomIdx = colVis.showUom ? rateIdx + 1 : -1;
+    const discIdx = colVis.showDiscount
+      ? (uomIdx >= 0 ? uomIdx : rateIdx) + 1
+      : -1;
+    const gstIdx = colVis.gstEnabled ? amountIdx - 1 : -1;
 
     values.forEach((val, i) => {
       const cell = row.getCell(i + 1);
@@ -223,18 +217,18 @@ export function renderExcelSheet(wb: ExcelJS.Workbook, prepared: ExcelPreparedCo
       cell.font = cellFont(false, 11);
       cell.alignment = {
         horizontal:
-          i === 1
+          i === descIdx
             ? "left"
-            : i === 0 || i === 2 || i === 3 || i === 5 || i === gstIdx
+            : i === 0 || i === (colVis.showSkuHsn ? 2 : -1) || i === qtyIdx || i === uomIdx || i === gstIdx
               ? "center"
               : "right",
         vertical: "top",
-        wrapText: i === 1,
+        wrapText: i === descIdx,
       };
       if (index % 2 === 1) cell.fill = FILL_STRIPE;
-      if (i === 3) cell.numFmt = QTY_FORMAT;
-      if (i === 4 || i === amountIdx) cell.numFmt = INR_FORMAT;
-      if (i === 6 || i === gstIdx) cell.numFmt = PCT_FORMAT;
+      if (i === qtyIdx) cell.numFmt = QTY_FORMAT;
+      if (i === rateIdx || i === amountIdx) cell.numFmt = INR_FORMAT;
+      if (i === discIdx || i === gstIdx) cell.numFmt = PCT_FORMAT;
     });
     applyBorder(row, 1, colLast);
     ws.getRow(r).height = Math.max(18, Math.ceil(String(values[1]).length / 40) * 15);
@@ -244,7 +238,7 @@ export function renderExcelSheet(wb: ExcelJS.Workbook, prepared: ExcelPreparedCo
 
   // Totals (below line items)
   r += 1;
-  const labelCol = gstEnabled ? 7 : 6;
+  const labelCol = Math.max(colLast - 2, 1);
   const amountCol = colLast;
   for (const summary of buildInvoiceSummaryRows(quotation, gstEnabled)) {
     ws.getCell(r, labelCol).value = summary.label;
@@ -356,10 +350,20 @@ export function renderExcelSheet(wb: ExcelJS.Workbook, prepared: ExcelPreparedCo
 
   // Issue / valid dates also as Excel dates in hidden helper? Skip — meta already has formatted dates.
 
-  // Column widths — spreadsheet friendly
-  const widths = gstEnabled
-    ? [8, 40, 12, 10, 14, 8, 10, 10, 14]
-    : [8, 42, 12, 10, 14, 8, 10, 14];
+  // Column widths — unused optional columns go to Description
+  let descW = 42;
+  const widths: number[] = [8, descW];
+  if (colVis.showSkuHsn) widths.push(12);
+  else descW += 12;
+  widths.push(10, 14);
+  if (colVis.showUom) widths.push(8);
+  else descW += 8;
+  if (colVis.showDiscount) widths.push(10);
+  else descW += 10;
+  if (colVis.gstEnabled) widths.push(10);
+  else descW += 10;
+  widths.push(14);
+  widths[1] = descW;
   widths.forEach((w, i) => {
     ws.getColumn(i + 1).width = w;
   });
@@ -384,7 +388,7 @@ export function renderExcelSheet(wb: ExcelJS.Workbook, prepared: ExcelPreparedCo
     fitToPage: true,
     fitToWidth: 1,
     fitToHeight: 0,
-    printArea: `A1:${gstEnabled ? "I" : "H"}${Math.max(r, 1)}`,
+    printArea: `A1:${excelColLetter(colLast)}${Math.max(r, 1)}`,
     showGridLines: true,
   };
 }

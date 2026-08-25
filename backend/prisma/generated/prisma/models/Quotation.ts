@@ -63,6 +63,9 @@ export type QuotationMinAggregateOutputType = {
   placeOfSupply: string | null
   isInterState: boolean | null
   gstEnabled: boolean | null
+  showSkuHsn: boolean | null
+  showUom: boolean | null
+  showDiscount: boolean | null
   companyGstState: string | null
   billingCompanyName: string | null
   billingContactName: string | null
@@ -122,6 +125,9 @@ export type QuotationMaxAggregateOutputType = {
   placeOfSupply: string | null
   isInterState: boolean | null
   gstEnabled: boolean | null
+  showSkuHsn: boolean | null
+  showUom: boolean | null
+  showDiscount: boolean | null
   companyGstState: string | null
   billingCompanyName: string | null
   billingContactName: string | null
@@ -181,6 +187,9 @@ export type QuotationCountAggregateOutputType = {
   placeOfSupply: number
   isInterState: number
   gstEnabled: number
+  showSkuHsn: number
+  showUom: number
+  showDiscount: number
   companyGstState: number
   billingCompanyName: number
   billingContactName: number
@@ -262,6 +271,9 @@ export type QuotationMinAggregateInputType = {
   placeOfSupply?: true
   isInterState?: true
   gstEnabled?: true
+  showSkuHsn?: true
+  showUom?: true
+  showDiscount?: true
   companyGstState?: true
   billingCompanyName?: true
   billingContactName?: true
@@ -321,6 +333,9 @@ export type QuotationMaxAggregateInputType = {
   placeOfSupply?: true
   isInterState?: true
   gstEnabled?: true
+  showSkuHsn?: true
+  showUom?: true
+  showDiscount?: true
   companyGstState?: true
   billingCompanyName?: true
   billingContactName?: true
@@ -380,6 +395,9 @@ export type QuotationCountAggregateInputType = {
   placeOfSupply?: true
   isInterState?: true
   gstEnabled?: true
+  showSkuHsn?: true
+  showUom?: true
+  showDiscount?: true
   companyGstState?: true
   billingCompanyName?: true
   billingContactName?: true
@@ -526,6 +544,9 @@ export type QuotationGroupByOutputType = {
   placeOfSupply: string | null
   isInterState: boolean
   gstEnabled: boolean
+  showSkuHsn: boolean
+  showUom: boolean
+  showDiscount: boolean
   companyGstState: string | null
   billingCompanyName: string | null
   billingContactName: string | null
@@ -608,6 +629,9 @@ export type QuotationWhereInput = {
   placeOfSupply?: Prisma.StringNullableFilter<"Quotation"> | string | null
   isInterState?: Prisma.BoolFilter<"Quotation"> | boolean
   gstEnabled?: Prisma.BoolFilter<"Quotation"> | boolean
+  showSkuHsn?: Prisma.BoolFilter<"Quotation"> | boolean
+  showUom?: Prisma.BoolFilter<"Quotation"> | boolean
+  showDiscount?: Prisma.BoolFilter<"Quotation"> | boolean
   companyGstState?: Prisma.StringNullableFilter<"Quotation"> | string | null
   billingCompanyName?: Prisma.StringNullableFilter<"Quotation"> | string | null
   billingContactName?: Prisma.StringNullableFilter<"Quotation"> | string | null
@@ -681,6 +705,9 @@ export type QuotationOrderByWithRelationInput = {
   placeOfSupply?: Prisma.SortOrderInput | Prisma.SortOrder
   isInterState?: Prisma.SortOrder
   gstEnabled?: Prisma.SortOrder
+  showSkuHsn?: Prisma.SortOrder
+  showUom?: Prisma.SortOrder
+  showDiscount?: Prisma.SortOrder
   companyGstState?: Prisma.SortOrderInput | Prisma.SortOrder
   billingCompanyName?: Prisma.SortOrderInput | Prisma.SortOrder
   billingContactName?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -757,6 +784,9 @@ export type QuotationWhereUniqueInput = Prisma.AtLeast<{
   placeOfSupply?: Prisma.StringNullableFilter<"Quotation"> | string | null
   isInterState?: Prisma.BoolFilter<"Quotation"> | boolean
   gstEnabled?: Prisma.BoolFilter<"Quotation"> | boolean
+  showSkuHsn?: Prisma.BoolFilter<"Quotation"> | boolean
+  showUom?: Prisma.BoolFilter<"Quotation"> | boolean
+  showDiscount?: Prisma.BoolFilter<"Quotation"> | boolean
   companyGstState?: Prisma.StringNullableFilter<"Quotation"> | string | null
   billingCompanyName?: Prisma.StringNullableFilter<"Quotation"> | string | null
   billingContactName?: Prisma.StringNullableFilter<"Quotation"> | string | null
@@ -830,6 +860,9 @@ export type QuotationOrderByWithAggregationInput = {
   placeOfSupply?: Prisma.SortOrderInput | Prisma.SortOrder
   isInterState?: Prisma.SortOrder
   gstEnabled?: Prisma.SortOrder
+  showSkuHsn?: Prisma.SortOrder
+  showUom?: Prisma.SortOrder
+  showDiscount?: Prisma.SortOrder
   companyGstState?: Prisma.SortOrderInput | Prisma.SortOrder
   billingCompanyName?: Prisma.SortOrderInput | Prisma.SortOrder
   billingContactName?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -897,6 +930,9 @@ export type QuotationScalarWhereWithAggregatesInput = {
   placeOfSupply?: Prisma.StringNullableWithAggregatesFilter<"Quotation"> | string | null
   isInterState?: Prisma.BoolWithAggregatesFilter<"Quotation"> | boolean
   gstEnabled?: Prisma.BoolWithAggregatesFilter<"Quotation"> | boolean
+  showSkuHsn?: Prisma.BoolWithAggregatesFilter<"Quotation"> | boolean
+  showUom?: Prisma.BoolWithAggregatesFilter<"Quotation"> | boolean
+  showDiscount?: Prisma.BoolWithAggregatesFilter<"Quotation"> | boolean
   companyGstState?: Prisma.StringNullableWithAggregatesFilter<"Quotation"> | string | null
   billingCompanyName?: Prisma.StringNullableWithAggregatesFilter<"Quotation"> | string | null
   billingContactName?: Prisma.StringNullableWithAggregatesFilter<"Quotation"> | string | null
@@ -955,6 +991,9 @@ export type QuotationCreateInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -1023,6 +1062,9 @@ export type QuotationUncheckedCreateInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -1089,6 +1131,9 @@ export type QuotationUpdateInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1157,6 +1202,9 @@ export type QuotationUncheckedUpdateInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1224,6 +1272,9 @@ export type QuotationCreateManyInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -1282,6 +1333,9 @@ export type QuotationUpdateManyMutationInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1336,6 +1390,9 @@ export type QuotationUncheckedUpdateManyInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1405,6 +1462,9 @@ export type QuotationCountOrderByAggregateInput = {
   placeOfSupply?: Prisma.SortOrder
   isInterState?: Prisma.SortOrder
   gstEnabled?: Prisma.SortOrder
+  showSkuHsn?: Prisma.SortOrder
+  showUom?: Prisma.SortOrder
+  showDiscount?: Prisma.SortOrder
   companyGstState?: Prisma.SortOrder
   billingCompanyName?: Prisma.SortOrder
   billingContactName?: Prisma.SortOrder
@@ -1474,6 +1534,9 @@ export type QuotationMaxOrderByAggregateInput = {
   placeOfSupply?: Prisma.SortOrder
   isInterState?: Prisma.SortOrder
   gstEnabled?: Prisma.SortOrder
+  showSkuHsn?: Prisma.SortOrder
+  showUom?: Prisma.SortOrder
+  showDiscount?: Prisma.SortOrder
   companyGstState?: Prisma.SortOrder
   billingCompanyName?: Prisma.SortOrder
   billingContactName?: Prisma.SortOrder
@@ -1533,6 +1596,9 @@ export type QuotationMinOrderByAggregateInput = {
   placeOfSupply?: Prisma.SortOrder
   isInterState?: Prisma.SortOrder
   gstEnabled?: Prisma.SortOrder
+  showSkuHsn?: Prisma.SortOrder
+  showUom?: Prisma.SortOrder
+  showDiscount?: Prisma.SortOrder
   companyGstState?: Prisma.SortOrder
   billingCompanyName?: Prisma.SortOrder
   billingContactName?: Prisma.SortOrder
@@ -1985,6 +2051,9 @@ export type QuotationCreateWithoutCreatedByUserInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -2052,6 +2121,9 @@ export type QuotationUncheckedCreateWithoutCreatedByUserInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -2127,6 +2199,9 @@ export type QuotationCreateWithoutSalespersonUserInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -2194,6 +2269,9 @@ export type QuotationUncheckedCreateWithoutSalespersonUserInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -2269,6 +2347,9 @@ export type QuotationCreateWithoutApprovedByUserInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -2336,6 +2417,9 @@ export type QuotationUncheckedCreateWithoutApprovedByUserInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -2431,6 +2515,9 @@ export type QuotationScalarWhereInput = {
   placeOfSupply?: Prisma.StringNullableFilter<"Quotation"> | string | null
   isInterState?: Prisma.BoolFilter<"Quotation"> | boolean
   gstEnabled?: Prisma.BoolFilter<"Quotation"> | boolean
+  showSkuHsn?: Prisma.BoolFilter<"Quotation"> | boolean
+  showUom?: Prisma.BoolFilter<"Quotation"> | boolean
+  showDiscount?: Prisma.BoolFilter<"Quotation"> | boolean
   companyGstState?: Prisma.StringNullableFilter<"Quotation"> | string | null
   billingCompanyName?: Prisma.StringNullableFilter<"Quotation"> | string | null
   billingContactName?: Prisma.StringNullableFilter<"Quotation"> | string | null
@@ -2521,6 +2608,9 @@ export type QuotationCreateWithoutCreatedByTechInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -2588,6 +2678,9 @@ export type QuotationUncheckedCreateWithoutCreatedByTechInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -2679,6 +2772,9 @@ export type QuotationCreateWithoutBranchInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -2746,6 +2842,9 @@ export type QuotationUncheckedCreateWithoutBranchInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -2837,6 +2936,9 @@ export type QuotationCreateWithoutCustomerInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -2903,6 +3005,9 @@ export type QuotationUncheckedCreateWithoutCustomerInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -2995,6 +3100,9 @@ export type QuotationCreateWithoutLineItemsInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -3062,6 +3170,9 @@ export type QuotationUncheckedCreateWithoutLineItemsInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -3143,6 +3254,9 @@ export type QuotationUpdateWithoutLineItemsInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3210,6 +3324,9 @@ export type QuotationUncheckedUpdateWithoutLineItemsInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3275,6 +3392,9 @@ export type QuotationCreateWithoutStatusHistoryInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -3342,6 +3462,9 @@ export type QuotationUncheckedCreateWithoutStatusHistoryInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -3423,6 +3546,9 @@ export type QuotationUpdateWithoutStatusHistoryInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3490,6 +3616,9 @@ export type QuotationUncheckedUpdateWithoutStatusHistoryInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3555,6 +3684,9 @@ export type QuotationCreateWithoutCommentsInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -3622,6 +3754,9 @@ export type QuotationUncheckedCreateWithoutCommentsInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -3703,6 +3838,9 @@ export type QuotationUpdateWithoutCommentsInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3770,6 +3908,9 @@ export type QuotationUncheckedUpdateWithoutCommentsInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3835,6 +3976,9 @@ export type QuotationCreateWithoutAttachmentsInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -3902,6 +4046,9 @@ export type QuotationUncheckedCreateWithoutAttachmentsInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -3983,6 +4130,9 @@ export type QuotationUpdateWithoutAttachmentsInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4050,6 +4200,9 @@ export type QuotationUncheckedUpdateWithoutAttachmentsInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4115,6 +4268,9 @@ export type QuotationCreateWithoutApprovalsInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -4182,6 +4338,9 @@ export type QuotationUncheckedCreateWithoutApprovalsInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -4263,6 +4422,9 @@ export type QuotationUpdateWithoutApprovalsInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4330,6 +4492,9 @@ export type QuotationUncheckedUpdateWithoutApprovalsInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4395,6 +4560,9 @@ export type QuotationCreateWithoutPurchaseOrdersInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -4462,6 +4630,9 @@ export type QuotationUncheckedCreateWithoutPurchaseOrdersInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -4543,6 +4714,9 @@ export type QuotationUpdateWithoutPurchaseOrdersInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4610,6 +4784,9 @@ export type QuotationUncheckedUpdateWithoutPurchaseOrdersInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4675,6 +4852,9 @@ export type QuotationCreateWithoutPurchaseEnquiryInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -4742,6 +4922,9 @@ export type QuotationUncheckedCreateWithoutPurchaseEnquiryInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -4823,6 +5006,9 @@ export type QuotationUpdateWithoutPurchaseEnquiryInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4890,6 +5076,9 @@ export type QuotationUncheckedUpdateWithoutPurchaseEnquiryInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4955,6 +5144,9 @@ export type QuotationCreateWithoutCustomerPurchaseOrdersInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -5022,6 +5214,9 @@ export type QuotationUncheckedCreateWithoutCustomerPurchaseOrdersInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -5103,6 +5298,9 @@ export type QuotationUpdateWithoutCustomerPurchaseOrdersInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5170,6 +5368,9 @@ export type QuotationUncheckedUpdateWithoutCustomerPurchaseOrdersInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5236,6 +5437,9 @@ export type QuotationCreateManyCreatedByUserInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -5294,6 +5498,9 @@ export type QuotationCreateManySalespersonUserInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -5352,6 +5559,9 @@ export type QuotationCreateManyApprovedByUserInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -5409,6 +5619,9 @@ export type QuotationUpdateWithoutCreatedByUserInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5476,6 +5689,9 @@ export type QuotationUncheckedUpdateWithoutCreatedByUserInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5542,6 +5758,9 @@ export type QuotationUncheckedUpdateManyWithoutCreatedByUserInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5599,6 +5818,9 @@ export type QuotationUpdateWithoutSalespersonUserInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5666,6 +5888,9 @@ export type QuotationUncheckedUpdateWithoutSalespersonUserInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5732,6 +5957,9 @@ export type QuotationUncheckedUpdateManyWithoutSalespersonUserInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5789,6 +6017,9 @@ export type QuotationUpdateWithoutApprovedByUserInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5856,6 +6087,9 @@ export type QuotationUncheckedUpdateWithoutApprovedByUserInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5922,6 +6156,9 @@ export type QuotationUncheckedUpdateManyWithoutApprovedByUserInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5980,6 +6217,9 @@ export type QuotationCreateManyCreatedByTechInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -6037,6 +6277,9 @@ export type QuotationUpdateWithoutCreatedByTechInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6104,6 +6347,9 @@ export type QuotationUncheckedUpdateWithoutCreatedByTechInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6170,6 +6416,9 @@ export type QuotationUncheckedUpdateManyWithoutCreatedByTechInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6228,6 +6477,9 @@ export type QuotationCreateManyBranchInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -6285,6 +6537,9 @@ export type QuotationUpdateWithoutBranchInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6352,6 +6607,9 @@ export type QuotationUncheckedUpdateWithoutBranchInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6418,6 +6676,9 @@ export type QuotationUncheckedUpdateManyWithoutBranchInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6475,6 +6736,9 @@ export type QuotationCreateManyCustomerInput = {
   placeOfSupply?: string | null
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
@@ -6533,6 +6797,9 @@ export type QuotationUpdateWithoutCustomerInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6599,6 +6866,9 @@ export type QuotationUncheckedUpdateWithoutCustomerInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6665,6 +6935,9 @@ export type QuotationUncheckedUpdateManyWithoutCustomerInput = {
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6809,6 +7082,9 @@ export type QuotationSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   placeOfSupply?: boolean
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: boolean
   billingCompanyName?: boolean
   billingContactName?: boolean
@@ -6883,6 +7159,9 @@ export type QuotationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   placeOfSupply?: boolean
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: boolean
   billingCompanyName?: boolean
   billingContactName?: boolean
@@ -6948,6 +7227,9 @@ export type QuotationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   placeOfSupply?: boolean
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: boolean
   billingCompanyName?: boolean
   billingContactName?: boolean
@@ -7013,6 +7295,9 @@ export type QuotationSelectScalar = {
   placeOfSupply?: boolean
   isInterState?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   companyGstState?: boolean
   billingCompanyName?: boolean
   billingContactName?: boolean
@@ -7055,7 +7340,7 @@ export type QuotationSelectScalar = {
   updatedAt?: boolean
 }
 
-export type QuotationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "quoteNo" | "customerId" | "status" | "issueDate" | "validUntil" | "subtotal" | "discountTotal" | "cgstAmount" | "sgstAmount" | "igstAmount" | "taxTotal" | "grandTotal" | "placeOfSupply" | "isInterState" | "gstEnabled" | "companyGstState" | "billingCompanyName" | "billingContactName" | "billingPhone" | "billingAddress" | "billingCity" | "billingState" | "billingPincode" | "billingGstNumber" | "shippingSameAsBilling" | "shippingCompanyName" | "shippingContactName" | "shippingPhone" | "shippingAddress" | "shippingCity" | "shippingState" | "shippingPincode" | "shippingGstNumber" | "terms" | "termsCategory" | "notes" | "fromName" | "fromTitle" | "fromPhone" | "fromEmail" | "referenceNo" | "currency" | "salespersonUserId" | "approvedAt" | "approvedByUserId" | "sentAt" | "emailSentTo" | "isDeleted" | "deletedAt" | "createdByUserId" | "createdByTechId" | "createdByActorName" | "branchId" | "createdAt" | "updatedAt", ExtArgs["result"]["quotation"]>
+export type QuotationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "quoteNo" | "customerId" | "status" | "issueDate" | "validUntil" | "subtotal" | "discountTotal" | "cgstAmount" | "sgstAmount" | "igstAmount" | "taxTotal" | "grandTotal" | "placeOfSupply" | "isInterState" | "gstEnabled" | "showSkuHsn" | "showUom" | "showDiscount" | "companyGstState" | "billingCompanyName" | "billingContactName" | "billingPhone" | "billingAddress" | "billingCity" | "billingState" | "billingPincode" | "billingGstNumber" | "shippingSameAsBilling" | "shippingCompanyName" | "shippingContactName" | "shippingPhone" | "shippingAddress" | "shippingCity" | "shippingState" | "shippingPincode" | "shippingGstNumber" | "terms" | "termsCategory" | "notes" | "fromName" | "fromTitle" | "fromPhone" | "fromEmail" | "referenceNo" | "currency" | "salespersonUserId" | "approvedAt" | "approvedByUserId" | "sentAt" | "emailSentTo" | "isDeleted" | "deletedAt" | "createdByUserId" | "createdByTechId" | "createdByActorName" | "branchId" | "createdAt" | "updatedAt", ExtArgs["result"]["quotation"]>
 export type QuotationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   salespersonUser?: boolean | Prisma.Quotation$salespersonUserArgs<ExtArgs>
@@ -7128,6 +7413,9 @@ export type $QuotationPayload<ExtArgs extends runtime.Types.Extensions.InternalA
      * GST mode snapshot at create — PDF/recalc ignore live settings toggles
      */
     gstEnabled: boolean
+    showSkuHsn: boolean
+    showUom: boolean
+    showDiscount: boolean
     /**
      * Company GST state code (e.g. "27") frozen with gstEnabled
      */
@@ -7630,6 +7918,9 @@ export interface QuotationFieldRefs {
   readonly placeOfSupply: Prisma.FieldRef<"Quotation", 'String'>
   readonly isInterState: Prisma.FieldRef<"Quotation", 'Boolean'>
   readonly gstEnabled: Prisma.FieldRef<"Quotation", 'Boolean'>
+  readonly showSkuHsn: Prisma.FieldRef<"Quotation", 'Boolean'>
+  readonly showUom: Prisma.FieldRef<"Quotation", 'Boolean'>
+  readonly showDiscount: Prisma.FieldRef<"Quotation", 'Boolean'>
   readonly companyGstState: Prisma.FieldRef<"Quotation", 'String'>
   readonly billingCompanyName: Prisma.FieldRef<"Quotation", 'String'>
   readonly billingContactName: Prisma.FieldRef<"Quotation", 'String'>

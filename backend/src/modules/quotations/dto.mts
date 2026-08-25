@@ -82,6 +82,10 @@ export const CreateQuotationDto = z.object({
   referenceNo: optionalText(80),
   currency: optionalText(10),
   salespersonUserId: z.string().cuid().optional().nullable(),
+  gstEnabled: z.boolean().optional(),
+  showSkuHsn: z.boolean().optional(),
+  showUom: z.boolean().optional(),
+  showDiscount: z.boolean().optional(),
   terms: optionalText(12000),
   termsCategory: z
     .enum(["GENERAL", "IT", "ELV", "NETWORKING", "SOFTWARE"])
@@ -116,6 +120,10 @@ export const UpdateQuotationDto = z
     referenceNo: optionalText(80),
     currency: optionalText(10),
     salespersonUserId: z.string().cuid().optional().nullable(),
+    gstEnabled: z.boolean().optional(),
+    showSkuHsn: z.boolean().optional(),
+    showUom: z.boolean().optional(),
+    showDiscount: z.boolean().optional(),
     terms: optionalText(12000),
     termsCategory: z
       .enum(["GENERAL", "IT", "ELV", "NETWORKING", "SOFTWARE"])

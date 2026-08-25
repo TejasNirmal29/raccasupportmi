@@ -54,6 +54,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # ── Environment ──────────────────────────────────────────────────────────────
 ENV NODE_ENV=production \
   PORT=8000 \
+  UPLOAD_BASE_DIR=/app/data/uploads \
   PRISMA_TELEMETRY_INFORMATION=false \
   NODE_OPTIONS="--enable-source-maps"
 
@@ -95,5 +96,7 @@ HEALTHCHECK \
   "
 
 # ── Entrypoint ───────────────────────────────────────────────────────────────
+# Migrate then start (same as npm run start:docker). Override CMD only if
+# migrations are applied by a separate Job/init container.
 ENTRYPOINT ["dumb-init", "--"]
-CMD ["node", "dist/index.mjs"]
+CMD ["sh", "-c", "npx prisma migrate deploy && node dist/index.mjs"]

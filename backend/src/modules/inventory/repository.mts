@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma.mts";
 import { InventorySerialStatus, InventoryMovementType, Prisma } from "@prisma/client.ts";
 import { deriveWarrantyStatus } from "./warranty-status.mts";
+import { isSerialLikeQuery } from "@/lib/search-shape.mts";
 import type {
   IProduct,
   IInventorySerial,
@@ -293,28 +294,38 @@ function paginate(page = 1, limit = 25) {
 // ─── Repository ───────────────────────────────────────────────────────────────
 
 class InventoryRepository {
-  private searchWhere(
+  /** Catalog fields only — never scan serials / stock. */
+  private catalogSearchWhere(
     search: string,
   ): NonNullable<Prisma.ProductWhereInput["OR"]> {
     return [
       { sku: { contains: search, mode: "insensitive" } },
       { name: { contains: search, mode: "insensitive" } },
-      { description: { contains: search, mode: "insensitive" } },
       { hsnSac: { contains: search, mode: "insensitive" } },
-      { unit: { contains: search, mode: "insensitive" } },
-      {
-        serials: {
-          some: {
-            deletedAt: null,
-            serialNumber: { contains: search, mode: "insensitive" },
-          },
-        },
-      },
     ];
+  }
+
+  private async productIdsMatchingSerialPrefix(q: string): Promise<string[]> {
+    const rows = await prisma.inventoryItemSerial.findMany({
+      where: activeSerialWhere({
+        serialNumber: { startsWith: q, mode: "insensitive" },
+      }),
+      select: { productId: true },
+      take: 40,
+    });
+    return [...new Set(rows.map((r) => r.productId))];
   }
 
   async findAll(filters: ProductFilters): Promise<PaginatedProducts> {
     const { skip, take, page, limit } = paginate(filters.page, filters.limit);
+
+    const catalogOr = filters.search
+      ? this.catalogSearchWhere(filters.search)
+      : undefined;
+    const serialProductIds =
+      filters.search && isSerialLikeQuery(filters.search)
+        ? await this.productIdsMatchingSerialPrefix(filters.search.trim())
+        : [];
 
     const baseWhere: Prisma.ProductWhereInput = {
       ...(filters.isActive !== undefined && { isActive: filters.isActive }),
@@ -324,7 +335,14 @@ class InventoryRepository {
       ...(filters.trackInventory !== undefined && {
         trackInventory: filters.trackInventory,
       }),
-      ...(filters.search && { OR: this.searchWhere(filters.search) }),
+      ...(filters.search && {
+        OR: [
+          ...catalogOr!,
+          ...(serialProductIds.length
+            ? [{ id: { in: serialProductIds } }]
+            : []),
+        ],
+      }),
     };
     const where = filters.includeDeleted ? baseWhere : activeItemWhere(baseWhere);
 
@@ -444,31 +462,39 @@ class InventoryRepository {
 
   async searchSerials(filters: SerialSearchFilters): Promise<IInventorySerial[]> {
     const limit = Math.min(filters.limit ?? 25, 50);
+    const q = filters.search?.trim();
+    const serialLike = q ? isSerialLikeQuery(q) : false;
+
+    const searchClause: Prisma.InventoryItemSerialWhereInput | undefined = !q
+      ? undefined
+      : serialLike
+        ? {
+            serialNumber: { startsWith: q, mode: "insensitive" },
+          }
+        : {
+            OR: [
+              {
+                product: {
+                  OR: [
+                    { name: { contains: q, mode: "insensitive" } },
+                    { sku: { contains: q, mode: "insensitive" } },
+                  ],
+                },
+              },
+              {
+                customer: {
+                  companyName: { contains: q, mode: "insensitive" },
+                },
+              },
+            ],
+          };
+
     const where = activeSerialWhere({
       ...(filters.customerId && { customerId: filters.customerId }),
       ...(filters.status && { status: filters.status }),
       ...(filters.branchId !== undefined && { branchId: filters.branchId }),
-      ...(filters.productId && {
-        productId: filters.productId,
-      }),
-      ...(filters.search && {
-        OR: [
-          { serialNumber: { contains: filters.search, mode: "insensitive" } },
-          {
-            product: {
-              OR: [
-                { name: { contains: filters.search, mode: "insensitive" } },
-                { sku: { contains: filters.search, mode: "insensitive" } },
-              ],
-            },
-          },
-          {
-            customer: {
-              companyName: { contains: filters.search, mode: "insensitive" },
-            },
-          },
-        ],
-      }),
+      ...(filters.productId && { productId: filters.productId }),
+      ...(searchClause ?? {}),
     });
 
     const rows = await prisma.inventoryItemSerial.findMany({
@@ -621,10 +647,11 @@ class InventoryRepository {
   }
 
   async searchProducts(q: string, limit: number): Promise<IProductSearchResult[]> {
+    const term = q.trim();
     const rows = await prisma.product.findMany({
       where: activeItemWhere({
         isActive: true,
-        OR: this.searchWhere(q),
+        OR: this.catalogSearchWhere(term),
       }),
       select: productSearchSelect,
       orderBy: { name: "asc" },

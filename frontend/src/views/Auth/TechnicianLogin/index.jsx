@@ -29,6 +29,10 @@ export default function TechnicianLogin() {
 
   useEffect(() => {
     if (token && user?.role) {
+      if (user?.mfaEnrollmentRequired) {
+        navigate("/auth/mfa", { replace: true });
+        return;
+      }
       if (Helpers.hasRole(user, Constant.Role.SUPER_ADMIN)) {
         navigate("/super-admin/home", { replace: true });
       } else if (Helpers.hasRole(user, Constant.Role.TECHNICIAN)) {
@@ -42,6 +46,14 @@ export default function TechnicianLogin() {
       const res = await dispatch(loginAsTechnician(values)).unwrap();
       if (res?.data?.mfaRequired) {
         setMfaToken(res.data.mfaToken);
+        return;
+      }
+      if (res?.data?.mfaEnrollmentRequired || res?.data?.user?.mfaEnrollmentRequired) {
+        notify("info", {
+          message: "Set up MFA",
+          description: "Two-factor authentication is required before using the portal.",
+        });
+        navigate("/auth/mfa");
         return;
       }
       notify("success", {

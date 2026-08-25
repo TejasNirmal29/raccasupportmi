@@ -74,6 +74,9 @@ export type QuotationSettingsMinAggregateOutputType = {
   stampImagePath: string | null
   defaultGstRate: runtime.Decimal | null
   gstEnabled: boolean | null
+  showSkuHsn: boolean | null
+  showUom: boolean | null
+  showDiscount: boolean | null
   reverseCharge: boolean | null
   salespersonDefaultId: string | null
   createdAt: Date | null
@@ -118,6 +121,9 @@ export type QuotationSettingsMaxAggregateOutputType = {
   stampImagePath: string | null
   defaultGstRate: runtime.Decimal | null
   gstEnabled: boolean | null
+  showSkuHsn: boolean | null
+  showUom: boolean | null
+  showDiscount: boolean | null
   reverseCharge: boolean | null
   salespersonDefaultId: string | null
   createdAt: Date | null
@@ -166,6 +172,9 @@ export type QuotationSettingsCountAggregateOutputType = {
   termsPresets: number
   defaultGstRate: number
   gstEnabled: number
+  showSkuHsn: number
+  showUom: number
+  showDiscount: number
   reverseCharge: number
   salespersonDefaultId: number
   notificationSettings: number
@@ -223,6 +232,9 @@ export type QuotationSettingsMinAggregateInputType = {
   stampImagePath?: true
   defaultGstRate?: true
   gstEnabled?: true
+  showSkuHsn?: true
+  showUom?: true
+  showDiscount?: true
   reverseCharge?: true
   salespersonDefaultId?: true
   createdAt?: true
@@ -267,6 +279,9 @@ export type QuotationSettingsMaxAggregateInputType = {
   stampImagePath?: true
   defaultGstRate?: true
   gstEnabled?: true
+  showSkuHsn?: true
+  showUom?: true
+  showDiscount?: true
   reverseCharge?: true
   salespersonDefaultId?: true
   createdAt?: true
@@ -315,6 +330,9 @@ export type QuotationSettingsCountAggregateInputType = {
   termsPresets?: true
   defaultGstRate?: true
   gstEnabled?: true
+  showSkuHsn?: true
+  showUom?: true
+  showDiscount?: true
   reverseCharge?: true
   salespersonDefaultId?: true
   notificationSettings?: true
@@ -451,6 +469,9 @@ export type QuotationSettingsGroupByOutputType = {
   termsPresets: runtime.JsonValue | null
   defaultGstRate: runtime.Decimal | null
   gstEnabled: boolean
+  showSkuHsn: boolean
+  showUom: boolean
+  showDiscount: boolean
   reverseCharge: boolean
   salespersonDefaultId: string | null
   notificationSettings: runtime.JsonValue | null
@@ -523,6 +544,9 @@ export type QuotationSettingsWhereInput = {
   termsPresets?: Prisma.JsonNullableFilter<"QuotationSettings">
   defaultGstRate?: Prisma.DecimalNullableFilter<"QuotationSettings"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gstEnabled?: Prisma.BoolFilter<"QuotationSettings"> | boolean
+  showSkuHsn?: Prisma.BoolFilter<"QuotationSettings"> | boolean
+  showUom?: Prisma.BoolFilter<"QuotationSettings"> | boolean
+  showDiscount?: Prisma.BoolFilter<"QuotationSettings"> | boolean
   reverseCharge?: Prisma.BoolFilter<"QuotationSettings"> | boolean
   salespersonDefaultId?: Prisma.StringNullableFilter<"QuotationSettings"> | string | null
   notificationSettings?: Prisma.JsonNullableFilter<"QuotationSettings">
@@ -572,6 +596,9 @@ export type QuotationSettingsOrderByWithRelationInput = {
   termsPresets?: Prisma.SortOrderInput | Prisma.SortOrder
   defaultGstRate?: Prisma.SortOrderInput | Prisma.SortOrder
   gstEnabled?: Prisma.SortOrder
+  showSkuHsn?: Prisma.SortOrder
+  showUom?: Prisma.SortOrder
+  showDiscount?: Prisma.SortOrder
   reverseCharge?: Prisma.SortOrder
   salespersonDefaultId?: Prisma.SortOrderInput | Prisma.SortOrder
   notificationSettings?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -624,6 +651,9 @@ export type QuotationSettingsWhereUniqueInput = Prisma.AtLeast<{
   termsPresets?: Prisma.JsonNullableFilter<"QuotationSettings">
   defaultGstRate?: Prisma.DecimalNullableFilter<"QuotationSettings"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gstEnabled?: Prisma.BoolFilter<"QuotationSettings"> | boolean
+  showSkuHsn?: Prisma.BoolFilter<"QuotationSettings"> | boolean
+  showUom?: Prisma.BoolFilter<"QuotationSettings"> | boolean
+  showDiscount?: Prisma.BoolFilter<"QuotationSettings"> | boolean
   reverseCharge?: Prisma.BoolFilter<"QuotationSettings"> | boolean
   salespersonDefaultId?: Prisma.StringNullableFilter<"QuotationSettings"> | string | null
   notificationSettings?: Prisma.JsonNullableFilter<"QuotationSettings">
@@ -673,6 +703,9 @@ export type QuotationSettingsOrderByWithAggregationInput = {
   termsPresets?: Prisma.SortOrderInput | Prisma.SortOrder
   defaultGstRate?: Prisma.SortOrderInput | Prisma.SortOrder
   gstEnabled?: Prisma.SortOrder
+  showSkuHsn?: Prisma.SortOrder
+  showUom?: Prisma.SortOrder
+  showDiscount?: Prisma.SortOrder
   reverseCharge?: Prisma.SortOrder
   salespersonDefaultId?: Prisma.SortOrderInput | Prisma.SortOrder
   notificationSettings?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -730,6 +763,9 @@ export type QuotationSettingsScalarWhereWithAggregatesInput = {
   termsPresets?: Prisma.JsonNullableWithAggregatesFilter<"QuotationSettings">
   defaultGstRate?: Prisma.DecimalNullableWithAggregatesFilter<"QuotationSettings"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gstEnabled?: Prisma.BoolWithAggregatesFilter<"QuotationSettings"> | boolean
+  showSkuHsn?: Prisma.BoolWithAggregatesFilter<"QuotationSettings"> | boolean
+  showUom?: Prisma.BoolWithAggregatesFilter<"QuotationSettings"> | boolean
+  showDiscount?: Prisma.BoolWithAggregatesFilter<"QuotationSettings"> | boolean
   reverseCharge?: Prisma.BoolWithAggregatesFilter<"QuotationSettings"> | boolean
   salespersonDefaultId?: Prisma.StringNullableWithAggregatesFilter<"QuotationSettings"> | string | null
   notificationSettings?: Prisma.JsonNullableWithAggregatesFilter<"QuotationSettings">
@@ -779,6 +815,9 @@ export type QuotationSettingsCreateInput = {
   termsPresets?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   defaultGstRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   reverseCharge?: boolean
   salespersonDefaultId?: string | null
   notificationSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -828,6 +867,9 @@ export type QuotationSettingsUncheckedCreateInput = {
   termsPresets?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   defaultGstRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   reverseCharge?: boolean
   salespersonDefaultId?: string | null
   notificationSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -877,6 +919,9 @@ export type QuotationSettingsUpdateInput = {
   termsPresets?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   defaultGstRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   reverseCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   salespersonDefaultId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notificationSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -926,6 +971,9 @@ export type QuotationSettingsUncheckedUpdateInput = {
   termsPresets?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   defaultGstRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   reverseCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   salespersonDefaultId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notificationSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -975,6 +1023,9 @@ export type QuotationSettingsCreateManyInput = {
   termsPresets?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   defaultGstRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   reverseCharge?: boolean
   salespersonDefaultId?: string | null
   notificationSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1024,6 +1075,9 @@ export type QuotationSettingsUpdateManyMutationInput = {
   termsPresets?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   defaultGstRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   reverseCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   salespersonDefaultId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notificationSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1073,6 +1127,9 @@ export type QuotationSettingsUncheckedUpdateManyInput = {
   termsPresets?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   defaultGstRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   reverseCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   salespersonDefaultId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notificationSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1122,6 +1179,9 @@ export type QuotationSettingsCountOrderByAggregateInput = {
   termsPresets?: Prisma.SortOrder
   defaultGstRate?: Prisma.SortOrder
   gstEnabled?: Prisma.SortOrder
+  showSkuHsn?: Prisma.SortOrder
+  showUom?: Prisma.SortOrder
+  showDiscount?: Prisma.SortOrder
   reverseCharge?: Prisma.SortOrder
   salespersonDefaultId?: Prisma.SortOrder
   notificationSettings?: Prisma.SortOrder
@@ -1172,6 +1232,9 @@ export type QuotationSettingsMaxOrderByAggregateInput = {
   stampImagePath?: Prisma.SortOrder
   defaultGstRate?: Prisma.SortOrder
   gstEnabled?: Prisma.SortOrder
+  showSkuHsn?: Prisma.SortOrder
+  showUom?: Prisma.SortOrder
+  showDiscount?: Prisma.SortOrder
   reverseCharge?: Prisma.SortOrder
   salespersonDefaultId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -1216,6 +1279,9 @@ export type QuotationSettingsMinOrderByAggregateInput = {
   stampImagePath?: Prisma.SortOrder
   defaultGstRate?: Prisma.SortOrder
   gstEnabled?: Prisma.SortOrder
+  showSkuHsn?: Prisma.SortOrder
+  showUom?: Prisma.SortOrder
+  showDiscount?: Prisma.SortOrder
   reverseCharge?: Prisma.SortOrder
   salespersonDefaultId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -1271,6 +1337,9 @@ export type QuotationSettingsSelect<ExtArgs extends runtime.Types.Extensions.Int
   termsPresets?: boolean
   defaultGstRate?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   reverseCharge?: boolean
   salespersonDefaultId?: boolean
   notificationSettings?: boolean
@@ -1320,6 +1389,9 @@ export type QuotationSettingsSelectCreateManyAndReturn<ExtArgs extends runtime.T
   termsPresets?: boolean
   defaultGstRate?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   reverseCharge?: boolean
   salespersonDefaultId?: boolean
   notificationSettings?: boolean
@@ -1369,6 +1441,9 @@ export type QuotationSettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   termsPresets?: boolean
   defaultGstRate?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   reverseCharge?: boolean
   salespersonDefaultId?: boolean
   notificationSettings?: boolean
@@ -1418,6 +1493,9 @@ export type QuotationSettingsSelectScalar = {
   termsPresets?: boolean
   defaultGstRate?: boolean
   gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
   reverseCharge?: boolean
   salespersonDefaultId?: boolean
   notificationSettings?: boolean
@@ -1425,7 +1503,7 @@ export type QuotationSettingsSelectScalar = {
   updatedAt?: boolean
 }
 
-export type QuotationSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "companyName" | "companyAddress" | "companyCity" | "companyState" | "companyPincode" | "companyPhone" | "companyEmail" | "companyGstin" | "companyGstState" | "pan" | "bankName" | "bankAccount" | "ifsc" | "bankAccounts" | "defaultTerms" | "defaultUom" | "defaultValidityDays" | "defaultWarranty" | "defaultDelivery" | "introText" | "closingText" | "signatoryName" | "signatoryTitle" | "website" | "defaultCurrency" | "bankBranch" | "bankAccountName" | "swift" | "upiQrPath" | "logoPath" | "headerBannerPath" | "letterheadPath" | "footerImagePath" | "signatureImagePath" | "stampImagePath" | "pdfTemplate" | "excelTemplate" | "termsPresets" | "defaultGstRate" | "gstEnabled" | "reverseCharge" | "salespersonDefaultId" | "notificationSettings" | "createdAt" | "updatedAt", ExtArgs["result"]["quotationSettings"]>
+export type QuotationSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "companyName" | "companyAddress" | "companyCity" | "companyState" | "companyPincode" | "companyPhone" | "companyEmail" | "companyGstin" | "companyGstState" | "pan" | "bankName" | "bankAccount" | "ifsc" | "bankAccounts" | "defaultTerms" | "defaultUom" | "defaultValidityDays" | "defaultWarranty" | "defaultDelivery" | "introText" | "closingText" | "signatoryName" | "signatoryTitle" | "website" | "defaultCurrency" | "bankBranch" | "bankAccountName" | "swift" | "upiQrPath" | "logoPath" | "headerBannerPath" | "letterheadPath" | "footerImagePath" | "signatureImagePath" | "stampImagePath" | "pdfTemplate" | "excelTemplate" | "termsPresets" | "defaultGstRate" | "gstEnabled" | "showSkuHsn" | "showUom" | "showDiscount" | "reverseCharge" | "salespersonDefaultId" | "notificationSettings" | "createdAt" | "updatedAt", ExtArgs["result"]["quotationSettings"]>
 
 export type $QuotationSettingsPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "QuotationSettings"
@@ -1481,6 +1559,9 @@ export type $QuotationSettingsPayload<ExtArgs extends runtime.Types.Extensions.I
     termsPresets: runtime.JsonValue | null
     defaultGstRate: runtime.Decimal | null
     gstEnabled: boolean
+    showSkuHsn: boolean
+    showUom: boolean
+    showDiscount: boolean
     reverseCharge: boolean
     salespersonDefaultId: string | null
     notificationSettings: runtime.JsonValue | null
@@ -1950,6 +2031,9 @@ export interface QuotationSettingsFieldRefs {
   readonly termsPresets: Prisma.FieldRef<"QuotationSettings", 'Json'>
   readonly defaultGstRate: Prisma.FieldRef<"QuotationSettings", 'Decimal'>
   readonly gstEnabled: Prisma.FieldRef<"QuotationSettings", 'Boolean'>
+  readonly showSkuHsn: Prisma.FieldRef<"QuotationSettings", 'Boolean'>
+  readonly showUom: Prisma.FieldRef<"QuotationSettings", 'Boolean'>
+  readonly showDiscount: Prisma.FieldRef<"QuotationSettings", 'Boolean'>
   readonly reverseCharge: Prisma.FieldRef<"QuotationSettings", 'Boolean'>
   readonly salespersonDefaultId: Prisma.FieldRef<"QuotationSettings", 'String'>
   readonly notificationSettings: Prisma.FieldRef<"QuotationSettings", 'Json'>

@@ -17,6 +17,11 @@ import { productDescriptionForPdf } from "./line-item-warranty.mts";
 import { DEFAULT_LINE_UOM, lineSkuHsn } from "./line-item-codes.mts";
 import type { AddressCardData } from "./pdf/types.mts";
 import { isGstEnabled } from "./gst-enabled.mts";
+import {
+  invoiceColumnKeys,
+  normalizeColumnVis,
+  type QuoteColumnVisibility,
+} from "./quote-columns.mts";
 
 export { isGstEnabled, isGstEnabledForQuote } from "./gst-enabled.mts";
 
@@ -158,60 +163,53 @@ export function buildQuoteMetaCells(
 
 export type BankDetailRow = { label: string; value: string };
 
-const INVOICE_HEADERS_WITH_GST = [
-  "Sr.No",
-  "Description of Goods",
-  "SKU / HSN",
-  "Qty",
-  "Rate",
-  "per",
-  "Disc. %",
-  "GST %",
-  "Amount",
-] as const;
-
-const INVOICE_HEADERS_NO_GST = [
-  "Sr.No",
-  "Description of Goods",
-  "SKU / HSN",
-  "Qty",
-  "Rate",
-  "per",
-  "Disc. %",
-  "Amount",
-] as const;
+const HEADER_BY_KEY: Record<string, string> = {
+  sl: "Sr.No",
+  description: "Description of Goods",
+  hsn: "SKU / HSN",
+  qty: "Qty",
+  rate: "Rate",
+  per: "per",
+  disc: "Disc. %",
+  gst: "GST %",
+  amount: "Amount",
+};
 
 /** Same columns as the PDF invoice table (short headers avoid wrap on A4). */
-export function getInvoiceTableHeaders(gstEnabled = true): readonly string[] {
-  return gstEnabled ? INVOICE_HEADERS_WITH_GST : INVOICE_HEADERS_NO_GST;
+export function getInvoiceTableHeaders(
+  visOrGst: QuoteColumnVisibility | boolean = true,
+): string[] {
+  const vis = normalizeColumnVis(visOrGst);
+  return invoiceColumnKeys(vis).map((k) => HEADER_BY_KEY[k] ?? k);
 }
 
-/** @deprecated Prefer getInvoiceTableHeaders(gstEnabled) */
-export const INVOICE_TABLE_HEADERS = INVOICE_HEADERS_WITH_GST;
+/** @deprecated Prefer getInvoiceTableHeaders(vis) */
+export const INVOICE_TABLE_HEADERS = getInvoiceTableHeaders(true);
 
 export function buildInvoiceTableRowValues(
   item: QuotationLineItemDto,
   index: number,
   defaultUom = DEFAULT_LINE_UOM,
-  maxDetailLines = 4,
-  gstEnabled = true,
+  maxDetailLines?: number,
+  visOrGst: QuoteColumnVisibility | boolean = true,
   descriptionOverride?: string,
 ): string[] {
+  const vis = normalizeColumnVis(visOrGst);
   const gstRate = Number(item.gstRate) || 0;
-  const base = [
-    String(index + 1),
-    descriptionOverride ?? productDescriptionForPdf(item, maxDetailLines),
-    lineSkuHsn(item) || "—",
-    formatTableNumber(item.quantity),
-    formatQuotationCurrency(item.unitPrice),
-    item.uom?.trim() || defaultUom,
-    item.discountPercent > 0
-      ? `${formatTableNumber(item.discountPercent)}%`
-      : "—",
-  ];
-  if (gstEnabled) {
-    base.push(gstRate > 0 ? `${formatTableNumber(gstRate)}%` : "—");
-  }
-  base.push(formatQuotationCurrency(item.taxableAmount));
-  return base;
+  const byKey: Record<string, string> = {
+    sl: String(index + 1),
+    description:
+      descriptionOverride ?? productDescriptionForPdf(item, maxDetailLines),
+    hsn: lineSkuHsn(item) || "—",
+    qty: formatTableNumber(item.quantity),
+    rate: formatQuotationCurrency(item.unitPrice),
+    per: item.uom?.trim() || defaultUom,
+    disc:
+      item.discountPercent > 0
+        ? `${formatTableNumber(item.discountPercent)}%`
+        : "—",
+    gst: gstRate > 0 ? `${formatTableNumber(gstRate)}%` : "—",
+    amount: formatQuotationCurrency(item.taxableAmount),
+  };
+  return invoiceColumnKeys(vis).map((k) => byKey[k] ?? "");
 }

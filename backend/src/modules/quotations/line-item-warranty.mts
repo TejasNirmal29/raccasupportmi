@@ -23,8 +23,7 @@ export function productDescriptionWithWarranty(item: {
 }
 
 /**
- * PDF-friendly description — title + limited detail lines so large quotes stay readable.
- * @param maxDetailLines  max spec lines under the title (warranty counts separately)
+ * Title, specs, and warranty. Pass maxDetailLines to cap spec lines (PDF wraps to column width).
  */
 export function productDescriptionForPdf(
   item: {
@@ -32,13 +31,14 @@ export function productDescriptionForPdf(
     warrantyMonths?: number | null;
     warrantyNotes?: string | null;
   },
-  maxDetailLines = 4,
+  maxDetailLines?: number,
 ): string {
   const title = lineItemTitle(item.description);
-  const details = lineItemDetailLines(item.description).slice(
-    0,
-    Math.max(0, maxDetailLines),
-  );
+  const allDetails = lineItemDetailLines(item.description);
+  const details =
+    typeof maxDetailLines === "number" && Number.isFinite(maxDetailLines)
+      ? allDetails.slice(0, Math.max(0, maxDetailLines))
+      : allDetails;
   const lines = [title, ...details];
   const warranty = formatWarrantyLabel(item.warrantyMonths, item.warrantyNotes);
   if (warranty) lines.push(`Warranty: ${warranty}`);

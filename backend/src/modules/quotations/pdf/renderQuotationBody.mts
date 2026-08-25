@@ -17,6 +17,7 @@ import {
   buildQuotationSellerLines,
   isGstEnabledForQuote,
 } from "../export-dataBuilders.mts";
+import { quoteColumnVisibility } from "../quote-columns.mts";
 import {
   buildBankDetailRowsForAccount,
   resolveBankAccounts,
@@ -53,6 +54,7 @@ function estimateBodyHeight(
 ): number {
   const { pageW, quotation, organization, settings, customerLines, letter } = ctx;
   const gstEnabled = isGstEnabledForQuote(quotation, settings);
+  const colVis = quoteColumnVisibility(quotation, settings);
   const sellerLines = buildQuotationSellerLines(organization, settings, gstEnabled);
   const metaCells = buildQuoteMetaCells(quotation, { gstEnabled });
   const addressCards = buildAddressCards(quotation, customerLines, gstEnabled);
@@ -71,7 +73,7 @@ function estimateBodyHeight(
       pageW,
       quotation,
       letter.defaultUom,
-      gstEnabled,
+      colVis,
     ) + blockGap;
   total += measureAmountInWordsHeight(doc, pageW, quotation.grandTotal) + blockGap;
 
@@ -141,6 +143,7 @@ export function renderQuotationBody(ctx: PdfContext): void {
 
   const startY = redrawPageTop();
   const gstEnabled = isGstEnabledForQuote(quotation, settings);
+  const colVis = quoteColumnVisibility(quotation, settings);
   const blockGap =
     quotation.lineItems.length >= 10
       ? COMPACT_BLOCK_GAP
@@ -183,7 +186,7 @@ export function renderQuotationBody(ctx: PdfContext): void {
       quotation,
       redrawPageTop,
       letter.defaultUom,
-      gstEnabled,
+      colVis,
     );
     state = { ...state, y: y + blockGap };
   }

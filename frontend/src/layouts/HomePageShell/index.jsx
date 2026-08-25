@@ -1,15 +1,20 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Flex,
-  Typography,
-  Grid,
+  Badge,
+  Button,
   Card,
-  Tooltip,
-  Modal,
-  Input,
-  Popover,
   Collapse,
+  Empty,
+  Flex,
+  Grid,
+  Input,
+  Modal,
+  Popover,
+  Space,
+  Tag,
+  Tooltip,
+  Typography,
 } from "antd";
 import {
   ClockCircleOutlined,
@@ -31,18 +36,42 @@ export function HomePageShell({
   categories,
   clockedIn = false,
   clockOutLoading = false,
-  onClockOut,
   onLogout,
   role,
 }) {
   const [modal, contextHolder] = Modal.useModal();
+  const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
+  const [openPillar, setOpenPillar] = useState(null);
   const screens = useBreakpoint();
   const navigate = useNavigate();
 
   const cols = 4;
   const isMobile = !screens.md;
   const useCategoryNav = Boolean(categories?.length);
+  const classic = role === "technician";
+  const shellClass = `full-height-with-header home-shell${
+    classic ? " home-shell--classic" : ""
+  }`;
+
+  // Debounce search so the grid does not jump on every key
+  useEffect(() => {
+    const t = window.setTimeout(() => setSearch(searchInput), 180);
+    return () => window.clearTimeout(t);
+  }, [searchInput]);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key !== "Escape") return;
+      if (searchInput) {
+        setSearchInput("");
+        setSearch("");
+      }
+      setOpenPillar(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [searchInput]);
 
   const allCategoryItems = useMemo(() => {
     if (!useCategoryNav) return items;
@@ -69,6 +98,7 @@ export function HomePageShell({
   }, [searchableItems, search]);
 
   const handleCardClick = (item) => {
+    setOpenPillar(null);
     if (item.key === "end-of-day") {
       modal.confirm({
         title: "Logout",
@@ -89,168 +119,157 @@ export function HomePageShell({
 
   const showSearchResults = search.trim().length > 0;
 
-  const renderMenuGrid = (menuItems, gridKeyPrefix = "item") => (
-    <div
-      style={{
-        display: "grid",
-        gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-        gap: isMobile ? 10 : screens.lg ? 24 : 16,
-        alignItems: "stretch",
-      }}
-    >
-      {menuItems.map((item) => (
-        <MenuCard
-          key={`${gridKeyPrefix}-${item.key}`}
-          item={item}
-          clockedIn={clockedIn}
-          clockOutLoading={clockOutLoading}
-          onClick={() => handleCardClick(item)}
-        />
-      ))}
-    </div>
-  );
+  const openFirstSearchResult = () => {
+    if (!showSearchResults || filteredItems.length === 0) return;
+    handleCardClick(filteredItems[0]);
+  };
 
-  const renderCategoryPopoverContent = (categoryItems) => (
-    <div
-      style={{
-        width: isMobile ? 280 : Math.min(560, 120 * Math.max(categoryItems.length, 3)),
-        maxWidth: "92vw",
-        padding: "4px 0",
-      }}
-    >
-      {renderMenuGrid(categoryItems, "pop")}
-    </div>
-  );
+  const renderMenuGrid = (
+    menuItems,
+    gridKeyPrefix = "item",
+    { compact = false } = {},
+  ) => {
+    const count = menuItems.length;
+    const popCols = Math.min(4, Math.max(count || 1, 1));
+    const searchCols = Math.min(cols, Math.max(count || 1, 1));
+    const gridCols = compact
+      ? popCols
+      : showSearchResults
+        ? searchCols
+        : cols;
+    const gap = compact ? 12 : isMobile ? 14 : screens.lg ? 24 : 18;
+
+    return (
+      <div
+        className={compact ? "home-pillar-popover-grid" : "home-menu-grid"}
+        style={{
+          display: "grid",
+          gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))`,
+          gap,
+          alignItems: "stretch",
+          width: "100%",
+        }}
+      >
+        {menuItems.map((item) => (
+          <MenuCard
+            key={`${gridKeyPrefix}-${item.key}`}
+            item={item}
+            clockedIn={clockedIn}
+            clockOutLoading={clockOutLoading}
+            onClick={() => handleCardClick(item)}
+            compact={compact}
+            solid={classic}
+          />
+        ))}
+      </div>
+    );
+  };
+
+  const renderCategoryPopoverContent = (categoryItems) => {
+    const count = categoryItems.length;
+    const popCols = Math.min(4, Math.max(count || 1, 1));
+    const tile = 116;
+    const gap = 12;
+    const pad = 4;
+    const width = popCols * tile + (popCols - 1) * gap + pad * 2;
+
+    return (
+      <div
+        className="home-pillar-popover-body"
+        style={{
+          width: isMobile ? Math.min(300, width) : width,
+          maxWidth: "92vw",
+        }}
+      >
+        {renderMenuGrid(categoryItems, "pop", { compact: true })}
+      </div>
+    );
+  };
 
   const renderCategoryNav = () => {
     if (isMobile) {
       return (
-        <div style={{ width: "100%" }}>
+        <Space direction="vertical" size={10} style={{ width: "100%" }}>
+          <Text className="home-stage-hint">Tap a pillar to open modules</Text>
           <Collapse
             accordion
             bordered={false}
-            style={{
-              background: "transparent",
-            }}
+            style={{ background: "transparent" }}
             items={categories.map((category) => ({
               key: category.key,
+              className: "home-pillar-collapse-panel",
               label: (
-                <Text
-                  strong
-                  style={{
-                    fontSize: 15,
-                    color: "#1e293b",
-                    letterSpacing: "0.01em",
-                  }}
-                >
-                  {category.label}
-                </Text>
+                <Flex align="center" justify="space-between" gap={8}>
+                  <Text strong style={{ fontSize: 15, color: "#0f2744" }}>
+                    {category.label}
+                  </Text>
+                  <Badge
+                    count={category.items?.length ?? 0}
+                    showZero
+                    color="#64748b"
+                  />
+                </Flex>
               ),
-              style: {
-                marginBottom: 8,
-                background: "#fff",
-                borderRadius: 12,
-                border: "1px solid rgba(255,255,255,0.55)",
-              },
               children: renderMenuGrid(category.items, category.key),
             }))}
           />
-          <Text
-            style={{
-              display: "block",
-              textAlign: "center",
-              marginTop: 12,
-              fontSize: 13,
-              fontWeight: 600,
-              letterSpacing: "0.08em",
-              textTransform: "uppercase",
-              color: "rgba(255,255,255,0.85)",
-            }}
-          >
-            Pillar
-          </Text>
-        </div>
+        </Space>
       );
     }
 
     return (
-      <div style={{ width: "100%" }}>
+      <Space direction="vertical" size={10} style={{ width: "100%" }}>
+        <Text className="home-stage-hint">
+          Hover or click a pillar to open modules
+        </Text>
         <div
+          className="home-pillar-row"
           style={{
             display: "grid",
             gridTemplateColumns: `repeat(${Math.min(categories.length, 4)}, minmax(0, 1fr))`,
-            gap: 12,
+            gap: 14,
             width: "100%",
           }}
         >
           {categories.map((category) => (
             <Popover
               key={category.key}
-              trigger="hover"
+              trigger={["hover", "click"]}
               placement="bottom"
-              mouseEnterDelay={0.12}
-              mouseLeaveDelay={0.15}
-              content={renderCategoryPopoverContent(category.items)}
-              overlayInnerStyle={{
-                borderRadius: 16,
-                padding: 12,
-                boxShadow: "0 12px 40px rgba(0,0,0,0.2)",
+              mouseEnterDelay={0.08}
+              mouseLeaveDelay={0.22}
+              arrow={{ pointAtCenter: true }}
+              open={
+                openPillar === null ? undefined : openPillar === category.key
+              }
+              onOpenChange={(open) => {
+                setOpenPillar(open ? category.key : null);
               }}
+              content={renderCategoryPopoverContent(category.items)}
+              overlayClassName="home-pillar-popover"
             >
-              <button
-                type="button"
+              <Button
+                type="default"
+                block
                 className="home-category-word"
-                aria-label={`${category.label} pillar`}
-                style={{
-                  width: "100%",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 8,
-                  background: "#fff",
-                  border: "1px solid rgba(226,232,240,0.95)",
-                  borderRadius: 14,
-                  cursor: "pointer",
-                  padding: screens.lg ? "14px 16px" : "12px 10px",
-                  fontSize: screens.lg ? 15 : 13,
-                  fontWeight: 600,
-                  color: "#1e3a5f",
-                  letterSpacing: "0.01em",
-                  textAlign: "center",
-                  fontFamily: "inherit",
-                  boxShadow: "0 6px 18px rgba(15,23,42,0.12)",
-                  transition:
-                    "background 0.2s, box-shadow 0.2s, transform 0.2s",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = "#e8f1fb";
-                  e.currentTarget.style.boxShadow =
-                    "0 8px 22px rgba(37,99,235,0.18)";
-                  e.currentTarget.style.transform = "translateY(-1px)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = "#fff";
-                  e.currentTarget.style.boxShadow =
-                    "0 6px 18px rgba(15,23,42,0.12)";
-                  e.currentTarget.style.transform = "translateY(0)";
-                }}
+                aria-label={`${category.label} — ${category.items?.length ?? 0} modules`}
+                size={screens.lg ? "large" : "middle"}
               >
-                <span
-                  style={{
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                  }}
-                >
+                <span className="home-category-word__label">
                   {category.label}
                 </span>
-                <DownOutlined style={{ fontSize: 11, opacity: 0.65 }} />
-              </button>
+                <Badge
+                  count={category.items?.length ?? 0}
+                  showZero
+                  color="#94a3b8"
+                  className="home-pillar-badge"
+                />
+                <DownOutlined className="home-category-word__chevron" />
+              </Button>
             </Popover>
           ))}
         </div>
-   
-      </div>
+      </Space>
     );
   };
 
@@ -258,19 +277,46 @@ export function HomePageShell({
     if (showSearchResults) {
       if (filteredItems.length === 0) {
         return (
-          <div
-            style={{
-              textAlign: "center",
-              padding: "24px 12px",
-              color: "rgba(255,255,255,0.85)",
-              fontSize: isMobile ? 13 : 15,
-            }}
-          >
-            No modules match “{search.trim()}”
+          <div className="home-empty-state">
+            <Empty
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+              description={
+                <Space direction="vertical" size={4}>
+                  <Text className="home-empty-state__title">
+                    No modules match “{search.trim()}”
+                  </Text>
+                  <Text className="home-empty-state__sub">
+                    Try another keyword, or clear search to browse pillars.
+                  </Text>
+                </Space>
+              }
+            >
+              <Button
+                type="default"
+                className="home-empty-state__btn"
+                onClick={() => {
+                  setSearchInput("");
+                  setSearch("");
+                }}
+              >
+                Clear search
+              </Button>
+            </Empty>
           </div>
         );
       }
-      return renderMenuGrid(filteredItems);
+      return (
+        <Space direction="vertical" size={12} style={{ width: "100%" }}>
+          <Space size={8} wrap>
+            <Tag className="home-result-tag">
+              {filteredItems.length} result
+              {filteredItems.length === 1 ? "" : "s"}
+            </Tag>
+            <Text className="home-stage-hint">Press Enter to open the first</Text>
+          </Space>
+          {renderMenuGrid(filteredItems)}
+        </Space>
+      );
     }
 
     if (useCategoryNav) {
@@ -279,15 +325,20 @@ export function HomePageShell({
 
     if (filteredItems.length === 0) {
       return (
-        <div
-          style={{
-            textAlign: "center",
-            padding: "24px 12px",
-            color: "rgba(255,255,255,0.85)",
-            fontSize: isMobile ? 13 : 15,
-          }}
-        >
-          No modules available
+        <div className="home-empty-state">
+          <Empty
+            image={Empty.PRESENTED_IMAGE_SIMPLE}
+            description={
+              <Space direction="vertical" size={4}>
+                <Text className="home-empty-state__title">
+                  No modules available
+                </Text>
+                <Text className="home-empty-state__sub">
+                  Ask an admin if you need access to more areas.
+                </Text>
+              </Space>
+            }
+          />
         </div>
       );
     }
@@ -299,213 +350,168 @@ export function HomePageShell({
     <Flex
       vertical
       align="center"
-      justify="flex-start"
-      className="full-height-with-header"
+      className={shellClass}
       style={{
         padding: isMobile
-          ? "56px var(--space-4, 16px) 80px"
-          : "var(--space-6, 32px) var(--space-5, 24px) 88px",
+          ? "16px var(--space-4, 16px) 20px"
+          : "20px var(--space-5, 24px) 24px",
         position: "relative",
         boxSizing: "border-box",
-        gap: "var(--space-4, 16px)",
         height: "calc(100dvh - var(--header-height))",
         maxHeight: "calc(100dvh - var(--header-height))",
         overflowY: "auto",
+        overflowX: "hidden",
       }}
     >
       {contextHolder}
 
       {role !== "superadmin" && (
-        <div
-          style={{
-            position: "sticky",
-            top: isMobile ? 8 : 12,
-            alignSelf: "flex-end",
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-            zIndex: 1,
-            flexShrink: 0,
-          }}
-        >
+        <div className="home-shift-wrap">
           <Tooltip
             title={clockedIn ? "On shift (open attendance)" : "Not on shift"}
           >
-            <Flex
-              align="center"
-              gap={6}
-              style={{
-                background: clockedIn ? "#d1fae5" : "#fee2e2",
-                border: `1px solid ${clockedIn ? "#6ee7b7" : "#fca5a5"}`,
-                borderRadius: 20,
-                padding: isMobile ? "3px 8px" : "4px 10px",
-                cursor: "default",
-              }}
+            <Tag
+              className="home-shift-chip"
+              color={clockedIn ? "success" : "error"}
             >
-              <span
-                style={{
-                  width: isMobile ? 7 : 8,
-                  height: isMobile ? 7 : 8,
-                  borderRadius: "50%",
-                  background: clockedIn ? STATUS_GREEN : STATUS_RED,
-                  display: "inline-block",
-                  boxShadow: `0 0 0 2px ${clockedIn ? "#a7f3d0" : "#fecaca"}`,
-                }}
-              />
-              <Text
-                style={{
-                  fontSize: isMobile ? 11 : 12,
-                  fontWeight: 600,
-                  color: clockedIn ? "#065f46" : "#991b1b",
-                }}
-              >
-                {clockedIn ? "On Shift" : "Off Shift"}
-              </Text>
-            </Flex>
+              {clockedIn ? "On Shift" : "Off Shift"}
+            </Tag>
           </Tooltip>
         </div>
       )}
 
-      <div
+      <Flex
+        vertical
+        gap={isMobile ? 14 : 18}
+        className="home-shell-stage"
         style={{
+          flex: 1,
           width: "100%",
           maxWidth: isMobile ? "100%" : 920,
-          marginTop: 0,
-          marginBottom: isMobile ? 4 : 8,
-          flexShrink: 0,
+          justifyContent: "flex-start",
+          paddingTop: isMobile ? 48 : 72,
+          paddingBottom: isMobile ? 56 : 72,
+          boxSizing: "border-box",
+          minHeight: 0,
         }}
       >
         <Input
           allowClear
           size={isMobile ? "middle" : "large"}
           prefix={
-            <SearchOutlined style={{ color: "rgba(255,255,255,0.75)" }} />
+            <SearchOutlined
+              style={{
+                color: classic
+                  ? "#64748b"
+                  : "rgba(255,255,255,0.8)",
+              }}
+            />
           }
-          placeholder="Search modules across all pillars…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          suffix={
+            !showSearchResults ? (
+              <Text className="home-search-count">
+                {searchableItems.length}
+              </Text>
+            ) : null
+          }
+          placeholder="Search modules (name or keyword)…"
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+          onPressEnter={openFirstSearchResult}
           aria-label="Search home modules"
           className="home-search-bar"
-          style={{
-            width: "100%",
-            borderRadius: 999,
-            background: "rgba(255,255,255,0.12)",
-            border: "1px solid rgba(255,255,255,0.28)",
-            color: "#fff",
-            boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
-            backdropFilter: "blur(10px)",
-            WebkitBackdropFilter: "blur(10px)",
-          }}
+          style={{ width: "100%", borderRadius: 999 }}
         />
-      </div>
 
-      <div
-        style={{
-          width: "100%",
-          maxWidth: isMobile ? "100%" : 920,
-          margin: isMobile ? "8px auto 24px" : "12px auto 32px",
-          boxSizing: "border-box",
-        }}
-      >
         {renderMainContent()}
-      </div>
+      </Flex>
 
-      <Flex
-        justify="space-between"
-        align="center"
-        wrap="wrap"
-        gap={8}
-        style={{
-          width: "100%",
-          maxWidth: isMobile ? "100%" : 920,
-          marginTop: "auto",
-          paddingTop: 8,
-        }}
-      >
+      <div className="home-shell-footer">
         <Link
           onClick={() => navigate("/help")}
-          style={{
-            fontSize: 11,
-            color: "rgba(255,255,255,0.88)",
-            fontWeight: 700,
-            textDecoration: "none",
-            cursor: "pointer",
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            padding: "6px 10px",
-            borderRadius: 999,
-            background: "rgba(255,255,255,0.08)",
-            border: "1px solid rgba(255,255,255,0.16)",
-          }}
+          className="home-help-chip home-shell-footer__left"
         >
           Help & Guidelines
         </Link>
-        <Text style={{ fontSize: 11, color: "rgba(255,255,255,0.65)" }}>
+        <Text className="home-shell-footer__right">
           Powered by{" "}
           <span style={{ fontWeight: 600, color: GOLD }}>Racca Infotech</span>
         </Text>
-      </Flex>
+      </div>
     </Flex>
   );
 }
 
-function MenuCard({ item, onClick, clockedIn, clockOutLoading }) {
+function MenuCard({
+  item,
+  onClick,
+  clockedIn,
+  clockOutLoading,
+  compact = false,
+  solid = false,
+}) {
   const screens = useBreakpoint();
   const isMobile = !screens.md;
-  const isCompact = !screens.lg;
+  const isCompact = compact || !screens.lg;
 
-  const iconSize = isMobile ? 36 : isCompact ? 48 : 56;
+  const iconSize = compact ? 40 : isMobile ? 36 : isCompact ? 48 : 56;
 
   const isEndOfDay = item.key === "end-of-day";
+  const accent = isEndOfDay
+    ? clockedIn
+      ? STATUS_GREEN
+      : STATUS_RED
+    : item.color || BRAND;
   const dotColor = clockedIn ? STATUS_GREEN : STATUS_RED;
   const dotGlow = clockedIn ? "#a7f3d0" : "#fecaca";
+
+  const onKeyDown = (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onClick?.();
+    }
+  };
 
   return (
     <Card
       hoverable
-      className="home-menu-card"
+      tabIndex={0}
+      role="button"
+      aria-label={item.label}
+      className={`home-menu-card${solid ? " home-menu-card--solid" : ""}${
+        isEndOfDay ? " home-menu-card--eod" : ""
+      }${compact ? " home-menu-card--tile" : ""}`}
       onClick={onClick}
+      onKeyDown={onKeyDown}
       style={{
-        borderRadius: isMobile ? 12 : 18,
+        borderRadius: compact ? 20 : isMobile ? 14 : 18,
         textAlign: "center",
-        border: isEndOfDay
-          ? `2px solid ${clockedIn ? STATUS_GREEN : STATUS_RED}33`
-          : "none",
-        background: "#fff",
-        boxShadow: isEndOfDay
-          ? `0 8px 22px ${clockedIn ? STATUS_GREEN : STATUS_RED}22`
-          : "0 8px 22px rgba(0,0,0,0.12)",
-        transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-        height: "100%",
+        height: compact ? undefined : "100%",
         minWidth: 0,
         width: "100%",
         position: "relative",
+        cursor: "pointer",
         opacity: isEndOfDay && clockOutLoading ? 0.7 : 1,
         pointerEvents: isEndOfDay && clockOutLoading ? "none" : "auto",
+        ["--home-card-accent"]: accent,
+        ["--home-icon-accent"]: accent,
       }}
       styles={{
         body: {
-          padding: isMobile ? "10px 6px" : isCompact ? "16px 10px" : "20px 14px",
+          padding: compact
+            ? "14px 10px"
+            : isMobile
+              ? "14px 12px"
+              : isCompact
+                ? "18px 14px"
+                : "20px 16px",
           height: "100%",
           boxSizing: "border-box",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          justifyContent: "flex-start",
+          justifyContent: "center",
         },
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.transform = "translateY(-6px)";
-        e.currentTarget.style.boxShadow = isEndOfDay
-          ? `0 15px 35px ${clockedIn ? STATUS_GREEN : STATUS_RED}33`
-          : "0 15px 35px rgba(0,0,0,0.25)";
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.transform = "translateY(0)";
-        e.currentTarget.style.boxShadow = isEndOfDay
-          ? `0 8px 22px ${clockedIn ? STATUS_GREEN : STATUS_RED}22`
-          : "0 8px 22px rgba(0,0,0,0.12)";
       }}
     >
       {isEndOfDay && (
@@ -516,18 +522,13 @@ function MenuCard({ item, onClick, clockedIn, clockOutLoading }) {
               : "Not clocked in — click to logout"
           }
         >
-          <span
+          <Badge
+            color={dotColor}
             style={{
               position: "absolute",
-              top: isMobile ? 6 : 10,
-              right: isMobile ? 6 : 10,
-              width: isMobile ? 8 : 12,
-              height: isMobile ? 8 : 12,
-              borderRadius: "50%",
-              background: dotColor,
+              top: compact || isMobile ? 8 : 12,
+              right: compact || isMobile ? 8 : 12,
               boxShadow: `0 0 0 3px ${dotGlow}`,
-              display: "inline-block",
-              cursor: "pointer",
             }}
           />
         </Tooltip>
@@ -537,31 +538,20 @@ function MenuCard({ item, onClick, clockedIn, clockOutLoading }) {
         vertical
         align="center"
         justify="center"
-        gap={isMobile ? 6 : 12}
+        gap={compact ? 10 : isMobile ? 12 : 14}
         style={{ height: "100%", width: "100%", minWidth: 0 }}
       >
         <Flex
           align="center"
           justify="center"
+          className="home-menu-icon"
           style={{
             width: iconSize,
             height: iconSize,
-            borderRadius: isMobile ? 10 : 14,
-            background: isEndOfDay
-              ? clockedIn
-                ? STATUS_GREEN
-                : STATUS_RED
-              : item.color || BRAND,
-            fontSize: isMobile ? 16 : isCompact ? 22 : 26,
+            borderRadius: compact ? 12 : isMobile ? 10 : 14,
+            fontSize: compact ? 18 : isMobile ? 16 : isCompact ? 22 : 26,
             color: "#fff",
             flexShrink: 0,
-            boxShadow: `0 6px 16px ${
-              isEndOfDay
-                ? clockedIn
-                  ? STATUS_GREEN
-                  : STATUS_RED
-                : item.color || BRAND
-            }44`,
           }}
         >
           {clockOutLoading && isEndOfDay ? (
@@ -571,58 +561,47 @@ function MenuCard({ item, onClick, clockedIn, clockOutLoading }) {
           )}
         </Flex>
 
-        <Flex
-          vertical
-          gap={isMobile ? 0 : 4}
-          align="center"
-          justify="flex-start"
+        <Text
+          strong
+          className="home-menu-label"
           style={{
+            fontSize: compact ? 11 : isMobile ? 10 : isCompact ? 12 : 14,
+            display: "-webkit-box",
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: "vertical",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            lineHeight: 1.25,
             width: "100%",
-            minWidth: 0,
-            minHeight: isMobile ? 24 : 32,
+            maxWidth: "100%",
+            padding: "0 2px",
+            textAlign: "center",
+            wordBreak: "break-word",
+            hyphens: "auto",
+            minHeight: compact ? 28 : isMobile ? 24 : 32,
           }}
         >
+          {item.label}
+        </Text>
+        {isEndOfDay ? (
           <Text
-            strong
+            type={clockedIn ? "success" : "danger"}
             style={{
-              fontSize: isMobile ? 10 : isCompact ? 12 : 14,
-              color: "#1a1a1a",
-              display: "-webkit-box",
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: "vertical",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              lineHeight: 1.25,
-              width: "100%",
-              maxWidth: "100%",
-              padding: "0 2px",
+              fontSize: isMobile ? 9 : 11,
+              fontWeight: 500,
+              lineHeight: 1.2,
               textAlign: "center",
-              wordBreak: "break-word",
-              hyphens: "auto",
             }}
           >
-            {item.label}
+            {isMobile || compact
+              ? clockedIn
+                ? "Clock out"
+                : "Logout"
+              : clockedIn
+                ? "Tap to clock out"
+                : "Tap to logout"}
           </Text>
-          {isEndOfDay ? (
-            <Text
-              style={{
-                fontSize: isMobile ? 9 : 12,
-                color: clockedIn ? STATUS_GREEN : STATUS_RED,
-                fontWeight: 500,
-                lineHeight: 1.2,
-                textAlign: "center",
-              }}
-            >
-              {isMobile
-                ? clockedIn
-                  ? "Clock out"
-                  : "Logout"
-                : clockedIn
-                  ? "Tap to clock out"
-                  : "Tap to logout"}
-            </Text>
-          ) : null}
-        </Flex>
+        ) : null}
       </Flex>
     </Card>
   );

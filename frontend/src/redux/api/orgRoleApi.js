@@ -68,6 +68,18 @@ export const orgRoleApi = baseApi.injectEndpoints({
       ],
     }),
 
+    assignRoleToEveryone: builder.mutation({
+      query: (id) => ({
+        url: `/org-roles/${id}/assign-everyone`,
+        method: "POST",
+      }),
+      invalidatesTags: [
+        { type: "OrgRoles", id: "LIST" },
+        { type: "OrgRoles", id: "EFFECTIVE" },
+        { type: "User", id: "PERMISSIONS" },
+      ],
+    }),
+
     assignActorRole: builder.mutation({
       query: (body) => ({
         url: "/org-roles/assignments/role",
@@ -111,6 +123,7 @@ export const {
   useUpdateOrgRoleMutation,
   useResetOrgRoleToChartMutation,
   useAssignActorRoleMutation,
+  useAssignRoleToEveryoneMutation,
   useSetActorOverridesMutation,
   useDeleteOrgRoleMutation,
 } = orgRoleApi;

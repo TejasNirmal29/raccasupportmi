@@ -72,7 +72,7 @@ class TechnicianService {
     const branchFilter = await resolveBranchFilter(actor, query.branchId);
     const branchId =
       "branchId" in branchFilter ? branchFilter.branchId : undefined;
-    return technicianRepository.getOptions(branchId);
+    return technicianRepository.getOptions(branchId, query.q, query.limit);
   }
 
   async getAll(query: TechnicianListQueryDtoType, actor: JWTPayload) {

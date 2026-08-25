@@ -105,9 +105,20 @@ a {
 .home-search-bar.ant-input-affix-wrapper,
 .home-search-bar.ant-input-affix-wrapper-focused,
 .home-search-bar.ant-input-affix-wrapper:hover {
-  background: rgba(255, 255, 255, 0.12) !important;
-  border-color: rgba(255, 255, 255, 0.32) !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.38) !important;
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+}
+.home-search-bar.ant-input-affix-wrapper-focused {
+  border-color: rgba(255, 255, 255, 0.55) !important;
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.18),
+    0 10px 28px rgba(0, 0, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
 }
 .home-search-bar .ant-input {
   background: transparent !important;
@@ -115,7 +126,7 @@ a {
   caret-color: #fff;
 }
 .home-search-bar .ant-input::placeholder {
-  color: rgba(255, 255, 255, 0.7) !important;
+  color: rgba(255, 255, 255, 0.72) !important;
 }
 .home-search-bar .ant-input-clear-icon {
   color: rgba(255, 255, 255, 0.75) !important;
@@ -123,4 +134,446 @@ a {
 .home-search-bar .ant-input-clear-icon:hover {
   color: #fff !important;
 }
+
+.home-stage-hint {
+  display: block;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.78) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.home-pillar-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: #1e3a5f;
+  background: rgba(15, 23, 42, 0.08);
+  flex-shrink: 0;
+}
+
+.home-empty-state {
+  text-align: center;
+  padding: 28px 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+}
+.home-empty-state__title {
+  display: block;
+  color: #fff !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  margin-bottom: 6px;
+}
+.home-empty-state__sub {
+  display: block;
+  color: rgba(255, 255, 255, 0.78) !important;
+  font-size: 13px !important;
+  margin-bottom: 14px;
+}
+.home-empty-state__btn.ant-btn {
+  border-radius: 999px;
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+}
+.home-empty-state__btn.ant-btn:hover {
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.55) !important;
+  background: rgba(255, 255, 255, 0.24) !important;
+}
+.home-empty-state .ant-empty-description {
+  margin-bottom: 0;
+}
+.home-empty-state .ant-empty-image {
+  opacity: 0.85;
+  filter: brightness(2);
+}
+
+.home-search-count {
+  font-size: 11px !important;
+  color: rgba(255, 255, 255, 0.55) !important;
+  font-weight: 600;
+  padding-inline: 4px;
+}
+
+.home-result-tag.ant-tag {
+  margin: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.home-shift-wrap {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  z-index: 2;
+}
+@media (min-width: 768px) {
+  .home-shift-wrap {
+    top: 16px;
+    right: 24px;
+  }
+}
+
+.home-pillar-badge.ant-badge {
+  margin-inline-start: 2px;
+}
+.home-pillar-badge .ant-badge-count {
+  box-shadow: none;
+  font-weight: 700;
+}
+
+/* Home pillars — Ant Design Button, solid white */
+.home-category-word.ant-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: auto !important;
+  min-height: 48px;
+  padding: 12px 14px !important;
+  color: #1e3a5f !important;
+  background: #fff !important;
+  border: 1px solid rgba(226, 232, 240, 0.95) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12) !important;
+  font-weight: 600;
+  transition:
+    background 0.22s ease,
+    box-shadow 0.22s ease,
+    transform 0.22s ease,
+    border-color 0.22s ease !important;
+}
+.home-category-word.ant-btn > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.home-category-word__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.home-category-word__chevron {
+  font-size: 11px;
+  opacity: 0.55;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.home-category-word.ant-btn:hover,
+.home-category-word.ant-btn:focus,
+.home-category-word.ant-btn:focus-visible {
+  color: #0b1f38 !important;
+  background: #fff !important;
+  border-color: rgba(203, 213, 225, 1) !important;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16) !important;
+  transform: translateY(-2px);
+}
+.home-category-word.ant-btn:hover .home-category-word__chevron,
+.home-category-word.ant-btn:focus .home-category-word__chevron {
+  opacity: 0.9;
+  transform: translateY(1px);
+}
+.home-category-word.ant-btn:focus-visible {
+  box-shadow:
+    0 0 0 3px rgba(37, 99, 235, 0.28),
+    0 10px 24px rgba(15, 23, 42, 0.16) !important;
+}
+.home-category-word.ant-btn:active {
+  transform: translateY(0);
+}
+
+/* Hover pillar menu — iOS Control Center frosted glass */
+.home-pillar-popover .ant-popover-inner {
+  padding: 14px !important;
+  border-radius: 22px !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+  backdrop-filter: blur(48px) saturate(180%);
+  -webkit-backdrop-filter: blur(48px) saturate(180%);
+}
+.home-pillar-popover .ant-popover-arrow::before {
+  background: rgba(255, 255, 255, 0.18) !important;
+}
+.home-pillar-popover-body {
+  padding: 0;
+  box-sizing: border-box;
+}
+.home-pillar-popover-grid {
+  width: 100%;
+}
+
+.home-menu-card--tile.ant-card {
+  aspect-ratio: 1 / 1.05;
+  min-height: 112px;
+  height: 100%;
+  border-radius: 20px !important;
+  overflow: hidden;
+}
+.home-menu-card--tile .ant-card-body {
+  padding: 14px 10px !important;
+}
+.home-menu-card--tile.ant-card-hoverable:hover {
+  transform: translateY(-3px);
+}
+
+.home-pillar-collapse-panel.ant-collapse-item {
+  margin-bottom: 8px !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+  background: #fff !important;
+  border: 1px solid rgba(226, 232, 240, 0.95) !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.home-pillar-collapse-panel .ant-collapse-header {
+  padding: 12px 14px !important;
+}
+
+/* Module cards — Control Center tile glass (bg only) */
+.home-menu-card.ant-card {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  transition:
+    transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    background 0.25s ease,
+    border-color 0.25s ease !important;
+}
+.home-menu-card.ant-card-hoverable:hover {
+  background: rgba(255, 255, 255, 0.28) !important;
+  border-color: rgba(255, 255, 255, 0.34) !important;
+  transform: translateY(-4px);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
+}
+.home-menu-card.ant-card:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.35),
+    0 10px 28px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+}
+.home-menu-card.ant-card:active {
+  transform: translateY(-1px);
+}
+.home-menu-card--eod.ant-card {
+  border-color: color-mix(
+    in srgb,
+    var(--home-card-accent, #10b981) 45%,
+    #e2e8f0
+  ) !important;
+}
+.home-menu-card .ant-card-body {
+  /* padding set per breakpoint on the card; keep a safe floor */
+  box-sizing: border-box;
+}
+
+.home-menu-icon {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0;
+  background: var(--home-icon-accent, var(--primary)) !important;
+  border: none;
+  color: #fff !important;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--home-icon-accent, var(--primary)) 35%, transparent);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.home-menu-card:hover .home-menu-icon {
+  background: var(--home-icon-accent, var(--primary)) !important;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--home-icon-accent, var(--primary)) 42%, transparent);
+}
+
+.home-menu-label {
+  color: #fff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.home-shift-chip.ant-tag {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-weight: 600;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.home-help-chip {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.88) !important;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  padding: 4px 0;
+  border-radius: 0;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+.home-help-chip:hover {
+  background: transparent;
+  border: none;
+  color: #fff !important;
+  opacity: 1;
+}
+
+/* Bottom corners: Help left · Powered by right */
+.home-shell-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px 14px;
+  pointer-events: none;
+  z-index: 3;
+  box-sizing: border-box;
+}
+.home-shell-footer__left,
+.home-shell-footer__right {
+  pointer-events: auto;
+}
+.home-shell-footer__right {
+  font-size: 11px !important;
+  color: rgba(255, 255, 255, 0.7) !important;
+  white-space: nowrap;
+  text-align: right;
+  margin-left: auto;
+}
+@media (min-width: 768px) {
+  .home-shell-footer {
+    padding: 14px 24px 18px;
+  }
+}
+
+/* Technician portal — solid white cards (classic), not glass */
+.home-shell--classic .home-search-bar.ant-input-affix-wrapper,
+.home-shell--classic .home-search-bar.ant-input-affix-wrapper-focused,
+.home-shell--classic .home-search-bar.ant-input-affix-wrapper:hover {
+  background: #fff !important;
+  border-color: rgba(226, 232, 240, 0.95) !important;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12) !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.home-shell--classic .home-search-bar.ant-input-affix-wrapper-focused {
+  border-color: #93c5fd !important;
+  box-shadow:
+    0 0 0 3px rgba(59, 130, 246, 0.2),
+    0 8px 22px rgba(15, 23, 42, 0.12) !important;
+}
+.home-shell--classic .home-search-bar .ant-input {
+  color: #0f172a !important;
+  caret-color: #0f172a;
+}
+.home-shell--classic .home-search-bar .ant-input::placeholder {
+  color: rgba(100, 116, 139, 0.85) !important;
+}
+.home-shell--classic .home-search-bar .ant-input-prefix,
+.home-shell--classic .home-search-bar .ant-input-clear-icon {
+  color: #64748b !important;
+}
+.home-shell--classic .home-search-count {
+  color: #94a3b8 !important;
+}
+.home-shell--classic .home-stage-hint {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+.home-shell--classic .home-result-tag.ant-tag {
+  background: #fff;
+  border-color: #e2e8f0;
+  color: #334155;
+}
+.home-shell--classic .home-empty-state {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.home-shell--classic .home-empty-state__title {
+  color: #0f172a !important;
+}
+.home-shell--classic .home-empty-state__sub {
+  color: #64748b !important;
+}
+.home-shell--classic .home-empty-state__btn.ant-btn {
+  color: #1e3a5f;
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+.home-shell--classic .home-empty-state__btn.ant-btn:hover {
+  color: #0f172a !important;
+  background: #fff !important;
+  border-color: #cbd5e1 !important;
+}
+.home-shell--classic .home-empty-state .ant-empty-image {
+  filter: none;
+  opacity: 1;
+}
+.home-shell--classic .home-menu-card.ant-card,
+.home-menu-card--solid.ant-card {
+  background: #fff !important;
+  border: 1px solid rgba(226, 232, 240, 0.95) !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.home-shell--classic .home-menu-card.ant-card-hoverable:hover,
+.home-menu-card--solid.ant-card-hoverable:hover {
+  background: #fff !important;
+  border-color: #cbd5e1 !important;
+  transform: translateY(-4px);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.16) !important;
+}
+.home-shell--classic .home-menu-label,
+.home-menu-card--solid .home-menu-label {
+  color: #1a1a1a !important;
+  text-shadow: none;
+}
+.home-shell--classic .home-menu-icon,
+.home-menu-card--solid .home-menu-icon {
+  background: var(--home-icon-accent, var(--primary)) !important;
+  box-shadow: 0 4px 12px
+    color-mix(in srgb, var(--home-icon-accent, var(--primary)) 35%, transparent);
+}
+
 

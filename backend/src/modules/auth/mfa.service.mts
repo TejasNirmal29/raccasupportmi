@@ -31,7 +31,37 @@ function isMfaActive(row: {
   return Boolean(row.mfaEnabled && row.totpSecretEncrypted);
 }
 
+/** MFA_REQUIRED=true|false, or default on for staging/production APP_ENV / NODE_ENV. */
+export function isMfaRequiredGlobally(): boolean {
+  const flag = process.env.MFA_REQUIRED?.trim().toLowerCase();
+  if (flag === "false" || flag === "0") return false;
+  if (flag === "true" || flag === "1") return true;
+  const env = process.env.NODE_ENV ?? "development";
+  const appEnv = process.env.APP_ENV?.trim().toLowerCase() ?? "";
+  return (
+    env === "production" ||
+    env === "staging" ||
+    appEnv === "production" ||
+    appEnv === "staging"
+  );
+}
+
 class MfaService {
+  isEnrolled(row: {
+    mfaEnabled?: boolean;
+    totpSecretEncrypted?: string | null;
+  }): boolean {
+    return isMfaActive(row);
+  }
+
+  /** Actor must enroll before using the rest of the app (prod-like by default). */
+  mustEnroll(row: {
+    mfaEnabled?: boolean;
+    totpSecretEncrypted?: string | null;
+  }): boolean {
+    return isMfaRequiredGlobally() && !isMfaActive(row);
+  }
+
   buildChallenge(
     actorId: string,
     actorType: "USER" | "TECHNICIAN",
@@ -208,6 +238,12 @@ class MfaService {
   }
 
   async disable(dto: MfaDisableDtoType, actor: JWTPayload) {
+    if (isMfaRequiredGlobally()) {
+      throw new AppError(
+        "MFA cannot be disabled while organization MFA enforcement is on",
+        403,
+      );
+    }
     if (actor.role === "SUPER_ADMIN") {
       const user = await authRepository.findUserById(actor.id);
       if (!user) throw new AppError("User not found", 404);

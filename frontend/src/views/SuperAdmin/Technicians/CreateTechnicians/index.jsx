@@ -22,8 +22,6 @@ import { useListOrgRolesQuery } from "@redux/api/orgRoleApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import dayjs from "dayjs";
-import { useBranch } from "@contexts/BranchContext";
-import BranchCreateBanner from "@components/BranchCreateBanner";
 import useModulePermission from "@hooks/useModulePermission";
 
 const { Title, Text } = Typography;
@@ -33,7 +31,6 @@ export default function CreateTechnician() {
   const notify = useNotifier();
   const [form] = Form.useForm();
   const [createTechnician, { isLoading }] = useCreateTechnicianMutation();
-  const { createBranchId } = useBranch();
   const { isSystemAdmin } = useModulePermission();
   const { data: branchOptionsRes } = useGetBranchOptionsQuery();
   const { data: rolesRes } = useListOrgRolesQuery({
@@ -46,6 +43,7 @@ export default function CreateTechnician() {
     value: b.id,
     label: b.code ? `${b.name} (${b.code})` : b.name,
   }));
+  const firstBranchId = branchOptions[0]?.value;
   const orgRoleOptions = (rolesRes?.data?.data ?? []).map((r) => ({
     value: r.id,
     label: r.code ? `${r.name} (${r.code})` : r.name,
@@ -54,15 +52,15 @@ export default function CreateTechnician() {
   const canViewAllWatched = Form.useWatch("canViewAllBranches", form);
 
   useEffect(() => {
-    if (canViewAllWatched || !createBranchId) return;
+    if (canViewAllWatched) return;
     const current = form.getFieldValue("branchIds");
-    if (!current?.length) {
+    if (!current?.length && firstBranchId) {
       form.setFieldsValue({
-        branchIds: [createBranchId],
-        primaryBranchId: createBranchId,
+        branchIds: [firstBranchId],
+        primaryBranchId: firstBranchId,
       });
     }
-  }, [createBranchId, form, canViewAllWatched]);
+  }, [form, canViewAllWatched, firstBranchId]);
 
   const onFinish = async (values) => {
     try {
@@ -90,12 +88,12 @@ export default function CreateTechnician() {
           : {
               branchIds: values.branchIds?.length
                 ? values.branchIds
-                : createBranchId
-                  ? [createBranchId]
+                : firstBranchId
+                  ? [firstBranchId]
                   : undefined,
               primaryBranchId: values.branchIds?.length
                 ? values.primaryBranchId || values.branchIds[0]
-                : createBranchId || undefined,
+                : firstBranchId || undefined,
             }),
       };
 
@@ -118,7 +116,6 @@ export default function CreateTechnician() {
         subtitle="Register a new technician to the platform"
         backPath="/super-admin/technicians?tab=current"
       >
-        <BranchCreateBanner />
         <Card>
           <Form
             form={form}
@@ -127,12 +124,6 @@ export default function CreateTechnician() {
             size="large"
             initialValues={{
               joinDate: dayjs(),
-              ...(createBranchId
-                ? {
-                    branchIds: [createBranchId],
-                    primaryBranchId: createBranchId,
-                  }
-                : {}),
             }}
           >
             <Title level={5}>Personal Profile</Title>

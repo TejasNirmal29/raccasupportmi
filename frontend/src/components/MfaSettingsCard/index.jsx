@@ -19,6 +19,9 @@ import {
 import Services from "@services";
 import Helpers from "@helpers/common";
 import { useNotifier } from "@components/NotificationProvider";
+import { useDispatch, useSelector } from "react-redux";
+import { patchUser } from "@redux/features/auth/slice";
+import { useNavigate } from "react-router-dom";
 
 const { Text, Paragraph } = Typography;
 const BRAND = "var(--brand, #701a40)";
@@ -62,6 +65,9 @@ function BackupCodesList({ codes }) {
 
 export default function MfaSettingsCard() {
   const notify = useNotifier();
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const user = useSelector((s) => s.auth?.user);
   const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(true);
   const [setup, setSetup] = useState(null);
@@ -116,8 +122,13 @@ export default function MfaSettingsCard() {
       const res = await Services.mfaSetupConfirm({ code: values.code });
       setBackupCodes(res?.data?.backupCodes ?? []);
       setSetup(null);
+      dispatch(patchUser({ mfaEnrollmentRequired: false }));
       notify("success", { message: "Authenticator enabled" });
       await refresh();
+      navigate(
+        user?.role === "TECHNICIAN" ? "/technician/home" : "/super-admin/home",
+        { replace: true },
+      );
     } catch (err) {
       notify("error", {
         message: "Invalid code",
@@ -205,11 +216,19 @@ export default function MfaSettingsCard() {
         />
       ) : (
         <Alert
-          type="info"
+          type={user?.mfaEnrollmentRequired ? "warning" : "info"}
           showIcon
           style={{ marginBottom: 16 }}
-          message="MFA is not enabled"
-          description="We recommend enabling authenticator MFA for admin and technician accounts."
+          message={
+            user?.mfaEnrollmentRequired
+              ? "MFA enrollment required"
+              : "MFA is not enabled"
+          }
+          description={
+            user?.mfaEnrollmentRequired
+              ? "Your organization requires two-factor authentication before you can use the portal."
+              : "We recommend enabling authenticator MFA for admin and technician accounts."
+          }
         />
       )}
 

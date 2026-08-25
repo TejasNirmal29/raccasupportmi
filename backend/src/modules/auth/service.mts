@@ -46,6 +46,32 @@ import {
 import mfaService from "./mfa.service.mts";
 import { serializeBackupHashes } from "@/lib/totp.mts";
 
+/** Human-readable password-reset TTL matching PASSWORD_RESET_EXPIRATION (default 15m). */
+function passwordResetExpiryCopy(): string {
+  const raw = (process.env.PASSWORD_RESET_EXPIRATION ?? "15m").trim();
+  const m = /^(\d+)\s*([smhd])$/i.exec(raw);
+  if (!m) return raw;
+  const n = Number(m[1]);
+  const unit = m[2]!.toLowerCase();
+  const label =
+    unit === "s"
+      ? n === 1
+        ? "second"
+        : "seconds"
+      : unit === "m"
+        ? n === 1
+          ? "minute"
+          : "minutes"
+        : unit === "h"
+          ? n === 1
+            ? "hour"
+            : "hours"
+          : n === 1
+            ? "day"
+            : "days";
+  return `${n} ${label}`;
+}
+
 function getResetBaseUrl(): string {
   const explicit = process.env.FRONTEND_RESET_PASSWORD_URL?.trim();
   if (explicit) return explicit;
@@ -182,11 +208,13 @@ class AuthService {
         quotationCanCreate: Boolean(tech.quotationCanCreate),
         quotationCanEdit: Boolean(tech.quotationCanEdit),
         quotationCanExport: Boolean(tech.quotationCanExport),
+        mfaEnrollmentRequired: mfaService.mustEnroll(tech),
       },
       clockLog: openLog
         ? { id: openLog.id, clockIn: openLog.clockIn, date: openLog.date }
         : undefined,
       clockedIn,
+      mfaEnrollmentRequired: mfaService.mustEnroll(tech),
     };
   }
 
@@ -265,8 +293,10 @@ class AuthService {
         ...safeUser,
         tokenVersion,
         modulePermissions,
+        mfaEnrollmentRequired: mfaService.mustEnroll(user),
       } as IAdminAuthUser,
       greeting: buildGreeting(user.name),
+      mfaEnrollmentRequired: mfaService.mustEnroll(user),
     };
   }
 
@@ -394,8 +424,10 @@ class AuthService {
         quotationCanCreate: quoteFlags.quotationCanCreate,
         quotationCanEdit: quoteFlags.quotationCanEdit,
         quotationCanExport: quoteFlags.quotationCanExport,
+        mfaEnrollmentRequired: mfaService.mustEnroll(tech),
       },
       clockedIn,
+      mfaEnrollmentRequired: mfaService.mustEnroll(tech),
     };
   }
 
@@ -547,6 +579,7 @@ class AuthService {
       const name = isUser
         ? (actor as IAuthUserWithPassword).name
         : (actor as ITechnicianAuthUserWithPassword).fullName;
+      const expiresIn = passwordResetExpiryCopy();
 
       void transporter
         .sendMail({
@@ -556,12 +589,12 @@ class AuthService {
           html: `<p>Hello <strong>${name}</strong>,</p>
 <p>You requested a password reset. Click the link below to proceed:</p>
 <p><a href="${link}">${link}</a></p>
-<p>This link expires in 15 minutes. If you did not request this, please ignore this email.</p>
+<p>This link expires in ${expiresIn}. If you did not request this, please ignore this email.</p>
 <p>Best regards,<br/>Racca CRM Support Team</p>`,
           text:
             `Hello ${name},\n\n` +
             `You can reset your password using the following link:\n${link}\n\n` +
-            `This link expires in 15 minutes. If you did not request this, please ignore this email.\n\n` +
+            `This link expires in ${expiresIn}. If you did not request this, please ignore this email.\n\n` +
             `Best regards,\nRacca CRM Support Team`,
         })
         .catch((err) =>

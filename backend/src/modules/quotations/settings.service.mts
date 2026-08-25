@@ -118,6 +118,9 @@ export interface IQuotationSettings {
   defaultCurrency: string | null;
   defaultGstRate: number | null;
   gstEnabled: boolean;
+  showSkuHsn: boolean;
+  showUom: boolean;
+  showDiscount: boolean;
   reverseCharge: boolean;
   salespersonDefaultId: string | null;
   pdfTemplate: Record<string, boolean>;
@@ -156,6 +159,9 @@ function mapSettings(row: any): IQuotationSettings {
     termsPresets: normalizeTermsPresets(row.termsPresets),
     defaultGstRate: dec(row.defaultGstRate),
     gstEnabled: row.gstEnabled ?? true,
+    showSkuHsn: row.showSkuHsn ?? true,
+    showUom: row.showUom ?? true,
+    showDiscount: row.showDiscount ?? true,
     reverseCharge: row.reverseCharge ?? false,
     pdfTemplate: mergeTemplate(DEFAULT_PDF_TEMPLATE, row.pdfTemplate),
     excelTemplate: mergeTemplate(DEFAULT_EXCEL_TEMPLATE, row.excelTemplate),

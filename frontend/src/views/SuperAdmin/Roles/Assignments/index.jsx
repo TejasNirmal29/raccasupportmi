@@ -7,6 +7,7 @@ import {
   Col,
   Collapse,
   Empty,
+  Popconfirm,
   Radio,
   Row,
   Select,
@@ -22,12 +23,14 @@ import {
   SafetyOutlined,
   UserOutlined,
   ToolOutlined,
+  TeamOutlined,
 } from "@ant-design/icons";
 import { useDebounce } from "use-debounce";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import {
   useAssignActorRoleMutation,
+  useAssignRoleToEveryoneMutation,
   useGetActorEffectivePermissionsQuery,
   useGetOrgRoleByIdQuery,
   useListOrgRolesQuery,
@@ -130,6 +133,8 @@ export default function AssignmentsPanel() {
     useGetOrgRoleByIdQuery(roleId, { skip: !roleId });
 
   const [assignRole, { isLoading: assigning }] = useAssignActorRoleMutation();
+  const [assignEveryone, { isLoading: assigningAll }] =
+    useAssignRoleToEveryoneMutation();
   const [saveOverrides, { isLoading: savingOverrides }] =
     useSetActorOverridesMutation();
 
@@ -321,6 +326,27 @@ export default function AssignmentsPanel() {
     });
   };
 
+  const handleGiveToEveryone = async () => {
+    if (!roleId) return;
+    try {
+      const res = await assignEveryone(roleId).unwrap();
+      const data = res?.data ?? res;
+      notify("success", {
+        message: "Access given to everyone",
+        description: `${data?.assigned ?? 0} people got this role${
+          data?.skipped
+            ? ` · ${data.skipped} skipped (department does not match)`
+            : ""
+        }. System admins are left unchanged.`,
+      });
+    } catch (err) {
+      notify("error", {
+        message: "Could not assign everyone",
+        description: Helpers.errorHandler(err),
+      });
+    }
+  };
+
   const handleSaveAll = async () => {
     if (!actorId) return;
     if (actorType === "admin" && !pairCheck.ok) {
@@ -441,26 +467,9 @@ export default function AssignmentsPanel() {
         type="info"
         showIcon
         icon={<SafetyOutlined />}
-        style={{ marginBottom: 16, borderRadius: 10 }}
-        message="Default access vs role groups"
-        description={
-          <div>
-            <Paragraph style={{ marginBottom: 8 }}>
-              Without a role group, Super Admins and Technicians already have{" "}
-              <Text strong>full portal access</Text>. Assign a role only when
-              you want to limit or specialize what they can open.
-            </Paragraph>
-            <Paragraph style={{ marginBottom: 8 }}>
-              <Text strong>1.</Text> Pick the person →{" "}
-              <Text strong>2.</Text> Optionally choose a <Text strong>role group</Text> →{" "}
-              <Text strong>3.</Text> Tweak modules only for exceptions.
-            </Paragraph>
-            <Text type="secondary">
-              Technicians remain self-scoped (own tickets, expenses, quotes).
-              Deletes stay system-admin only.
-            </Text>
-          </div>
-        }
+        style={{ marginBottom: 16, borderRadius: 12 }}
+        message="Give a person a job role, then save"
+        description="Most people only need a role group. Open personal tweaks only if this one person should differ from the rest of the team."
       />
 
       <Steps
@@ -479,7 +488,7 @@ export default function AssignmentsPanel() {
         title={
           <Space>
             {actorType === "admin" ? <UserOutlined /> : <ToolOutlined />}
-            <span>1. Who gets access?</span>
+            <span>Who?</span>
           </Space>
         }
         style={{ borderRadius: 12, marginBottom: 16 }}
@@ -529,7 +538,7 @@ export default function AssignmentsPanel() {
         <>
           {/* Step 2 — role */}
           <Card
-            title="2. Role group (baseline access)"
+            title="Role group"
             style={{ borderRadius: 12, marginBottom: 16 }}
             extra={
               effective?.selfScoped ? (
@@ -546,12 +555,28 @@ export default function AssignmentsPanel() {
               allowClear
               showSearch
               optionFilterProp="label"
-              style={{ width: "100%", maxWidth: 480, marginBottom: 16 }}
-              placeholder="Select a role group…"
+              style={{ width: "100%", maxWidth: 480, marginBottom: 12 }}
+              placeholder="Select a role…"
               value={roleId}
               onChange={setRoleId}
               options={roleSelectOptions}
             />
+            {roleId ? (
+              <Popconfirm
+                title="Give this role to everyone?"
+                description="All matching people get this access in one step. Team roles skip people in the wrong department. System admins are not changed."
+                okText="Give to everyone"
+                onConfirm={handleGiveToEveryone}
+              >
+                <Button
+                  icon={<TeamOutlined />}
+                  loading={assigningAll}
+                  style={{ marginBottom: 16 }}
+                >
+                  Give this access to everyone
+                </Button>
+              </Popconfirm>
+            ) : null}
 
             {actorType === "admin" && (
               <Alert
@@ -619,7 +644,7 @@ export default function AssignmentsPanel() {
 
           {/* Step 3 — preview + optional customize */}
           <Card
-            title="3. What they will get (preview)"
+            title="Preview — what they can open"
             style={{ borderRadius: 12, marginBottom: 16 }}
           >
             <Paragraph type="secondary" style={{ marginTop: 0 }}>

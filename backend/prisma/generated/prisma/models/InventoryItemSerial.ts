@@ -1218,6 +1218,10 @@ export type $InventoryItemSerialPayload<ExtArgs extends runtime.Types.Extensions
     id: string
     productId: string
     branchId: string | null
+    /**
+     * Active uniqueness: partial unique index on serialNumber WHERE deletedAt IS NULL
+     * (migration 20260805140000). Soft-deleted rows may reuse the same value.
+     */
     serialNumber: string
     status: $Enums.InventorySerialStatus
     customerId: string | null

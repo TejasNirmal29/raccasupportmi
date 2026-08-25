@@ -85,7 +85,7 @@ function resolvePasswordResetConfig(): { secret: string; expiresIn: string } {
     );
   }
 
-  const expiresIn = process.env.PASSWORD_RESET_EXPIRATION ?? "5m";
+  const expiresIn = process.env.PASSWORD_RESET_EXPIRATION ?? "15m";
   if (!/^\d+$/.test(expiresIn) && !/^\d+\s*(s|m|h|d|w|y)$/.test(expiresIn)) {
     throw new Error(
       `PASSWORD_RESET_EXPIRATION value "${expiresIn}" is not a valid duration.`,

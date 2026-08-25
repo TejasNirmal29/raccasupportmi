@@ -97,6 +97,15 @@ class OrgRoleController {
     HttpResponse.ok(res, data, "Actor permission overrides updated");
   };
 
+  assignToEveryone = async (req: Request, res: Response): Promise<void> => {
+    const { id } = getParsedParams<IdParamDtoType>(req);
+    const data = await orgRoleService.assignToEveryone(
+      id,
+      (req as AuthRequest).user,
+    );
+    HttpResponse.ok(res, data, "Role given to everyone who can use it");
+  };
+
   listAssignees = async (req: Request, res: Response): Promise<void> => {
     const { id } = getParsedParams<IdParamDtoType>(req);
     const data = await orgRoleService.listAssignees(id);

@@ -1453,6 +1453,9 @@ model Quotation {
 
   /// GST mode snapshot at create — PDF/recalc ignore live settings toggles
   gstEnabled      Boolean @default(true)
+  showSkuHsn      Boolean @default(true)
+  showUom         Boolean @default(true)
+  showDiscount    Boolean @default(true)
   /// Company GST state code (e.g. "27") frozen with gstEnabled
   companyGstState String?
 
@@ -1624,6 +1627,9 @@ model QuotationSettings {
 
   defaultGstRate Decimal? @db.Decimal(5, 2)
   gstEnabled     Boolean  @default(true)
+  showSkuHsn     Boolean  @default(true)
+  showUom        Boolean  @default(true)
+  showDiscount   Boolean  @default(true)
   reverseCharge  Boolean  @default(false)
 
   salespersonDefaultId String?
@@ -1786,6 +1792,8 @@ model InventoryItemSerial {
   product      Product               @relation(fields: [productId], references: [id], onDelete: Cascade)
   branchId     String?
   branch       Branch?               @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  /// Active uniqueness: partial unique index on serialNumber WHERE deletedAt IS NULL
+  /// (migration 20260805140000). Soft-deleted rows may reuse the same value.
   serialNumber String
   status       InventorySerialStatus @default(IN_STOCK)
   customerId   String?

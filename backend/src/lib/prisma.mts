@@ -30,13 +30,26 @@ if (!databaseUrl) {
 
 const env = process.env.NODE_ENV ?? "development";
 const isRuntimeSecureEnv = env === "staging" || env === "production";
+const appEnv = process.env.APP_ENV?.trim().toLowerCase() ?? "";
+const isProdLike =
+  isRuntimeSecureEnv || appEnv === "staging" || appEnv === "production";
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Connection pool
-//
-// One pg.Pool shared between the Prisma adapter and raw diagnostic queries.
-// Centralising here means one place to tune, one place to drain on shutdown.
-// ─────────────────────────────────────────────────────────────────────────────
+function resolvePoolSsl(): false | { rejectUnauthorized: boolean; ca?: string } {
+  if (process.env.DB_SSL !== "true") return false;
+  const ca = process.env.DB_SSL_CA?.trim();
+  // Never disable verification in prod-like envs unless explicitly forced.
+  const allowInsecure =
+    process.env.DB_SSL_REJECT_UNAUTHORIZED === "false" && !isProdLike;
+  if (allowInsecure) {
+    console.warn(
+      "[db] DB_SSL_REJECT_UNAUTHORIZED=false — certificate verification disabled (non-prod only)",
+    );
+    return { rejectUnauthorized: false };
+  }
+  return ca
+    ? { rejectUnauthorized: true, ca }
+    : { rejectUnauthorized: true };
+}
 
 const { Pool } = pg;
 
@@ -45,7 +58,7 @@ export const pool = new Pool({
   max: parseInt(process.env.DB_POOL_MAX ?? "10", 10),
   idleTimeoutMillis: 30_000,
   connectionTimeoutMillis: 5_000,
-  ssl: process.env.DB_SSL === "true" ? { rejectUnauthorized: false } : false,
+  ssl: resolvePoolSsl(),
 });
 
 // Surface idle-client errors instead of swallowing them silently.

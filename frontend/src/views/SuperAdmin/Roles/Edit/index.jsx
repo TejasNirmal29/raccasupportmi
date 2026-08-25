@@ -15,11 +15,14 @@ import {
   Tooltip,
   Typography,
   Empty,
+  Flex,
 } from "antd";
 import {
   CheckOutlined,
   ClearOutlined,
   ReloadOutlined,
+  SearchOutlined,
+  TeamOutlined,
 } from "@ant-design/icons";
 import { useNavigate, useParams } from "react-router-dom";
 import AppLayout from "@layouts/index";
@@ -30,11 +33,12 @@ import {
   useGetOrgRoleByIdQuery,
   useGetOrgRolesMetaQuery,
   useResetOrgRoleToChartMutation,
+  useAssignRoleToEveryoneMutation,
   useUpdateOrgRoleMutation,
 } from "@redux/api/orgRoleApi";
 import { MODULE_ACTIONS } from "@hooks/useModulePermission";
 
-const { Text, Paragraph } = Typography;
+const { Text } = Typography;
 const BRAND = "#be185d";
 
 const ACTION_FIELD = {
@@ -62,6 +66,7 @@ export default function OrgRoleEdit() {
   const [form] = Form.useForm();
   const [grants, setGrants] = useState({});
   const [dirty, setDirty] = useState(false);
+  const [moduleQuery, setModuleQuery] = useState("");
 
   const { data: metaRes } = useGetOrgRolesMetaQuery();
   const meta = metaRes?.data;
@@ -72,6 +77,8 @@ export default function OrgRoleEdit() {
   const [updateOrgRole, { isLoading: saving }] = useUpdateOrgRoleMutation();
   const [resetToChart, { isLoading: resetting }] =
     useResetOrgRoleToChartMutation();
+  const [assignEveryone, { isLoading: assigningAll }] =
+    useAssignRoleToEveryoneMutation();
 
   const role = response?.data;
   const moduleLabels = useMemo(() => {
@@ -154,6 +161,32 @@ export default function OrgRoleEdit() {
     );
   };
 
+  const setGroupAll = (modules, on) => {
+    setDirty(true);
+    setGrants((prev) => {
+      const next = { ...prev };
+      for (const module of modules) {
+        next[module] = on
+          ? {
+              canView: true,
+              canCreate: true,
+              canEdit: true,
+              canApprove: true,
+              canDelete: false,
+            }
+          : emptyGrant();
+      }
+      return next;
+    });
+  };
+
+  const grantedCount = useMemo(() => {
+    return allModules.filter((m) => {
+      const g = grants[m];
+      return g?.canView || g?.canCreate || g?.canEdit || g?.canApprove;
+    }).length;
+  }, [allModules, grants]);
+
   const handleSave = async () => {
     try {
       const values = await form.validateFields();
@@ -176,6 +209,26 @@ export default function OrgRoleEdit() {
       if (err?.errorFields) return;
       notify("error", {
         message: "Save failed",
+        description: Helpers.errorHandler(err),
+      });
+    }
+  };
+
+  const handleGiveToEveryone = async () => {
+    try {
+      const res = await assignEveryone(id).unwrap();
+      const data = res?.data ?? res;
+      notify("success", {
+        message: "Access given to everyone",
+        description: `${data?.assigned ?? 0} people got this role${
+          data?.skipped
+            ? ` · ${data.skipped} skipped (department does not match)`
+            : ""
+        }. System admins are left unchanged.`,
+      });
+    } catch (err) {
+      notify("error", {
+        message: "Could not assign everyone",
         description: Helpers.errorHandler(err),
       });
     }
@@ -225,17 +278,18 @@ export default function OrgRoleEdit() {
         dataIndex: "module",
         key: "module",
         fixed: "left",
-        width: 220,
+        width: 200,
         render: (m) => (
-          <div>
-            <Text strong style={{ fontSize: 13 }}>
-              {moduleLabels[m] || m}
-            </Text>
-          </div>
+          <Text strong style={{ fontSize: 13 }}>
+            {moduleLabels[m] || m}
+          </Text>
         ),
       },
       ...MODULE_ACTIONS.filter((a) => a !== "delete").map((action) => ({
-        title: action.charAt(0).toUpperCase() + action.slice(1),
+        title:
+          action === "create"
+            ? "Add"
+            : action.charAt(0).toUpperCase() + action.slice(1),
         key: action,
         width: 88,
         align: "center",
@@ -265,13 +319,13 @@ export default function OrgRoleEdit() {
         ),
       },
       {
-        title: "Row",
+        title: "Quick",
         key: "row",
-        width: 120,
+        width: 88,
         align: "center",
         render: (_, row) => (
-          <Space size={4}>
-            <Tooltip title="Grant all (except delete)">
+          <Space size={0}>
+            <Tooltip title="Allow all on this row">
               <Button
                 type="text"
                 size="small"
@@ -279,7 +333,7 @@ export default function OrgRoleEdit() {
                 onClick={() => setRowAll(row.module, true)}
               />
             </Tooltip>
-            <Tooltip title="Clear row">
+            <Tooltip title="Clear this row">
               <Button
                 type="text"
                 size="small"
@@ -323,14 +377,21 @@ export default function OrgRoleEdit() {
     <AppLayout>
       <PageShell
         title={role.name}
-        subtitle={
-          chartHint?.description ||
-          `Code: ${role.code}${role.isSystem ? " · System role" : ""}`
-        }
-        roleTag={role.audience === "TECHNICIAN" ? "Technician" : "Admin"}
+        subtitle={`${role.code}${role.isSystem ? " · Built-in" : ""} · ${grantedCount} module${grantedCount === 1 ? "" : "s"} on`}
+        roleTag={role.audience === "TECHNICIAN" ? "Field" : "Office"}
         backPath="/super-admin/roles"
         extra={
           <Space wrap>
+            <Popconfirm
+              title="Give this access to everyone?"
+              description="All matching office users or field technicians get this role. System admins are not changed. Team roles only go to people in the matching department."
+              okText="Give to everyone"
+              onConfirm={handleGiveToEveryone}
+            >
+              <Button icon={<TeamOutlined />} loading={assigningAll}>
+                Give to everyone
+              </Button>
+            </Popconfirm>
             {chartHint && (
               <Popconfirm
                 title="Reset this role to org-chart defaults?"
@@ -338,56 +399,61 @@ export default function OrgRoleEdit() {
                 onConfirm={handleResetChart}
               >
                 <Button icon={<ReloadOutlined />} loading={resetting}>
-                  Reset to chart
+                  Reset defaults
                 </Button>
               </Popconfirm>
             )}
-            <Button onClick={clearAll}>Clear all</Button>
-            <Button onClick={() => navigate("/super-admin/roles")}>
-              Cancel
-            </Button>
             <Button
               type="primary"
               loading={saving}
               style={{ background: BRAND, borderColor: BRAND }}
               onClick={handleSave}
             >
-              {dirty ? "Save changes" : "Save permissions"}
+              {dirty ? "Save changes" : "Save"}
             </Button>
           </Space>
         }
       >
-        <Alert
-          type="info"
-          showIcon
-          style={{ marginBottom: 16, borderRadius: 10 }}
-          message="Org chart rules"
-          description={
-            meta?.deletePolicy ||
-            "Sales handles Customer PO upload. Procurement handles Vendor enquiry + Vendor POs. Deletes require System Admin."
-          }
-        />
+        {dirty ? (
+          <Alert
+            type="warning"
+            showIcon
+            style={{ marginBottom: 16, borderRadius: 10 }}
+            message="You have unsaved changes"
+            action={
+              <Button size="small" type="primary" onClick={handleSave} loading={saving}>
+                Save now
+              </Button>
+            }
+          />
+        ) : (
+          <Alert
+            type="info"
+            showIcon
+            style={{ marginBottom: 16, borderRadius: 10 }}
+            message="Tick what this job can do. Delete stays System Admin only."
+          />
+        )}
 
         <Card style={{ borderRadius: 12, marginBottom: 16 }}>
           <Form form={form} layout="vertical">
-            <Space wrap size="large" style={{ width: "100%" }}>
+            <Flex wrap="wrap" gap={16} align="flex-end">
               <Form.Item
                 name="name"
-                label="Name"
+                label="Display name"
                 rules={[{ required: true }]}
                 style={{ minWidth: 240, marginBottom: 0 }}
               >
-                <Input
-                  onChange={() => setDirty(true)}
-                />
+                <Input size="large" onChange={() => setDirty(true)} />
               </Form.Item>
               <Form.Item
                 name="code"
                 label="Code"
                 rules={[{ required: true }]}
-                style={{ minWidth: 180, marginBottom: 0 }}
+                style={{ minWidth: 160, marginBottom: 0 }}
               >
                 <Input
+                  size="large"
                   disabled={Boolean(role.isSystem)}
                   style={{ textTransform: "uppercase" }}
                   onChange={() => setDirty(true)}
@@ -401,17 +467,45 @@ export default function OrgRoleEdit() {
               >
                 <Switch onChange={() => setDirty(true)} />
               </Form.Item>
-              {role.isSystem && <Tag color="geekblue">System chart role</Tag>}
-            </Space>
+              {role.isSystem && <Tag color="geekblue">Built-in</Tag>}
+            </Flex>
           </Form>
         </Card>
 
+        <Flex
+          justify="space-between"
+          align="center"
+          wrap="wrap"
+          gap={12}
+          style={{ marginBottom: 12 }}
+        >
+          <Input
+            allowClear
+            prefix={<SearchOutlined style={{ color: "#9ca3af" }} />}
+            placeholder="Find a module…"
+            style={{ maxWidth: 280 }}
+            value={moduleQuery}
+            onChange={(e) => setModuleQuery(e.target.value)}
+          />
+          <Space>
+            <Button onClick={clearAll}>Clear all modules</Button>
+            <Button onClick={() => navigate("/super-admin/roles")}>Back</Button>
+          </Space>
+        </Flex>
+
         {(groups.length ? groups : [{ key: "all", label: "Modules", modules: allModules }]).map(
           (group) => {
-            const rows = (group.modules || []).map((module) => ({
-              key: module,
-              module,
-            }));
+            const q = moduleQuery.trim().toLowerCase();
+            const rows = (group.modules || [])
+              .filter((module) => {
+                if (!q) return true;
+                const label = (moduleLabels[module] || module).toLowerCase();
+                return label.includes(q) || module.toLowerCase().includes(q);
+              })
+              .map((module) => ({
+                key: module,
+                module,
+              }));
             if (!rows.length) return null;
             return (
               <Card
@@ -420,27 +514,38 @@ export default function OrgRoleEdit() {
                 style={{ borderRadius: 12, marginBottom: 16 }}
                 styles={{ body: { padding: 0 } }}
                 extra={
-                  group.hint ? (
-                    <Text type="secondary" style={{ fontSize: 12 }}>
-                      {group.hint}
-                    </Text>
-                  ) : null
+                  <Space size={4}>
+                    <Button
+                      type="link"
+                      size="small"
+                      onClick={() => setGroupAll(group.modules || [], true)}
+                    >
+                      Allow all
+                    </Button>
+                    <Button
+                      type="link"
+                      size="small"
+                      onClick={() => setGroupAll(group.modules || [], false)}
+                    >
+                      Clear
+                    </Button>
+                  </Space>
                 }
               >
-                {group.hint && (
-                  <Paragraph
+                {group.hint ? (
+                  <Text
                     type="secondary"
-                    style={{ margin: "12px 16px 0", fontSize: 12 }}
+                    style={{ display: "block", margin: "12px 16px 8px", fontSize: 12 }}
                   >
                     {group.hint}
-                  </Paragraph>
-                )}
+                  </Text>
+                ) : null}
                 <Table
                   size="small"
                   pagination={false}
                   columns={columns}
                   dataSource={rows}
-                  scroll={{ x: 780 }}
+                  scroll={{ x: 720 }}
                 />
               </Card>
             );

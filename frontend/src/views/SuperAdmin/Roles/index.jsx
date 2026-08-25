@@ -11,16 +11,17 @@ import {
   Space,
   Tabs,
   Select,
-  Alert,
+  Flex,
+  Typography,
 } from "antd";
 import {
   SearchOutlined,
   PlusOutlined,
   DeleteOutlined,
-  SafetyOutlined,
   TeamOutlined,
   UserOutlined,
   ToolOutlined,
+  EditOutlined,
 } from "@ant-design/icons";
 import { useDebounce } from "use-debounce";
 import { useNavigate } from "react-router-dom";
@@ -38,13 +39,79 @@ import {
 } from "@redux/api/orgRoleApi";
 import AssignmentsPanel from "./Assignments";
 
+const { Text } = Typography;
 const BRAND = "#be185d";
 
 const AUDIENCE_META = {
-  ADMIN: { color: "blue", label: "Admin" },
-  TECHNICIAN: { color: "purple", label: "Technician" },
+  ADMIN: { color: "blue", label: "Office" },
+  TECHNICIAN: { color: "purple", label: "Field" },
   BOTH: { color: "cyan", label: "Both" },
 };
+
+function HowItWorks() {
+  const steps = [
+    {
+      n: "1",
+      title: "Create a role",
+      text: "Office roles for admins, field roles for technicians.",
+    },
+    {
+      n: "2",
+      title: "Tick what they can do",
+      text: "View, add, edit, approve per module. Deletes stay System Admin only.",
+    },
+    {
+      n: "3",
+      title: "Assign to people",
+      text: "Use Assign access to attach the role. Override only for exceptions.",
+    },
+  ];
+  return (
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+        gap: 12,
+        marginBottom: 20,
+      }}
+    >
+      {steps.map((s) => (
+        <Card
+          key={s.n}
+          size="small"
+          style={{ borderRadius: 12, border: "1px solid #fce7f3" }}
+        >
+          <Flex gap={10} align="flex-start">
+            <div
+              style={{
+                width: 28,
+                height: 28,
+                borderRadius: 8,
+                background: "#fdf2f8",
+                color: BRAND,
+                fontWeight: 700,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              {s.n}
+            </div>
+            <div>
+              <Text strong style={{ display: "block", fontSize: 13 }}>
+                {s.title}
+              </Text>
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                {s.text}
+              </Text>
+            </div>
+          </Flex>
+        </Card>
+      ))}
+    </div>
+  );
+}
 
 function RolesTable({ audience, isSystemAdmin, navigate }) {
   const notify = useNotifier();
@@ -106,82 +173,95 @@ function RolesTable({ audience, isSystemAdmin, navigate }) {
 
   const columns = useMemo(
     () => [
-      { title: "Name", dataIndex: "name", key: "name" },
       {
-        title: "Code",
-        dataIndex: "code",
-        key: "code",
-        width: 140,
-        render: (v) => <Tag color="magenta">{v}</Tag>,
+        title: "Role",
+        key: "name",
+        render: (_, row) => (
+          <div>
+            <Text strong style={{ display: "block" }}>
+              {row.name}
+            </Text>
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              {row.code}
+              {row.isSystem ? " · Built-in" : " · Custom"}
+            </Text>
+          </div>
+        ),
       },
       {
-        title: "Audience",
+        title: "Who uses it",
         dataIndex: "audience",
         key: "audience",
-        width: 120,
+        width: 110,
         render: (v) => {
           const m = AUDIENCE_META[v] || AUDIENCE_META.ADMIN;
           return <Tag color={m.color}>{m.label}</Tag>;
         },
       },
       {
-        title: "Modules",
+        title: "Access",
         dataIndex: "grantedModuleCount",
         key: "grantedModuleCount",
-        width: 100,
-        render: (v) => <Tag>{v ?? 0}</Tag>,
+        width: 130,
+        render: (v) => {
+          const n = v ?? 0;
+          return (
+            <Tag color={n ? "magenta" : "default"}>
+              {n} module{n === 1 ? "" : "s"}
+            </Tag>
+          );
+        },
       },
       {
-        title: "Admins",
-        dataIndex: "assignedUserCount",
-        key: "assignedUserCount",
-        width: 80,
-        render: (v) => v ?? 0,
+        title: "Assigned to",
+        key: "people",
+        width: 140,
+        render: (_, row) => {
+          const admins = row.assignedUserCount ?? 0;
+          const techs = row.assignedTechnicianCount ?? 0;
+          if (!admins && !techs) {
+            return <Text type="secondary">Nobody yet</Text>;
+          }
+          return (
+            <Text>
+              {admins ? `${admins} admin${admins === 1 ? "" : "s"}` : ""}
+              {admins && techs ? " · " : ""}
+              {techs ? `${techs} tech${techs === 1 ? "" : "s"}` : ""}
+            </Text>
+          );
+        },
       },
       {
-        title: "Techs",
-        dataIndex: "assignedTechnicianCount",
-        key: "assignedTechnicianCount",
-        width: 80,
-        render: (v) => v ?? 0,
-      },
-      {
-        title: "Type",
-        dataIndex: "isSystem",
-        key: "isSystem",
-        width: 90,
-        render: (v) =>
-          v ? <Tag color="geekblue">System</Tag> : <Tag>Custom</Tag>,
-      },
-      {
-        title: "Actions",
+        title: "",
         key: "actions",
         fixed: "right",
-        width: 120,
+        width: 150,
         onCell: () => ({ onClick: (e) => e.stopPropagation() }),
         render: (_, row) => (
           <Space size="small">
-            <Tooltip title="Edit permissions">
-              <Button
-                type="text"
-                size="small"
-                icon={<SafetyOutlined />}
-                aria-label="Edit role permissions"
-                onClick={() => navigate(`/super-admin/roles/${row.id}`)}
-              />
-            </Tooltip>
+            <Button
+              type="link"
+              size="small"
+              icon={<EditOutlined />}
+              onClick={() => navigate(`/super-admin/roles/${row.id}`)}
+            >
+              Permissions
+            </Button>
             {isSystemAdmin && !row.isSystem && (
               <Popconfirm
                 title="Deactivate this role?"
+                description="People keep their last saved access until you assign another role."
                 onConfirm={() => handleDelete(row.id)}
               >
-                <Button
-                  type="text"
-                  size="small"
-                  danger
-                  icon={<DeleteOutlined />}
-                  aria-label="Deactivate role"
-                />
+                <Tooltip title="Deactivate">
+                  <Button
+                    type="text"
+                    size="small"
+                    danger
+                    icon={<DeleteOutlined />}
+                    aria-label="Deactivate role"
+                  />
+                </Tooltip>
               </Popconfirm>
             )}
           </Space>
@@ -194,32 +274,36 @@ function RolesTable({ audience, isSystemAdmin, navigate }) {
 
   return (
     <>
-      <Card style={{ marginBottom: 16, borderRadius: 12 }}>
-        <Space wrap style={{ width: "100%", justifyContent: "space-between" }}>
-          <Input.Search
-            placeholder="Search name or code…"
-            prefix={<SearchOutlined />}
-            allowClear
-            style={{ width: 300 }}
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-          />
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            style={{ background: BRAND, borderRadius: 8 }}
-            onClick={() => {
-              form.resetFields();
-              setCreateOpen(true);
-            }}
-          >
-            New {audience === "TECHNICIAN" ? "tech" : "admin"} role
-          </Button>
-        </Space>
-      </Card>
+      <Flex
+        justify="space-between"
+        align="center"
+        wrap="wrap"
+        gap={12}
+        style={{ marginBottom: 12 }}
+      >
+        <Input
+          allowClear
+          prefix={<SearchOutlined style={{ color: "#9ca3af" }} />}
+          placeholder="Search role name or code…"
+          style={{ maxWidth: 320 }}
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
+        />
+        <Button
+          type="primary"
+          icon={<PlusOutlined />}
+          style={{ background: BRAND, borderColor: BRAND }}
+          onClick={() => {
+            form.resetFields();
+            setCreateOpen(true);
+          }}
+        >
+          New {audience === "TECHNICIAN" ? "field" : "office"} role
+        </Button>
+      </Flex>
 
       <Card
         style={{ borderRadius: 12, overflow: "hidden" }}
@@ -243,8 +327,8 @@ function RolesTable({ audience, isSystemAdmin, navigate }) {
 
       <Modal
         open={createOpen}
-        title={`New ${audience === "TECHNICIAN" ? "Technician" : "Admin"} Role Group`}
-        okText="Create & configure"
+        title={`New ${audience === "TECHNICIAN" ? "field" : "office"} role`}
+        okText="Create and set permissions"
         okButtonProps={{
           loading: creating,
           style: { background: BRAND, borderColor: BRAND },
@@ -253,44 +337,50 @@ function RolesTable({ audience, isSystemAdmin, navigate }) {
         onCancel={() => setCreateOpen(false)}
         destroyOnClose
       >
-        <Form form={form} layout="vertical" style={{ marginTop: 16 }}>
+        <Text type="secondary" style={{ display: "block", marginBottom: 12 }}>
+          You’ll tick modules on the next screen. Keep the code short (e.g.
+          SALES_TEAM).
+        </Text>
+        <Form form={form} layout="vertical">
           <Form.Item
             name="name"
-            label="Name"
-            rules={[{ required: true, message: "Enter role name" }]}
+            label="Display name"
+            rules={[{ required: true, message: "Enter a name people will recognise" }]}
           >
-            <Input placeholder="e.g. Field Technician" />
+            <Input placeholder="e.g. Sales team" size="large" />
           </Form.Item>
           <Form.Item
             name="code"
             label="Code"
+            extra="Used internally. Letters, numbers, underscore."
             rules={[
               { required: true, message: "Enter a code" },
               {
                 pattern: /^[A-Za-z0-9_]{2,32}$/,
-                message: "2–32 chars: A-Z, 0-9, _",
+                message: "2–32 characters: A–Z, 0–9, _",
               },
             ]}
           >
             <Input
-              placeholder="e.g. TECH_FIELD"
+              placeholder="e.g. SALES_TEAM"
+              size="large"
               style={{ textTransform: "uppercase" }}
             />
           </Form.Item>
-          <Form.Item name="description" label="Description">
+          <Form.Item name="description" label="What this role is for">
             <Input.TextArea
               rows={2}
-              placeholder="What this group can do"
+              placeholder="Optional — shown when assigning people"
               maxLength={500}
             />
           </Form.Item>
-          <Form.Item label="Audience">
+          <Form.Item label="Portal">
             <Select
               disabled
               value={audience}
               options={[
-                { value: "ADMIN", label: "Admin portal" },
-                { value: "TECHNICIAN", label: "Technician portal" },
+                { value: "ADMIN", label: "Office (admin app)" },
+                { value: "TECHNICIAN", label: "Field (technician app)" },
               ]}
             />
           </Form.Item>
@@ -308,35 +398,18 @@ export default function OrgRolesList({ embedded = false }) {
 
   const body = (
     <>
-      <Alert
-        type="info"
-        showIcon
-        style={{ marginBottom: 16, borderRadius: 10 }}
-        message="How to give someone access"
-        description={
-          <span>
-            Permissions follow the org chart:{" "}
-            <strong>Admin roles</strong> for office modules (Service, Sales,
-            Procurement, Logistics, HR, Set-Up…).{" "}
-            <strong>Technician roles</strong> use matching{" "}
-            <em>(Field)</em> grants and stay <strong>self-scoped</strong>.
-            General Set-Up is for Site Supervisor / Branch Head / Dept Head /
-            Super Admin. Audit is Super Admin + Site Supervisor + Branch Head
-            only. <strong>All deletions = System Admin only</strong>. After
-            changing the chart seed, use “Reset to chart” on a system role.
-          </span>
-        }
-      />
+      <HowItWorks />
 
       <Tabs
         activeKey={tab}
         onChange={setTab}
+        size="large"
         items={[
           {
             key: "admin",
             label: (
               <span>
-                <UserOutlined /> Admin roles
+                <UserOutlined /> Office roles
               </span>
             ),
             children: (
@@ -351,7 +424,7 @@ export default function OrgRolesList({ embedded = false }) {
             key: "technician",
             label: (
               <span>
-                <ToolOutlined /> Technician roles
+                <ToolOutlined /> Field roles
               </span>
             ),
             children: (
@@ -382,7 +455,7 @@ export default function OrgRolesList({ embedded = false }) {
     <AppLayout>
       <PageShell
         title="Roles and Permissions"
-        subtitle="Role groups for admins and technicians · per-person overrides · deletes = System Admin only"
+        subtitle="Set what each job can open — then assign it to people"
         roleTag="Setup"
         backPath="/super-admin/home"
       >

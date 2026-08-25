@@ -45,6 +45,9 @@ export default function LineItemRow({
   defaultUom,
   defaultWarrantyMonths,
   gstEnabled = true,
+  showSkuHsn = true,
+  showUom = true,
+  showDiscount = true,
 }) {
   const form = Form.useFormInstance();
   const productId = Form.useWatch(["lineItems", name, "productId"]);
@@ -64,8 +67,9 @@ export default function LineItemRow({
           gstRate,
         },
         gstEnabled,
+        showDiscount,
       ),
-    [qty, unitPrice, discountPercent, gstRate, gstEnabled],
+    [qty, unitPrice, discountPercent, gstRate, gstEnabled, showDiscount],
   );
 
   const fieldLabel = (text) => (showLabels ? text : undefined);
@@ -122,7 +126,7 @@ export default function LineItemRow({
               if (!id) patchLine({ productId: null, productSeed: null });
             }}
             onSelect={handleProductSelect}
-            placeholder="Search catalog product (optional)"
+            placeholder="Type product name, SKU, or HSN (optional)"
             style={{ flex: 1 }}
           />
           {productId ? (
@@ -151,30 +155,42 @@ export default function LineItemRow({
       </Form.Item>
 
       <Row gutter={[12, 8]} align="top">
-        <Col xs={24} sm={12} md={gstEnabled ? 6 : 8} lg={gstEnabled ? 6 : 8}>
-          <Form.Item
-            {...restField}
-            name={[name, "hsnSac"]}
-            label={fieldLabel("SKU / HSN (optional)")}
-            rules={[{ max: SKU_HSN_LINE_MAX }]}
-          >
-            <Input
-              size="large"
-              placeholder="SKU / HSN (optional)"
-              maxLength={SKU_HSN_LINE_MAX}
-            />
+        {showSkuHsn ? (
+          <Col xs={24} sm={12} md={gstEnabled ? 6 : 8} lg={gstEnabled ? 6 : 8}>
+            <Form.Item
+              {...restField}
+              name={[name, "hsnSac"]}
+              label={fieldLabel("SKU / HSN (optional)")}
+              rules={[{ max: SKU_HSN_LINE_MAX }]}
+            >
+              <Input
+                size="large"
+                placeholder="SKU / HSN (optional)"
+                maxLength={SKU_HSN_LINE_MAX}
+              />
+            </Form.Item>
+          </Col>
+        ) : (
+          <Form.Item {...restField} name={[name, "hsnSac"]} hidden>
+            <Input />
           </Form.Item>
-        </Col>
-        <Col xs={12} sm={12} md={4} lg={gstEnabled ? 3 : 4}>
-          <Form.Item
-            {...restField}
-            name={[name, "uom"]}
-            label={fieldLabel("UOM")}
-            rules={uomFieldRules({ required: true, max: LINE_ITEM_LIMITS.uom })}
-          >
-            <UomSelect size="large" placeholder={defaultUom || DEFAULT_UOM} />
+        )}
+        {showUom ? (
+          <Col xs={12} sm={12} md={4} lg={gstEnabled ? 3 : 4}>
+            <Form.Item
+              {...restField}
+              name={[name, "uom"]}
+              label={fieldLabel("UOM")}
+              rules={uomFieldRules({ required: true, max: LINE_ITEM_LIMITS.uom })}
+            >
+              <UomSelect size="large" placeholder={defaultUom || DEFAULT_UOM} />
+            </Form.Item>
+          </Col>
+        ) : (
+          <Form.Item {...restField} name={[name, "uom"]} hidden>
+            <Input />
           </Form.Item>
-        </Col>
+        )}
         <Col xs={12} sm={8} md={gstEnabled ? 3 : 4} lg={gstEnabled ? 3 : 4}>
           <Form.Item
             {...restField}
@@ -202,15 +218,21 @@ export default function LineItemRow({
             />
           </Form.Item>
         </Col>
-        <Col xs={12} sm={8} md={3} lg={3}>
-          <Form.Item
-            {...restField}
-            name={[name, "discountPercent"]}
-            label={fieldLabel("Disc %")}
-          >
-            <InputNumber min={0} max={100} size="large" style={{ width: "100%" }} />
+        {showDiscount ? (
+          <Col xs={12} sm={8} md={3} lg={3}>
+            <Form.Item
+              {...restField}
+              name={[name, "discountPercent"]}
+              label={fieldLabel("Disc %")}
+            >
+              <InputNumber min={0} max={100} size="large" style={{ width: "100%" }} />
+            </Form.Item>
+          </Col>
+        ) : (
+          <Form.Item {...restField} name={[name, "discountPercent"]} hidden>
+            <InputNumber />
           </Form.Item>
-        </Col>
+        )}
         {gstEnabled ? (
           <Col xs={12} sm={8} md={4} lg={5}>
             <Form.Item

@@ -26,14 +26,20 @@ export function quotationCurrencyLabel(
 /** @alias quotationCurrencyLabel */
 export const pdfCurrencyLabel = quotationCurrencyLabel;
 
-/** Formats a numeric amount for quotation PDF/Excel display. */
+/** Formats a numeric amount for quotation PDF/Excel display.
+ * Whole rupees omit .00 (e.g. ₹ 1,25,000); paise keep 2 decimals.
+ */
 export function formatQuotationCurrency(
   value: number,
   config: QuotationExportCurrencyConfig = QUOTATION_EXPORT_CURRENCY,
 ): string {
-  const formatted = Number(value).toLocaleString(config.locale, {
-    minimumFractionDigits: config.fractionDigits,
-    maximumFractionDigits: config.fractionDigits,
+  const n = Number(value);
+  const whole =
+    Number.isFinite(n) &&
+    (Number.isInteger(n) || Math.abs(n - Math.round(n)) < 0.005);
+  const formatted = (Number.isFinite(n) ? n : 0).toLocaleString(config.locale, {
+    minimumFractionDigits: whole ? 0 : config.fractionDigits,
+    maximumFractionDigits: whole ? 0 : config.fractionDigits,
   });
   return `${config.symbol}${config.symbolSpacing}${formatted}`;
 }

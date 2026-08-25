@@ -18,10 +18,10 @@ export const MARGINS = {
 export const FOOTER_HEIGHT = 22;
 export const TABLE_ROW_MIN_HEIGHT = 15;
 
-/** Column shares with GST % column (sums to 1). */
+/** Column shares; unused optional columns are added to description. */
 export const INVOICE_TABLE_COL_RATIO_GST = {
   sl: 0.07,
-  description: 0.30,
+  description: 0.3,
   hsn: 0.09,
   qty: 0.055,
   rate: 0.1,
@@ -31,7 +31,7 @@ export const INVOICE_TABLE_COL_RATIO_GST = {
   amount: 0.22,
 } as const;
 
-/** Column shares without GST (sums to 1). */
+/** @deprecated Prefer INVOICE_TABLE_COL_RATIO_GST + quoteColumnVisibility */
 export const INVOICE_TABLE_COL_RATIO_NO_GST = {
   sl: 0.07,
   description: 0.355,

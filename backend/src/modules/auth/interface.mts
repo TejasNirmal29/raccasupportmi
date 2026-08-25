@@ -36,6 +36,7 @@ export interface IAdminAuthUser extends Omit<
   "passwordHash"
 > {
   modulePermissions?: Array<{ module: AppModule } & ModuleGrant>;
+  mfaEnrollmentRequired?: boolean;
 }
 
 export interface ITechnicianAuthUserWithPassword {
@@ -76,6 +77,8 @@ export interface LoginResult {
   token: string;
   user: IAdminAuthUser;
   greeting: string;
+  /** True when org MFA is required and this actor has not enrolled yet. */
+  mfaEnrollmentRequired?: boolean;
 }
 
 export interface TechnicianLoginResult {
@@ -93,9 +96,12 @@ export interface TechnicianLoginResult {
     quotationCanCreate: boolean;
     quotationCanEdit: boolean;
     quotationCanExport: boolean;
+    mfaEnrollmentRequired?: boolean;
   };
   clockLog?: TechnicianClockLogResult; // optional, set only by clock-in API
   clockedIn: boolean;
+  /** True when org MFA is required and this actor has not enrolled yet. */
+  mfaEnrollmentRequired?: boolean;
 }
 
 /** Returned when password is valid but TOTP is still required. */

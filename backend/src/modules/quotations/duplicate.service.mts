@@ -39,7 +39,10 @@ class QuotationDuplicateService {
     const settings = await quotationSettingsService.getOrCreate();
     const companyGstState =
       await quotationSettingsService.resolveCompanyGstState();
-    const gstEnabled = settings.gstEnabled !== false;
+    const gstEnabled = source.gstEnabled !== false;
+    const showSkuHsn = source.showSkuHsn !== false;
+    const showUom = source.showUom !== false;
+    const showDiscount = source.showDiscount !== false;
     if (gstEnabled && !companyGstState?.trim()) {
       throw new AppError(
         "Company GST state is not configured. Set it in Quotation Settings before duplicating GST quotations.",
@@ -56,8 +59,8 @@ class QuotationDuplicateService {
         hsnSac: li.hsnSac,
         quantity: li.quantity,
         unitPrice: li.unitPrice,
-        discountPercent: li.discountPercent,
-        gstRate: li.gstRate,
+        discountPercent: showDiscount ? li.discountPercent : 0,
+        gstRate: gstEnabled ? li.gstRate : 0,
         warrantyMonths: li.warrantyMonths,
         warrantyNotes: li.warrantyNotes,
         productId: li.productId,
@@ -96,6 +99,9 @@ class QuotationDuplicateService {
           placeOfSupply: source.placeOfSupply ?? source.billingState,
           isInterState: totals.isInterState,
           gstEnabled,
+          showSkuHsn,
+          showUom,
+          showDiscount,
           companyGstState: gstEnabled ? companyGstState : null,
           billingCompanyName: source.billingCompanyName,
           billingContactName: source.billingContactName,

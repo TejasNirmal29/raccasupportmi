@@ -110,12 +110,10 @@ export default function QuotationView() {
 
   const quotation = response?.data;
   const settings = settingsRes?.data;
-  const gstEnabled =
-    quotation?.status === "DRAFT"
-      ? settings?.gstEnabled !== false
-      : quotation?.gstEnabled != null
-        ? quotation.gstEnabled !== false
-        : settings?.gstEnabled !== false;
+  const gstEnabled = quotation?.gstEnabled !== false;
+  const showSkuHsn = quotation?.showSkuHsn !== false;
+  const showUom = quotation?.showUom !== false;
+  const showDiscount = quotation?.showDiscount !== false;
   const templateNote = settings?.defaultTerms?.trim() || null;
   const displayNote = quotation?.terms?.trim() || templateNote;
   const noteIsTemplateDefault = !quotation?.terms?.trim() && Boolean(templateNote);
@@ -565,7 +563,7 @@ export default function QuotationView() {
                       {productLabel ? (
                         <Tag color="purple">{productLabel}</Tag>
                       ) : null}
-                      {codeTag ? <Tag>SKU / HSN {codeTag}</Tag> : null}
+                      {showSkuHsn && codeTag ? <Tag>SKU / HSN {codeTag}</Tag> : null}
                       {gstEnabled && item.gstRate != null ? (
                         <Tag>{Number(item.gstRate)}% GST</Tag>
                       ) : null}
@@ -585,9 +583,13 @@ export default function QuotationView() {
                   ) : null}
                   <Space wrap size="large">
                     <span>
-                      Qty {item.quantity} {item.uom || ""}
+                      Qty {item.quantity}
+                      {showUom ? ` ${item.uom || ""}` : ""}
                     </span>
                     <span>@ {formatQuotationCurrency(item.unitPrice)}</span>
+                    {showDiscount && Number(item.discountPercent) > 0 ? (
+                      <span>Disc {Number(item.discountPercent)}%</span>
+                    ) : null}
                     <span>
                       Line {formatQuotationCurrency(item.lineTotal)}
                     </span>

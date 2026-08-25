@@ -20,7 +20,7 @@ import {
   resolveUserPermissions,
   type ChartRoleCode,
 } from "@/lib/module-permissions.mts";
-import { assertAdminDepartmentRoleCompatible } from "@/lib/department-role-map.mts";
+import { assertAdminDepartmentRoleCompatible, isAdminDepartmentRoleCompatible } from "@/lib/department-role-map.mts";
 import orgRoleRepository, {
   type PermissionInput,
 } from "./repository.mts";
@@ -367,6 +367,93 @@ class OrgRoleService {
       modulePermissions: permissionsToArray(resolved.grants),
       selfScoped: true,
       ...flags,
+    };
+  }
+
+  /** Give this one role to every matching active person (skip system admins). */
+  async assignToEveryone(roleId: string, actor: JWTPayload) {
+    const role = await this.ensureExists(roleId);
+    if (!role.isActive) {
+      throw new AppError("Cannot assign an inactive org role", 400);
+    }
+
+    let assigned = 0;
+    let skipped = 0;
+
+    if (
+      role.audience === OrgRoleAudience.ADMIN ||
+      role.audience === OrgRoleAudience.BOTH
+    ) {
+      const users = await prisma.user.findMany({
+        where: { isActive: true, isSystemAdmin: false },
+        select: {
+          id: true,
+          department: { select: { code: true } },
+        },
+      });
+      const ids: string[] = [];
+      for (const u of users) {
+        const ok = isAdminDepartmentRoleCompatible({
+          departmentCode: u.department?.code ?? null,
+          orgRoleCode: role.code,
+        });
+        if (ok) ids.push(u.id);
+        else skipped += 1;
+      }
+      if (ids.length) {
+        await prisma.user.updateMany({
+          where: { id: { in: ids } },
+          data: { orgRoleId: role.id },
+        });
+        assigned += ids.length;
+      }
+    }
+
+    if (
+      role.audience === OrgRoleAudience.TECHNICIAN ||
+      role.audience === OrgRoleAudience.BOTH
+    ) {
+      const flags = quotationFlagsFromGrants(
+        Object.fromEntries(
+          (role.permissions ?? []).map((p) => [
+            p.module,
+            {
+              canView: Boolean(p.canView),
+              canCreate: Boolean(p.canCreate),
+              canEdit: Boolean(p.canEdit),
+              canApprove: Boolean(p.canApprove),
+              canDelete: false,
+            },
+          ]),
+        ),
+      );
+      const result = await prisma.technician.updateMany({
+        where: { isActive: true },
+        data: { orgRoleId: role.id, ...flags },
+      });
+      assigned += result.count;
+    }
+
+    void AuditService.log({
+      action: AuditAction.ORG_ROLE_UPDATED,
+      entityType: "OrgRole",
+      entityId: role.id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
+      performedByUserId: actor.id,
+      detail: {
+        action: "ASSIGN_TO_EVERYONE",
+        assigned,
+        skipped,
+        audience: role.audience,
+      },
+    }).catch(console.error);
+
+    return {
+      roleId: role.id,
+      roleName: role.name,
+      assigned,
+      skipped,
     };
   }
 

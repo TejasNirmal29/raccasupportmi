@@ -81,18 +81,25 @@ export function toQuotationDatePayload(dayjsValue) {
 }
 
 export function formatQuotationCurrency(value) {
+  const n = Number(value) || 0;
+  const whole = Number.isInteger(n) || Math.abs(n - Math.round(n)) < 0.005;
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
-    maximumFractionDigits: 2,
-  }).format(Number(value) || 0);
+    minimumFractionDigits: whole ? 0 : 2,
+    maximumFractionDigits: whole ? 0 : 2,
+  }).format(whole ? Math.round(n) : n);
 }
 
 /** Client-side line preview (estimate only — final tax is computed on save). */
-export function computeLinePreview(lineItem, gstEnabled = true) {
+export function computeLinePreview(
+  lineItem,
+  gstEnabled = true,
+  showDiscount = true,
+) {
   const qty = Number(lineItem?.quantity) || 0;
   const price = Number(lineItem?.unitPrice) || 0;
-  const disc = Number(lineItem?.discountPercent) || 0;
+  const disc = showDiscount ? Number(lineItem?.discountPercent) || 0 : 0;
   const gst = gstEnabled ? Number(lineItem?.gstRate) || 0 : 0;
   const lineSub = qty * price;
   const lineDisc = lineSub * (Math.min(100, Math.max(0, disc)) / 100);
@@ -108,7 +115,12 @@ export function computeLinePreview(lineItem, gstEnabled = true) {
 }
 
 /** Client-side quote totals preview for the pricing sidebar. */
-export function previewQuoteTotals(lineItems, isInterState = false, gstEnabled = true) {
+export function previewQuoteTotals(
+  lineItems,
+  isInterState = false,
+  gstEnabled = true,
+  showDiscount = true,
+) {
   let subtotal = 0;
   let discountTotal = 0;
   let cgst = 0;
@@ -118,7 +130,11 @@ export function previewQuoteTotals(lineItems, isInterState = false, gstEnabled =
   const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 
   for (const li of lineItems || []) {
-    const { lineSub, lineDisc, taxable } = computeLinePreview(li, gstEnabled);
+    const { lineSub, lineDisc, taxable } = computeLinePreview(
+      li,
+      gstEnabled,
+      showDiscount,
+    );
     const gstRate = gstEnabled ? Number(li?.gstRate) || 0 : 0;
     const tax = round2(taxable * (gstRate / 100));
     subtotal += lineSub;

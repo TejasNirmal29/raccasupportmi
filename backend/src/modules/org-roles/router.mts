@@ -88,10 +88,10 @@ router.patch(
 );
 
 router.post(
-  "/:id/reset-chart",
+  "/:id/assign-everyone",
   requireModulePermission(AppModule.ROLES, "edit"),
   validate(IdParamDto, "params"),
-  asyncHandler(controller.resetToChart),
+  asyncHandler(controller.assignToEveryone),
 );
 
 router.delete(

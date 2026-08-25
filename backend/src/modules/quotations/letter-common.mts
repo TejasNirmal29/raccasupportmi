@@ -221,6 +221,9 @@ export function buildPreviewQuotation(settings: IQuotationSettings): IQuotation 
     updatedAt: now,
     branchId: "preview-branch",
     gstEnabled: settings.gstEnabled !== false,
+    showSkuHsn: settings.showSkuHsn !== false,
+    showUom: settings.showUom !== false,
+    showDiscount: settings.showDiscount !== false,
     companyGstState: settings.companyGstState ?? settings.companyState ?? null,
   };
 }

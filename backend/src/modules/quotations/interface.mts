@@ -170,6 +170,12 @@ export interface IQuotation {
 
   gstEnabled: boolean;
 
+  showSkuHsn: boolean;
+
+  showUom: boolean;
+
+  showDiscount: boolean;
+
   companyGstState: string | null;
 
   billingCompanyName: string | null;

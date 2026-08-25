@@ -1,4 +1,9 @@
 import type { QuotationPdfContext } from "./interface.mts";
+import {
+  invoiceColumnAligns,
+  normalizeColumnVis,
+  type QuoteColumnVisibility,
+} from "./quote-columns.mts";
 
 export type InvoiceSummaryRow = {
   label: string;
@@ -125,8 +130,10 @@ export const INVOICE_TABLE_CELL_ALIGN_NO_GST = [
 ] as const;
 
 /** Column text alignment for the invoice table. */
-export function getInvoiceTableCellAlign(gstEnabled = true) {
-  return gstEnabled ? INVOICE_TABLE_CELL_ALIGN_GST : INVOICE_TABLE_CELL_ALIGN_NO_GST;
+export function getInvoiceTableCellAlign(
+  visOrGst: QuoteColumnVisibility | boolean = true,
+) {
+  return invoiceColumnAligns(normalizeColumnVis(visOrGst));
 }
 
 /** @deprecated Prefer getInvoiceTableCellAlign(gstEnabled) */

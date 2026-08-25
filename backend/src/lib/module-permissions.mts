@@ -1008,7 +1008,9 @@ export function chartPermissionsForRole(
 }
 
 /** Derive legacy quotation flags from module grants (for tech sync). */
-export function quotationFlagsFromGrants(grants: ModulePermissionsMap): {
+export function quotationFlagsFromGrants(
+  grants: ModulePermissionsMap | Partial<Record<AppModule, ModuleGrant>>,
+): {
   quotationCanCreate: boolean;
   quotationCanEdit: boolean;
   quotationCanExport: boolean;

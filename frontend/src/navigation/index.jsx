@@ -139,6 +139,13 @@ const ProtectedRoute = ({
     return <Navigate to={loginPath} replace />;
   }
 
+  if (user?.mfaEnrollmentRequired) {
+    const path = window.location.pathname;
+    if (path !== "/auth/mfa" && path !== "/auth/logout") {
+      return <Navigate to="/auth/mfa" replace />;
+    }
+  }
+
   if (requiredRole && userRole !== requiredRole) {
     return (
       <Navigate

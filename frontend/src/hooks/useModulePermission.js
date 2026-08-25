@@ -148,7 +148,11 @@ export default function useModulePermission() {
           }),
         );
       } catch {
-        /* empty grants until retry */
+        dispatch(
+          patchUser({
+            modulePermissions: [],
+          }),
+        );
       } finally {
         inFlight.current = false;
         if (blockUi) setPermissionsLoading(false);

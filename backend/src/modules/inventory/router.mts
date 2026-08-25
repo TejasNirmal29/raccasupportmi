@@ -34,16 +34,23 @@ const router = Router();
 router.use(authMiddleware);
 router.use(requireRole("SUPER_ADMIN", "TECHNICIAN"));
 
+const dcSerialAccess = requireAnyModulePermission([
+  [AppModule.INVENTORY, "view"],
+  [AppModule.DELIVERY_CHALLANS, "view"],
+  [AppModule.DELIVERY_CHALLANS, "create"],
+  [AppModule.DELIVERY_CHALLANS, "edit"],
+]);
+
 router.get(
   "/lookup",
-  requireModulePermission(AppModule.INVENTORY, "view"),
+  dcSerialAccess,
   validate(InventorySerialLookupQueryDto, "query"),
   asyncHandler(controller.lookupBySerial),
 );
 
 router.get(
   "/serials/search",
-  requireModulePermission(AppModule.INVENTORY, "view"),
+  dcSerialAccess,
   validate(InventorySerialSearchQueryDto, "query"),
   asyncHandler(controller.searchSerials),
 );

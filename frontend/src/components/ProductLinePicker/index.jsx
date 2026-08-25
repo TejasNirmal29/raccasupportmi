@@ -15,7 +15,7 @@ export default function ProductLinePicker({
   listName = "lineItems",
   fieldName,
   applyProduct,
-  placeholder = "Search catalog product (optional)",
+  placeholder = "Type product name, SKU, or HSN (optional)",
   showClear = true,
 }) {
   const form = Form.useFormInstance();

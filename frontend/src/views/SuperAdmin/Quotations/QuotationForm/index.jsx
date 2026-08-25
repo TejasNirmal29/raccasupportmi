@@ -11,6 +11,7 @@ import {
   Alert,
   Steps,
   ConfigProvider,
+  Switch,
 } from "antd";
 import {
   PlusOutlined,
@@ -125,7 +126,7 @@ function stripBlankLineItems(items) {
   return (items ?? []).filter((item) => !isBlankLineItem(item));
 }
 
-function mapLineItemsPayload(values, gstEnabled = true) {
+function mapLineItemsPayload(values, { gstEnabled = true, showDiscount = true, defaultUom } = {}) {
   return (values.lineItems ?? [])
     .filter(isFilledLineItem)
     .map((item, index) => {
@@ -136,11 +137,11 @@ function mapLineItemsPayload(values, gstEnabled = true) {
         productId: item.productId || null,
         description: item.description.trim(),
         sku: code,
-        uom: storedUomOrNull(item.uom),
+        uom: storedUomOrNull(item.uom) || defaultUom || DEFAULT_UOM,
         hsnSac: code,
         quantity: item.quantity,
         unitPrice: item.unitPrice,
-        discountPercent: item.discountPercent ?? 0,
+        discountPercent: showDiscount ? item.discountPercent ?? 0 : 0,
         gstRate: gstEnabled ? Number(item.gstRate) || 0 : 0,
         warrantyMonths:
           item.warrantyMonths != null ? Number(item.warrantyMonths) : null,
@@ -151,7 +152,7 @@ function mapLineItemsPayload(values, gstEnabled = true) {
 
 function buildQuotationPayload(
   values,
-  { isEdit, includeLineItems, gstEnabled = true },
+  { isEdit, includeLineItems, gstEnabled = true, showDiscount = true, defaultUom },
 ) {
   const payload = {
     customerId: values.customerId,
@@ -159,6 +160,10 @@ function buildQuotationPayload(
     issueDate: toQuotationDatePayload(values.issueDate),
     validUntil: toQuotationDatePayload(values.validUntil),
     placeOfSupply: values.billingState?.trim() || null,
+    gstEnabled,
+    showSkuHsn: values.showSkuHsn !== false,
+    showUom: values.showUom !== false,
+    showDiscount: values.showDiscount !== false,
     terms: values.terms?.trim() || null,
     termsCategory: values.termsCategory || "GENERAL",
     notes: values.notes?.trim() || null,
@@ -186,7 +191,11 @@ function buildQuotationPayload(
   };
 
   if (includeLineItems) {
-    payload.lineItems = mapLineItemsPayload(values, gstEnabled);
+    payload.lineItems = mapLineItemsPayload(values, {
+      gstEnabled,
+      showDiscount,
+      defaultUom,
+    });
   }
 
   return payload;
@@ -240,6 +249,10 @@ export default function QuotationForm() {
   const billingState = Form.useWatch("billingState", form);
   const billingGstNumber = Form.useWatch("billingGstNumber", form);
   const shippingSameAsBilling = Form.useWatch("shippingSameAsBilling", form);
+  const watchedGstEnabled = Form.useWatch("gstEnabled", form);
+  const watchedShowSkuHsn = Form.useWatch("showSkuHsn", form);
+  const watchedShowUom = Form.useWatch("showUom", form);
+  const watchedShowDiscount = Form.useWatch("showDiscount", form);
   const lineItems = useMemo(() => watchedLineItems ?? [], [watchedLineItems]);
 
   const { data: existingRes, isFetching: loadingQuotation } =
@@ -256,11 +269,10 @@ export default function QuotationForm() {
   const defaultUom = settings?.defaultUom?.trim() || DEFAULT_UOM;
   const defaultWarrantyMonths = parseDefaultWarrantyMonths(settings);
   const companyName = settings?.companyName?.trim() || "Racca Infotech";
-  // DRAFT follows live settings (prep). Sent/locked quotes keep their GST snapshot.
-  const gstEnabled =
-    !isEdit || quotation?.status === "DRAFT"
-      ? settings?.gstEnabled !== false
-      : quotation?.gstEnabled !== false;
+  const gstEnabled = watchedGstEnabled !== false;
+  const showSkuHsn = watchedShowSkuHsn !== false;
+  const showUom = watchedShowUom !== false;
+  const showDiscount = watchedShowDiscount !== false;
   const defaultGstRate =
     gstEnabled && settings?.defaultGstRate != null
       ? Number(settings.defaultGstRate)
@@ -288,8 +300,8 @@ export default function QuotationForm() {
   );
 
   const pricingTotals = useMemo(
-    () => previewQuoteTotals(lineItems, isInterState, gstEnabled),
-    [lineItems, isInterState, gstEnabled],
+    () => previewQuoteTotals(lineItems, isInterState, gstEnabled, showDiscount),
+    [lineItems, isInterState, gstEnabled, showDiscount],
   );
 
   const applyFromProfileDefaults = () => {
@@ -353,10 +365,24 @@ export default function QuotationForm() {
       fromTitle: quotation.fromTitle ?? "",
       fromPhone: quotation.fromPhone ?? "",
       fromEmail: quotation.fromEmail ?? "",
+      gstEnabled: quotation.gstEnabled !== false,
+      showSkuHsn: quotation.showSkuHsn !== false,
+      showUom: quotation.showUom !== false,
+      showDiscount: quotation.showDiscount !== false,
       ...quotationToAddressFormValues(quotation),
       lineItems: mappedLines,
     });
   }, [quotation, form, defaultUom, defaultGstRate, settings]);
+
+  useEffect(() => {
+    if (isEdit || !settings) return;
+    form.setFieldsValue({
+      gstEnabled: settings.gstEnabled !== false,
+      showSkuHsn: settings.showSkuHsn !== false,
+      showUom: settings.showUom !== false,
+      showDiscount: settings.showDiscount !== false,
+    });
+  }, [isEdit, settings, form]);
 
   useEffect(() => {
     if (isEdit || !settings) return;
@@ -518,16 +544,17 @@ export default function QuotationForm() {
       const includeLineItems = isEdit
         ? currentStep >= 1 || finish || send
         : step >= 1 || finish || send;
+      const columnOpts = { gstEnabled, showDiscount, defaultUom };
       const payload = buildQuotationPayload(values, {
         isEdit,
         includeLineItems,
-        gstEnabled,
+        ...columnOpts,
       });
 
       if (!isEdit) {
         payload.lineItems =
           step >= 1 || finish || send
-            ? mapLineItemsPayload(values, gstEnabled)
+            ? mapLineItemsPayload(values, columnOpts)
             : [];
         payload.branchId = createBranchId || undefined;
         const created = await createQuotation(payload).unwrap();
@@ -536,7 +563,7 @@ export default function QuotationForm() {
           const sentRes = await updateQuotation({
             id: createdId,
             status: "SENT",
-            lineItems: mapLineItemsPayload(values, gstEnabled),
+            lineItems: mapLineItemsPayload(values, columnOpts),
           }).unwrap();
           if (navigateAfterSend(sentRes?.data)) return;
           navigate(`${base}/${createdId}`);
@@ -755,6 +782,10 @@ export default function QuotationForm() {
               shippingSameAsBilling: true,
               termsCategory: "GENERAL",
               terms: "",
+              gstEnabled: true,
+              showSkuHsn: true,
+              showUom: true,
+              showDiscount: true,
               lineItems: [{ ...EMPTY_LINE_ITEM, uom: DEFAULT_UOM, gstRate: defaultGstRate }],
               fromName: "",
               fromTitle: "",
@@ -798,6 +829,37 @@ export default function QuotationForm() {
                     title="Products"
                     icon={<ShoppingOutlined style={{ color: Q.brand }} />}
                   >
+                    <Space wrap size={[12, 8]} style={{ marginBottom: 12 }}>
+                      <Text type="secondary">Show on quote / PDF</Text>
+                      <Form.Item name="showSkuHsn" valuePropName="checked" noStyle>
+                        <Switch
+                          checkedChildren="SKU / HSN"
+                          unCheckedChildren="SKU / HSN"
+                          disabled={!canSaveUnlocked}
+                        />
+                      </Form.Item>
+                      <Form.Item name="showUom" valuePropName="checked" noStyle>
+                        <Switch
+                          checkedChildren="Per"
+                          unCheckedChildren="Per"
+                          disabled={!canSaveUnlocked}
+                        />
+                      </Form.Item>
+                      <Form.Item name="showDiscount" valuePropName="checked" noStyle>
+                        <Switch
+                          checkedChildren="Disc."
+                          unCheckedChildren="Disc."
+                          disabled={!canSaveUnlocked}
+                        />
+                      </Form.Item>
+                      <Form.Item name="gstEnabled" valuePropName="checked" noStyle>
+                        <Switch
+                          checkedChildren="GST"
+                          unCheckedChildren="GST"
+                          disabled={!canSaveUnlocked}
+                        />
+                      </Form.Item>
+                    </Space>
                     <Form.List
                       name="lineItems"
                       rules={[
@@ -833,6 +895,9 @@ export default function QuotationForm() {
                               defaultUom={defaultUom}
                               defaultWarrantyMonths={defaultWarrantyMonths}
                               gstEnabled={gstEnabled}
+                              showSkuHsn={showSkuHsn}
+                              showUom={showUom}
+                              showDiscount={showDiscount}
                               onRemove={() => remove(name)}
                             />
                           ))}

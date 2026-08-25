@@ -138,6 +138,9 @@ function settingsFormValues(settings) {
     defaultWarranty: settings?.defaultWarranty,
     defaultDelivery: settings?.defaultDelivery,
     gstEnabled: settings?.gstEnabled !== false,
+    showSkuHsn: settings?.showSkuHsn !== false,
+    showUom: settings?.showUom !== false,
+    showDiscount: settings?.showDiscount !== false,
     defaultGstRate: settings?.defaultGstRate ?? 18,
   };
 }
@@ -333,6 +336,9 @@ export default function QuotationSettingsPage({ embedded = false }) {
         defaultWarranty: values.defaultWarranty,
         defaultDelivery: values.defaultDelivery,
         gstEnabled: values.gstEnabled !== false,
+        showSkuHsn: values.showSkuHsn !== false,
+        showUom: values.showUom !== false,
+        showDiscount: values.showDiscount !== false,
         defaultGstRate: values.defaultGstRate,
       }).unwrap();
       setIsDirty(false);
@@ -479,9 +485,29 @@ export default function QuotationSettingsPage({ embedded = false }) {
               name="gstEnabled"
               label="Enable GST on quotations"
               valuePropName="checked"
-              extra="When off, quotes and PDFs hide GST %, CGST/SGST/IGST, and tax breakdown. GSTIN still shows on addresses."
+              extra="Default for new quotes. Each quote can override this. Hidden columns are left off the PDF."
             >
               <Switch checkedChildren="GST on" unCheckedChildren="GST off" />
+            </Form.Item>
+          </Col>
+          <Col xs={24} md={12}>
+            <Form.Item
+              name="showSkuHsn"
+              label="Show SKU / HSN"
+              valuePropName="checked"
+              extra="New quotes start with these; each quote can change them. Hidden columns are left off the PDF."
+            >
+              <Switch checkedChildren="Show" unCheckedChildren="Hide" />
+            </Form.Item>
+          </Col>
+          <Col xs={24} md={12}>
+            <Form.Item name="showUom" label="Show Per (UOM)" valuePropName="checked">
+              <Switch checkedChildren="Show" unCheckedChildren="Hide" />
+            </Form.Item>
+          </Col>
+          <Col xs={24} md={12}>
+            <Form.Item name="showDiscount" label="Show Disc. %" valuePropName="checked">
+              <Switch checkedChildren="Show" unCheckedChildren="Hide" />
             </Form.Item>
           </Col>
           {gstEnabled ? (

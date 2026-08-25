@@ -4,7 +4,7 @@
 import axios from "axios";
 import qs from "qs";
 import { store } from "@redux/store";
-import { logout } from "@redux/features/auth/slice";
+import { logout, patchUser } from "@redux/features/auth/slice";
 
 /**
  *
@@ -102,9 +102,22 @@ https.interceptors.response.use(
     const status = error?.response?.status;
 
     if (status === 401 && !isPublicHrFormRequest(error?.config)) {
-      localStorage.clear();
+      // Clear auth persist + branch scope only — leave unrelated localStorage intact
+      localStorage.removeItem("persist:root");
+      localStorage.removeItem("raccasupportmi:branch");
       store.dispatch(logout());
       return parseError(error?.response?.data || "Unauthorized");
+    }
+
+    if (
+      status === 403 &&
+      error?.response?.data?.mfaEnrollmentRequired &&
+      typeof window !== "undefined" &&
+      !window.location.pathname.startsWith("/auth/mfa")
+    ) {
+      store.dispatch(patchUser({ mfaEnrollmentRequired: true }));
+      window.location.assign("/auth/mfa");
+      return parseError(error?.response?.data || "MFA enrollment required");
     }
 
     if (error?.response) {

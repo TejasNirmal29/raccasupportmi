@@ -25,7 +25,6 @@ import { PageLoading, PageEmpty } from "@components/PageStates";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import { useBranch } from "@contexts/BranchContext";
-import BranchCreateBanner from "@components/BranchCreateBanner";
 import CustomerSearchSelect from "@components/CustomerSearchSelect";
 import ProductSearchSelect from "@components/ProductSearchSelect";
 import UomSelect from "@components/UomSelect";
@@ -97,10 +96,11 @@ function LineProductField({ fieldName, disabled }) {
   );
 }
 
-function LineSerialFields({ fieldName, branchId, disabled }) {
+function LineSerialFields({ fieldName, disabled }) {
   const form = Form.useFormInstance();
   const { can } = useModulePermission();
   const canAddInventorySerials = can(MODULE.INVENTORY, "create");
+  const branchId = Form.useWatch("branchId");
   const productId = Form.useWatch(["lineItems", fieldName, "productId"]);
   const serialMode = Form.useWatch(["lineItems", fieldName, "serialMode"]);
   const [search, setSearch] = useState("");
@@ -111,15 +111,31 @@ function LineSerialFields({ fieldName, branchId, disabled }) {
   const [addSerials, { isLoading: adding }] =
     useAddDeliveryChallanInventorySerialsMutation();
 
-  const { data: serialRes, isFetching } = useSearchInventorySerialsQuery(
+  // Clear selected serials when branch changes — stock is branch-scoped.
+  const prevBranchRef = useRef(branchId);
+  useEffect(() => {
+    if (prevBranchRef.current === branchId) return;
+    prevBranchRef.current = branchId;
+    setSearch("");
+    patchLineItem(form, fieldName, {
+      inventorySerialIds: [],
+      inventorySerialOptions: [],
+    });
+  }, [branchId, fieldName, form]);
+
+  const {
+    data: serialRes,
+    isFetching,
+    isError: serialSearchError,
+  } = useSearchInventorySerialsQuery(
     {
       search: debounced || undefined,
       status: "IN_STOCK",
       branchId: branchId || undefined,
       productId: productId || undefined,
-      limit: 80,
+      limit: 50,
     },
-    { skip: !productId || serialMode === "manual" },
+    { skip: !productId || !branchId || serialMode === "manual" },
   );
 
   const hits = serialRes?.data ?? [];
@@ -133,15 +149,18 @@ function LineSerialFields({ fieldName, branchId, disabled }) {
     [...savedOptions, ...hits].map((s) => [s.id, s]),
   );
 
-  const onAdd = async () => {
-    const numbers = parseSerialLines(serialText);
+  const registerSerials = async (numbers) => {
+    if (!branchId) {
+      notify("error", { message: "Select a branch first" });
+      return false;
+    }
     if (!productId) {
       notify("error", { message: "Select a product first" });
-      return;
+      return false;
     }
     if (!numbers.length) {
       notify("error", { message: "Enter at least one serial number" });
-      return;
+      return false;
     }
     try {
       const result = await addSerials({
@@ -165,15 +184,28 @@ function LineSerialFields({ fieldName, branchId, disabled }) {
         inventorySerialOptions: nextOptions,
         inventorySerialIds: nextIds,
         serialMode: "inventory",
+        manualSerialText: "",
       });
-      setSerialText("");
-      setAddOpen(false);
-      notify("success", { message: "Serials added to inventory" });
+      notify("success", {
+        message: "Serials registered to inventory",
+        description: "They are selected on this line for the chosen branch.",
+      });
+      return true;
     } catch (err) {
       notify("error", {
         message: "Could not add serials",
         description: Helpers.errorHandler(err),
       });
+      return false;
+    }
+  };
+
+  const onAdd = async () => {
+    const numbers = parseSerialLines(serialText);
+    const ok = await registerSerials(numbers);
+    if (ok) {
+      setSerialText("");
+      setAddOpen(false);
     }
   };
 
@@ -205,7 +237,7 @@ function LineSerialFields({ fieldName, branchId, disabled }) {
       <Form.Item name={[fieldName, "serialMode"]} label="Serials">
         <Radio.Group disabled={disabled} size="large">
           <Radio.Button value="inventory">From inventory</Radio.Button>
-          <Radio.Button value="manual">Type manually</Radio.Button>
+          <Radio.Button value="manual">On challan only</Radio.Button>
         </Radio.Group>
       </Form.Item>
       {serialMode !== "manual" ? (
@@ -213,14 +245,12 @@ function LineSerialFields({ fieldName, branchId, disabled }) {
           <Form.Item
             name={[fieldName, "inventorySerialIds"]}
             label="Inventory serials"
-            dependencies={[
-              ["lineItems", fieldName, "quantity"],
-              ["lineItems", fieldName, "productId"],
-              ["lineItems", fieldName, "requireSerialNumbers"],
-            ]}
             rules={[
               {
                 validator: async (_, value) => {
+                  if (!branchId) {
+                    throw new Error("Select a branch first");
+                  }
                   const line =
                     form.getFieldValue(["lineItems", fieldName]) ?? {};
                   const qty = Number(line.quantity) || 0;
@@ -242,7 +272,20 @@ function LineSerialFields({ fieldName, branchId, disabled }) {
                 },
               },
             ]}
-            extra="Search and select in-stock serials for this product"
+            extra={
+              !branchId
+                ? "Select a branch above first — serials are stocked per branch"
+                : serialSearchError
+                  ? "Could not load serials — check branch and permissions"
+                  : "Search and select in-stock serials for this product at the selected branch"
+            }
+            validateStatus={serialSearchError ? "error" : undefined}
+            dependencies={[
+              ["lineItems", fieldName, "quantity"],
+              ["lineItems", fieldName, "productId"],
+              ["lineItems", fieldName, "requireSerialNumbers"],
+              "branchId",
+            ]}
           >
             <Select
               mode="multiple"
@@ -257,20 +300,25 @@ function LineSerialFields({ fieldName, branchId, disabled }) {
               dropdownStyle={{ minWidth: 420, padding: 8 }}
               className="dc-inventory-serial-select"
               style={{ width: "100%", minHeight: 88 }}
-              disabled={disabled || !productId}
+              disabled={disabled || !productId || !branchId}
               placeholder={
-                productId
-                  ? "Search and select inventory serials…"
-                  : "Select a product first"
+                !branchId
+                  ? "Select a branch first"
+                  : productId
+                    ? "Type a serial number to search…"
+                    : "Select a product first"
               }
               loading={isFetching}
+              searchValue={search}
               onSearch={setSearch}
               notFoundContent={
                 isFetching
                   ? "Searching…"
-                  : debounced
-                    ? "No in-stock serials found"
-                    : "Type a serial number to search"
+                  : serialSearchError
+                    ? "Serial search failed"
+                    : debounced
+                      ? "No in-stock serials found for this product at this branch"
+                      : "Type a serial number to search"
               }
               options={[...optionsById.values()].map((s) => ({
                 value: s.id,
@@ -302,48 +350,58 @@ function LineSerialFields({ fieldName, branchId, disabled }) {
           ) : null}
         </Space>
       ) : (
-        <Form.Item
-          name={[fieldName, "manualSerialText"]}
-          label="Serial numbers"
-          extra="One serial per line, or comma-separated"
-          dependencies={[
-            ["lineItems", fieldName, "quantity"],
-            ["lineItems", fieldName, "productId"],
-            ["lineItems", fieldName, "requireSerialNumbers"],
-          ]}
-          rules={[
-            {
-              validator: async (_, value) => {
-                const line =
-                  form.getFieldValue(["lineItems", fieldName]) ?? {};
-                const qty = Number(line.quantity) || 0;
-                const nums = parseSerialLines(value);
-                const requires =
-                  line.requireSerialNumbers !== false && Boolean(productId);
+        <Space direction="vertical" style={{ width: "100%" }} size={10}>
+          <Form.Item
+            name={[fieldName, "manualSerialText"]}
+            label="Serial numbers"
+            extra={
+              !branchId
+                ? "Select a branch above first"
+                : "One per line or comma-separated. Listed on this challan only — not added to inventory."
+            }
+            dependencies={[
+              ["lineItems", fieldName, "quantity"],
+              ["lineItems", fieldName, "productId"],
+              ["lineItems", fieldName, "requireSerialNumbers"],
+              "branchId",
+            ]}
+            rules={[
+              {
+                validator: async (_, value) => {
+                  if (!branchId) {
+                    throw new Error("Select a branch first");
+                  }
+                  const line =
+                    form.getFieldValue(["lineItems", fieldName]) ?? {};
+                  const qty = Number(line.quantity) || 0;
+                  const nums = parseSerialLines(value);
+                  const requires =
+                    line.requireSerialNumbers !== false && Boolean(productId);
 
-                if (requires && nums.length === 0) {
-                  throw new Error("Enter at least one serial number");
-                }
-                if (nums.length > 0 && qty > 0 && nums.length !== qty) {
-                  throw new Error(
-                    `Enter ${qty} serial${qty === 1 ? "" : "s"} to match quantity`,
-                  );
-                }
-                const lower = nums.map((n) => n.toLowerCase());
-                if (new Set(lower).size !== lower.length) {
-                  throw new Error("Duplicate serial numbers are not allowed");
-                }
+                  if (requires && nums.length === 0) {
+                    throw new Error("Enter at least one serial number");
+                  }
+                  if (nums.length > 0 && qty > 0 && nums.length !== qty) {
+                    throw new Error(
+                      `Enter ${qty} serial${qty === 1 ? "" : "s"} to match quantity`,
+                    );
+                  }
+                  const lower = nums.map((n) => n.toLowerCase());
+                  if (new Set(lower).size !== lower.length) {
+                    throw new Error("Duplicate serial numbers are not allowed");
+                  }
+                },
               },
-            },
-          ]}
-        >
-          <TextArea
-            rows={6}
-            disabled={disabled}
-            placeholder="Paste or type serial numbers…"
-            style={{ fontSize: 15, minHeight: 120 }}
-          />
-        </Form.Item>
+            ]}
+          >
+            <TextArea
+              rows={6}
+              disabled={disabled || !branchId}
+              placeholder="Paste or type serial numbers…"
+              style={{ fontSize: 15, minHeight: 120 }}
+            />
+          </Form.Item>
+        </Space>
       )}
       <Modal
         title="Add serials to inventory"
@@ -354,6 +412,10 @@ function LineSerialFields({ fieldName, branchId, disabled }) {
         okText="Add"
         width={560}
       >
+        <Text type="secondary" style={{ display: "block", marginBottom: 8 }}>
+          These serials will be created as in-stock for the selected branch,
+          then attached to this line.
+        </Text>
         <TextArea
           rows={8}
           value={serialText}
@@ -372,10 +434,14 @@ export default function DeliveryChallanCreateEdit() {
   const navigate = useNavigate();
   const notify = useNotifier();
   const [form] = Form.useForm();
-  const { createBranchId, branchQueryParam, membershipError } = useBranch();
+  const {
+    branches,
+    createBranchId,
+    membershipError,
+  } = useBranch();
   const [customerSeed, setCustomerSeed] = useState(null);
-  const nextBranchId = createBranchId || branchQueryParam;
-  const prevBranchRef = useRef(nextBranchId);
+  const formBranchId = Form.useWatch("branchId", form);
+  const prevFormBranchRef = useRef(null);
 
   const { data: settingsRes } = useGetQuotationSettingsQuery();
   const settings = settingsRes?.data;
@@ -383,8 +449,8 @@ export default function DeliveryChallanCreateEdit() {
   const dcSettings = dcSettingsRes?.data;
   const appliedDcDefaults = useRef(false);
   const { data: nextNoRes } = useGetNextDeliveryChallanNoQuery(
-    { branchId: nextBranchId },
-    { skip: isEdit || !nextBranchId || membershipError },
+    { branchId: formBranchId },
+    { skip: isEdit || !formBranchId || membershipError },
   );
   const { data: existingRes, isLoading } = useGetDeliveryChallanByIdQuery(id, {
     skip: !isEdit,
@@ -396,12 +462,28 @@ export default function DeliveryChallanCreateEdit() {
   const isDraftEdit = isEdit && existing?.status === "DRAFT";
   const isDispatchedDcNoEdit = isEdit && existing?.status === "DISPATCHED";
   const formLocked = isEdit && existing && !isDraftEdit;
+  const branchOptions = useMemo(
+    () =>
+      branches.map((b) => ({
+        value: b.id,
+        label: b.code ? `${b.name} (${b.code})` : b.name,
+      })),
+    [branches],
+  );
+
+  useEffect(() => {
+    if (isEdit || !createBranchId) return;
+    if (!form.getFieldValue("branchId")) {
+      form.setFieldsValue({ branchId: createBranchId });
+    }
+  }, [isEdit, createBranchId, form]);
 
   useEffect(() => {
     if (isEdit || !dcSettings || appliedDcDefaults.current) return;
     appliedDcDefaults.current = true;
     const line = form.getFieldValue("lineItems")?.[0] ?? {};
     form.setFieldsValue({
+      branchId: form.getFieldValue("branchId") || createBranchId || undefined,
       transportMode:
         form.getFieldValue("transportMode") || dcSettings.defaultTransportMode,
       addWarranty: Boolean(dcSettings.defaultAddWarranty),
@@ -414,24 +496,37 @@ export default function DeliveryChallanCreateEdit() {
         },
       ],
     });
-  }, [isEdit, dcSettings, form]);
+  }, [isEdit, dcSettings, form, createBranchId]);
+
+  // When branch changes on create, refresh suggested DC no and clear line serials.
+  useEffect(() => {
+    if (isEdit || !formBranchId) return;
+    if (prevFormBranchRef.current === formBranchId) return;
+    const isFirst = prevFormBranchRef.current == null;
+    prevFormBranchRef.current = formBranchId;
+    if (isFirst) return;
+
+    const lines = form.getFieldValue("lineItems") ?? [];
+    form.setFieldsValue({
+      lineItems: lines.map((line) => ({
+        ...line,
+        inventorySerialIds: [],
+        inventorySerialOptions: [],
+        manualSerialText: "",
+      })),
+    });
+  }, [isEdit, formBranchId, form]);
 
   useEffect(() => {
-    if (isEdit || !nextNoRes?.data?.dcNo) return;
-    if (prevBranchRef.current !== nextBranchId) {
-      prevBranchRef.current = nextBranchId;
-      form.setFieldsValue({ dcNo: nextNoRes.data.dcNo });
-      return;
-    }
-    if (!form.getFieldValue("dcNo")) {
-      form.setFieldsValue({ dcNo: nextNoRes.data.dcNo });
-    }
-  }, [isEdit, nextBranchId, nextNoRes, form]);
+    if (isEdit || !nextNoRes?.data?.dcNo || !formBranchId) return;
+    form.setFieldsValue({ dcNo: nextNoRes.data.dcNo });
+  }, [isEdit, formBranchId, nextNoRes, form]);
 
   useEffect(() => {
     if (!existing) return;
     setCustomerSeed(existing.customer ?? null);
     form.setFieldsValue({
+      branchId: existing.branchId,
       dcNo: existing.dcNo,
       customerId: existing.customerId,
       challanDate: existing.challanDate ? dayjs(existing.challanDate) : null,
@@ -479,12 +574,13 @@ export default function DeliveryChallanCreateEdit() {
 
   const initialValues = useMemo(
     () => ({
+      branchId: createBranchId || undefined,
       dcNo: "",
       challanDate: dayjs(),
       addWarranty: false,
       lineItems: [{ ...EMPTY_DC_LINE }],
     }),
-    [],
+    [createBranchId],
   );
 
   const save = async (values) => {
@@ -505,11 +601,19 @@ export default function DeliveryChallanCreateEdit() {
       return;
     }
 
+    if (!values.branchId) {
+      notify("error", {
+        message: "Select a branch",
+        description: "Branch is required so serials and stock stay correct.",
+      });
+      return;
+    }
+
     const payload = {
       dcNo: values.dcNo.trim(),
       customerId: values.customerId,
       // Branch is set only on create; edit keeps the challan's existing branch.
-      ...(isEdit ? {} : { branchId: createBranchId || undefined }),
+      ...(isEdit ? {} : { branchId: values.branchId }),
       challanDate: toDcDatePayload(values.challanDate),
       customerPoNumber: values.customerPoNumber || null,
       customerPoDate: values.customerPoDate
@@ -584,7 +688,6 @@ export default function DeliveryChallanCreateEdit() {
         roleTag="Sales"
         backPath="/super-admin/delivery-challans"
       >
-        <BranchCreateBanner />
         {membershipError ? (
           <PageEmpty title="No branch assigned" />
         ) : (
@@ -616,6 +719,27 @@ export default function DeliveryChallanCreateEdit() {
 
               <Card title="Challan details">
                 <Row gutter={16}>
+                  <Col xs={24} md={8}>
+                    <Form.Item
+                      name="branchId"
+                      label="Branch"
+                      rules={[{ required: true, message: "Select a branch" }]}
+                      extra={
+                        isEdit
+                          ? "Branch is fixed after create (serials and stock are branch-scoped)"
+                          : "DC number and inventory serials use this branch"
+                      }
+                    >
+                      <Select
+                        size="large"
+                        showSearch
+                        optionFilterProp="label"
+                        placeholder="Select branch"
+                        options={branchOptions}
+                        disabled={isEdit || formLocked}
+                      />
+                    </Form.Item>
+                  </Col>
                   <Col xs={24} md={8}>
                     <Form.Item
                       name="dcNo"
@@ -823,7 +947,6 @@ export default function DeliveryChallanCreateEdit() {
                           </Form.Item>
                           <LineSerialFields
                             fieldName={field.name}
-                            branchId={createBranchId}
                             disabled={formLocked}
                           />
                         </Card>

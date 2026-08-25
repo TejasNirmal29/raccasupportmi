@@ -1,6 +1,11 @@
 // src/modules/customer/repository.mts
 import { prisma } from "@/lib/prisma.mts";
 import { Prisma } from "@prisma/client.ts";
+import {
+  isCustomerCodeQuery,
+  isDigitQuery,
+  isGstLikeQuery,
+} from "@/lib/search-shape.mts";
 import type {
   ICustomerRepository,
   ICustomer,
@@ -44,6 +49,47 @@ const customerSelect = {
 
 type CustomerRow = Prisma.CustomerGetPayload<{ select: typeof customerSelect }>;
 
+function customerSearchOr(q: string): Prisma.CustomerWhereInput["OR"] {
+  const digits = q.replace(/[\s+()-]/g, "");
+  if (isDigitQuery(q)) {
+    return [
+      { pocPhone: { contains: digits } },
+      { secondaryPocPhone: { contains: digits } },
+      { customerId: { contains: q, mode: "insensitive" } },
+    ];
+  }
+  if (isGstLikeQuery(q)) {
+    return [{ gstNumber: { contains: q, mode: "insensitive" } }];
+  }
+  if (isCustomerCodeQuery(q)) {
+    return [{ customerId: { contains: q, mode: "insensitive" } }];
+  }
+  return [
+    { companyName: { contains: q, mode: "insensitive" } },
+    { pocName: { contains: q, mode: "insensitive" } },
+    { pocEmail: { contains: q, mode: "insensitive" } },
+    { gstNumber: { contains: q, mode: "insensitive" } },
+    { customerId: { contains: q, mode: "insensitive" } },
+    { city: { contains: q, mode: "insensitive" } },
+  ];
+}
+
+const customerSearchSelect = {
+  id: true,
+  customerId: true,
+  companyName: true,
+  pocName: true,
+  pocPhone: true,
+  secondaryPocPhone: true,
+  pocEmail: true,
+  secondaryPocEmail: true,
+  city: true,
+  address: true,
+  gstNumber: true,
+  category: { select: { id: true, name: true } },
+  customerType: { select: { id: true, name: true } },
+} satisfies Prisma.CustomerSelect;
+
 function mapCustomer(raw: CustomerRow): ICustomer {
   const { _count, ...rest } = raw;
   return { ...rest, totalTickets: _count.tickets };
@@ -67,15 +113,7 @@ function buildWhere(filters: CustomerFilters): Prisma.CustomerWhereInput {
       gstNumber: { contains: filters.gstNumber, mode: "insensitive" },
     }),
     ...(filters.search && {
-      OR: [
-        { companyName: { contains: filters.search, mode: "insensitive" } },
-        { pocName: { contains: filters.search, mode: "insensitive" } },
-        { city: { contains: filters.search, mode: "insensitive" } },
-        { pocEmail: { contains: filters.search, mode: "insensitive" } },
-        { pocPhone: { contains: filters.search } },
-        { secondaryPocPhone: { contains: filters.search } },
-        { gstNumber: { contains: filters.search, mode: "insensitive" } }, // ← ADD
-      ],
+      OR: customerSearchOr(filters.search),
     }),
   };
 }
@@ -95,38 +133,16 @@ class CustomerRepository implements ICustomerRepository {
     const rows = await prisma.customer.findMany({
       where: {
         isActive: true,
-        OR: [
-          { companyName: { contains: q, mode: "insensitive" } },
-          { pocName: { contains: q, mode: "insensitive" } },
-          { pocPhone: { contains: q } },
-          { secondaryPocPhone: { contains: q } },
-          { pocEmail: { contains: q, mode: "insensitive" } },
-          { gstNumber: { contains: q, mode: "insensitive" } },
-          { customerId: { contains: q, mode: "insensitive" } },
-          { city: { contains: q, mode: "insensitive" } },
-        ],
+        OR: customerSearchOr(q),
       },
-      select: {
-        id: true,
-        customerId: true,
-        companyName: true,
-        pocName: true,
-        pocPhone: true,
-        secondaryPocPhone: true,
-        pocEmail: true,
-        secondaryPocEmail: true,
-        city: true,
-        address: true,
-        gstNumber: true,
-        category: { select: { id: true, name: true } },
-        customerType: { select: { id: true, name: true } },
-        productCategories: { select: { id: true, name: true } },
-      },
+      select: customerSearchSelect,
       orderBy: { companyName: "asc" },
       take: isInitials ? limit * 4 : limit,
     });
 
-    if (!isInitials) return rows;
+    if (!isInitials) {
+      return rows.map((c) => ({ ...c, productCategories: [] }));
+    }
 
     const out: ICustomerSearchResult[] = [];
     for (const c of rows) {
@@ -135,7 +151,7 @@ class CustomerRepository implements ICustomerRepository {
         .map((w) => w[0]?.toLowerCase() ?? "")
         .join("");
       if (ci.startsWith(initials)) {
-        out.push(c);
+        out.push({ ...c, productCategories: [] });
         if (out.length === limit) break;
       }
     }
@@ -150,15 +166,7 @@ class CustomerRepository implements ICustomerRepository {
     const rows = await prisma.customer.findMany({
       where: {
         isActive: true,
-        OR: [
-          { companyName: { contains: q, mode: "insensitive" } },
-          { pocName: { contains: q, mode: "insensitive" } },
-          { pocPhone: { contains: q } },
-          { secondaryPocPhone: { contains: q } },
-          { pocEmail: { contains: q, mode: "insensitive" } },
-          { gstNumber: { contains: q, mode: "insensitive" } },
-          { customerId: { contains: q, mode: "insensitive" } },
-        ],
+        OR: customerSearchOr(q),
       },
       select: { id: true, companyName: true },
       orderBy: { companyName: "asc" },

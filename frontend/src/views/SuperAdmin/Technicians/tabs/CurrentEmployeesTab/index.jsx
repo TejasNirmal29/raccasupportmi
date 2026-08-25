@@ -8,7 +8,6 @@ import {
   Tag,
   Popconfirm,
   Tooltip,
-  Alert,
   Select,
 } from "antd";
 import {
@@ -31,7 +30,6 @@ import {
 import { useListOrgRolesQuery } from "@redux/api/orgRoleApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helper from "@helpers/common.js";
-import { useBranch } from "@contexts/BranchContext";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 
 const { Text } = Typography;
@@ -45,7 +43,6 @@ const THEME = {
 export default function CurrentEmployeesTab() {
   const navigate = useNavigate();
   const notify = useNotifier();
-  const { branchQueryParam, membershipError } = useBranch();
   const { can, isSystemAdmin } = useModulePermission();
   const canCreate = can(MODULE.TECHNICIANS, "create");
   const canEdit = can(MODULE.TECHNICIANS, "edit");
@@ -89,7 +86,6 @@ export default function CurrentEmployeesTab() {
       search: debouncedSearch || undefined,
       page: pagination.page,
       limit: pagination.limit,
-      branchId: branchQueryParam,
       orgRoleId: orgRoleId || undefined,
       isActive: isActiveParam,
       hasExitDate: hasExitDateParam,
@@ -98,16 +94,13 @@ export default function CurrentEmployeesTab() {
       debouncedSearch,
       pagination.page,
       pagination.limit,
-      branchQueryParam,
       orgRoleId,
       isActiveParam,
       hasExitDateParam,
     ],
   );
 
-  const { data: response, isFetching } = useListTechniciansQuery(queryParams, {
-    skip: branchQueryParam === undefined || membershipError,
-  });
+  const { data: response, isFetching } = useListTechniciansQuery(queryParams);
 
   const [deleteTechnician] = useDeleteTechnicianMutation();
 
@@ -328,7 +321,6 @@ export default function CurrentEmployeesTab() {
         <TechniciansExportButton
           filters={{
             search: debouncedSearch || undefined,
-            branchId: branchQueryParam,
             orgRoleId: orgRoleId || undefined,
             isActive: isActiveParam,
             hasExitDate: hasExitDateParam,
@@ -351,16 +343,6 @@ export default function CurrentEmployeesTab() {
           </Button>
         )}
       </PageActionBar>
-
-      {membershipError ? (
-        <Alert
-          type="warning"
-          showIcon
-          style={{ marginBottom: 16 }}
-          message="No branch access"
-          description="You are not assigned to any branch. Contact a system administrator."
-        />
-      ) : null}
 
       <FilterBar>
         <Input
@@ -406,7 +388,7 @@ export default function CurrentEmployeesTab() {
           dataSource={response?.data?.data || []}
           columns={columns}
           meta={response?.data?.meta}
-          loading={isFetching || branchQueryParam === undefined}
+          loading={isFetching}
           rowKey="id"
           scroll={{ x: 1200 }}
           onChange={(p, l) => setPagination({ page: p, limit: l })}

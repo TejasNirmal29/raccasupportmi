@@ -100,3 +100,15 @@ export function assertAdminDepartmentRoleCompatible(opts: {
     );
   }
 }
+
+export function isAdminDepartmentRoleCompatible(opts: {
+  departmentCode: string | null | undefined;
+  orgRoleCode: string | null | undefined;
+}): boolean {
+  try {
+    assertAdminDepartmentRoleCompatible(opts);
+    return true;
+  } catch {
+    return false;
+  }
+}

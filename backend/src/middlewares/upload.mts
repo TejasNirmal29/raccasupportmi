@@ -20,8 +20,8 @@
 //     Using temp disk (not memory) avoids OOM under concurrent large uploads.
 //
 // Docker / volume notes:
-//   • Set UPLOAD_BASE_DIR to your mounted volume path  e.g.  /data/uploads
-//   • If UPLOAD_BASE_DIR is unset, defaults to  <cwd>/../data/uploads
+//   • Set UPLOAD_BASE_DIR to your mounted volume path  e.g.  /app/data/uploads
+//   • If UPLOAD_BASE_DIR is unset, defaults to  <cwd>/data/uploads
 //   • All subdirectories are auto-created on startup (recursive mkdir)
 //   • Temp files are always cleaned up — on success and on error
 //
@@ -49,7 +49,8 @@ import { AppError } from "@/middlewares/error.middleware.mts";
 // ─── Directories ──────────────────────────────────────────────────────────────
 
 const rawBaseDir =
-  process.env.UPLOAD_BASE_DIR ?? path.join(process.cwd(), "../data/uploads");
+  process.env.UPLOAD_BASE_DIR ??
+  path.join(process.cwd(), "data", "uploads");
 
 /** Absolute path to the upload root. Mount your Docker volume here. */
 export const BASE_DIR = path.isAbsolute(rawBaseDir)

@@ -48,6 +48,7 @@ const COMMON_PATH_PREFIXES = [
   "/super-admin/admins",
   "/super-admin/audit-trail",
   "/super-admin/technicians",
+  "/super-admin/employees",
   "/super-admin/branches",
   "/help",
   "/auth/change-password",

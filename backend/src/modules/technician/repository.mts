@@ -97,7 +97,12 @@ function buildWhere(filters: TechnicianFilters): Prisma.TechnicianWhereInput {
 }
 
 class TechnicianRepository {
-  async getOptions(branchId?: string | { in: string[] }) {
+  async getOptions(
+    branchId?: string | { in: string[] },
+    q?: string,
+    limit = 80,
+  ) {
+    const term = q?.trim();
     const where: Prisma.TechnicianWhereInput = {
       isActive: true,
       ...(branchId !== undefined && {
@@ -108,6 +113,16 @@ class TechnicianRepository {
           },
         },
       }),
+      ...(term
+        ? {
+            OR: [
+              { fullName: { contains: term, mode: "insensitive" } },
+              { techId: { contains: term, mode: "insensitive" } },
+              { phone: { contains: term } },
+              { email: { contains: term, mode: "insensitive" } },
+            ],
+          }
+        : {}),
     };
     return prisma.technician.findMany({
       where,
@@ -117,6 +132,7 @@ class TechnicianRepository {
         techId: true,
       },
       orderBy: { fullName: "asc" },
+      take: limit,
     });
   }
 

@@ -49,7 +49,8 @@ const ROW_MIN_H = 22;
 const TOTAL_ROW_H = 18;
 const COL = { sr: 40, qty: 66, remark: 92 } as const;
 const LETTERHEAD_MAX_H = 96;
-const META_LABEL_W = 118;
+const META_GAP = 3;
+const META_ROW_GAP = 1.5;
 const FS = { title: 12, body: 9, cell: 8.5, serial: 7.5, meta: 8.5 } as const;
 
 const REMARK_LABEL: Record<string, string> = {
@@ -117,26 +118,59 @@ function formatTotalAmount(amount: number): string {
   return `Total Amount - ${whole}/-`;
 }
 
-function serialLines(serials: string[]): string[] {
+/** Pack serials across the full Item Name width; wrap to the next row when full. */
+function packSerialLines(
+  doc: PDFDoc,
+  serials: string[],
+  width: number,
+): string[] {
   if (serials.length === 0) return [];
-  const out: string[] = [];
-  for (let i = 0; i < serials.length; i += 2) {
-    const left = serials[i]!;
-    const right = serials[i + 1];
-    const pair = right ? `${left} / ${right}` : left;
-    out.push(i === 0 ? `S/N - ${pair}` : pair);
+  doc.font(FONTS.bold).fontSize(FS.serial);
+  const sep = " / ";
+  const prefix = "S/N - ";
+  const lines: string[] = [];
+  let current = "";
+  let usedPrefix = false;
+  const fits = (text: string) => doc.widthOfString(text) <= width;
+
+  for (const sn of serials) {
+    const lead = !usedPrefix && current.length === 0 ? prefix : "";
+    const piece =
+      current.length === 0 ? `${lead}${sn}` : `${current}${sep}${sn}`;
+    if (fits(piece)) {
+      current = piece;
+      if (lead) usedPrefix = true;
+      continue;
+    }
+    if (current) {
+      lines.push(current);
+      current = sn;
+      if (!fits(current)) {
+        lines.push(current);
+        current = "";
+      }
+      continue;
+    }
+    lines.push(piece);
+    usedPrefix = true;
+    current = "";
   }
-  return out;
+  if (current) lines.push(current);
+  return lines;
 }
 
-function itemNameLines(line: IDeliveryChallanLineItem): string[] {
+function itemNameLines(
+  doc: PDFDoc,
+  line: IDeliveryChallanLineItem,
+  textW: number,
+): string[] {
   const title = line.description?.trim() || "—";
   const code = line.sku?.trim() || line.hsnSac?.trim() || "";
   const headed = code ? `${title} (${code})` : title;
   const serials = (line.serials ?? [])
     .map((s) => s.serialNumber?.trim())
     .filter(Boolean) as string[];
-  return [headed, ...serialLines(serials)];
+  return [headed, ...packSerialLines(doc, serials, textW)];
 }
 
 function customerBlockText(dc: IDeliveryChallan): string {
@@ -186,20 +220,17 @@ function customerBlockText(dc: IDeliveryChallan): string {
   return body;
 }
 
-type MetaRow = { label: string; value: string };
-
-function metaRows(dc: IDeliveryChallan): MetaRow[] {
-  const rows: MetaRow[] = [];
+function metaLines(dc: IDeliveryChallan): string[] {
+  const lines: string[] = [];
   if (dc.transportMode?.trim()) {
-    rows.push({ label: "Courier", value: dc.transportMode.trim() });
+    lines.push(`Courier: ${dc.transportMode.trim()}`);
   }
-  rows.push({ label: "Delivery Challan No", value: dc.dcNo });
-  rows.push({
-    label: "PO NO",
-    value: `${dc.customerPoNumber?.trim() || "—"}, PO DATE - ${formatPoDate(dc.customerPoDate)}`,
-  });
-  rows.push({ label: "Date", value: formatDcDate(dc.challanDate) });
-  return rows;
+  lines.push(`Delivery Challan No: ${dc.dcNo}`);
+  lines.push(
+    `PO No: ${dc.customerPoNumber?.trim() || "—"}, PO Date: ${formatPoDate(dc.customerPoDate)}`,
+  );
+  lines.push(`Date: ${formatDcDate(dc.challanDate)}`);
+  return lines;
 }
 
 function strokeRect(
@@ -268,7 +299,7 @@ function prepareLines(
 ): PreparedLine[] {
   const textW = itemW - PAD * 2;
   return lines.map((line, index) => {
-    const nameLines = itemNameLines(line);
+    const nameLines = itemNameLines(doc, line, textW);
     const qty = qtyLabel(line.quantity, line.uom);
     const remark = remarkLabel(line);
     const { height: nameH, lineHeights } = measureNameBlock(
@@ -385,7 +416,7 @@ export async function generateDeliveryChallanPdf(ctx: {
     const headers = ["Sr. No.", "Item Name", "Quantity", "REMARK"];
 
     const custText = customerBlockText(dc);
-    const meta = metaRows(dc);
+    const meta = metaLines(dc);
     const prepared = prepareLines(doc, dc.lineItems ?? [], itemW);
 
     let formTop = MARGIN;
@@ -466,56 +497,59 @@ export async function generateDeliveryChallanPdf(ctx: {
     };
 
     const paintMeta = (y: number): number => {
-      const leftW = Math.round(formW * 0.58);
+      const leftW = Math.round(formW * 0.54);
       const rightW = formW - leftW;
       const rightX = x0 + leftW;
       const textW = leftW - PAD * 2;
+      const innerPad = 5;
 
       doc.font(FONTS.bold).fontSize(FS.body);
-      const label = "Customer Name: ";
+      const label = "Customer Name:";
       const labelW = doc.widthOfString(label);
-      const bodyW = Math.max(textW - labelW, 48);
+      const bodyW = Math.max(textW - labelW - META_GAP, 48);
       const bodyH = doc.heightOfString(custText, {
         width: bodyW,
-        lineGap: 0.5,
+        lineGap: 0.6,
       });
 
       doc.font(FONTS.bold).fontSize(FS.meta);
+      const metaW = Math.max(rightW - innerPad * 2, 80);
       let metaContentH = 0;
       const metaLineHs: number[] = [];
-      for (const row of meta) {
-        const valueW = Math.max(rightW - PAD * 2 - META_LABEL_W, 40);
-        const vh = doc.heightOfString(row.value, { width: valueW, lineGap: 0.3 });
-        const lh = Math.max(11, vh);
+      for (const line of meta) {
+        const vh = doc.heightOfString(line, { width: metaW, lineGap: 0.3 });
+        const lh = Math.max(10, vh);
         metaLineHs.push(lh);
-        metaContentH += lh + 2;
+        metaContentH += lh + META_ROW_GAP;
       }
-      const blockH = Math.max(bodyH + PAD * 2, metaContentH + PAD * 2, 48);
+      if (meta.length) metaContentH -= META_ROW_GAP;
+      const blockH = Math.max(
+        bodyH + innerPad * 2,
+        metaContentH + innerPad * 2,
+        44,
+      );
 
       vLine(doc, rightX, y, y + blockH);
       hLine(doc, x0, y + blockH, formW);
 
       doc.font(FONTS.bold).fontSize(FS.body).fillColor(COLORS.text);
-      doc.text(label, x0 + PAD, y + PAD, { width: labelW, lineBreak: false });
-      doc.text(custText, x0 + PAD + labelW, y + PAD, {
+      doc.text(label, x0 + PAD, y + innerPad, {
+        width: labelW,
+        lineBreak: false,
+      });
+      doc.text(custText, x0 + PAD + labelW + META_GAP, y + innerPad, {
         width: bodyW,
-        lineGap: 0.5,
+        lineGap: 0.6,
       });
 
-      let my = y + PAD;
+      let my = y + innerPad;
       for (let i = 0; i < meta.length; i++) {
-        const row = meta[i]!;
-        const lh = metaLineHs[i]!;
         doc.font(FONTS.bold).fontSize(FS.meta).fillColor(COLORS.text);
-        doc.text(`${row.label}:`, rightX + PAD, my, {
-          width: META_LABEL_W - 4,
-          lineBreak: false,
-        });
-        doc.text(row.value, rightX + PAD + META_LABEL_W, my, {
-          width: Math.max(rightW - PAD * 2 - META_LABEL_W, 40),
+        doc.text(meta[i]!, rightX + innerPad, my, {
+          width: metaW,
           lineGap: 0.3,
         });
-        my += lh + 2;
+        my += metaLineHs[i]! + META_ROW_GAP;
       }
 
       return y + blockH;

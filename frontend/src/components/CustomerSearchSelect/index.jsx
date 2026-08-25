@@ -1,16 +1,14 @@
 // src/components/CustomerSearchSelect.jsx
 //
 // A smart customer search select that:
-//   - Debounces 400ms before querying
-//   - Shows rich option cards: company, POC, phone, city, category, product categories
-//   - Highlights what matched (phone / email / GST / name) with a subtle badge
-//   - Min 2 chars before querying (matches backend limit check)
-//   - Works as a controlled or uncontrolled Form.Item child
-//   - Calls onSelect(id, customerObject) so parent can use the full record
+//   - Debounces before querying
+//   - Shows rich option cards: company, POC, phone, city, category
+//   - Highlights what matched (phone / email / GST / name)
+//   - Min 2 chars before querying
 //   - Optional "New" / empty-state CTA to quick-create a customer
 
 import React, { useState, useMemo, useEffect } from "react";
-import { Select, Tag, Typography, Flex, Avatar, Spin, Button } from "antd";
+import { Select, Tag, Typography, Flex, Avatar, Button } from "antd";
 import {
   SearchOutlined,
   PhoneOutlined,
@@ -24,8 +22,18 @@ import {
 } from "@redux/api/customerApi";
 import { customerContactPhone } from "@views/SuperAdmin/Customers/customerContact";
 import QuickCreateCustomerModal from "@components/QuickCreateCustomerModal";
+import SearchSelectEmpty from "@components/SearchSelectEmpty";
 
 const { Text } = Typography;
+
+const SELECT_UX = {
+  showSearch: true,
+  allowClear: true,
+  filterOption: false,
+  defaultActiveFirstOption: true,
+  autoClearSearchValue: true,
+  optionFilterProp: "label",
+};
 
 function guessMatchBadge(customer, q) {
   if (!q || q.length < 2) return null;
@@ -52,7 +60,7 @@ function CustomerOption({ customer, query }) {
   const badge = guessMatchBadge(customer, query);
 
   return (
-    <div style={{ padding: "6px 2px" }}>
+    <div style={{ padding: "4px 2px" }}>
       <Flex align="center" gap={10}>
         <Avatar
           size={32}
@@ -72,10 +80,15 @@ function CustomerOption({ customer, query }) {
             <Text
               strong
               ellipsis
-              style={{ fontSize: 13, color: "#111827", maxWidth: 180 }}
+              style={{ fontSize: 13, color: "#111827", maxWidth: 220 }}
             >
               {customer.companyName}
             </Text>
+            {customer.customerId ? (
+              <Text style={{ fontSize: 11, color: "#9ca3af", flexShrink: 0 }}>
+                {customer.customerId}
+              </Text>
+            ) : null}
             {badge && (
               <Tag
                 color={badge.color}
@@ -95,7 +108,7 @@ function CustomerOption({ customer, query }) {
           <Flex gap={10} wrap="wrap">
             {customer.pocName && (
               <Text style={{ fontSize: 11, color: "#6b7280" }}>
-                👤 {customer.pocName}
+                {customer.pocName}
               </Text>
             )}
             {customerContactPhone(customer) && (
@@ -110,49 +123,9 @@ function CustomerOption({ customer, query }) {
                 {customer.city}
               </Text>
             )}
-            {customer.address && (
-              <Text
-                ellipsis
-                style={{ fontSize: 11, color: "#6b7280", maxWidth: 220 }}
-              >
-                {customer.address}
-              </Text>
-            )}
           </Flex>
         </div>
       </Flex>
-
-      {(customer.category || customer.productCategories?.length > 0) && (
-        <Flex gap={4} wrap="wrap" style={{ marginTop: 6, marginLeft: 42 }}>
-          {customer.category && (
-            <Tag
-              color="volcano"
-              style={{
-                fontSize: 10,
-                padding: "0 6px",
-                lineHeight: "16px",
-                margin: 0,
-              }}
-            >
-              {customer.category.name}
-            </Tag>
-          )}
-          {customer.productCategories?.map((pc) => (
-            <Tag
-              key={pc.id}
-              color="purple"
-              style={{
-                fontSize: 10,
-                padding: "0 6px",
-                lineHeight: "16px",
-                margin: 0,
-              }}
-            >
-              {pc.name}
-            </Tag>
-          ))}
-        </Flex>
-      )}
     </div>
   );
 }
@@ -162,24 +135,24 @@ export default function CustomerSearchSelect({
   onChange,
   onSelect,
   initialCustomer = null,
-  placeholder = "Search by company, POC, phone, email or GST…",
+  placeholder = "Type company, phone, GST, or customer ID…",
   size = "large",
   disabled = false,
   style,
   allowCreate = false,
 }) {
   const [searchTerm, setSearchTerm] = useState("");
-  const [debouncedQ] = useDebounce(searchTerm, 400);
+  const [debouncedQ] = useDebounce(searchTerm, 250);
   const [selectedCustomer, setSelectedCustomer] = useState(initialCustomer);
   const [createOpen, setCreateOpen] = useState(false);
   const [fetchCustomer] = useLazyGetCustomerQuery();
 
-  const shouldQuery = debouncedQ.length >= 2;
+  const shouldQuery = debouncedQ.trim().length >= 2;
 
   const { data: searchRes, isFetching } = useSearchCustomersQuery(
     {
-      q: debouncedQ,
-      limit: 10,
+      q: debouncedQ.trim(),
+      limit: 15,
     },
     { skip: !shouldQuery },
   );
@@ -263,65 +236,34 @@ export default function CustomerSearchSelect({
     onSelect?.(customer.id, full);
   };
 
-  const emptyState = isFetching ? (
-    <Flex justify="center" style={{ padding: 16 }}>
-      <Spin size="small" />
-    </Flex>
-  ) : searchTerm.length < 2 ? (
-    <div style={{ padding: "12px 16px", color: "#9ca3af", fontSize: 13 }}>
-      Type at least 2 characters to search
-      {allowCreate && !disabled ? (
-        <div style={{ marginTop: 10 }}>
-          <Button
-            type="link"
-            size="small"
-            icon={<PlusOutlined />}
-            style={{ paddingInline: 0 }}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => setCreateOpen(true)}
-          >
-            Add new customer
-          </Button>
-        </div>
-      ) : null}
-    </div>
-  ) : (
-    <div style={{ padding: "12px 16px", color: "#9ca3af", fontSize: 13 }}>
-      No customers found for &quot;{searchTerm}&quot;
-      {allowCreate && !disabled ? (
-        <div style={{ marginTop: 10 }}>
-          <Button
-            type="primary"
-            size="small"
-            icon={<PlusOutlined />}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => setCreateOpen(true)}
-          >
-            Add &quot;{searchTerm.trim()}&quot;
-          </Button>
-        </div>
-      ) : null}
-    </div>
-  );
+  const openCreate = () => setCreateOpen(true);
 
   return (
     <>
-      <Flex gap={8} style={style} align="flex-start">
+      <Flex gap={8} style={style} align="stretch">
         <Select
-          showSearch
-          allowClear
-          filterOption={false}
+          {...SELECT_UX}
           value={value}
           size={size}
           disabled={disabled}
           style={{ flex: 1, minWidth: 0 }}
-          placeholder={
-            <span style={{ color: "#9ca3af" }}>
-              <SearchOutlined style={{ marginRight: 6 }} />
-              {placeholder}
-            </span>
+          suffixIcon={<SearchOutlined style={{ color: "#9ca3af" }} />}
+          placeholder={placeholder}
+          notFoundContent={
+            <SearchSelectEmpty
+              loading={isFetching}
+              query={searchTerm}
+              minChars={2}
+              hint="Type a company name, phone, or GST to find any customer"
+              emptyLabel={`No customers match “${searchTerm.trim()}”`}
+              onCreate={allowCreate && !disabled ? openCreate : undefined}
+              createLabel={
+                searchTerm.trim().length >= 2
+                  ? `Add “${searchTerm.trim()}”`
+                  : "Add new customer"
+              }
+            />
           }
-          notFoundContent={emptyState}
           options={options}
           optionRender={(opt) => (
             <CustomerOption customer={opt.data?.customer} query={searchTerm} />
@@ -332,12 +274,13 @@ export default function CustomerSearchSelect({
           loading={isFetching}
           dropdownStyle={{ padding: "4px 0" }}
           listHeight={360}
+          popupMatchSelectWidth
         />
         {allowCreate && !disabled ? (
           <Button
             size={size}
             icon={<PlusOutlined />}
-            onClick={() => setCreateOpen(true)}
+            onClick={openCreate}
             aria-label="Add new customer"
           >
             New

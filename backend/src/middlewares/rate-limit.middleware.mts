@@ -1,10 +1,14 @@
 import rateLimit from "express-rate-limit";
 
+const isDev = (process.env.NODE_ENV ?? "development") === "development";
+
+/** Global API limiter — short window, higher cap (search/create hit this often). */
 export const globalRateLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: parseInt(process.env.RATE_LIMIT_MAX ?? "100"),
+  windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS ?? String(60 * 1000), 10),
+  max: parseInt(process.env.RATE_LIMIT_MAX ?? "500", 10),
   standardHeaders: true,
   legacyHeaders: false,
+  skip: () => isDev,
   message: {
     success: false,
     message: "Too many requests, please try again later.",
@@ -12,19 +16,25 @@ export const globalRateLimiter = rateLimit({
 });
 
 export const authRateLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: parseInt(process.env.AUTH_RATE_LIMIT_MAX ?? "10"),
+  windowMs: parseInt(
+    process.env.AUTH_RATE_LIMIT_WINDOW_MS ?? String(5 * 60 * 1000),
+    10,
+  ),
+  max: parseInt(process.env.AUTH_RATE_LIMIT_MAX ?? "30", 10),
   standardHeaders: true,
   legacyHeaders: false,
   message: {
     success: false,
-    message: "Too many login attempts, please try again in 15 minutes.",
+    message: "Too many login attempts, please try again in a few minutes.",
   },
 });
 
 export const formRateLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: parseInt(process.env.FORM_RATE_LIMIT_MAX ?? "20"),
+  windowMs: parseInt(
+    process.env.FORM_RATE_LIMIT_WINDOW_MS ?? String(5 * 60 * 1000),
+    10,
+  ),
+  max: parseInt(process.env.FORM_RATE_LIMIT_MAX ?? "60", 10),
   standardHeaders: true,
   legacyHeaders: false,
   message: {

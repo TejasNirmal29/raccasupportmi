@@ -29,6 +29,10 @@ export default function SuperAdminLogin() {
 
   useEffect(() => {
     if (token && Helpers.hasRole(user, Constant.Role.SUPER_ADMIN)) {
+      if (user?.mfaEnrollmentRequired) {
+        navigate("/auth/mfa", { replace: true });
+        return;
+      }
       navigate("/super-admin/home", { replace: true });
     }
   }, [token, user, navigate]);
@@ -38,6 +42,14 @@ export default function SuperAdminLogin() {
       const res = await dispatch(loginAsAdmin(values)).unwrap();
       if (res?.data?.mfaRequired) {
         setMfaToken(res.data.mfaToken);
+        return;
+      }
+      if (res?.data?.mfaEnrollmentRequired || res?.data?.user?.mfaEnrollmentRequired) {
+        notify("info", {
+          message: "Set up MFA",
+          description: "Two-factor authentication is required before using the portal.",
+        });
+        navigate("/auth/mfa");
         return;
       }
       notify("success", {

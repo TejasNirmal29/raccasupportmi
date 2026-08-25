@@ -7,8 +7,9 @@ export function isGstEnabled(
 }
 
 /**
- * Prefer per-quote GST snapshot; DRAFT follows live settings so prep matches the toggle.
- * Non-draft keeps the snapshot so history is not rewritten when settings change.
+ * DRAFT quotes follow live QuotationSettings so export/PDF reflect the
+ * current GST toggle without requiring a re-save. Sent/accepted quotes
+ * keep the per-quote snapshot.
  */
 export function isGstEnabledForQuote(
   quotation:

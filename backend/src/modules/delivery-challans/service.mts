@@ -129,56 +129,7 @@ async function prepareLines(lines: LineInput[], branchId: string) {
   const products = await inventoryRepository.findActiveByIds(productIds);
   const productById = new Map(products.map((p) => [p.id, p]));
 
-  // Resolve typed serials to in-stock inventory rows when the product tracks
-  // stock by serial — otherwise dispatch would skip inventory updates.
-  for (const line of snapshotted) {
-    const product = line.productId ? productById.get(line.productId) : null;
-    const serials = line.serials ?? [];
-    if (
-      !product?.trackInventory ||
-      !product.requireSerialNumbers ||
-      !line.productId ||
-      serials.length === 0
-    ) {
-      continue;
-    }
-
-    const unresolved = serials.filter(
-      (s) => !s.inventorySerialId && s.serialNumber?.trim(),
-    );
-    if (unresolved.length > 0) {
-      const found = await inventoryRepository.findInStockSerialsByNumbers(
-        line.productId,
-        branchId,
-        unresolved.map((s) => s.serialNumber.trim()),
-      );
-      const byNum = new Map(
-        found.map((s) => [s.serialNumber.toLowerCase(), s]),
-      );
-      for (const s of unresolved) {
-        const key = s.serialNumber.trim().toLowerCase();
-        const hit = byNum.get(key);
-        if (!hit) {
-          throw new AppError(
-            `Serial ${s.serialNumber.trim()} is not in stock for this product at this branch`,
-            422,
-          );
-        }
-        s.inventorySerialId = hit.id;
-        s.serialNumber = hit.serialNumber;
-      }
-    }
-
-    for (const s of serials) {
-      if (!s.inventorySerialId) {
-        throw new AppError(
-          "Select in-stock inventory serials for this product",
-          400,
-        );
-      }
-    }
-  }
-
+  // Serials without inventorySerialId stay on the DC only (no stock create/link).
   const allInventoryIds = snapshotted.flatMap((l) =>
     (l.serials ?? [])
       .map((s) => s.inventorySerialId)
@@ -247,15 +198,6 @@ async function prepareLines(lines: LineInput[], branchId: string) {
           400,
         );
       }
-      if (
-        product.trackInventory &&
-        invSerials.length !== serials.length
-      ) {
-        throw new AppError(
-          "Select in-stock inventory serials for each unit on this line",
-          400,
-        );
-      }
     } else if (serials.length > 0) {
       const qty = Number(line.quantity);
       if (Number.isFinite(qty) && Math.abs(serials.length - qty) > 0.001) {
@@ -264,6 +206,14 @@ async function prepareLines(lines: LineInput[], branchId: string) {
           400,
         );
       }
+    }
+
+    // Inventory-tracked products must use stock-linked serials (not paper-only).
+    if (product?.trackInventory && serials.some((s) => !s.inventorySerialId)) {
+      throw new AppError(
+        "Inventory-tracked products require selecting serials from stock (paper-only serials are not allowed)",
+        400,
+      );
     }
   }
 
@@ -786,14 +736,17 @@ class DeliveryChallanService {
           const product = line.productId
             ? productById.get(line.productId)
             : null;
-          if (
-            product?.trackInventory &&
-            product.requireSerialNumbers
-          ) {
-            throw new AppError(
-              `Line "${line.description}" requires in-stock inventory serials before dispatch`,
-              422,
-            );
+          const paperOnly =
+            invIds.length === 0 &&
+            (line.serials ?? []).some((s) => s.serialNumber?.trim());
+          if (paperOnly) {
+            if (product?.trackInventory) {
+              throw new AppError(
+                "Cannot dispatch inventory-tracked lines with paper-only serials",
+                422,
+              );
+            }
+            continue;
           }
           if (
             product &&
