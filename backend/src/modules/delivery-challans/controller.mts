@@ -11,6 +11,7 @@ import type {
   CreateDeliveryChallanDtoType,
   DeliveryChallanListQueryDtoType,
   IdParamDtoType,
+  NextDcNoQueryDtoType,
   UpdateDeliveryChallanDtoType,
   UpdateDeliveryChallanSettingsDtoType,
 } from "./dto.mts";
@@ -48,8 +49,11 @@ class DeliveryChallanController {
     HttpResponse.ok(res, result, "Delivery challans fetched");
   };
 
-  nextDcNo = async (_req: Request, res: Response): Promise<void> => {
-    const result = await deliveryChallanService.peekNextDcNo();
+  nextDcNo = async (req: Request, res: Response): Promise<void> => {
+    const result = await deliveryChallanService.peekNextDcNo(
+      getParsedQuery<NextDcNoQueryDtoType>(req).branchId,
+      (req as AuthRequest).user,
+    );
     HttpResponse.ok(res, result, "Next delivery challan number");
   };
 

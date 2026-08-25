@@ -7,6 +7,7 @@ import authMiddleware, {
   requireRole,
   requireSystemAdmin,
   requireModulePermission,
+  requireAnyModulePermission,
 } from "@/middlewares/authMiddleware.mts";
 import { validate } from "@/lib/validator.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
@@ -58,7 +59,19 @@ router.post(
 // oddly vs "/:id". Keep this above "/:id".
 router.get(
   "/products/search",
-  requireModulePermission(AppModule.INVENTORY, "view"),
+  requireAnyModulePermission([
+    [AppModule.INVENTORY, "view"],
+    [AppModule.QUOTATIONS, "create"],
+    [AppModule.QUOTATIONS, "edit"],
+    [AppModule.WARRANTY, "create"],
+    [AppModule.WARRANTY, "edit"],
+    [AppModule.DELIVERY_CHALLANS, "create"],
+    [AppModule.DELIVERY_CHALLANS, "edit"],
+    [AppModule.PURCHASE_ORDERS, "create"],
+    [AppModule.PURCHASE_ORDERS, "edit"],
+    [AppModule.PURCHASE_ENQUIRY, "create"],
+    [AppModule.PURCHASE_ENQUIRY, "edit"],
+  ]),
   validate(InventoryProductSearchQueryDto, "query"),
   asyncHandler(controller.searchProducts),
 );

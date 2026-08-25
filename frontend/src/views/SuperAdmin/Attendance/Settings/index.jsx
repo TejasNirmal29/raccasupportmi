@@ -71,7 +71,7 @@ export default function AttendanceSettings({ embedded = false }) {
         showIcon
         style={{ marginBottom: 16 }}
         message="Automatic evening clock-out"
-        description="If a technician forgets to clock out, the open session is closed at this India time. Sessions started after that time close the next day at the same time."
+        description="If anyone (technician or admin) forgets to clock out, the open session is closed at this India time. Sessions started after that time close the next day at the same time. Runs every 5 minutes and when settings are saved."
       />
       <Form
         form={form}

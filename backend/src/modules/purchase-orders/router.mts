@@ -7,6 +7,7 @@ import authMiddleware, {
   requireRole,
   requireSystemAdmin,
   requireModulePermission,
+  requireAnyModulePermission,
 } from "@/middlewares/authMiddleware.mts";
 import { validate } from "@/lib/validator.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
@@ -32,7 +33,13 @@ router.use(requireRole("SUPER_ADMIN"));
 // ── Vendors — registered before /:id to avoid path collisions ──────────────
 router.get(
   "/vendors",
-  requireModulePermission(AppModule.VENDORS, "view"),
+  requireAnyModulePermission([
+    [AppModule.VENDORS, "view"],
+    [AppModule.PURCHASE_ORDERS, "create"],
+    [AppModule.PURCHASE_ORDERS, "edit"],
+    [AppModule.PURCHASE_ENQUIRY, "create"],
+    [AppModule.PURCHASE_ENQUIRY, "edit"],
+  ]),
   validate(VendorListQueryDto, "query"),
   asyncHandler(controller.listVendors),
 );
@@ -59,7 +66,13 @@ router.post(
 
 router.get(
   "/vendors/:id",
-  requireModulePermission(AppModule.VENDORS, "view"),
+  requireAnyModulePermission([
+    [AppModule.VENDORS, "view"],
+    [AppModule.PURCHASE_ORDERS, "create"],
+    [AppModule.PURCHASE_ORDERS, "edit"],
+    [AppModule.PURCHASE_ENQUIRY, "create"],
+    [AppModule.PURCHASE_ENQUIRY, "edit"],
+  ]),
   validate(VendorIdParamDto, "params"),
   asyncHandler(controller.getVendorById),
 );

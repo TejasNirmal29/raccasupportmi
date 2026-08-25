@@ -48,6 +48,7 @@ export default function LineItemRow({
 }) {
   const form = Form.useFormInstance();
   const productId = Form.useWatch(["lineItems", name, "productId"]);
+  const productSeed = Form.useWatch(["lineItems", name, "productSeed"]);
   const qty = Form.useWatch(["lineItems", name, "quantity"]);
   const unitPrice = Form.useWatch(["lineItems", name, "unitPrice"]);
   const discountPercent = Form.useWatch(["lineItems", name, "discountPercent"]);
@@ -70,22 +71,28 @@ export default function LineItemRow({
   const fieldLabel = (text) => (showLabels ? text : undefined);
 
   const patchLine = (patch) => {
-    const items = [...(form.getFieldValue("lineItems") ?? [])];
-    if (!items[name]) return;
-    items[name] = { ...items[name], ...patch };
-    form.setFieldsValue({ lineItems: items });
+    Object.entries(patch).forEach(([key, value]) => {
+      form.setFieldValue(["lineItems", name, key], value);
+    });
   };
 
   const handleProductSelect = (_id, product) => {
     if (!product) {
-      patchLine({ productId: null });
+      patchLine({ productId: null, productSeed: null });
       return;
     }
-    patchLine(applyProductToQuoteLine(product));
+    patchLine({
+      ...applyProductToQuoteLine(product),
+      productSeed: {
+        id: product.id,
+        name: product.name,
+        sku: product.sku,
+      },
+    });
   };
 
   const clearProduct = () => {
-    patchLine({ productId: null });
+    patchLine({ productId: null, productSeed: null });
   };
 
   return (
@@ -102,13 +109,17 @@ export default function LineItemRow({
       <Form.Item {...restField} name={[name, "productId"]} hidden>
         <Input />
       </Form.Item>
+      <Form.Item {...restField} name={[name, "productSeed"]} hidden>
+        <Input />
+      </Form.Item>
 
       <Form.Item label={fieldLabel("Product")} style={{ marginBottom: 10 }}>
         <Space.Compact style={{ width: "100%" }}>
           <ProductSearchSelect
             value={productId || undefined}
+            initialProduct={productSeed?.id ? productSeed : null}
             onChange={(id) => {
-              if (!id) patchLine({ productId: null });
+              if (!id) patchLine({ productId: null, productSeed: null });
             }}
             onSelect={handleProductSelect}
             placeholder="Search catalog product (optional)"
@@ -144,15 +155,12 @@ export default function LineItemRow({
           <Form.Item
             {...restField}
             name={[name, "hsnSac"]}
-            label={fieldLabel("SKU / HSN")}
-            rules={[
-              { required: true, whitespace: true, message: "Enter SKU / HSN" },
-              { max: SKU_HSN_LINE_MAX },
-            ]}
+            label={fieldLabel("SKU / HSN (optional)")}
+            rules={[{ max: SKU_HSN_LINE_MAX }]}
           >
             <Input
               size="large"
-              placeholder="SKU / HSN"
+              placeholder="SKU / HSN (optional)"
               maxLength={SKU_HSN_LINE_MAX}
             />
           </Form.Item>

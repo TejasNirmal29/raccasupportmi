@@ -89,11 +89,29 @@ function shippingFromDto(
   return out;
 }
 
-async function assertUniqueDcNo(dcNo: string, excludeId?: string) {
-  const existing = await deliveryChallanRepository.findByDcNo(dcNo, excludeId);
+async function assertUniqueDcNo(
+  dcNo: string,
+  branchId: string,
+  excludeId?: string,
+) {
+  const existing = await deliveryChallanRepository.findByDcNo(
+    dcNo,
+    branchId,
+    excludeId,
+  );
   if (existing) {
-    throw new AppError("Delivery challan number already exists", 409);
+    throw new AppError(
+      "Delivery challan number already exists for this branch",
+      409,
+    );
   }
+}
+
+function isDcNoOnlyUpdate(dto: UpdateDeliveryChallanDtoType): boolean {
+  const keys = Object.keys(dto).filter(
+    (key) => dto[key as keyof UpdateDeliveryChallanDtoType] !== undefined,
+  );
+  return keys.length === 1 && keys[0] === "dcNo" && Boolean(dto.dcNo?.trim());
 }
 
 async function prepareLines(lines: LineInput[], branchId: string) {
@@ -356,8 +374,15 @@ class DeliveryChallanService {
     return row;
   }
 
-  async peekNextDcNo(): Promise<{ dcNo: string }> {
-    const dcNo = await prisma.$transaction((tx) => peekNextDeliveryChallanNo(tx));
+  async peekNextDcNo(
+    branchId: string | undefined,
+    actor: JWTPayload,
+  ): Promise<{ dcNo: string }> {
+    const resolved = await resolveCreateBranchId(actor, branchId);
+    await assertUserCanAccessBranch(actor, resolved);
+    const dcNo = await prisma.$transaction((tx) =>
+      peekNextDeliveryChallanNo(tx, resolved),
+    );
     return { dcNo };
   }
 
@@ -389,7 +414,7 @@ class DeliveryChallanService {
   ): Promise<IDeliveryChallan> {
     const branchId = await resolveCreateBranchId(actor, dto.branchId);
     await assertActorCanAccessCustomer(actor, dto.customerId);
-    await assertUniqueDcNo(dto.dcNo);
+    await assertUniqueDcNo(dto.dcNo, branchId);
 
     const lines = await prepareLines(dto.lineItems, branchId);
     const dcSettings = await this.getOrCreateSettings();
@@ -399,7 +424,7 @@ class DeliveryChallanService {
       : DeliveryChallanSignatoryMode.EMPTY;
 
     const created = await prisma.$transaction(async (tx) => {
-      await bumpDeliveryChallanCounterIfNeeded(tx, dto.dcNo);
+      await bumpDeliveryChallanCounterIfNeeded(tx, branchId, dto.dcNo);
       return tx.deliveryChallan.create({
         data: {
           dcNo: dto.dcNo.trim(),
@@ -439,19 +464,51 @@ class DeliveryChallanService {
     actor: JWTPayload,
   ): Promise<IDeliveryChallan> {
     const existing = await this.ensureExists(id, actor);
+    const branchId = existing.branchId;
+    await assertUserCanAccessBranch(actor, branchId);
+
+    if (existing.status === DeliveryChallanStatus.DISPATCHED) {
+      if (!isDcNoOnlyUpdate(dto)) {
+        throw new AppError(
+          "Only the DC number can be changed on a dispatched challan",
+          422,
+        );
+      }
+      const nextDcNo = dto.dcNo!.trim();
+      if (nextDcNo.toLowerCase() === existing.dcNo.toLowerCase()) {
+        return existing;
+      }
+      await assertUniqueDcNo(nextDcNo, branchId, id);
+
+      const updated = await prisma.$transaction(async (tx) => {
+        await bumpDeliveryChallanCounterIfNeeded(tx, branchId, nextDcNo);
+        return tx.deliveryChallan.update({
+          where: { id },
+          data: { dcNo: nextDcNo },
+          include: deliveryChallanInclude,
+        });
+      });
+
+      void AuditService.log({
+        action: AuditAction.DELIVERY_CHALLAN_UPDATED,
+        entityType: "DeliveryChallan",
+        entityId: id,
+        ...auditActorFields(actor),
+        detail: { oldDcNo: existing.dcNo, dcNo: updated.dcNo, branchId },
+      }).catch((err) => console.error("[audit] DC dcNo update failed:", err));
+
+      return mapDeliveryChallan(updated);
+    }
+
     if (existing.status !== DeliveryChallanStatus.DRAFT) {
       throw new AppError("Only draft delivery challans can be edited", 422);
     }
-
-    // Branch is fixed after create — never reassign on edit (serials are branch-scoped).
-    const branchId = existing.branchId;
-    await assertUserCanAccessBranch(actor, branchId);
 
     if (dto.customerId) {
       await assertActorCanAccessCustomer(actor, dto.customerId);
     }
     if (dto.dcNo && dto.dcNo.trim().toLowerCase() !== existing.dcNo.toLowerCase()) {
-      await assertUniqueDcNo(dto.dcNo, id);
+      await assertUniqueDcNo(dto.dcNo, branchId, id);
     }
 
     const lines = dto.lineItems
@@ -460,7 +517,7 @@ class DeliveryChallanService {
 
     const updated = await prisma.$transaction(async (tx) => {
       if (dto.dcNo) {
-        await bumpDeliveryChallanCounterIfNeeded(tx, dto.dcNo);
+        await bumpDeliveryChallanCounterIfNeeded(tx, branchId, dto.dcNo);
       }
       if (lines) {
         await tx.deliveryChallanLineItem.deleteMany({

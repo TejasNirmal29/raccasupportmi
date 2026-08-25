@@ -144,11 +144,13 @@ class DeliveryChallanRepository {
 
   async findByDcNo(
     dcNo: string,
+    branchId: string,
     excludeId?: string,
   ): Promise<{ id: string } | null> {
-    // Include soft-deleted rows — dcNo is globally unique in the DB.
     return prisma.deliveryChallan.findFirst({
       where: {
+        branchId,
+        isDeleted: false,
         dcNo: { equals: dcNo.trim(), mode: "insensitive" },
         ...(excludeId ? { id: { not: excludeId } } : {}),
       },

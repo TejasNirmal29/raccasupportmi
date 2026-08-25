@@ -18,7 +18,11 @@ export const deliveryChallanApi = baseApi.injectEndpoints({
     }),
 
     getNextDeliveryChallanNo: builder.query({
-      query: () => ({ url: "/delivery-challans/next-dc-no", method: "GET" }),
+      query: (params) => ({
+        url: "/delivery-challans/next-dc-no",
+        method: "GET",
+        params: params?.branchId ? { branchId: params.branchId } : undefined,
+      }),
     }),
 
     getDeliveryChallanSettings: builder.query({

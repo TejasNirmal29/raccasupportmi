@@ -187,7 +187,6 @@ export const CustomerListQueryDto = z.object({
   pocPhone: z.string().trim().optional(),
   pocEmail: z.string().trim().toLowerCase().optional(),
   gstNumber: z.string().trim().optional(),
-  branchId: z.string().trim().optional(),
 });
 
 export type CustomerListQueryDtoType = z.infer<typeof CustomerListQueryDto>;
@@ -204,7 +203,5 @@ export const CustomerSearchQueryDto = z.object({
     .max(100)
     .transform((v) => v.trim()),
   limit: z.coerce.number().int().min(1).max(50).default(10),
-  /** Accepted for older clients; search is always platform-wide. */
-  branchId: z.string().trim().optional(),
 });
 export type CustomerSearchQueryDtoType = z.infer<typeof CustomerSearchQueryDto>;

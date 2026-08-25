@@ -31,6 +31,19 @@ export function isDcEditable(status) {
   return status === "DRAFT";
 }
 
+export function isDcNoEditable(status) {
+  return status === "DRAFT" || status === "DISPATCHED";
+}
+
+export function formatDcBranchLabel(branch) {
+  if (!branch) return "—";
+  return branch.name || branch.code || "—";
+}
+
+export function formatDcDisplay(branch, dcNo) {
+  return `${formatDcBranchLabel(branch)} · ${dcNo || "—"}`;
+}
+
 export function formatDcDate(value) {
   if (!value) return "—";
   return dayjs(value).format("DD-MMM-YYYY");

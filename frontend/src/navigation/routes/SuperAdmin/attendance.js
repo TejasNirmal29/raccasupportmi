@@ -3,6 +3,14 @@ import Constants from "@constants";
 
 const attendanceRoutes = [
   {
+    path: "/super-admin/attendance/me",
+    component: lazy(() => import("@views/SuperAdmin/Attendance/My")),
+    protected: true,
+    role: Constants.Role.SUPER_ADMIN,
+    module: "ATTENDANCE",
+    moduleAction: "view",
+  },
+  {
     path: "/super-admin/attendance",
     component: lazy(() => import("@views/SuperAdmin/Attendance")),
     protected: true,

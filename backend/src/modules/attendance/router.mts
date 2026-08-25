@@ -34,16 +34,16 @@ router.patch(
   asyncHandler(controller.updateSettings),
 );
 
-router.use(requireRole("TECHNICIAN"));
-
 router.get(
   "/me/today",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
   requireModulePermission(AppModule.ATTENDANCE, "view"),
   asyncHandler(controller.getToday),
 );
 
 router.get(
   "/me",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
   requireModulePermission(AppModule.ATTENDANCE, "view"),
   validate(MyAttendanceHistoryQueryDto, "query"),
   asyncHandler(controller.getHistory),
@@ -51,6 +51,7 @@ router.get(
 
 router.post(
   "/me/morning-clock-in",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
   requireModulePermission(AppModule.ATTENDANCE, "view"),
   validate(MorningClockInDto),
   asyncHandler(controller.morningClockIn),
@@ -58,6 +59,7 @@ router.post(
 
 router.post(
   "/me/visit-clock-in",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
   requireModulePermission(AppModule.ATTENDANCE, "view"),
   validate(VisitClockInDto),
   asyncHandler(controller.visitClockIn),
@@ -65,6 +67,7 @@ router.post(
 
 router.post(
   "/me/evening-clock-out",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
   requireModulePermission(AppModule.ATTENDANCE, "view"),
   validate(EveningClockOutDto),
   asyncHandler(controller.eveningClockOut),

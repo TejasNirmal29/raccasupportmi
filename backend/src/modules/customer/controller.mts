@@ -38,27 +38,17 @@ class CustomerController {
   // ── Handlers ──────────────────────────────────────────────────────────────
 
   search = async (req: Request, res: Response): Promise<void> => {
-    const { q, limit, branchId } = (req as any)
+    const { q, limit } = (req as any)
       .parsedQuery as CustomerSearchQueryDtoType;
-    const results = await customerService.searchCustomers(
-      q,
-      limit,
-      (req as AuthRequest).user,
-      branchId,
-    );
+    const results = await customerService.searchCustomers(q, limit);
     HttpResponse.ok(res, results, "Customer search results");
   };
 
   // Technician-lite search: return only id + companyName
   searchLite = async (req: Request, res: Response): Promise<void> => {
-    const { q, limit, branchId } = (req as any)
+    const { q, limit } = (req as any)
       .parsedQuery as CustomerSearchQueryDtoType;
-    const results = await customerService.searchCustomersLite(
-      q,
-      limit,
-      (req as AuthRequest).user,
-      branchId,
-    );
+    const results = await customerService.searchCustomersLite(q, limit);
     HttpResponse.ok(res, results, "Customer search results (lite)");
   };
 

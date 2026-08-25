@@ -146,6 +146,11 @@ export type DeliveryChallanListQueryDtoType = z.infer<
   typeof DeliveryChallanListQueryDto
 >;
 
+export const NextDcNoQueryDto = z.object({
+  branchId: z.string().min(1).optional(),
+});
+export type NextDcNoQueryDtoType = z.infer<typeof NextDcNoQueryDto>;
+
 export const IdParamDto = z.object({ id: z.string().cuid("Invalid ID") });
 export type IdParamDtoType = z.infer<typeof IdParamDto>;
 

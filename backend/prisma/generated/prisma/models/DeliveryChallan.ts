@@ -452,10 +452,11 @@ export type DeliveryChallanOrderByWithRelationInput = {
 
 export type DeliveryChallanWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  dcNo?: string
+  branchId_dcNo?: Prisma.DeliveryChallanBranchIdDcNoCompoundUniqueInput
   AND?: Prisma.DeliveryChallanWhereInput | Prisma.DeliveryChallanWhereInput[]
   OR?: Prisma.DeliveryChallanWhereInput[]
   NOT?: Prisma.DeliveryChallanWhereInput | Prisma.DeliveryChallanWhereInput[]
+  dcNo?: Prisma.StringFilter<"DeliveryChallan"> | string
   branchId?: Prisma.StringFilter<"DeliveryChallan"> | string
   customerId?: Prisma.StringFilter<"DeliveryChallan"> | string
   status?: Prisma.EnumDeliveryChallanStatusFilter<"DeliveryChallan"> | $Enums.DeliveryChallanStatus
@@ -487,7 +488,7 @@ export type DeliveryChallanWhereUniqueInput = Prisma.AtLeast<{
   customer?: Prisma.XOR<Prisma.CustomerScalarRelationFilter, Prisma.CustomerWhereInput>
   createdByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   lineItems?: Prisma.DeliveryChallanLineItemListRelationFilter
-}, "id" | "dcNo">
+}, "id" | "branchId_dcNo">
 
 export type DeliveryChallanOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -794,6 +795,11 @@ export type DeliveryChallanListRelationFilter = {
 
 export type DeliveryChallanOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type DeliveryChallanBranchIdDcNoCompoundUniqueInput = {
+  branchId: string
+  dcNo: string
 }
 
 export type DeliveryChallanCountOrderByAggregateInput = {

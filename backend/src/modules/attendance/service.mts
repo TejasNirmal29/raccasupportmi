@@ -2,7 +2,9 @@
 import { prisma } from "@/lib/prisma.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
-import { getTechnicianPrimaryBranchId } from "@/lib/branch-scope.mts";
+import {
+  getActorPrimaryBranchId,
+} from "@/lib/branch-scope.mts";
 import {
   addCalendarDaysYmd,
   combineIstDateTime,
@@ -93,14 +95,30 @@ function dayStatus(
 }
 
 class AttendanceService {
-  private assertTechnician(actor: JWTPayload) {
-    if (actor.role !== "TECHNICIAN") {
-      throw new AppError("Only technicians can use this attendance module", 403);
+  private assertCanClock(actor: JWTPayload) {
+    if (actor.role !== "TECHNICIAN" && actor.role !== "SUPER_ADMIN") {
+      throw new AppError("Only technicians and super admins can use attendance clock", 403);
     }
   }
 
-  private async requireBranch(technicianId: string) {
-    const branchId = await getTechnicianPrimaryBranchId(technicianId);
+  private actorWhere(actor: JWTPayload): Prisma.ClockLogWhereInput {
+    if (actor.role === "TECHNICIAN") {
+      return { technicianId: actor.id };
+    }
+    return { userId: actor.id };
+  }
+
+  private actorCreateFields(
+    actor: JWTPayload,
+  ): { technicianId: string } | { userId: string } {
+    if (actor.role === "TECHNICIAN") {
+      return { technicianId: actor.id };
+    }
+    return { userId: actor.id };
+  }
+
+  private async requireBranch(actor: JWTPayload) {
+    const branchId = await getActorPrimaryBranchId(actor);
     if (!branchId) {
       throw new AppError(
         "No branch assigned. Contact an admin to assign your branch before clocking in.",
@@ -111,11 +129,12 @@ class AttendanceService {
   }
 
   async getToday(actor: JWTPayload) {
-    this.assertTechnician(actor);
+    this.assertCanClock(actor);
+    const where = this.actorWhere(actor);
     const today = istTodayUtcMidnight();
     const asOf = new Date();
     const rows = await prisma.clockLog.findMany({
-      where: { technicianId: actor.id, date: today },
+      where: { ...where, date: today },
       select: segmentSelect,
       orderBy: [{ sequence: "asc" }, { clockIn: "asc" }],
     });
@@ -124,11 +143,11 @@ class AttendanceService {
     // IMPORTANT:
     // An open attendance session can "carry over" into the next calendar day
     // (e.g. clock-in after `autoClockOutTime`). In that case, todaySegments
-    // might be empty even though the technician still has an active session.
-    // The mobile app must treat that as "ON_SHIFT" to avoid blocking
+    // might be empty even though the actor still has an active session.
+    // The client must treat that as "ON_SHIFT" to avoid blocking
     // morning clock-in and to allow continuing the open session.
     const openSegments = await prisma.clockLog.findMany({
-      where: { technicianId: actor.id, isOpen: true, clockOut: null },
+      where: { ...where, isOpen: true, clockOut: null },
       select: segmentSelect,
       orderBy: [{ date: "asc" }, { sequence: "asc" }],
     });
@@ -137,14 +156,14 @@ class AttendanceService {
     if (openSegments.length > 0) {
       status = "ON_SHIFT";
     } else {
-      // If the shift started yesterday but the technician clocked out today,
+      // If the shift started yesterday but the actor clocked out today,
       // the `clockLog.date` field still belongs to yesterday. In that case
       // today's `findMany({ date: today })` returns empty, and we must
       // treat it as ENDED (not NOT_STARTED).
       const end = new Date(today);
       end.setUTCDate(end.getUTCDate() + 1);
       const hasClosedToday = await prisma.clockLog.findFirst({
-        where: { technicianId: actor.id, clockOut: { gte: today, lt: end } },
+        where: { ...where, clockOut: { gte: today, lt: end } },
         select: { id: true },
       });
 
@@ -174,14 +193,15 @@ class AttendanceService {
   }
 
   async getHistory(query: MyAttendanceHistoryQueryDtoType, actor: JWTPayload) {
-    this.assertTechnician(actor);
+    this.assertCanClock(actor);
+    const where = this.actorWhere(actor);
     const page = query.page;
     const limit = query.limit;
     const skip = (page - 1) * limit;
 
     const grouped = await prisma.clockLog.groupBy({
       by: ["date"],
-      where: { technicianId: actor.id },
+      where,
       _count: { _all: true },
       orderBy: { date: "desc" },
       skip,
@@ -190,7 +210,7 @@ class AttendanceService {
 
     const totalGroups = await prisma.clockLog.groupBy({
       by: ["date"],
-      where: { technicianId: actor.id },
+      where,
     });
 
     const dates = grouped.map((g) => g.date);
@@ -198,7 +218,7 @@ class AttendanceService {
       dates.length === 0
         ? []
         : await prisma.clockLog.findMany({
-            where: { technicianId: actor.id, date: { in: dates } },
+            where: { ...where, date: { in: dates } },
             select: segmentSelect,
             orderBy: [{ date: "desc" }, { sequence: "asc" }],
           });
@@ -239,17 +259,18 @@ class AttendanceService {
   }
 
   async morningClockIn(dto: MorningClockInDtoType, actor: JWTPayload) {
-    this.assertTechnician(actor);
+    this.assertCanClock(actor);
+    const where = this.actorWhere(actor);
     const today = istTodayUtcMidnight();
-    const branchId = await this.requireBranch(actor.id);
+    const branchId = await this.requireBranch(actor);
     const location = dto.location;
 
     const created = await prisma.$transaction(async (tx) => {
-      // Serialize all clock actions for this technician
+      // Serialize all clock actions for this actor
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`attendance:${actor.id}`}))`;
 
       const openAny = await tx.clockLog.findFirst({
-        where: { technicianId: actor.id, isOpen: true, clockOut: null },
+        where: { ...where, isOpen: true, clockOut: null },
         select: { id: true },
       });
       if (openAny) {
@@ -260,7 +281,7 @@ class AttendanceService {
       }
 
       const existingToday = await tx.clockLog.findFirst({
-        where: { technicianId: actor.id, date: today },
+        where: { ...where, date: today },
         select: { id: true },
       });
       if (existingToday) {
@@ -272,7 +293,7 @@ class AttendanceService {
 
       return tx.clockLog.create({
         data: {
-          technicianId: actor.id,
+          ...this.actorCreateFields(actor),
           branchId,
           date: today,
           kind: "MORNING",
@@ -295,9 +316,10 @@ class AttendanceService {
   }
 
   async visitClockIn(dto: VisitClockInDtoType, actor: JWTPayload) {
-    this.assertTechnician(actor);
+    this.assertCanClock(actor);
+    const where = this.actorWhere(actor);
     const today = istTodayUtcMidnight();
-    const branchId = await this.requireBranch(actor.id);
+    const branchId = await this.requireBranch(actor);
     const location = dto.location;
     const placeName = dto.placeName.trim();
     const now = new Date();
@@ -307,7 +329,7 @@ class AttendanceService {
 
       const open = await tx.clockLog.findFirst({
         where: {
-          technicianId: actor.id,
+          ...where,
           isOpen: true,
           clockOut: null,
         },
@@ -319,7 +341,7 @@ class AttendanceService {
       }
 
       const maxSeq = await tx.clockLog.aggregate({
-        where: { technicianId: actor.id, date: today },
+        where: { ...where, date: today },
         _max: { sequence: true },
       });
       const nextSequence = (maxSeq._max.sequence ?? 0) + 1;
@@ -339,7 +361,7 @@ class AttendanceService {
 
       return tx.clockLog.create({
         data: {
-          technicianId: actor.id,
+          ...this.actorCreateFields(actor),
           branchId,
           date: today,
           kind: "VISIT",
@@ -362,8 +384,8 @@ class AttendanceService {
   }
 
   async eveningClockOut(dto: EveningClockOutDtoType, actor: JWTPayload) {
-    this.assertTechnician(actor);
-    const today = istTodayUtcMidnight();
+    this.assertCanClock(actor);
+    const where = this.actorWhere(actor);
     const location = dto.location;
     const placeName = dto.placeName.trim();
 
@@ -372,7 +394,7 @@ class AttendanceService {
 
       const open = await tx.clockLog.findFirst({
         where: {
-          technicianId: actor.id,
+          ...where,
           isOpen: true,
           clockOut: null,
         },

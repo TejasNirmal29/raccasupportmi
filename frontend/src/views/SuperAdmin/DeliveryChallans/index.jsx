@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Input, Button, Card, Flex, Select, Space, Tooltip } from "antd";
+import { Input, Button, Card, Flex, Select, Space, Tooltip, Typography } from "antd";
 import {
   SearchOutlined,
   PlusOutlined,
@@ -24,12 +24,14 @@ import {
   DC_STATUS_COLORS,
   DC_STATUS_OPTIONS,
   formatDcDate,
+  formatDcBranchLabel,
   isDcEditable,
 } from "./deliveryChallanUtils";
 import DeliveryChallanExportButtons from "./DeliveryChallanExportButtons";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 
 const BRAND = "#701a40";
+const { Text } = Typography;
 
 export default function DeliveryChallanList() {
   const navigate = useNavigate();
@@ -74,8 +76,15 @@ export default function DeliveryChallanList() {
       title: "DC No",
       dataIndex: "dcNo",
       key: "dcNo",
-      width: 140,
-      render: (v) => v || "—",
+      width: 160,
+      render: (v, row) => (
+        <div>
+          <Text strong>{v || "—"}</Text>
+          <Text type="secondary" style={{ display: "block", fontSize: 12 }}>
+            {formatDcBranchLabel(row.branch)}
+          </Text>
+        </div>
+      ),
     },
     {
       title: "Customer",

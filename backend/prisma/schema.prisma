@@ -518,6 +518,7 @@ model User {
   permissionOverrides   ActorPermissionOverride[]
   hrFormReviews         HrFormSubmission[] @relation("HrFormReviewedBy")
   hrFormAttachments     HrFormAttachment[] @relation("HrFormAttachmentUploadedBy")
+  clockLogs             ClockLog[]
 
   @@index([email])
   @@index([phone])
@@ -737,9 +738,10 @@ model TechnicianBranch {
 
 // ─── Clock Log ────────────────────────────────────────────────────────────────
 // One row = one attendance segment (morning or visit) within a calendar day.
-// Multiple segments per technician per day are allowed (multi-visit).
+// Multiple segments per actor per day are allowed (multi-visit).
+// Exactly one of technicianId / userId must be set (technician or super-admin).
 // date must always be inserted as UTC midnight (IST calendar day).
-// Cascades on technician hard delete — attendance history deleted with the technician
+// Cascades on actor hard delete — attendance history deleted with the actor
 model ClockLog {
   id       String           @id @default(cuid())
   clockIn  DateTime         @default(now())
@@ -759,8 +761,11 @@ model ClockLog {
   clockOutLng      Float?
   clockOutAccuracy Float?
 
-  technician   Technician @relation(fields: [technicianId], references: [id], onDelete: Cascade)
-  technicianId String
+  technician   Technician? @relation(fields: [technicianId], references: [id], onDelete: Cascade)
+  technicianId String?
+
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String?
 
   branchId String
   branch   Branch @relation(fields: [branchId], references: [id], onDelete: Restrict)
@@ -768,6 +773,9 @@ model ClockLog {
   @@index([technicianId])
   @@index([technicianId, date])
   @@index([technicianId, isOpen])
+  @@index([userId])
+  @@index([userId, date])
+  @@index([userId, isOpen])
   @@index([branchId, date])
   @@map("clock_logs")
 }
@@ -2119,7 +2127,7 @@ model CustomerPurchaseOrder {
 
 model DeliveryChallan {
   id   String @id @default(cuid())
-  dcNo String @unique
+  dcNo String
 
   branchId String
   branch   Branch @relation(fields: [branchId], references: [id], onDelete: Restrict)
@@ -2163,6 +2171,7 @@ model DeliveryChallan {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@unique([branchId, dcNo])
   @@index([customerId])
   @@index([isDeleted])
   @@index([isDeleted, branchId, status, challanDate])

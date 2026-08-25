@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Descriptions,
   Button,
@@ -7,12 +7,14 @@ import {
   Card,
   Typography,
   Modal,
+  Input,
 } from "antd";
 import {
   EditOutlined,
   DeleteOutlined,
   SendOutlined,
   StopOutlined,
+  NumberOutlined,
 } from "@ant-design/icons";
 import { useNavigate, useParams } from "react-router-dom";
 import AppLayout from "@layouts/index";
@@ -28,12 +30,15 @@ import {
   useDeleteDeliveryChallanMutation,
   useDispatchDeliveryChallanMutation,
   useCancelDeliveryChallanMutation,
+  useUpdateDeliveryChallanMutation,
 } from "@redux/api/deliveryChallanApi";
 import {
   DC_STATUS_COLORS,
   DC_REMARK_LABEL,
   formatDcDate,
+  formatDcDisplay,
   isDcEditable,
+  isDcNoEditable,
 } from "../deliveryChallanUtils";
 import DeliveryChallanExportButtons from "../DeliveryChallanExportButtons";
 
@@ -54,6 +59,10 @@ export default function DeliveryChallanDetail() {
   const [cancelDc, { isLoading: cancelling }] =
     useCancelDeliveryChallanMutation();
   const [deleteDc, { isLoading: deleting }] = useDeleteDeliveryChallanMutation();
+  const [updateDc, { isLoading: updatingDcNo }] =
+    useUpdateDeliveryChallanMutation();
+  const [dcNoModalOpen, setDcNoModalOpen] = useState(false);
+  const [dcNoDraft, setDcNoDraft] = useState("");
 
   const dc = response?.data;
   const canEdit = can(MODULE.DELIVERY_CHALLANS, "edit");
@@ -137,6 +146,29 @@ export default function DeliveryChallanDetail() {
     });
   };
 
+  const openDcNoModal = () => {
+    setDcNoDraft(dc.dcNo);
+    setDcNoModalOpen(true);
+  };
+
+  const handleSaveDcNo = async () => {
+    const trimmed = dcNoDraft.trim();
+    if (!trimmed) {
+      notify("error", { message: "Enter a DC number" });
+      return;
+    }
+    try {
+      await updateDc({ id: dc.id, dcNo: trimmed }).unwrap();
+      notify("success", { message: "DC number updated" });
+      setDcNoModalOpen(false);
+    } catch (err) {
+      notify("error", {
+        message: "Update failed",
+        description: Helpers.errorHandler(err),
+      });
+    }
+  };
+
   const lineColumns = [
     { title: "#", key: "sr", width: 48, render: (_, __, i) => i + 1 },
     {
@@ -174,7 +206,7 @@ export default function DeliveryChallanDetail() {
   return (
     <AppLayout>
       <PageShell
-        title={dc.dcNo}
+        title={formatDcDisplay(dc.branch, dc.dcNo)}
         subtitle={dc.customer?.companyName}
         roleTag="Sales"
         backPath="/super-admin/delivery-challans"
@@ -194,6 +226,11 @@ export default function DeliveryChallanDetail() {
                 }
               >
                 Edit
+              </Button>
+            )}
+            {isDcNoEditable(dc.status) && !isDcEditable(dc.status) && canEdit && (
+              <Button icon={<NumberOutlined />} onClick={openDcNoModal}>
+                Correct DC No
               </Button>
             )}
             {isDcEditable(dc.status) && canApprove && (
@@ -279,6 +316,27 @@ export default function DeliveryChallanDetail() {
           </Card>
         </Space>
       </PageShell>
+      <Modal
+        title="Correct DC number"
+        open={dcNoModalOpen}
+        onCancel={() => setDcNoModalOpen(false)}
+        onOk={handleSaveDcNo}
+        confirmLoading={updatingDcNo}
+        okText="Save"
+      >
+        <Space direction="vertical" style={{ width: "100%" }}>
+          <Text type="secondary">
+            Branch: {dc.branch?.name || "—"}. The number must be unique within
+            this branch.
+          </Text>
+          <Input
+            value={dcNoDraft}
+            onChange={(e) => setDcNoDraft(e.target.value)}
+            placeholder="DC-0001"
+            size="large"
+          />
+        </Space>
+      </Modal>
     </AppLayout>
   );
 }

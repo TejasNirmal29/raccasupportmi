@@ -2,7 +2,7 @@ import React, { useMemo, useState, useEffect } from "react";
 import { Select, Tag, Typography, Flex, Spin } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
 import { useDebounce } from "use-debounce";
-import { useSearchInventoryItemsQuery } from "@redux/api/inventoryApi";
+import { useSearchInventoryItemsQuery, useGetInventoryItemQuery } from "@redux/api/inventoryApi";
 
 const { Text } = Typography;
 
@@ -77,6 +77,14 @@ export default function ProductSearchSelect({
 
   const shouldQuery = debouncedQ.trim().length >= 1;
 
+  const seedProduct =
+    initialProduct?.id && initialProduct.id === value ? initialProduct : null;
+
+  const { data: lookupRes } = useGetInventoryItemQuery(
+    { id: value },
+    { skip: !value || Boolean(seedProduct) },
+  );
+
   const { data: searchRes, isFetching } = useSearchInventoryItemsQuery(
     { q: debouncedQ.trim(), limit: 15 },
     { skip: !shouldQuery },
@@ -88,8 +96,19 @@ export default function ProductSearchSelect({
   }, [searchRes?.data]);
 
   useEffect(() => {
-    if (initialProduct?.id) setSelectedProduct(initialProduct);
-  }, [initialProduct?.id]);
+    if (!value) {
+      setSelectedProduct(null);
+      return;
+    }
+    if (seedProduct) {
+      setSelectedProduct(seedProduct);
+      return;
+    }
+    const lookedUp = lookupRes?.data;
+    if (lookedUp?.id === value) {
+      setSelectedProduct(lookedUp);
+    }
+  }, [value, seedProduct, lookupRes?.data]);
 
   const productLabel = (p) => {
     if (!p) return undefined;

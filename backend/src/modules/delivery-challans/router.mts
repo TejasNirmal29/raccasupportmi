@@ -13,6 +13,7 @@ import {
   CreateDeliveryChallanDto,
   DeliveryChallanListQueryDto,
   IdParamDto,
+  NextDcNoQueryDto,
   UpdateDeliveryChallanDto,
   UpdateDeliveryChallanSettingsDto,
 } from "./dto.mts";
@@ -35,6 +36,7 @@ router.get(
 router.get(
   "/next-dc-no",
   requireModulePermission(AppModule.DELIVERY_CHALLANS, "create"),
+  validate(NextDcNoQueryDto, "query"),
   asyncHandler(controller.nextDcNo),
 );
 

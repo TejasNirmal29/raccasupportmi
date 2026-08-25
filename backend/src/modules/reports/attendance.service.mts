@@ -37,6 +37,8 @@ function mapAttendanceRow(row: {
   clockOutPlaceName?: string | null;
   sequence: number;
   branchId: string;
+  technicianId?: string | null;
+  userId?: string | null;
   clockInLat: number | null;
   clockInLng: number | null;
   clockInAccuracy: number | null;
@@ -49,7 +51,12 @@ function mapAttendanceRow(row: {
     techId: string;
     fullName: string;
     city: string | null;
-  };
+  } | null;
+  user?: {
+    id: string;
+    name: string;
+    email: string | null;
+  } | null;
 }) {
   const hoursWorked = segmentHoursWorked(row.clockIn, row.clockOut, {
     isOpen: row.isOpen,
@@ -72,6 +79,7 @@ function mapAttendanceRow(row: {
     branchId: row.branchId,
     branch: row.branch,
     technician: row.technician,
+    user: row.user ?? null,
     clockInLocation:
       row.clockInLat != null && row.clockInLng != null
         ? {
@@ -100,8 +108,29 @@ const attendanceInclude = {
       city: true,
     },
   },
+  user: {
+    select: {
+      id: true,
+      name: true,
+      email: true,
+    },
+  },
   branch: { select: { id: true, name: true, code: true } },
 } satisfies Prisma.ClockLogInclude;
+
+function dayActorKey(k: {
+  date: Date | string;
+  technicianId: string | null;
+  userId?: string | null;
+}) {
+  const date =
+    k.date instanceof Date
+      ? k.date.toISOString().slice(0, 10)
+      : String(k.date).slice(0, 10);
+  if (k.technicianId) return `t:${k.technicianId}|${date}`;
+  if (k.userId) return `u:${k.userId}|${date}`;
+  return `unknown|${date}`;
+}
 
 function dayStart(ymd: string): Date {
   return new Date(`${ymd}T00:00:00.000Z`);
@@ -173,22 +202,44 @@ class AttendanceReportService {
         : {}),
       ...(query.search?.trim()
         ? {
-            technician: {
-              OR: [
-                {
-                  fullName: {
-                    contains: query.search.trim(),
-                    mode: "insensitive",
-                  },
+            OR: [
+              {
+                technician: {
+                  OR: [
+                    {
+                      fullName: {
+                        contains: query.search.trim(),
+                        mode: "insensitive" as const,
+                      },
+                    },
+                    {
+                      techId: {
+                        contains: query.search.trim(),
+                        mode: "insensitive" as const,
+                      },
+                    },
+                  ],
                 },
-                {
-                  techId: {
-                    contains: query.search.trim(),
-                    mode: "insensitive",
-                  },
+              },
+              {
+                user: {
+                  OR: [
+                    {
+                      name: {
+                        contains: query.search.trim(),
+                        mode: "insensitive" as const,
+                      },
+                    },
+                    {
+                      email: {
+                        contains: query.search.trim(),
+                        mode: "insensitive" as const,
+                      },
+                    },
+                  ],
                 },
-              ],
-            },
+              },
+            ],
           }
         : {}),
     };
@@ -221,8 +272,8 @@ class AttendanceReportService {
 
     return {
       Date: String(row.date).slice(0, 10),
-      "Tech ID": row.technician?.techId ?? "",
-      Technician: row.technician?.fullName ?? "",
+      "Tech ID": row.technician?.techId ?? (row.user ? "ADMIN" : ""),
+      Technician: row.technician?.fullName ?? row.user?.name ?? "",
       City: row.technician?.city ?? "",
       Branch: row.branch?.name ?? "",
       "Branch Code": row.branch?.code ?? "",
@@ -255,32 +306,24 @@ class AttendanceReportService {
     );
 
     const allDayKeys = await prisma.clockLog.groupBy({
-      by: ["date", "technicianId"],
+      by: ["date", "technicianId", "userId"],
       where: baseWhere,
       _count: { _all: true },
-      orderBy: [{ date: "desc" }, { technicianId: "asc" }],
+      orderBy: [{ date: "desc" }, { technicianId: "asc" }, { userId: "asc" }],
     });
 
     const openDayKeys = await prisma.clockLog.groupBy({
-      by: ["date", "technicianId"],
+      by: ["date", "technicianId", "userId"],
       where: { ...baseWhere, isOpen: true },
-      orderBy: [{ date: "desc" }, { technicianId: "asc" }],
+      orderBy: [{ date: "desc" }, { technicianId: "asc" }, { userId: "asc" }],
     });
-    const openKeySet = new Set(
-      openDayKeys.map(
-        (k) =>
-          `${k.technicianId}|${k.date instanceof Date ? k.date.toISOString().slice(0, 10) : String(k.date).slice(0, 10)}`,
-      ),
-    );
-
-    const dayKeyStr = (k: { date: Date; technicianId: string }) =>
-      `${k.technicianId}|${k.date instanceof Date ? k.date.toISOString().slice(0, 10) : String(k.date).slice(0, 10)}`;
+    const openKeySet = new Set(openDayKeys.map((k) => dayActorKey(k)));
 
     let filteredKeys = allDayKeys;
     if (query.status === "open") {
-      filteredKeys = allDayKeys.filter((k) => openKeySet.has(dayKeyStr(k)));
+      filteredKeys = allDayKeys.filter((k) => openKeySet.has(dayActorKey(k)));
     } else if (query.status === "closed") {
-      filteredKeys = allDayKeys.filter((k) => !openKeySet.has(dayKeyStr(k)));
+      filteredKeys = allDayKeys.filter((k) => !openKeySet.has(dayActorKey(k)));
     }
 
     const totalDays = filteredKeys.length;
@@ -296,7 +339,9 @@ class AttendanceReportService {
                 {
                   OR: pageKeys.map((k) => ({
                     date: k.date,
-                    technicianId: k.technicianId,
+                    ...(k.technicianId
+                      ? { technicianId: k.technicianId }
+                      : { userId: k.userId }),
                   })),
                 },
               ],
@@ -305,6 +350,7 @@ class AttendanceReportService {
             orderBy: [
               { date: "desc" },
               { technicianId: "asc" },
+              { userId: "asc" },
               { sequence: "asc" },
               { clockIn: "asc" },
             ],
@@ -313,7 +359,11 @@ class AttendanceReportService {
     const byDay = new Map<string, ReturnType<typeof mapAttendanceRow>[]>();
     for (const row of segments) {
       const mapped = mapAttendanceRow(row);
-      const key = `${row.technicianId}|${mapped.date}`;
+      const key = dayActorKey({
+        date: mapped.date,
+        technicianId: row.technicianId,
+        userId: row.userId,
+      });
       const list = byDay.get(key) ?? [];
       list.push(mapped);
       byDay.set(key, list);
@@ -321,7 +371,7 @@ class AttendanceReportService {
 
     const asOf = new Date();
     const data = pageKeys.map((k) => {
-      const key = dayKeyStr(k);
+      const key = dayActorKey(k);
       const segs = byDay.get(key) ?? [];
       const morning = segs.find((s) => s.kind === "MORNING") ?? segs[0] ?? null;
       const last = segs[segs.length - 1] ?? null;
@@ -341,6 +391,7 @@ class AttendanceReportService {
           ? k.date.toISOString().slice(0, 10)
           : String(k.date).slice(0, 10)),
         technician: morning?.technician ?? last?.technician ?? null,
+        user: morning?.user ?? last?.user ?? null,
         branch: morning?.branch ?? last?.branch ?? null,
         branchId: morning?.branchId ?? last?.branchId ?? null,
         morningIn: morning?.clockIn ?? null,
@@ -380,6 +431,12 @@ class AttendanceReportService {
       })),
     );
 
+    const uniqueActors = new Set(
+      allDayKeys.map((k) =>
+        k.technicianId ? `t:${k.technicianId}` : `u:${k.userId}`,
+      ),
+    );
+
     return {
       data,
       meta: {
@@ -393,7 +450,7 @@ class AttendanceReportService {
         open: openDayKeys.length,
         closed: Math.max(0, allDayKeys.length - openDayKeys.length),
         totalHours,
-        uniqueTechnicians: new Set(allDayKeys.map((k) => k.technicianId)).size,
+        uniqueTechnicians: uniqueActors.size,
       },
     };
   }

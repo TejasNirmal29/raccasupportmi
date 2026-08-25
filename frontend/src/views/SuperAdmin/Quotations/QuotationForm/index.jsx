@@ -108,13 +108,21 @@ function parseWizardStep(raw) {
   return Math.floor(n);
 }
 
+function isBlankLineItem(item) {
+  return !item?.description?.trim() && !item?.productId;
+}
+
 function isFilledLineItem(item) {
   return Boolean(
     item?.description?.trim() &&
       item.quantity != null &&
-      item.unitPrice != null &&
-      (item.hsnSac?.trim() || item.sku?.trim()),
+      item.unitPrice != null,
   );
+}
+
+/** Remove empty placeholder rows only — never drop in-progress or complete lines. */
+function stripBlankLineItems(items) {
+  return (items ?? []).filter((item) => !isBlankLineItem(item));
 }
 
 function mapLineItemsPayload(values, gstEnabled = true) {
@@ -305,6 +313,7 @@ export default function QuotationForm() {
             return {
               lineType: "PRODUCT",
               productId: item.productId ?? null,
+              productSeed: item.product ?? null,
               description: item.description ?? "",
               sku: item.sku ?? "",
               uom: item.uom ?? defaultUom,
@@ -476,42 +485,39 @@ export default function QuotationForm() {
         return false;
       };
 
-      // Drop blank placeholder rows so required field rules don't block save.
-      const rawItems = form.getFieldValue("lineItems") ?? [];
-      const filledItems = rawItems.filter(isFilledLineItem);
-      if (rawItems.length !== filledItems.length) {
-        form.setFieldsValue({
-          lineItems:
-            filledItems.length > 0
-              ? filledItems
-              : [{ ...EMPTY_LINE_ITEM, uom: defaultUom, gstRate: defaultGstRate }],
-        });
+      // Drop only empty placeholder rows (e.g. extra "Add product" line).
+      const rawItems = form.getFieldsValue(true).lineItems ?? [];
+      const withoutBlanks = stripBlankLineItems(rawItems);
+      if (rawItems.length !== withoutBlanks.length && withoutBlanks.length > 0) {
+        form.setFieldsValue({ lineItems: withoutBlanks });
       }
 
       await form.validateFields(
         finish || send ? getFieldsThroughStep(3) : getStepValidateFields(step),
       );
 
+      const values = form.getFieldsValue(true);
+
       if (step === 1 || finish || send) {
-        const filled = (form.getFieldValue("lineItems") ?? []).filter(
+        const filled = stripBlankLineItems(values.lineItems).filter(
           isFilledLineItem,
         );
         if (filled.length < 1) {
           notify("error", {
             message: "Add at least one product",
             description: gstEnabled
-              ? "Complete description, SKU / HSN, quantity, price, and GST."
-              : "Complete description, SKU / HSN, quantity, and price.",
+              ? "Complete description, quantity, price, and GST."
+              : "Complete description, quantity, and price.",
           });
           if (currentStep !== 1) setWizardStep(1);
           return;
         }
       }
 
-      const values = form.getFieldsValue(true);
-      // Create step 0: empty lines. Edit / later steps: always persist form line items
-      // so jumping back to step 0 + Save cannot wipe product edits.
-      const includeLineItems = isEdit || step >= 1 || finish;
+      // Edit: only PATCH line items from Products / Review steps (avoids wiping lines from step 0).
+      const includeLineItems = isEdit
+        ? currentStep >= 1 || finish || send
+        : step >= 1 || finish || send;
       const payload = buildQuotationPayload(values, {
         isEdit,
         includeLineItems,
@@ -547,7 +553,6 @@ export default function QuotationForm() {
         return;
       }
 
-      payload.lineItems = mapLineItemsPayload(values, gstEnabled);
       if (send) {
         payload.status = "SENT";
       }

@@ -50,7 +50,7 @@ import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 import {
   DC_REMARK_OPTIONS,
   EMPTY_DC_LINE,
-  isDcEditable,
+  formatDcDisplay,
   mapDcLineItemsPayload,
   parseSerialLines,
   toDcDatePayload,
@@ -372,17 +372,20 @@ export default function DeliveryChallanCreateEdit() {
   const navigate = useNavigate();
   const notify = useNotifier();
   const [form] = Form.useForm();
-  const { createBranchId, membershipError } = useBranch();
+  const { createBranchId, branchQueryParam, membershipError } = useBranch();
   const [customerSeed, setCustomerSeed] = useState(null);
+  const nextBranchId = createBranchId || branchQueryParam;
+  const prevBranchRef = useRef(nextBranchId);
 
   const { data: settingsRes } = useGetQuotationSettingsQuery();
   const settings = settingsRes?.data;
   const { data: dcSettingsRes } = useGetDeliveryChallanSettingsQuery();
   const dcSettings = dcSettingsRes?.data;
   const appliedDcDefaults = useRef(false);
-  const { data: nextNoRes } = useGetNextDeliveryChallanNoQuery(undefined, {
-    skip: isEdit,
-  });
+  const { data: nextNoRes } = useGetNextDeliveryChallanNoQuery(
+    { branchId: nextBranchId },
+    { skip: isEdit || !nextBranchId || membershipError },
+  );
   const { data: existingRes, isLoading } = useGetDeliveryChallanByIdQuery(id, {
     skip: !isEdit,
   });
@@ -390,7 +393,9 @@ export default function DeliveryChallanCreateEdit() {
   const [updateDc, { isLoading: updating }] = useUpdateDeliveryChallanMutation();
 
   const existing = existingRes?.data;
-  const locked = isEdit && existing && !isDcEditable(existing.status);
+  const isDraftEdit = isEdit && existing?.status === "DRAFT";
+  const isDispatchedDcNoEdit = isEdit && existing?.status === "DISPATCHED";
+  const formLocked = isEdit && existing && !isDraftEdit;
 
   useEffect(() => {
     if (isEdit || !dcSettings || appliedDcDefaults.current) return;
@@ -412,10 +417,16 @@ export default function DeliveryChallanCreateEdit() {
   }, [isEdit, dcSettings, form]);
 
   useEffect(() => {
-    if (!isEdit && nextNoRes?.data?.dcNo && !form.getFieldValue("dcNo")) {
+    if (isEdit || !nextNoRes?.data?.dcNo) return;
+    if (prevBranchRef.current !== nextBranchId) {
+      prevBranchRef.current = nextBranchId;
+      form.setFieldsValue({ dcNo: nextNoRes.data.dcNo });
+      return;
+    }
+    if (!form.getFieldValue("dcNo")) {
       form.setFieldsValue({ dcNo: nextNoRes.data.dcNo });
     }
-  }, [isEdit, nextNoRes, form]);
+  }, [isEdit, nextBranchId, nextNoRes, form]);
 
   useEffect(() => {
     if (!existing) return;
@@ -477,6 +488,23 @@ export default function DeliveryChallanCreateEdit() {
   );
 
   const save = async (values) => {
+    if (isDispatchedDcNoEdit) {
+      try {
+        const saved = await updateDc({
+          id,
+          dcNo: values.dcNo.trim(),
+        }).unwrap();
+        notify("success", { message: "DC number updated" });
+        navigate(`/super-admin/delivery-challans/${saved?.data?.id || id}`);
+      } catch (err) {
+        notify("error", {
+          message: "Save failed",
+          description: Helpers.errorHandler(err),
+        });
+      }
+      return;
+    }
+
     const payload = {
       dcNo: values.dcNo.trim(),
       customerId: values.customerId,
@@ -543,8 +571,16 @@ export default function DeliveryChallanCreateEdit() {
   return (
     <AppLayout>
       <PageShell
-        title={isEdit ? `Edit ${existing?.dcNo || "challan"}` : "New Delivery Challan"}
-        subtitle="Header, DC number, products, and serials"
+        title={
+          isEdit
+            ? formatDcDisplay(existing?.branch, existing?.dcNo || "challan")
+            : "New Delivery Challan"
+        }
+        subtitle={
+          isDispatchedDcNoEdit
+            ? "Update the DC number for this dispatched challan"
+            : "Header, DC number, products, and serials"
+        }
         roleTag="Sales"
         backPath="/super-admin/delivery-challans"
       >
@@ -557,7 +593,7 @@ export default function DeliveryChallanCreateEdit() {
             layout="vertical"
             initialValues={initialValues}
             onFinish={save}
-            disabled={locked}
+            disabled={formLocked && !isDispatchedDcNoEdit}
             scrollToFirstError={{ behavior: "smooth", block: "center" }}
             validateTrigger={["onChange", "onBlur"]}
           >
@@ -586,7 +622,11 @@ export default function DeliveryChallanCreateEdit() {
                       label="DC No"
                       rules={[{ required: true, message: "Enter DC number" }]}
                     >
-                      <Input size="large" placeholder="DC-0001" />
+                      <Input
+                        size="large"
+                        placeholder="DC-0001"
+                        disabled={formLocked && !isDispatchedDcNoEdit}
+                      />
                     </Form.Item>
                   </Col>
                   <Col xs={24} md={8}>
@@ -677,7 +717,7 @@ export default function DeliveryChallanCreateEdit() {
                           key={field.key}
                           size="small"
                           extra={
-                            fields.length > 1 && !locked ? (
+                            fields.length > 1 && !formLocked ? (
                               <Button
                                 type="text"
                                 danger
@@ -692,7 +732,7 @@ export default function DeliveryChallanCreateEdit() {
                           </Form.Item>
                           <LineProductField
                             fieldName={field.name}
-                            disabled={locked}
+                            disabled={formLocked}
                           />
                           <Form.Item
                             name={[field.name, "description"]}
@@ -784,11 +824,11 @@ export default function DeliveryChallanCreateEdit() {
                           <LineSerialFields
                             fieldName={field.name}
                             branchId={createBranchId}
-                            disabled={locked}
+                            disabled={formLocked}
                           />
                         </Card>
                       ))}
-                      {!locked ? (
+                      {!formLocked ? (
                         <Button
                           icon={<PlusOutlined />}
                           onClick={() =>
@@ -822,9 +862,13 @@ export default function DeliveryChallanCreateEdit() {
                   htmlType="submit"
                   loading={creating || updating}
                   style={{ background: BRAND }}
-                  disabled={locked}
+                  disabled={formLocked && !isDispatchedDcNoEdit}
                 >
-                  {isEdit ? "Save" : "Create draft"}
+                  {isDispatchedDcNoEdit
+                    ? "Save DC number"
+                    : isEdit
+                      ? "Save"
+                      : "Create draft"}
                 </Button>
                 <Button onClick={() => navigate("/super-admin/delivery-challans")}>
                   Back

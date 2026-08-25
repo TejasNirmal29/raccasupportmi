@@ -4681,6 +4681,7 @@ export const ClockLogScalarFieldEnum = {
   clockOutLng: 'clockOutLng',
   clockOutAccuracy: 'clockOutAccuracy',
   technicianId: 'technicianId',
+  userId: 'userId',
   branchId: 'branchId'
 } as const
 

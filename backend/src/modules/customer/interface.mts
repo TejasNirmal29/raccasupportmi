@@ -41,22 +41,15 @@ export interface CustomerOption {
 
 export interface ICustomerRepository {
   findAll(filters: CustomerFilters): Promise<PaginatedCustomers>;
-  findOptions(
-    homeBranchFilter?: CustomerFilters["homeBranchFilter"],
-  ): Promise<CustomerOption[]>;
+  findOptions(): Promise<CustomerOption[]>;
   findById(id: string): Promise<ICustomer | null>;
   create(data: CreateCustomerData): Promise<ICustomer>;
   update(id: string, data: UpdateCustomerData): Promise<ICustomer>;
   hardDelete(id: string): Promise<void>;
-  searchCustomers(
-    q: string,
-    limit: number,
-    homeBranchFilter?: CustomerFilters["homeBranchFilter"],
-  ): Promise<ICustomerSearchResult[]>;
+  searchCustomers(q: string, limit: number): Promise<ICustomerSearchResult[]>;
   searchCustomersLite(
     q: string,
     limit: number,
-    homeBranchFilter?: CustomerFilters["homeBranchFilter"],
   ): Promise<{ id: string; companyName: string }[]>;
 }
 
@@ -116,11 +109,6 @@ export interface CustomerFilters {
   pocEmail?: string;
   gstNumber?: string;
   homeBranchId?: string | null;
-  /** When set (from resolveHomeBranchFilter), scopes list to home branch(es). */
-  homeBranchFilter?:
-    | { homeBranchId: string }
-    | { homeBranchId: { in: string[] } }
-    | Record<string, never>;
 }
 
 export interface PaginatedCustomers {

@@ -119,6 +119,7 @@ class PerformanceCockpitService {
       prisma.clockLog.groupBy({
         by: ["technicianId"],
         where: {
+          technicianId: { not: null },
           date: { gte: periodStart, lte: periodEnd },
           ...(branchId ? { branchId } : {}),
         },

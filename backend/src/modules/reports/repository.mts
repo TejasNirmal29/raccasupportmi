@@ -421,6 +421,7 @@ class ReportsRepository {
     // hours per technician (sum segments; days = unique dates)
     const hoursMap = new Map<string, { total: number; days: Set<string> }>();
     for (const cl of clockLogs) {
+      if (!cl.technicianId) continue;
       if (!hoursMap.has(cl.technicianId))
         hoursMap.set(cl.technicianId, { total: 0, days: new Set() });
       const entry = hoursMap.get(cl.technicianId)!;
@@ -531,6 +532,7 @@ class ReportsRepository {
 
     const daysMap = new Map<string, Set<string>>();
     for (const cl of clockLogs) {
+      if (!cl.technicianId) continue;
       if (!daysMap.has(cl.technicianId)) daysMap.set(cl.technicianId, new Set());
       daysMap.get(cl.technicianId)!.add(format(cl.date, "yyyy-MM-dd"));
     }

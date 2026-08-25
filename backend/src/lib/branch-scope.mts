@@ -208,10 +208,10 @@ export async function resolveCreateBranchId(
 
 /**
  * Resolve an active customer for create/link flows.
- * Enforces home-branch access when the customer is assigned to a branch.
+ * Customers are platform-wide — any authenticated user may link any active customer.
  */
 export async function assertActorCanAccessCustomer(
-  actor: BranchActor,
+  _actor: BranchActor,
   customerId: string,
   options: { requireActive?: boolean } = {},
 ): Promise<{ id: string; homeBranchId: string | null; companyName: string }> {
@@ -223,14 +223,6 @@ export async function assertActorCanAccessCustomer(
     select: { id: true, homeBranchId: true, companyName: true },
   });
   if (!customer) throw new AppError("Customer not found or inactive", 404);
-  if (customer.homeBranchId) {
-    await assertUserCanAccessBranch(actor, customer.homeBranchId);
-  } else if (!(await canViewAllBranches(actor))) {
-    throw new AppError(
-      "Customer has no home branch; only company-wide users can access it",
-      403,
-    );
-  }
   return customer;
 }
 

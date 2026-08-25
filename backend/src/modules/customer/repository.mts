@@ -66,10 +66,6 @@ function buildWhere(filters: CustomerFilters): Prisma.CustomerWhereInput {
     ...(filters.gstNumber && {
       gstNumber: { contains: filters.gstNumber, mode: "insensitive" },
     }),
-    ...(filters.homeBranchFilter &&
-    "homeBranchId" in filters.homeBranchFilter
-      ? { homeBranchId: filters.homeBranchFilter.homeBranchId }
-      : {}),
     ...(filters.search && {
       OR: [
         { companyName: { contains: filters.search, mode: "insensitive" } },
@@ -90,7 +86,6 @@ class CustomerRepository implements ICustomerRepository {
   async searchCustomers(
     q: string,
     limit: number,
-    homeBranchFilter?: CustomerFilters["homeBranchFilter"],
   ): Promise<ICustomerSearchResult[]> {
     const initials = q.replace(/\s+/g, "").toLowerCase();
     const isInitials =
@@ -100,10 +95,6 @@ class CustomerRepository implements ICustomerRepository {
     const rows = await prisma.customer.findMany({
       where: {
         isActive: true,
-        ...(homeBranchFilter &&
-        "homeBranchId" in homeBranchFilter
-          ? { homeBranchId: homeBranchFilter.homeBranchId }
-          : {}),
         OR: [
           { companyName: { contains: q, mode: "insensitive" } },
           { pocName: { contains: q, mode: "insensitive" } },
@@ -155,15 +146,10 @@ class CustomerRepository implements ICustomerRepository {
   async searchCustomersLite(
     q: string,
     limit: number,
-    homeBranchFilter?: CustomerFilters["homeBranchFilter"],
   ): Promise<{ id: string; companyName: string }[]> {
     const rows = await prisma.customer.findMany({
       where: {
         isActive: true,
-        ...(homeBranchFilter &&
-        "homeBranchId" in homeBranchFilter
-          ? { homeBranchId: homeBranchFilter.homeBranchId }
-          : {}),
         OR: [
           { companyName: { contains: q, mode: "insensitive" } },
           { pocName: { contains: q, mode: "insensitive" } },
@@ -205,16 +191,10 @@ class CustomerRepository implements ICustomerRepository {
     };
   }
 
-  async findOptions(
-    homeBranchFilter?: CustomerFilters["homeBranchFilter"],
-  ): Promise<CustomerOption[]> {
+  async findOptions(): Promise<CustomerOption[]> {
     return prisma.customer.findMany({
       where: {
         isActive: true,
-        ...(homeBranchFilter &&
-        "homeBranchId" in homeBranchFilter
-          ? { homeBranchId: homeBranchFilter.homeBranchId }
-          : {}),
       },
       select: {
         id: true,

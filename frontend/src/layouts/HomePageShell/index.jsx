@@ -13,6 +13,7 @@ import {
 } from "antd";
 import {
   ClockCircleOutlined,
+  DownOutlined,
   ExclamationCircleOutlined,
   SearchOutlined,
 } from "@ant-design/icons";
@@ -53,13 +54,18 @@ export function HomePageShell({
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return searchableItems;
-    return searchableItems.filter((item) =>
-      [item.label, item.key, item.categoryLabel]
+    return searchableItems.filter((item) => {
+      const haystack = [
+        item.label,
+        item.key,
+        item.categoryLabel,
+        ...(Array.isArray(item.keywords) ? item.keywords : []),
+      ]
         .filter(Boolean)
         .join(" ")
-        .toLowerCase()
-        .includes(q),
-    );
+        .toLowerCase();
+      return haystack.includes(q);
+    });
   }, [searchableItems, search]);
 
   const handleCardClick = (item) => {
@@ -107,8 +113,8 @@ export function HomePageShell({
   const renderCategoryPopoverContent = (categoryItems) => (
     <div
       style={{
-        width: isMobile ? 280 : 420,
-        maxWidth: "90vw",
+        width: isMobile ? 280 : Math.min(560, 120 * Math.max(categoryItems.length, 3)),
+        maxWidth: "92vw",
         padding: "4px 0",
       }}
     >
@@ -119,91 +125,132 @@ export function HomePageShell({
   const renderCategoryNav = () => {
     if (isMobile) {
       return (
-        <Collapse
-          accordion
-          bordered={false}
-          style={{
-            background: "transparent",
-          }}
-          items={categories.map((category) => ({
-            key: category.key,
-            label: (
-              <Text
-                strong
-                style={{
-                  fontSize: 15,
-                  color: "#fff",
-                  letterSpacing: "0.02em",
-                }}
-              >
-                {category.label}
-              </Text>
-            ),
-            style: {
-              marginBottom: 8,
-              background: "rgba(255,255,255,0.1)",
-              borderRadius: 12,
-              border: "1px solid rgba(255,255,255,0.18)",
-            },
-            children: renderMenuGrid(category.items, category.key),
-          }))}
-        />
+        <div style={{ width: "100%" }}>
+          <Collapse
+            accordion
+            bordered={false}
+            style={{
+              background: "transparent",
+            }}
+            items={categories.map((category) => ({
+              key: category.key,
+              label: (
+                <Text
+                  strong
+                  style={{
+                    fontSize: 15,
+                    color: "#1e293b",
+                    letterSpacing: "0.01em",
+                  }}
+                >
+                  {category.label}
+                </Text>
+              ),
+              style: {
+                marginBottom: 8,
+                background: "#fff",
+                borderRadius: 12,
+                border: "1px solid rgba(255,255,255,0.55)",
+              },
+              children: renderMenuGrid(category.items, category.key),
+            }))}
+          />
+          <Text
+            style={{
+              display: "block",
+              textAlign: "center",
+              marginTop: 12,
+              fontSize: 13,
+              fontWeight: 600,
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              color: "rgba(255,255,255,0.85)",
+            }}
+          >
+            Pillar
+          </Text>
+        </div>
       );
     }
 
     return (
-      <Flex
-        wrap="wrap"
-        justify="center"
-        align="center"
-        gap={isMobile ? 16 : 32}
-        style={{ padding: "8px 0 24px" }}
-      >
-        {categories.map((category) => (
-          <Popover
-            key={category.key}
-            trigger="hover"
-            placement="bottom"
-            mouseEnterDelay={0.12}
-            mouseLeaveDelay={0.15}
-            content={renderCategoryPopoverContent(category.items)}
-            overlayInnerStyle={{
-              borderRadius: 16,
-              padding: 12,
-              boxShadow: "0 12px 40px rgba(0,0,0,0.2)",
-            }}
-          >
-            <button
-              type="button"
-              className="home-category-word"
-              style={{
-                background: "transparent",
-                border: "none",
-                cursor: "pointer",
-                padding: "12px 8px",
-                fontSize: screens.lg ? 22 : 18,
-                fontWeight: 700,
-                color: "#fff",
-                letterSpacing: "0.02em",
-                textAlign: "center",
-                fontFamily: "inherit",
-                borderBottom: "2px solid transparent",
-                transition: "border-color 0.2s, opacity 0.2s",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.borderBottomColor = GOLD;
-                e.currentTarget.style.opacity = "1";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.borderBottomColor = "transparent";
-                e.currentTarget.style.opacity = "0.92";
+      <div style={{ width: "100%" }}>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: `repeat(${Math.min(categories.length, 4)}, minmax(0, 1fr))`,
+            gap: 12,
+            width: "100%",
+          }}
+        >
+          {categories.map((category) => (
+            <Popover
+              key={category.key}
+              trigger="hover"
+              placement="bottom"
+              mouseEnterDelay={0.12}
+              mouseLeaveDelay={0.15}
+              content={renderCategoryPopoverContent(category.items)}
+              overlayInnerStyle={{
+                borderRadius: 16,
+                padding: 12,
+                boxShadow: "0 12px 40px rgba(0,0,0,0.2)",
               }}
             >
-              {category.label}
-            </button>
-          </Popover>
-        ))}
-      </Flex>
+              <button
+                type="button"
+                className="home-category-word"
+                aria-label={`${category.label} pillar`}
+                style={{
+                  width: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 8,
+                  background: "#fff",
+                  border: "1px solid rgba(226,232,240,0.95)",
+                  borderRadius: 14,
+                  cursor: "pointer",
+                  padding: screens.lg ? "14px 16px" : "12px 10px",
+                  fontSize: screens.lg ? 15 : 13,
+                  fontWeight: 600,
+                  color: "#1e3a5f",
+                  letterSpacing: "0.01em",
+                  textAlign: "center",
+                  fontFamily: "inherit",
+                  boxShadow: "0 6px 18px rgba(15,23,42,0.12)",
+                  transition:
+                    "background 0.2s, box-shadow 0.2s, transform 0.2s",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = "#e8f1fb";
+                  e.currentTarget.style.boxShadow =
+                    "0 8px 22px rgba(37,99,235,0.18)";
+                  e.currentTarget.style.transform = "translateY(-1px)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = "#fff";
+                  e.currentTarget.style.boxShadow =
+                    "0 6px 18px rgba(15,23,42,0.12)";
+                  e.currentTarget.style.transform = "translateY(0)";
+                }}
+              >
+                <span
+                  style={{
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {category.label}
+                </span>
+                <DownOutlined style={{ fontSize: 11, opacity: 0.65 }} />
+              </button>
+            </Popover>
+          ))}
+        </div>
+   
+      </div>
     );
   };
 
@@ -334,7 +381,7 @@ export function HomePageShell({
           prefix={
             <SearchOutlined style={{ color: "rgba(255,255,255,0.75)" }} />
           }
-          placeholder="Search modules…"
+          placeholder="Search modules across all pillars…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           aria-label="Search home modules"
@@ -355,7 +402,7 @@ export function HomePageShell({
       <div
         style={{
           width: "100%",
-          maxWidth: isMobile ? "100%" : useCategoryNav && !showSearchResults ? 960 : 920,
+          maxWidth: isMobile ? "100%" : 920,
           margin: isMobile ? "8px auto 24px" : "12px auto 32px",
           boxSizing: "border-box",
         }}

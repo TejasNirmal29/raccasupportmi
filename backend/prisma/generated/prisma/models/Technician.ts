@@ -1031,10 +1031,12 @@ export type TechnicianCreateNestedOneWithoutClockLogsInput = {
   connect?: Prisma.TechnicianWhereUniqueInput
 }
 
-export type TechnicianUpdateOneRequiredWithoutClockLogsNestedInput = {
+export type TechnicianUpdateOneWithoutClockLogsNestedInput = {
   create?: Prisma.XOR<Prisma.TechnicianCreateWithoutClockLogsInput, Prisma.TechnicianUncheckedCreateWithoutClockLogsInput>
   connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutClockLogsInput
   upsert?: Prisma.TechnicianUpsertWithoutClockLogsInput
+  disconnect?: Prisma.TechnicianWhereInput | boolean
+  delete?: Prisma.TechnicianWhereInput | boolean
   connect?: Prisma.TechnicianWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.TechnicianUpdateToOneWithWhereWithoutClockLogsInput, Prisma.TechnicianUpdateWithoutClockLogsInput>, Prisma.TechnicianUncheckedUpdateWithoutClockLogsInput>
 }
