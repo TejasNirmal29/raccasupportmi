@@ -31,19 +31,10 @@ function isMfaActive(row: {
   return Boolean(row.mfaEnabled && row.totpSecretEncrypted);
 }
 
-/** MFA_REQUIRED=true|false, or default on for staging/production APP_ENV / NODE_ENV. */
+/** MFA enforcement is opt-in: only when MFA_REQUIRED=true|1. */
 export function isMfaRequiredGlobally(): boolean {
   const flag = process.env.MFA_REQUIRED?.trim().toLowerCase();
-  if (flag === "false" || flag === "0") return false;
-  if (flag === "true" || flag === "1") return true;
-  const env = process.env.NODE_ENV ?? "development";
-  const appEnv = process.env.APP_ENV?.trim().toLowerCase() ?? "";
-  return (
-    env === "production" ||
-    env === "staging" ||
-    appEnv === "production" ||
-    appEnv === "staging"
-  );
+  return flag === "true" || flag === "1";
 }
 
 class MfaService {
@@ -54,7 +45,7 @@ class MfaService {
     return isMfaActive(row);
   }
 
-  /** Actor must enroll before using the rest of the app (prod-like by default). */
+  /** Actor must enroll before using the rest of the app (only if MFA_REQUIRED). */
   mustEnroll(row: {
     mfaEnabled?: boolean;
     totpSecretEncrypted?: string | null;
