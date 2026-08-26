@@ -8,6 +8,9 @@ import type { JWTPayload } from "@/lib/jwt.mts";
 import {
   CHART_ORG_ROLES,
   CHART_ROLE_GRANTS,
+  CROSS_MODULE_GRANTS,
+  MODULE_ACTIONS_BY_MODULE,
+  MODULE_DEPENDENCY_HINTS,
   MODULE_GROUPS,
   MODULE_LABELS,
   ALL_MODULES,
@@ -69,6 +72,8 @@ class OrgRoleService {
       modules: ALL_MODULES.map((module) => ({
         module,
         label: MODULE_LABELS[module],
+        actions: [...MODULE_ACTIONS_BY_MODULE[module]],
+        hint: MODULE_DEPENDENCY_HINTS[module] ?? null,
       })),
       groups: MODULE_GROUPS.map((g) => ({
         key: g.key,
@@ -85,6 +90,19 @@ class OrgRoleService {
         isSystem: r.isSystem,
       })),
       techAllowedModules: [...TECH_ALLOWED_MODULES],
+      crossModuleGrants: CROSS_MODULE_GRANTS.map((rule) => ({
+        id: rule.id,
+        feature: rule.feature,
+        when: rule.when,
+        requires: rule.requires,
+        requiresAny: rule.requiresAny ?? null,
+        hint: rule.hint,
+        navOnly: Boolean(rule.navOnly),
+        whenLabel: `${MODULE_LABELS[rule.when.module]} → ${rule.when.action}`,
+        requiresLabels: (rule.requires ?? []).map(
+          (r) => `${MODULE_LABELS[r.module]} → ${r.action}`,
+        ),
+      })),
       audiences: Object.values(OrgRoleAudience),
       deletePolicy:
         "All deletes require System Admin. Org-role Delete flags are ignored and cannot be granted.",

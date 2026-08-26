@@ -7,6 +7,11 @@ process.env.DATABASE_URL ??=
 
 let CHART_ROLE_GRANTS: typeof import("../src/lib/module-permissions.mts").CHART_ROLE_GRANTS;
 let TECH_ALLOWED_MODULES: typeof import("../src/lib/module-permissions.mts").TECH_ALLOWED_MODULES;
+let MODULE_GROUPS: typeof import("../src/lib/module-permissions.mts").MODULE_GROUPS;
+let MODULE_ACTIONS_BY_MODULE: typeof import("../src/lib/module-permissions.mts").MODULE_ACTIONS_BY_MODULE;
+let evaluateCrossModuleGrantWarnings: typeof import("../src/lib/module-permissions.mts").evaluateCrossModuleGrantWarnings;
+let CROSS_MODULE_GRANTS: typeof import("../src/lib/module-permissions.mts").CROSS_MODULE_GRANTS;
+let normalizePermissionRow: typeof import("../src/lib/module-permissions.mts").normalizePermissionRow;
 let stripDeleteGrants: typeof import("../src/lib/module-permissions.mts").stripDeleteGrants;
 let fullPermissionsMap: typeof import("../src/lib/module-permissions.mts").fullPermissionsMap;
 
@@ -14,6 +19,11 @@ before(async () => {
   const mod = await import("../src/lib/module-permissions.mts");
   CHART_ROLE_GRANTS = mod.CHART_ROLE_GRANTS;
   TECH_ALLOWED_MODULES = mod.TECH_ALLOWED_MODULES;
+  MODULE_GROUPS = mod.MODULE_GROUPS;
+  MODULE_ACTIONS_BY_MODULE = mod.MODULE_ACTIONS_BY_MODULE;
+  evaluateCrossModuleGrantWarnings = mod.evaluateCrossModuleGrantWarnings;
+  CROSS_MODULE_GRANTS = mod.CROSS_MODULE_GRANTS;
+  normalizePermissionRow = mod.normalizePermissionRow;
   stripDeleteGrants = mod.stripDeleteGrants;
   fullPermissionsMap = mod.fullPermissionsMap;
 });
@@ -87,6 +97,10 @@ describe("CHART_ROLE_GRANTS matrix (org chart)", () => {
       true,
     );
     assert.equal(
+      CHART_ROLE_GRANTS.HR_FINANCE[AppModule.LEAVE]?.canEdit,
+      false,
+    );
+    assert.equal(
       CHART_ROLE_GRANTS.HR_FINANCE[AppModule.INVENTORY]?.canView,
       true,
     );
@@ -94,12 +108,24 @@ describe("CHART_ROLE_GRANTS matrix (org chart)", () => {
       CHART_ROLE_GRANTS.HR_FINANCE[AppModule.PURCHASE_ORDERS]?.canView,
       true,
     );
+    assert.equal(
+      CHART_ROLE_GRANTS.HR_FINANCE[AppModule.DELIVERY_CHALLANS]?.canView,
+      undefined,
+    );
   });
 
   it("General Set-Up + Audit restrictions match chart", () => {
     assert.equal(
       CHART_ROLE_GRANTS.SITE_SUPERVISOR[AppModule.CUSTOMERS]?.canEdit,
       true,
+    );
+    assert.equal(
+      CHART_ROLE_GRANTS.SITE_SUPERVISOR[AppModule.BRANCHES]?.canView,
+      true,
+    );
+    assert.equal(
+      CHART_ROLE_GRANTS.SITE_SUPERVISOR[AppModule.BRANCHES]?.canCreate,
+      false,
     );
     assert.equal(
       CHART_ROLE_GRANTS.BRANCH_HEAD[AppModule.AUDIT]?.canView,
@@ -175,6 +201,112 @@ describe("CHART_ROLE_GRANTS matrix (org chart)", () => {
     assert.equal(
       CHART_ROLE_GRANTS.TECH_FIELD[AppModule.QUOTATIONS]?.canView,
       undefined,
+    );
+  });
+
+  it("TECH_QUOTES matches TECH_SALES matrix", () => {
+    assert.deepEqual(
+      CHART_ROLE_GRANTS.TECH_QUOTES,
+      CHART_ROLE_GRANTS.TECH_SALES,
+    );
+  });
+});
+
+describe("MODULE_GROUPS + MODULE_ACTIONS_BY_MODULE", () => {
+  it("does not list the same module twice within one audience", () => {
+    for (const audience of ["ADMIN", "TECHNICIAN"] as const) {
+      const seen = new Set<string>();
+      for (const group of MODULE_GROUPS) {
+        const audiences = group.audiences ?? [];
+        if (audiences.length && !audiences.includes(audience as never)) {
+          continue;
+        }
+        for (const mod of group.modules) {
+          assert.equal(
+            seen.has(mod),
+            false,
+            `${mod} appears twice for ${audience} (also in another group)`,
+          );
+          seen.add(mod);
+        }
+      }
+    }
+  });
+
+  it("approve only on workflow modules", () => {
+    const withApprove = Object.entries(MODULE_ACTIONS_BY_MODULE)
+      .filter(([, actions]) => actions.includes("approve"))
+      .map(([m]) => m)
+      .sort();
+    assert.deepEqual(
+      withApprove,
+      [
+        AppModule.DELIVERY_CHALLANS,
+        AppModule.EXPENSES,
+        AppModule.LEAVE,
+        AppModule.PURCHASE_ORDERS,
+        AppModule.QUOTATIONS,
+      ].sort(),
+    );
+  });
+
+  it("normalizePermissionRow clamps unused actions", () => {
+    const row = normalizePermissionRow({
+      module: AppModule.TICKETS,
+      canView: true,
+      canCreate: true,
+      canEdit: true,
+      canApprove: true,
+      canDelete: true,
+    });
+    assert.equal(row.canApprove, false);
+    assert.equal(row.canDelete, false);
+    assert.equal(row.canCreate, true);
+  });
+
+  it("reminders and branches are view-only", () => {
+    assert.deepEqual(MODULE_ACTIONS_BY_MODULE[AppModule.REMINDERS], ["view"]);
+    assert.deepEqual(MODULE_ACTIONS_BY_MODULE[AppModule.BRANCHES], ["view"]);
+  });
+
+  it("cross-module rules flag missing paired grants", () => {
+    const warnings = evaluateCrossModuleGrantWarnings({
+      [AppModule.DELIVERY_CHALLANS]: {
+        canView: true,
+        canCreate: true,
+        canEdit: false,
+        canApprove: false,
+        canDelete: false,
+      },
+      [AppModule.INVENTORY]: {
+        canView: true,
+        canCreate: false,
+        canEdit: false,
+        canApprove: false,
+        canDelete: false,
+      },
+    });
+    assert.equal(warnings.length, 1);
+    assert.equal(warnings[0].id, "dc-inventory-serials");
+    assert.ok(
+      warnings[0].missing.some((m) => m.module === AppModule.INVENTORY),
+    );
+  });
+
+  it("cross-module rules skip navOnly entries", () => {
+    assert.ok(CROSS_MODULE_GRANTS.some((r) => r.id === "po-hub-nav" && r.navOnly));
+    const warnings = evaluateCrossModuleGrantWarnings({
+      [AppModule.PURCHASE_ORDERS]: {
+        canView: true,
+        canCreate: false,
+        canEdit: false,
+        canApprove: false,
+        canDelete: false,
+      },
+    });
+    assert.equal(
+      warnings.filter((w) => w.id === "po-hub-nav").length,
+      0,
     );
   });
 });

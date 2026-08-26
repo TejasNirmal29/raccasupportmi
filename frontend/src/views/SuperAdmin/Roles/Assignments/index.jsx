@@ -7,6 +7,7 @@ import {
   Col,
   Collapse,
   Empty,
+  List,
   Popconfirm,
   Radio,
   Row,
@@ -33,6 +34,7 @@ import {
   useAssignRoleToEveryoneMutation,
   useGetActorEffectivePermissionsQuery,
   useGetOrgRoleByIdQuery,
+  useGetOrgRolesMetaQuery,
   useListOrgRolesQuery,
   useSetActorOverridesMutation,
 } from "@redux/api/orgRoleApi";
@@ -44,6 +46,12 @@ import {
   isAdminRoleAllowedForDepartment,
   suggestedAdminRoleCode,
 } from "@utils/departmentRoleMap";
+import {
+  evaluateCrossModuleWarnings,
+  formatCrossModuleRule,
+  grantBitsForModule,
+  hasAnyDisplayGrant,
+} from "@utils/crossModuleGrants";
 
 const { Text, Paragraph, Title } = Typography;
 const BRAND = "#be185d";
@@ -73,20 +81,6 @@ function emptyOverride(module) {
   };
 }
 
-function grantBits(g) {
-  if (!g) return [];
-  const bits = [];
-  if (g.canView) bits.push("View");
-  if (g.canCreate) bits.push("Create");
-  if (g.canEdit) bits.push("Edit");
-  if (g.canApprove) bits.push("Approve");
-  return bits;
-}
-
-function hasAnyGrant(g) {
-  return Boolean(g?.canView || g?.canCreate || g?.canEdit || g?.canApprove);
-}
-
 export default function AssignmentsPanel() {
   const notify = useNotifier();
   const [actorType, setActorType] = useState("admin");
@@ -98,6 +92,20 @@ export default function AssignmentsPanel() {
   const [customizeOpen, setCustomizeOpen] = useState([]);
 
   const audience = actorType === "admin" ? "ADMIN" : "TECHNICIAN";
+
+  const { data: metaRes } = useGetOrgRolesMetaQuery();
+  const meta = metaRes?.data;
+
+  const moduleActionsMap = useMemo(() => {
+    const map = {};
+    for (const row of meta?.modules ?? []) {
+      map[row.module] = Array.isArray(row.actions) ? row.actions : ["view"];
+    }
+    return map;
+  }, [meta]);
+
+  const actionsForModule = (module) =>
+    moduleActionsMap[module]?.length ? moduleActionsMap[module] : ["view"];
 
   const { data: rolesRes } = useListOrgRolesQuery({
     audience,
@@ -241,20 +249,26 @@ export default function AssignmentsPanel() {
 
   const modulesForActor = useMemo(() => {
     if (actorType === "technician") {
-      // Portal-backed modules only (Warranty/Attendance/Customers stay API-capable via role
-      // chart but have no technician UI yet — hide from Assign & override to avoid confusion).
+      const allowed = meta?.techAllowedModules;
+      if (Array.isArray(allowed) && allowed.length) {
+        return allowed;
+      }
       return [
         MODULE.TICKETS,
+        MODULE.WARRANTY,
         MODULE.QUOTATIONS,
         MODULE.EXPENSES,
         MODULE.REMINDERS,
         MODULE.PERFORMANCE,
         MODULE.LEAVE,
+        MODULE.ATTENDANCE,
+        MODULE.CUSTOMERS,
         MODULE.INVENTORY,
+        MODULE.DELIVERY_CHALLANS,
       ];
     }
     return Object.values(MODULE);
-  }, [actorType]);
+  }, [actorType, meta?.techAllowedModules]);
 
   const rolePermissionMap = useMemo(() => {
     const perms = roleDetail?.permissions ?? [];
@@ -311,6 +325,24 @@ export default function AssignmentsPanel() {
     }
     return out;
   }, [modulesForActor, rolePermissionMap, overrides]);
+
+  const crossModuleRules = meta?.crossModuleGrants ?? [];
+  const apiCrossModuleRules = crossModuleRules.filter((r) => !r.navOnly);
+
+  const roleCrossModuleWarnings = useMemo(() => {
+    const map = Object.fromEntries(
+      modulesForActor.map((m) => [
+        m,
+        rolePermissionMap[m] ?? {
+          canView: false,
+          canCreate: false,
+          canEdit: false,
+          canApprove: false,
+        },
+      ]),
+    );
+    return evaluateCrossModuleWarnings(map, crossModuleRules);
+  }, [modulesForActor, rolePermissionMap, crossModuleRules]);
 
   const setOverrideField = (module, field, value) => {
     setOverrides((prev) => {
@@ -405,7 +437,10 @@ export default function AssignmentsPanel() {
       key: "group",
       width: 180,
       render: (_, row) => {
-        const bits = grantBits(rolePermissionMap[row.module]);
+        const bits = grantBitsForModule(
+          rolePermissionMap[row.module],
+          actionsForModule(row.module),
+        );
         return bits.length ? (
           <Tag color="blue">{bits.join(" · ")}</Tag>
         ) : (
@@ -433,6 +468,9 @@ export default function AssignmentsPanel() {
       width: 110,
       align: "center",
       render: (_, row) => {
+        if (!actionsForModule(row.module).includes(action)) {
+          return <Text type="secondary">—</Text>;
+        }
         const field = ACTION_FIELD[action];
         const val = overrides[row.module]?.[field];
         return (
@@ -471,6 +509,60 @@ export default function AssignmentsPanel() {
         message="Give a person a job role, then save"
         description="Most people only need a role group. Open personal tweaks only if this one person should differ from the rest of the team."
       />
+
+      {apiCrossModuleRules.length > 0 ? (
+        <Collapse
+          ghost
+          style={{ marginBottom: 16 }}
+          items={[
+            {
+              key: "cross-module-ref",
+              label: "Cross-module requirements (when granting roles)",
+              children: (
+                <List
+                  size="small"
+                  dataSource={apiCrossModuleRules}
+                  renderItem={(rule) => (
+                    <List.Item style={{ paddingLeft: 0, paddingRight: 0 }}>
+                      <div>
+                        <Text strong>{rule.feature}</Text>
+                        <br />
+                        <Text style={{ fontSize: 13 }}>
+                          {formatCrossModuleRule(rule)}
+                        </Text>
+                        <br />
+                        <Text type="secondary" style={{ fontSize: 12 }}>
+                          {rule.hint}
+                        </Text>
+                      </div>
+                    </List.Item>
+                  )}
+                />
+              ),
+            },
+          ]}
+        />
+      ) : null}
+
+      {roleId && roleCrossModuleWarnings.length > 0 ? (
+        <Alert
+          type="warning"
+          showIcon
+          style={{ marginBottom: 16, borderRadius: 12 }}
+          message="Selected role is missing paired grants"
+          description={
+            <ul style={{ margin: "8px 0 0", paddingLeft: 18 }}>
+              {roleCrossModuleWarnings.map((w) => (
+                <li key={w.id}>
+                  <Text strong>{w.feature}</Text>
+                  {" — missing "}
+                  {w.missing.join(", ")}
+                </li>
+              ))}
+            </ul>
+          }
+        />
+      ) : null}
 
       <Steps
         size="small"
@@ -617,7 +709,12 @@ export default function AssignmentsPanel() {
                 </Paragraph>
                 <Space wrap size={[8, 8]}>
                   {modulesForActor
-                    .filter((m) => hasAnyGrant(rolePermissionMap[m]))
+                    .filter((m) =>
+                      hasAnyDisplayGrant(
+                        rolePermissionMap[m],
+                        actionsForModule(m),
+                      ),
+                    )
                     .map((m) => (
                       <Tag
                         key={m}
@@ -625,11 +722,17 @@ export default function AssignmentsPanel() {
                         color="magenta"
                       >
                         {MODULE_LABELS[m] || m}:{" "}
-                        {grantBits(rolePermissionMap[m]).join(", ")}
+                        {grantBitsForModule(
+                          rolePermissionMap[m],
+                          actionsForModule(m),
+                        ).join(", ")}
                       </Tag>
                     ))}
                   {!modulesForActor.some((m) =>
-                    hasAnyGrant(rolePermissionMap[m]),
+                    hasAnyDisplayGrant(
+                      rolePermissionMap[m],
+                      actionsForModule(m),
+                    ),
                   ) &&
                     !loadingRoleDetail && (
                       <Text type="secondary">
@@ -656,7 +759,7 @@ export default function AssignmentsPanel() {
             <Row gutter={[8, 8]} style={{ marginBottom: 16 }}>
               {modulesForActor.map((m) => {
                 const g = previewMap[m];
-                const bits = grantBits(g);
+                const bits = grantBitsForModule(g, actionsForModule(m));
                 if (g?.denied) {
                   return (
                     <Col key={m} xs={24} sm={12} md={8} lg={6}>
@@ -675,7 +778,11 @@ export default function AssignmentsPanel() {
                   </Col>
                 );
               })}
-              {!modulesForActor.some((m) => hasAnyGrant(previewMap[m])) && (
+              {!modulesForActor.some(
+                (m) =>
+                  !previewMap[m]?.denied &&
+                  hasAnyDisplayGrant(previewMap[m], actionsForModule(m)),
+              ) && (
                 <Col span={24}>
                   <Text type="secondary">
                     No modules yet — choose a role group above.

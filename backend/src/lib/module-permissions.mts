@@ -112,13 +112,16 @@ export function normalizePermissionRow(
   const canCreate = Boolean(row.canCreate);
   const canEdit = Boolean(row.canEdit);
   const canApprove = Boolean(row.canApprove);
-  return {
-    module: row.module,
+  const raw: ModuleGrant = {
     canView: canView || canCreate || canEdit || canApprove,
     canCreate,
     canEdit,
     canApprove,
     canDelete: false,
+  };
+  return {
+    module: row.module,
+    ...clampGrantToAllowedActions(row.module, raw),
   };
 }
 
@@ -176,6 +179,178 @@ export type ChartRoleCode =
   | "TECH_DEPT_HEAD"
   | "TECH_LEAD";
 
+/**
+ * Actions the API actually enforces per module.
+ * Roles UI only shows these; save/seed clamps anything else off.
+ * Delete is never org-grantable (System Admin only).
+ */
+export const MODULE_ACTIONS_BY_MODULE: Record<AppModule, ModuleAction[]> = {
+  [AppModule.TICKETS]: ["view", "create", "edit"],
+  [AppModule.WARRANTY]: ["view", "create", "edit"],
+  [AppModule.QUOTATIONS]: ["view", "create", "edit", "approve"],
+  [AppModule.PURCHASE_ENQUIRY]: ["view", "create", "edit"],
+  [AppModule.PURCHASE_ORDERS]: ["view", "create", "edit", "approve"],
+  [AppModule.CUSTOMER_POS]: ["view", "create", "edit"],
+  [AppModule.DELIVERY_CHALLANS]: ["view", "create", "edit", "approve"],
+  [AppModule.INVENTORY]: ["view", "create", "edit"],
+  [AppModule.EXPENSES]: ["view", "create", "edit", "approve"],
+  [AppModule.ATTENDANCE]: ["view", "edit"],
+  [AppModule.LEAVE]: ["view", "create", "approve"],
+  [AppModule.BRANCHES]: ["view"],
+  [AppModule.VENDORS]: ["view", "create", "edit"],
+  [AppModule.CUSTOMERS]: ["view", "create", "edit"],
+  [AppModule.TECHNICIANS]: ["view", "create", "edit"],
+  [AppModule.DEPARTMENTS]: ["view", "create", "edit"],
+  [AppModule.ROLES]: ["view", "create", "edit"],
+  [AppModule.PERFORMANCE]: ["view"],
+  [AppModule.AUDIT]: ["view"],
+  [AppModule.SETTINGS]: ["view", "create", "edit"],
+  [AppModule.REMINDERS]: ["view"],
+};
+
+/** API / UI flows that need grants on more than one module (all required unless requiresAny). */
+export type CrossModuleGrantRule = {
+  id: string;
+  feature: string;
+  when: { module: AppModule; action: ModuleAction };
+  requires?: { module: AppModule; action: ModuleAction }[];
+  /** Satisfy at least one when set (e.g. nav hub tabs). */
+  requiresAny?: { module: AppModule; action: ModuleAction }[];
+  hint: string;
+  /** true = route gate only; not evaluated for role save warnings */
+  navOnly?: boolean;
+};
+
+export const CROSS_MODULE_GRANTS: CrossModuleGrantRule[] = [
+  {
+    id: "dc-inventory-serials",
+    feature: "Add inventory serials on a Delivery Challan",
+    when: { module: AppModule.DELIVERY_CHALLANS, action: "create" },
+    requires: [{ module: AppModule.INVENTORY, action: "create" }],
+    hint: "API: POST /delivery-challans/inventory-serials requires DC Create + Inventory Create.",
+  },
+  {
+    id: "quote-add-customer",
+    feature: "Add a new customer from the quote form",
+    when: { module: AppModule.QUOTATIONS, action: "create" },
+    requires: [{ module: AppModule.CUSTOMERS, action: "create" }],
+    hint: "UI: quote form “Add customer” needs Customers → Create.",
+  },
+  {
+    id: "po-inline-vendor",
+    feature: "Create or upload vendors from the PO flow",
+    when: { module: AppModule.PURCHASE_ORDERS, action: "create" },
+    requires: [{ module: AppModule.VENDORS, action: "create" }],
+    hint: "API: vendor create/upload under /purchase-orders/vendors needs Vendors → Create.",
+  },
+  {
+    id: "po-hub-nav",
+    feature: "Purchase Orders hub (Customer PO + Vendor PO tabs)",
+    when: { module: AppModule.PURCHASE_ORDERS, action: "view" },
+    requiresAny: [
+      { module: AppModule.PURCHASE_ORDERS, action: "view" },
+      { module: AppModule.CUSTOMER_POS, action: "view" },
+    ],
+    hint: "Nav: hub opens if either Purchase Orders View or Customer POs View.",
+    navOnly: true,
+  },
+];
+
+export type CrossModuleGrantWarning = {
+  id: string;
+  feature: string;
+  hint: string;
+  missing: { module: AppModule; action: ModuleAction; label: string }[];
+};
+
+function grantHasAction(
+  g: ModuleGrant | undefined,
+  action: ModuleAction,
+): boolean {
+  if (!g) return false;
+  switch (action) {
+    case "view":
+      return Boolean(g.canView);
+    case "create":
+      return Boolean(g.canCreate);
+    case "edit":
+      return Boolean(g.canEdit);
+    case "approve":
+      return Boolean(g.canApprove);
+    case "delete":
+      return Boolean(g.canDelete);
+  }
+}
+
+/** Warn when a role enables `when` but not all `requires` grants (skips navOnly rules). */
+export function evaluateCrossModuleGrantWarnings(
+  grants: Partial<Record<AppModule, ModuleGrant>>,
+): CrossModuleGrantWarning[] {
+  const warnings: CrossModuleGrantWarning[] = [];
+  for (const rule of CROSS_MODULE_GRANTS) {
+    if (rule.navOnly) continue;
+    const whenGrant = grants[rule.when.module];
+    if (!grantHasAction(whenGrant, rule.when.action)) continue;
+
+    const missing: CrossModuleGrantWarning["missing"] = [];
+    for (const req of rule.requires ?? []) {
+      if (!grantHasAction(grants[req.module], req.action)) {
+        missing.push({
+          module: req.module,
+          action: req.action,
+          label: `${MODULE_LABELS[req.module]} → ${req.action}`,
+        });
+      }
+    }
+    if (missing.length) {
+      warnings.push({
+        id: rule.id,
+        feature: rule.feature,
+        hint: rule.hint,
+        missing,
+      });
+    }
+  }
+  return warnings;
+}
+
+/** Short dependency notes shown under each module row in Roles UI. */
+export const MODULE_DEPENDENCY_HINTS: Partial<Record<AppModule, string>> = {
+  [AppModule.WARRANTY]:
+    "Warranty pages use Warranty grants. Serial lookup during ticket creation requires Tickets → Create (API gate).",
+  [AppModule.QUOTATIONS]:
+    "Add-customer on a quote needs Customers → Create. Optional: PE from quote needs Purchase Enquiry → Create.",
+  [AppModule.DELIVERY_CHALLANS]:
+    "Approve = dispatch. Stock serials on a DC also need Inventory → Create.",
+  [AppModule.PURCHASE_ORDERS]:
+    "Approve = confirm/send. Inline vendor create needs Vendors → Create.",
+  [AppModule.INVENTORY]:
+    "Create is required to add serials while building a Delivery Challan.",
+  [AppModule.BRANCHES]:
+    "View only here — creating/editing branches is System Admin only.",
+  [AppModule.REMINDERS]: "View only — reminder APIs do not use Create/Edit.",
+  [AppModule.CUSTOMER_POS]:
+    "Purchase Orders hub tab opens with Customer POs View or Purchase Orders View.",
+};
+
+export function allowedActionsForModule(module: AppModule): ModuleAction[] {
+  return MODULE_ACTIONS_BY_MODULE[module] ?? ["view"];
+}
+
+export function clampGrantToAllowedActions(
+  module: AppModule,
+  g: ModuleGrant,
+): ModuleGrant {
+  const allowed = new Set(allowedActionsForModule(module));
+  return {
+    canView: allowed.has("view") ? g.canView : false,
+    canCreate: allowed.has("create") ? g.canCreate : false,
+    canEdit: allowed.has("edit") ? g.canEdit : false,
+    canApprove: allowed.has("approve") ? g.canApprove : false,
+    canDelete: false,
+  };
+}
+
 export const MODULE_GROUPS: {
   key: string;
   label: string;
@@ -185,70 +360,56 @@ export const MODULE_GROUPS: {
 }[] = [
   {
     key: "service",
-    label: "Service Team",
+    label: "Service",
     modules: [AppModule.TICKETS, AppModule.WARRANTY],
-    hint: "Add / All tickets + Warranty",
-    audiences: [
-      OrgRoleAudience.ADMIN,
-      OrgRoleAudience.TECHNICIAN,
-      OrgRoleAudience.BOTH,
-    ],
+    hint: "Tickets and warranty.",
+    audiences: [OrgRoleAudience.ADMIN, OrgRoleAudience.TECHNICIAN],
   },
   {
-    key: "sales_procurement",
-    label: "Sales & Procurement",
+    key: "sales",
+    label: "Sales",
     modules: [
       AppModule.QUOTATIONS,
       AppModule.CUSTOMER_POS,
-      AppModule.PURCHASE_ENQUIRY,
-      AppModule.PURCHASE_ORDERS,
       AppModule.DELIVERY_CHALLANS,
     ],
-    hint: "Sales = Quotes + Customer PO + Delivery Challans. Procurement = Vendor enquiry + Vendor POs. Technicians can be granted Delivery Challans.",
-    audiences: [
-      OrgRoleAudience.ADMIN,
-      OrgRoleAudience.TECHNICIAN,
-      OrgRoleAudience.BOTH,
-    ],
+    hint: "Quotes, customer POs (office), delivery challans. DC stock serials also need Logistics → Inventory Create.",
+    audiences: [OrgRoleAudience.ADMIN, OrgRoleAudience.TECHNICIAN],
+  },
+  {
+    key: "procurement",
+    label: "Procurement",
+    modules: [AppModule.PURCHASE_ENQUIRY, AppModule.PURCHASE_ORDERS],
+    hint: "Vendor enquiry and vendor POs — office only.",
+    audiences: [OrgRoleAudience.ADMIN],
   },
   {
     key: "logistics",
     label: "Logistics",
-    modules: [AppModule.INVENTORY, AppModule.EXPENSES, AppModule.DELIVERY_CHALLANS],
-    hint: "Inventory + Delivery Challans + Expenses. Inventory for technicians is opt-in via role (branch/company scoped).",
-    audiences: [
-      OrgRoleAudience.ADMIN,
-      OrgRoleAudience.TECHNICIAN,
-      OrgRoleAudience.BOTH,
-    ],
+    modules: [AppModule.INVENTORY, AppModule.EXPENSES],
+    hint: "Products/inventory and expenses. Inventory Create is required for DC stock serials.",
+    audiences: [OrgRoleAudience.ADMIN, OrgRoleAudience.TECHNICIAN],
   },
   {
     key: "hr",
-    label: "HR, Accounts & Finance",
+    label: "HR & Leave",
     modules: [AppModule.ATTENDANCE, AppModule.LEAVE],
-    audiences: [
-      OrgRoleAudience.ADMIN,
-      OrgRoleAudience.TECHNICIAN,
-      OrgRoleAudience.BOTH,
-    ],
+    hint: "Attendance edit = settings/corrections. Leave approve = office only.",
+    audiences: [OrgRoleAudience.ADMIN, OrgRoleAudience.TECHNICIAN],
   },
   {
     key: "profile",
-    label: "Profile (All)",
+    label: "Reminders",
     modules: [AppModule.REMINDERS],
-    hint: "Reminders for everyone. Personal profile settings are always available.",
-    audiences: [
-      OrgRoleAudience.ADMIN,
-      OrgRoleAudience.TECHNICIAN,
-      OrgRoleAudience.BOTH,
-    ],
+    hint: "View access for reminder lists. Profile itself is always available.",
+    audiences: [OrgRoleAudience.ADMIN, OrgRoleAudience.TECHNICIAN],
   },
   {
-    key: "tech_ops",
-    label: "Field / Technician extras",
-    modules: [AppModule.QUOTATIONS, AppModule.CUSTOMERS, AppModule.PERFORMANCE],
-    hint: "Technicians are self-scoped. Quotes/customers only when role grants them.",
-    audiences: [OrgRoleAudience.TECHNICIAN, OrgRoleAudience.BOTH],
+    key: "field",
+    label: "Field extras",
+    modules: [AppModule.CUSTOMERS, AppModule.PERFORMANCE],
+    hint: "Field portal only. Data stays self-scoped for technicians.",
+    audiences: [OrgRoleAudience.TECHNICIAN],
   },
   {
     key: "setup",
@@ -262,22 +423,22 @@ export const MODULE_GROUPS: {
       AppModule.ROLES,
       AppModule.SETTINGS,
     ],
-    hint: "Super Admin, Site Supervisor, Branch Head, Dept Head only",
-    audiences: [OrgRoleAudience.ADMIN, OrgRoleAudience.BOTH],
+    hint: "Office setup. Branch create/edit stays System Admin.",
+    audiences: [OrgRoleAudience.ADMIN],
   },
   {
     key: "overview",
     label: "Company Overview",
     modules: [AppModule.PERFORMANCE],
-    hint: "Branch + company KPIs (tickets, quotes, POs, inventory, etc.)",
-    audiences: [OrgRoleAudience.ADMIN, OrgRoleAudience.BOTH],
+    hint: "Branch and company KPIs.",
+    audiences: [OrgRoleAudience.ADMIN],
   },
   {
     key: "audit",
     label: "Audit",
     modules: [AppModule.AUDIT],
-    hint: "Super Admin, Site Supervisor, Branch Head only (not Dept Head)",
-    audiences: [OrgRoleAudience.ADMIN, OrgRoleAudience.BOTH],
+    hint: "Super Admin, Site Supervisor, Branch Head (not Dept Head).",
+    audiences: [OrgRoleAudience.ADMIN],
   },
 ];
 
@@ -286,7 +447,7 @@ const SETUP_MANAGE = grant(["view", "create", "edit"]);
 
 /** General Set-Up + overview shared by Site Supervisor / Branch Head / Dept Head */
 const MANAGEMENT_SETUP: Partial<Record<AppModule, ModuleGrant>> = {
-  [AppModule.BRANCHES]: SETUP_MANAGE,
+  [AppModule.BRANCHES]: SETUP_VIEW,
   [AppModule.CUSTOMERS]: SETUP_MANAGE,
   [AppModule.VENDORS]: SETUP_MANAGE,
   [AppModule.TECHNICIANS]: SETUP_MANAGE,
@@ -295,7 +456,7 @@ const MANAGEMENT_SETUP: Partial<Record<AppModule, ModuleGrant>> = {
   [AppModule.SETTINGS]: SETUP_MANAGE,
   [AppModule.PERFORMANCE]: grant(["view"]),
   [AppModule.EXPENSES]: grant(["view", "approve"]),
-  [AppModule.REMINDERS]: grant(["view", "create", "edit"]),
+  [AppModule.REMINDERS]: grant(["view"]),
 };
 
 /** Audit — Super Admin + Site Supervisor + Branch Head only (chart). */
@@ -303,9 +464,9 @@ const WITH_AUDIT: Partial<Record<AppModule, ModuleGrant>> = {
   [AppModule.AUDIT]: grant(["view"]),
 };
 
-/** Reminders for every chart role (Profile / All). */
+/** Reminders for every chart role (API is view-only). */
 const WITH_REMINDERS: Partial<Record<AppModule, ModuleGrant>> = {
-  [AppModule.REMINDERS]: grant(["view", "create", "edit"]),
+  [AppModule.REMINDERS]: grant(["view"]),
 };
 
 /** Shared field baseline for technician roles (always self-scoped at resolve). */
@@ -364,13 +525,12 @@ export const CHART_ROLE_GRANTS: Record<
     [AppModule.EXPENSES]: grant(["view", "create", "edit"]),
     ...WITH_REMINDERS,
   },
-  /** HR / Accounts / Finance: Attendance, Leave, Expenses, Inventory, POs, Reminders */
+  /** HR / Accounts / Finance: Attendance, Leave, Expense approve, Inventory/PO view */
   HR_FINANCE: {
     [AppModule.ATTENDANCE]: grant(["view", "edit"]),
-    [AppModule.LEAVE]: grant(["view", "create", "edit", "approve"]),
+    [AppModule.LEAVE]: grant(["view", "create", "approve"]),
     [AppModule.EXPENSES]: grant(["view", "approve"]),
     [AppModule.INVENTORY]: grant(["view"]),
-    [AppModule.DELIVERY_CHALLANS]: grant(["view"]),
     [AppModule.PURCHASE_ORDERS]: grant(["view"]),
     ...WITH_REMINDERS,
   },
@@ -415,11 +575,10 @@ export const CHART_ROLE_GRANTS: Record<
     [AppModule.CUSTOMERS]: grant(["view"]),
     ...TECH_CORE,
   },
-  /** Legacy alias of TECH_SALES */
+  /** Legacy alias — same matrix as TECH_SALES */
   TECH_QUOTES: {
     [AppModule.QUOTATIONS]: grant(["view", "create", "edit"]),
-    [AppModule.DELIVERY_CHALLANS]: grant(["view", "create", "edit"]),
-    [AppModule.TICKETS]: grant(["view", "create", "edit"]),
+    [AppModule.DELIVERY_CHALLANS]: grant(["view", "create", "edit", "approve"]),
     [AppModule.EXPENSES]: grant(["view", "create", "edit"]),
     [AppModule.CUSTOMERS]: grant(["view"]),
     ...TECH_CORE,
@@ -504,7 +663,7 @@ export const CHART_ORG_ROLES: {
     isSystem: true,
     audience: OrgRoleAudience.ADMIN,
     description:
-      "Admin · Attendance, Leave, Expenses, Inventory/PO visibility, Reminders",
+      "Admin · Attendance, Leave, Expense approve, Inventory/PO view, Reminders",
   },
   {
     code: "SITE_SUPERVISOR",
@@ -563,7 +722,8 @@ export const CHART_ORG_ROLES: {
     name: "Technician + Quotes",
     isSystem: true,
     audience: OrgRoleAudience.TECHNICIAN,
-    description: "Tech · Legacy Sales field alias — self-scoped",
+    description:
+      "Tech · Legacy alias of Sales (Field) — prefer TECH_SALES — self-scoped",
   },
   {
     code: "TECH_PROCUREMENT",
@@ -1010,10 +1170,12 @@ export function chartPermissionsForRole(
   code: ChartRoleCode,
 ): Array<{ module: AppModule } & ModuleGrant> {
   const grants = CHART_ROLE_GRANTS[code] ?? {};
-  return ALL_MODULES.map((module) => ({
-    module,
-    ...(grants[module] ?? EMPTY_GRANT),
-  }));
+  return ALL_MODULES.map((module) =>
+    normalizePermissionRow({
+      module,
+      ...(grants[module] ?? EMPTY_GRANT),
+    }),
+  );
 }
 
 /** Derive legacy quotation flags from module grants (for tech sync). */

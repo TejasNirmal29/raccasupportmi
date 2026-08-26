@@ -78,6 +78,18 @@ class PerformanceCockpitService {
       ...(branchId ? { branchId } : {}),
     };
 
+    const warrantyWhere: Prisma.WarrantyWhereInput = {
+      createdAt: { gte: periodStart, lte: periodEnd },
+      ...(branchId
+        ? {
+            customer: {
+              homeBranchId:
+                typeof branchId === "string" ? branchId : { in: branchId.in },
+            },
+          }
+        : {}),
+    };
+
     const [
       ticketsByStatus,
       quotationsByStatus,
@@ -85,6 +97,7 @@ class PerformanceCockpitService {
       customerPosByStatus,
       inventoryMovementsCount,
       expensesByStatus,
+      warrantiesByStatus,
       leavePending,
       clockedDays,
       activeTechnicians,
@@ -113,6 +126,11 @@ class PerformanceCockpitService {
       prisma.expenseReport.groupBy({
         by: ["status"],
         where: expenseWhere,
+        _count: { _all: true },
+      }),
+      prisma.warranty.groupBy({
+        by: ["status"],
+        where: warrantyWhere,
         _count: { _all: true },
       }),
       prisma.leaveRequest.count({ where: leaveWhere }),
@@ -196,6 +214,10 @@ class PerformanceCockpitService {
       expenses: {
         byStatus: toMap(expensesByStatus),
         total: expensesByStatus.reduce((s, r) => s + r._count._all, 0),
+      },
+      warranties: {
+        byStatus: toMap(warrantiesByStatus),
+        total: warrantiesByStatus.reduce((s, r) => s + r._count._all, 0),
       },
       attendance: {
         percent: attendancePercent,

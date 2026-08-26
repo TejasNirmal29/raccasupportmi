@@ -833,21 +833,15 @@ class ReportsRepository {
       }),
     };
 
-    const [customers, total] = await Promise.all([
-      prisma.customer.findMany({
-        where,
-        select: {
-          id: true,
-          companyName: true,
-          city: true,
-          category: { select: { name: true } },
-        },
-        orderBy: { companyName: "asc" },
-        skip: (opts.page - 1) * opts.limit,
-        take: opts.limit,
-      }),
-      prisma.customer.count({ where }),
-    ]);
+    const customers = await prisma.customer.findMany({
+      where,
+      select: {
+        id: true,
+        companyName: true,
+        city: true,
+        category: { select: { name: true } },
+      },
+    });
 
     if (customers.length === 0) {
       return {
@@ -866,24 +860,44 @@ class ReportsRepository {
       "customerId",
     );
 
-    const data: SiteOverviewRow[] = customers.map((c) => ({
-      customerId: c.id,
-      companyName: c.companyName,
-      city: c.city,
-      category: c.category.name,
-      tickets: buildSummary(
-        rows
-          .filter((r) => r.key === c.id)
-          .map((r) => ({ status: r.status, _count: r._count })),
-      ),
-    }));
+    const allData: SiteOverviewRow[] = customers
+      .map((c) => ({
+        customerId: c.id,
+        companyName: c.companyName,
+        city: c.city,
+        category: c.category.name,
+        tickets: buildSummary(
+          rows
+            .filter((r) => r.key === c.id)
+            .map((r) => ({ status: r.status, _count: r._count })),
+        ),
+      }))
+      .sort(
+        (a, b) =>
+          b.tickets.total - a.tickets.total ||
+          a.companyName.localeCompare(b.companyName),
+      );
 
-    const allRows = rows.map((r) => ({ status: r.status, _count: r._count }));
-    const totMap = new Map<string, number>();
-    for (const r of allRows)
-      totMap.set(r.status, (totMap.get(r.status) ?? 0) + r._count);
+    const total = allData.length;
+    const data = allData.slice(
+      (opts.page - 1) * opts.limit,
+      opts.page * opts.limit,
+    );
+
+    const statusTotals = await prisma.ticket.groupBy({
+      by: ["status"],
+      where: {
+        createdAt: { gte: from, lte: to },
+        ...ticketBranchExtra(opts.branchFilter ?? {}),
+        customer: where,
+      },
+      _count: { _all: true },
+    });
     const totals = buildSummary(
-      [...totMap.entries()].map(([status, _count]) => ({ status, _count })),
+      statusTotals.map((r) => ({
+        status: r.status,
+        _count: r._count._all,
+      })),
     );
 
     return { data, totals, total };

@@ -4,8 +4,10 @@ import {
   Button,
   Card,
   Checkbox,
+  Collapse,
   Form,
   Input,
+  List,
   Popconfirm,
   Space,
   Spin,
@@ -36,7 +38,10 @@ import {
   useAssignRoleToEveryoneMutation,
   useUpdateOrgRoleMutation,
 } from "@redux/api/orgRoleApi";
-import { MODULE_ACTIONS } from "@hooks/useModulePermission";
+import {
+  evaluateCrossModuleWarnings,
+  formatCrossModuleRule,
+} from "@utils/crossModuleGrants";
 
 const { Text } = Typography;
 const BRAND = "#be185d";
@@ -46,8 +51,16 @@ const ACTION_FIELD = {
   create: "canCreate",
   edit: "canEdit",
   approve: "canApprove",
-  delete: "canDelete",
 };
+
+const ACTION_LABEL = {
+  view: "View",
+  create: "Add",
+  edit: "Edit",
+  approve: "Approve",
+};
+
+const ALL_EDIT_ACTIONS = ["view", "create", "edit", "approve"];
 
 function emptyGrant() {
   return {
@@ -55,6 +68,18 @@ function emptyGrant() {
     canCreate: false,
     canEdit: false,
     canApprove: false,
+    canDelete: false,
+  };
+}
+
+function grantFromActions(actions, on) {
+  if (!on) return emptyGrant();
+  const set = new Set(actions);
+  return {
+    canView: set.has("view"),
+    canCreate: set.has("create"),
+    canEdit: set.has("edit"),
+    canApprove: set.has("approve"),
     canDelete: false,
   };
 }
@@ -68,7 +93,7 @@ export default function OrgRoleEdit() {
   const [dirty, setDirty] = useState(false);
   const [moduleQuery, setModuleQuery] = useState("");
 
-  const { data: metaRes } = useGetOrgRolesMetaQuery();
+  const { data: metaRes, isLoading: metaLoading } = useGetOrgRolesMetaQuery();
   const meta = metaRes?.data;
 
   const { data: response, isLoading } = useGetOrgRoleByIdQuery(id, {
@@ -81,43 +106,71 @@ export default function OrgRoleEdit() {
     useAssignRoleToEveryoneMutation();
 
   const role = response?.data;
-  const moduleLabels = useMemo(() => {
+  const isFieldRole = role?.audience === "TECHNICIAN";
+
+  const metaReady = Boolean(
+    meta?.modules?.length &&
+      (!isFieldRole || (meta?.techAllowedModules?.length ?? 0) > 0),
+  );
+
+  const techAllowed = useMemo(
+    () => new Set(meta?.techAllowedModules ?? []),
+    [meta],
+  );
+
+  const moduleMeta = useMemo(() => {
     const map = {};
     for (const row of meta?.modules ?? []) {
-      map[row.module] = row.label;
+      map[row.module] = {
+        label: row.label || row.module,
+        actions: Array.isArray(row.actions) ? row.actions : ["view"],
+        hint: row.hint || null,
+      };
     }
     return map;
   }, [meta]);
 
-  const allModules = useMemo(
-    () => (meta?.modules ?? []).map((m) => m.module),
-    [meta],
-  );
+  const actionsFor = (module) =>
+    moduleMeta[module]?.actions?.length
+      ? moduleMeta[module].actions
+      : ["view"];
+
+  const editableModules = useMemo(() => {
+    const list = (meta?.modules ?? []).map((m) => m.module);
+    if (!isFieldRole) return list;
+    return list.filter((m) => techAllowed.has(m));
+  }, [meta, isFieldRole, techAllowed]);
 
   useEffect(() => {
-    if (!role) return;
+    if (!role || !metaReady) return;
     form.setFieldsValue({
       name: role.name,
       code: role.code,
       isActive: role.isActive !== false,
     });
-    const map = Object.fromEntries(allModules.map((m) => [m, emptyGrant()]));
+    const map = Object.fromEntries(
+      editableModules.map((m) => [m, emptyGrant()]),
+    );
     for (const row of role.permissions ?? []) {
-      if (!row?.module) continue;
+      if (!row?.module || !(row.module in map)) continue;
+      const allowed = new Set(actionsFor(row.module));
       map[row.module] = {
-        canView: Boolean(row.canView),
-        canCreate: Boolean(row.canCreate),
-        canEdit: Boolean(row.canEdit),
-        canApprove: Boolean(row.canApprove),
+        canView: allowed.has("view") && Boolean(row.canView),
+        canCreate: allowed.has("create") && Boolean(row.canCreate),
+        canEdit: allowed.has("edit") && Boolean(row.canEdit),
+        canApprove: allowed.has("approve") && Boolean(row.canApprove),
         canDelete: false,
       };
     }
     setGrants(map);
     setDirty(false);
-  }, [role, form, allModules]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [role, form, editableModules, meta, metaReady]);
 
   const setGrant = (module, field, checked) => {
-    if (field === "canDelete") return;
+    const allowed = new Set(actionsFor(module));
+    const action = Object.entries(ACTION_FIELD).find(([, f]) => f === field)?.[0];
+    if (!action || !allowed.has(action)) return;
     setDirty(true);
     setGrants((prev) => ({
       ...prev,
@@ -142,22 +195,14 @@ export default function OrgRoleEdit() {
     setDirty(true);
     setGrants((prev) => ({
       ...prev,
-      [module]: on
-        ? {
-            canView: true,
-            canCreate: true,
-            canEdit: true,
-            canApprove: true,
-            canDelete: false,
-          }
-        : emptyGrant(),
+      [module]: grantFromActions(actionsFor(module), on),
     }));
   };
 
   const clearAll = () => {
     setDirty(true);
     setGrants(
-      Object.fromEntries(allModules.map((m) => [m, emptyGrant()])),
+      Object.fromEntries(editableModules.map((m) => [m, emptyGrant()])),
     );
   };
 
@@ -166,35 +211,58 @@ export default function OrgRoleEdit() {
     setGrants((prev) => {
       const next = { ...prev };
       for (const module of modules) {
-        next[module] = on
-          ? {
-              canView: true,
-              canCreate: true,
-              canEdit: true,
-              canApprove: true,
-              canDelete: false,
-            }
-          : emptyGrant();
+        next[module] = grantFromActions(actionsFor(module), on);
       }
       return next;
     });
   };
 
   const grantedCount = useMemo(() => {
-    return allModules.filter((m) => {
+    return editableModules.filter((m) => {
       const g = grants[m];
       return g?.canView || g?.canCreate || g?.canEdit || g?.canApprove;
     }).length;
-  }, [allModules, grants]);
+  }, [editableModules, grants]);
+
+  const crossModuleRules = meta?.crossModuleGrants ?? [];
+
+  const crossModuleWarnings = useMemo(
+    () => evaluateCrossModuleWarnings(grants, crossModuleRules),
+    [grants, crossModuleRules],
+  );
+
+  const apiCrossModuleRules = useMemo(
+    () => crossModuleRules.filter((r) => !r.navOnly),
+    [crossModuleRules],
+  );
+
+  const navCrossModuleRules = useMemo(
+    () => crossModuleRules.filter((r) => r.navOnly),
+    [crossModuleRules],
+  );
 
   const handleSave = async () => {
+    if (!metaReady || editableModules.length === 0) {
+      notify("error", {
+        message: "Cannot save yet",
+        description: "Permission catalog is still loading. Try again in a moment.",
+      });
+      return;
+    }
     try {
       const values = await form.validateFields();
-      const permissions = allModules.map((module) => ({
-        module,
-        ...(grants[module] || emptyGrant()),
-        canDelete: false,
-      }));
+      const permissions = editableModules.map((module) => {
+        const allowed = new Set(actionsFor(module));
+        const g = grants[module] || emptyGrant();
+        return {
+          module,
+          canView: allowed.has("view") && Boolean(g.canView),
+          canCreate: allowed.has("create") && Boolean(g.canCreate),
+          canEdit: allowed.has("edit") && Boolean(g.canEdit),
+          canApprove: allowed.has("approve") && Boolean(g.canApprove),
+          canDelete: false,
+        };
+      });
       await updateOrgRole({
         id,
         name: values.name?.trim(),
@@ -240,13 +308,17 @@ export default function OrgRoleEdit() {
       notify("success", { message: "Reset to org-chart defaults" });
       const next = res?.data;
       if (next?.permissions) {
-        const map = Object.fromEntries(allModules.map((m) => [m, emptyGrant()]));
+        const map = Object.fromEntries(
+          editableModules.map((m) => [m, emptyGrant()]),
+        );
         for (const row of next.permissions) {
+          if (!(row.module in map)) continue;
+          const allowed = new Set(actionsFor(row.module));
           map[row.module] = {
-            canView: Boolean(row.canView),
-            canCreate: Boolean(row.canCreate),
-            canEdit: Boolean(row.canEdit),
-            canApprove: Boolean(row.canApprove),
+            canView: allowed.has("view") && Boolean(row.canView),
+            canCreate: allowed.has("create") && Boolean(row.canCreate),
+            canEdit: allowed.has("edit") && Boolean(row.canEdit),
+            canApprove: allowed.has("approve") && Boolean(row.canApprove),
             canDelete: false,
           };
         }
@@ -261,14 +333,18 @@ export default function OrgRoleEdit() {
     }
   };
 
-  const groups = (meta?.groups ?? []).filter((g) => {
-    if (!role?.audience || !g.audiences?.length) return true;
-    return (
-      g.audiences.includes(role.audience) ||
-      g.audiences.includes("BOTH") ||
-      role.audience === "BOTH"
-    );
-  });
+  const groups = (meta?.groups ?? [])
+    .filter((g) => {
+      if (!role?.audience || !g.audiences?.length) return true;
+      if (role.audience === "BOTH") return true;
+      return g.audiences.includes(role.audience);
+    })
+    .map((g) => ({
+      ...g,
+      modules: (g.modules || []).filter((m) => editableModules.includes(m)),
+    }))
+    .filter((g) => g.modules.length > 0);
+
   const chartHint = meta?.chartRoles?.find((r) => r.code === role?.code);
 
   const columns = useMemo(
@@ -278,23 +354,38 @@ export default function OrgRoleEdit() {
         dataIndex: "module",
         key: "module",
         fixed: "left",
-        width: 200,
+        width: 220,
         render: (m) => (
-          <Text strong style={{ fontSize: 13 }}>
-            {moduleLabels[m] || m}
-          </Text>
+          <div>
+            <Text strong style={{ fontSize: 13 }}>
+              {moduleMeta[m]?.label || m}
+            </Text>
+            {moduleMeta[m]?.hint ? (
+              <Text
+                type="secondary"
+                style={{ display: "block", fontSize: 11, marginTop: 2 }}
+              >
+                {moduleMeta[m].hint}
+              </Text>
+            ) : null}
+          </div>
         ),
       },
-      ...MODULE_ACTIONS.filter((a) => a !== "delete").map((action) => ({
-        title:
-          action === "create"
-            ? "Add"
-            : action.charAt(0).toUpperCase() + action.slice(1),
+      ...ALL_EDIT_ACTIONS.map((action) => ({
+        title: ACTION_LABEL[action],
         key: action,
         width: 88,
         align: "center",
         render: (_, row) => {
           const field = ACTION_FIELD[action];
+          const allowed = actionsFor(row.module).includes(action);
+          if (!allowed) {
+            return (
+              <Tooltip title="Not used by this module’s API">
+                <Checkbox disabled checked={false} />
+              </Tooltip>
+            );
+          }
           return (
             <Checkbox
               checked={Boolean(grants[row.module]?.[field])}
@@ -304,28 +395,13 @@ export default function OrgRoleEdit() {
         },
       })),
       {
-        title: (
-          <Tooltip title="Deletes are System Admin only (org chart rule)">
-            <span>Delete</span>
-          </Tooltip>
-        ),
-        key: "delete",
-        width: 88,
-        align: "center",
-        render: () => (
-          <Tooltip title="System Admin only — cannot grant via org role">
-            <Checkbox checked={false} disabled />
-          </Tooltip>
-        ),
-      },
-      {
         title: "Quick",
         key: "row",
         width: 88,
         align: "center",
         render: (_, row) => (
           <Space size={0}>
-            <Tooltip title="Allow all on this row">
+            <Tooltip title="Allow all available actions">
               <Button
                 type="text"
                 size="small"
@@ -346,7 +422,7 @@ export default function OrgRoleEdit() {
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [grants, moduleLabels],
+    [grants, moduleMeta],
   );
 
   if (isLoading) {
@@ -378,7 +454,7 @@ export default function OrgRoleEdit() {
       <PageShell
         title={role.name}
         subtitle={`${role.code}${role.isSystem ? " · Built-in" : ""} · ${grantedCount} module${grantedCount === 1 ? "" : "s"} on`}
-        roleTag={role.audience === "TECHNICIAN" ? "Field" : "Office"}
+        roleTag={isFieldRole ? "Field" : "Office"}
         backPath="/super-admin/roles"
         extra={
           <Space wrap>
@@ -406,6 +482,7 @@ export default function OrgRoleEdit() {
             <Button
               type="primary"
               loading={saving}
+              disabled={!metaReady || metaLoading}
               style={{ background: BRAND, borderColor: BRAND }}
               onClick={handleSave}
             >
@@ -421,7 +498,13 @@ export default function OrgRoleEdit() {
             style={{ marginBottom: 16, borderRadius: 10 }}
             message="You have unsaved changes"
             action={
-              <Button size="small" type="primary" onClick={handleSave} loading={saving}>
+              <Button
+                size="small"
+                type="primary"
+                onClick={handleSave}
+                loading={saving}
+                disabled={!metaReady || metaLoading}
+              >
                 Save now
               </Button>
             }
@@ -431,9 +514,123 @@ export default function OrgRoleEdit() {
             type="info"
             showIcon
             style={{ marginBottom: 16, borderRadius: 10 }}
-            message="Tick what this job can do. Delete stays System Admin only."
+            message="Only actions this module uses are editable. Deletes stay System Admin only."
+            description={
+              isFieldRole
+                ? "Field roles only list modules technicians can hold. Grey checkboxes mean that action is not used by the API."
+                : meta?.deletePolicy || undefined
+            }
           />
         )}
+
+        {!metaReady && !metaLoading ? (
+          <Alert
+            type="error"
+            showIcon
+            style={{ marginBottom: 16, borderRadius: 10 }}
+            message="Permission catalog unavailable"
+            description="Reload the page. Saving is disabled until module metadata loads."
+          />
+        ) : null}
+
+        {metaLoading && !metaReady ? (
+          <Alert
+            type="info"
+            showIcon
+            style={{ marginBottom: 16, borderRadius: 10 }}
+            message="Loading permission catalog…"
+            description="Save is disabled until modules and actions are ready."
+          />
+        ) : null}
+
+        {crossModuleWarnings.length > 0 ? (
+          <Alert
+            type="warning"
+            showIcon
+            style={{ marginBottom: 16, borderRadius: 10 }}
+            message="Cross-module gaps — some features will 403 or stay hidden"
+            description={
+              <ul style={{ margin: "8px 0 0", paddingLeft: 18 }}>
+                {crossModuleWarnings.map((w) => (
+                  <li key={w.id} style={{ marginBottom: 6 }}>
+                    <Text strong>{w.feature}</Text>
+                    {" — missing "}
+                    {w.missing.join(", ")}
+                    <br />
+                    <Text type="secondary" style={{ fontSize: 12 }}>
+                      {w.hint}
+                    </Text>
+                  </li>
+                ))}
+              </ul>
+            }
+          />
+        ) : null}
+
+        {crossModuleRules.length > 0 ? (
+          <Collapse
+            ghost
+            style={{ marginBottom: 16 }}
+            items={[
+              {
+                key: "cross-module",
+                label: "Cross-module requirements (reference)",
+                children: (
+                  <div>
+                    {apiCrossModuleRules.length > 0 ? (
+                      <>
+                        <Text type="secondary" style={{ display: "block", marginBottom: 8 }}>
+                          API / form flows — grant both sides or the action fails:
+                        </Text>
+                        <List
+                          size="small"
+                          dataSource={apiCrossModuleRules}
+                          renderItem={(rule) => (
+                            <List.Item style={{ paddingLeft: 0, paddingRight: 0 }}>
+                              <div>
+                                <Text strong>{rule.feature}</Text>
+                                <br />
+                                <Text style={{ fontSize: 13 }}>
+                                  {formatCrossModuleRule(rule)}
+                                </Text>
+                                <br />
+                                <Text type="secondary" style={{ fontSize: 12 }}>
+                                  {rule.hint}
+                                </Text>
+                              </div>
+                            </List.Item>
+                          )}
+                        />
+                      </>
+                    ) : null}
+                    {navCrossModuleRules.length > 0 ? (
+                      <>
+                        <Text type="secondary" style={{ display: "block", margin: "12px 0 8px" }}>
+                          Navigation only:
+                        </Text>
+                        <List
+                          size="small"
+                          dataSource={navCrossModuleRules}
+                          renderItem={(rule) => (
+                            <List.Item style={{ paddingLeft: 0, paddingRight: 0 }}>
+                              <div>
+                                <Text strong>{rule.feature}</Text>
+                                <br />
+                                <Text type="secondary" style={{ fontSize: 12 }}>
+                                  {rule.hint}
+                                </Text>
+                              </div>
+                            </List.Item>
+                          )}
+                        />
+                      </>
+                    ) : null}
+                  </div>
+                ),
+              },
+            ]}
+          />
+        ) : null}
 
         <Card style={{ borderRadius: 12, marginBottom: 16 }}>
           <Form form={form} layout="vertical">
@@ -493,64 +690,65 @@ export default function OrgRoleEdit() {
           </Space>
         </Flex>
 
-        {(groups.length ? groups : [{ key: "all", label: "Modules", modules: allModules }]).map(
-          (group) => {
-            const q = moduleQuery.trim().toLowerCase();
-            const rows = (group.modules || [])
-              .filter((module) => {
-                if (!q) return true;
-                const label = (moduleLabels[module] || module).toLowerCase();
-                return label.includes(q) || module.toLowerCase().includes(q);
-              })
-              .map((module) => ({
-                key: module,
-                module,
-              }));
-            if (!rows.length) return null;
-            return (
-              <Card
-                key={group.key}
-                title={group.label}
-                style={{ borderRadius: 12, marginBottom: 16 }}
-                styles={{ body: { padding: 0 } }}
-                extra={
-                  <Space size={4}>
-                    <Button
-                      type="link"
-                      size="small"
-                      onClick={() => setGroupAll(group.modules || [], true)}
-                    >
-                      Allow all
-                    </Button>
-                    <Button
-                      type="link"
-                      size="small"
-                      onClick={() => setGroupAll(group.modules || [], false)}
-                    >
-                      Clear
-                    </Button>
-                  </Space>
-                }
-              >
-                {group.hint ? (
-                  <Text
-                    type="secondary"
-                    style={{ display: "block", margin: "12px 16px 8px", fontSize: 12 }}
+        {(groups.length
+          ? groups
+          : [{ key: "all", label: "Modules", modules: editableModules }]
+        ).map((group) => {
+          const q = moduleQuery.trim().toLowerCase();
+          const rows = (group.modules || [])
+            .filter((module) => {
+              if (!q) return true;
+              const label = (moduleMeta[module]?.label || module).toLowerCase();
+              return label.includes(q) || module.toLowerCase().includes(q);
+            })
+            .map((module) => ({
+              key: module,
+              module,
+            }));
+          if (!rows.length) return null;
+          return (
+            <Card
+              key={group.key}
+              title={group.label}
+              style={{ borderRadius: 12, marginBottom: 16 }}
+              styles={{ body: { padding: 0 } }}
+              extra={
+                <Space size={4}>
+                  <Button
+                    type="link"
+                    size="small"
+                    onClick={() => setGroupAll(group.modules || [], true)}
                   >
-                    {group.hint}
-                  </Text>
-                ) : null}
-                <Table
-                  size="small"
-                  pagination={false}
-                  columns={columns}
-                  dataSource={rows}
-                  scroll={{ x: 720 }}
-                />
-              </Card>
-            );
-          },
-        )}
+                    Allow all
+                  </Button>
+                  <Button
+                    type="link"
+                    size="small"
+                    onClick={() => setGroupAll(group.modules || [], false)}
+                  >
+                    Clear
+                  </Button>
+                </Space>
+              }
+            >
+              {group.hint ? (
+                <Text
+                  type="secondary"
+                  style={{ display: "block", margin: "12px 16px 8px", fontSize: 12 }}
+                >
+                  {group.hint}
+                </Text>
+              ) : null}
+              <Table
+                size="small"
+                pagination={false}
+                columns={columns}
+                dataSource={rows}
+                scroll={{ x: 720 }}
+              />
+            </Card>
+          );
+        })}
       </PageShell>
     </AppLayout>
   );

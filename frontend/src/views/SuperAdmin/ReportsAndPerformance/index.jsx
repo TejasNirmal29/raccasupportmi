@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import dayjs from "dayjs";
 import {
   Row,
@@ -32,6 +32,7 @@ import {
   ShopOutlined,
   RiseOutlined,
   BarChartOutlined,
+  FileProtectOutlined,
 } from "@ant-design/icons";
 import {
   BarChart,
@@ -138,6 +139,17 @@ function compute10thDate(preset) {
   return base.date(10).format("YYYY-MM-DD");
 }
 
+function buildReportParams({ branchQueryParam, preset, from, to }) {
+  const branch =
+    branchQueryParam && branchQueryParam !== "all"
+      ? { branchId: branchQueryParam }
+      : branchQueryParam === "all"
+        ? { branchId: "all" }
+        : {};
+  if (from && to) return { ...branch, from, to };
+  return { ...branch, preset: preset || "this_month" };
+}
+
 const topTechCols = [
   {
     title: "#",
@@ -195,28 +207,15 @@ const topCustCols = [
     ),
   },
   {
-    title: "Total",
-    dataIndex: ["tickets", "total"],
-    width: 60,
+    title: "Tickets",
+    dataIndex: "totalTickets",
+    width: 80,
     align: "center",
     render: (v) => (
       <Text strong style={{ color: C.brand }}>
-        {v}
+        {v ?? 0}
       </Text>
     ),
-  },
-  {
-    title: "Done",
-    dataIndex: ["tickets", "done"],
-    width: 60,
-    align: "center",
-    render: (v) => <Tag color="green">{v}</Tag>,
-  },
-  {
-    title: "Rate",
-    dataIndex: ["tickets", "completionRate"],
-    width: 110,
-    render: (v) => <CompletionBar rate={v} />,
   },
 ];
 
@@ -554,14 +553,10 @@ const recentTicketCols = [
 function CockpitPanel({ preset, from, to }) {
   const { branchQueryParam, membershipError } = useBranch();
 
-  const params = useMemo(() => {
-    const base =
-      !branchQueryParam || branchQueryParam === "all"
-        ? {}
-        : { branchId: branchQueryParam };
-    if (from && to) return { ...base, from, to };
-    return { ...base, preset: preset || "this_month" };
-  }, [branchQueryParam, preset, from, to]);
+  const params = useMemo(
+    () => buildReportParams({ branchQueryParam, preset, from, to }),
+    [branchQueryParam, preset, from, to],
+  );
 
   const { data: res, isLoading, isFetching } = useGetPerformanceCockpitQuery(
     params,
@@ -608,6 +603,12 @@ function CockpitPanel({ preset, from, to }) {
         value: cockpit.inventoryMovementsCount ?? 0,
         color: C.sky,
         icon: <SyncOutlined />,
+      },
+      {
+        label: "Warranties",
+        value: cockpit.warranties?.total ?? 0,
+        color: "#0891b2",
+        icon: <FileProtectOutlined />,
       },
       {
         label: "Expenses",
@@ -664,10 +665,7 @@ function CockpitPanel({ preset, from, to }) {
 function OverviewPanel({ preset, from, to }) {
   const { branchQueryParam, membershipError } = useBranch();
   const params = useMemo(
-    () => ({
-      ...(from && to ? { from, to } : { preset }),
-      branchId: branchQueryParam,
-    }),
+    () => buildReportParams({ branchQueryParam, preset, from, to }),
     [from, to, preset, branchQueryParam],
   );
   const { data: res, isLoading } = useGetOverviewQuery(params, {
@@ -948,7 +946,7 @@ function OverviewPanel({ preset, from, to }) {
             <Table
               dataSource={topCust}
               columns={topCustCols}
-              rowKey="customerId"
+              rowKey="id"
               size="small"
               pagination={false}
               scroll={{ x: 360, y: 280 }}
@@ -1175,25 +1173,29 @@ function TechReportPanel({ preset, from, to }) {
   const { branchQueryParam, membershipError } = useBranch();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20);
   const [drillId, setDrillId] = useState(null);
   const [showDay10, setShowDay10] = useState(false);
 
   const params = useMemo(
     () => ({
-      ...(from && to ? { from, to } : { preset }),
-      branchId: branchQueryParam,
+      ...buildReportParams({ branchQueryParam, preset, from, to }),
       ...(search && { search }),
       page,
-      limit: 20,
+      limit,
       ...(drillId && { technicianId: drillId }),
       ...(showDay10 && { date: compute10thDate(preset) }),
     }),
-    [preset, from, to, search, page, drillId, showDay10, branchQueryParam],
+    [preset, from, to, search, page, limit, drillId, showDay10, branchQueryParam],
   );
   const { data: res, isLoading, isFetching } = useGetTechReportQuery(params, {
     skip: branchQueryParam === undefined || membershipError,
   });
   const result = res?.data;
+
+  useEffect(() => {
+    setPage(1);
+  }, [branchQueryParam, preset, from, to]);
 
   return (
     <Space direction="vertical" size={16} style={{ width: "100%" }}>
@@ -1262,7 +1264,10 @@ function TechReportPanel({ preset, from, to }) {
                   scroll={{ x: 900 }}
                   bordered
                   meta={result.summary?.meta}
-                  onChange={(pagination) => setPage(pagination.current ?? 1)}
+                  onChange={(p, l) => {
+                    setPage(p);
+                    setLimit(l);
+                  }}
                   onRow={(r) => ({
                     onClick: () => setDrillId(r.technicianId),
                     style: { cursor: "pointer" },
@@ -1301,6 +1306,26 @@ function TechReportPanel({ preset, from, to }) {
                   rowKey="technicianId"
                   loading={isFetching}
                   scroll={{ x: 650 }}
+                  pagination={{ pageSize: 20 }}
+                />
+              ),
+            },
+            {
+              key: "sites",
+              label: (
+                <Space>
+                  <ShopOutlined />
+                  Site Overview
+                </Space>
+              ),
+              children: (
+                <DataTable
+                  dataSource={result.siteOverview?.sites ?? []}
+                  columns={customerListCols(() => {}).slice(0, -1)}
+                  rowKey="customerId"
+                  loading={isFetching}
+                  scroll={{ x: 700 }}
+                  bordered
                   pagination={{ pageSize: 20 }}
                 />
               ),
@@ -1418,18 +1443,18 @@ function CustomerReportPanel({ preset, from, to }) {
   const { branchQueryParam, membershipError } = useBranch();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20);
   const [drillId, setDrillId] = useState(null);
 
   const params = useMemo(
     () => ({
-      ...(from && to ? { from, to } : { preset }),
-      branchId: branchQueryParam,
+      ...buildReportParams({ branchQueryParam, preset, from, to }),
       ...(search && { search }),
       page,
-      limit: 20,
+      limit,
       ...(drillId && { customerId: drillId }),
     }),
-    [preset, from, to, search, page, drillId, branchQueryParam],
+    [preset, from, to, search, page, limit, drillId, branchQueryParam],
   );
   const {
     data: res,
@@ -1439,6 +1464,10 @@ function CustomerReportPanel({ preset, from, to }) {
     skip: branchQueryParam === undefined || membershipError,
   });
   const result = res?.data;
+
+  useEffect(() => {
+    setPage(1);
+  }, [branchQueryParam, preset, from, to]);
 
   return (
     <Space direction="vertical" size={16} style={{ width: "100%" }}>
@@ -1532,7 +1561,10 @@ function CustomerReportPanel({ preset, from, to }) {
             scroll={{ x: 900 }}
             bordered
             meta={result.meta}
-            onChange={(pagination) => setPage(pagination.current ?? 1)}
+            onChange={(p, l) => {
+              setPage(p);
+              setLimit(l);
+            }}
             onRow={(r) => ({
               onClick: () => setDrillId(r.customerId),
               style: { cursor: "pointer" },
@@ -1547,12 +1579,17 @@ function CustomerReportPanel({ preset, from, to }) {
 }
 
 export default function SuperAdminReports() {
+  const { branchQueryParam } = useBranch();
   const [preset, setPreset] = useState("this_month");
   const [activeTab, setActiveTab] = useState("cockpit");
   const [dateRange, setDateRange] = useState(null);
 
   const from = dateRange?.[0]?.startOf("day").toISOString();
   const to = dateRange?.[1]?.endOf("day").toISOString();
+  const exportFilters = useMemo(
+    () => buildReportParams({ branchQueryParam, preset, from, to }),
+    [branchQueryParam, preset, from, to],
+  );
   const hasDateFilters = Boolean(dateRange) || preset !== "this_month";
 
   const handleResetDateFilters = () => {
@@ -1610,21 +1647,27 @@ export default function SuperAdminReports() {
         subtitle="Branch + company overview: tickets, quotes, POs, inventory, warranty, expenses, attendance, leave"
         backPath="/super-admin/home"
         extra={
-          <PageActionBar>
-            <ReportsExportButton
-              reportType={
-                activeTab === "overview"
-                  ? "overview"
-                  : activeTab === "technicians"
-                    ? "leaderboard"
-                    : "site-overview"
-              }
-              filters={{ preset, from, to }}
-              buttonLabel={
-                activeTab === "overview" ? "Export All Report" : undefined
-              }
-            />
-          </PageActionBar>
+          activeTab !== "cockpit" ? (
+            <PageActionBar>
+              <ReportsExportButton
+                reportType={
+                  activeTab === "overview"
+                    ? "overview"
+                    : activeTab === "technicians"
+                      ? "leaderboard"
+                      : "site-overview"
+                }
+                filters={exportFilters}
+                buttonLabel={
+                  activeTab === "overview"
+                    ? "Export All Report"
+                    : activeTab === "customers"
+                      ? "Export Customer Report"
+                      : undefined
+                }
+              />
+            </PageActionBar>
+          ) : null
         }
       >
         <FilterBar
