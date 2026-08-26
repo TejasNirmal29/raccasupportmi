@@ -528,6 +528,16 @@ export const NAV_CONFIG = {
         group: NAV_GROUP.BRANCH,
       },
       {
+        key: "delivery-challans",
+        label: "Delivery Challan",
+        icon: <FileTextOutlined />,
+        path: "/technician/delivery-challans",
+        color: "#c2410c",
+        module: MODULE.DELIVERY_CHALLANS,
+        moduleAction: "view",
+        group: NAV_GROUP.BRANCH,
+      },
+      {
         key: "expenses",
         label: "Expenses",
         icon: <ShopOutlined />,

@@ -15,8 +15,6 @@ import {
 import {
   PlusOutlined,
   DeleteOutlined,
-  ArrowUpOutlined,
-  ArrowDownOutlined,
 } from "@ant-design/icons";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import dayjs from "dayjs";
@@ -38,6 +36,7 @@ import {
 import { useGetQuotationSettingsQuery } from "@redux/api/quotationApi";
 import VendorSelect from "../../PurchaseOrders/VendorSelect";
 import ProductLinePicker from "@components/ProductLinePicker";
+import LineReorderButtons from "@components/LineReorderButtons";
 import { applyProductToEnquiryLine, SKU_HSN_LINE_MAX, lineSkuHsnBlank } from "@views/SuperAdmin/Inventory/productUtils";
 import {
   EMPTY_ENQUIRY_LINE,
@@ -456,7 +455,7 @@ export default function PurchaseEnquiryCreateEdit() {
                             />
                           </Form.Item>
                         </Col>
-                        <Col xs={20} sm={18} md={6}>
+                        <Col xs={24} sm={18} md={6}>
                           <Form.Item
                             name={[field.name, "notes"]}
                             label={index === 0 ? "Notes" : undefined}
@@ -466,7 +465,7 @@ export default function PurchaseEnquiryCreateEdit() {
                           </Form.Item>
                         </Col>
                         <Col
-                          xs={4}
+                          xs={24}
                           sm={6}
                           md={2}
                           style={{
@@ -476,31 +475,24 @@ export default function PurchaseEnquiryCreateEdit() {
                             paddingTop: index === 0 ? 30 : 4,
                           }}
                         >
-                          {fields.length > 1 ? (
-                            <Space size={0}>
+                          <Space size={0}>
+                            <LineReorderButtons
+                              canMoveUp={index > 0}
+                              canMoveDown={index < fields.length - 1}
+                              onMoveUp={() => move(index, index - 1)}
+                              onMoveDown={() => move(index, index + 1)}
+                            />
+                            {fields.length > 1 ? (
                               <Button
                                 type="text"
-                                icon={<ArrowUpOutlined />}
-                                disabled={index === 0}
-                                aria-label="Move line up"
-                                onClick={() => move(index, index - 1)}
-                              />
-                              <Button
-                                type="text"
-                                icon={<ArrowDownOutlined />}
-                                disabled={index === fields.length - 1}
-                                aria-label="Move line down"
-                                onClick={() => move(index, index + 1)}
-                              />
-                              <Button
-                                type="text"
+                                htmlType="button"
                                 danger
                                 icon={<DeleteOutlined />}
                                 aria-label="Remove line"
                                 onClick={() => remove(field.name)}
                               />
-                            </Space>
-                          ) : null}
+                            ) : null}
+                          </Space>
                         </Col>
                       </Row>
                     </div>

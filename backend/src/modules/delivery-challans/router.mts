@@ -24,7 +24,7 @@ import {
 
 const router = Router();
 router.use(authMiddleware);
-router.use(requireRole("SUPER_ADMIN"));
+router.use(requireRole("SUPER_ADMIN", "TECHNICIAN"));
 
 router.get(
   "/",
@@ -48,6 +48,7 @@ router.get(
 
 router.patch(
   "/settings",
+  requireRole("SUPER_ADMIN"),
   requireModulePermission(AppModule.DELIVERY_CHALLANS, "edit"),
   validate(UpdateDeliveryChallanSettingsDto),
   asyncHandler(controller.updateSettings),
@@ -61,6 +62,7 @@ router.get(
 
 router.post(
   "/settings/letterhead",
+  requireRole("SUPER_ADMIN"),
   requireModulePermission(AppModule.DELIVERY_CHALLANS, "edit"),
   settingsImageUploadMiddleware("letterhead"),
   asyncHandler(controller.uploadSettingsLetterhead),
@@ -68,12 +70,14 @@ router.post(
 
 router.delete(
   "/settings/letterhead",
+  requireRole("SUPER_ADMIN"),
   requireModulePermission(AppModule.DELIVERY_CHALLANS, "edit"),
   asyncHandler(controller.removeSettingsLetterhead),
 );
 
 router.post(
   "/settings/signatory",
+  requireRole("SUPER_ADMIN"),
   requireModulePermission(AppModule.DELIVERY_CHALLANS, "edit"),
   settingsImageUploadMiddleware("signatory"),
   asyncHandler(controller.uploadSettingsSignatory),
@@ -81,6 +85,7 @@ router.post(
 
 router.delete(
   "/settings/signatory",
+  requireRole("SUPER_ADMIN"),
   requireModulePermission(AppModule.DELIVERY_CHALLANS, "edit"),
   asyncHandler(controller.removeSettingsSignatory),
 );

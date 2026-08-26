@@ -32,6 +32,7 @@ import roleRoutes from "./SuperAdmin/role";
 import purchaseEnquiryRoutes from "./SuperAdmin/purchaseEnquiry";
 import customerPoRoutes from "./SuperAdmin/customerPo";
 import deliveryChallanRoutes from "./SuperAdmin/deliveryChallan";
+import technicianDeliveryChallanRoutes from "./Technician/deliveryChallan";
 import leaveRoutes from "./SuperAdmin/leave";
 import technicianLeaveRoutes from "./Technician/leave";
 import technicianAttendanceRoutes from "./Technician/attendance";
@@ -75,6 +76,7 @@ const routes = [
   ...purchaseEnquiryRoutes,
   ...customerPoRoutes,
   ...deliveryChallanRoutes,
+  ...technicianDeliveryChallanRoutes,
   ...leaveRoutes,
   ...technicianLeaveRoutes,
   ...technicianAttendanceRoutes,

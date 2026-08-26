@@ -23,6 +23,7 @@ export const TECH_ALLOWED_MODULES: ReadonlySet<AppModule> = new Set([
   AppModule.ATTENDANCE,
   AppModule.CUSTOMERS,
   AppModule.INVENTORY,
+  AppModule.DELIVERY_CHALLANS,
 ]);
 
 /**
@@ -203,8 +204,12 @@ export const MODULE_GROUPS: {
       AppModule.PURCHASE_ORDERS,
       AppModule.DELIVERY_CHALLANS,
     ],
-    hint: "Sales = Quotes + Customer PO + Delivery Challans. Procurement = Vendor enquiry + Vendor POs.",
-    audiences: [OrgRoleAudience.ADMIN, OrgRoleAudience.BOTH],
+    hint: "Sales = Quotes + Customer PO + Delivery Challans. Procurement = Vendor enquiry + Vendor POs. Technicians can be granted Delivery Challans.",
+    audiences: [
+      OrgRoleAudience.ADMIN,
+      OrgRoleAudience.TECHNICIAN,
+      OrgRoleAudience.BOTH,
+    ],
   },
   {
     key: "logistics",
@@ -318,6 +323,7 @@ const TECH_LEADERSHIP: Partial<Record<AppModule, ModuleGrant>> = {
   [AppModule.EXPENSES]: grant(["view", "create", "edit"]),
   [AppModule.CUSTOMERS]: grant(["view", "create", "edit"]),
   [AppModule.INVENTORY]: grant(["view", "create", "edit"]),
+  [AppModule.DELIVERY_CHALLANS]: grant(["view", "create", "edit", "approve"]),
   [AppModule.PERFORMANCE]: grant(["view"]),
   ...TECH_CORE,
 };
@@ -401,9 +407,10 @@ export const CHART_ROLE_GRANTS: Record<
     [AppModule.EXPENSES]: grant(["view", "create", "edit"]),
     ...TECH_CORE,
   },
-  /** Sales (Field): Quotes + Expenses + Reminders */
+  /** Sales (Field): Quotes + Delivery Challans + Expenses + Reminders */
   TECH_SALES: {
     [AppModule.QUOTATIONS]: grant(["view", "create", "edit"]),
+    [AppModule.DELIVERY_CHALLANS]: grant(["view", "create", "edit", "approve"]),
     [AppModule.EXPENSES]: grant(["view", "create", "edit"]),
     [AppModule.CUSTOMERS]: grant(["view"]),
     ...TECH_CORE,
@@ -411,6 +418,7 @@ export const CHART_ROLE_GRANTS: Record<
   /** Legacy alias of TECH_SALES */
   TECH_QUOTES: {
     [AppModule.QUOTATIONS]: grant(["view", "create", "edit"]),
+    [AppModule.DELIVERY_CHALLANS]: grant(["view", "create", "edit"]),
     [AppModule.TICKETS]: grant(["view", "create", "edit"]),
     [AppModule.EXPENSES]: grant(["view", "create", "edit"]),
     [AppModule.CUSTOMERS]: grant(["view"]),
@@ -422,9 +430,10 @@ export const CHART_ROLE_GRANTS: Record<
     [AppModule.TICKETS]: grant(["view", "create", "edit"]),
     ...TECH_CORE,
   },
-  /** Logistics (Field): Inventory + Expenses (branch/company via membership) */
+  /** Logistics (Field): Inventory + Delivery Challans + Expenses */
   TECH_LOGISTICS: {
     [AppModule.INVENTORY]: grant(["view", "create", "edit"]),
+    [AppModule.DELIVERY_CHALLANS]: grant(["view", "create", "edit", "approve"]),
     [AppModule.EXPENSES]: grant(["view", "create", "edit"]),
     [AppModule.TICKETS]: grant(["view", "create", "edit"]),
     ...TECH_CORE,
@@ -472,7 +481,7 @@ export const CHART_ORG_ROLES: {
     isSystem: true,
     audience: OrgRoleAudience.ADMIN,
     description:
-      "Admin · Quotes + Customer PO upload, Expenses, Reminders",
+      "Admin · Quotes + Customer PO + Delivery Challans, Expenses, Reminders",
   },
   {
     code: "PROCUREMENT",
@@ -487,7 +496,7 @@ export const CHART_ORG_ROLES: {
     name: "Logistics",
     isSystem: true,
     audience: OrgRoleAudience.ADMIN,
-    description: "Admin · Inventory, Expenses, Reminders",
+    description: "Admin · Inventory + Delivery Challans, Expenses, Reminders",
   },
   {
     code: "HR_FINANCE",
@@ -547,7 +556,7 @@ export const CHART_ORG_ROLES: {
     name: "Sales (Field)",
     isSystem: true,
     audience: OrgRoleAudience.TECHNICIAN,
-    description: "Tech · Quotes, Expenses, Reminders — self-scoped",
+    description: "Tech · Quotes + Delivery Challans, Expenses, Reminders — self-scoped",
   },
   {
     code: "TECH_QUOTES",
@@ -570,7 +579,7 @@ export const CHART_ORG_ROLES: {
     isSystem: true,
     audience: OrgRoleAudience.TECHNICIAN,
     description:
-      "Tech · Inventory + Expenses — branch/company via membership",
+      "Tech · Inventory + Delivery Challans + Expenses — branch/company via membership",
   },
   {
     code: "TECH_HR_FINANCE",

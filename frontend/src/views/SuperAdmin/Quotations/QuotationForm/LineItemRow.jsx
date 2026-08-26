@@ -12,12 +12,11 @@ import {
 } from "antd";
 import {
   DeleteOutlined,
-  ArrowUpOutlined,
-  ArrowDownOutlined,
   CloseCircleOutlined,
 } from "@ant-design/icons";
 import UomSelect from "@components/UomSelect";
 import ProductSearchSelect from "@components/ProductSearchSelect";
+import LineReorderButtons from "@components/LineReorderButtons";
 import { uomFieldRules, DEFAULT_UOM } from "@constants/uom";
 import {
   computeLinePreview,
@@ -296,27 +295,16 @@ export default function LineItemRow({
               )}
             </div>
             <Space size={0}>
-              {(canMoveUp || canMoveDown) && (
-                <>
-                  <Button
-                    type="text"
-                    icon={<ArrowUpOutlined />}
-                    disabled={!canMoveUp}
-                    onClick={onMoveUp}
-                    aria-label="Move line up"
-                  />
-                  <Button
-                    type="text"
-                    icon={<ArrowDownOutlined />}
-                    disabled={!canMoveDown}
-                    onClick={onMoveDown}
-                    aria-label="Move line down"
-                  />
-                </>
-              )}
+              <LineReorderButtons
+                canMoveUp={canMoveUp}
+                canMoveDown={canMoveDown}
+                onMoveUp={onMoveUp}
+                onMoveDown={onMoveDown}
+              />
               {canRemove && (
                 <Button
                   type="text"
+                  htmlType="button"
                   danger
                   icon={<DeleteOutlined />}
                   onClick={onRemove}

@@ -40,6 +40,7 @@ export default function ProductLinePicker({
       />
       {showClear && productId ? (
         <Button
+          htmlType="button"
           icon={<CloseCircleOutlined />}
           onClick={() => clearProductLink(form, fieldName)}
         >

@@ -16,7 +16,8 @@ import {
   Modal,
 } from "antd";
 import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
-import { useNavigate, useParams } from "react-router-dom";
+import LineReorderButtons from "@components/LineReorderButtons";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import dayjs from "dayjs";
 import { useDebounce } from "use-debounce";
 import AppLayout from "@layouts/index";
@@ -54,6 +55,7 @@ import {
   parseSerialLines,
   toDcDatePayload,
 } from "../deliveryChallanUtils";
+import { deliveryChallanBasePath } from "../deliveryChallanPaths";
 
 const { TextArea } = Input;
 const { Text, Title } = Typography;
@@ -432,6 +434,8 @@ export default function DeliveryChallanCreateEdit() {
   const { id } = useParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const base = deliveryChallanBasePath(pathname);
   const notify = useNotifier();
   const [form] = Form.useForm();
   const {
@@ -591,7 +595,7 @@ export default function DeliveryChallanCreateEdit() {
           dcNo: values.dcNo.trim(),
         }).unwrap();
         notify("success", { message: "DC number updated" });
-        navigate(`/super-admin/delivery-challans/${saved?.data?.id || id}`);
+        navigate(`${base}/${saved?.data?.id || id}`);
       } catch (err) {
         notify("error", {
           message: "Save failed",
@@ -648,7 +652,7 @@ export default function DeliveryChallanCreateEdit() {
       notify("success", {
         message: isEdit ? "Delivery challan updated" : "Delivery challan created",
       });
-      navigate(`/super-admin/delivery-challans/${savedId}`);
+      navigate(`${base}/${savedId}`);
     } catch (err) {
       notify("error", {
         message: "Save failed",
@@ -686,7 +690,7 @@ export default function DeliveryChallanCreateEdit() {
             : "Header, DC number, products, and serials"
         }
         roleTag="Sales"
-        backPath="/super-admin/delivery-challans"
+        backPath={base}
       >
         {membershipError ? (
           <PageEmpty title="No branch assigned" />
@@ -834,20 +838,31 @@ export default function DeliveryChallanCreateEdit() {
 
               <Card title="Line items">
                 <Form.List name="lineItems">
-                  {(fields, { add, remove }) => (
+                  {(fields, { add, remove, move }) => (
                     <Space direction="vertical" style={{ width: "100%" }} size="middle">
-                      {fields.map((field) => (
+                      {fields.map((field, index) => (
                         <Card
                           key={field.key}
                           size="small"
                           extra={
-                            fields.length > 1 && !formLocked ? (
-                              <Button
-                                type="text"
-                                danger
-                                icon={<DeleteOutlined />}
-                                onClick={() => remove(field.name)}
-                              />
+                            !formLocked ? (
+                              <Space size={0}>
+                                <LineReorderButtons
+                                  canMoveUp={index > 0}
+                                  canMoveDown={index < fields.length - 1}
+                                  onMoveUp={() => move(index, index - 1)}
+                                  onMoveDown={() => move(index, index + 1)}
+                                />
+                                {fields.length > 1 ? (
+                                  <Button
+                                    type="text"
+                                    htmlType="button"
+                                    danger
+                                    icon={<DeleteOutlined />}
+                                    onClick={() => remove(field.name)}
+                                  />
+                                ) : null}
+                              </Space>
                             ) : null
                           }
                         >
@@ -993,7 +1008,7 @@ export default function DeliveryChallanCreateEdit() {
                       ? "Save"
                       : "Create draft"}
                 </Button>
-                <Button onClick={() => navigate("/super-admin/delivery-challans")}>
+                <Button onClick={() => navigate(base)}>
                   Back
                 </Button>
               </Space>

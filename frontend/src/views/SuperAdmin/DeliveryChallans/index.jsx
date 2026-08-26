@@ -8,7 +8,7 @@ import {
   ClearOutlined,
   SettingOutlined,
 } from "@ant-design/icons";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useDebounce } from "use-debounce";
 
 import AppLayout from "@layouts/index";
@@ -27,6 +27,7 @@ import {
   formatDcBranchLabel,
   isDcEditable,
 } from "./deliveryChallanUtils";
+import { deliveryChallanBasePath, deliveryChallanHomePath } from "./deliveryChallanPaths";
 import DeliveryChallanExportButtons from "./DeliveryChallanExportButtons";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 
@@ -35,10 +36,14 @@ const { Text } = Typography;
 
 export default function DeliveryChallanList() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const base = deliveryChallanBasePath(pathname);
+  const isTechnicianPortal = pathname.startsWith("/technician");
   const { branchQueryParam, membershipError } = useBranch();
   const { can } = useModulePermission();
   const canCreate = can(MODULE.DELIVERY_CHALLANS, "create");
-  const canViewSettings = can(MODULE.DELIVERY_CHALLANS, "view");
+  const canViewSettings =
+    !isTechnicianPortal && can(MODULE.DELIVERY_CHALLANS, "view");
 
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebounce(search, 400);
@@ -133,7 +138,7 @@ export default function DeliveryChallanList() {
               size="small"
               icon={<EyeOutlined />}
               onClick={() =>
-                navigate(`/super-admin/delivery-challans/${row.id}`)
+                navigate(`${base}/${row.id}`)
               }
             >
               View
@@ -145,7 +150,7 @@ export default function DeliveryChallanList() {
                 size="small"
                 icon={<EditOutlined />}
                 onClick={() =>
-                  navigate(`/super-admin/delivery-challans/${row.id}/edit`)
+                  navigate(`${base}/${row.id}/edit`)
                 }
               >
                 Edit
@@ -162,15 +167,14 @@ export default function DeliveryChallanList() {
       <PageShell
         title="Delivery Challans"
         subtitle="Dispatch goods with serials, remarks, and a printable challan"
-        roleTag="Sales"
-        backPath="/super-admin/home"
+        backPath={deliveryChallanHomePath(pathname)}
         extra={
           <PageActionBar>
             {canViewSettings && (
               <Button
                 icon={<SettingOutlined />}
                 onClick={() =>
-                  navigate("/super-admin/delivery-challans/settings")
+                  navigate(`${base}/settings`)
                 }
               >
                 Settings
@@ -181,7 +185,7 @@ export default function DeliveryChallanList() {
                 type="primary"
                 icon={<PlusOutlined />}
                 style={{ background: BRAND, borderRadius: 8 }}
-                onClick={() => navigate("/super-admin/delivery-challans/new")}
+                onClick={() => navigate(`${base}/new`)}
               >
                 New Delivery Challan
               </Button>
@@ -240,8 +244,7 @@ export default function DeliveryChallanList() {
                   setLimit(l);
                 }}
                 onRow={(record) => ({
-                  onClick: () =>
-                    navigate(`/super-admin/delivery-challans/${record.id}`),
+                  onClick: () => navigate(`${base}/${record.id}`),
                   style: { cursor: "pointer" },
                 })}
               />

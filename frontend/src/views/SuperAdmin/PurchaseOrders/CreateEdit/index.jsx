@@ -14,7 +14,8 @@ import {
   Select,
   Alert,
 } from "antd";
-import { PlusOutlined, DeleteOutlined, ArrowUpOutlined, ArrowDownOutlined } from "@ant-design/icons";
+import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
+import LineReorderButtons from "@components/LineReorderButtons";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import dayjs from "dayjs";
 import AppLayout from "@layouts/index";
@@ -598,35 +599,32 @@ export default function PurchaseOrderCreateEdit() {
                             />
                           </Form.Item>
                         </Col>
-                        <Col xs={24} md={2} style={{ textAlign: "right" }}>
-                          {fields.length > 1 && (
-                            <Space size={0}>
+                        <Col
+                          xs={24}
+                          md={2}
+                          style={{
+                            textAlign: "right",
+                            paddingTop: index === 0 ? 30 : 0,
+                          }}
+                        >
+                          <Space size={0} wrap>
+                            <LineReorderButtons
+                              canMoveUp={index > 0}
+                              canMoveDown={index < fields.length - 1}
+                              onMoveUp={() => move(index, index - 1)}
+                              onMoveDown={() => move(index, index + 1)}
+                            />
+                            {fields.length > 1 && (
                               <Button
                                 type="text"
-                                icon={<ArrowUpOutlined />}
-                                disabled={index === 0}
-                                aria-label="Move line up"
-                                onClick={() => move(index, index - 1)}
-                                style={{ marginTop: index === 0 ? 30 : 0 }}
-                              />
-                              <Button
-                                type="text"
-                                icon={<ArrowDownOutlined />}
-                                disabled={index === fields.length - 1}
-                                aria-label="Move line down"
-                                onClick={() => move(index, index + 1)}
-                                style={{ marginTop: index === 0 ? 30 : 0 }}
-                              />
-                              <Button
-                                type="text"
+                                htmlType="button"
                                 danger
                                 icon={<DeleteOutlined />}
                                 aria-label="Remove line item"
                                 onClick={() => remove(field.name)}
-                                style={{ marginTop: index === 0 ? 30 : 0 }}
                               />
-                            </Space>
-                          )}
+                            )}
+                          </Space>
                         </Col>
                       </Row>
                       <Row gutter={[12, 8]} align="top">

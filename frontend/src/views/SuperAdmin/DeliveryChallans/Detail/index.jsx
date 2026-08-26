@@ -16,7 +16,7 @@ import {
   StopOutlined,
   NumberOutlined,
 } from "@ant-design/icons";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import { useNotifier } from "@components/NotificationProvider";
@@ -40,6 +40,7 @@ import {
   isDcEditable,
   isDcNoEditable,
 } from "../deliveryChallanUtils";
+import { deliveryChallanBasePath } from "../deliveryChallanPaths";
 import DeliveryChallanExportButtons from "../DeliveryChallanExportButtons";
 
 const { Text, Paragraph } = Typography;
@@ -48,6 +49,8 @@ const BRAND = "#701a40";
 export default function DeliveryChallanDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const base = deliveryChallanBasePath(pathname);
   const notify = useNotifier();
   const { can } = useModulePermission();
   const { data: response, isLoading, isError } = useGetDeliveryChallanByIdQuery(
@@ -134,7 +137,7 @@ export default function DeliveryChallanDetail() {
         try {
           await deleteDc(id).unwrap();
           notify("success", { message: "Delivery challan deleted" });
-          navigate("/super-admin/delivery-challans");
+          navigate(base);
         } catch (err) {
           notify("error", {
             message: "Delete failed",
@@ -209,7 +212,7 @@ export default function DeliveryChallanDetail() {
         title={formatDcDisplay(dc.branch, dc.dcNo)}
         subtitle={dc.customer?.companyName}
         roleTag="Sales"
-        backPath="/super-admin/delivery-challans"
+        backPath={base}
         extra={
           <PageActionBar>
             <DeliveryChallanExportButtons
@@ -222,7 +225,7 @@ export default function DeliveryChallanDetail() {
               <Button
                 icon={<EditOutlined />}
                 onClick={() =>
-                  navigate(`/super-admin/delivery-challans/${dc.id}/edit`)
+                  navigate(`${base}/${dc.id}/edit`)
                 }
               >
                 Edit

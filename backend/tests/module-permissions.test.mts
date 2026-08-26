@@ -151,6 +151,18 @@ describe("CHART_ROLE_GRANTS matrix (org chart)", () => {
     assert.ok(TECH_ALLOWED_MODULES.has(AppModule.INVENTORY));
   });
 
+  it("TECH_LOGISTICS / TECH_SALES can hold delivery challans", () => {
+    assert.equal(
+      CHART_ROLE_GRANTS.TECH_LOGISTICS[AppModule.DELIVERY_CHALLANS]?.canEdit,
+      true,
+    );
+    assert.equal(
+      CHART_ROLE_GRANTS.TECH_SALES[AppModule.DELIVERY_CHALLANS]?.canCreate,
+      true,
+    );
+    assert.ok(TECH_ALLOWED_MODULES.has(AppModule.DELIVERY_CHALLANS));
+  });
+
   it("TECH_SERVICE / TECH_SALES mirror department defaults", () => {
     assert.equal(
       CHART_ROLE_GRANTS.TECH_SERVICE[AppModule.WARRANTY]?.canEdit,
