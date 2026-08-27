@@ -16,6 +16,10 @@ import {
   stopQuotationExpireScheduler,
 } from "@/utils/quotation.scheduler.mts";
 import {
+  startQuotationReminderScheduler,
+  stopQuotationReminderScheduler,
+} from "@/utils/quotation-reminder.scheduler.mts";
+import {
   startAttendanceAutoClockOutScheduler,
   stopAttendanceAutoClockOutScheduler,
 } from "@/utils/attendance.scheduler.mts";
@@ -152,6 +156,8 @@ const server = app.listen(PORT, () => {
     console.log("[scheduler] Escalation scheduler started.");
     startQuotationExpireScheduler();
     console.log("[scheduler] Quotation expire scheduler started.");
+    startQuotationReminderScheduler();
+    console.log("[scheduler] Quotation reminder scheduler started.");
     startAttendanceAutoClockOutScheduler();
     console.log("[scheduler] Attendance auto clock-out started.");
   } catch (err) {
@@ -204,6 +210,7 @@ async function handleGracefulShutdown(signal: string): Promise<void> {
     // Step 1 — Stop background jobs. No new escalation tasks can be queued.
     stopEscalationScheduler();
     stopQuotationExpireScheduler();
+    stopQuotationReminderScheduler();
     stopAttendanceAutoClockOutScheduler();
     console.log("[system] Scheduler stopped.");
 

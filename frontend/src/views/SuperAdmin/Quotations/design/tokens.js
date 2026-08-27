@@ -30,7 +30,7 @@ export const CARD_STYLE = {
 
 export const STATUS_CONFIG = {
   DRAFT: { color: "#6b7280", bg: "#f3f4f6", label: "Draft" },
-  SENT: { color: "#2563eb", bg: "#dbeafe", label: "Sent" },
+  SENT: { color: "#15803d", bg: "#dcfce7", label: "Completed" },
   ACCEPTED: { color: "#15803d", bg: "#dcfce7", label: "Approved" },
   REJECTED: { color: "#dc2626", bg: "#fee2e2", label: "Rejected" },
   EXPIRED: { color: "#d97706", bg: "#fef3c7", label: "Expired" },

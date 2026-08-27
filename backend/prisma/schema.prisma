@@ -410,6 +410,8 @@ enum NotificationType {
   EXPENSE_APPROVED
   EXPENSE_REJECTED
   EXPENSE_RESUBMITTED
+  QUOTATION_FOLLOW_UP
+  QUOTATION_VALIDITY_ENDING
 }
 
 // Who performed an action — used in audit logs, status history, and ticket close tracking

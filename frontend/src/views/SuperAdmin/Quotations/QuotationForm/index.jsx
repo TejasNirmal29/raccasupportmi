@@ -31,7 +31,7 @@ import PageShell from "@layouts/PageShell";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import Constant from "@constants";
-import { storedUomOrNull, DEFAULT_UOM } from "@constants/uom";
+import { storedUomOrNull, DEFAULT_UOM, normalizeUom } from "@constants/uom";
 import useQuotationPermissions from "@hooks/useQuotationPermissions";
 import useQuotationBasePath from "@hooks/useQuotationBasePath";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
@@ -56,6 +56,7 @@ import {
   buildFromSignOffDefaults,
   isQuotationEditable,
   hasPendingQuotationApproval,
+  formatQuotationStatusLabel,
 } from "../quotationUtils";
 import { getGstStateName } from "../gstStateCodes";
 import { QuotationModuleShell, Q } from "../design";
@@ -72,6 +73,11 @@ import PricingSummary from "./PricingSummary";
 import ReviewStep from "./ReviewStep";
 import { FormActionBar } from "./formUi";
 import { lineSkuHsnBlank } from "@views/SuperAdmin/Inventory/productUtils";
+import {
+  cloneSnapshot,
+  quoteLineLabel,
+  showUndo,
+} from "@utils/undoToast";
 
 dayjs.extend(customParseFormat);
 const { Text } = Typography;
@@ -188,6 +194,7 @@ function buildQuotationPayload(
     shippingState: values.shippingState?.trim() || null,
     shippingPincode: values.shippingPincode?.trim() || null,
     shippingGstNumber: values.shippingGstNumber?.trim() || null,
+    ...(values.branchId ? { branchId: values.branchId } : {}),
   };
 
   if (includeLineItems) {
@@ -211,7 +218,7 @@ export default function QuotationForm() {
   const perms = useQuotationPermissions();
   const { can } = useModulePermission();
   const base = useQuotationBasePath();
-  const { createBranchId } = useBranch();
+  const { createBranchId, branches } = useBranch();
   const canSave = isEdit ? perms.canEdit : perms.canCreate;
   const user = useSelector((s) => s.auth?.user);
   const isTechnician = Helpers.hasRole(user, Constant.Role.TECHNICIAN);
@@ -266,7 +273,8 @@ export default function QuotationForm() {
   const { data: settingsRes } = useGetQuotationSettingsQuery();
   const settings = settingsRes?.data;
   const defaultValidityDays = Number(settings?.defaultValidityDays) || 7;
-  const defaultUom = settings?.defaultUom?.trim() || DEFAULT_UOM;
+  const defaultUom =
+    normalizeUom(settings?.defaultUom) || DEFAULT_UOM;
   const defaultWarrantyMonths = parseDefaultWarrantyMonths(settings);
   const companyName = settings?.companyName?.trim() || "Racca Infotech";
   const gstEnabled = watchedGstEnabled !== false;
@@ -369,10 +377,17 @@ export default function QuotationForm() {
       showSkuHsn: quotation.showSkuHsn !== false,
       showUom: quotation.showUom !== false,
       showDiscount: quotation.showDiscount !== false,
+      branchId: quotation.branchId || undefined,
       ...quotationToAddressFormValues(quotation),
       lineItems: mappedLines,
     });
   }, [quotation, form, defaultUom, defaultGstRate, settings]);
+
+  useEffect(() => {
+    if (isEdit || !createBranchId) return;
+    if (form.getFieldValue("branchId")) return;
+    form.setFieldsValue({ branchId: createBranchId });
+  }, [isEdit, createBranchId, form]);
 
   useEffect(() => {
     if (isEdit || !settings) return;
@@ -489,20 +504,20 @@ export default function QuotationForm() {
   const saveCurrentStep = async ({
     finish = false,
     stay = false,
-    send = false,
+    createEnquiry = false,
   } = {}) => {
     if (!canSaveUnlocked || savingRef.current || saving) return;
     savingRef.current = true;
     try {
-      const step = finish || send ? 3 : currentStep;
+      const step = finish || createEnquiry ? 3 : currentStep;
 
-      const navigateAfterSend = (data) => {
+      const navigateAfterComplete = (data) => {
         const enquiry = data?.purchaseEnquiry;
         notify("success", {
-          message: "Quote sent",
+          message: "Quote completed",
           description: enquiry
-            ? `Purchase inquiry ${enquiry.enqNo} created as draft.`
-            : "Purchase inquiry draft will be available from the quote view.",
+            ? `Purchase enquiry ${enquiry.enqNo} created as draft.`
+            : "Purchase enquiry draft will be available from the quote view.",
         });
         if (enquiry?.id) {
           navigate(`/super-admin/purchase-enquiries/${enquiry.id}/edit`);
@@ -519,12 +534,14 @@ export default function QuotationForm() {
       }
 
       await form.validateFields(
-        finish || send ? getFieldsThroughStep(3) : getStepValidateFields(step),
+        finish || createEnquiry
+          ? getFieldsThroughStep(3)
+          : getStepValidateFields(step),
       );
 
       const values = form.getFieldsValue(true);
 
-      if (step === 1 || finish || send) {
+      if (step === 1 || finish || createEnquiry) {
         const filled = stripBlankLineItems(values.lineItems).filter(
           isFilledLineItem,
         );
@@ -542,8 +559,8 @@ export default function QuotationForm() {
 
       // Edit: only PATCH line items from Products / Review steps (avoids wiping lines from step 0).
       const includeLineItems = isEdit
-        ? currentStep >= 1 || finish || send
-        : step >= 1 || finish || send;
+        ? currentStep >= 1 || finish || createEnquiry
+        : step >= 1 || finish || createEnquiry;
       const columnOpts = { gstEnabled, showDiscount, defaultUom };
       const payload = buildQuotationPayload(values, {
         isEdit,
@@ -553,47 +570,55 @@ export default function QuotationForm() {
 
       if (!isEdit) {
         payload.lineItems =
-          step >= 1 || finish || send
+          step >= 1 || finish || createEnquiry
             ? mapLineItemsPayload(values, columnOpts)
             : [];
-        payload.branchId = createBranchId || undefined;
+        if (!payload.branchId) {
+          payload.branchId = createBranchId || undefined;
+        }
         const created = await createQuotation(payload).unwrap();
         const createdId = created.data.id;
-        if (send) {
-          const sentRes = await updateQuotation({
+        if (createEnquiry) {
+          const completedRes = await updateQuotation({
             id: createdId,
             status: "SENT",
             lineItems: mapLineItemsPayload(values, columnOpts),
           }).unwrap();
-          if (navigateAfterSend(sentRes?.data)) return;
+          if (navigateAfterComplete(completedRes?.data)) return;
+          navigate(`${base}/${createdId}`);
+          return;
+        }
+        if (finish) {
+          await updateQuotation({
+            id: createdId,
+            status: "SENT",
+            lineItems: mapLineItemsPayload(values, columnOpts),
+          }).unwrap();
+          notify("success", { message: "Quote completed" });
           navigate(`${base}/${createdId}`);
           return;
         }
         notify("success", { message: "Draft saved" });
-        if (finish) {
-          navigate(`${base}/${createdId}`);
-          return;
-        }
         navigate(`${base}/${createdId}/edit?step=${step + 1}`, {
           replace: true,
         });
         return;
       }
 
-      if (send) {
+      if (createEnquiry || finish) {
         payload.status = "SENT";
       }
 
       const updatedRes = await updateQuotation({ id, ...payload }).unwrap();
 
-      if (send) {
-        if (navigateAfterSend(updatedRes?.data)) return;
+      if (createEnquiry) {
+        if (navigateAfterComplete(updatedRes?.data)) return;
         navigate(`${base}/${id}`);
         return;
       }
 
       if (finish) {
-        notify("success", { message: "Quotation updated" });
+        notify("success", { message: "Quote completed" });
         navigate(`${base}/${id}`);
         return;
       }
@@ -606,7 +631,7 @@ export default function QuotationForm() {
       if (err?.errorFields) {
         const first = err.errorFields[0]?.name?.[0];
         if (
-          (finish || send) &&
+          (finish || createEnquiry) &&
           first &&
           ["customerId", "status", "issueDate", "validUntil", "billingCompanyName", "billingAddress", "billingCity", "billingState"].includes(
             first,
@@ -614,12 +639,12 @@ export default function QuotationForm() {
         ) {
           setWizardStep(0);
         } else if (
-          (finish || send) &&
+          (finish || createEnquiry) &&
           (first === "lineItems" || String(first).startsWith("lineItems"))
         ) {
           setWizardStep(1);
         } else if (
-          (finish || send) &&
+          (finish || createEnquiry) &&
           ["fromName", "fromTitle", "fromPhone", "fromEmail", "notes", "terms"].includes(
             first,
           )
@@ -662,7 +687,7 @@ export default function QuotationForm() {
   const isLastStep = currentStep === 3;
   const showPricingSidebar = currentStep === 1;
   const canCreateEnquiry = can(MODULE.PURCHASE_ENQUIRY, "create");
-  const showSendEnquiryAction =
+  const showCreateEnquiryAction =
     isLastStep &&
     canSaveUnlocked &&
     canCreateEnquiry &&
@@ -701,7 +726,7 @@ export default function QuotationForm() {
               type="info"
               showIcon
               style={{ marginBottom: 16 }}
-              message={`This quotation is ${quotation.status} and cannot be edited. Duplicate it to create a new draft.`}
+              message={`This quotation is ${formatQuotationStatusLabel(quotation.status)} and cannot be edited. Duplicate it to create a new draft.`}
               action={
                 <Button
                   size="small"
@@ -786,6 +811,7 @@ export default function QuotationForm() {
               showSkuHsn: true,
               showUom: true,
               showDiscount: true,
+              branchId: createBranchId || undefined,
               lineItems: [{ ...EMPTY_LINE_ITEM, uom: DEFAULT_UOM, gstRate: defaultGstRate }],
               fromName: "",
               fromTitle: "",
@@ -800,6 +826,8 @@ export default function QuotationForm() {
               >
                 <QuotationDetailsSection
                   form={form}
+                  branches={branches}
+                  currentBranch={quotation?.branch}
                   initialCustomer={quotation?.customer}
                   selectedCustomer={selectedCustomer}
                   onCustomerSelect={(_id, customer) =>
@@ -838,12 +866,9 @@ export default function QuotationForm() {
                           disabled={!canSaveUnlocked}
                         />
                       </Form.Item>
-                      <Form.Item name="showUom" valuePropName="checked" noStyle>
-                        <Switch
-                          checkedChildren="Per"
-                          unCheckedChildren="Per"
-                          disabled={!canSaveUnlocked}
-                        />
+                      {/* showUom: from quotation / Quotation Settings (no per-quote toggle) */}
+                      <Form.Item name="showUom" valuePropName="checked" hidden>
+                        <Switch />
                       </Form.Item>
                       <Form.Item name="showDiscount" valuePropName="checked" noStyle>
                         <Switch
@@ -879,7 +904,36 @@ export default function QuotationForm() {
                         },
                       ]}
                     >
-                      {(fields, { add, remove, move }, { errors }) => (
+                      {(fields, { add, remove, move }, { errors }) => {
+                        const undoKey = "quotation-line-undo";
+
+                        const removeLineWithUndo = (fieldName) => {
+                          const items = form.getFieldValue("lineItems") ?? [];
+                          const snapshot = cloneSnapshot(items[fieldName]);
+                          if (!snapshot) {
+                            remove(fieldName);
+                            return;
+                          }
+                          const insertIndex = fieldName;
+                          remove(fieldName);
+                          showUndo({
+                            key: undoKey,
+                            content: `Removed “${quoteLineLabel(snapshot)}”`,
+                            onUndo: () => add(snapshot, insertIndex),
+                          });
+                        };
+
+                        const moveLineWithUndo = (from, to) => {
+                          if (from === to) return;
+                          move(from, to);
+                          showUndo({
+                            key: undoKey,
+                            content: `Moved line ${from + 1} → ${to + 1}`,
+                            onUndo: () => move(to, from),
+                          });
+                        };
+
+                        return (
                         <>
                           {fields.map(({ key, name, ...restField }, index) => (
                             <LineItemRow
@@ -887,18 +941,23 @@ export default function QuotationForm() {
                               name={name}
                               restField={restField}
                               showLabels={index === 0}
+                              serialNo={index + 1}
                               canRemove={fields.length > 1}
                               canMoveUp={index > 0}
                               canMoveDown={index < fields.length - 1}
-                              onMoveUp={() => move(index, index - 1)}
-                              onMoveDown={() => move(index, index + 1)}
+                              onMoveUp={() =>
+                                moveLineWithUndo(index, index - 1)
+                              }
+                              onMoveDown={() =>
+                                moveLineWithUndo(index, index + 1)
+                              }
                               defaultUom={defaultUom}
                               defaultWarrantyMonths={defaultWarrantyMonths}
                               gstEnabled={gstEnabled}
                               showSkuHsn={showSkuHsn}
                               showUom={showUom}
                               showDiscount={showDiscount}
-                              onRemove={() => remove(name)}
+                              onRemove={() => removeLineWithUndo(name)}
                             />
                           ))}
                           <Divider style={{ margin: "12px 0" }} />
@@ -941,7 +1000,8 @@ export default function QuotationForm() {
                           </Row>
                           <Form.ErrorList errors={errors} />
                         </>
-                      )}
+                        );
+                      }}
                     </Form.List>
                   </FormSection>
                 </Col>
@@ -1001,7 +1061,7 @@ export default function QuotationForm() {
                 isEdit
                   ? "Save Changes"
                   : isLastStep
-                    ? "Save & finish"
+                    ? "Save & complete"
                     : "Save & continue"
               }
               onSecondary={
@@ -1012,17 +1072,19 @@ export default function QuotationForm() {
               secondaryLabel={
                 isEdit
                   ? isLastStep
-                    ? "Save & finish"
+                    ? "Save & complete"
                     : "Save & continue"
                   : undefined
               }
               onTertiary={
-                showSendEnquiryAction
-                  ? () => saveCurrentStep({ send: true })
+                showCreateEnquiryAction
+                  ? () => saveCurrentStep({ createEnquiry: true })
                   : undefined
               }
               tertiaryLabel={
-                showSendEnquiryAction ? "Send & create Purchase Enquiry" : undefined
+                showCreateEnquiryAction
+                  ? "Create Purchase Enquiry"
+                  : undefined
               }
               loading={saving}
               disabled={!canSaveUnlocked}

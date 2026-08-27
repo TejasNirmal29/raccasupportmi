@@ -2,6 +2,10 @@ import { prisma } from "@/lib/prisma.mts";
 import fs from "fs";
 import type { UpdateQuotationSettingsDtoType } from "./settings.dto.mts";
 import {
+  normalizeQuotationNotificationSettings,
+  type QuotationNotificationSettings,
+} from "./notification-settings.mts";
+import {
   BRANDING_SLOTS,
   resolveBrandingAbsolutePath,
   type BrandingSlot,
@@ -125,7 +129,7 @@ export interface IQuotationSettings {
   salespersonDefaultId: string | null;
   pdfTemplate: Record<string, boolean>;
   excelTemplate: Record<string, boolean>;
-  notificationSettings: Record<string, unknown> | null;
+  notificationSettings: QuotationNotificationSettings;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -165,10 +169,9 @@ function mapSettings(row: any): IQuotationSettings {
     reverseCharge: row.reverseCharge ?? false,
     pdfTemplate: mergeTemplate(DEFAULT_PDF_TEMPLATE, row.pdfTemplate),
     excelTemplate: mergeTemplate(DEFAULT_EXCEL_TEMPLATE, row.excelTemplate),
-    notificationSettings:
-      row.notificationSettings && typeof row.notificationSettings === "object"
-        ? (row.notificationSettings as Record<string, unknown>)
-        : null,
+    notificationSettings: normalizeQuotationNotificationSettings(
+      row.notificationSettings,
+    ),
   };
 }
 
@@ -228,7 +231,16 @@ class QuotationSettingsService {
     }
     if (dto.pdfTemplate === null) delete data.pdfTemplate;
     if (dto.excelTemplate === null) delete data.excelTemplate;
-    if (dto.notificationSettings === null) delete data.notificationSettings;
+    if (dto.notificationSettings !== undefined) {
+      if (dto.notificationSettings === null) {
+        data.notificationSettings = normalizeQuotationNotificationSettings(null);
+      } else {
+        data.notificationSettings = normalizeQuotationNotificationSettings({
+          ...current.notificationSettings,
+          ...dto.notificationSettings,
+        });
+      }
+    }
 
     if (dto.bankAccounts !== undefined) {
       const accounts = normalizeBankAccountsInput(dto.bankAccounts);

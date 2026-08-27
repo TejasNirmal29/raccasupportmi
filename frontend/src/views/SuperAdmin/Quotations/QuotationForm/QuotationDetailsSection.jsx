@@ -18,6 +18,8 @@ import { InfoChip, InfoChipGrid } from "./formUi";
 
 export default function QuotationDetailsSection({
   form,
+  branches = [],
+  currentBranch = null,
   initialCustomer,
   selectedCustomer,
   onCustomerSelect,
@@ -32,6 +34,27 @@ export default function QuotationDetailsSection({
     () => getAllowedStatusOptions(formStatus || currentStatus),
     [formStatus, currentStatus],
   );
+
+  const branchOptions = useMemo(() => {
+    const byId = new Map(
+      (branches || []).map((b) => [
+        b.id,
+        {
+          value: b.id,
+          label: b.code ? `${b.name} (${b.code})` : b.name,
+        },
+      ]),
+    );
+    if (currentBranch?.id && !byId.has(currentBranch.id)) {
+      byId.set(currentBranch.id, {
+        value: currentBranch.id,
+        label: currentBranch.code
+          ? `${currentBranch.name} (${currentBranch.code})`
+          : currentBranch.name || currentBranch.id,
+      });
+    }
+    return Array.from(byId.values());
+  }, [branches, currentBranch]);
 
   const chips = useMemo(() => {
     if (!customer) return null;
@@ -90,7 +113,23 @@ export default function QuotationDetailsSection({
             />
           </Form.Item>
         </Col>
-        <Col xs={24} sm={8} lg={4}>
+        <Col xs={24} sm={12} lg={6}>
+          <Form.Item
+            name="branchId"
+            label="Branch"
+            rules={[{ required: true, message: "Select a branch" }]}
+            extra="You can move this quote to another branch anytime while it is editable"
+          >
+            <Select
+              size="large"
+              showSearch
+              optionFilterProp="label"
+              placeholder="Select branch"
+              options={branchOptions}
+            />
+          </Form.Item>
+        </Col>
+        <Col xs={24} sm={8} lg={6}>
           <Form.Item
             name="status"
             label="Status"
@@ -103,11 +142,11 @@ export default function QuotationDetailsSection({
             />
           </Form.Item>
         </Col>
-        <Col xs={24} sm={8} lg={4}>
+        <Col xs={24} sm={8} lg={6}>
           <Form.Item
             name="issueDate"
             label="Issue date"
-            rules={[{ required: true, message: "Select issue date" }]}
+            rules={[{ required: true, message: "Select an issue date" }]}
           >
             <DatePicker
               size="large"
@@ -116,7 +155,7 @@ export default function QuotationDetailsSection({
             />
           </Form.Item>
         </Col>
-        <Col xs={24} sm={8} lg={4}>
+        <Col xs={24} sm={8} lg={6}>
           <Form.Item
             name="validUntil"
             label="Valid until"

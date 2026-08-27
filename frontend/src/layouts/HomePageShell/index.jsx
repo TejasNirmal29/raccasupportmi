@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Badge,
@@ -43,10 +43,10 @@ export function HomePageShell({
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [openPillar, setOpenPillar] = useState(null);
+  const [activeCollapse, setActiveCollapse] = useState([]);
   const screens = useBreakpoint();
   const navigate = useNavigate();
 
-  const cols = 4;
   const isMobile = !screens.md;
   const useCategoryNav = Boolean(categories?.length);
   const classic = role === "technician";
@@ -54,7 +54,6 @@ export function HomePageShell({
     classic ? " home-shell--classic" : ""
   }`;
 
-  // Debounce search so the grid does not jump on every key
   useEffect(() => {
     const t = window.setTimeout(() => setSearch(searchInput), 180);
     return () => window.clearTimeout(t);
@@ -68,6 +67,7 @@ export function HomePageShell({
         setSearch("");
       }
       setOpenPillar(null);
+      setActiveCollapse([]);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -97,94 +97,174 @@ export function HomePageShell({
     });
   }, [searchableItems, search]);
 
-  const handleCardClick = (item) => {
-    setOpenPillar(null);
-    if (item.key === "end-of-day") {
-      modal.confirm({
-        title: "Logout",
-        icon: <ExclamationCircleOutlined />,
-        content:
-          "Use Attendance to evening clock-out before you leave. Log out of the app now?",
-        okText: "Logout",
-        okButtonProps: { danger: true },
-        cancelText: "Cancel",
-        onOk: () => {
-          if (onLogout) onLogout();
-        },
-      });
-      return;
-    }
-    navigate(item.path);
-  };
+  useEffect(() => {
+    if (!isMobile) setActiveCollapse([]);
+  }, [isMobile]);
+
+  const handleCardClick = useCallback(
+    (item) => {
+      setOpenPillar(null);
+      if (item.key === "end-of-day") {
+        modal.confirm({
+          title: "Logout",
+          icon: <ExclamationCircleOutlined />,
+          content:
+            "Use Attendance to evening clock-out before you leave. Log out of the app now?",
+          okText: "Logout",
+          okButtonProps: { danger: true },
+          cancelText: "Cancel",
+          onOk: () => {
+            if (onLogout) onLogout();
+          },
+        });
+        return;
+      }
+      navigate(item.path);
+    },
+    [modal, navigate, onLogout],
+  );
 
   const showSearchResults = search.trim().length > 0;
 
-  const openFirstSearchResult = () => {
+  useEffect(() => {
+    if (showSearchResults) {
+      setOpenPillar(null);
+      setActiveCollapse([]);
+    }
+  }, [showSearchResults]);
+
+  const openFirstSearchResult = useCallback(() => {
     if (!showSearchResults || filteredItems.length === 0) return;
     handleCardClick(filteredItems[0]);
-  };
+  }, [showSearchResults, filteredItems, handleCardClick]);
 
-  const renderMenuGrid = (
-    menuItems,
-    gridKeyPrefix = "item",
-    { compact = false } = {},
-  ) => {
-    const count = menuItems.length;
-    const popCols = Math.min(4, Math.max(count || 1, 1));
-    const searchCols = Math.min(cols, Math.max(count || 1, 1));
-    const gridCols = compact
-      ? popCols
-      : showSearchResults
-        ? searchCols
-        : cols;
-    const gap = compact ? 12 : isMobile ? 14 : screens.lg ? 24 : 18;
+  const clearSearch = useCallback(() => {
+    setSearchInput("");
+    setSearch("");
+  }, []);
 
-    return (
-      <div
-        className={compact ? "home-pillar-popover-grid" : "home-menu-grid"}
-        style={{
-          display: "grid",
-          gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))`,
-          gap,
-          alignItems: "stretch",
-          width: "100%",
-        }}
-      >
-        {menuItems.map((item) => (
-          <MenuCard
-            key={`${gridKeyPrefix}-${item.key}`}
-            item={item}
-            clockedIn={clockedIn}
-            clockOutLoading={clockOutLoading}
-            onClick={() => handleCardClick(item)}
-            compact={compact}
-            solid={classic}
+  const onCollapseChange = useCallback((keys) => {
+    const next = Array.isArray(keys) ? keys : keys ? [keys] : [];
+    setActiveCollapse(next);
+    if (!next.length) return;
+    const targetId = `home-pillar-${next[0]}`;
+    // Wait for destroyOnHidden panel mount, then scroll
+    window.requestAnimationFrame(() => {
+      window.setTimeout(() => {
+        document
+          .getElementById(targetId)
+          ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 40);
+    });
+  }, []);
+
+  const isLg = Boolean(screens.lg);
+
+  const renderMenuGrid = useCallback(
+    (menuItems, gridKeyPrefix = "item", { compact = false } = {}) => {
+      const count = menuItems.length;
+      const desktopCols = Math.min(4, Math.max(count || 1, 1));
+      const className = compact
+        ? "home-pillar-popover-grid"
+        : "home-menu-grid";
+
+      return (
+        <div
+          className={className}
+          style={
+            compact && !isMobile
+              ? {
+                  gridTemplateColumns: `repeat(${desktopCols}, minmax(0, 1fr))`,
+                }
+              : showSearchResults && !isMobile
+                ? {
+                    gridTemplateColumns: `repeat(${desktopCols}, minmax(0, 1fr))`,
+                  }
+                : undefined
+          }
+        >
+          {menuItems.map((item) => (
+            <MenuCard
+              key={`${gridKeyPrefix}-${item.key}`}
+              item={item}
+              clockedIn={clockedIn}
+              clockOutLoading={clockOutLoading}
+              onClick={handleCardClick}
+              compact={compact}
+              solid={classic}
+              isMobile={isMobile}
+              isLg={isLg}
+            />
+          ))}
+        </div>
+      );
+    },
+    [
+      isMobile,
+      isLg,
+      showSearchResults,
+      clockedIn,
+      clockOutLoading,
+      handleCardClick,
+      classic,
+    ],
+  );
+
+  const renderCategoryPopoverContent = useCallback(
+    (categoryItems) => {
+      const count = categoryItems.length;
+      const popCols = Math.min(4, Math.max(count || 1, 1));
+      const tile = 116;
+      const gap = 12;
+      const pad = 4;
+      const width = popCols * tile + (popCols - 1) * gap + pad * 2;
+
+      return (
+        <div
+          className="home-pillar-popover-body"
+          style={{
+            width,
+            maxWidth: "92vw",
+          }}
+        >
+          {renderMenuGrid(categoryItems, "pop", { compact: true })}
+        </div>
+      );
+    },
+    [renderMenuGrid],
+  );
+
+  const collapseItems = useMemo(() => {
+    if (!categories?.length) return [];
+    return categories.map((category) => ({
+      key: category.key,
+      className: "home-pillar-collapse-panel",
+      label: (
+        <Flex align="center" justify="space-between" gap={8}>
+          <Text
+            strong
+            className="home-pillar-collapse-label"
+            style={{ fontSize: 15 }}
+          >
+            {category.label}
+          </Text>
+          <Badge
+            count={category.items?.length ?? 0}
+            showZero
+            className="home-pillar-collapse-badge"
+            color={classic ? "#64748b" : undefined}
           />
-        ))}
-      </div>
-    );
-  };
-
-  const renderCategoryPopoverContent = (categoryItems) => {
-    const count = categoryItems.length;
-    const popCols = Math.min(4, Math.max(count || 1, 1));
-    const tile = 116;
-    const gap = 12;
-    const pad = 4;
-    const width = popCols * tile + (popCols - 1) * gap + pad * 2;
-
-    return (
-      <div
-        className="home-pillar-popover-body"
-        style={{
-          width: isMobile ? Math.min(300, width) : width,
-          maxWidth: "92vw",
-        }}
-      >
-        {renderMenuGrid(categoryItems, "pop", { compact: true })}
-      </div>
-    );
-  };
+        </Flex>
+      ),
+      children: (
+        <div id={`home-pillar-${category.key}`}>
+          {renderMenuGrid(category.items, category.key, {
+            compact: !classic,
+          })}
+        </div>
+      ),
+    }));
+  }, [categories, classic, renderMenuGrid]);
 
   const renderCategoryNav = () => {
     if (isMobile) {
@@ -194,24 +274,11 @@ export function HomePageShell({
           <Collapse
             accordion
             bordered={false}
-            style={{ background: "transparent" }}
-            items={categories.map((category) => ({
-              key: category.key,
-              className: "home-pillar-collapse-panel",
-              label: (
-                <Flex align="center" justify="space-between" gap={8}>
-                  <Text strong style={{ fontSize: 15, color: "#0f2744" }}>
-                    {category.label}
-                  </Text>
-                  <Badge
-                    count={category.items?.length ?? 0}
-                    showZero
-                    color="#64748b"
-                  />
-                </Flex>
-              ),
-              children: renderMenuGrid(category.items, category.key),
-            }))}
+            className="home-pillar-collapse"
+            activeKey={activeCollapse}
+            onChange={onCollapseChange}
+            destroyOnHidden
+            items={collapseItems}
           />
         </Space>
       );
@@ -239,6 +306,7 @@ export function HomePageShell({
               mouseEnterDelay={0.08}
               mouseLeaveDelay={0.22}
               arrow={{ pointAtCenter: true }}
+              destroyOnHidden
               open={
                 openPillar === null ? undefined : openPillar === category.key
               }
@@ -294,10 +362,7 @@ export function HomePageShell({
               <Button
                 type="default"
                 className="home-empty-state__btn"
-                onClick={() => {
-                  setSearchInput("");
-                  setSearch("");
-                }}
+                onClick={clearSearch}
               >
                 Clear search
               </Button>
@@ -357,9 +422,8 @@ export function HomePageShell({
           : "20px var(--space-5, 24px) 24px",
         position: "relative",
         boxSizing: "border-box",
-        height: "calc(100dvh - var(--header-height))",
-        maxHeight: "calc(100dvh - var(--header-height))",
-        overflowY: "auto",
+        minHeight: "calc(100dvh - var(--header-height))",
+        height: "auto",
         overflowX: "hidden",
       }}
     >
@@ -385,14 +449,13 @@ export function HomePageShell({
         gap={isMobile ? 14 : 18}
         className="home-shell-stage"
         style={{
-          flex: 1,
           width: "100%",
           maxWidth: isMobile ? "100%" : 920,
           justifyContent: "flex-start",
-          paddingTop: isMobile ? 48 : 72,
-          paddingBottom: isMobile ? 56 : 72,
+          paddingTop: isMobile ? 40 : 72,
+          paddingBottom: isMobile ? 8 : 12,
           boxSizing: "border-box",
-          minHeight: 0,
+          flex: "0 0 auto",
         }}
       >
         <Input
@@ -401,9 +464,7 @@ export function HomePageShell({
           prefix={
             <SearchOutlined
               style={{
-                color: classic
-                  ? "#64748b"
-                  : "rgba(255,255,255,0.8)",
+                color: classic ? "#64748b" : "rgba(255,255,255,0.8)",
               }}
             />
           }
@@ -426,7 +487,7 @@ export function HomePageShell({
         {renderMainContent()}
       </Flex>
 
-      <div className="home-shell-footer">
+      <div className="home-shell-footer" aria-label="Page footer">
         <Link
           onClick={() => navigate("/help")}
           className="home-help-chip home-shell-footer__left"
@@ -442,19 +503,26 @@ export function HomePageShell({
   );
 }
 
-function MenuCard({
+const MenuCard = memo(function MenuCard({
   item,
   onClick,
   clockedIn,
   clockOutLoading,
   compact = false,
   solid = false,
+  isMobile = false,
+  isLg = true,
 }) {
-  const screens = useBreakpoint();
-  const isMobile = !screens.md;
-  const isCompact = compact || !screens.lg;
-
-  const iconSize = compact ? 40 : isMobile ? 36 : isCompact ? 48 : 56;
+  const isCompact = compact || !isLg;
+  const iconSize = compact
+    ? isMobile
+      ? 36
+      : 40
+    : isMobile
+      ? 36
+      : isCompact
+        ? 48
+        : 56;
 
   const isEndOfDay = item.key === "end-of-day";
   const accent = isEndOfDay
@@ -465,12 +533,19 @@ function MenuCard({
   const dotColor = clockedIn ? STATUS_GREEN : STATUS_RED;
   const dotGlow = clockedIn ? "#a7f3d0" : "#fecaca";
 
-  const onKeyDown = (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      onClick?.();
-    }
-  };
+  const handleClick = useCallback(() => {
+    onClick?.(item);
+  }, [onClick, item]);
+
+  const onKeyDown = useCallback(
+    (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        handleClick();
+      }
+    },
+    [handleClick],
+  );
 
   return (
     <Card
@@ -481,7 +556,7 @@ function MenuCard({
       className={`home-menu-card${solid ? " home-menu-card--solid" : ""}${
         isEndOfDay ? " home-menu-card--eod" : ""
       }${compact ? " home-menu-card--tile" : ""}`}
-      onClick={onClick}
+      onClick={handleClick}
       onKeyDown={onKeyDown}
       style={{
         borderRadius: compact ? 20 : isMobile ? 14 : 18,
@@ -499,7 +574,9 @@ function MenuCard({
       styles={{
         body: {
           padding: compact
-            ? "14px 10px"
+            ? isMobile
+              ? "12px 8px"
+              : "14px 10px"
             : isMobile
               ? "14px 12px"
               : isCompact
@@ -549,7 +626,15 @@ function MenuCard({
             width: iconSize,
             height: iconSize,
             borderRadius: compact ? 12 : isMobile ? 10 : 14,
-            fontSize: compact ? 18 : isMobile ? 16 : isCompact ? 22 : 26,
+            fontSize: compact
+              ? isMobile
+                ? 16
+                : 18
+              : isMobile
+                ? 16
+                : isCompact
+                  ? 22
+                  : 26,
             color: "#fff",
             flexShrink: 0,
           }}
@@ -565,7 +650,13 @@ function MenuCard({
           strong
           className="home-menu-label"
           style={{
-            fontSize: compact ? 11 : isMobile ? 10 : isCompact ? 12 : 14,
+            fontSize: compact
+              ? 11
+              : isMobile
+                ? 11
+                : isCompact
+                  ? 12
+                  : 14,
             display: "-webkit-box",
             WebkitLineClamp: 2,
             WebkitBoxOrient: "vertical",
@@ -578,7 +669,7 @@ function MenuCard({
             textAlign: "center",
             wordBreak: "break-word",
             hyphens: "auto",
-            minHeight: compact ? 28 : isMobile ? 24 : 32,
+            minHeight: compact ? 28 : isMobile ? 26 : 32,
           }}
         >
           {item.label}
@@ -605,4 +696,4 @@ function MenuCard({
       </Flex>
     </Card>
   );
-}
+});

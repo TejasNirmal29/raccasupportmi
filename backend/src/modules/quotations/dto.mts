@@ -135,6 +135,7 @@ export const UpdateQuotationDto = z
     fromPhone: optionalText(30),
     fromEmail: optionalText(120),
     ...updateAddressFields,
+    branchId: z.string().min(1).optional(),
     // Empty allowed while staying DRAFT; service enforces ≥1 when leaving DRAFT.
     lineItems: z
       .array(lineItemSchema)

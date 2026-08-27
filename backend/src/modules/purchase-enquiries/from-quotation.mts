@@ -43,7 +43,7 @@ export async function createDraftEnquiryFromQuotationInTx(
     quotation.status !== QuotationStatus.ACCEPTED
   ) {
     throw new AppError(
-      "Only sent or accepted quotations can generate a purchase enquiry",
+      "Only completed or accepted quotations can generate a purchase enquiry",
       400,
     );
   }

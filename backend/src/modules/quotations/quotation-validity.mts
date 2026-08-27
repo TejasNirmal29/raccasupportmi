@@ -11,6 +11,12 @@ export function startOfUtcDay(d: Date): Date {
   );
 }
 
+/** Add whole calendar days to a UTC date (preserves midnight). */
+export function addUtcDays(d: Date, days: number): Date {
+  const base = startOfUtcDay(d);
+  return new Date(base.getTime() + days * 86_400_000);
+}
+
 /**
  * True when the quote's last valid calendar day is strictly before `asOf`'s
  * calendar day (UTC). Still valid on validUntil day even after local midnight.

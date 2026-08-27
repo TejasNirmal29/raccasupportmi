@@ -2,7 +2,6 @@ import React from "react";
 import { Tag } from "antd";
 import {
   FileOutlined,
-  SendOutlined,
   CheckCircleOutlined,
   CloseCircleOutlined,
   ClockCircleOutlined,
@@ -12,7 +11,7 @@ import { STATUS_CONFIG } from "./tokens";
 
 const ICONS = {
   DRAFT: FileOutlined,
-  SENT: SendOutlined,
+  SENT: CheckCircleOutlined,
   ACCEPTED: CheckCircleOutlined,
   REJECTED: CloseCircleOutlined,
   EXPIRED: ClockCircleOutlined,

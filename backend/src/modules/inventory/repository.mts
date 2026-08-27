@@ -681,6 +681,82 @@ class InventoryRepository {
     return rows.map(mapProductSearch);
   }
 
+  /** Case-insensitive exact name match among active catalog products. */
+  async findActiveByNameExact(
+    name: string,
+  ): Promise<IProductSearchResult | null> {
+    const trimmed = name.trim();
+    if (!trimmed) return null;
+    const row = await prisma.product.findFirst({
+      where: activeItemWhere({
+        isActive: true,
+        name: { equals: trimmed, mode: "insensitive" },
+      }),
+      select: productSearchSelect,
+    });
+    return row ? mapProductSearch(row) : null;
+  }
+
+  /**
+   * Find active product by exact name (ci), or create a non-stock catalog item.
+   * Uses a Postgres advisory lock so concurrent quote saves do not duplicate.
+   */
+  async findOrCreateNonStockByName(
+    data: CreateProductData,
+  ): Promise<{ product: IProduct; created: boolean }> {
+    const name = data.name.trim();
+    if (!name) {
+      throw new Error("Product name is required");
+    }
+
+    return prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`
+        SELECT pg_advisory_xact_lock(hashtext(${`product:name:${name.toLowerCase()}`}))
+      `;
+
+      const existing = await tx.product.findFirst({
+        where: activeItemWhere({
+          isActive: true,
+          name: { equals: name, mode: "insensitive" },
+        }),
+        select: productSelect,
+      });
+      if (existing) {
+        return { product: mapItem(existing), created: false };
+      }
+
+      let sku = data.sku?.trim() || null;
+      if (sku) {
+        const conflict = await tx.product.findFirst({
+          where: activeItemWhere({ sku }),
+          select: { id: true },
+        });
+        if (conflict) sku = null;
+      }
+
+      const row = await tx.product.create({
+        data: {
+          sku,
+          name,
+          description: data.description ?? null,
+          hsnSac: data.hsnSac ?? null,
+          unit: data.unit ?? null,
+          unitPrice: data.unitPrice ?? null,
+          purchasePrice: data.purchasePrice ?? null,
+          defaultGstRate: data.defaultGstRate ?? null,
+          defaultWarrantyMonths: data.defaultWarrantyMonths ?? null,
+          trackInventory: false,
+          requireSerialNumbers: false,
+          reorderLevel: data.reorderLevel ?? null,
+          isActive: data.isActive ?? true,
+          productCategoryId: data.productCategoryId ?? null,
+        },
+        select: productSelect,
+      });
+      return { product: mapItem(row), created: true };
+    });
+  }
+
   async create(data: CreateProductData): Promise<IProduct> {
     const row = await prisma.product.create({
       data: {

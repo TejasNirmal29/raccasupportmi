@@ -1,14 +1,20 @@
 import { getGstStateName } from "./gstStateCodes";
 import { customerContactPhone } from "@views/SuperAdmin/Customers/customerContact";
+import { STATUS_CONFIG } from "./design/tokens";
 
 export const QUOTATION_STATUS_COLORS = {
   DRAFT: "default",
-  SENT: "processing",
+  SENT: "success",
   ACCEPTED: "success",
   REJECTED: "error",
   EXPIRED: "warning",
   CONVERTED: "purple",
 };
+
+export function formatQuotationStatusLabel(status) {
+  if (!status) return "—";
+  return STATUS_CONFIG[status]?.label || status;
+}
 
 /** Statuses that cannot be edited (must Duplicate). ACCEPTED stays editable until convert. */
 export const QUOTATION_LOCKED_STATUSES = ["REJECTED", "EXPIRED", "CONVERTED"];
@@ -42,13 +48,19 @@ export function getAllowedStatusOptions(currentStatus) {
   const current = currentStatus || "DRAFT";
   const allowed = new Set([current]);
   for (const s of EDIT_STATUS_TRANSITIONS[current] || []) allowed.add(s);
-  return [...allowed].map((value) => ({ value, label: value }));
+  return [...allowed].map((value) => ({
+    value,
+    label: formatQuotationStatusLabel(value),
+  }));
 }
 
 export const QUOTATION_STATUS_OPTIONS = [
   ...Object.keys(QUOTATION_STATUS_COLORS)
     .filter((s) => s !== "CONVERTED" && s !== "EXPIRED")
-    .map((s) => ({ value: s, label: s })),
+    .map((s) => ({
+      value: s,
+      label: formatQuotationStatusLabel(s),
+    })),
 ];
 
 /** Canonical quotation date format (UI + API payload). */

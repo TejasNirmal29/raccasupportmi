@@ -14,6 +14,7 @@ import {
   DeleteOutlined,
   CloseCircleOutlined,
 } from "@ant-design/icons";
+import { useSelector } from "react-redux";
 import UomSelect from "@components/UomSelect";
 import ProductSearchSelect from "@components/ProductSearchSelect";
 import LineReorderButtons from "@components/LineReorderButtons";
@@ -28,13 +29,28 @@ import {
   SKU_HSN_LINE_MAX,
 } from "@views/SuperAdmin/Inventory/productUtils";
 import { Q } from "../design/tokens";
+import { cloneSnapshot, quoteLineLabel, showUndo } from "@utils/undoToast";
 
 const { Text } = Typography;
+const LINE_UNDO_KEY = "quotation-line-undo";
+
+function readLineSnapshot(form, name) {
+  const items = form.getFieldValue("lineItems") ?? [];
+  return cloneSnapshot(items[name] ?? {});
+}
+
+function writeLineSnapshot(form, name, snapshot) {
+  const items = [...(form.getFieldValue("lineItems") ?? [])];
+  if (!items[name]) return;
+  items[name] = cloneSnapshot(snapshot);
+  form.setFieldsValue({ lineItems: items });
+}
 
 export default function LineItemRow({
   name,
   restField,
   showLabels,
+  serialNo,
   onRemove,
   canRemove,
   canMoveUp,
@@ -49,6 +65,8 @@ export default function LineItemRow({
   showDiscount = true,
 }) {
   const form = Form.useFormInstance();
+  const isTechnician =
+    useSelector((s) => s.auth?.user?.role) === "TECHNICIAN";
   const productId = Form.useWatch(["lineItems", name, "productId"]);
   const productSeed = Form.useWatch(["lineItems", name, "productSeed"]);
   const qty = Form.useWatch(["lineItems", name, "quantity"]);
@@ -81,9 +99,10 @@ export default function LineItemRow({
 
   const handleProductSelect = (_id, product) => {
     if (!product) {
-      patchLine({ productId: null, productSeed: null });
+      clearProduct();
       return;
     }
+    const before = readLineSnapshot(form, name);
     patchLine({
       ...applyProductToQuoteLine(product),
       productSeed: {
@@ -92,10 +111,25 @@ export default function LineItemRow({
         sku: product.sku,
       },
     });
+    showUndo({
+      key: LINE_UNDO_KEY,
+      content: `Applied “${product.name || quoteLineLabel(before)}”`,
+      onUndo: () => writeLineSnapshot(form, name, before),
+    });
   };
 
   const clearProduct = () => {
+    const before = readLineSnapshot(form, name);
+    if (!before?.productId && !before?.productSeed) {
+      patchLine({ productId: null, productSeed: null });
+      return;
+    }
     patchLine({ productId: null, productSeed: null });
+    showUndo({
+      key: LINE_UNDO_KEY,
+      content: "Cleared product link",
+      onUndo: () => writeLineSnapshot(form, name, before),
+    });
   };
 
   return (
@@ -109,6 +143,39 @@ export default function LineItemRow({
       }}
       styles={{ body: { padding: "14px 14px 10px" } }}
     >
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 10,
+          marginBottom: 10,
+        }}
+      >
+        <Text
+          strong
+          aria-label={`Line number ${serialNo}`}
+          style={{
+            flexShrink: 0,
+            minWidth: 36,
+            height: 28,
+            padding: "0 8px",
+            borderRadius: 8,
+            background: Q.brandLight,
+            color: Q.brand,
+            fontSize: 13,
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            letterSpacing: 0.2,
+          }}
+        >
+          {serialNo}
+        </Text>
+        <Text type="secondary" style={{ fontSize: 12 }}>
+          Sr. No.
+        </Text>
+      </div>
+
       <Form.Item {...restField} name={[name, "productId"]} hidden>
         <Input />
       </Form.Item>
@@ -116,16 +183,29 @@ export default function LineItemRow({
         <Input />
       </Form.Item>
 
-      <Form.Item label={fieldLabel("Product")} style={{ marginBottom: 10 }}>
+      <Form.Item
+        label={fieldLabel("Product")}
+        style={{ marginBottom: 10 }}
+        extra={
+          showLabels ? (
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              {isTechnician
+                ? "Search to link an existing catalog product. If not listed, type the name in Description below (matches by name on save)."
+                : "Search to link a catalog product. If not listed, type the name in Description below — UOM, price, and HSN on this line are saved to Products when you save the quote."}
+            </Text>
+          ) : undefined
+        }
+      >
         <Space.Compact style={{ width: "100%" }}>
           <ProductSearchSelect
             value={productId || undefined}
             initialProduct={productSeed?.id ? productSeed : null}
+            deferCatalogCreateOnSave
             onChange={(id) => {
               if (!id) patchLine({ productId: null, productSeed: null });
             }}
             onSelect={handleProductSelect}
-            placeholder="Type product name, SKU, or HSN (optional)"
+            placeholder="Search catalog (name, SKU, or HSN)"
             style={{ flex: 1 }}
           />
           {productId ? (
@@ -324,7 +404,7 @@ export const EMPTY_LINE_ITEM = {
   productId: null,
   description: "",
   sku: "",
-  uom: "",
+  uom: DEFAULT_UOM,
   hsnSac: "",
   quantity: 1,
   unitPrice: 0,

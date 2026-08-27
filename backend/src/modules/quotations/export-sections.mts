@@ -13,7 +13,7 @@ export const QUOTATION_EXPORT_SECTIONS = {
 
 const STATUS_LABELS: Record<string, string> = {
   DRAFT: "Draft",
-  SENT: "Sent",
+  SENT: "Completed",
   ACCEPTED: "Approved",
   REJECTED: "Rejected",
   EXPIRED: "Expired",

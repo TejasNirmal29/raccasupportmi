@@ -31,12 +31,13 @@ import {
   UndoOutlined,
   CheckCircleOutlined,
   EditOutlined,
+  BellOutlined,
 } from "@ant-design/icons";
 import { useSelector } from "react-redux";
 
 import { useNotifier } from "@components/NotificationProvider";
 import UomSelect from "@components/UomSelect";
-import { uomFieldRules, DEFAULT_UOM } from "@constants/uom";
+import { uomFieldRules, DEFAULT_UOM, normalizeUom } from "@constants/uom";
 import Helpers from "@helpers/common";
 import {
   useGetQuotationSettingsQuery,
@@ -119,7 +120,18 @@ function brandingFilename(relativePath) {
   return String(relativePath).split(/[/\\]/).pop();
 }
 
+function defaultNotificationSettings(settings) {
+  const raw = settings?.notificationSettings;
+  return {
+    followUpEnabled: raw?.followUpEnabled !== false,
+    followUpDaysAfterCreate: Number(raw?.followUpDaysAfterCreate) || 2,
+    validityEndingEnabled: raw?.validityEndingEnabled !== false,
+    validityEndingDaysBefore: Number(raw?.validityEndingDaysBefore) || 2,
+  };
+}
+
 function settingsFormValues(settings) {
+  const notif = defaultNotificationSettings(settings);
   return {
     companyName: settings?.companyName,
     companyAddress: settings?.companyAddress,
@@ -133,7 +145,7 @@ function settingsFormValues(settings) {
     bankAccounts: bankAccountsForForm(settings),
     defaultTerms: settings?.defaultTerms || QUOTE_NOTE_SAMPLE,
     termsPresets: normalizeTermsPresets(settings?.termsPresets),
-    defaultUom: settings?.defaultUom || DEFAULT_UOM,
+    defaultUom: normalizeUom(settings?.defaultUom) || DEFAULT_UOM,
     defaultValidityDays: settings?.defaultValidityDays ?? 7,
     defaultWarranty: settings?.defaultWarranty,
     defaultDelivery: settings?.defaultDelivery,
@@ -142,6 +154,10 @@ function settingsFormValues(settings) {
     showUom: settings?.showUom !== false,
     showDiscount: settings?.showDiscount !== false,
     defaultGstRate: settings?.defaultGstRate ?? 18,
+    followUpEnabled: notif.followUpEnabled,
+    followUpDaysAfterCreate: notif.followUpDaysAfterCreate,
+    validityEndingEnabled: notif.validityEndingEnabled,
+    validityEndingDaysBefore: notif.validityEndingDaysBefore,
   };
 }
 
@@ -331,7 +347,7 @@ export default function QuotationSettingsPage({ embedded = false }) {
         bankAccounts: bankAccountsPayload(values.bankAccounts),
         defaultTerms: values.defaultTerms,
         termsPresets: normalizeTermsPresets(values.termsPresets),
-        defaultUom: values.defaultUom,
+        defaultUom: normalizeUom(values.defaultUom) || DEFAULT_UOM,
         defaultValidityDays: values.defaultValidityDays,
         defaultWarranty: values.defaultWarranty,
         defaultDelivery: values.defaultDelivery,
@@ -340,6 +356,13 @@ export default function QuotationSettingsPage({ embedded = false }) {
         showUom: values.showUom !== false,
         showDiscount: values.showDiscount !== false,
         defaultGstRate: values.defaultGstRate,
+        notificationSettings: {
+          followUpEnabled: values.followUpEnabled !== false,
+          followUpDaysAfterCreate: Number(values.followUpDaysAfterCreate) || 2,
+          validityEndingEnabled: values.validityEndingEnabled !== false,
+          validityEndingDaysBefore:
+            Number(values.validityEndingDaysBefore) || 2,
+        },
       }).unwrap();
       setIsDirty(false);
       notify("success", { message: "Quotation settings saved" });
@@ -681,6 +704,118 @@ export default function QuotationSettingsPage({ embedded = false }) {
             </Form.Item>
           </Col>
         </Row>
+      ),
+    },
+    {
+      key: "reminders",
+      label: (
+        <Space>
+          <BellOutlined />
+          <span>Reminders</span>
+        </Space>
+      ),
+      children: (
+        <>
+          <Alert
+            type="info"
+            showIcon
+            style={{ marginBottom: 16 }}
+            message="Quote follow-up notifications"
+            description="In-app reminders for the salesperson and quote creator (daily job). Follow-up covers Draft, Completed, and Accepted. Validity reminders only fire for Completed and Accepted — not Draft. Extending valid-until can send a new expiry alert."
+          />
+          <Row gutter={16}>
+            <Col xs={24} md={12}>
+              <Card size="small" title="After create" style={{ marginBottom: 12 }}>
+                <Form.Item
+                  name="followUpEnabled"
+                  label="Enable follow-up"
+                  valuePropName="checked"
+                  extra="Draft / Completed / Accepted — notify after N days since create"
+                >
+                  <Switch checkedChildren="On" unCheckedChildren="Off" />
+                </Form.Item>
+                <Form.Item
+                  noStyle
+                  shouldUpdate={(prev, next) =>
+                    prev.followUpEnabled !== next.followUpEnabled
+                  }
+                >
+                  {({ getFieldValue }) => (
+                    <Form.Item
+                      name="followUpDaysAfterCreate"
+                      label="Days after create"
+                      rules={[
+                        { required: true, message: "Enter days" },
+                        {
+                          type: "number",
+                          min: 1,
+                          max: 365,
+                          message: "1–365 days",
+                        },
+                      ]}
+                    >
+                      <InputNumber
+                        min={1}
+                        max={365}
+                        disabled={getFieldValue("followUpEnabled") === false}
+                        style={{ width: "100%" }}
+                        addonAfter="days"
+                      />
+                    </Form.Item>
+                  )}
+                </Form.Item>
+              </Card>
+            </Col>
+            <Col xs={24} md={12}>
+              <Card
+                size="small"
+                title="Before validity ends"
+                style={{ marginBottom: 12 }}
+              >
+                <Form.Item
+                  name="validityEndingEnabled"
+                  label="Enable validity reminder"
+                  valuePropName="checked"
+                  extra="Completed / Accepted only — N days before valid-until"
+                >
+                  <Switch checkedChildren="On" unCheckedChildren="Off" />
+                </Form.Item>
+                <Form.Item
+                  noStyle
+                  shouldUpdate={(prev, next) =>
+                    prev.validityEndingEnabled !== next.validityEndingEnabled
+                  }
+                >
+                  {({ getFieldValue }) => (
+                    <Form.Item
+                      name="validityEndingDaysBefore"
+                      label="Days before valid until"
+                      rules={[
+                        { required: true, message: "Enter days" },
+                        {
+                          type: "number",
+                          min: 1,
+                          max: 365,
+                          message: "1–365 days",
+                        },
+                      ]}
+                    >
+                      <InputNumber
+                        min={1}
+                        max={365}
+                        disabled={
+                          getFieldValue("validityEndingEnabled") === false
+                        }
+                        style={{ width: "100%" }}
+                        addonAfter="days"
+                      />
+                    </Form.Item>
+                  )}
+                </Form.Item>
+              </Card>
+            </Col>
+          </Row>
+        </>
       ),
     },
     {

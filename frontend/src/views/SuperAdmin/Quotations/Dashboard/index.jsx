@@ -1,16 +1,15 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Button, Card, Col, Empty, Flex, Row, Table, Typography } from "antd";
 import {
   FileTextOutlined,
-  SendOutlined,
   CheckCircleOutlined,
   ClockCircleOutlined,
   DollarOutlined,
   PercentageOutlined,
   SwapOutlined,
   AuditOutlined,
+  PlusOutlined,
 } from "@ant-design/icons";
-import { PlusOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 import {
@@ -44,9 +43,41 @@ import {
   Q,
   formatInr,
 } from "../design";
+import { formatQuotationStatusLabel } from "../quotationUtils";
 
-const { Text, Title } = Typography;
+const { Text } = Typography;
 const PIE_COLORS = [Q.brand, Q.sky, Q.success, Q.danger, Q.warn, Q.purple];
+
+/** Map API stats shape → dashboard KPIs / charts. */
+function useDashboardStats(raw) {
+  return useMemo(() => {
+    const counts = raw?.countsByStatus ?? {};
+    const total = Object.values(counts).reduce(
+      (sum, n) => sum + (Number(n) || 0),
+      0,
+    );
+    const statusDistribution = Object.entries(counts)
+      .filter(([, n]) => Number(n) > 0)
+      .map(([status, count]) => ({
+        status: formatQuotationStatusLabel(status),
+        count: Number(count) || 0,
+      }));
+    return {
+      total,
+      draft: counts.DRAFT ?? 0,
+      sent: counts.SENT ?? 0,
+      accepted: counts.ACCEPTED ?? 0,
+      expired: counts.EXPIRED ?? 0,
+      converted: counts.CONVERTED ?? 0,
+      totalRevenue: raw?.totalRevenue ?? 0,
+      pendingApproval: raw?.pendingApproval ?? 0,
+      conversionRate: raw?.conversionRate ?? 0,
+      statusDistribution,
+      monthly: raw?.monthlyBreakdown ?? [],
+      topCustomers: raw?.topCustomers ?? [],
+    };
+  }, [raw]);
+}
 
 export default function QuotationDashboard() {
   const navigate = useNavigate();
@@ -61,30 +92,30 @@ export default function QuotationDashboard() {
     { skip: branchQueryParam === undefined || membershipError },
   );
 
-  const stats = statsRes?.data ?? {};
+  const stats = useDashboardStats(statsRes?.data);
   const recent = recentRes?.data?.data ?? [];
   const downloads = getRecentDownloads();
 
   const kpiRow = (
     <Row gutter={[12, 12]}>
       {[
-        { label: "Total", value: stats.total ?? 0, color: Q.brand, icon: <FileTextOutlined /> },
-        { label: "Draft", value: stats.draft ?? 0, color: Q.muted, icon: <FileTextOutlined /> },
-        { label: "Sent", value: stats.sent ?? 0, color: Q.sky, icon: <SendOutlined /> },
-        { label: "Approved", value: stats.accepted ?? 0, color: Q.success, icon: <CheckCircleOutlined /> },
-        { label: "Expired", value: stats.expired ?? 0, color: Q.warn, icon: <ClockCircleOutlined /> },
-        { label: "Converted", value: stats.converted ?? 0, color: Q.purple, icon: <SwapOutlined /> },
+        { label: "Total", value: stats.total, color: Q.brand, icon: <FileTextOutlined /> },
+        { label: "Draft", value: stats.draft, color: Q.muted, icon: <FileTextOutlined /> },
+        { label: "Completed", value: stats.sent, color: Q.success, icon: <CheckCircleOutlined /> },
+        { label: "Approved", value: stats.accepted, color: Q.success, icon: <CheckCircleOutlined /> },
+        { label: "Expired", value: stats.expired, color: Q.warn, icon: <ClockCircleOutlined /> },
+        { label: "Converted", value: stats.converted, color: Q.purple, icon: <SwapOutlined /> },
         {
           label: "Revenue",
-          value: stats.totalRevenue ?? 0,
+          value: stats.totalRevenue,
           color: Q.brand,
           format: "currency",
           icon: <DollarOutlined />,
         },
-        { label: "Pending Approval", value: stats.pendingApproval ?? 0, color: Q.warn, icon: <AuditOutlined /> },
+        { label: "Pending Approval", value: stats.pendingApproval, color: Q.warn, icon: <AuditOutlined /> },
         {
           label: "Conversion Rate",
-          value: stats.conversionRate ?? 0,
+          value: stats.conversionRate,
           color: Q.success,
           format: "percent",
           icon: <PercentageOutlined />,
@@ -97,8 +128,8 @@ export default function QuotationDashboard() {
     </Row>
   );
 
-  const statusData = stats.statusDistribution ?? [];
-  const monthlyData = stats.monthly ?? [];
+  const statusData = stats.statusDistribution;
+  const monthlyData = stats.monthly;
 
   return (
     <QuotationLayout
@@ -135,42 +166,62 @@ export default function QuotationDashboard() {
       ) : (
         <Row gutter={[16, 16]}>
           <Col xs={24} lg={14}>
-            <Card title="Monthly Quotations" style={{ borderRadius: Q.radius }}>
-              <ResponsiveContainer width="100%" height={240}>
-                <BarChart data={monthlyData}>
-                  <XAxis dataKey="month" />
-                  <YAxis />
-                  <Tooltip />
-                  <Bar dataKey="count" fill={Q.brand} radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
+            <Card title="Monthly revenue quotes" style={{ borderRadius: Q.radius }}>
+              {monthlyData.length === 0 ? (
+                <Empty description="No accepted/converted months yet" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+              ) : (
+                <ResponsiveContainer width="100%" height={240}>
+                  <BarChart data={monthlyData}>
+                    <XAxis dataKey="month" />
+                    <YAxis />
+                    <Tooltip />
+                    <Bar dataKey="count" fill={Q.brand} radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
             </Card>
           </Col>
           <Col xs={24} lg={10}>
             <Card title="Status Distribution" style={{ borderRadius: Q.radius }}>
-              <ResponsiveContainer width="100%" height={240}>
-                <PieChart>
-                  <Pie data={statusData} dataKey="count" nameKey="status" cx="50%" cy="50%" outerRadius={80} label>
-                    {statusData.map((_, i) => (
-                      <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
+              {statusData.length === 0 ? (
+                <Empty description="No quotations yet" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+              ) : (
+                <ResponsiveContainer width="100%" height={240}>
+                  <PieChart>
+                    <Pie
+                      data={statusData}
+                      dataKey="count"
+                      nameKey="status"
+                      cx="50%"
+                      cy="50%"
+                      outerRadius={80}
+                      label
+                    >
+                      {statusData.map((_, i) => (
+                        <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                    <Legend />
+                  </PieChart>
+                </ResponsiveContainer>
+              )}
             </Card>
           </Col>
           <Col xs={24}>
             <Card title="Revenue Trend" style={{ borderRadius: Q.radius }}>
-              <ResponsiveContainer width="100%" height={200}>
-                <LineChart data={monthlyData}>
-                  <XAxis dataKey="month" />
-                  <YAxis />
-                  <Tooltip formatter={(v) => formatInr(v)} />
-                  <Line type="monotone" dataKey="revenue" stroke={Q.purple} strokeWidth={2} />
-                </LineChart>
-              </ResponsiveContainer>
+              {monthlyData.length === 0 ? (
+                <Empty description="No revenue months yet" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+              ) : (
+                <ResponsiveContainer width="100%" height={200}>
+                  <LineChart data={monthlyData}>
+                    <XAxis dataKey="month" />
+                    <YAxis />
+                    <Tooltip formatter={(v) => formatInr(v)} />
+                    <Line type="monotone" dataKey="revenue" stroke={Q.purple} strokeWidth={2} />
+                  </LineChart>
+                </ResponsiveContainer>
+              )}
             </Card>
           </Col>
           <Col xs={24} lg={14}>
@@ -224,12 +275,16 @@ export default function QuotationDashboard() {
               )}
             </Card>
             <Card title="Top Customers" style={{ borderRadius: Q.radius, marginTop: 16 }}>
-              {(stats.topCustomers ?? []).map((c) => (
-                <Flex key={c.customerId} justify="space-between" style={{ marginBottom: 8 }}>
-                  <Text>{c.companyName}</Text>
-                  <Text strong>{formatInr(c.revenue)}</Text>
-                </Flex>
-              ))}
+              {(stats.topCustomers ?? []).length === 0 ? (
+                <Text type="secondary">No converted revenue yet</Text>
+              ) : (
+                stats.topCustomers.map((c) => (
+                  <Flex key={c.customerId} justify="space-between" style={{ marginBottom: 8 }}>
+                    <Text>{c.companyName}</Text>
+                    <Text strong>{formatInr(c.revenue)}</Text>
+                  </Flex>
+                ))
+              )}
             </Card>
           </Col>
         </Row>

@@ -1,11 +1,26 @@
-import React, { createContext, useContext } from "react";
+import React, { createContext, useContext, useEffect } from "react";
 import { notification } from "antd";
+import { bindUndoNotificationApi } from "@utils/undoToast";
 
 const NotificationContext = createContext();
- const NotificationProvider = ({ children }) => {
+
+const NotificationProvider = ({ children }) => {
   const [api, contextHolder] = notification.useNotification({
     placement: "topRight",
+    maxCount: 4,
   });
+
+  // Separate stack for undo snackbars at the bottom (always visible).
+  const [undoApi, undoHolder] = notification.useNotification({
+    placement: "bottom",
+    maxCount: 1,
+    duration: 10,
+  });
+
+  useEffect(() => {
+    bindUndoNotificationApi(undoApi);
+    return () => bindUndoNotificationApi(null);
+  }, [undoApi]);
 
   const notify = (type, { message, description }) => {
     api[type]({
@@ -17,6 +32,7 @@ const NotificationContext = createContext();
   return (
     <NotificationContext.Provider value={{ notify }}>
       {contextHolder}
+      {undoHolder}
       {children}
     </NotificationContext.Provider>
   );

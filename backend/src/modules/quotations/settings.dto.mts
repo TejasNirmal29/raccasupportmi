@@ -78,7 +78,20 @@ export const UpdateQuotationSettingsDto = z.object({
   salespersonDefaultId: z.string().cuid().optional().nullable(),
   pdfTemplate: templateSchema,
   excelTemplate: templateSchema,
-  notificationSettings: z.record(z.string(), z.unknown()).optional().nullable(),
+  notificationSettings: z
+    .object({
+      followUpEnabled: z.boolean().optional(),
+      followUpDaysAfterCreate: z.coerce.number().int().min(1).max(365).optional(),
+      validityEndingEnabled: z.boolean().optional(),
+      validityEndingDaysBefore: z.coerce
+        .number()
+        .int()
+        .min(1)
+        .max(365)
+        .optional(),
+    })
+    .optional()
+    .nullable(),
 });
 
 export type UpdateQuotationSettingsDtoType = z.infer<

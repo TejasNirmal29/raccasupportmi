@@ -18,7 +18,6 @@ import {
   DeleteOutlined,
   ShoppingCartOutlined,
   FileSearchOutlined,
-  SendOutlined,
 } from "@ant-design/icons";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -47,7 +46,6 @@ import { QuotationStatusBadge } from "../design";
 import {
   formatQuotationCurrency,
   formatQuotationDate,
-  QUOTATION_STATUS_COLORS,
   toPlainTextContent,
   canEditQuotationRecord,
   termsCategoryLabel,
@@ -87,7 +85,7 @@ export default function QuotationView() {
   const [deleteQuotation, { isLoading: deleting }] = useDeleteQuotationMutation();
   const [duplicateQuotation, { isLoading: duplicating }] =
     useDuplicateQuotationMutation();
-  const [updateQuotation, { isLoading: sendingQuote }] =
+  const [updateQuotation, { isLoading: completingQuote }] =
     useUpdateQuotationMutation();
   const [createPoFromQuote, { isLoading: creatingPo }] =
     useCreatePurchaseOrderFromQuotationMutation();
@@ -128,7 +126,7 @@ export default function QuotationView() {
     isSuperAdmin && can(MODULE.PURCHASE_ENQUIRY, "view");
   const canCreateEnquiry =
     isSuperAdmin && can(MODULE.PURCHASE_ENQUIRY, "create");
-  const showSendQuote =
+  const showCreateEnquiryFromDraft =
     showEdit && quotation?.status === "DRAFT" && canCreateEnquiry;
   const showPurchaseEnquiryButton =
     canManageEnquiry &&
@@ -144,12 +142,12 @@ export default function QuotationView() {
     navigate(`/super-admin/purchase-enquiries/${purchaseEnquiry.id}`);
   };
 
-  const handleSendQuote = async () => {
+  const handleCompleteAndCreateEnquiry = async () => {
     try {
       const res = await updateQuotation({ id, status: "SENT" }).unwrap();
       const enquiry = res?.data?.purchaseEnquiry;
       notify("success", {
-        message: "Quote sent",
+        message: "Quote completed",
         description: enquiry
           ? `Purchase enquiry ${enquiry.enqNo} created as draft.`
           : undefined,
@@ -159,7 +157,7 @@ export default function QuotationView() {
       }
     } catch (err) {
       notify("error", {
-        message: "Failed to send quote",
+        message: "Failed to complete quote",
         description: Helpers.errorHandler(err),
       });
     }
@@ -306,15 +304,15 @@ export default function QuotationView() {
               issueDate={quotation.issueDate}
               customerName={quotation.customer?.companyName}
             />
-            {showSendQuote && (
+            {showCreateEnquiryFromDraft && (
               <Button
                 type="primary"
-                icon={<SendOutlined />}
-                loading={sendingQuote}
-                onClick={handleSendQuote}
+                icon={<FileSearchOutlined />}
+                loading={completingQuote}
+                onClick={handleCompleteAndCreateEnquiry}
                 style={{ background: "#701a40" }}
               >
-                Send & create Purchase Enquiry
+                Create Purchase Enquiry
               </Button>
             )}
             {showPurchaseEnquiryButton && (
@@ -404,6 +402,16 @@ export default function QuotationView() {
           <Row gutter={[16, 16]}>
             <Col xs={24} sm={12} lg={6}>
               <SummaryStat title="Quote No." value={quotation.quoteNo} />
+            </Col>
+            <Col xs={24} sm={12} lg={6}>
+              <SummaryStat
+                title="Branch"
+                value={
+                  quotation.branch?.code
+                    ? `${quotation.branch.name} (${quotation.branch.code})`
+                    : quotation.branch?.name || "—"
+                }
+              />
             </Col>
             <Col xs={24} sm={12} lg={6}>
               <SummaryStat
@@ -632,9 +640,7 @@ export default function QuotationView() {
         )}
 
         <Card title="Status" size="small">
-          <Tag color={QUOTATION_STATUS_COLORS[quotation.status]}>
-            {quotation.status}
-          </Tag>
+          <QuotationStatusBadge status={quotation.status} />
         </Card>
       </PageShell>
     </AppLayout>

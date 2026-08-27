@@ -56,13 +56,13 @@ const { RangePicker } = DatePicker;
 const BRAND = "#701a40";
 
 const STATUS_OPTIONS = [
-  "DRAFT",
-  "SENT",
-  "ACCEPTED",
-  "REJECTED",
-  "EXPIRED",
-  "CONVERTED",
-].map((s) => ({ value: s, label: s }));
+  { value: "DRAFT", label: "Draft" },
+  { value: "SENT", label: "Completed" },
+  { value: "ACCEPTED", label: "Approved" },
+  { value: "REJECTED", label: "Rejected" },
+  { value: "EXPIRED", label: "Expired" },
+  { value: "CONVERTED", label: "Converted" },
+];
 
 export default function QuotationList() {
   const navigate = useNavigate();
@@ -162,7 +162,7 @@ export default function QuotationList() {
     }
   };
 
-  const handleBulkSent = async () => {
+  const handleBulkComplete = async () => {
     if (!selectedRowKeys.length) return;
     const draftIds = rows
       .filter(
@@ -174,7 +174,7 @@ export default function QuotationList() {
       .map((row) => row.id);
     if (!draftIds.length) {
       notify("error", {
-        message: "Could not mark as Sent",
+        message: "Could not mark as Completed",
         description: "Select Draft quotations only.",
       });
       return;
@@ -189,17 +189,17 @@ export default function QuotationList() {
       setSelectedRowKeys([]);
       if (updated < 1) {
         notify("error", {
-          message: "Could not mark as Sent",
+          message: "Could not mark as Completed",
           description:
-            "Only Draft quotations with line items can be marked Sent.",
+            "Only Draft quotations with line items can be marked Completed.",
         });
         return;
       }
       notify("success", {
         message:
           updated === 1
-            ? "Status updated to SENT"
-            : `${updated} quotations updated to SENT`,
+            ? "Status updated to Completed"
+            : `${updated} quotations marked Completed`,
         description:
           failed > 0
             ? `${failed} quotation(s) could not be updated.`
@@ -215,25 +215,25 @@ export default function QuotationList() {
     }
   };
 
-  const handleMarkSent = async (id) => {
+  const handleMarkCompleted = async (id) => {
     try {
       const res = await bulkStatus({ ids: [id], status: "SENT" }).unwrap();
       const updated = res?.data?.updated ?? 0;
       if (updated < 1) {
         notify("error", {
-          message: "Could not mark as Sent",
+          message: "Could not mark as Completed",
           description:
-            "Only Draft quotations with line items can be marked Sent. Quotes with pending approval are skipped.",
+            "Only Draft quotations with line items can be marked Completed.",
         });
         return;
       }
       notify("success", {
-        message: "Status updated to SENT",
-        description: "A purchase inquiry draft was created from this quote.",
+        message: "Status updated to Completed",
+        description: "A purchase enquiry draft was created from this quote.",
       });
     } catch (err) {
       notify("error", {
-        message: "Failed to mark as Sent",
+        message: "Failed to mark as Completed",
         description: Helpers.errorHandler(err),
       });
     }
@@ -345,9 +345,9 @@ export default function QuotationList() {
       canEditQuotationRecord(row)
         ? [
             {
-              key: "sent",
-              label: "Mark as Sent",
-              onClick: () => handleMarkSent(row.id),
+              key: "completed",
+              label: "Mark as Completed",
+              onClick: () => handleMarkCompleted(row.id),
             },
           ]
         : []),
@@ -551,10 +551,10 @@ export default function QuotationList() {
               <Space>
                 {perms.canEdit && (
                   <Popconfirm
-                    title={`Mark ${selectedRowKeys.length} quotation(s) as Sent?`}
-                    onConfirm={handleBulkSent}
+                    title={`Mark ${selectedRowKeys.length} quotation(s) as Completed?`}
+                    onConfirm={handleBulkComplete}
                   >
-                    <Button>Mark Sent ({selectedRowKeys.length})</Button>
+                    <Button>Mark Completed ({selectedRowKeys.length})</Button>
                   </Popconfirm>
                 )}
                 {canDelete && (

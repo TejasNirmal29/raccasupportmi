@@ -27,7 +27,7 @@ import Helpers from "@helpers/common";
 import { useBranch } from "@contexts/BranchContext";
 import BranchCreateBanner from "@components/BranchCreateBanner";
 import UomSelect from "@components/UomSelect";
-import { uomFieldRules, DEFAULT_UOM } from "@constants/uom";
+import { uomFieldRules, DEFAULT_UOM, normalizeUom } from "@constants/uom";
 import {
   useCreatePurchaseEnquiryMutation,
   useUpdatePurchaseEnquiryMutation,
@@ -98,7 +98,7 @@ export default function PurchaseEnquiryCreateEdit() {
     skip: isEdit,
   });
   const settings = settingsRes?.data;
-  const defaultUom = settings?.defaultUom?.trim() || DEFAULT_UOM;
+  const defaultUom = normalizeUom(settings?.defaultUom) || DEFAULT_UOM;
 
   useEffect(() => {
     if (!enq) return;

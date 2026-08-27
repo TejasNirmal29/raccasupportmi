@@ -5,6 +5,7 @@ import {
   UOM_OTHERS,
   UOM_SELECT_OPTIONS,
   isPresetUom,
+  normalizeUom,
 } from "@constants/uom";
 
 const { Text } = Typography;
@@ -37,7 +38,7 @@ export default function UomSelect({
   const customRef = useRef(null);
   const focusCustom = useRef(false);
 
-  const trimmed = String(value ?? "").trim();
+  const trimmed = normalizeUom(value);
   const usingCustom = Boolean(trimmed) && !isPresetUom(trimmed);
   const showingCustom = usingCustom || trimmed === UOM_OTHERS;
   const selectValue = showingCustom ? UOM_OTHERS : trimmed || undefined;
@@ -94,7 +95,7 @@ export default function UomSelect({
             onChange?.(usingCustom ? trimmed : UOM_OTHERS);
             return;
           }
-          onChange?.(next);
+          onChange?.(normalizeUom(next));
         }}
       />
       {showingCustom && (
@@ -112,7 +113,15 @@ export default function UomSelect({
                 {customText.length}/20
               </Text>
             }
-            onChange={(e) => onChange?.(e.target.value.trimStart() || UOM_OTHERS)}
+            onChange={(e) => {
+              const next = e.target.value.trimStart() || UOM_OTHERS;
+              const normalized = normalizeUom(next);
+              if (next !== UOM_OTHERS && isPresetUom(normalized)) {
+                onChange?.(normalized);
+                return;
+              }
+              onChange?.(next);
+            }}
             status={trimmed === UOM_OTHERS ? "warning" : undefined}
           />
           <Text

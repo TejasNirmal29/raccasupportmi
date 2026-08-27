@@ -1,9 +1,14 @@
 import React, { useMemo, useState, useEffect } from "react";
-import { Select, Tag, Typography, Flex } from "antd";
+import { Select, Tag, Typography, Flex, message } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
 import { useDebounce } from "use-debounce";
-import { useSearchInventoryItemsQuery } from "@redux/api/inventoryApi";
+import { useSelector } from "react-redux";
+import {
+  useSearchInventoryItemsQuery,
+  useCreateInventoryItemMutation,
+} from "@redux/api/inventoryApi";
 import SearchSelectEmpty from "@components/SearchSelectEmpty";
+import Helpers from "@helpers/common";
 
 const { Text } = Typography;
 
@@ -62,10 +67,20 @@ export default function ProductSearchSelect({
   size = "large",
   disabled = false,
   style,
+  /** When true, empty search offers “Add …” into the product catalog. */
+  allowCreate = false,
+  /** When false and no match: hint that Description + save adds to catalog (quotes). */
+  deferCatalogCreateOnSave = false,
+  /** Optional defaults applied when creating from search (unit price, UOM, …). */
+  createDefaults = null,
 }) {
+  const role = useSelector((s) => s.auth?.user?.role);
+  const isTechnician = role === "TECHNICIAN";
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedQ] = useDebounce(searchTerm, 250);
   const [selectedProduct, setSelectedProduct] = useState(initialProduct);
+  const [createItem, { isLoading: creating }] =
+    useCreateInventoryItemMutation();
 
   const shouldQuery = debouncedQ.trim().length >= 1;
 
@@ -135,6 +150,61 @@ export default function ProductSearchSelect({
     onSelect?.(id, next);
   };
 
+  const handleCreateFromSearch = async () => {
+    const name = searchTerm.trim().slice(0, 200);
+    if (!name || disabled || creating) return;
+
+    try {
+      const defaults = createDefaults || {};
+      const res = await createItem({
+        name,
+        ...(defaults.unit ? { unit: defaults.unit } : {}),
+        ...(defaults.unitPrice != null
+          ? { unitPrice: Number(defaults.unitPrice) }
+          : {}),
+        ...(defaults.hsnSac ? { hsnSac: defaults.hsnSac } : {}),
+        ...(defaults.defaultGstRate != null
+          ? { defaultGstRate: Number(defaults.defaultGstRate) }
+          : {}),
+        // Always catalog-only — never enable stock / serial inventory
+        trackInventory: false,
+        requireSerialNumbers: false,
+        reorderLevel: null,
+      }).unwrap();
+      const product = res?.data ?? res;
+      if (!product?.id) {
+        throw new Error("Product was created but no id was returned");
+      }
+      setSearchTerm("");
+      setSelectedProduct(product);
+      onChange?.(product.id);
+      onSelect?.(product.id, product);
+      message.success(
+        `Added “${product.name}” to Products (inventory off)`,
+      );
+    } catch (err) {
+      const status = err?.status ?? err?.originalStatus;
+      if (status === 403 || status === 401) {
+        // Use as line description. Non-technicians: quote save may auto-create
+        // a non-stock catalog product; technicians never create catalog items.
+        onSelect?.(undefined, {
+          id: null,
+          name,
+          __pendingCatalogCreate: true,
+        });
+        message.info(
+          isTechnician
+            ? `“${name}” will be used as the line description (technicians cannot add catalog products)`
+            : `“${name}” will be added to the product list when you save this quote`,
+        );
+        return;
+      }
+      message.error(
+        Helpers.errorHandler?.(err) || "Could not add product to the list",
+      );
+    }
+  };
+
   return (
     <Select
       showSearch
@@ -144,16 +214,36 @@ export default function ProductSearchSelect({
       autoClearSearchValue
       value={value}
       size={size}
-      disabled={disabled}
+      disabled={disabled || creating}
       style={style}
       suffixIcon={<SearchOutlined style={{ color: "#9ca3af" }} />}
       placeholder={placeholder}
       notFoundContent={
         <SearchSelectEmpty
-          loading={isFetching}
+          loading={isFetching || creating}
           query={searchTerm}
-          hint="Type a name, SKU, or HSN — includes non-stock catalog items"
-          emptyLabel={`No products match “${searchTerm.trim()}”`}
+          hint={
+            deferCatalogCreateOnSave
+              ? "Search the catalog, or enter a new name in Description below"
+              : "Type a name, SKU, or HSN — includes non-stock catalog items"
+          }
+          emptyLabel={
+            deferCatalogCreateOnSave && searchTerm.trim()
+              ? `No products match “${searchTerm.trim()}”. Enter the name in Description below — it will be added to Products when you save.`
+              : searchTerm.trim()
+                ? `No products match “${searchTerm.trim()}”`
+                : undefined
+          }
+          onCreate={
+            allowCreate && !disabled && searchTerm.trim()
+              ? handleCreateFromSearch
+              : undefined
+          }
+          createLabel={
+            searchTerm.trim()
+              ? `Add “${searchTerm.trim()}” to product list`
+              : "Add new product"
+          }
         />
       }
       options={options}
@@ -163,7 +253,7 @@ export default function ProductSearchSelect({
       optionLabelProp="label"
       onSearch={setSearchTerm}
       onChange={handleChange}
-      loading={isFetching}
+      loading={isFetching || creating}
       dropdownStyle={{ padding: "4px 0" }}
       listHeight={320}
       popupMatchSelectWidth

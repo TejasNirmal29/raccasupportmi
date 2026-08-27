@@ -34,7 +34,7 @@ import quotationApprovalService, {
 } from "./approval.service.mts";
 import quotationWorkflowService from "./workflow.service.mts";
 import { createDraftEnquiryFromQuotationInTx } from "../purchase-enquiries/from-quotation.mts";
-import { validateAndApplyProductSnapshots } from "../inventory/product-validate.mts";
+import { ensureValidateQuoteProductSnapshots } from "../inventory/product-validate.mts";
 import quotationEmailService from "./email.service.mts";
 import {
   buildExportContext,
@@ -473,9 +473,10 @@ class QuotationService {
         400,
       );
     }
-    const lineItems = await validateAndApplyProductSnapshots(
+    const lineItems = await ensureValidateQuoteProductSnapshots(
       dto.lineItems,
-      "quote",
+      actor,
+      ip,
     );
     const lineItemsForTotals = lineItems.map((li) => ({
       ...li,
@@ -653,7 +654,7 @@ class QuotationService {
         : (existing.placeOfSupply ?? addresses.billingState);
 
     const lineSource = dto.lineItems
-      ? await validateAndApplyProductSnapshots(dto.lineItems, "quote")
+      ? await ensureValidateQuoteProductSnapshots(dto.lineItems, actor, ip)
       : existing.lineItems.map((li) => ({
           lineType: "PRODUCT" as const,
           description: li.description,
@@ -752,6 +753,14 @@ class QuotationService {
       );
     }
 
+    const nextBranchId =
+      dto.branchId !== undefined && dto.branchId.trim()
+        ? dto.branchId.trim()
+        : existing.branchId;
+    if (nextBranchId !== existing.branchId) {
+      await assertUserCanAccessBranch(actor, nextBranchId);
+    }
+
     const updated = await prisma.$transaction(async (tx) => {
       if (dto.lineItems) {
         await tx.quotationLineItem.deleteMany({ where: { quotationId: id } });
@@ -769,6 +778,9 @@ class QuotationService {
         where: { id },
         data: {
           customerId,
+          ...(nextBranchId !== existing.branchId
+            ? { branchId: nextBranchId }
+            : {}),
           status: nextStatus,
           issueDate: dto.issueDate ?? existing.issueDate,
           validUntil: dto.validUntil ?? existing.validUntil,
@@ -862,7 +874,16 @@ class QuotationService {
       actorName: actor.name,
       entityType: "Quotation",
       entityId: id,
-      detail: { quoteNo: existing.quoteNo },
+      detail: {
+        quoteNo: existing.quoteNo,
+        ...(nextBranchId !== existing.branchId
+          ? {
+              branchTransferred: true,
+              fromBranchId: existing.branchId,
+              toBranchId: nextBranchId,
+            }
+          : {}),
+      },
       ipAddress: ip,
     });
 

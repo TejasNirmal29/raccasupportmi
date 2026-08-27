@@ -13,6 +13,34 @@ export const UOM_UNIT_META = [
 
 export const UOM_PRESETS = UOM_UNIT_META.map((u) => u.value);
 
+/** Common spellings that should map to a preset (avoid “Custom unit” UI). */
+const UOM_ALIASES = {
+  no: "No.",
+  "no.": "No.",
+  nos: "Nos.",
+  "nos.": "Nos.",
+  mtr: "Mtr",
+  mtrs: "Mtrs",
+  lot: "Lot",
+  job: "Job",
+};
+
+/**
+ * Map free-text / legacy values onto presets when possible.
+ * e.g. "NOS" → "Nos.", "NO" → "No."
+ */
+export function normalizeUom(value) {
+  const v = String(value ?? "").trim();
+  if (!v || v === UOM_OTHERS) return v;
+  if (UOM_PRESETS.includes(v)) return v;
+  const alias = UOM_ALIASES[v.toLowerCase()];
+  if (alias) return alias;
+  // Case-insensitive match against presets (e.g. "NO." → "No.")
+  const lower = v.toLowerCase();
+  const preset = UOM_PRESETS.find((p) => p.toLowerCase() === lower);
+  return preset || v;
+}
+
 export const UOM_SELECT_OPTIONS = [
   {
     label: "Common units",
@@ -35,16 +63,17 @@ export const UOM_SELECT_OPTIONS = [
 ];
 
 export function isPresetUom(value) {
-  return UOM_PRESETS.includes(String(value ?? "").trim());
+  const normalized = normalizeUom(value);
+  return UOM_PRESETS.includes(normalized);
 }
 
 export function isStoredUom(value) {
-  const v = String(value ?? "").trim();
+  const v = normalizeUom(value);
   return Boolean(v) && v !== UOM_OTHERS;
 }
 
 export function storedUomOrNull(value) {
-  const v = String(value ?? "").trim();
+  const v = normalizeUom(value);
   return isStoredUom(v) ? v : null;
 }
 
@@ -56,7 +85,7 @@ export function uomFieldRules({ required = false, max = 20 } = {}) {
     { max, message: `Maximum ${max} characters` },
     {
       validator(_, value) {
-        const v = String(value ?? "").trim();
+        const v = normalizeUom(value);
         if (!v) return Promise.resolve();
         if (v === UOM_OTHERS) {
           return Promise.reject(new Error("Enter a custom unit"));

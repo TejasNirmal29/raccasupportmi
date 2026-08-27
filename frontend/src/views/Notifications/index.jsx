@@ -47,10 +47,12 @@ const ENTITY_PATHS = {
     Ticket: (id) => `/super-admin/all-calls/${id}`,
     Enquiry: (id) => `/super-admin/enquiry/${id}`,
     ExpenseReport: (id) => `/super-admin/expenses/${id}`,
+    Quotation: (id) => `/super-admin/quotations/${id}`,
   },
   TECHNICIAN: {
     Ticket: (id) => `/technician/all-calls/${id}`,
     ExpenseReport: (id) => `/technician/expenses/${id}`,
+    Quotation: (id) => `/technician/quotations/${id}`,
   },
 };
 function getEntityPath(role, entityType, entityId) {
@@ -147,6 +149,22 @@ const BASE_META = {
     tagColor: "#0C4A6E",
     label: "Expense resubmitted",
     icon: <ClockCircleOutlined />,
+  },
+  QUOTATION_FOLLOW_UP: {
+    color: "#701A40",
+    bg: "#F8E8F0",
+    tagBg: "#E8BFD3",
+    tagColor: "#4A1130",
+    label: "Quote follow-up",
+    icon: <ClockCircleOutlined />,
+  },
+  QUOTATION_VALIDITY_ENDING: {
+    color: "#854F0B",
+    bg: "#FAEEDA",
+    tagBg: "#FAC775",
+    tagColor: "#633806",
+    label: "Quote expiring",
+    icon: <WarningOutlined />,
   },
 };
 function getTypeMeta(type, title = "") {
