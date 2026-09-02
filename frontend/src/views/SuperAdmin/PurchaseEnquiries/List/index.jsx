@@ -7,7 +7,7 @@ import {
   EditOutlined,
   ClearOutlined,
 } from "@ant-design/icons";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useDebounce } from "use-debounce";
 
 import AppLayout from "@layouts/index";
@@ -26,11 +26,15 @@ import {
   formatEnquiryDate,
   isEnquiryEditable,
 } from "../purchaseEnquiryUtils";
+import { purchaseEnquiryBasePath, portalHomePath } from "@helpers/portalPaths";
 
 const BRAND = "var(--brand, #701a40)";
 
 export default function PurchaseEnquiryList() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const base = purchaseEnquiryBasePath(pathname);
+  const homePath = portalHomePath(pathname);
   const { branchQueryParam, membershipError } = useBranch();
   const { can } = useModulePermission();
   const canCreate = can(MODULE.PURCHASE_ENQUIRY, "create");
@@ -121,7 +125,7 @@ export default function PurchaseEnquiryList() {
               icon={<EyeOutlined />}
               aria-label="View enquiry"
               onClick={() =>
-                navigate(`/super-admin/purchase-enquiries/${row.id}`)
+                navigate(`${base}/${row.id}`)
               }
             />
           </Tooltip>
@@ -133,7 +137,7 @@ export default function PurchaseEnquiryList() {
                 icon={<EditOutlined />}
                 aria-label="Edit enquiry"
                 onClick={() =>
-                  navigate(`/super-admin/purchase-enquiries/${row.id}/edit`)
+                  navigate(`${base}/${row.id}/edit`)
                 }
               />
             </Tooltip>
@@ -149,7 +153,7 @@ export default function PurchaseEnquiryList() {
         title="Purchase Enquiries"
         subtitle="Vendor RFQs before purchase orders — pick products from the catalog"
         roleTag="Purchase Enquiries"
-        backPath="/super-admin/home"
+        backPath={homePath}
         extra={
           <PageActionBar>
             {canCreate && (
@@ -157,7 +161,7 @@ export default function PurchaseEnquiryList() {
                 type="primary"
                 icon={<PlusOutlined />}
                 style={{ background: BRAND, borderRadius: 8 }}
-                onClick={() => navigate("/super-admin/purchase-enquiries/new")}
+                onClick={() => navigate(`${base}/new`)}
               >
                 New Enquiry
               </Button>
@@ -221,7 +225,7 @@ export default function PurchaseEnquiryList() {
                 }}
                 onRow={(row) => ({
                   onClick: () =>
-                    navigate(`/super-admin/purchase-enquiries/${row.id}`),
+                    navigate(`${base}/${row.id}`),
                   style: { cursor: "pointer" },
                 })}
               />

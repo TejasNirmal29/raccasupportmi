@@ -9,7 +9,7 @@ import {
   EditOutlined,
   FilePdfOutlined,
 } from "@ant-design/icons";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useDebounce } from "use-debounce";
 import dayjs from "dayjs";
 
@@ -27,6 +27,10 @@ import {
   useDeleteCustomerPoMutation,
 } from "@redux/api/customerPoApi";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
+import {
+  customerPoBasePath,
+  purchaseOrderBasePath,
+} from "@helpers/portalPaths";
 
 const BRAND = "#701a40";
 const EMPTY = "\u2014";
@@ -39,6 +43,9 @@ const STATUS_COLORS = {
 
 export default function CustomerPoList({ embedded = false }) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const customerPoBase = customerPoBasePath(pathname);
+  const poHubPath = `${purchaseOrderBasePath(pathname)}?tab=customer`;
   const notify = useNotifier();
   const { can, isSystemAdmin } = useModulePermission();
   const canCreate = can(MODULE.CUSTOMER_POS, "create");
@@ -90,7 +97,7 @@ export default function CustomerPoList({ embedded = false }) {
     }
   };
 
-  const openDetail = (id) => navigate(`/super-admin/customer-pos/${id}`);
+  const openDetail = (id) => navigate(`${customerPoBase}/${id}`);
 
   const columns = [
     {
@@ -183,7 +190,7 @@ export default function CustomerPoList({ embedded = false }) {
                 icon={<EditOutlined />}
                 aria-label="Edit customer PO"
                 onClick={() =>
-                  navigate(`/super-admin/customer-pos/${row.id}/edit`)
+                  navigate(`${customerPoBase}/${row.id}/edit`)
                 }
               />
             </Tooltip>
@@ -282,7 +289,7 @@ export default function CustomerPoList({ embedded = false }) {
         title="Customer POs"
         subtitle="Customer purchase orders linked to quotations"
         roleTag="Sales"
-        backPath="/super-admin/purchase-orders?tab=customer"
+        backPath={poHubPath}
         extra={
           <PageActionBar>
             {canCreate && (
@@ -290,7 +297,7 @@ export default function CustomerPoList({ embedded = false }) {
                 type="primary"
                 icon={<PlusOutlined />}
                 style={{ background: BRAND, borderRadius: 8 }}
-                onClick={() => navigate("/super-admin/customer-pos/new")}
+                onClick={() => navigate(`${customerPoBase}/new`)}
               >
                 Add Customer PO
               </Button>

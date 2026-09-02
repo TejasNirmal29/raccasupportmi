@@ -21,7 +21,7 @@ import {
   ProfileOutlined,
   UserOutlined,
 } from "@ant-design/icons";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
@@ -34,6 +34,7 @@ import Constant from "@constants";
 import { storedUomOrNull, DEFAULT_UOM, normalizeUom } from "@constants/uom";
 import useQuotationPermissions from "@hooks/useQuotationPermissions";
 import useQuotationBasePath from "@hooks/useQuotationBasePath";
+import { purchaseEnquiryBasePath } from "@helpers/portalPaths";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 import { useBranch } from "@contexts/BranchContext";
 import BranchCreateBanner from "@components/BranchCreateBanner";
@@ -132,7 +133,7 @@ function stripBlankLineItems(items) {
   return (items ?? []).filter((item) => !isBlankLineItem(item));
 }
 
-function mapLineItemsPayload(values, { gstEnabled = true, showDiscount = true, defaultUom } = {}) {
+function mapLineItemsPayload(values, { gstEnabled = true, showDiscount = false, defaultUom } = {}) {
   return (values.lineItems ?? [])
     .filter(isFilledLineItem)
     .map((item, index) => {
@@ -158,7 +159,7 @@ function mapLineItemsPayload(values, { gstEnabled = true, showDiscount = true, d
 
 function buildQuotationPayload(
   values,
-  { isEdit, includeLineItems, gstEnabled = true, showDiscount = true, defaultUom },
+  { isEdit, includeLineItems, gstEnabled = true, showDiscount = false, defaultUom },
 ) {
   const payload = {
     customerId: values.customerId,
@@ -167,9 +168,9 @@ function buildQuotationPayload(
     validUntil: toQuotationDatePayload(values.validUntil),
     placeOfSupply: values.billingState?.trim() || null,
     gstEnabled,
-    showSkuHsn: values.showSkuHsn !== false,
+    showSkuHsn: values.showSkuHsn === true,
     showUom: values.showUom !== false,
-    showDiscount: values.showDiscount !== false,
+    showDiscount: values.showDiscount === true,
     terms: values.terms?.trim() || null,
     termsCategory: values.termsCategory || "GENERAL",
     notes: values.notes?.trim() || null,
@@ -218,6 +219,8 @@ export default function QuotationForm() {
   const perms = useQuotationPermissions();
   const { can } = useModulePermission();
   const base = useQuotationBasePath();
+  const { pathname } = useLocation();
+  const enquiryBase = purchaseEnquiryBasePath(pathname);
   const { createBranchId, branches } = useBranch();
   const canSave = isEdit ? perms.canEdit : perms.canCreate;
   const user = useSelector((s) => s.auth?.user);
@@ -278,9 +281,9 @@ export default function QuotationForm() {
   const defaultWarrantyMonths = parseDefaultWarrantyMonths(settings);
   const companyName = settings?.companyName?.trim() || "Racca Infotech";
   const gstEnabled = watchedGstEnabled !== false;
-  const showSkuHsn = watchedShowSkuHsn !== false;
+  const showSkuHsn = watchedShowSkuHsn === true;
   const showUom = watchedShowUom !== false;
-  const showDiscount = watchedShowDiscount !== false;
+  const showDiscount = watchedShowDiscount === true;
   const defaultGstRate =
     gstEnabled && settings?.defaultGstRate != null
       ? Number(settings.defaultGstRate)
@@ -374,9 +377,9 @@ export default function QuotationForm() {
       fromPhone: quotation.fromPhone ?? "",
       fromEmail: quotation.fromEmail ?? "",
       gstEnabled: quotation.gstEnabled !== false,
-      showSkuHsn: quotation.showSkuHsn !== false,
+      showSkuHsn: quotation.showSkuHsn === true,
       showUom: quotation.showUom !== false,
-      showDiscount: quotation.showDiscount !== false,
+      showDiscount: quotation.showDiscount === true,
       branchId: quotation.branchId || undefined,
       ...quotationToAddressFormValues(quotation),
       lineItems: mappedLines,
@@ -393,9 +396,9 @@ export default function QuotationForm() {
     if (isEdit || !settings) return;
     form.setFieldsValue({
       gstEnabled: settings.gstEnabled !== false,
-      showSkuHsn: settings.showSkuHsn !== false,
+      showSkuHsn: false,
       showUom: settings.showUom !== false,
-      showDiscount: settings.showDiscount !== false,
+      showDiscount: false,
     });
   }, [isEdit, settings, form]);
 
@@ -520,7 +523,7 @@ export default function QuotationForm() {
             : "Purchase enquiry draft will be available from the quote view.",
         });
         if (enquiry?.id) {
-          navigate(`/super-admin/purchase-enquiries/${enquiry.id}/edit`);
+          navigate(`${enquiryBase}/${enquiry.id}/edit`);
           return true;
         }
         return false;
@@ -808,9 +811,9 @@ export default function QuotationForm() {
               termsCategory: "GENERAL",
               terms: "",
               gstEnabled: true,
-              showSkuHsn: true,
+              showSkuHsn: false,
               showUom: true,
-              showDiscount: true,
+              showDiscount: false,
               branchId: createBranchId || undefined,
               lineItems: [{ ...EMPTY_LINE_ITEM, uom: DEFAULT_UOM, gstRate: defaultGstRate }],
               fromName: "",

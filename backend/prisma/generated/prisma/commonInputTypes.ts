@@ -766,6 +766,13 @@ export type EnumQuotationStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumQuotationStatusFilter<$PrismaModel> | $Enums.QuotationStatus
 }
 
+export type EnumQuotationCloseReasonNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.QuotationCloseReason | Prisma.EnumQuotationCloseReasonFieldRefInput<$PrismaModel> | null
+  in?: $Enums.QuotationCloseReason[] | Prisma.ListEnumQuotationCloseReasonFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.QuotationCloseReason[] | Prisma.ListEnumQuotationCloseReasonFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumQuotationCloseReasonNullableFilter<$PrismaModel> | $Enums.QuotationCloseReason | null
+}
+
 export type EnumQuotationStatusWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.QuotationStatus | Prisma.EnumQuotationStatusFieldRefInput<$PrismaModel>
   in?: $Enums.QuotationStatus[] | Prisma.ListEnumQuotationStatusFieldRefInput<$PrismaModel>
@@ -774,6 +781,16 @@ export type EnumQuotationStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumQuotationStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumQuotationStatusFilter<$PrismaModel>
+}
+
+export type EnumQuotationCloseReasonNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.QuotationCloseReason | Prisma.EnumQuotationCloseReasonFieldRefInput<$PrismaModel> | null
+  in?: $Enums.QuotationCloseReason[] | Prisma.ListEnumQuotationCloseReasonFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.QuotationCloseReason[] | Prisma.ListEnumQuotationCloseReasonFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumQuotationCloseReasonNullableWithAggregatesFilter<$PrismaModel> | $Enums.QuotationCloseReason | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumQuotationCloseReasonNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumQuotationCloseReasonNullableFilter<$PrismaModel>
 }
 
 export type EnumQuotationLineTypeFilter<$PrismaModel = never> = {
@@ -1788,6 +1805,13 @@ export type NestedEnumQuotationStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumQuotationStatusFilter<$PrismaModel> | $Enums.QuotationStatus
 }
 
+export type NestedEnumQuotationCloseReasonNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.QuotationCloseReason | Prisma.EnumQuotationCloseReasonFieldRefInput<$PrismaModel> | null
+  in?: $Enums.QuotationCloseReason[] | Prisma.ListEnumQuotationCloseReasonFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.QuotationCloseReason[] | Prisma.ListEnumQuotationCloseReasonFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumQuotationCloseReasonNullableFilter<$PrismaModel> | $Enums.QuotationCloseReason | null
+}
+
 export type NestedEnumQuotationStatusWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.QuotationStatus | Prisma.EnumQuotationStatusFieldRefInput<$PrismaModel>
   in?: $Enums.QuotationStatus[] | Prisma.ListEnumQuotationStatusFieldRefInput<$PrismaModel>
@@ -1796,6 +1820,16 @@ export type NestedEnumQuotationStatusWithAggregatesFilter<$PrismaModel = never> 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumQuotationStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumQuotationStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumQuotationCloseReasonNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.QuotationCloseReason | Prisma.EnumQuotationCloseReasonFieldRefInput<$PrismaModel> | null
+  in?: $Enums.QuotationCloseReason[] | Prisma.ListEnumQuotationCloseReasonFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.QuotationCloseReason[] | Prisma.ListEnumQuotationCloseReasonFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumQuotationCloseReasonNullableWithAggregatesFilter<$PrismaModel> | $Enums.QuotationCloseReason | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumQuotationCloseReasonNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumQuotationCloseReasonNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumQuotationLineTypeFilter<$PrismaModel = never> = {

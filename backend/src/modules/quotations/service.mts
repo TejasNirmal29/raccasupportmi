@@ -49,10 +49,15 @@ import type {
   QuotationStatsQueryDtoType,
   BulkStatusDtoType,
   BulkDeleteDtoType,
+  CloseQuotationDtoType,
   CreateCommentDtoType,
   ApprovalNotesDtoType,
+  RescheduleFollowUpDtoType,
   SendEmailDtoType,
 } from "./dto.mts";
+import { resolveCompletionFollowUpFields } from "./follow-up-schedule.mts";
+import { parseQuotationDate } from "./quotation-date.mts";
+import { startOfUtcDay } from "./quotation-validity.mts";
 import type { UpdateQuotationSettingsDtoType } from "./settings.dto.mts";
 import type { IQuotationSettings } from "./settings.service.mts";
 import type { BrandingSlot } from "./branding-upload.mts";
@@ -175,6 +180,21 @@ function resolveAddresses(
     shippingPincode: dto.shippingPincode ?? null,
     shippingGstNumber: dto.shippingGstNumber ?? null,
   };
+}
+
+const FOLLOW_UP_ELIGIBLE: QuotationStatus[] = [
+  QuotationStatus.SENT,
+  QuotationStatus.ACCEPTED,
+];
+
+function isQuotationClosed(quotation: {
+  status: QuotationStatus;
+  closeReason?: string | null;
+}): boolean {
+  return (
+    quotation.status === QuotationStatus.CLOSED ||
+    Boolean(quotation.closeReason)
+  );
 }
 
 class QuotationService {
@@ -464,9 +484,9 @@ class QuotationService {
     });
 
     const gstEnabled = dto.gstEnabled ?? settings.gstEnabled !== false;
-    const showSkuHsn = dto.showSkuHsn ?? settings.showSkuHsn !== false;
+    const showSkuHsn = dto.showSkuHsn ?? false;
     const showUom = dto.showUom ?? settings.showUom !== false;
-    const showDiscount = dto.showDiscount ?? settings.showDiscount !== false;
+    const showDiscount = dto.showDiscount ?? false;
     if (gstEnabled && !companyGstState?.trim()) {
       throw new AppError(
         "Company GST state is not configured. Set it in Quotation Settings before creating GST quotations.",
@@ -595,6 +615,7 @@ class QuotationService {
       QuotationStatus.REJECTED,
       QuotationStatus.EXPIRED,
       QuotationStatus.CONVERTED,
+      QuotationStatus.CLOSED,
     ];
     if (lockedStatuses.includes(existing.status)) {
       throw new AppError(
@@ -680,16 +701,16 @@ class QuotationService {
         : existing.gstEnabled !== false;
     const showSkuHsn =
       existing.status === QuotationStatus.DRAFT
-        ? (dto.showSkuHsn ?? existing.showSkuHsn !== false)
-        : existing.showSkuHsn !== false;
+        ? (dto.showSkuHsn ?? existing.showSkuHsn === true)
+        : existing.showSkuHsn === true;
     const showUom =
       existing.status === QuotationStatus.DRAFT
         ? (dto.showUom ?? existing.showUom !== false)
         : existing.showUom !== false;
     const showDiscount =
       existing.status === QuotationStatus.DRAFT
-        ? (dto.showDiscount ?? existing.showDiscount !== false)
-        : existing.showDiscount !== false;
+        ? (dto.showDiscount ?? existing.showDiscount === true)
+        : existing.showDiscount === true;
     if (gstEnabled && !companyGstState?.trim()) {
       throw new AppError(
         "Company GST state is not configured. Set it in Quotation Settings before updating GST quotations.",
@@ -761,6 +782,21 @@ class QuotationService {
       await assertUserCanAccessBranch(actor, nextBranchId);
     }
 
+    const completionFields = await resolveCompletionFollowUpFields(
+      existing,
+      nextStatus,
+    );
+    const reopenDraftFields =
+      nextStatus === QuotationStatus.DRAFT &&
+      (existing.status === QuotationStatus.SENT ||
+        existing.status === QuotationStatus.ACCEPTED)
+        ? {
+            completedAt: null,
+            nextFollowUpAt: null,
+            sentAt: null,
+          }
+        : {};
+
     const updated = await prisma.$transaction(async (tx) => {
       if (dto.lineItems) {
         await tx.quotationLineItem.deleteMany({ where: { quotationId: id } });
@@ -782,6 +818,8 @@ class QuotationService {
             ? { branchId: nextBranchId }
             : {}),
           status: nextStatus,
+          ...completionFields,
+          ...reopenDraftFields,
           issueDate: dto.issueDate ?? existing.issueDate,
           validUntil: dto.validUntil ?? existing.validUntil,
           subtotal: totals.subtotal,
@@ -884,6 +922,115 @@ class QuotationService {
             }
           : {}),
       },
+      ipAddress: ip,
+    });
+
+    return mapQuotation(updated);
+  }
+
+  async rescheduleFollowUp(
+    id: string,
+    dto: RescheduleFollowUpDtoType,
+    actor: JWTPayload,
+    actorType: ActorType,
+    ip?: string,
+  ): Promise<IQuotation> {
+    const existing = await this.ensureQuotationAccess(id, actor);
+    if (!FOLLOW_UP_ELIGIBLE.includes(existing.status)) {
+      throw new AppError(
+        "Follow-up can only be rescheduled on completed or accepted quotes",
+        400,
+      );
+    }
+    if (isQuotationClosed(existing)) {
+      throw new AppError("This quote is already closed", 400);
+    }
+
+    const nextFollowUpAt = startOfUtcDay(parseQuotationDate(dto.nextFollowUpAt));
+    if (nextFollowUpAt.getTime() < startOfUtcDay(new Date()).getTime()) {
+      throw new AppError("Follow-up date cannot be in the past", 400);
+    }
+    const updated = await prisma.quotation.update({
+      where: { id },
+      data: { nextFollowUpAt },
+      include: quotationInclude,
+    });
+
+    await quotationWorkflowService.recordStatusChange({
+      quotationId: id,
+      fromStatus: existing.status,
+      toStatus: existing.status,
+      changedByUserId: actor.id,
+      changedByName: actor.name,
+      note: `Follow-up rescheduled to ${nextFollowUpAt.toISOString().slice(0, 10)}`,
+    });
+
+    await AuditService.log({
+      action: AuditAction.QUOTATION_UPDATED,
+      actorType,
+      ...auditPerformerFields(actor, actorType),
+      actorName: actor.name,
+      entityType: "Quotation",
+      entityId: id,
+      detail: {
+        quoteNo: existing.quoteNo,
+        nextFollowUpAt: nextFollowUpAt.toISOString().slice(0, 10),
+      },
+      ipAddress: ip,
+    });
+
+    return mapQuotation(updated);
+  }
+
+  async closeFromFollowUp(
+    id: string,
+    dto: CloseQuotationDtoType,
+    actor: JWTPayload,
+    actorType: ActorType,
+    ip?: string,
+  ): Promise<IQuotation> {
+    const existing = await this.ensureQuotationAccess(id, actor);
+    if (!FOLLOW_UP_ELIGIBLE.includes(existing.status)) {
+      throw new AppError(
+        "Only completed or accepted quotes can be closed from follow-up",
+        400,
+      );
+    }
+    if (isQuotationClosed(existing)) {
+      throw new AppError("This quote is already closed", 400);
+    }
+
+    const note = dto.closeReasonNote?.trim() || null;
+
+    const updated = await prisma.quotation.update({
+      where: { id },
+      data: {
+        status: QuotationStatus.CLOSED,
+        closeReason: dto.closeReason,
+        closeReasonNote: note,
+        closedAt: new Date(),
+        nextFollowUpAt: null,
+      },
+      include: quotationInclude,
+    });
+
+    await quotationWorkflowService.recordStatusChange({
+      quotationId: id,
+      fromStatus: existing.status,
+      toStatus: QuotationStatus.CLOSED,
+      changedByUserId: actor.id,
+      changedByName: actor.name,
+      note: `Closed: ${dto.closeReason}${note ? ` — ${note}` : ""}`,
+    });
+
+    await AuditService.log({
+      action: AuditAction.QUOTATION_UPDATED,
+      actorType,
+      ...auditPerformerFields(actor, actorType),
+      actorName: actor.name,
+      entityType: "Quotation",
+      entityId: id,
+      detail: { quoteNo: existing.quoteNo, closeReason: dto.closeReason },
       ipAddress: ip,
     });
 

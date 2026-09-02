@@ -22,12 +22,13 @@ import {
   BarcodeOutlined,
   CalendarOutlined,
 } from "@ant-design/icons";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import { useNotifier } from "@components/NotificationProvider";
 import CustomerSearchSelect from "@components/CustomerSearchSelect";
+import { warrantyBasePath } from "@helpers/portalPaths";
 import ProductSearchSelect from "@components/ProductSearchSelect";
 import { useCreateWarrantyMutation } from "@redux/api/warrantyApi";
 import { useGetProductCategoryOptionsQuery } from "@redux/api/serviceApi";
@@ -107,6 +108,8 @@ const HR = () => (
 // ── Main component ────────────────────────────────────────────────────────────
 export default function WarrantyCreate() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const base = warrantyBasePath(pathname);
   const [form] = Form.useForm();
   const notify = useNotifier();
 
@@ -147,7 +150,7 @@ export default function WarrantyCreate() {
     try {
       await createWarranty(formData).unwrap();
       notify("success", { message: "Warranty Created Successfully" });
-      navigate("/super-admin/warranty");
+      navigate(base);
     } catch (err) {
       notify("error", {
         message: "Create Failed",
@@ -162,7 +165,7 @@ export default function WarrantyCreate() {
       <PageShell
         title="Add New Warranty"
         subtitle="Create a new product warranty record"
-        backPath="/super-admin/warranty"
+        backPath={base}
       >
         <Form
           form={form}
@@ -466,7 +469,7 @@ export default function WarrantyCreate() {
             >
               <Button
                 size="large"
-                onClick={() => navigate("/super-admin/warranty")}
+                onClick={() => navigate(base)}
                 style={{ borderRadius: 10, height: 46 }}
               >
                 Cancel

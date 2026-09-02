@@ -7,7 +7,7 @@ import {
   EditOutlined,
   ClearOutlined,
 } from "@ant-design/icons";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useDebounce } from "use-debounce";
 
 import AppLayout from "@layouts/index";
@@ -28,11 +28,14 @@ import {
 } from "../purchaseOrderUtils";
 import PurchaseOrderExportButtons from "../PurchaseOrderExportButtons";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
+import { purchaseOrderBasePath } from "@helpers/portalPaths";
 
 const BRAND = "#701a40";
 
 export default function PurchaseOrderList({ embedded = false }) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const base = purchaseOrderBasePath(pathname);
   const { branchQueryParam, membershipError } = useBranch();
   const { can } = useModulePermission();
   const canCreate = can(MODULE.PURCHASE_ORDERS, "create");
@@ -136,7 +139,7 @@ export default function PurchaseOrderList({ embedded = false }) {
               size="small"
               icon={<EyeOutlined />}
               aria-label="View purchase order"
-              onClick={() => navigate(`/super-admin/purchase-orders/${row.id}`)}
+              onClick={() => navigate(`${base}/${row.id}`)}
             >
               View
             </Button>
@@ -148,7 +151,7 @@ export default function PurchaseOrderList({ embedded = false }) {
                 icon={<EditOutlined />}
                 aria-label="Edit purchase order"
                 onClick={() =>
-                  navigate(`/super-admin/purchase-orders/${row.id}/edit`)
+                  navigate(`${base}/${row.id}/edit`)
                 }
               >
                 Edit
@@ -213,7 +216,7 @@ export default function PurchaseOrderList({ embedded = false }) {
             }}
             onRow={(record) => ({
               onClick: () =>
-                navigate(`/super-admin/purchase-orders/${record.id}`),
+                navigate(`${base}/${record.id}`),
               style: { cursor: "pointer" },
             })}
           />
@@ -230,7 +233,7 @@ export default function PurchaseOrderList({ embedded = false }) {
         title="Vendor Purchase Orders"
         subtitle="Raise and track purchase orders to vendors"
         roleTag="Purchasing"
-        backPath="/super-admin/purchase-orders?tab=vendor"
+        backPath={`${base}?tab=vendor`}
         extra={
           <PageActionBar>
             {canCreate && (
@@ -238,7 +241,7 @@ export default function PurchaseOrderList({ embedded = false }) {
                 type="primary"
                 icon={<PlusOutlined />}
                 style={{ background: BRAND, borderRadius: 8 }}
-                onClick={() => navigate("/super-admin/purchase-orders/new")}
+                onClick={() => navigate(`${base}/new`)}
               >
                 Add Vendor PO
               </Button>

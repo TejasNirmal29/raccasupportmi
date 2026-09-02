@@ -7,6 +7,7 @@ process.env.DATABASE_URL ??=
 
 let CHART_ROLE_GRANTS: typeof import("../src/lib/module-permissions.mts").CHART_ROLE_GRANTS;
 let TECH_ALLOWED_MODULES: typeof import("../src/lib/module-permissions.mts").TECH_ALLOWED_MODULES;
+let TECH_DEFAULT_MODULES: typeof import("../src/lib/module-permissions.mts").TECH_DEFAULT_MODULES;
 let MODULE_GROUPS: typeof import("../src/lib/module-permissions.mts").MODULE_GROUPS;
 let MODULE_ACTIONS_BY_MODULE: typeof import("../src/lib/module-permissions.mts").MODULE_ACTIONS_BY_MODULE;
 let evaluateCrossModuleGrantWarnings: typeof import("../src/lib/module-permissions.mts").evaluateCrossModuleGrantWarnings;
@@ -19,6 +20,7 @@ before(async () => {
   const mod = await import("../src/lib/module-permissions.mts");
   CHART_ROLE_GRANTS = mod.CHART_ROLE_GRANTS;
   TECH_ALLOWED_MODULES = mod.TECH_ALLOWED_MODULES;
+  TECH_DEFAULT_MODULES = mod.TECH_DEFAULT_MODULES;
   MODULE_GROUPS = mod.MODULE_GROUPS;
   MODULE_ACTIONS_BY_MODULE = mod.MODULE_ACTIONS_BY_MODULE;
   evaluateCrossModuleGrantWarnings = mod.evaluateCrossModuleGrantWarnings;
@@ -163,6 +165,15 @@ describe("CHART_ROLE_GRANTS matrix (org chart)", () => {
         );
       }
     }
+  });
+
+  it("TECH opt-in modules are excluded from default technician grants", () => {
+    assert.ok(!TECH_DEFAULT_MODULES.has(AppModule.INVENTORY));
+    assert.ok(!TECH_DEFAULT_MODULES.has(AppModule.VENDORS));
+    assert.ok(!TECH_DEFAULT_MODULES.has(AppModule.PURCHASE_ENQUIRY));
+    assert.ok(!TECH_DEFAULT_MODULES.has(AppModule.PURCHASE_ORDERS));
+    assert.ok(!TECH_DEFAULT_MODULES.has(AppModule.CUSTOMER_POS));
+    assert.ok(TECH_DEFAULT_MODULES.has(AppModule.CUSTOMERS));
   });
 
   it("TECH_LOGISTICS / TECH_SERVICE can hold inventory", () => {

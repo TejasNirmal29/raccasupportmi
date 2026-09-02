@@ -16,7 +16,7 @@ import {
 } from "antd";
 import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 import LineReorderButtons from "@components/LineReorderButtons";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams, useLocation } from "react-router-dom";
 import dayjs from "dayjs";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
@@ -51,6 +51,7 @@ import {
   SKU_HSN_LINE_MAX,
   lineSkuHsnBlank,
 } from "@views/SuperAdmin/Inventory/productUtils";
+import { purchaseOrderBasePath } from "@helpers/portalPaths";
 
 const { TextArea } = Input;
 const { Text, Title } = Typography;
@@ -82,6 +83,9 @@ export default function PurchaseOrderCreateEdit() {
   const { id } = useParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const poBase = purchaseOrderBasePath(pathname);
+  const poListPath = `${poBase}?tab=vendor`;
   const [searchParams, setSearchParams] = useSearchParams();
   const notify = useNotifier();
   const [form] = Form.useForm();
@@ -286,11 +290,11 @@ export default function PurchaseOrderCreateEdit() {
       if (isEdit) {
         await updatePurchaseOrder({ id, ...payload }).unwrap();
         notify("success", { message: "Purchase order updated" });
-        navigate(`/super-admin/purchase-orders/${id}`);
+        navigate(`${poBase}/${id}`);
       } else {
         const created = await createPurchaseOrder(payload).unwrap();
         notify("success", { message: "Purchase order created" });
-        navigate(`/super-admin/purchase-orders/${created.data.id}`);
+        navigate(`${poBase}/${created.data.id}`);
       }
     } catch (err) {
       notify("error", {
@@ -307,7 +311,7 @@ export default function PurchaseOrderCreateEdit() {
           title="Edit Purchase Order"
           subtitle="Loading..."
           roleTag="Purchase Orders"
-          backPath="/super-admin/purchase-orders?tab=vendor"
+          backPath={poListPath}
         >
           <PageLoading tip="Loading purchase order…" />
         </PageShell>
@@ -322,7 +326,7 @@ export default function PurchaseOrderCreateEdit() {
           title="Edit Purchase Order"
           subtitle="Not found"
           roleTag="Purchase Orders"
-          backPath="/super-admin/purchase-orders?tab=vendor"
+          backPath={poListPath}
         >
           <PageEmpty
             title="Not found"
@@ -331,7 +335,7 @@ export default function PurchaseOrderCreateEdit() {
               "This purchase order could not be loaded."
             }
             actionLabel="Back to list"
-            onAction={() => navigate("/super-admin/purchase-orders?tab=vendor")}
+            onAction={() => navigate(poListPath)}
           />
         </PageShell>
       </AppLayout>
@@ -345,7 +349,7 @@ export default function PurchaseOrderCreateEdit() {
           title="Edit Purchase Order"
           subtitle={po?.poNo}
           roleTag="Purchase Orders"
-          backPath={`/super-admin/purchase-orders/${id}`}
+          backPath={`${poBase}/${id}`}
         >
           <Alert
             type="warning"
@@ -355,7 +359,7 @@ export default function PurchaseOrderCreateEdit() {
               <Button
                 type="primary"
                 style={{ background: BRAND, borderColor: BRAND }}
-                onClick={() => navigate(`/super-admin/purchase-orders/${id}`)}
+                onClick={() => navigate(`${poBase}/${id}`)}
               >
                 View purchase order
               </Button>
@@ -380,8 +384,8 @@ export default function PurchaseOrderCreateEdit() {
         roleTag="Purchase Orders"
         backPath={
           isEdit
-            ? `/super-admin/purchase-orders/${id}`
-            : "/super-admin/purchase-orders?tab=vendor"
+            ? `${poBase}/${id}`
+            : poListPath
         }
       >
         <Form

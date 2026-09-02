@@ -100,7 +100,7 @@ class TechnicianRepository {
   async getOptions(
     branchId?: string | { in: string[] },
     q?: string,
-    limit = 80,
+    limit = 200,
   ) {
     const term = q?.trim();
     const where: Prisma.TechnicianWhereInput = {

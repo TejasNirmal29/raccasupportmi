@@ -16,7 +16,7 @@ import {
   Descriptions,
 } from "antd";
 import { UploadOutlined, SaveOutlined } from "@ant-design/icons";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 import dayjs from "dayjs";
 
 import AppLayout from "@layouts/index";
@@ -35,6 +35,7 @@ import {
   WARRANTY_STATUS_OPTIONS,
   computeWarrantyExpiry,
 } from "../warrantyUtils";
+import { warrantyBasePath } from "@helpers/portalPaths";
 
 const { Title, Text } = Typography;
 const BRAND = "var(--brand, #701a40)";
@@ -42,6 +43,8 @@ const BRAND = "var(--brand, #701a40)";
 export default function WarrantyEdit() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const base = warrantyBasePath(pathname);
   const [form] = Form.useForm();
   const notify = useNotifier();
 
@@ -91,7 +94,7 @@ export default function WarrantyEdit() {
     try {
       await updateWarranty({ id, formData }).unwrap();
       notify("success", { message: "Warranty Updated Successfully" });
-      navigate(`/super-admin/warranty/${id}`);
+      navigate(`${base}/${id}`);
     } catch (err) {
       notify("error", {
         message: "Update Failed",
@@ -106,7 +109,7 @@ export default function WarrantyEdit() {
         <PageShell
           title="Edit Warranty"
           roleTag="Warranty"
-          backPath={id ? `/super-admin/warranty/${id}` : "/super-admin/warranty"}
+          backPath={id ? `${base}/${id}` : base}
         >
           <PageLoading tip="Loading warranty…" />
         </PageShell>
@@ -120,12 +123,12 @@ export default function WarrantyEdit() {
         <PageShell
           title="Edit Warranty"
           roleTag="Warranty"
-          backPath="/super-admin/warranty"
+          backPath={base}
         >
           <PageEmpty
             title="Warranty not found"
             actionLabel="Back to list"
-            onAction={() => navigate("/super-admin/warranty")}
+            onAction={() => navigate(base)}
           />
         </PageShell>
       </AppLayout>
@@ -138,7 +141,7 @@ export default function WarrantyEdit() {
         title="Edit Warranty"
         subtitle={warranty.warrantyNo}
         roleTag="Warranty"
-        backPath={`/super-admin/warranty/${id}`}
+        backPath={`${base}/${id}`}
       >
         <Card style={{ borderRadius: 12, marginBottom: 16 }}>
           <Title level={5} style={{ marginBottom: 12 }}>
@@ -322,7 +325,7 @@ export default function WarrantyEdit() {
 
             <Divider />
             <Space style={{ width: "100%", justifyContent: "flex-end" }}>
-              <Button onClick={() => navigate(`/super-admin/warranty/${id}`)}>
+              <Button onClick={() => navigate(`${base}/${id}`)}>
                 Cancel
               </Button>
               <Button

@@ -27,12 +27,20 @@ import { useNotifier } from "@components/NotificationProvider";
 import {
   useGetTicketQuery,
   useUpdateTicketMutation,
+  useAssignTechnicianMutation,
+  useRemoveTechnicianMutation,
 } from "@redux/api/ticketApi";
+import TechnicianOptionsSelect from "@components/TechnicianOptionsSelect";
 import {
   useGetProductCategoryOptionsQuery,
 } from "@redux/api/serviceApi";
 import { useLazyLookupWarrantyQuery } from "@redux/api/warrantyApi";
 import Helpers from "@helpers/common";
+import {
+  assignmentToValue,
+  parseAssigneeValues,
+  toAssigneeValue,
+} from "@helpers/ticketAssignees";
 import { useDebounce } from "use-debounce";
 
 const { Text } = Typography;
@@ -181,6 +189,8 @@ export default function AdminEditTicket() {
   // ── API ──────────────────────────────────────────────────────────────────────
   const { data: ticket, isLoading, isError } = useGetTicketQuery(id);
   const [updateTicket, { isLoading: isSaving }] = useUpdateTicketMutation();
+  const [assignTechnician] = useAssignTechnicianMutation();
+  const [removeTechnician] = useRemoveTechnicianMutation();
   const [lookupWarranty, { isFetching: isLookingUp }] =
     useLazyLookupWarrantyQuery();
 
@@ -209,6 +219,18 @@ export default function AdminEditTicket() {
         serialNumber: ticket.serialNumber,
         productCategoryId: ticket.productCategoryId,
         otherProduct: ticket.otherProduct,
+        technicianIds: [
+          ...new Set(
+            (ticket.ticketAssignments ?? [])
+              .map(assignmentToValue)
+              .concat(
+                ticket.technicianId
+                  ? [toAssigneeValue("TECHNICIAN", ticket.technicianId)]
+                  : [],
+              )
+              .filter(Boolean),
+          ),
+        ],
       });
 
       setIsOtherCategory(!!ticket.productCategory?.isOther);
@@ -291,19 +313,69 @@ export default function AdminEditTicket() {
   // ── Submit ────────────────────────────────────────────────────────────────────
   const onFinish = async (values) => {
     try {
+      const nextAssigneeIds = values.technicianIds ?? [];
+      if (nextAssigneeIds.length < 1) {
+        notify("error", {
+          message: "Assignee required",
+          description: "At least one technician or Super Admin must be assigned.",
+        });
+        return;
+      }
+
       // Remove empty / undefined / null values
       const cleaned = Object.fromEntries(
         Object.entries(values).filter(
-          ([_, v]) => v !== undefined && v !== null && v !== "",
+          ([key, v]) =>
+            key !== "technicianIds" &&
+            v !== undefined &&
+            v !== null &&
+            v !== "",
         ),
       );
 
       if (!isOtherCategory) delete cleaned.otherProduct;
 
-      await updateTicket({
-        id,
-        ...cleaned,
-      }).unwrap();
+      const currentIds = new Set(
+        (ticket.ticketAssignments ?? [])
+          .map(assignmentToValue)
+          .concat(
+            ticket.technicianId
+              ? [toAssigneeValue("TECHNICIAN", ticket.technicianId)]
+              : [],
+          )
+          .filter(Boolean),
+      );
+      const nextIds = new Set(nextAssigneeIds);
+      const toAdd = [...nextIds].filter((value) => !currentIds.has(value));
+      const toRemove = [...currentIds].filter((value) => !nextIds.has(value));
+
+      const removeParsed = parseAssigneeValues(toRemove);
+      if (
+        removeParsed.technicianIds.length > 0 ||
+        removeParsed.userIds.length > 0
+      ) {
+        await removeTechnician({
+          id,
+          technicianIds: removeParsed.technicianIds,
+          userIds: removeParsed.userIds,
+        }).unwrap();
+      }
+
+      const addParsed = parseAssigneeValues(toAdd);
+      if (addParsed.technicianIds.length > 0 || addParsed.userIds.length > 0) {
+        await assignTechnician({
+          id,
+          technicianIds: addParsed.technicianIds,
+          userIds: addParsed.userIds,
+        }).unwrap();
+      }
+
+      if (Object.keys(cleaned).length > 0) {
+        await updateTicket({
+          id,
+          ...cleaned,
+        }).unwrap();
+      }
 
       notify("success", {
         message: "Ticket updated successfully",
@@ -460,6 +532,45 @@ export default function AdminEditTicket() {
                   ]}
                 >
                   <Input placeholder="10-digit mobile" maxLength={10} />
+                </Form.Item>
+              </Col>
+
+              <Col span={24}>
+                <Form.Item
+                  name="technicianIds"
+                  label={<Text strong>Assigned Technician(s) / Super Admin</Text>}
+                  rules={[
+                    {
+                      required: true,
+                      type: "array",
+                      min: 1,
+                      message: "Select at least one assignee",
+                    },
+                  ]}
+                >
+                  <TechnicianOptionsSelect
+                    includeSuperAdmins
+                    branchId={ticket.branchId}
+                    extraOptions={(ticket.ticketAssignments ?? [])
+                      .map((a) =>
+                        a.userId
+                          ? {
+                              id: a.userId,
+                              type: "USER",
+                              name: a.user?.name,
+                              email: a.user?.email,
+                            }
+                          : {
+                              id: a.technicianId,
+                              type: "TECHNICIAN",
+                              fullName: a.technician?.fullName,
+                              techId: a.technician?.techId,
+                              email: a.technician?.email,
+                            },
+                      )
+                      .filter((p) => p.id)}
+                    placeholder="Search technicians or Super Admins"
+                  />
                 </Form.Item>
               </Col>
 

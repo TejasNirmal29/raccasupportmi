@@ -96,7 +96,7 @@ export function renderExcelSheet(wb: ExcelJS.Workbook, prepared: ExcelPreparedCo
   const gstEnabled = isGstEnabledForQuote(quotation, settings);
   const colVis = quoteColumnVisibility(quotation, settings);
   const headers = getInvoiceTableHeaders(colVis).map((h) =>
-    h === "Description of Goods" ? "Description" : h === "per" ? "UOM" : h,
+    h === "Description of Goods" ? "Description" : h,
   );
   const colLast = headers.length;
   const defaultUom = letter.defaultUom || DEFAULT_LINE_UOM;
@@ -195,8 +195,9 @@ export function renderExcelSheet(wb: ExcelJS.Workbook, prepared: ExcelPreparedCo
     const row = ws.getRow(r);
     const values: (string | number)[] = [index + 1, productDescriptionWithWarranty(item)];
     if (colVis.showSkuHsn) values.push(lineSkuHsn(item) || "");
-    values.push(item.quantity, item.unitPrice);
+    values.push(item.quantity);
     if (colVis.showUom) values.push(item.uom?.trim() || defaultUom);
+    values.push(item.unitPrice);
     if (colVis.showDiscount) values.push(item.discountPercent || 0);
     if (colVis.gstEnabled) values.push(Number(item.gstRate) || 0);
     values.push(item.taxableAmount);
@@ -204,11 +205,9 @@ export function renderExcelSheet(wb: ExcelJS.Workbook, prepared: ExcelPreparedCo
     const amountIdx = values.length - 1;
     const descIdx = 1;
     const qtyIdx = colVis.showSkuHsn ? 3 : 2;
-    const rateIdx = qtyIdx + 1;
-    const uomIdx = colVis.showUom ? rateIdx + 1 : -1;
-    const discIdx = colVis.showDiscount
-      ? (uomIdx >= 0 ? uomIdx : rateIdx) + 1
-      : -1;
+    const uomIdx = colVis.showUom ? qtyIdx + 1 : -1;
+    const rateIdx = (uomIdx >= 0 ? uomIdx : qtyIdx) + 1;
+    const discIdx = colVis.showDiscount ? rateIdx + 1 : -1;
     const gstIdx = colVis.gstEnabled ? amountIdx - 1 : -1;
 
     values.forEach((val, i) => {
@@ -355,9 +354,10 @@ export function renderExcelSheet(wb: ExcelJS.Workbook, prepared: ExcelPreparedCo
   const widths: number[] = [8, descW];
   if (colVis.showSkuHsn) widths.push(12);
   else descW += 12;
-  widths.push(10, 14);
+  widths.push(10);
   if (colVis.showUom) widths.push(8);
   else descW += 8;
+  widths.push(14);
   if (colVis.showDiscount) widths.push(10);
   else descW += 10;
   if (colVis.gstEnabled) widths.push(10);

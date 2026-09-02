@@ -28,6 +28,8 @@ export const CreateTicketDto = z.object({
   technicianId: cuidField("technicianId").optional(),
   // Multiple technicians assignment on creation
   technicianIds: z.array(cuidField("technicianId")).optional(),
+  userId: cuidField("userId").optional(),
+  userIds: z.array(cuidField("userId")).optional(),
   branchId: z.string().min(1, "Invalid branchId").optional(),
 });
 
@@ -60,23 +62,36 @@ export const UpdateTicketDto = z
 
 export type UpdateTicketDtoType = z.infer<typeof UpdateTicketDto>;
 
-// ─── Assign technician (SUPER_ADMIN) ─────────────────────────────────────────
-// Accepts either single technicianId (backwards compat) or array technicianIds
+// ─── Assign technician / Super Admin (SUPER_ADMIN) ───────────────────────────
+// Accepts technicianId(s) and/or userId(s) (Super Admins)
 export const AssignTechnicianDto = z
   .object({
     technicianId: cuidField("technicianId").optional(),
     technicianIds: z.array(cuidField("technicianId")).optional(),
+    userId: cuidField("userId").optional(),
+    userIds: z.array(cuidField("userId")).optional(),
   })
   .refine(
     (data) =>
       data.technicianId ||
-      (data.technicianIds && data.technicianIds.length > 0),
+      (data.technicianIds && data.technicianIds.length > 0) ||
+      data.userId ||
+      (data.userIds && data.userIds.length > 0),
     {
       message:
-        "Must provide either technicianId or non-empty technicianIds array",
+        "Must provide at least one technician or Super Admin to assign",
     },
   );
 export type AssignTechnicianDtoType = z.infer<typeof AssignTechnicianDto>;
+
+export const TicketAssigneeOptionsQueryDto = z.object({
+  branchId: z.string().min(1, "Invalid branchId"),
+  q: z.string().trim().max(80).optional(),
+  limit: z.coerce.number().int().min(1).max(500).default(200),
+});
+export type TicketAssigneeOptionsQueryDtoType = z.infer<
+  typeof TicketAssigneeOptionsQueryDto
+>;
 
 // ─── Update status (PENDING / PARTIAL_DONE only — DONE via close endpoint) ───
 export const UpdateStatusDto = z.object({
@@ -141,20 +156,23 @@ export const TicketListQueryDto = z
   }));
 export type TicketListQueryDtoType = z.infer<typeof TicketListQueryDto>;
 
-// ─── Remove technician (SUPER_ADMIN) ────────────────────────────────────────
-// Remove one or more technicians from ticket
+// ─── Remove technician / Super Admin (SUPER_ADMIN) ──────────────────────────
 export const RemoveTechnicianDto = z
   .object({
     technicianId: cuidField("technicianId").optional(),
     technicianIds: z.array(cuidField("technicianId")).optional(),
+    userId: cuidField("userId").optional(),
+    userIds: z.array(cuidField("userId")).optional(),
   })
   .refine(
     (data) =>
       data.technicianId ||
-      (data.technicianIds && data.technicianIds.length > 0),
+      (data.technicianIds && data.technicianIds.length > 0) ||
+      data.userId ||
+      (data.userIds && data.userIds.length > 0),
     {
       message:
-        "Must provide either technicianId or non-empty technicianIds array to remove",
+        "Must provide at least one technician or Super Admin to remove",
     },
   );
 export type RemoveTechnicianDtoType = z.infer<typeof RemoveTechnicianDto>;

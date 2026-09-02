@@ -169,7 +169,7 @@ const HEADER_BY_KEY: Record<string, string> = {
   hsn: "SKU / HSN",
   qty: "Qty",
   rate: "Rate",
-  per: "per",
+  per: "UOM",
   disc: "Disc. %",
   gst: "GST %",
   amount: "Amount",

@@ -29,7 +29,7 @@ import {
   AppstoreOutlined,
   TagsOutlined,
 } from "@ant-design/icons";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import {
@@ -42,6 +42,7 @@ import {
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import Services from "@services/index";
+import { customerBasePath } from "@helpers/portalPaths";
 
 const { Text } = Typography;
 const PRIMARY_COLOR = "#701a40";
@@ -72,6 +73,8 @@ const optionalMobileRules = [
 export default function EditCustomer() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const base = customerBasePath(pathname);
   const notify = useNotifier();
   const [form] = Form.useForm();
   const [isDownloading, setIsDownloading] = useState(false);
@@ -229,7 +232,7 @@ export default function EditCustomer() {
         message: "Success",
         description: "Customer updated successfully",
       });
-      navigate("/super-admin/customers");
+      navigate(base);
     } catch (err) {
       notify("error", {
         message: "Update Failed",
@@ -253,7 +256,7 @@ export default function EditCustomer() {
       <PageShell
         title="Edit Customer"
         subtitle={`Updating: ${customerData?.companyName || "…"}`}
-        backPath="/super-admin/customers"
+        backPath={base}
       >
         <Form form={form} layout="vertical" onFinish={onFinish} size="large">
           <Row gutter={[24, 24]}>
@@ -518,7 +521,7 @@ export default function EditCustomer() {
           <Flex justify="flex-end" gap="middle" style={{ paddingBottom: 40 }}>
             <Button
               size="large"
-              onClick={() => navigate("/super-admin/customers")}
+              onClick={() => navigate(base)}
             >
               Cancel
             </Button>

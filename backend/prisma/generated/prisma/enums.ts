@@ -433,10 +433,20 @@ export const QuotationStatus = {
   ACCEPTED: 'ACCEPTED',
   REJECTED: 'REJECTED',
   EXPIRED: 'EXPIRED',
-  CONVERTED: 'CONVERTED'
+  CONVERTED: 'CONVERTED',
+  CLOSED: 'CLOSED'
 } as const
 
 export type QuotationStatus = (typeof QuotationStatus)[keyof typeof QuotationStatus]
+
+
+export const QuotationCloseReason = {
+  REQUIREMENT_CLOSED: 'REQUIREMENT_CLOSED',
+  CUSTOMER_CHANGED_MIND: 'CUSTOMER_CHANGED_MIND',
+  OTHER: 'OTHER'
+} as const
+
+export type QuotationCloseReason = (typeof QuotationCloseReason)[keyof typeof QuotationCloseReason]
 
 
 export const QuotationLineType = {

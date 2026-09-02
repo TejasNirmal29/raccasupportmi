@@ -14,6 +14,8 @@ import type {
   BulkDeleteDtoType,
   CreateCommentDtoType,
   ApprovalNotesDtoType,
+  CloseQuotationDtoType,
+  RescheduleFollowUpDtoType,
   SendEmailDtoType,
 } from "./dto.mts";
 import type { UpdateQuotationSettingsDtoType } from "./settings.dto.mts";
@@ -131,6 +133,28 @@ class QuotationController {
       req.ip,
     );
     HttpResponse.ok(res, data, "Quotation updated");
+  };
+
+  rescheduleFollowUp = async (req: Request, res: Response): Promise<void> => {
+    const data = await quotationService.rescheduleFollowUp(
+      (req.parsedParams as IdParamDtoType).id,
+      req.body as RescheduleFollowUpDtoType,
+      (req as AuthRequest).user,
+      actorType(req),
+      req.ip,
+    );
+    HttpResponse.ok(res, data, "Follow-up rescheduled");
+  };
+
+  closeFromFollowUp = async (req: Request, res: Response): Promise<void> => {
+    const data = await quotationService.closeFromFollowUp(
+      (req.parsedParams as IdParamDtoType).id,
+      req.body as CloseQuotationDtoType,
+      (req as AuthRequest).user,
+      actorType(req),
+      req.ip,
+    );
+    HttpResponse.ok(res, data, "Quotation closed");
   };
 
   delete = async (req: Request, res: Response): Promise<void> => {

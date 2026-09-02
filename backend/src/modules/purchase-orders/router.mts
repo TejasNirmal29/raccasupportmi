@@ -28,7 +28,7 @@ import { spreadsheetUploadMiddleware } from "@/middlewares/upload.mts";
 
 const router = Router();
 router.use(authMiddleware);
-router.use(requireRole("SUPER_ADMIN"));
+router.use(requireRole("SUPER_ADMIN", "TECHNICIAN"));
 
 // ── Vendors — registered before /:id to avoid path collisions ──────────────
 router.get(

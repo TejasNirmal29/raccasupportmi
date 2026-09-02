@@ -76,6 +76,33 @@ export const quotationApi = baseApi.injectEndpoints({
       ],
     }),
 
+    rescheduleQuotationFollowUp: builder.mutation({
+      query: ({ id, ...body }) => ({
+        url: `/quotations/${id}/follow-up/reschedule`,
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: (r, e, { id }) => [
+        { type: "Quotations", id },
+        { type: "Quotations", id: "LIST" },
+        { type: "Quotations", id: `history-${id}` },
+      ],
+    }),
+
+    closeQuotationFromFollowUp: builder.mutation({
+      query: ({ id, ...body }) => ({
+        url: `/quotations/${id}/follow-up/close`,
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: (r, e, { id }) => [
+        { type: "Quotations", id },
+        { type: "Quotations", id: "LIST" },
+        { type: "Quotations", id: "STATS" },
+        { type: "Quotations", id: `history-${id}` },
+      ],
+    }),
+
     deleteQuotation: builder.mutation({
       query: (id) => ({ url: `/quotations/${id}`, method: "DELETE" }),
       invalidatesTags: [{ type: "Quotations", id: "LIST" }, { type: "Quotations", id: "STATS" }],
@@ -88,10 +115,13 @@ export const quotationApi = baseApi.injectEndpoints({
 
     bulkUpdateQuotationStatus: builder.mutation({
       query: (body) => ({ url: "/quotations/bulk/status", method: "POST", body }),
-      invalidatesTags: [
+      invalidatesTags: (r, e, { ids }) => [
         { type: "Quotations", id: "LIST" },
         { type: "Quotations", id: "STATS" },
         { type: "PurchaseEnquiries", id: "LIST" },
+        ...(Array.isArray(ids)
+          ? ids.map((id) => ({ type: "Quotations", id }))
+          : []),
       ],
     }),
 
@@ -193,6 +223,8 @@ export const {
   useRemoveQuotationBrandingMutation,
   useCreateQuotationMutation,
   useUpdateQuotationMutation,
+  useRescheduleQuotationFollowUpMutation,
+  useCloseQuotationFromFollowUpMutation,
   useDeleteQuotationMutation,
   useDuplicateQuotationMutation,
   useBulkUpdateQuotationStatusMutation,

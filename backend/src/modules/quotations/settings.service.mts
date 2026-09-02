@@ -163,9 +163,9 @@ function mapSettings(row: any): IQuotationSettings {
     termsPresets: normalizeTermsPresets(row.termsPresets),
     defaultGstRate: dec(row.defaultGstRate),
     gstEnabled: row.gstEnabled ?? true,
-    showSkuHsn: row.showSkuHsn ?? true,
+    showSkuHsn: row.showSkuHsn === true,
     showUom: row.showUom ?? true,
-    showDiscount: row.showDiscount ?? true,
+    showDiscount: row.showDiscount === true,
     reverseCharge: row.reverseCharge ?? false,
     pdfTemplate: mergeTemplate(DEFAULT_PDF_TEMPLATE, row.pdfTemplate),
     excelTemplate: mergeTemplate(DEFAULT_EXCEL_TEMPLATE, row.excelTemplate),
@@ -195,6 +195,8 @@ class QuotationSettingsService {
         companyGstState: process.env.COMPANY_GST_STATE?.trim() || null,
         pdfTemplate: DEFAULT_PDF_TEMPLATE,
         excelTemplate: DEFAULT_EXCEL_TEMPLATE,
+        showSkuHsn: false,
+        showDiscount: false,
       },
     });
     return mapSettings(created);

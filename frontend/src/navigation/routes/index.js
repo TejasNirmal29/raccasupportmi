@@ -36,6 +36,12 @@ import technicianDeliveryChallanRoutes from "./Technician/deliveryChallan";
 import leaveRoutes from "./SuperAdmin/leave";
 import technicianLeaveRoutes from "./Technician/leave";
 import technicianAttendanceRoutes from "./Technician/attendance";
+import technicianCustomerRoutes from "./Technician/customer";
+import technicianVendorRoutes from "./Technician/vendor";
+import technicianWarrantyRoutes from "./Technician/warranty";
+import technicianPurchaseOrderRoutes from "./Technician/purchaseOrder";
+import technicianPurchaseEnquiryRoutes from "./Technician/purchaseEnquiry";
+import technicianCustomerPoRoutes from "./Technician/customerPo";
 import superAdminSettingsRoutes from "./SuperAdmin/settings";
 import technicianSettingsRoutes from "./Technician/settings";
 import formRoutes from "./forms";
@@ -80,6 +86,12 @@ const routes = [
   ...leaveRoutes,
   ...technicianLeaveRoutes,
   ...technicianAttendanceRoutes,
+  ...technicianCustomerRoutes,
+  ...technicianVendorRoutes,
+  ...technicianWarrantyRoutes,
+  ...technicianPurchaseOrderRoutes,
+  ...technicianPurchaseEnquiryRoutes,
+  ...technicianCustomerPoRoutes,
   ...superAdminSettingsRoutes,
   ...technicianSettingsRoutes,
 ];

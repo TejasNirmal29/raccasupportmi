@@ -11,6 +11,7 @@ import {
   Col,
   Modal,
   Statistic,
+  Alert,
 } from "antd";
 import {
   CopyOutlined,
@@ -18,8 +19,9 @@ import {
   DeleteOutlined,
   ShoppingCartOutlined,
   FileSearchOutlined,
+  CalendarOutlined,
 } from "@ant-design/icons";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 
 import AppLayout from "@layouts/index";
@@ -28,6 +30,10 @@ import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import useQuotationPermissions from "@hooks/useQuotationPermissions";
 import useQuotationBasePath from "@hooks/useQuotationBasePath";
+import {
+  purchaseEnquiryBasePath,
+  purchaseOrderBasePath,
+} from "@helpers/portalPaths";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 import {
   useGetQuotationByIdQuery,
@@ -35,6 +41,8 @@ import {
   useGetQuotationSettingsQuery,
   useDuplicateQuotationMutation,
   useUpdateQuotationMutation,
+  useRescheduleQuotationFollowUpMutation,
+  useCloseQuotationFromFollowUpMutation,
 } from "@redux/api/quotationApi";
 import { useCreatePurchaseOrderFromQuotationMutation } from "@redux/api/purchaseOrderApi";
 import {
@@ -42,10 +50,13 @@ import {
 } from "@redux/api/purchaseEnquiryApi";
 import VendorSelect from "@views/SuperAdmin/PurchaseOrders/VendorSelect";
 import QuotationExportButtons from "../QuotationExportButtons";
+import QuotationFollowUpModal from "../QuotationFollowUpModal";
 import { QuotationStatusBadge } from "../design";
 import {
   formatQuotationCurrency,
   formatQuotationDate,
+  quotationUtcDayMs,
+  quotationCloseReasonLabel,
   toPlainTextContent,
   canEditQuotationRecord,
   termsCategoryLabel,
@@ -77,6 +88,9 @@ export default function QuotationView() {
   const { canEdit, canDelete, canCreate } = useQuotationPermissions();
   const { can } = useModulePermission();
   const base = useQuotationBasePath();
+  const { pathname } = useLocation();
+  const enquiryBase = purchaseEnquiryBasePath(pathname);
+  const poBase = purchaseOrderBasePath(pathname);
   const userRole = useSelector((s) => s.auth?.user?.role);
   const isSuperAdmin = userRole === "SUPER_ADMIN";
 
@@ -87,12 +101,17 @@ export default function QuotationView() {
     useDuplicateQuotationMutation();
   const [updateQuotation, { isLoading: completingQuote }] =
     useUpdateQuotationMutation();
+  const [rescheduleFollowUp, { isLoading: reschedulingFollowUp }] =
+    useRescheduleQuotationFollowUpMutation();
+  const [closeFromFollowUp, { isLoading: closingFollowUp }] =
+    useCloseQuotationFromFollowUpMutation();
   const [createPoFromQuote, { isLoading: creatingPo }] =
     useCreatePurchaseOrderFromQuotationMutation();
   const [createEnquiryFromQuote, { isLoading: creatingEnquiry }] =
     useCreatePurchaseEnquiryFromQuotationMutation();
   const [poModalOpen, setPoModalOpen] = useState(false);
   const [poVendorId, setPoVendorId] = useState(undefined);
+  const [followUpModalOpen, setFollowUpModalOpen] = useState(false);
 
   // Return from Vendors create page with a newly created vendor
   useEffect(() => {
@@ -106,12 +125,22 @@ export default function QuotationView() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    if (searchParams.get("followUp") === "1") {
+      setFollowUpModalOpen(true);
+      const next = new URLSearchParams(searchParams);
+      next.delete("followUp");
+      setSearchParams(next, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+
   const quotation = response?.data;
   const settings = settingsRes?.data;
   const gstEnabled = quotation?.gstEnabled !== false;
-  const showSkuHsn = quotation?.showSkuHsn !== false;
+  const showSkuHsn = quotation?.showSkuHsn === true;
   const showUom = quotation?.showUom !== false;
-  const showDiscount = quotation?.showDiscount !== false;
+  const showDiscount = quotation?.showDiscount === true;
   const templateNote = settings?.defaultTerms?.trim() || null;
   const displayNote = quotation?.terms?.trim() || templateNote;
   const noteIsTemplateDefault = !quotation?.terms?.trim() && Boolean(templateNote);
@@ -136,10 +165,18 @@ export default function QuotationView() {
     canCreateEnquiry &&
     !purchaseEnquiry &&
     (quotation?.status === "SENT" || quotation?.status === "ACCEPTED");
+  const showFollowUpActions =
+    canEdit &&
+    !quotation?.closeReason &&
+    (quotation?.status === "SENT" || quotation?.status === "ACCEPTED");
+  const followUpDue =
+    showFollowUpActions &&
+    quotation?.nextFollowUpAt &&
+    quotationUtcDayMs(quotation.nextFollowUpAt) <= quotationUtcDayMs(new Date());
 
   const openPurchaseEnquiry = () => {
     if (!purchaseEnquiry?.id) return;
-    navigate(`/super-admin/purchase-enquiries/${purchaseEnquiry.id}`);
+    navigate(`${enquiryBase}/${purchaseEnquiry.id}`);
   };
 
   const handleCompleteAndCreateEnquiry = async () => {
@@ -153,11 +190,37 @@ export default function QuotationView() {
           : undefined,
       });
       if (enquiry?.id) {
-        navigate(`/super-admin/purchase-enquiries/${enquiry.id}/edit`);
+        navigate(`${enquiryBase}/${enquiry.id}/edit`);
       }
     } catch (err) {
       notify("error", {
         message: "Failed to complete quote",
+        description: Helpers.errorHandler(err),
+      });
+    }
+  };
+
+  const handleRescheduleFollowUp = async (body) => {
+    try {
+      await rescheduleFollowUp({ id, ...body }).unwrap();
+      setFollowUpModalOpen(false);
+      notify("success", { message: "Follow-up rescheduled" });
+    } catch (err) {
+      notify("error", {
+        message: "Failed to reschedule follow-up",
+        description: Helpers.errorHandler(err),
+      });
+    }
+  };
+
+  const handleCloseFromFollowUp = async (body) => {
+    try {
+      await closeFromFollowUp({ id, ...body }).unwrap();
+      setFollowUpModalOpen(false);
+      notify("success", { message: "Quote closed" });
+    } catch (err) {
+      notify("error", {
+        message: "Failed to close quote",
         description: Helpers.errorHandler(err),
       });
     }
@@ -174,7 +237,7 @@ export default function QuotationView() {
           : undefined,
       });
       if (enquiry?.id) {
-        navigate(`/super-admin/purchase-enquiries/${enquiry.id}/edit`);
+        navigate(`${enquiryBase}/${enquiry.id}/edit`);
       }
     } catch (err) {
       notify("error", {
@@ -245,7 +308,7 @@ export default function QuotationView() {
           : "Quotation marked CONVERTED.",
       });
       if (res?.data?.id) {
-        navigate(`/super-admin/purchase-orders/${res.data.id}`);
+        navigate(`${poBase}/${res.data.id}`);
       }
     } catch (err) {
       notify("error", {
@@ -304,6 +367,14 @@ export default function QuotationView() {
               issueDate={quotation.issueDate}
               customerName={quotation.customer?.companyName}
             />
+            {showFollowUpActions && (
+              <Button
+                icon={<CalendarOutlined />}
+                onClick={() => setFollowUpModalOpen(true)}
+              >
+                Follow up
+              </Button>
+            )}
             {showCreateEnquiryFromDraft && (
               <Button
                 type="primary"
@@ -372,6 +443,37 @@ export default function QuotationView() {
       >
         {contextHolder}
 
+        {followUpDue && (
+          <Alert
+            type="warning"
+            showIcon
+            style={{ marginBottom: 16 }}
+            message="Follow-up due"
+            description={
+              <>
+                Next follow-up was scheduled for{" "}
+                {formatQuotationDate(quotation.nextFollowUpAt)}. Reschedule or close
+                this quote.
+              </>
+            }
+            action={
+              <Button size="small" onClick={() => setFollowUpModalOpen(true)}>
+                Manage follow-up
+              </Button>
+            }
+          />
+        )}
+
+        <QuotationFollowUpModal
+          open={followUpModalOpen}
+          onCancel={() => setFollowUpModalOpen(false)}
+          quotation={quotation}
+          onReschedule={handleRescheduleFollowUp}
+          onClose={handleCloseFromFollowUp}
+          rescheduling={reschedulingFollowUp}
+          closing={closingFollowUp}
+        />
+
         <Modal
           title="Create purchase order from quotation"
           open={poModalOpen}
@@ -433,6 +535,22 @@ export default function QuotationView() {
                 value={formatQuotationDate(quotation.validUntil)}
               />
             </Col>
+            {quotation.nextFollowUpAt && !quotation.closeReason ? (
+              <Col xs={24} sm={12} lg={6}>
+                <SummaryStat
+                  title="Next follow-up"
+                  value={formatQuotationDate(quotation.nextFollowUpAt)}
+                />
+              </Col>
+            ) : null}
+            {quotation.closeReason ? (
+              <Col xs={24} sm={12} lg={6}>
+                <SummaryStat
+                  title="Close reason"
+                  value={quotationCloseReasonLabel(quotation.closeReason)}
+                />
+              </Col>
+            ) : null}
           </Row>
         </Card>
 
@@ -590,10 +708,10 @@ export default function QuotationView() {
                     </Text>
                   ) : null}
                   <Space wrap size="large">
-                    <span>
-                      Qty {item.quantity}
-                      {showUom ? ` ${item.uom || ""}` : ""}
-                    </span>
+                    <span style={{ whiteSpace: "nowrap" }}>Qty {item.quantity}</span>
+                    {showUom ? (
+                      <span style={{ whiteSpace: "nowrap" }}>UOM {item.uom || ""}</span>
+                    ) : null}
                     <span>@ {formatQuotationCurrency(item.unitPrice)}</span>
                     {showDiscount && Number(item.discountPercent) > 0 ? (
                       <span>Disc {Number(item.discountPercent)}%</span>

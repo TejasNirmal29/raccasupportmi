@@ -14,7 +14,7 @@ import {
   Alert,
 } from "antd";
 import { UploadOutlined } from "@ant-design/icons";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 import dayjs from "dayjs";
 import { useDebounce } from "use-debounce";
 
@@ -32,6 +32,10 @@ import {
   useUpdateCustomerPoMutation,
 } from "@redux/api/customerPoApi";
 import { useListQuotationsQuery } from "@redux/api/quotationApi";
+import {
+  customerPoBasePath,
+  purchaseOrderBasePath,
+} from "@helpers/portalPaths";
 
 const { Text } = Typography;
 const BRAND = "#9333ea";
@@ -40,6 +44,9 @@ export default function CustomerPoCreateEdit() {
   const { id } = useParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const customerPoBase = customerPoBasePath(pathname);
+  const poHubPath = `${purchaseOrderBasePath(pathname)}?tab=customer`;
   const notify = useNotifier();
   const [form] = Form.useForm();
   const { branches, createBranchId, canViewAll, membershipError, selectedBranchId } =
@@ -191,7 +198,7 @@ export default function CustomerPoCreateEdit() {
           notes: values.notes?.trim() || null,
         }).unwrap();
         notify("success", { message: "Customer PO updated" });
-        navigate(`/super-admin/customer-pos/${id}`);
+        navigate(`${customerPoBase}/${id}`);
         return;
       }
 
@@ -210,7 +217,7 @@ export default function CustomerPoCreateEdit() {
       notify("success", { message: "Customer PO registered" });
       const newId = created?.data?.id;
       navigate(
-        newId ? `/super-admin/customer-pos/${newId}` : "/super-admin/purchase-orders?tab=customer",
+        newId ? `${customerPoBase}/${newId}` : poHubPath,
       );
     } catch (err) {
       notify("error", {
@@ -227,7 +234,7 @@ export default function CustomerPoCreateEdit() {
           title="Edit Customer PO"
           subtitle="Loading…"
           roleTag="Sales"
-          backPath="/super-admin/purchase-orders?tab=customer"
+          backPath={poHubPath}
         >
           <PageLoading tip="Loading customer PO…" />
         </PageShell>
@@ -242,7 +249,7 @@ export default function CustomerPoCreateEdit() {
           title="Edit Customer PO"
           subtitle="Not found"
           roleTag="Sales"
-          backPath="/super-admin/purchase-orders?tab=customer"
+          backPath={poHubPath}
         >
           <PageEmpty
             title="Customer PO not found"
@@ -251,7 +258,7 @@ export default function CustomerPoCreateEdit() {
               "This customer purchase order could not be loaded."
             }
             actionLabel="Back to list"
-            onAction={() => navigate("/super-admin/purchase-orders?tab=customer")}
+            onAction={() => navigate(poHubPath)}
           />
         </PageShell>
       </AppLayout>
@@ -270,8 +277,8 @@ export default function CustomerPoCreateEdit() {
         roleTag="Sales"
         backPath={
           isEdit
-            ? `/super-admin/customer-pos/${id}`
-            : "/super-admin/purchase-orders?tab=customer"
+            ? `${customerPoBase}/${id}`
+            : poHubPath
         }
       >
         {!isEdit && <BranchCreateBanner style={{ marginBottom: 16 }} />}
@@ -281,7 +288,7 @@ export default function CustomerPoCreateEdit() {
             title="No branch assigned"
             description="Contact an administrator to get branch access before registering a Customer PO."
             actionLabel="Back to list"
-            onAction={() => navigate("/super-admin/purchase-orders?tab=customer")}
+            onAction={() => navigate(poHubPath)}
           />
         ) : (
         <Card style={{ borderRadius: 12 }}>

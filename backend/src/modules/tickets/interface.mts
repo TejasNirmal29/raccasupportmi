@@ -76,8 +76,15 @@ export interface ITicket {
 export interface ITicketAssignment {
   id: string;
   ticketId: string;
-  technicianId: string;
-  technician: { id: string; techId: string; fullName: string; email: string };
+  technicianId: string | null;
+  userId: string | null;
+  technician: {
+    id: string;
+    techId: string;
+    fullName: string;
+    email: string;
+  } | null;
+  user: { id: string; name: string; email: string; role: string } | null;
   assignedById: string | null;
   assignedBy: { id: string; name: string } | null;
   assignedAt: Date;

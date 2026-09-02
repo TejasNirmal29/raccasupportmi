@@ -453,6 +453,7 @@ export const TicketAssignmentScalarFieldEnum = {
   id: 'id',
   ticketId: 'ticketId',
   technicianId: 'technicianId',
+  userId: 'userId',
   assignedById: 'assignedById',
   assignedAt: 'assignedAt'
 } as const
@@ -698,6 +699,11 @@ export const QuotationScalarFieldEnum = {
   approvedByUserId: 'approvedByUserId',
   sentAt: 'sentAt',
   emailSentTo: 'emailSentTo',
+  completedAt: 'completedAt',
+  nextFollowUpAt: 'nextFollowUpAt',
+  closeReason: 'closeReason',
+  closeReasonNote: 'closeReasonNote',
+  closedAt: 'closedAt',
   isDeleted: 'isDeleted',
   deletedAt: 'deletedAt',
   createdByUserId: 'createdByUserId',

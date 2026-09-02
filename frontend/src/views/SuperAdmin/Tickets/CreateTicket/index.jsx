@@ -32,8 +32,9 @@ import { useLazyLookupWarrantyQuery } from "@redux/api/warrantyApi";
 import {
   useGetProductCategoryOptionsQuery,
 } from "@redux/api/serviceApi";
-import { useGetTechnicianOptionsQuery } from "@redux/api/technicianApi";
+import TechnicianOptionsSelect from "@components/TechnicianOptionsSelect";
 import Helpers from "@helpers/common";
+import { parseAssigneeValues } from "@helpers/ticketAssignees";
 import { useDebounce } from "use-debounce";
 import { useBranch } from "@contexts/BranchContext";
 import BranchCreateBanner from "@components/BranchCreateBanner";
@@ -251,9 +252,6 @@ export default function AdminCreateTicket() {
   // ── API ──────────────────────────────────────────────────────────────────────
   const { createBranchId } = useBranch();
   const { data: categoryRes } = useGetProductCategoryOptionsQuery();
-  const { data: techRes } = useGetTechnicianOptionsQuery(
-    createBranchId ? { branchId: createBranchId } : undefined,
-  );
 
   const [createTicket, { isLoading: isSubmitting }] = useCreateTicketMutation();
   const [lookupWarranty, { isFetching: isLookingUp }] =
@@ -299,11 +297,6 @@ export default function AdminCreateTicket() {
       })),
     [categoryRes],
   );
-  const techOptions = useMemo(
-    () =>
-      (techRes?.data ?? []).map((t) => ({ label: t.fullName, value: t.id })),
-    [techRes],
-  );
 
   // ── Handlers ─────────────────────────────────────────────────────────────────
 
@@ -323,6 +316,9 @@ export default function AdminCreateTicket() {
 
   const onFinish = async (values) => {
     try {
+      const { technicianIds, userIds } = parseAssigneeValues(
+        values.technicianIds,
+      );
       await createTicket({
         customerId: values.customerId,
         productCategoryId: values.productCategoryId,
@@ -333,10 +329,8 @@ export default function AdminCreateTicket() {
         priority: values.priority,
         serviceLocation: values.serviceLocation || undefined,
         secondaryPhone: values.secondaryPhone || undefined,
-        technicianIds:
-          values.technicianIds && values.technicianIds.length > 0
-            ? values.technicianIds
-            : undefined,
+        technicianIds: technicianIds.length > 0 ? technicianIds : undefined,
+        userIds: userIds.length > 0 ? userIds : undefined,
         branchId: createBranchId || undefined,
       }).unwrap();
       notify("success", {
@@ -624,14 +618,11 @@ export default function AdminCreateTicket() {
             <SectionLabel>Assignment & Contact</SectionLabel>
             <Row gutter={16}>
               <Col xs={24} md={12}>
-                <Form.Item name="technicianIds" label="Assign Technician(s)">
-                  <Select
-                    size="large"
-                    showSearch
-                    allowClear
-                    mode="multiple"
-                    placeholder="Select one or more technicians (optional)"
-                    options={techOptions}
+                <Form.Item name="technicianIds" label="Assign Technician(s) / Super Admin">
+                  <TechnicianOptionsSelect
+                    includeSuperAdmins
+                    branchId={createBranchId || undefined}
+                    placeholder="Search and select (defaults to you if none selected)"
                   />
                 </Form.Item>
               </Col>

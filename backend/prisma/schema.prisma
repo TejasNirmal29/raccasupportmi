@@ -388,6 +388,13 @@ enum QuotationStatus {
   REJECTED
   EXPIRED
   CONVERTED
+  CLOSED
+}
+
+enum QuotationCloseReason {
+  REQUIREMENT_CLOSED
+  CUSTOMER_CHANGED_MIND
+  OTHER
 }
 
 enum QuotationLineType {
@@ -486,6 +493,7 @@ model User {
   createdTickets    Ticket[]           @relation("TicketCreatedByUser")
   assignedTickets   Ticket[]           @relation("TicketAssignedBy")
   ticketAssignments TicketAssignment[] @relation("TicketAssignmentAssignedBy")
+  ticketAssigneeAssignments TicketAssignment[] @relation("TicketAssignmentUser")
   auditLogs         AuditLog[]         @relation("AuditPerformedByUser")
   notifications     Notification[]     @relation("NotificationRecipient")
   createdWarranties  Warranty[]          @relation("WarrantyCreatedByUser")
@@ -1082,21 +1090,26 @@ model Ticket {
 }
 
 // ─── Ticket Assignment ───────────────────────────────────────────────────────
-// Join table for assigning multiple technicians to the same ticket.
+// Join table for assigning multiple people to the same ticket.
+// Exactly one of technicianId / userId is set (Super Admin users).
 // The legacy Ticket.technicianId stays in place for compatibility and primary-tech views.
 model TicketAssignment {
-  id           String     @id @default(cuid())
-  ticket       Ticket     @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  id           String      @id @default(cuid())
+  ticket       Ticket      @relation(fields: [ticketId], references: [id], onDelete: Cascade)
   ticketId     String
-  technician   Technician @relation(fields: [technicianId], references: [id], onDelete: Cascade)
-  technicianId String
+  technician   Technician? @relation(fields: [technicianId], references: [id], onDelete: Cascade)
+  technicianId String?
+  user         User?       @relation("TicketAssignmentUser", fields: [userId], references: [id], onDelete: Cascade)
+  userId       String?
   assignedById String?
-  assignedBy   User?      @relation("TicketAssignmentAssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
-  assignedAt   DateTime   @default(now())
+  assignedBy   User?       @relation("TicketAssignmentAssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
+  assignedAt   DateTime    @default(now())
 
   @@unique([ticketId, technicianId])
+  @@unique([ticketId, userId])
   @@index([ticketId])
   @@index([technicianId])
+  @@index([userId])
   @@index([assignedAt(sort: Desc)])
   @@map("ticket_assignments")
 }
@@ -1455,9 +1468,9 @@ model Quotation {
 
   /// GST mode snapshot at create — PDF/recalc ignore live settings toggles
   gstEnabled      Boolean @default(true)
-  showSkuHsn      Boolean @default(true)
+  showSkuHsn      Boolean @default(false)
   showUom         Boolean @default(true)
-  showDiscount    Boolean @default(true)
+  showDiscount    Boolean @default(false)
   /// Company GST state code (e.g. "27") frozen with gstEnabled
   companyGstState String?
 
@@ -1503,6 +1516,14 @@ model Quotation {
   sentAt            DateTime?
   emailSentTo       String?
 
+  /// First transition to Completed (SENT)
+  completedAt       DateTime?
+  /// Scheduled CRM follow-up (default: completedAt + N days)
+  nextFollowUpAt    DateTime? @db.Date
+  closeReason       QuotationCloseReason?
+  closeReasonNote   String?
+  closedAt          DateTime?
+
   isDeleted Boolean   @default(false)
   deletedAt DateTime?
 
@@ -1537,6 +1558,7 @@ model Quotation {
   @@index([createdByUserId])
   @@index([branchId, createdAt(sort: Desc)])
   @@index([branchId, status, createdAt(sort: Desc)])
+  @@index([nextFollowUpAt])
   @@map("quotations")
 }
 
@@ -1629,9 +1651,9 @@ model QuotationSettings {
 
   defaultGstRate Decimal? @db.Decimal(5, 2)
   gstEnabled     Boolean  @default(true)
-  showSkuHsn     Boolean  @default(true)
+  showSkuHsn     Boolean  @default(false)
   showUom        Boolean  @default(true)
-  showDiscount   Boolean  @default(true)
+  showDiscount   Boolean  @default(false)
   reverseCharge  Boolean  @default(false)
 
   salespersonDefaultId String?

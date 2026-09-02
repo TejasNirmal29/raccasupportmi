@@ -40,9 +40,9 @@ class QuotationDuplicateService {
     const companyGstState =
       await quotationSettingsService.resolveCompanyGstState();
     const gstEnabled = source.gstEnabled !== false;
-    const showSkuHsn = source.showSkuHsn !== false;
+    const showSkuHsn = source.showSkuHsn === true;
     const showUom = source.showUom !== false;
-    const showDiscount = source.showDiscount !== false;
+    const showDiscount = source.showDiscount === true;
     if (gstEnabled && !companyGstState?.trim()) {
       throw new AppError(
         "Company GST state is not configured. Set it in Quotation Settings before duplicating GST quotations.",

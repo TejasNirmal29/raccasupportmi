@@ -15,6 +15,7 @@ import quotationRepository, { mapQuotation, quotationInclude } from "./repositor
 import { createDraftEnquiryFromQuotationInTx } from "../purchase-enquiries/from-quotation.mts";
 import type { IQuotation } from "./interface.mts";
 import workflowService from "./workflow.service.mts";
+import { resolveCompletionFollowUpFields } from "./follow-up-schedule.mts";
 
 /** Statuses from which approval endpoints may resolve a pending request. */
 const APPROVAL_ELIGIBLE: QuotationStatus[] = [
@@ -157,6 +158,10 @@ class QuotationApprovalService {
     const fromStatus = existing.status;
     // Align with status machine + convert: approval yields ACCEPTED.
     const toStatus = QuotationStatus.ACCEPTED;
+    const completionFields = await resolveCompletionFollowUpFields(
+      existing,
+      toStatus,
+    );
 
     const updated = await prisma.$transaction(async (tx) => {
       if (pending) {
@@ -200,6 +205,7 @@ class QuotationApprovalService {
           status: toStatus,
           approvedAt: new Date(),
           approvedByUserId: actor.id,
+          ...completionFields,
         },
         include: quotationInclude,
       });

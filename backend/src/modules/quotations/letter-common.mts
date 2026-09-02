@@ -190,6 +190,11 @@ export function buildPreviewQuotation(settings: IQuotationSettings): IQuotation 
     approvedAt: null,
     approvedByUserId: null,
     sentAt: null,
+    completedAt: null,
+    nextFollowUpAt: null,
+    closeReason: null,
+    closeReasonNote: null,
+    closedAt: null,
     emailSentTo: null,
     createdByUserId: null,
     createdByTechId: null,
@@ -221,9 +226,9 @@ export function buildPreviewQuotation(settings: IQuotationSettings): IQuotation 
     updatedAt: now,
     branchId: "preview-branch",
     gstEnabled: settings.gstEnabled !== false,
-    showSkuHsn: settings.showSkuHsn !== false,
+    showSkuHsn: settings.showSkuHsn === true,
     showUom: settings.showUom !== false,
-    showDiscount: settings.showDiscount !== false,
+    showDiscount: settings.showDiscount === true,
     companyGstState: settings.companyGstState ?? settings.companyState ?? null,
   };
 }

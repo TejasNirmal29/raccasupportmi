@@ -482,7 +482,10 @@ const NotificationPanel = memo(
     const handleOpen = useCallback(
       (item) => {
         if (!item.isRead) handleMarkAsRead(item.id);
-        const path = getEntityPath(role, item.entityType, item.entityId);
+        let path = getEntityPath(role, item.entityType, item.entityId);
+        if (path && item.type === "QUOTATION_FOLLOW_UP") {
+          path = `${path}?followUp=1`;
+        }
         if (path) onNavigate(path);
       },
       [handleMarkAsRead, onNavigate, role],

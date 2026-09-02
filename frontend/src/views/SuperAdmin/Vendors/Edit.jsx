@@ -2,7 +2,7 @@
 import React, { useEffect } from "react";
 import { Alert, Button, Card, Form, Skeleton, Space, Tag, Typography } from "antd";
 import { SaveOutlined } from "@ant-design/icons";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
@@ -16,6 +16,7 @@ import VendorFormFields, {
   vendorFormValuesFromApi,
   vendorPayloadFromValues,
 } from "./VendorFormFields";
+import { vendorBasePath } from "@helpers/portalPaths";
 
 const { Text } = Typography;
 const BRAND = "#0f766e";
@@ -23,6 +24,8 @@ const BRAND = "#0f766e";
 export default function VendorEdit() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const base = vendorBasePath(pathname);
   const notify = useNotifier();
   const [form] = Form.useForm();
 
@@ -46,7 +49,7 @@ export default function VendorEdit() {
           ? `${values.name.trim()} saved successfully`
           : undefined,
       });
-      navigate("/super-admin/vendors");
+      navigate(base);
     } catch (err) {
       notify("error", {
         message: "Failed to update vendor",
@@ -72,10 +75,10 @@ export default function VendorEdit() {
           )
         }
         roleTag="Procurement"
-        backPath="/super-admin/vendors"
+        backPath={base}
         extra={
           <Space wrap>
-            <Button onClick={() => navigate("/super-admin/vendors")}>Cancel</Button>
+            <Button onClick={() => navigate(base)}>Cancel</Button>
             <Button
               type="primary"
               icon={<SaveOutlined />}
@@ -96,7 +99,7 @@ export default function VendorEdit() {
             message="Vendor not found"
             description={Helpers.errorHandler(error)}
             action={
-              <Button onClick={() => navigate("/super-admin/vendors")}>
+              <Button onClick={() => navigate(base)}>
                 Back to list
               </Button>
             }

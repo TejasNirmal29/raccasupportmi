@@ -1095,10 +1095,12 @@ export type TechnicianCreateNestedOneWithoutTicketAssignmentsInput = {
   connect?: Prisma.TechnicianWhereUniqueInput
 }
 
-export type TechnicianUpdateOneRequiredWithoutTicketAssignmentsNestedInput = {
+export type TechnicianUpdateOneWithoutTicketAssignmentsNestedInput = {
   create?: Prisma.XOR<Prisma.TechnicianCreateWithoutTicketAssignmentsInput, Prisma.TechnicianUncheckedCreateWithoutTicketAssignmentsInput>
   connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutTicketAssignmentsInput
   upsert?: Prisma.TechnicianUpsertWithoutTicketAssignmentsInput
+  disconnect?: Prisma.TechnicianWhereInput | boolean
+  delete?: Prisma.TechnicianWhereInput | boolean
   connect?: Prisma.TechnicianWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.TechnicianUpdateToOneWithWhereWithoutTicketAssignmentsInput, Prisma.TechnicianUpdateWithoutTicketAssignmentsInput>, Prisma.TechnicianUncheckedUpdateWithoutTicketAssignmentsInput>
 }

@@ -405,6 +405,7 @@ export type UserWhereInput = {
   createdTickets?: Prisma.TicketListRelationFilter
   assignedTickets?: Prisma.TicketListRelationFilter
   ticketAssignments?: Prisma.TicketAssignmentListRelationFilter
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
   createdWarranties?: Prisma.WarrantyListRelationFilter
@@ -474,6 +475,7 @@ export type UserOrderByWithRelationInput = {
   createdTickets?: Prisma.TicketOrderByRelationAggregateInput
   assignedTickets?: Prisma.TicketOrderByRelationAggregateInput
   ticketAssignments?: Prisma.TicketAssignmentOrderByRelationAggregateInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentOrderByRelationAggregateInput
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
   createdWarranties?: Prisma.WarrantyOrderByRelationAggregateInput
@@ -546,6 +548,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   createdTickets?: Prisma.TicketListRelationFilter
   assignedTickets?: Prisma.TicketListRelationFilter
   ticketAssignments?: Prisma.TicketAssignmentListRelationFilter
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
   createdWarranties?: Prisma.WarrantyListRelationFilter
@@ -683,6 +686,7 @@ export type UserCreateInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -750,6 +754,7 @@ export type UserUncheckedCreateInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -817,6 +822,7 @@ export type UserUpdateInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -884,6 +890,7 @@ export type UserUncheckedUpdateInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -1265,10 +1272,26 @@ export type UserUpdateOneWithoutAssignedTicketsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAssignedTicketsInput, Prisma.UserUpdateWithoutAssignedTicketsInput>, Prisma.UserUncheckedUpdateWithoutAssignedTicketsInput>
 }
 
+export type UserCreateNestedOneWithoutTicketAssigneeAssignmentsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutTicketAssigneeAssignmentsInput, Prisma.UserUncheckedCreateWithoutTicketAssigneeAssignmentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutTicketAssigneeAssignmentsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
 export type UserCreateNestedOneWithoutTicketAssignmentsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutTicketAssignmentsInput, Prisma.UserUncheckedCreateWithoutTicketAssignmentsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutTicketAssignmentsInput
   connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutTicketAssigneeAssignmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutTicketAssigneeAssignmentsInput, Prisma.UserUncheckedCreateWithoutTicketAssigneeAssignmentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutTicketAssigneeAssignmentsInput
+  upsert?: Prisma.UserUpsertWithoutTicketAssigneeAssignmentsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutTicketAssigneeAssignmentsInput, Prisma.UserUpdateWithoutTicketAssigneeAssignmentsInput>, Prisma.UserUncheckedUpdateWithoutTicketAssigneeAssignmentsInput>
 }
 
 export type UserUpdateOneWithoutTicketAssignmentsNestedInput = {
@@ -1843,6 +1866,7 @@ export type UserCreateWithoutHrFormReviewsInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -1909,6 +1933,7 @@ export type UserUncheckedCreateWithoutHrFormReviewsInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -1991,6 +2016,7 @@ export type UserUpdateWithoutHrFormReviewsInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -2057,6 +2083,7 @@ export type UserUncheckedUpdateWithoutHrFormReviewsInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -2123,6 +2150,7 @@ export type UserCreateWithoutHrFormAttachmentsInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -2189,6 +2217,7 @@ export type UserUncheckedCreateWithoutHrFormAttachmentsInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -2271,6 +2300,7 @@ export type UserUpdateWithoutHrFormAttachmentsInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -2337,6 +2367,7 @@ export type UserUncheckedUpdateWithoutHrFormAttachmentsInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -2403,6 +2434,7 @@ export type UserCreateWithoutUserBranchesInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -2469,6 +2501,7 @@ export type UserUncheckedCreateWithoutUserBranchesInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -2551,6 +2584,7 @@ export type UserUpdateWithoutUserBranchesInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -2617,6 +2651,7 @@ export type UserUncheckedUpdateWithoutUserBranchesInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -2683,6 +2718,7 @@ export type UserCreateWithoutClockLogsInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -2749,6 +2785,7 @@ export type UserUncheckedCreateWithoutClockLogsInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -2831,6 +2868,7 @@ export type UserUpdateWithoutClockLogsInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -2897,6 +2935,7 @@ export type UserUncheckedUpdateWithoutClockLogsInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -2963,6 +3002,7 @@ export type UserCreateWithoutCreatedWarrantiesInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByUserInput
@@ -3029,6 +3069,7 @@ export type UserUncheckedCreateWithoutCreatedWarrantiesInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -3111,6 +3152,7 @@ export type UserUpdateWithoutCreatedWarrantiesInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByUserNestedInput
@@ -3177,6 +3219,7 @@ export type UserUncheckedUpdateWithoutCreatedWarrantiesInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -3242,6 +3285,7 @@ export type UserCreateWithoutCreatedTicketsInput = {
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -3308,6 +3352,7 @@ export type UserUncheckedCreateWithoutCreatedTicketsInput = {
   updatedAt?: Date | string
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -3379,6 +3424,7 @@ export type UserCreateWithoutAssignedTicketsInput = {
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -3445,6 +3491,7 @@ export type UserUncheckedCreateWithoutAssignedTicketsInput = {
   updatedAt?: Date | string
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -3527,6 +3574,7 @@ export type UserUpdateWithoutCreatedTicketsInput = {
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -3593,6 +3641,7 @@ export type UserUncheckedUpdateWithoutCreatedTicketsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -3670,6 +3719,7 @@ export type UserUpdateWithoutAssignedTicketsInput = {
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -3736,6 +3786,7 @@ export type UserUncheckedUpdateWithoutAssignedTicketsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -3771,6 +3822,145 @@ export type UserUncheckedUpdateWithoutAssignedTicketsInput = {
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
 }
 
+export type UserCreateWithoutTicketAssigneeAssignmentsInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeUserInput
+  paidExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutPaidByInput
+  closedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutClosedByInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutUserInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByUserInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByUserInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorUserInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromUserInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToUserInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
+  hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
+  hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
+  clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutTicketAssigneeAssignmentsInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeUserInput
+  paidExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutPaidByInput
+  closedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutClosedByInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutUserInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByUserInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByUserInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorUserInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromUserInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToUserInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
+  hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
+  hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutTicketAssigneeAssignmentsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutTicketAssigneeAssignmentsInput, Prisma.UserUncheckedCreateWithoutTicketAssigneeAssignmentsInput>
+}
+
 export type UserCreateWithoutTicketAssignmentsInput = {
   id?: string
   name: string
@@ -3802,6 +3992,7 @@ export type UserCreateWithoutTicketAssignmentsInput = {
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -3868,6 +4059,7 @@ export type UserUncheckedCreateWithoutTicketAssignmentsInput = {
   updatedAt?: Date | string
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -3906,6 +4098,151 @@ export type UserUncheckedCreateWithoutTicketAssignmentsInput = {
 export type UserCreateOrConnectWithoutTicketAssignmentsInput = {
   where: Prisma.UserWhereUniqueInput
   create: Prisma.XOR<Prisma.UserCreateWithoutTicketAssignmentsInput, Prisma.UserUncheckedCreateWithoutTicketAssignmentsInput>
+}
+
+export type UserUpsertWithoutTicketAssigneeAssignmentsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutTicketAssigneeAssignmentsInput, Prisma.UserUncheckedUpdateWithoutTicketAssigneeAssignmentsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutTicketAssigneeAssignmentsInput, Prisma.UserUncheckedCreateWithoutTicketAssigneeAssignmentsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutTicketAssigneeAssignmentsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutTicketAssigneeAssignmentsInput, Prisma.UserUncheckedUpdateWithoutTicketAssigneeAssignmentsInput>
+}
+
+export type UserUpdateWithoutTicketAssigneeAssignmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeUserNestedInput
+  paidExpenses?: Prisma.ExpenseReportUpdateManyWithoutPaidByNestedInput
+  closedExpenses?: Prisma.ExpenseReportUpdateManyWithoutClosedByNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutUserNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByUserNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByUserNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorUserNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromUserNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToUserNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
+  hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
+  hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
+  clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutTicketAssigneeAssignmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  paidExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutPaidByNestedInput
+  closedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutClosedByNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutUserNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByUserNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorUserNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromUserNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToUserNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
+  hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
+  hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutTicketAssignmentsInput = {
@@ -3950,6 +4287,7 @@ export type UserUpdateWithoutTicketAssignmentsInput = {
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -4016,6 +4354,7 @@ export type UserUncheckedUpdateWithoutTicketAssignmentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -4083,6 +4422,7 @@ export type UserCreateWithoutAuditLogsInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByUserInput
@@ -4149,6 +4489,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -4231,6 +4572,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByUserNestedInput
@@ -4297,6 +4639,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -4363,6 +4706,7 @@ export type UserCreateWithoutNotificationsInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByUserInput
@@ -4429,6 +4773,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -4511,6 +4856,7 @@ export type UserUpdateWithoutNotificationsInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByUserNestedInput
@@ -4577,6 +4923,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -4643,6 +4990,7 @@ export type UserCreateWithoutApprovalGivenExpensesInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -4709,6 +5057,7 @@ export type UserUncheckedCreateWithoutApprovalGivenExpensesInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -4780,6 +5129,7 @@ export type UserCreateWithoutAssignedExpensesInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -4846,6 +5196,7 @@ export type UserUncheckedCreateWithoutAssignedExpensesInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -4917,6 +5268,7 @@ export type UserCreateWithoutApprovedExpensesInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -4983,6 +5335,7 @@ export type UserUncheckedCreateWithoutApprovedExpensesInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -5054,6 +5407,7 @@ export type UserCreateWithoutPaidExpensesInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -5120,6 +5474,7 @@ export type UserUncheckedCreateWithoutPaidExpensesInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -5191,6 +5546,7 @@ export type UserCreateWithoutClosedExpensesInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -5257,6 +5613,7 @@ export type UserUncheckedCreateWithoutClosedExpensesInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -5328,6 +5685,7 @@ export type UserCreateWithoutSubmittedExpensesInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -5394,6 +5752,7 @@ export type UserUncheckedCreateWithoutSubmittedExpensesInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -5476,6 +5835,7 @@ export type UserUpdateWithoutApprovalGivenExpensesInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -5542,6 +5902,7 @@ export type UserUncheckedUpdateWithoutApprovalGivenExpensesInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -5619,6 +5980,7 @@ export type UserUpdateWithoutAssignedExpensesInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -5685,6 +6047,7 @@ export type UserUncheckedUpdateWithoutAssignedExpensesInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -5762,6 +6125,7 @@ export type UserUpdateWithoutApprovedExpensesInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -5828,6 +6192,7 @@ export type UserUncheckedUpdateWithoutApprovedExpensesInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -5905,6 +6270,7 @@ export type UserUpdateWithoutPaidExpensesInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -5971,6 +6337,7 @@ export type UserUncheckedUpdateWithoutPaidExpensesInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -6048,6 +6415,7 @@ export type UserUpdateWithoutClosedExpensesInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -6114,6 +6482,7 @@ export type UserUncheckedUpdateWithoutClosedExpensesInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -6191,6 +6560,7 @@ export type UserUpdateWithoutSubmittedExpensesInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -6257,6 +6627,7 @@ export type UserUncheckedUpdateWithoutSubmittedExpensesInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -6323,6 +6694,7 @@ export type UserCreateWithoutExpenseAssignmentEventsActorInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -6389,6 +6761,7 @@ export type UserUncheckedCreateWithoutExpenseAssignmentEventsActorInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -6460,6 +6833,7 @@ export type UserCreateWithoutExpenseAssignmentEventsFromInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -6526,6 +6900,7 @@ export type UserUncheckedCreateWithoutExpenseAssignmentEventsFromInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -6597,6 +6972,7 @@ export type UserCreateWithoutExpenseAssignmentEventsToInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -6663,6 +7039,7 @@ export type UserUncheckedCreateWithoutExpenseAssignmentEventsToInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -6745,6 +7122,7 @@ export type UserUpdateWithoutExpenseAssignmentEventsActorInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -6811,6 +7189,7 @@ export type UserUncheckedUpdateWithoutExpenseAssignmentEventsActorInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -6888,6 +7267,7 @@ export type UserUpdateWithoutExpenseAssignmentEventsFromInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -6954,6 +7334,7 @@ export type UserUncheckedUpdateWithoutExpenseAssignmentEventsFromInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -7031,6 +7412,7 @@ export type UserUpdateWithoutExpenseAssignmentEventsToInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -7097,6 +7479,7 @@ export type UserUncheckedUpdateWithoutExpenseAssignmentEventsToInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -7163,6 +7546,7 @@ export type UserCreateWithoutExpenseStatusChangesInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -7229,6 +7613,7 @@ export type UserUncheckedCreateWithoutExpenseStatusChangesInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -7311,6 +7696,7 @@ export type UserUpdateWithoutExpenseStatusChangesInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -7377,6 +7763,7 @@ export type UserUncheckedUpdateWithoutExpenseStatusChangesInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -7443,6 +7830,7 @@ export type UserCreateWithoutExpenseCommentsInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -7509,6 +7897,7 @@ export type UserUncheckedCreateWithoutExpenseCommentsInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -7591,6 +7980,7 @@ export type UserUpdateWithoutExpenseCommentsInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -7657,6 +8047,7 @@ export type UserUncheckedUpdateWithoutExpenseCommentsInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -7723,6 +8114,7 @@ export type UserCreateWithoutExpenseAttachmentsInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -7789,6 +8181,7 @@ export type UserUncheckedCreateWithoutExpenseAttachmentsInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -7871,6 +8264,7 @@ export type UserUpdateWithoutExpenseAttachmentsInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -7937,6 +8331,7 @@ export type UserUncheckedUpdateWithoutExpenseAttachmentsInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -8003,6 +8398,7 @@ export type UserCreateWithoutSalesQuotationsInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -8069,6 +8465,7 @@ export type UserUncheckedCreateWithoutSalesQuotationsInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -8140,6 +8537,7 @@ export type UserCreateWithoutApprovedQuotationsInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -8206,6 +8604,7 @@ export type UserUncheckedCreateWithoutApprovedQuotationsInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -8277,6 +8676,7 @@ export type UserCreateWithoutCreatedQuotationsInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -8343,6 +8743,7 @@ export type UserUncheckedCreateWithoutCreatedQuotationsInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -8425,6 +8826,7 @@ export type UserUpdateWithoutSalesQuotationsInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -8491,6 +8893,7 @@ export type UserUncheckedUpdateWithoutSalesQuotationsInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -8568,6 +8971,7 @@ export type UserUpdateWithoutApprovedQuotationsInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -8634,6 +9038,7 @@ export type UserUncheckedUpdateWithoutApprovedQuotationsInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -8711,6 +9116,7 @@ export type UserUpdateWithoutCreatedQuotationsInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -8777,6 +9183,7 @@ export type UserUncheckedUpdateWithoutCreatedQuotationsInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -8843,6 +9250,7 @@ export type UserCreateWithoutQuotationCommentsInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -8909,6 +9317,7 @@ export type UserUncheckedCreateWithoutQuotationCommentsInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -8991,6 +9400,7 @@ export type UserUpdateWithoutQuotationCommentsInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -9057,6 +9467,7 @@ export type UserUncheckedUpdateWithoutQuotationCommentsInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -9123,6 +9534,7 @@ export type UserCreateWithoutQuotationApprovalsRequestedInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -9189,6 +9601,7 @@ export type UserUncheckedCreateWithoutQuotationApprovalsRequestedInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -9260,6 +9673,7 @@ export type UserCreateWithoutQuotationApprovalsGivenInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -9326,6 +9740,7 @@ export type UserUncheckedCreateWithoutQuotationApprovalsGivenInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -9408,6 +9823,7 @@ export type UserUpdateWithoutQuotationApprovalsRequestedInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -9474,6 +9890,7 @@ export type UserUncheckedUpdateWithoutQuotationApprovalsRequestedInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -9551,6 +9968,7 @@ export type UserUpdateWithoutQuotationApprovalsGivenInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -9617,6 +10035,7 @@ export type UserUncheckedUpdateWithoutQuotationApprovalsGivenInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -9683,6 +10102,7 @@ export type UserCreateWithoutCreatedPurchaseOrdersInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -9749,6 +10169,7 @@ export type UserUncheckedCreateWithoutCreatedPurchaseOrdersInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -9820,6 +10241,7 @@ export type UserCreateWithoutApprovedPurchaseOrdersInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -9886,6 +10308,7 @@ export type UserUncheckedCreateWithoutApprovedPurchaseOrdersInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -9968,6 +10391,7 @@ export type UserUpdateWithoutCreatedPurchaseOrdersInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -10034,6 +10458,7 @@ export type UserUncheckedUpdateWithoutCreatedPurchaseOrdersInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -10111,6 +10536,7 @@ export type UserUpdateWithoutApprovedPurchaseOrdersInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -10177,6 +10603,7 @@ export type UserUncheckedUpdateWithoutApprovedPurchaseOrdersInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -10242,6 +10669,7 @@ export type UserCreateWithoutDepartmentInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -10308,6 +10736,7 @@ export type UserUncheckedCreateWithoutDepartmentInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -10434,6 +10863,7 @@ export type UserCreateWithoutOrgRoleInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -10500,6 +10930,7 @@ export type UserUncheckedCreateWithoutOrgRoleInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -10593,6 +11024,7 @@ export type UserCreateWithoutPermissionOverridesInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -10659,6 +11091,7 @@ export type UserUncheckedCreateWithoutPermissionOverridesInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -10741,6 +11174,7 @@ export type UserUpdateWithoutPermissionOverridesInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -10807,6 +11241,7 @@ export type UserUncheckedUpdateWithoutPermissionOverridesInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -10873,6 +11308,7 @@ export type UserCreateWithoutCreatedEnquiriesInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -10939,6 +11375,7 @@ export type UserUncheckedCreateWithoutCreatedEnquiriesInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -11021,6 +11458,7 @@ export type UserUpdateWithoutCreatedEnquiriesInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -11087,6 +11525,7 @@ export type UserUncheckedUpdateWithoutCreatedEnquiriesInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -11153,6 +11592,7 @@ export type UserCreateWithoutCreatedCustomerPosInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -11219,6 +11659,7 @@ export type UserUncheckedCreateWithoutCreatedCustomerPosInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -11301,6 +11742,7 @@ export type UserUpdateWithoutCreatedCustomerPosInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -11367,6 +11809,7 @@ export type UserUncheckedUpdateWithoutCreatedCustomerPosInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -11433,6 +11876,7 @@ export type UserCreateWithoutCreatedDeliveryChallansInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -11499,6 +11943,7 @@ export type UserUncheckedCreateWithoutCreatedDeliveryChallansInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -11581,6 +12026,7 @@ export type UserUpdateWithoutCreatedDeliveryChallansInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -11647,6 +12093,7 @@ export type UserUncheckedUpdateWithoutCreatedDeliveryChallansInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -11713,6 +12160,7 @@ export type UserCreateWithoutLeaveRequestsInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -11779,6 +12227,7 @@ export type UserUncheckedCreateWithoutLeaveRequestsInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -11850,6 +12299,7 @@ export type UserCreateWithoutLeaveApprovalsInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
@@ -11916,6 +12366,7 @@ export type UserUncheckedCreateWithoutLeaveApprovalsInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -11998,6 +12449,7 @@ export type UserUpdateWithoutLeaveRequestsInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -12064,6 +12516,7 @@ export type UserUncheckedUpdateWithoutLeaveRequestsInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -12141,6 +12594,7 @@ export type UserUpdateWithoutLeaveApprovalsInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -12207,6 +12661,7 @@ export type UserUncheckedUpdateWithoutLeaveApprovalsInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -12302,6 +12757,7 @@ export type UserUpdateWithoutDepartmentInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -12368,6 +12824,7 @@ export type UserUncheckedUpdateWithoutDepartmentInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -12494,6 +12951,7 @@ export type UserUpdateWithoutOrgRoleInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
@@ -12560,6 +13018,7 @@ export type UserUncheckedUpdateWithoutOrgRoleInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -12634,6 +13093,7 @@ export type UserCountOutputType = {
   createdTickets: number
   assignedTickets: number
   ticketAssignments: number
+  ticketAssigneeAssignments: number
   auditLogs: number
   notifications: number
   createdWarranties: number
@@ -12673,6 +13133,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   createdTickets?: boolean | UserCountOutputTypeCountCreatedTicketsArgs
   assignedTickets?: boolean | UserCountOutputTypeCountAssignedTicketsArgs
   ticketAssignments?: boolean | UserCountOutputTypeCountTicketAssignmentsArgs
+  ticketAssigneeAssignments?: boolean | UserCountOutputTypeCountTicketAssigneeAssignmentsArgs
   auditLogs?: boolean | UserCountOutputTypeCountAuditLogsArgs
   notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
   createdWarranties?: boolean | UserCountOutputTypeCountCreatedWarrantiesArgs
@@ -12736,6 +13197,13 @@ export type UserCountOutputTypeCountAssignedTicketsArgs<ExtArgs extends runtime.
  * UserCountOutputType without action
  */
 export type UserCountOutputTypeCountTicketAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TicketAssignmentWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountTicketAssigneeAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.TicketAssignmentWhereInput
 }
 
@@ -13005,6 +13473,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   createdTickets?: boolean | Prisma.User$createdTicketsArgs<ExtArgs>
   assignedTickets?: boolean | Prisma.User$assignedTicketsArgs<ExtArgs>
   ticketAssignments?: boolean | Prisma.User$ticketAssignmentsArgs<ExtArgs>
+  ticketAssigneeAssignments?: boolean | Prisma.User$ticketAssigneeAssignmentsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
   notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
   createdWarranties?: boolean | Prisma.User$createdWarrantiesArgs<ExtArgs>
@@ -13145,6 +13614,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   createdTickets?: boolean | Prisma.User$createdTicketsArgs<ExtArgs>
   assignedTickets?: boolean | Prisma.User$assignedTicketsArgs<ExtArgs>
   ticketAssignments?: boolean | Prisma.User$ticketAssignmentsArgs<ExtArgs>
+  ticketAssigneeAssignments?: boolean | Prisma.User$ticketAssigneeAssignmentsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
   notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
   createdWarranties?: boolean | Prisma.User$createdWarrantiesArgs<ExtArgs>
@@ -13197,6 +13667,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     createdTickets: Prisma.$TicketPayload<ExtArgs>[]
     assignedTickets: Prisma.$TicketPayload<ExtArgs>[]
     ticketAssignments: Prisma.$TicketAssignmentPayload<ExtArgs>[]
+    ticketAssigneeAssignments: Prisma.$TicketAssignmentPayload<ExtArgs>[]
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
     createdWarranties: Prisma.$WarrantyPayload<ExtArgs>[]
@@ -13659,6 +14130,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   createdTickets<T extends Prisma.User$createdTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignedTickets<T extends Prisma.User$assignedTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ticketAssignments<T extends Prisma.User$ticketAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ticketAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ticketAssigneeAssignments<T extends Prisma.User$ticketAssigneeAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ticketAssigneeAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.User$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifications<T extends Prisma.User$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdWarranties<T extends Prisma.User$createdWarrantiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdWarrantiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WarrantyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -14239,6 +14711,30 @@ export type User$assignedTicketsArgs<ExtArgs extends runtime.Types.Extensions.In
  * User.ticketAssignments
  */
 export type User$ticketAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TicketAssignment
+   */
+  select?: Prisma.TicketAssignmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TicketAssignment
+   */
+  omit?: Prisma.TicketAssignmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TicketAssignmentInclude<ExtArgs> | null
+  where?: Prisma.TicketAssignmentWhereInput
+  orderBy?: Prisma.TicketAssignmentOrderByWithRelationInput | Prisma.TicketAssignmentOrderByWithRelationInput[]
+  cursor?: Prisma.TicketAssignmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TicketAssignmentScalarFieldEnum | Prisma.TicketAssignmentScalarFieldEnum[]
+}
+
+/**
+ * User.ticketAssigneeAssignments
+ */
+export type User$ticketAssigneeAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the TicketAssignment
    */

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import {
   Card,
   Tag,
@@ -46,6 +46,7 @@ import { useSelector } from "react-redux";
 import Services from "@services/index";
 import CustomerQuotationsTab from "./CustomerQuotationsTab";
 import { customerContactPhone } from "../customerContact";
+import { customerBasePath } from "@helpers/portalPaths";
 
 const { Title, Text } = Typography;
 const BRAND = "#701a40";
@@ -171,6 +172,8 @@ const SectionCard = ({ title, icon, children }) => (
 const CustomerView = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const base = customerBasePath(pathname);
 
   const user = useSelector((s) => s.auth?.user);
   const isAdmin = user?.role === "SUPER_ADMIN";
@@ -185,7 +188,7 @@ const CustomerView = () => {
     try {
       await deleteCustomer(id).unwrap();
       notification.success({ message: "Customer deleted" });
-      navigate("/super-admin/customers");
+      navigate(base);
     } catch (err) {
       notification.error({
         message: "Deletion failed",
@@ -197,7 +200,7 @@ const CustomerView = () => {
   if (error) {
     return (
       <AppLayout>
-        <PageShell title="Error" backPath="/super-admin/customers">
+        <PageShell title="Error" backPath={base}>
           <Card>
             <Text type="danger">
               Failed to fetch customer data. Please try again.
@@ -213,7 +216,7 @@ const CustomerView = () => {
       <PageShell
         title="Customer Details"
         subtitle={c ? `Record ID: ${c.customerId}` : "Fetching…"}
-        backPath="/super-admin/customers"
+        backPath={base}
         extra={
           isAdmin && (
             <Space key="actions">
@@ -231,7 +234,7 @@ const CustomerView = () => {
                 type="primary"
                 icon={<EditOutlined />}
                 style={{ background: BRAND }}
-                onClick={() => navigate(`/super-admin/customers/edit/${id}`)}
+                onClick={() => navigate(`${base}/edit/${id}`)}
               >
                 Edit Profile
               </Button>

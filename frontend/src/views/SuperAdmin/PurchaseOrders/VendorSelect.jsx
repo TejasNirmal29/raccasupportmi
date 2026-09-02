@@ -6,6 +6,7 @@ import { useDebounce } from "use-debounce";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useListVendorsQuery } from "@redux/api/purchaseOrderApi";
 import SearchSelectEmpty from "@components/SearchSelectEmpty";
+import { vendorBasePath } from "@helpers/portalPaths";
 
 const { Text } = Typography;
 
@@ -57,6 +58,7 @@ export default function VendorSelect({
 }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const vendorBase = vendorBasePath(location.pathname);
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebounce(search, 250);
 
@@ -80,7 +82,7 @@ export default function VendorSelect({
   const goCreateVendor = () => {
     onBeforeNavigate?.();
     const back = returnTo || `${location.pathname}${location.search || ""}`;
-    navigate(`/super-admin/vendors/new?returnTo=${encodeURIComponent(back)}`);
+    navigate(`${vendorBase}/new?returnTo=${encodeURIComponent(back)}`);
   };
 
   return (

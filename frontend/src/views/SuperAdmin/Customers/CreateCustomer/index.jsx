@@ -25,7 +25,7 @@ import {
   Alert,
   Switch,
 } from "antd";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import {
@@ -35,6 +35,7 @@ import {
   useGetProductCategoryOptionsQuery,
 } from "@redux/api/customerApi";
 import { useNotifier } from "@components/NotificationProvider";
+import { customerBasePath } from "@helpers/portalPaths";
 import Helpers from "@helpers/common";
 
 const { Text } = Typography;
@@ -65,6 +66,8 @@ const optionalMobileRules = [
 
 export default function CreateCustomer() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const base = customerBasePath(pathname);
   const notify = useNotifier();
   const [form] = Form.useForm();
 
@@ -137,7 +140,7 @@ export default function CreateCustomer() {
         message: "Onboarding Successful",
         description: `${values.companyName} has been added to the system.`,
       });
-      navigate("/super-admin/customers");
+      navigate(base);
     } catch (err) {
       notify("error", {
         message: "Onboarding Failed",
@@ -151,7 +154,7 @@ export default function CreateCustomer() {
       <PageShell
         title="Onboard Customer"
         subtitle="Register a new organization and primary contact"
-        backPath="/super-admin/customers"
+        backPath={base}
       >
         <Form
           form={form}
@@ -430,7 +433,7 @@ export default function CreateCustomer() {
           <Flex justify="flex-end" gap="middle">
             <Button
               size="large"
-              onClick={() => navigate("/super-admin/customers")}
+              onClick={() => navigate(base)}
             >
               Cancel
             </Button>

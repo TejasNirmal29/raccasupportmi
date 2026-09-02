@@ -13,6 +13,7 @@ import type {
   CloseTicketDtoType,
   TicketListQueryDtoType,
   IdParamDtoType,
+  TicketAssigneeOptionsQueryDtoType,
 } from "./dto.mts";
 
 function getParsedParams<T>(req: Request): T {
@@ -127,7 +128,15 @@ class TicketController {
       (req as AuthRequest).user,
       req.ip,
     );
-    HttpResponse.ok(res, ticket, "Technician assigned successfully");
+    HttpResponse.ok(res, ticket, "Assignee(s) added successfully");
+  };
+
+  getAssigneeOptions = async (req: Request, res: Response): Promise<void> => {
+    const data = await ticketService.getAssigneeOptions(
+      getParsedQuery<TicketAssigneeOptionsQueryDtoType>(req),
+      (req as AuthRequest).user,
+    );
+    HttpResponse.ok(res, data, "Assignee options fetched");
   };
 
   // PATCH /tickets/:id/remove-technician — SUPER_ADMIN only
@@ -138,7 +147,7 @@ class TicketController {
       (req as AuthRequest).user,
       req.ip,
     );
-    HttpResponse.ok(res, ticket, "Technician removed successfully");
+    HttpResponse.ok(res, ticket, "Assignee(s) removed successfully");
   };
 
   // PATCH /tickets/:id/status — SUPER_ADMIN + TECHNICIAN (assigned only)

@@ -21,7 +21,8 @@ import {
   CloseCircleOutlined,
   InboxOutlined,
 } from "@ant-design/icons";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
+import { purchaseOrderBasePath } from "@helpers/portalPaths";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import { useNotifier } from "@components/NotificationProvider";
@@ -81,6 +82,9 @@ function TransitionModal({ open, title, okText, danger, loading, onOk, onCancel 
 export default function PurchaseOrderDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const poBase = purchaseOrderBasePath(pathname);
+  const poListPath = `${poBase}?tab=vendor`;
   const notify = useNotifier();
   const [modal, contextHolder] = Modal.useModal();
   const [transition, setTransition] = useState(null); // "submit" | "approve" | "reject"
@@ -109,7 +113,7 @@ export default function PurchaseOrderDetail() {
     try {
       await deletePurchaseOrder(id).unwrap();
       notify("success", { message: "Purchase order deleted" });
-      navigate("/super-admin/purchase-orders?tab=vendor");
+      navigate(poListPath);
     } catch (err) {
       notify("error", {
         message: "Delete failed",
@@ -164,7 +168,7 @@ export default function PurchaseOrderDetail() {
           title="Purchase Order"
           subtitle="Loading..."
           roleTag="Purchasing"
-          backPath="/super-admin/purchase-orders?tab=vendor"
+          backPath={poListPath}
         >
           <PageLoading tip="Loading purchase order…" />
         </PageShell>
@@ -179,13 +183,13 @@ export default function PurchaseOrderDetail() {
           title="Purchase Order"
           subtitle="Not found"
           roleTag="Purchasing"
-          backPath="/super-admin/purchase-orders?tab=vendor"
+          backPath={poListPath}
         >
           <PageEmpty
             title="Purchase order not found"
             description="This purchase order could not be loaded."
             actionLabel="Back to list"
-            onAction={() => navigate("/super-admin/purchase-orders?tab=vendor")}
+            onAction={() => navigate(poListPath)}
           />
         </PageShell>
       </AppLayout>
@@ -211,7 +215,7 @@ export default function PurchaseOrderDetail() {
         title={po.poNo}
         subtitle={po.vendor?.name || "Purchase order details"}
         roleTag="Purchasing"
-        backPath="/super-admin/purchase-orders?tab=vendor"
+        backPath={poListPath}
         extra={
           <PageActionBar>
             {canViewModule && (
@@ -226,7 +230,7 @@ export default function PurchaseOrderDetail() {
               <Button
                 icon={<EditOutlined />}
                 aria-label="Edit purchase order"
-                onClick={() => navigate(`/super-admin/purchase-orders/${id}/edit`)}
+                onClick={() => navigate(`${poBase}/${id}/edit`)}
               >
                 Edit
               </Button>

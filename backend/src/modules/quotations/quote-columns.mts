@@ -6,9 +6,9 @@ export type QuoteColumnVisibility = {
 };
 
 export const FULL_QUOTE_COLUMNS: QuoteColumnVisibility = {
-  showSkuHsn: true,
+  showSkuHsn: false,
   showUom: true,
-  showDiscount: true,
+  showDiscount: false,
   gstEnabled: true,
 };
 
@@ -33,10 +33,10 @@ function pickFlag(
   if (typeof quoteVal === "boolean") return quoteVal;
   const fromSettings = readFlag(settingsSource, settingsKey);
   if (typeof fromSettings === "boolean") return fromSettings;
-  return true;
+  return false;
 }
 
-/** Resolve table columns: quote snapshot wins, else settings defaults (on). */
+/** Resolve table columns: quote snapshot wins, else settings defaults (off for SKU/Disc). */
 export function quoteColumnVisibility(
   quotation?: FlagSource | null,
   settings?: FlagSource | Record<string, unknown> | null,
@@ -54,8 +54,9 @@ export function invoiceColumnKeys(
 ): readonly string[] {
   const keys = ["sl", "description"];
   if (vis.showSkuHsn) keys.push("hsn");
-  keys.push("qty", "rate");
+  keys.push("qty");
   if (vis.showUom) keys.push("per");
+  keys.push("rate");
   if (vis.showDiscount) keys.push("disc");
   if (vis.gstEnabled) keys.push("gst");
   keys.push("amount");
@@ -93,9 +94,9 @@ const BASE_RATIO: Record<string, number> = {
   sl: 0.07,
   description: 0.3,
   hsn: 0.09,
-  qty: 0.055,
+  qty: 0.05,
   rate: 0.1,
-  per: 0.05,
+  per: 0.06,
   disc: 0.06,
   gst: 0.055,
   amount: 0.22,

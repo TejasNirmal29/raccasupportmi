@@ -9,6 +9,7 @@ export const QUOTATION_STATUS_COLORS = {
   REJECTED: "error",
   EXPIRED: "warning",
   CONVERTED: "purple",
+  CLOSED: "default",
 };
 
 export function formatQuotationStatusLabel(status) {
@@ -17,7 +18,25 @@ export function formatQuotationStatusLabel(status) {
 }
 
 /** Statuses that cannot be edited (must Duplicate). ACCEPTED stays editable until convert. */
-export const QUOTATION_LOCKED_STATUSES = ["REJECTED", "EXPIRED", "CONVERTED"];
+export const QUOTATION_LOCKED_STATUSES = [
+  "REJECTED",
+  "EXPIRED",
+  "CONVERTED",
+  "CLOSED",
+];
+
+export const QUOTATION_CLOSE_REASON_OPTIONS = [
+  { value: "REQUIREMENT_CLOSED", label: "Requirement closed" },
+  { value: "CUSTOMER_CHANGED_MIND", label: "Customer changed mind" },
+  { value: "OTHER", label: "Others" },
+];
+
+export function quotationCloseReasonLabel(reason) {
+  if (!reason) return "—";
+  return (
+    QUOTATION_CLOSE_REASON_OPTIONS.find((o) => o.value === reason)?.label || reason
+  );
+}
 
 export function isQuotationEditable(status) {
   return Boolean(status) && !QUOTATION_LOCKED_STATUSES.includes(status);
@@ -68,6 +87,25 @@ export const QUOTATION_DATE_FORMAT = "DD/MM/YYYY";
 
 const DMY_RE = /^(\d{2})\/(\d{2})\/(\d{4})$/;
 const YMD_RE = /^(\d{4})-(\d{2})-(\d{2})/;
+
+/** UTC calendar-day timestamp (ms) for @db.Date comparisons. */
+export function quotationUtcDayMs(value) {
+  if (value == null || value === "") return NaN;
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    const dmy = DMY_RE.exec(trimmed);
+    if (dmy) {
+      return Date.UTC(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]));
+    }
+    const ymd = YMD_RE.exec(trimmed);
+    if (ymd) {
+      return Date.UTC(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]));
+    }
+  }
+  const d = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(d.getTime())) return NaN;
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+}
 
 /** Format any API/date value as DD/MM/YYYY (UTC date parts for @db.Date). */
 export function formatQuotationDate(value) {

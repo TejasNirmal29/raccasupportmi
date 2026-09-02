@@ -10,12 +10,12 @@ import {
 } from "@/modules/quotations/quotation-validity.mts";
 import { normalizeQuotationNotificationSettings } from "@/modules/quotations/notification-settings.mts";
 import quotationSettingsService from "@/modules/quotations/settings.service.mts";
+import { followUpFingerprint } from "@/modules/quotations/follow-up-schedule.mts";
 
 const LOCK_KEY = 333_444_555n;
 
-/** Follow-up: drafts + completed + accepted (still in pipeline). */
+/** Follow-up: completed or accepted quotes still in the pipeline. */
 const FOLLOW_UP_STATUSES: QuotationStatus[] = [
-  QuotationStatus.DRAFT,
   QuotationStatus.SENT,
   QuotationStatus.ACCEPTED,
 ];
@@ -30,7 +30,7 @@ type QuoteRow = {
   id: string;
   quoteNo: string;
   validUntil: Date;
-  createdAt: Date;
+  nextFollowUpAt: Date | null;
   salespersonUserId: string | null;
   createdByUserId: string | null;
   createdByTechId: string | null;
@@ -41,7 +41,7 @@ const quoteSelect = {
   id: true,
   quoteNo: true,
   validUntil: true,
-  createdAt: true,
+  nextFollowUpAt: true,
   salespersonUserId: true,
   createdByUserId: true,
   createdByTechId: true,
@@ -74,16 +74,20 @@ async function alreadyNotifiedFollowUp(
   const [userRows, techRows] = await Promise.all([
     prisma.notification.findMany({
       where: { entityId: { in: entityIds }, type, entityType: "Quotation" },
-      select: { entityId: true, recipientId: true },
+      select: { entityId: true, recipientId: true, body: true },
     }),
     prisma.techNotification.findMany({
       where: { entityId: { in: entityIds }, type, entityType: "Quotation" },
-      select: { entityId: true, recipientId: true },
+      select: { entityId: true, recipientId: true, body: true },
     }),
   ]);
-  return new Set(
-    [...userRows, ...techRows].map((r) => `${r.entityId}|${r.recipientId}`),
-  );
+  const keys = new Set<string>();
+  for (const r of [...userRows, ...techRows]) {
+    const match = /followUpAt:(\d{4}-\d{2}-\d{2})/.exec(r.body ?? "");
+    const day = match?.[1] ?? "";
+    keys.add(`${r.entityId}|${r.recipientId}|${day}`);
+  }
+  return keys;
 }
 
 /**
@@ -179,20 +183,17 @@ async function runQuotationReminders(asOf: Date = new Date()): Promise<number> {
     }
 
     const today = startOfUtcDay(asOf);
-    const followDays = notif.followUpDaysAfterCreate;
     const validityDays = notif.validityEndingDaysBefore;
-
-    const followUpDayStart = addUtcDays(today, -followDays);
-    const followUpDayEnd = addUtcDays(today, -(followDays - 1));
     const validityTarget = addUtcDays(today, validityDays);
 
     const [followUps, endingSoon] = await Promise.all([
       notif.followUpEnabled
         ? prisma.quotation.findMany({
             where: {
-              deletedAt: null,
+              isDeleted: false,
+              closeReason: null,
               status: { in: FOLLOW_UP_STATUSES },
-              createdAt: { gte: followUpDayStart, lt: followUpDayEnd },
+              nextFollowUpAt: { lte: today },
             },
             select: quoteSelect,
           })
@@ -200,7 +201,7 @@ async function runQuotationReminders(asOf: Date = new Date()): Promise<number> {
       notif.validityEndingEnabled
         ? prisma.quotation.findMany({
             where: {
-              deletedAt: null,
+              isDeleted: false,
               status: { in: VALIDITY_ENDING_STATUSES },
               validUntil: validityTarget,
             },
@@ -218,15 +219,17 @@ async function runQuotationReminders(asOf: Date = new Date()): Promise<number> {
     ]);
 
     for (const q of followUps as QuoteRow[]) {
+      if (!q.nextFollowUpAt) continue;
       const company = q.customer?.companyName?.trim() || "customer";
-      const dayLabel = followDays === 1 ? "1 day" : `${followDays} days`;
+      const followDay = formatDay(q.nextFollowUpAt);
+      const fp = followUpFingerprint(q.nextFollowUpAt);
       created += await notifyQuote(
         q,
         NotificationType.QUOTATION_FOLLOW_UP,
         `Follow up on ${q.quoteNo}`,
-        `${q.quoteNo} for ${company} was created ${dayLabel} ago. Check in with the customer.`,
+        `${q.quoteNo} for ${company} is due for follow-up on ${followDay}. Reschedule or close the quote. [${fp}]`,
         followSent,
-        (recipientId) => `${q.id}|${recipientId}`,
+        (recipientId) => `${q.id}|${recipientId}|${followDay}`,
       );
     }
 

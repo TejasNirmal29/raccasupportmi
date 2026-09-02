@@ -60,9 +60,9 @@ export default function LineItemRow({
   defaultUom,
   defaultWarrantyMonths,
   gstEnabled = true,
-  showSkuHsn = true,
+  showSkuHsn = false,
   showUom = true,
-  showDiscount = true,
+  showDiscount = false,
 }) {
   const form = Form.useFormInstance();
   const isTechnician =
@@ -90,6 +90,10 @@ export default function LineItemRow({
   );
 
   const fieldLabel = (text) => (showLabels ? text : undefined);
+  const compactLabel = (text) =>
+    showLabels ? (
+      <span style={{ whiteSpace: "nowrap" }}>{text}</span>
+    ) : undefined;
 
   const patchLine = (patch) => {
     Object.entries(patch).forEach(([key, value]) => {
@@ -254,12 +258,22 @@ export default function LineItemRow({
             <Input />
           </Form.Item>
         )}
+        <Col xs={12} sm={6} md={gstEnabled ? 3 : 4} lg={gstEnabled ? 3 : 4}>
+          <Form.Item
+            {...restField}
+            name={[name, "quantity"]}
+            label={compactLabel("Qty")}
+            rules={[{ required: true, message: "Enter quantity" }]}
+          >
+            <InputNumber min={0.01} step={1} size="large" style={{ width: "100%" }} />
+          </Form.Item>
+        </Col>
         {showUom ? (
-          <Col xs={12} sm={12} md={4} lg={gstEnabled ? 3 : 4}>
+          <Col xs={12} sm={4} md={4} lg={4}>
             <Form.Item
               {...restField}
               name={[name, "uom"]}
-              label={fieldLabel("UOM")}
+              label={compactLabel("UOM")}
               rules={uomFieldRules({ required: true, max: LINE_ITEM_LIMITS.uom })}
             >
               <UomSelect size="large" placeholder={defaultUom || DEFAULT_UOM} />
@@ -270,16 +284,6 @@ export default function LineItemRow({
             <Input />
           </Form.Item>
         )}
-        <Col xs={12} sm={8} md={gstEnabled ? 3 : 4} lg={gstEnabled ? 3 : 4}>
-          <Form.Item
-            {...restField}
-            name={[name, "quantity"]}
-            label={fieldLabel("Qty")}
-            rules={[{ required: true, message: "Enter quantity" }]}
-          >
-            <InputNumber min={0.01} step={1} size="large" style={{ width: "100%" }} />
-          </Form.Item>
-        </Col>
         <Col xs={12} sm={8} md={gstEnabled ? 4 : 5} lg={gstEnabled ? 4 : 5}>
           <Form.Item
             {...restField}
@@ -302,7 +306,7 @@ export default function LineItemRow({
             <Form.Item
               {...restField}
               name={[name, "discountPercent"]}
-              label={fieldLabel("Disc %")}
+              label={compactLabel("Disc %")}
             >
               <InputNumber min={0} max={100} size="large" style={{ width: "100%" }} />
             </Form.Item>
@@ -313,11 +317,11 @@ export default function LineItemRow({
           </Form.Item>
         )}
         {gstEnabled ? (
-          <Col xs={12} sm={8} md={4} lg={5}>
+          <Col xs={12} sm={8} md={4} lg={4}>
             <Form.Item
               {...restField}
               name={[name, "gstRate"]}
-              label={fieldLabel("GST %")}
+              label={compactLabel("GST %")}
               rules={[{ required: true, message: "Enter GST %" }]}
             >
               <InputNumber min={0} max={100} size="large" style={{ width: "100%" }} />

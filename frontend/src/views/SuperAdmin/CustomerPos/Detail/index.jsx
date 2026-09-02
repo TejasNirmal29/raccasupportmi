@@ -19,7 +19,7 @@ import {
   FilePdfOutlined,
   PictureOutlined,
 } from "@ant-design/icons";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 import dayjs from "dayjs";
 
 import AppLayout from "@layouts/index";
@@ -35,6 +35,11 @@ import {
   useGetCustomerPoByIdQuery,
   useLazyDownloadCustomerPoFileQuery,
 } from "@redux/api/customerPoApi";
+import useQuotationBasePath from "@hooks/useQuotationBasePath";
+import {
+  customerPoBasePath,
+  purchaseOrderBasePath,
+} from "@helpers/portalPaths";
 
 const { Text, Paragraph } = Typography;
 const BRAND = "var(--brand, #9333ea)";
@@ -60,6 +65,10 @@ function isImageAttachment(fileName, contentType) {
 export default function CustomerPoDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const customerPoBase = customerPoBasePath(pathname);
+  const poHubPath = `${purchaseOrderBasePath(pathname)}?tab=customer`;
+  const quotationBase = useQuotationBasePath();
   const notify = useNotifier();
   const { can, isSystemAdmin } = useModulePermission();
   const canView = can(MODULE.CUSTOMER_POS, "view");
@@ -168,7 +177,7 @@ export default function CustomerPoDetail() {
         try {
           await deletePo(id).unwrap();
           notify("success", { message: "Customer PO deleted" });
-          navigate("/super-admin/purchase-orders?tab=customer");
+          navigate(poHubPath);
         } catch (err) {
           notify("error", {
             message: "Delete failed",
@@ -186,7 +195,7 @@ export default function CustomerPoDetail() {
           title="Customer PO"
           subtitle="Loading…"
           roleTag="Sales"
-          backPath="/super-admin/purchase-orders?tab=customer"
+          backPath={poHubPath}
         >
           <PageLoading tip="Loading customer PO…" />
         </PageShell>
@@ -201,7 +210,7 @@ export default function CustomerPoDetail() {
           title="Customer PO"
           subtitle="Not found"
           roleTag="Sales"
-          backPath="/super-admin/purchase-orders?tab=customer"
+          backPath={poHubPath}
         >
           <PageEmpty
             title="Customer PO not found"
@@ -210,7 +219,7 @@ export default function CustomerPoDetail() {
               "This customer purchase order could not be loaded."
             }
             actionLabel="Back to list"
-            onAction={() => navigate("/super-admin/purchase-orders?tab=customer")}
+            onAction={() => navigate(poHubPath)}
           />
         </PageShell>
       </AppLayout>
@@ -226,7 +235,7 @@ export default function CustomerPoDetail() {
         title={po.poNumber}
         subtitle={customerLabel}
         roleTag="Sales"
-        backPath="/super-admin/purchase-orders?tab=customer"
+        backPath={poHubPath}
         extra={
           <PageActionBar>
             {canEdit && (
@@ -235,7 +244,7 @@ export default function CustomerPoDetail() {
                 icon={<EditOutlined />}
                 style={{ background: BRAND, borderColor: BRAND }}
                 aria-label="Edit customer PO"
-                onClick={() => navigate(`/super-admin/customer-pos/${id}/edit`)}
+                onClick={() => navigate(`${customerPoBase}/${id}/edit`)}
               >
                 Edit
               </Button>
@@ -330,7 +339,7 @@ export default function CustomerPoDetail() {
                   type="link"
                   style={{ padding: 0, height: "auto", color: BRAND }}
                   onClick={() =>
-                    navigate(`/super-admin/quotations/${po.quotationId}`)
+                    navigate(`${quotationBase}/${po.quotationId}`)
                   }
                 >
                   {po.quotation.quoteNo}

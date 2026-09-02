@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { QuotationStatus } from "@prisma/client.ts";
+import { QuotationCloseReason, QuotationStatus } from "@prisma/client.ts";
 import { parseQuotationDate } from "./quotation-date.mts";
+import { startOfUtcDay } from "./quotation-validity.mts";
 
 const quotationDateField = z
   .union([z.string(), z.date(), z.number()])
@@ -187,11 +188,16 @@ export const BrandingSlotParamDto = z.object({
   slot: z.enum(["logo", "letterhead", "footer"]),
 });
 
-export const BulkStatusDto = z.object({
-  ids: z.array(z.string().cuid()).min(1).max(100),
-  status: z.nativeEnum(QuotationStatus),
-  note: optionalText(500),
-});
+export const BulkStatusDto = z
+  .object({
+    ids: z.array(z.string().cuid()).min(1).max(100),
+    status: z.nativeEnum(QuotationStatus),
+    note: optionalText(500),
+  })
+  .refine((data) => data.status !== QuotationStatus.CLOSED, {
+    message: "Use the follow-up workflow to close quotations",
+    path: ["status"],
+  });
 
 export const BulkDeleteDto = z.object({
   ids: z.array(z.string().cuid()).min(1).max(100),
@@ -211,6 +217,28 @@ export const SendEmailDto = z.object({
   message: optionalText(8000),
 });
 
+export const RescheduleFollowUpDto = z.object({
+  nextFollowUpAt: quotationDateField.refine(
+    (d) => startOfUtcDay(d).getTime() >= startOfUtcDay(new Date()).getTime(),
+    { message: "Follow-up date cannot be in the past" },
+  ),
+});
+
+export const CloseQuotationDto = z
+  .object({
+    closeReason: z.nativeEnum(QuotationCloseReason),
+    closeReasonNote: optionalText(500),
+  })
+  .refine(
+    (data) =>
+      data.closeReason !== QuotationCloseReason.OTHER ||
+      Boolean(data.closeReasonNote?.trim()),
+    {
+      message: "Please add a note when reason is Other",
+      path: ["closeReasonNote"],
+    },
+  );
+
 export type CreateQuotationDtoType = z.infer<typeof CreateQuotationDto>;
 export type UpdateQuotationDtoType = z.infer<typeof UpdateQuotationDto>;
 export type QuotationListQueryDtoType = z.infer<typeof QuotationListQueryDto>;
@@ -223,3 +251,5 @@ export type BulkDeleteDtoType = z.infer<typeof BulkDeleteDto>;
 export type CreateCommentDtoType = z.infer<typeof CreateCommentDto>;
 export type ApprovalNotesDtoType = z.infer<typeof ApprovalNotesDto>;
 export type SendEmailDtoType = z.infer<typeof SendEmailDto>;
+export type RescheduleFollowUpDtoType = z.infer<typeof RescheduleFollowUpDto>;
+export type CloseQuotationDtoType = z.infer<typeof CloseQuotationDto>;

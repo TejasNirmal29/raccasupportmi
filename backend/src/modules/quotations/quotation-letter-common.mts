@@ -60,9 +60,9 @@ export function settingsToOrgRecord(
     quotationLogoPath: settings.logoPath ?? "",
     quotationDefaultUom: settings.defaultUom ?? DEFAULT_LINE_UOM,
     gstEnabled: settings.gstEnabled !== false,
-    showSkuHsn: settings.showSkuHsn !== false,
+    showSkuHsn: settings.showSkuHsn === true,
     showUom: settings.showUom !== false,
-    showDiscount: settings.showDiscount !== false,
+    showDiscount: settings.showDiscount === true,
   };
 }
 

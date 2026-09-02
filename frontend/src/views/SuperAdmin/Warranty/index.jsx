@@ -18,7 +18,7 @@ import {
   ClearOutlined,
   EyeOutlined,
 } from "@ant-design/icons";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useDebounce } from "use-debounce";
 import dayjs from "dayjs";
 
@@ -42,12 +42,15 @@ import {
   WARRANTY_STATUS_OPTIONS,
   warrantyExpiryHint,
 } from "./warrantyUtils";
+import { warrantyBasePath } from "@helpers/portalPaths";
 
 const { Text } = Typography;
 const BRAND = "var(--brand, #701a40)";
 
 export default function WarrantyList() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const base = warrantyBasePath(pathname);
   const notify = useNotifier();
   const { can, isSystemAdmin } = useModulePermission();
   const canCreate = can(MODULE.WARRANTY, "create");
@@ -189,7 +192,7 @@ export default function WarrantyList() {
               size="small"
               icon={<EyeOutlined />}
               aria-label="View warranty"
-              onClick={() => navigate(`/super-admin/warranty/${row.id}`)}
+              onClick={() => navigate(`${base}/${row.id}`)}
             />
           </Tooltip>
           {canEdit && (
@@ -200,7 +203,7 @@ export default function WarrantyList() {
                 icon={<EditOutlined />}
                 aria-label="Edit warranty"
                 onClick={() =>
-                  navigate(`/super-admin/warranty/${row.id}/edit`)
+                  navigate(`${base}/${row.id}/edit`)
                 }
               />
             </Tooltip>
@@ -253,7 +256,7 @@ export default function WarrantyList() {
               <Button
                 type="primary"
                 icon={<PlusOutlined />}
-                onClick={() => navigate("/super-admin/warranty/create")}
+                onClick={() => navigate(`${base}/create`)}
                 style={{ background: BRAND, borderColor: BRAND }}
               >
                 Create Warranty
@@ -307,7 +310,7 @@ export default function WarrantyList() {
                 actionLabel={canCreate ? "Create Warranty" : undefined}
                 onAction={
                   canCreate
-                    ? () => navigate("/super-admin/warranty/create")
+                    ? () => navigate(`${base}/create`)
                     : undefined
                 }
               />
@@ -335,7 +338,7 @@ export default function WarrantyList() {
                   }}
                   onRow={(record) => ({
                     onClick: () =>
-                      navigate(`/super-admin/warranty/${record.id}`),
+                      navigate(`${base}/${record.id}`),
                     style: { cursor: "pointer" },
                   })}
                 />

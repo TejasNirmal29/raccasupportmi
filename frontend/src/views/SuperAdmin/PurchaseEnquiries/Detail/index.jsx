@@ -16,7 +16,11 @@ import {
   StopOutlined,
   SwapOutlined,
 } from "@ant-design/icons";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
+import {
+  purchaseEnquiryBasePath,
+  purchaseOrderBasePath,
+} from "@helpers/portalPaths";
 
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
@@ -47,6 +51,9 @@ const BRAND = "var(--brand, #701a40)";
 export default function PurchaseEnquiryDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const enquiryBase = purchaseEnquiryBasePath(pathname);
+  const poBase = purchaseOrderBasePath(pathname);
   const notify = useNotifier();
   const [modal, contextHolder] = Modal.useModal();
   const { can, isSystemAdmin } = useModulePermission();
@@ -96,7 +103,7 @@ export default function PurchaseEnquiryDetail() {
       notify("success", { message: "Converted to purchase order" });
       setConvertOpen(false);
       const poId = res?.data?.purchaseOrder?.id;
-      if (poId) navigate(`/super-admin/purchase-orders/${poId}`);
+      if (poId) navigate(`${poBase}/${poId}`);
     } catch (err) {
       if (err?.errorFields) return;
       notify("error", {
@@ -112,7 +119,7 @@ export default function PurchaseEnquiryDetail() {
         <PageShell
           title="Purchase Enquiry"
           roleTag="Purchase Enquiries"
-          backPath="/super-admin/purchase-enquiries"
+          backPath={enquiryBase}
         >
           <PageLoading />
         </PageShell>
@@ -126,7 +133,7 @@ export default function PurchaseEnquiryDetail() {
         <PageShell
           title="Purchase Enquiry"
           roleTag="Purchase Enquiries"
-          backPath="/super-admin/purchase-enquiries"
+          backPath={enquiryBase}
         >
           <PageEmpty
             title="Not found"
@@ -134,7 +141,7 @@ export default function PurchaseEnquiryDetail() {
               Helpers.errorHandler(error) || "Enquiry not found"
             }
             actionLabel="Back to list"
-            onAction={() => navigate("/super-admin/purchase-enquiries")}
+            onAction={() => navigate(enquiryBase)}
           />
         </PageShell>
       </AppLayout>
@@ -182,7 +189,7 @@ export default function PurchaseEnquiryDetail() {
         title={enq.enqNo}
         subtitle={enq.subject || "Purchase enquiry"}
         roleTag="Purchase Enquiries"
-        backPath="/super-admin/purchase-enquiries"
+        backPath={enquiryBase}
         extra={
           <PageActionBar>
             {showEdit && (
@@ -190,7 +197,7 @@ export default function PurchaseEnquiryDetail() {
                 icon={<EditOutlined />}
                 aria-label="Edit enquiry"
                 onClick={() =>
-                  navigate(`/super-admin/purchase-enquiries/${id}/edit`)
+                  navigate(`${enquiryBase}/${id}/edit`)
                 }
               >
                 Edit
@@ -251,7 +258,7 @@ export default function PurchaseEnquiryDetail() {
                       await runAction("Enquiry deleted", () =>
                         deleteEnquiry(id).unwrap(),
                       );
-                      navigate("/super-admin/purchase-enquiries");
+                      navigate(enquiryBase);
                     },
                   })
                 }
@@ -288,7 +295,7 @@ export default function PurchaseEnquiryDetail() {
                   style={{ padding: 0 }}
                   onClick={() =>
                     navigate(
-                      `/super-admin/purchase-orders/${enq.convertedPurchaseOrderId}`,
+                      `${poBase}/${enq.convertedPurchaseOrderId}`,
                     )
                   }
                 >

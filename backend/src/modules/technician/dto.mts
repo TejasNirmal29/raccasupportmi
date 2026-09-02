@@ -101,7 +101,7 @@ export type TechnicianListQueryDtoType = z.infer<typeof TechnicianListQueryDto>;
 export const TechnicianOptionsQueryDto = z.object({
   branchId: z.string().trim().optional(),
   q: z.string().trim().max(80).optional(),
-  limit: z.coerce.number().int().min(1).max(200).default(80),
+  limit: z.coerce.number().int().min(1).max(500).default(200),
 });
 export type TechnicianOptionsQueryDtoType = z.infer<
   typeof TechnicianOptionsQueryDto

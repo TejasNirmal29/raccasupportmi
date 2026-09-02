@@ -359,7 +359,7 @@ export default function AdminTicketList() {
                   },
                   {
                     key: "assign",
-                    label: "Assign Technician",
+                    label: "Assign Technician / Super Admin",
                     icon: <UserAddOutlined />,
                     onClick: (e) =>
                       handleStop(e.domEvent, () => setAssignTarget(row)),

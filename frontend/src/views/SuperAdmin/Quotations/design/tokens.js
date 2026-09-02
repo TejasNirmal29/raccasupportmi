@@ -35,6 +35,7 @@ export const STATUS_CONFIG = {
   REJECTED: { color: "#dc2626", bg: "#fee2e2", label: "Rejected" },
   EXPIRED: { color: "#d97706", bg: "#fef3c7", label: "Expired" },
   CONVERTED: { color: "#7c3aed", bg: "#ede9fe", label: "Converted" },
+  CLOSED: { color: "#64748b", bg: "#f1f5f9", label: "Closed" },
 };
 
 export const formatInr = (n) =>

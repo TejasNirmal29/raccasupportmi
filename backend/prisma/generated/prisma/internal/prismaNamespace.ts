@@ -4822,6 +4822,7 @@ export const TicketAssignmentScalarFieldEnum = {
   id: 'id',
   ticketId: 'ticketId',
   technicianId: 'technicianId',
+  userId: 'userId',
   assignedById: 'assignedById',
   assignedAt: 'assignedAt'
 } as const
@@ -5067,6 +5068,11 @@ export const QuotationScalarFieldEnum = {
   approvedByUserId: 'approvedByUserId',
   sentAt: 'sentAt',
   emailSentTo: 'emailSentTo',
+  completedAt: 'completedAt',
+  nextFollowUpAt: 'nextFollowUpAt',
+  closeReason: 'closeReason',
+  closeReasonNote: 'closeReasonNote',
+  closedAt: 'closedAt',
   isDeleted: 'isDeleted',
   deletedAt: 'deletedAt',
   createdByUserId: 'createdByUserId',
@@ -6048,6 +6054,20 @@ export type EnumQuotationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$
  * Reference to a field of type 'QuotationStatus[]'
  */
 export type ListEnumQuotationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QuotationStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'QuotationCloseReason'
+ */
+export type EnumQuotationCloseReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QuotationCloseReason'>
+    
+
+
+/**
+ * Reference to a field of type 'QuotationCloseReason[]'
+ */
+export type ListEnumQuotationCloseReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QuotationCloseReason[]'>
     
 
 

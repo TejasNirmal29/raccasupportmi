@@ -11,6 +11,7 @@ import {
   Space,
   Card,
   Modal,
+  Tooltip,
 } from "antd";
 import {
   SearchOutlined,
@@ -62,6 +63,7 @@ const STATUS_OPTIONS = [
   { value: "REJECTED", label: "Rejected" },
   { value: "EXPIRED", label: "Expired" },
   { value: "CONVERTED", label: "Converted" },
+  { value: "CLOSED", label: "Closed" },
 ];
 
 export default function QuotationList() {
@@ -402,6 +404,23 @@ export default function QuotationList() {
           )}
         </Flex>
       ),
+    },
+    {
+      title: "Subject",
+      dataIndex: "notes",
+      key: "subject",
+      width: 200,
+      render: (v) => {
+        const subject = v?.trim();
+        if (!subject) return <Text type="secondary">—</Text>;
+        return (
+          <Tooltip title={subject}>
+            <Text ellipsis style={{ maxWidth: 180, cursor: "default" }}>
+              {subject}
+            </Text>
+          </Tooltip>
+        );
+      },
     },
     {
       title: "Branch",

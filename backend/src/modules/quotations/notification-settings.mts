@@ -4,9 +4,11 @@
  */
 
 export type QuotationNotificationSettings = {
-  /** Notify N days after quote create */
+  /** Notify N days after quote completion */
   followUpEnabled: boolean;
+  /** @deprecated use followUpDaysAfterComplete */
   followUpDaysAfterCreate: number;
+  followUpDaysAfterComplete: number;
   /** Notify N days before validUntil */
   validityEndingEnabled: boolean;
   validityEndingDaysBefore: number;
@@ -16,6 +18,7 @@ export const DEFAULT_QUOTATION_NOTIFICATION_SETTINGS: QuotationNotificationSetti
   {
     followUpEnabled: true,
     followUpDaysAfterCreate: 2,
+    followUpDaysAfterComplete: 2,
     validityEndingEnabled: true,
     validityEndingDaysBefore: 2,
   };
@@ -32,15 +35,17 @@ export function normalizeQuotationNotificationSettings(
   const src =
     raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   const defaults = DEFAULT_QUOTATION_NOTIFICATION_SETTINGS;
+  const daysAfterComplete = clampDays(
+    src.followUpDaysAfterComplete ?? src.followUpDaysAfterCreate,
+    defaults.followUpDaysAfterComplete,
+  );
   return {
     followUpEnabled:
       src.followUpEnabled === undefined
         ? defaults.followUpEnabled
         : Boolean(src.followUpEnabled),
-    followUpDaysAfterCreate: clampDays(
-      src.followUpDaysAfterCreate,
-      defaults.followUpDaysAfterCreate,
-    ),
+    followUpDaysAfterCreate: daysAfterComplete,
+    followUpDaysAfterComplete: daysAfterComplete,
     validityEndingEnabled:
       src.validityEndingEnabled === undefined
         ? defaults.validityEndingEnabled

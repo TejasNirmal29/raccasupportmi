@@ -82,6 +82,7 @@ export const UpdateQuotationSettingsDto = z.object({
     .object({
       followUpEnabled: z.boolean().optional(),
       followUpDaysAfterCreate: z.coerce.number().int().min(1).max(365).optional(),
+      followUpDaysAfterComplete: z.coerce.number().int().min(1).max(365).optional(),
       validityEndingEnabled: z.boolean().optional(),
       validityEndingDaysBefore: z.coerce
         .number()

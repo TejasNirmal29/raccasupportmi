@@ -19,6 +19,8 @@ import {
   BulkDeleteDto,
   CreateCommentDto,
   ApprovalNotesDto,
+  CloseQuotationDto,
+  RescheduleFollowUpDto,
   // SendEmailDto — re-enable with POST /:id/send-email when UI ships
 } from "./dto.mts";
 import { UpdateQuotationSettingsDto } from "./settings.dto.mts";
@@ -100,6 +102,22 @@ router.post(
   requireQuotationPermission("create"),
   validate(CreateQuotationDto),
   asyncHandler(controller.create),
+);
+
+router.post(
+  "/:id/follow-up/reschedule",
+  requireQuotationPermission("edit"),
+  validate(IdParamDto, "params"),
+  validate(RescheduleFollowUpDto),
+  asyncHandler(controller.rescheduleFollowUp),
+);
+
+router.post(
+  "/:id/follow-up/close",
+  requireQuotationPermission("edit"),
+  validate(IdParamDto, "params"),
+  validate(CloseQuotationDto),
+  asyncHandler(controller.closeFromFollowUp),
 );
 
 router.get(

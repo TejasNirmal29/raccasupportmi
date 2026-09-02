@@ -50,14 +50,30 @@ export const ticketApi = baseApi.injectEndpoints({
       ],
     }),
 
-    // ── Assign technician (SUPER_ADMIN only) ───────────────────────────────────
-    // PATCH /tickets/:id/assign  — body: { technicianIds: [...] } or { technicianId }
+    // ── Assign technician / Super Admin (SUPER_ADMIN only) ────────────────────
+    // PATCH /tickets/:id/assign  — body: { technicianIds, userIds }
     assignTechnician: builder.mutation({
-      query: ({ id, technicianId, technicianIds }) => ({
-        url: `/tickets/${id}/assign`,
-        method: "PATCH",
-        body: technicianIds ? { technicianIds } : { technicianId },
-      }),
+      query: ({ id, technicianId, technicianIds, userId, userIds }) => {
+        const techIds = Array.isArray(technicianIds)
+          ? technicianIds.filter((tid) => typeof tid === "string" && tid.trim())
+          : [];
+        const adminIds = Array.isArray(userIds)
+          ? userIds.filter((uid) => typeof uid === "string" && uid.trim())
+          : [];
+        const body = {};
+        if (techIds.length > 0) body.technicianIds = techIds;
+        else if (technicianId) body.technicianId = technicianId;
+        if (adminIds.length > 0) body.userIds = adminIds;
+        else if (userId) body.userId = userId;
+        if (!body.technicianIds && !body.technicianId && !body.userIds && !body.userId) {
+          body.technicianIds = [];
+        }
+        return {
+          url: `/tickets/${id}/assign`,
+          method: "PATCH",
+          body,
+        };
+      },
       invalidatesTags: (result, error, { id }) => [
         "Tickets",
         { type: "Tickets", id },
@@ -65,15 +81,33 @@ export const ticketApi = baseApi.injectEndpoints({
     }),
 
     removeTechnician: builder.mutation({
-      query: ({ id, technicianId }) => ({
-        url: `/tickets/${id}/remove-technician`,
-        method: "PATCH",
-        body: { technicianId },
-      }),
+      query: ({ id, technicianId, technicianIds, userId, userIds }) => {
+        const body = {};
+        if (technicianId) body.technicianId = technicianId;
+        if (Array.isArray(technicianIds) && technicianIds.length) {
+          body.technicianIds = technicianIds;
+        }
+        if (userId) body.userId = userId;
+        if (Array.isArray(userIds) && userIds.length) body.userIds = userIds;
+        return {
+          url: `/tickets/${id}/remove-technician`,
+          method: "PATCH",
+          body,
+        };
+      },
       invalidatesTags: (result, error, { id }) => [
         "Tickets",
         { type: "Tickets", id },
       ],
+    }),
+
+    getTicketAssigneeOptions: builder.query({
+      query: (params) => ({
+        url: "/tickets/assignee-options",
+        method: "GET",
+        params,
+      }),
+      providesTags: [{ type: "Tickets", id: "ASSIGNEE_OPTIONS" }],
     }),
 
     // ── Update status (SUPER_ADMIN + TECHNICIAN) ───────────────────────────────
@@ -122,6 +156,7 @@ export const {
   useUpdateTicketMutation,
   useAssignTechnicianMutation,
   useRemoveTechnicianMutation,
+  useGetTicketAssigneeOptionsQuery,
   useUpdateTicketStatusMutation,
   useCloseTicketMutation,
   useDeleteTicketMutation,

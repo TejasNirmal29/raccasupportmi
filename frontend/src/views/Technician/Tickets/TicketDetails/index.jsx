@@ -730,7 +730,7 @@ export default function TechnicianTicketView() {
               <SCard icon={<ApartmentOutlined />} title="Staff Attribution">
                 <div style={{ paddingTop: 4 }}>
                   <KV
-                    label="Assigned Techs"
+                    label="Assigned"
                     value={
                       ticket.ticketAssignments &&
                       ticket.ticketAssignments.length > 0 ? (
@@ -740,7 +740,13 @@ export default function TechnicianTicketView() {
                           justify="flex-end"
                           wrap="wrap"
                         >
-                          {ticket.ticketAssignments.map((assignment, i) => (
+                          {ticket.ticketAssignments.map((assignment, i) => {
+                            const name = assignment.user?.name
+                              ? `${assignment.user.name} (Super Admin)`
+                              : assignment.technician?.fullName
+                                ? `${assignment.technician.fullName} (Technician)`
+                                : "Unknown";
+                            return (
                             <Flex
                               key={assignment.id || i}
                               align="center"
@@ -750,16 +756,17 @@ export default function TechnicianTicketView() {
                                 size={18}
                                 style={{ background: BRAND, fontSize: 10 }}
                               >
-                                {assignment.technician?.fullName?.[0]?.toUpperCase()}
+                                {name[0]?.toUpperCase()}
                               </Avatar>
                               <span style={{ fontSize: 12 }}>
-                                {assignment.technician?.fullName}
+                                {name}
                               </span>
                               {i < ticket.ticketAssignments.length - 1 && (
                                 <span style={{ color: "#d1d5db" }}>•</span>
                               )}
                             </Flex>
-                          ))}
+                            );
+                          })}
                         </Flex>
                       ) : ticket.technician ? (
                         <Flex align="center" gap={6} justify="flex-end">

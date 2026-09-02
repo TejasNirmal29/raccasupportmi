@@ -8,7 +8,7 @@ import {
   Tag,
 } from "antd";
 import { EditOutlined } from "@ant-design/icons";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 import dayjs from "dayjs";
 
 import AppLayout from "@layouts/index";
@@ -25,6 +25,7 @@ import {
   WARRANTY_STATUS_COLORS,
   warrantyExpiryHint,
 } from "../warrantyUtils";
+import { warrantyBasePath } from "@helpers/portalPaths";
 
 const { Text } = Typography;
 const BRAND = "var(--brand, #701a40)";
@@ -47,6 +48,8 @@ const PRIORITY_COLORS = {
 export default function WarrantyView() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const base = warrantyBasePath(pathname);
   const notify = useNotifier();
   const { can } = useModulePermission();
   const canEdit = can(MODULE.WARRANTY, "edit");
@@ -129,7 +132,7 @@ export default function WarrantyView() {
           title="Warranty"
           subtitle="Loading…"
           roleTag="Warranty"
-          backPath="/super-admin/warranty"
+          backPath={base}
         >
           <PageLoading tip="Loading warranty…" />
         </PageShell>
@@ -144,13 +147,13 @@ export default function WarrantyView() {
           title="Warranty"
           subtitle="Not found"
           roleTag="Warranty"
-          backPath="/super-admin/warranty"
+          backPath={base}
         >
           <PageEmpty
             title="Warranty not found"
             description="This warranty could not be loaded."
             actionLabel="Back to list"
-            onAction={() => navigate("/super-admin/warranty")}
+            onAction={() => navigate(base)}
           />
         </PageShell>
       </AppLayout>
@@ -168,14 +171,14 @@ export default function WarrantyView() {
           .filter(Boolean)
           .join(" · ")}
         roleTag="Warranty"
-        backPath="/super-admin/warranty"
+        backPath={base}
         extra={
           <PageActionBar>
             {canEdit && (
               <Button
                 type="primary"
                 icon={<EditOutlined />}
-                onClick={() => navigate(`/super-admin/warranty/${id}/edit`)}
+                onClick={() => navigate(`${base}/${id}/edit`)}
                 style={{ background: BRAND, borderColor: BRAND }}
                 aria-label="Edit warranty"
               >

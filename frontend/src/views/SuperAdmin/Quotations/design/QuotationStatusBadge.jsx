@@ -6,6 +6,7 @@ import {
   CloseCircleOutlined,
   ClockCircleOutlined,
   SwapOutlined,
+  StopOutlined,
 } from "@ant-design/icons";
 import { STATUS_CONFIG } from "./tokens";
 
@@ -16,6 +17,7 @@ const ICONS = {
   REJECTED: CloseCircleOutlined,
   EXPIRED: ClockCircleOutlined,
   CONVERTED: SwapOutlined,
+  CLOSED: StopOutlined,
 };
 
 export default function QuotationStatusBadge({ status }) {

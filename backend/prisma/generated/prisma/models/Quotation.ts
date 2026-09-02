@@ -98,6 +98,11 @@ export type QuotationMinAggregateOutputType = {
   approvedByUserId: string | null
   sentAt: Date | null
   emailSentTo: string | null
+  completedAt: Date | null
+  nextFollowUpAt: Date | null
+  closeReason: $Enums.QuotationCloseReason | null
+  closeReasonNote: string | null
+  closedAt: Date | null
   isDeleted: boolean | null
   deletedAt: Date | null
   createdByUserId: string | null
@@ -160,6 +165,11 @@ export type QuotationMaxAggregateOutputType = {
   approvedByUserId: string | null
   sentAt: Date | null
   emailSentTo: string | null
+  completedAt: Date | null
+  nextFollowUpAt: Date | null
+  closeReason: $Enums.QuotationCloseReason | null
+  closeReasonNote: string | null
+  closedAt: Date | null
   isDeleted: boolean | null
   deletedAt: Date | null
   createdByUserId: string | null
@@ -222,6 +232,11 @@ export type QuotationCountAggregateOutputType = {
   approvedByUserId: number
   sentAt: number
   emailSentTo: number
+  completedAt: number
+  nextFollowUpAt: number
+  closeReason: number
+  closeReasonNote: number
+  closedAt: number
   isDeleted: number
   deletedAt: number
   createdByUserId: number
@@ -306,6 +321,11 @@ export type QuotationMinAggregateInputType = {
   approvedByUserId?: true
   sentAt?: true
   emailSentTo?: true
+  completedAt?: true
+  nextFollowUpAt?: true
+  closeReason?: true
+  closeReasonNote?: true
+  closedAt?: true
   isDeleted?: true
   deletedAt?: true
   createdByUserId?: true
@@ -368,6 +388,11 @@ export type QuotationMaxAggregateInputType = {
   approvedByUserId?: true
   sentAt?: true
   emailSentTo?: true
+  completedAt?: true
+  nextFollowUpAt?: true
+  closeReason?: true
+  closeReasonNote?: true
+  closedAt?: true
   isDeleted?: true
   deletedAt?: true
   createdByUserId?: true
@@ -430,6 +455,11 @@ export type QuotationCountAggregateInputType = {
   approvedByUserId?: true
   sentAt?: true
   emailSentTo?: true
+  completedAt?: true
+  nextFollowUpAt?: true
+  closeReason?: true
+  closeReasonNote?: true
+  closedAt?: true
   isDeleted?: true
   deletedAt?: true
   createdByUserId?: true
@@ -579,6 +609,11 @@ export type QuotationGroupByOutputType = {
   approvedByUserId: string | null
   sentAt: Date | null
   emailSentTo: string | null
+  completedAt: Date | null
+  nextFollowUpAt: Date | null
+  closeReason: $Enums.QuotationCloseReason | null
+  closeReasonNote: string | null
+  closedAt: Date | null
   isDeleted: boolean
   deletedAt: Date | null
   createdByUserId: string | null
@@ -664,6 +699,11 @@ export type QuotationWhereInput = {
   approvedByUserId?: Prisma.StringNullableFilter<"Quotation"> | string | null
   sentAt?: Prisma.DateTimeNullableFilter<"Quotation"> | Date | string | null
   emailSentTo?: Prisma.StringNullableFilter<"Quotation"> | string | null
+  completedAt?: Prisma.DateTimeNullableFilter<"Quotation"> | Date | string | null
+  nextFollowUpAt?: Prisma.DateTimeNullableFilter<"Quotation"> | Date | string | null
+  closeReason?: Prisma.EnumQuotationCloseReasonNullableFilter<"Quotation"> | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.StringNullableFilter<"Quotation"> | string | null
+  closedAt?: Prisma.DateTimeNullableFilter<"Quotation"> | Date | string | null
   isDeleted?: Prisma.BoolFilter<"Quotation"> | boolean
   deletedAt?: Prisma.DateTimeNullableFilter<"Quotation"> | Date | string | null
   createdByUserId?: Prisma.StringNullableFilter<"Quotation"> | string | null
@@ -740,6 +780,11 @@ export type QuotationOrderByWithRelationInput = {
   approvedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   sentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   emailSentTo?: Prisma.SortOrderInput | Prisma.SortOrder
+  completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  nextFollowUpAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  closeReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  closeReasonNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   isDeleted?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -819,6 +864,11 @@ export type QuotationWhereUniqueInput = Prisma.AtLeast<{
   approvedByUserId?: Prisma.StringNullableFilter<"Quotation"> | string | null
   sentAt?: Prisma.DateTimeNullableFilter<"Quotation"> | Date | string | null
   emailSentTo?: Prisma.StringNullableFilter<"Quotation"> | string | null
+  completedAt?: Prisma.DateTimeNullableFilter<"Quotation"> | Date | string | null
+  nextFollowUpAt?: Prisma.DateTimeNullableFilter<"Quotation"> | Date | string | null
+  closeReason?: Prisma.EnumQuotationCloseReasonNullableFilter<"Quotation"> | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.StringNullableFilter<"Quotation"> | string | null
+  closedAt?: Prisma.DateTimeNullableFilter<"Quotation"> | Date | string | null
   isDeleted?: Prisma.BoolFilter<"Quotation"> | boolean
   deletedAt?: Prisma.DateTimeNullableFilter<"Quotation"> | Date | string | null
   createdByUserId?: Prisma.StringNullableFilter<"Quotation"> | string | null
@@ -895,6 +945,11 @@ export type QuotationOrderByWithAggregationInput = {
   approvedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   sentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   emailSentTo?: Prisma.SortOrderInput | Prisma.SortOrder
+  completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  nextFollowUpAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  closeReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  closeReasonNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   isDeleted?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -965,6 +1020,11 @@ export type QuotationScalarWhereWithAggregatesInput = {
   approvedByUserId?: Prisma.StringNullableWithAggregatesFilter<"Quotation"> | string | null
   sentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Quotation"> | Date | string | null
   emailSentTo?: Prisma.StringNullableWithAggregatesFilter<"Quotation"> | string | null
+  completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Quotation"> | Date | string | null
+  nextFollowUpAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Quotation"> | Date | string | null
+  closeReason?: Prisma.EnumQuotationCloseReasonNullableWithAggregatesFilter<"Quotation"> | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.StringNullableWithAggregatesFilter<"Quotation"> | string | null
+  closedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Quotation"> | Date | string | null
   isDeleted?: Prisma.BoolWithAggregatesFilter<"Quotation"> | boolean
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Quotation"> | Date | string | null
   createdByUserId?: Prisma.StringNullableWithAggregatesFilter<"Quotation"> | string | null
@@ -1024,6 +1084,11 @@ export type QuotationCreateInput = {
   approvedAt?: Date | string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByActorName?: string | null
@@ -1097,6 +1162,11 @@ export type QuotationUncheckedCreateInput = {
   approvedByUserId?: string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -1164,6 +1234,11 @@ export type QuotationUpdateInput = {
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByActorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1237,6 +1312,11 @@ export type QuotationUncheckedUpdateInput = {
   approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1307,6 +1387,11 @@ export type QuotationCreateManyInput = {
   approvedByUserId?: string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -1366,6 +1451,11 @@ export type QuotationUpdateManyMutationInput = {
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByActorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1425,6 +1515,11 @@ export type QuotationUncheckedUpdateManyInput = {
   approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1497,6 +1592,11 @@ export type QuotationCountOrderByAggregateInput = {
   approvedByUserId?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
   emailSentTo?: Prisma.SortOrder
+  completedAt?: Prisma.SortOrder
+  nextFollowUpAt?: Prisma.SortOrder
+  closeReason?: Prisma.SortOrder
+  closeReasonNote?: Prisma.SortOrder
+  closedAt?: Prisma.SortOrder
   isDeleted?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
@@ -1569,6 +1669,11 @@ export type QuotationMaxOrderByAggregateInput = {
   approvedByUserId?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
   emailSentTo?: Prisma.SortOrder
+  completedAt?: Prisma.SortOrder
+  nextFollowUpAt?: Prisma.SortOrder
+  closeReason?: Prisma.SortOrder
+  closeReasonNote?: Prisma.SortOrder
+  closedAt?: Prisma.SortOrder
   isDeleted?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
@@ -1631,6 +1736,11 @@ export type QuotationMinOrderByAggregateInput = {
   approvedByUserId?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
   emailSentTo?: Prisma.SortOrder
+  completedAt?: Prisma.SortOrder
+  nextFollowUpAt?: Prisma.SortOrder
+  closeReason?: Prisma.SortOrder
+  closeReasonNote?: Prisma.SortOrder
+  closedAt?: Prisma.SortOrder
   isDeleted?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
@@ -1917,6 +2027,10 @@ export type EnumQuotationStatusFieldUpdateOperationsInput = {
   set?: $Enums.QuotationStatus
 }
 
+export type NullableEnumQuotationCloseReasonFieldUpdateOperationsInput = {
+  set?: $Enums.QuotationCloseReason | null
+}
+
 export type QuotationCreateNestedOneWithoutLineItemsInput = {
   create?: Prisma.XOR<Prisma.QuotationCreateWithoutLineItemsInput, Prisma.QuotationUncheckedCreateWithoutLineItemsInput>
   connectOrCreate?: Prisma.QuotationCreateOrConnectWithoutLineItemsInput
@@ -2084,6 +2198,11 @@ export type QuotationCreateWithoutCreatedByUserInput = {
   approvedAt?: Date | string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByActorName?: string | null
@@ -2156,6 +2275,11 @@ export type QuotationUncheckedCreateWithoutCreatedByUserInput = {
   approvedByUserId?: string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByTechId?: string | null
@@ -2232,6 +2356,11 @@ export type QuotationCreateWithoutSalespersonUserInput = {
   approvedAt?: Date | string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByActorName?: string | null
@@ -2303,6 +2432,11 @@ export type QuotationUncheckedCreateWithoutSalespersonUserInput = {
   approvedByUserId?: string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -2380,6 +2514,11 @@ export type QuotationCreateWithoutApprovedByUserInput = {
   approvedAt?: Date | string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByActorName?: string | null
@@ -2451,6 +2590,11 @@ export type QuotationUncheckedCreateWithoutApprovedByUserInput = {
   approvedAt?: Date | string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -2550,6 +2694,11 @@ export type QuotationScalarWhereInput = {
   approvedByUserId?: Prisma.StringNullableFilter<"Quotation"> | string | null
   sentAt?: Prisma.DateTimeNullableFilter<"Quotation"> | Date | string | null
   emailSentTo?: Prisma.StringNullableFilter<"Quotation"> | string | null
+  completedAt?: Prisma.DateTimeNullableFilter<"Quotation"> | Date | string | null
+  nextFollowUpAt?: Prisma.DateTimeNullableFilter<"Quotation"> | Date | string | null
+  closeReason?: Prisma.EnumQuotationCloseReasonNullableFilter<"Quotation"> | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.StringNullableFilter<"Quotation"> | string | null
+  closedAt?: Prisma.DateTimeNullableFilter<"Quotation"> | Date | string | null
   isDeleted?: Prisma.BoolFilter<"Quotation"> | boolean
   deletedAt?: Prisma.DateTimeNullableFilter<"Quotation"> | Date | string | null
   createdByUserId?: Prisma.StringNullableFilter<"Quotation"> | string | null
@@ -2641,6 +2790,11 @@ export type QuotationCreateWithoutCreatedByTechInput = {
   approvedAt?: Date | string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByActorName?: string | null
@@ -2713,6 +2867,11 @@ export type QuotationUncheckedCreateWithoutCreatedByTechInput = {
   approvedByUserId?: string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -2805,6 +2964,11 @@ export type QuotationCreateWithoutBranchInput = {
   approvedAt?: Date | string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByActorName?: string | null
@@ -2877,6 +3041,11 @@ export type QuotationUncheckedCreateWithoutBranchInput = {
   approvedByUserId?: string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -2969,6 +3138,11 @@ export type QuotationCreateWithoutCustomerInput = {
   approvedAt?: Date | string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByActorName?: string | null
@@ -3040,6 +3214,11 @@ export type QuotationUncheckedCreateWithoutCustomerInput = {
   approvedByUserId?: string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -3133,6 +3312,11 @@ export type QuotationCreateWithoutLineItemsInput = {
   approvedAt?: Date | string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByActorName?: string | null
@@ -3205,6 +3389,11 @@ export type QuotationUncheckedCreateWithoutLineItemsInput = {
   approvedByUserId?: string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -3287,6 +3476,11 @@ export type QuotationUpdateWithoutLineItemsInput = {
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByActorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3359,6 +3553,11 @@ export type QuotationUncheckedUpdateWithoutLineItemsInput = {
   approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3425,6 +3624,11 @@ export type QuotationCreateWithoutStatusHistoryInput = {
   approvedAt?: Date | string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByActorName?: string | null
@@ -3497,6 +3701,11 @@ export type QuotationUncheckedCreateWithoutStatusHistoryInput = {
   approvedByUserId?: string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -3579,6 +3788,11 @@ export type QuotationUpdateWithoutStatusHistoryInput = {
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByActorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3651,6 +3865,11 @@ export type QuotationUncheckedUpdateWithoutStatusHistoryInput = {
   approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3717,6 +3936,11 @@ export type QuotationCreateWithoutCommentsInput = {
   approvedAt?: Date | string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByActorName?: string | null
@@ -3789,6 +4013,11 @@ export type QuotationUncheckedCreateWithoutCommentsInput = {
   approvedByUserId?: string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -3871,6 +4100,11 @@ export type QuotationUpdateWithoutCommentsInput = {
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByActorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3943,6 +4177,11 @@ export type QuotationUncheckedUpdateWithoutCommentsInput = {
   approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4009,6 +4248,11 @@ export type QuotationCreateWithoutAttachmentsInput = {
   approvedAt?: Date | string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByActorName?: string | null
@@ -4081,6 +4325,11 @@ export type QuotationUncheckedCreateWithoutAttachmentsInput = {
   approvedByUserId?: string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -4163,6 +4412,11 @@ export type QuotationUpdateWithoutAttachmentsInput = {
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByActorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4235,6 +4489,11 @@ export type QuotationUncheckedUpdateWithoutAttachmentsInput = {
   approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4301,6 +4560,11 @@ export type QuotationCreateWithoutApprovalsInput = {
   approvedAt?: Date | string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByActorName?: string | null
@@ -4373,6 +4637,11 @@ export type QuotationUncheckedCreateWithoutApprovalsInput = {
   approvedByUserId?: string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -4455,6 +4724,11 @@ export type QuotationUpdateWithoutApprovalsInput = {
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByActorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4527,6 +4801,11 @@ export type QuotationUncheckedUpdateWithoutApprovalsInput = {
   approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4593,6 +4872,11 @@ export type QuotationCreateWithoutPurchaseOrdersInput = {
   approvedAt?: Date | string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByActorName?: string | null
@@ -4665,6 +4949,11 @@ export type QuotationUncheckedCreateWithoutPurchaseOrdersInput = {
   approvedByUserId?: string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -4747,6 +5036,11 @@ export type QuotationUpdateWithoutPurchaseOrdersInput = {
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByActorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4819,6 +5113,11 @@ export type QuotationUncheckedUpdateWithoutPurchaseOrdersInput = {
   approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4885,6 +5184,11 @@ export type QuotationCreateWithoutPurchaseEnquiryInput = {
   approvedAt?: Date | string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByActorName?: string | null
@@ -4957,6 +5261,11 @@ export type QuotationUncheckedCreateWithoutPurchaseEnquiryInput = {
   approvedByUserId?: string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -5039,6 +5348,11 @@ export type QuotationUpdateWithoutPurchaseEnquiryInput = {
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByActorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5111,6 +5425,11 @@ export type QuotationUncheckedUpdateWithoutPurchaseEnquiryInput = {
   approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5177,6 +5496,11 @@ export type QuotationCreateWithoutCustomerPurchaseOrdersInput = {
   approvedAt?: Date | string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByActorName?: string | null
@@ -5249,6 +5573,11 @@ export type QuotationUncheckedCreateWithoutCustomerPurchaseOrdersInput = {
   approvedByUserId?: string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -5331,6 +5660,11 @@ export type QuotationUpdateWithoutCustomerPurchaseOrdersInput = {
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByActorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5403,6 +5737,11 @@ export type QuotationUncheckedUpdateWithoutCustomerPurchaseOrdersInput = {
   approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5472,6 +5811,11 @@ export type QuotationCreateManyCreatedByUserInput = {
   approvedByUserId?: string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByTechId?: string | null
@@ -5532,6 +5876,11 @@ export type QuotationCreateManySalespersonUserInput = {
   approvedByUserId?: string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -5593,6 +5942,11 @@ export type QuotationCreateManyApprovedByUserInput = {
   approvedAt?: Date | string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -5652,6 +6006,11 @@ export type QuotationUpdateWithoutCreatedByUserInput = {
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByActorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5724,6 +6083,11 @@ export type QuotationUncheckedUpdateWithoutCreatedByUserInput = {
   approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5793,6 +6157,11 @@ export type QuotationUncheckedUpdateManyWithoutCreatedByUserInput = {
   approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5851,6 +6220,11 @@ export type QuotationUpdateWithoutSalespersonUserInput = {
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByActorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5922,6 +6296,11 @@ export type QuotationUncheckedUpdateWithoutSalespersonUserInput = {
   approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5991,6 +6370,11 @@ export type QuotationUncheckedUpdateManyWithoutSalespersonUserInput = {
   approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6050,6 +6434,11 @@ export type QuotationUpdateWithoutApprovedByUserInput = {
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByActorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6121,6 +6510,11 @@ export type QuotationUncheckedUpdateWithoutApprovedByUserInput = {
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6190,6 +6584,11 @@ export type QuotationUncheckedUpdateManyWithoutApprovedByUserInput = {
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6252,6 +6651,11 @@ export type QuotationCreateManyCreatedByTechInput = {
   approvedByUserId?: string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -6310,6 +6714,11 @@ export type QuotationUpdateWithoutCreatedByTechInput = {
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByActorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6382,6 +6791,11 @@ export type QuotationUncheckedUpdateWithoutCreatedByTechInput = {
   approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6451,6 +6865,11 @@ export type QuotationUncheckedUpdateManyWithoutCreatedByTechInput = {
   approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6512,6 +6931,11 @@ export type QuotationCreateManyBranchInput = {
   approvedByUserId?: string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -6570,6 +6994,11 @@ export type QuotationUpdateWithoutBranchInput = {
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByActorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6642,6 +7071,11 @@ export type QuotationUncheckedUpdateWithoutBranchInput = {
   approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6711,6 +7145,11 @@ export type QuotationUncheckedUpdateManyWithoutBranchInput = {
   approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6771,6 +7210,11 @@ export type QuotationCreateManyCustomerInput = {
   approvedByUserId?: string | null
   sentAt?: Date | string | null
   emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -6830,6 +7274,11 @@ export type QuotationUpdateWithoutCustomerInput = {
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByActorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6901,6 +7350,11 @@ export type QuotationUncheckedUpdateWithoutCustomerInput = {
   approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6970,6 +7424,11 @@ export type QuotationUncheckedUpdateManyWithoutCustomerInput = {
   approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7117,6 +7576,11 @@ export type QuotationSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   approvedByUserId?: boolean
   sentAt?: boolean
   emailSentTo?: boolean
+  completedAt?: boolean
+  nextFollowUpAt?: boolean
+  closeReason?: boolean
+  closeReasonNote?: boolean
+  closedAt?: boolean
   isDeleted?: boolean
   deletedAt?: boolean
   createdByUserId?: boolean
@@ -7194,6 +7658,11 @@ export type QuotationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   approvedByUserId?: boolean
   sentAt?: boolean
   emailSentTo?: boolean
+  completedAt?: boolean
+  nextFollowUpAt?: boolean
+  closeReason?: boolean
+  closeReasonNote?: boolean
+  closedAt?: boolean
   isDeleted?: boolean
   deletedAt?: boolean
   createdByUserId?: boolean
@@ -7262,6 +7731,11 @@ export type QuotationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   approvedByUserId?: boolean
   sentAt?: boolean
   emailSentTo?: boolean
+  completedAt?: boolean
+  nextFollowUpAt?: boolean
+  closeReason?: boolean
+  closeReasonNote?: boolean
+  closedAt?: boolean
   isDeleted?: boolean
   deletedAt?: boolean
   createdByUserId?: boolean
@@ -7330,6 +7804,11 @@ export type QuotationSelectScalar = {
   approvedByUserId?: boolean
   sentAt?: boolean
   emailSentTo?: boolean
+  completedAt?: boolean
+  nextFollowUpAt?: boolean
+  closeReason?: boolean
+  closeReasonNote?: boolean
+  closedAt?: boolean
   isDeleted?: boolean
   deletedAt?: boolean
   createdByUserId?: boolean
@@ -7340,7 +7819,7 @@ export type QuotationSelectScalar = {
   updatedAt?: boolean
 }
 
-export type QuotationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "quoteNo" | "customerId" | "status" | "issueDate" | "validUntil" | "subtotal" | "discountTotal" | "cgstAmount" | "sgstAmount" | "igstAmount" | "taxTotal" | "grandTotal" | "placeOfSupply" | "isInterState" | "gstEnabled" | "showSkuHsn" | "showUom" | "showDiscount" | "companyGstState" | "billingCompanyName" | "billingContactName" | "billingPhone" | "billingAddress" | "billingCity" | "billingState" | "billingPincode" | "billingGstNumber" | "shippingSameAsBilling" | "shippingCompanyName" | "shippingContactName" | "shippingPhone" | "shippingAddress" | "shippingCity" | "shippingState" | "shippingPincode" | "shippingGstNumber" | "terms" | "termsCategory" | "notes" | "fromName" | "fromTitle" | "fromPhone" | "fromEmail" | "referenceNo" | "currency" | "salespersonUserId" | "approvedAt" | "approvedByUserId" | "sentAt" | "emailSentTo" | "isDeleted" | "deletedAt" | "createdByUserId" | "createdByTechId" | "createdByActorName" | "branchId" | "createdAt" | "updatedAt", ExtArgs["result"]["quotation"]>
+export type QuotationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "quoteNo" | "customerId" | "status" | "issueDate" | "validUntil" | "subtotal" | "discountTotal" | "cgstAmount" | "sgstAmount" | "igstAmount" | "taxTotal" | "grandTotal" | "placeOfSupply" | "isInterState" | "gstEnabled" | "showSkuHsn" | "showUom" | "showDiscount" | "companyGstState" | "billingCompanyName" | "billingContactName" | "billingPhone" | "billingAddress" | "billingCity" | "billingState" | "billingPincode" | "billingGstNumber" | "shippingSameAsBilling" | "shippingCompanyName" | "shippingContactName" | "shippingPhone" | "shippingAddress" | "shippingCity" | "shippingState" | "shippingPincode" | "shippingGstNumber" | "terms" | "termsCategory" | "notes" | "fromName" | "fromTitle" | "fromPhone" | "fromEmail" | "referenceNo" | "currency" | "salespersonUserId" | "approvedAt" | "approvedByUserId" | "sentAt" | "emailSentTo" | "completedAt" | "nextFollowUpAt" | "closeReason" | "closeReasonNote" | "closedAt" | "isDeleted" | "deletedAt" | "createdByUserId" | "createdByTechId" | "createdByActorName" | "branchId" | "createdAt" | "updatedAt", ExtArgs["result"]["quotation"]>
 export type QuotationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   salespersonUser?: boolean | Prisma.Quotation$salespersonUserArgs<ExtArgs>
@@ -7457,6 +7936,17 @@ export type $QuotationPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     approvedByUserId: string | null
     sentAt: Date | null
     emailSentTo: string | null
+    /**
+     * First transition to Completed (SENT)
+     */
+    completedAt: Date | null
+    /**
+     * Scheduled CRM follow-up (default: completedAt + N days)
+     */
+    nextFollowUpAt: Date | null
+    closeReason: $Enums.QuotationCloseReason | null
+    closeReasonNote: string | null
+    closedAt: Date | null
     isDeleted: boolean
     deletedAt: Date | null
     createdByUserId: string | null
@@ -7953,6 +8443,11 @@ export interface QuotationFieldRefs {
   readonly approvedByUserId: Prisma.FieldRef<"Quotation", 'String'>
   readonly sentAt: Prisma.FieldRef<"Quotation", 'DateTime'>
   readonly emailSentTo: Prisma.FieldRef<"Quotation", 'String'>
+  readonly completedAt: Prisma.FieldRef<"Quotation", 'DateTime'>
+  readonly nextFollowUpAt: Prisma.FieldRef<"Quotation", 'DateTime'>
+  readonly closeReason: Prisma.FieldRef<"Quotation", 'QuotationCloseReason'>
+  readonly closeReasonNote: Prisma.FieldRef<"Quotation", 'String'>
+  readonly closedAt: Prisma.FieldRef<"Quotation", 'DateTime'>
   readonly isDeleted: Prisma.FieldRef<"Quotation", 'Boolean'>
   readonly deletedAt: Prisma.FieldRef<"Quotation", 'DateTime'>
   readonly createdByUserId: Prisma.FieldRef<"Quotation", 'String'>

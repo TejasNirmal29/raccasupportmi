@@ -16,7 +16,7 @@ import {
   PlusOutlined,
   DeleteOutlined,
 } from "@ant-design/icons";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams, useLocation } from "react-router-dom";
 import dayjs from "dayjs";
 
 import AppLayout from "@layouts/index";
@@ -44,6 +44,7 @@ import {
   mapEnquiryLineItemsPayload,
   toEnquiryDatePayload,
 } from "../purchaseEnquiryUtils";
+import { purchaseEnquiryBasePath } from "@helpers/portalPaths";
 
 const { TextArea } = Input;
 const BRAND = "var(--brand, #701a40)";
@@ -74,6 +75,8 @@ export default function PurchaseEnquiryCreateEdit() {
   const { id } = useParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const enquiryBase = purchaseEnquiryBasePath(pathname);
   const [searchParams, setSearchParams] = useSearchParams();
   const notify = useNotifier();
   const [form] = Form.useForm();
@@ -181,11 +184,11 @@ export default function PurchaseEnquiryCreateEdit() {
       if (isEdit) {
         await updateEnquiry({ id, ...payload }).unwrap();
         notify("success", { message: "Enquiry updated" });
-        navigate(`/super-admin/purchase-enquiries/${id}`);
+        navigate(`${enquiryBase}/${id}`);
       } else {
         const res = await createEnquiry(payload).unwrap();
         notify("success", { message: "Enquiry created" });
-        navigate(`/super-admin/purchase-enquiries/${res?.data?.id ?? ""}`);
+        navigate(`${enquiryBase}/${res?.data?.id ?? ""}`);
       }
     } catch (err) {
       notify("error", {
@@ -202,7 +205,7 @@ export default function PurchaseEnquiryCreateEdit() {
           title="Edit Enquiry"
           subtitle="Loading..."
           roleTag="Purchase Enquiries"
-          backPath="/super-admin/purchase-enquiries"
+          backPath={enquiryBase}
         >
           <PageLoading tip="Loading enquiry…" />
         </PageShell>
@@ -217,7 +220,7 @@ export default function PurchaseEnquiryCreateEdit() {
           title="Edit Enquiry"
           subtitle="Not found"
           roleTag="Purchase Enquiries"
-          backPath="/super-admin/purchase-enquiries"
+          backPath={enquiryBase}
         >
           <PageEmpty
             title="Not found"
@@ -226,7 +229,7 @@ export default function PurchaseEnquiryCreateEdit() {
               "This purchase enquiry could not be loaded."
             }
             actionLabel="Back to list"
-            onAction={() => navigate("/super-admin/purchase-enquiries")}
+            onAction={() => navigate(enquiryBase)}
           />
         </PageShell>
       </AppLayout>
@@ -240,7 +243,7 @@ export default function PurchaseEnquiryCreateEdit() {
           title="Edit Enquiry"
           subtitle={enq?.enqNo}
           roleTag="Purchase Enquiries"
-          backPath={`/super-admin/purchase-enquiries/${id}`}
+          backPath={`${enquiryBase}/${id}`}
         >
           <Alert
             type="warning"
@@ -250,7 +253,7 @@ export default function PurchaseEnquiryCreateEdit() {
               <Button
                 type="primary"
                 style={{ background: BRAND, borderColor: BRAND }}
-                onClick={() => navigate(`/super-admin/purchase-enquiries/${id}`)}
+                onClick={() => navigate(`${enquiryBase}/${id}`)}
               >
                 View enquiry
               </Button>
@@ -273,8 +276,8 @@ export default function PurchaseEnquiryCreateEdit() {
         roleTag="Purchase Enquiries"
         backPath={
           isEdit
-            ? `/super-admin/purchase-enquiries/${id}`
-            : "/super-admin/purchase-enquiries"
+            ? `${enquiryBase}/${id}`
+            : enquiryBase
         }
       >
         <Form

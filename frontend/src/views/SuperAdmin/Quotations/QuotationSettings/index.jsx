@@ -122,9 +122,12 @@ function brandingFilename(relativePath) {
 
 function defaultNotificationSettings(settings) {
   const raw = settings?.notificationSettings;
+  const days =
+    Number(raw?.followUpDaysAfterComplete ?? raw?.followUpDaysAfterCreate) || 2;
   return {
     followUpEnabled: raw?.followUpEnabled !== false,
-    followUpDaysAfterCreate: Number(raw?.followUpDaysAfterCreate) || 2,
+    followUpDaysAfterCreate: days,
+    followUpDaysAfterComplete: days,
     validityEndingEnabled: raw?.validityEndingEnabled !== false,
     validityEndingDaysBefore: Number(raw?.validityEndingDaysBefore) || 2,
   };
@@ -150,12 +153,12 @@ function settingsFormValues(settings) {
     defaultWarranty: settings?.defaultWarranty,
     defaultDelivery: settings?.defaultDelivery,
     gstEnabled: settings?.gstEnabled !== false,
-    showSkuHsn: settings?.showSkuHsn !== false,
+    showSkuHsn: settings?.showSkuHsn === true,
     showUom: settings?.showUom !== false,
-    showDiscount: settings?.showDiscount !== false,
+    showDiscount: settings?.showDiscount === true,
     defaultGstRate: settings?.defaultGstRate ?? 18,
     followUpEnabled: notif.followUpEnabled,
-    followUpDaysAfterCreate: notif.followUpDaysAfterCreate,
+    followUpDaysAfterComplete: notif.followUpDaysAfterComplete,
     validityEndingEnabled: notif.validityEndingEnabled,
     validityEndingDaysBefore: notif.validityEndingDaysBefore,
   };
@@ -352,13 +355,16 @@ export default function QuotationSettingsPage({ embedded = false }) {
         defaultWarranty: values.defaultWarranty,
         defaultDelivery: values.defaultDelivery,
         gstEnabled: values.gstEnabled !== false,
-        showSkuHsn: values.showSkuHsn !== false,
+        showSkuHsn: values.showSkuHsn === true,
         showUom: values.showUom !== false,
-        showDiscount: values.showDiscount !== false,
+        showDiscount: values.showDiscount === true,
         defaultGstRate: values.defaultGstRate,
         notificationSettings: {
           followUpEnabled: values.followUpEnabled !== false,
-          followUpDaysAfterCreate: Number(values.followUpDaysAfterCreate) || 2,
+          followUpDaysAfterComplete:
+            Number(values.followUpDaysAfterComplete) || 2,
+          followUpDaysAfterCreate:
+            Number(values.followUpDaysAfterComplete) || 2,
           validityEndingEnabled: values.validityEndingEnabled !== false,
           validityEndingDaysBefore:
             Number(values.validityEndingDaysBefore) || 2,
@@ -518,18 +524,23 @@ export default function QuotationSettingsPage({ embedded = false }) {
               name="showSkuHsn"
               label="Show SKU / HSN"
               valuePropName="checked"
-              extra="New quotes start with these; each quote can change them. Hidden columns are left off the PDF."
+              extra="New quotes start with SKU / HSN off. Turn on per quote if needed."
             >
               <Switch checkedChildren="Show" unCheckedChildren="Hide" />
             </Form.Item>
           </Col>
           <Col xs={24} md={12}>
-            <Form.Item name="showUom" label="Show Per (UOM)" valuePropName="checked">
+            <Form.Item name="showUom" label="Show UOM" valuePropName="checked">
               <Switch checkedChildren="Show" unCheckedChildren="Hide" />
             </Form.Item>
           </Col>
           <Col xs={24} md={12}>
-            <Form.Item name="showDiscount" label="Show Disc. %" valuePropName="checked">
+            <Form.Item
+              name="showDiscount"
+              label="Show Disc. %"
+              valuePropName="checked"
+              extra="New quotes start with Disc. off. Turn on per quote if needed."
+            >
               <Switch checkedChildren="Show" unCheckedChildren="Hide" />
             </Form.Item>
           </Col>
@@ -721,16 +732,16 @@ export default function QuotationSettingsPage({ embedded = false }) {
             showIcon
             style={{ marginBottom: 16 }}
             message="Quote follow-up notifications"
-            description="In-app reminders for the salesperson and quote creator (daily job). Follow-up covers Draft, Completed, and Accepted. Validity reminders only fire for Completed and Accepted — not Draft. Extending valid-until can send a new expiry alert."
+            description="In-app reminders for the salesperson and quote creator (daily job). Follow-up is scheduled when a quote is marked Completed, then due N days later. Reschedule or close the quote from the quote detail page."
           />
           <Row gutter={16}>
             <Col xs={24} md={12}>
-              <Card size="small" title="After create" style={{ marginBottom: 12 }}>
+              <Card size="small" title="After completion" style={{ marginBottom: 12 }}>
                 <Form.Item
                   name="followUpEnabled"
                   label="Enable follow-up"
                   valuePropName="checked"
-                  extra="Draft / Completed / Accepted — notify after N days since create"
+                  extra="Completed / Accepted — notify when follow-up date is reached"
                 >
                   <Switch checkedChildren="On" unCheckedChildren="Off" />
                 </Form.Item>
@@ -742,8 +753,8 @@ export default function QuotationSettingsPage({ embedded = false }) {
                 >
                   {({ getFieldValue }) => (
                     <Form.Item
-                      name="followUpDaysAfterCreate"
-                      label="Days after create"
+                      name="followUpDaysAfterComplete"
+                      label="Days after completion"
                       rules={[
                         { required: true, message: "Enter days" },
                         {

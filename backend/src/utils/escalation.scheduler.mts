@@ -49,8 +49,12 @@ async function run(): Promise<void> {
         ticketAssignments: {
           select: {
             technicianId: true,
+            userId: true,
             technician: {
               select: { id: true, fullName: true, email: true },
+            },
+            user: {
+              select: { id: true, name: true, email: true },
             },
           },
         },
@@ -65,7 +69,7 @@ async function run(): Promise<void> {
     const ticketIds = tickets.map((t) => t.id);
 
     // ── 2. Load all dedup guards in parallel ──────────────────────────────
-    const [sentTechNotifKeys, sentReminderEmailIds, sentAdminIds, adminUsers] =
+    const [sentTechNotifKeys, sentAdminAssigneeNotifKeys, sentReminderEmailIds, sentAdminIds, adminUsers] =
       await Promise.all([
         // Guard: in-app notification already sent to technician
         prisma.techNotification
@@ -74,6 +78,18 @@ async function run(): Promise<void> {
               entityId: { in: ticketIds },
               type: NotificationType.TICKET_CREATED,
               title: { not: { startsWith: REMINDER_SENTINEL } },
+            },
+            select: { entityId: true, recipientId: true },
+          })
+          .then((r) => new Set(r.map((x) => `${x.entityId}|${x.recipientId}`))),
+
+        // Guard: in-app reminder already sent to assigned Super Admin
+        prisma.notification
+          .findMany({
+            where: {
+              entityId: { in: ticketIds },
+              type: NotificationType.TICKET_CREATED,
+              title: { startsWith: "Open Ticket Reminder" },
             },
             select: { entityId: true, recipientId: true },
           })
@@ -113,17 +129,34 @@ async function run(): Promise<void> {
 
     // ── 3. Build notification rows + email task list ───────────────────────
     const techNotifData: NotifRow[] = [];
+    const adminAssigneeNotifData: NotifRow[] = [];
     const adminNotifData: NotifRow[] = [];
     const emailSentinelRows: NotifRow[] = [];
     const emailTasks: Promise<void>[] = [];
 
     for (const ticket of tickets) {
       const age = hoursElapsed(ticket.createdAt);
-      const assignedTechnicians = ticket.ticketAssignments.length
-        ? ticket.ticketAssignments.map((assignment) => assignment.technician)
-        : ticket.technician
-          ? [ticket.technician]
-          : [];
+      const assignedTechnicians = (
+        ticket.ticketAssignments.length
+          ? ticket.ticketAssignments
+              .map((assignment) => assignment.technician)
+              .filter(Boolean)
+          : ticket.technician
+            ? [ticket.technician]
+            : []
+      ).filter(
+        (technician): technician is NonNullable<typeof technician> =>
+          Boolean(technician),
+      );
+
+      const assignedSuperAdmins = ticket.ticketAssignments
+        .map((assignment) => assignment.user)
+        .filter(
+          (user): user is NonNullable<typeof user> => Boolean(user),
+        );
+
+      const hasAssignees =
+        assignedTechnicians.length > 0 || assignedSuperAdmins.length > 0;
 
       // 4h: in-app notification to technician
       if (age >= TECH_HOURS && assignedTechnicians.length) {
@@ -142,15 +175,37 @@ async function run(): Promise<void> {
         }
       }
 
-      // 4h: reminder email to technician + helpdesk
+      // 4h: in-app notification to assigned Super Admin(s)
+      if (age >= TECH_HOURS && assignedSuperAdmins.length) {
+        for (const admin of assignedSuperAdmins) {
+          const key = `${ticket.id}|${admin.id}`;
+          if (sentAdminAssigneeNotifKeys.has(key)) continue;
+
+          adminAssigneeNotifData.push({
+            type: NotificationType.TICKET_CREATED,
+            title: `Open Ticket Reminder — ${ticket.ticketNo}`,
+            body: `Ticket ${ticket.ticketNo} (${ticket.issueBrief}) has been open for ${age}h. Please update the status.`,
+            recipientId: admin.id,
+            entityType: "Ticket",
+            entityId: ticket.id,
+          });
+        }
+      }
+
+      // 4h: reminder email to assignees + helpdesk
       if (
         age >= TECH_HOURS &&
-        assignedTechnicians.length &&
+        hasAssignees &&
         !sentReminderEmailIds.has(ticket.id)
       ) {
+        const assigneeNames = [
+          ...assignedTechnicians.map((technician) => technician.fullName),
+          ...assignedSuperAdmins.map((admin) => admin.name),
+        ];
         const recipients = Array.from(
           new Set([
             ...assignedTechnicians.map((technician) => technician.email),
+            ...assignedSuperAdmins.map((admin) => admin.email),
             HELPDESK_EMAIL,
           ]),
         ).filter((email) => Boolean(email?.trim()));
@@ -165,9 +220,7 @@ async function run(): Promise<void> {
             ticketNo: ticket.ticketNo,
             issueBrief: ticket.issueBrief,
             companyName: ticket.customer?.companyName ?? "—",
-            technicianName: assignedTechnicians
-              .map((technician) => technician.fullName)
-              .join(", "),
+            technicianName: assigneeNames.join(", "),
             hoursElapsed: age,
           }),
         );
@@ -178,7 +231,8 @@ async function run(): Promise<void> {
           type: NotificationType.TICKET_CREATED,
           title: `${REMINDER_SENTINEL} ${ticket.ticketNo}`,
           body: `Ticket ${ticket.ticketNo} (${ticket.issueBrief}) has been open for ${age} hours.`,
-          recipientId: assignedTechnicians[0]?.id ?? "",
+          recipientId:
+            assignedTechnicians[0]?.id ?? assignedSuperAdmins[0]?.id ?? "",
           entityType: "Ticket",
           entityId: ticket.id,
         });
@@ -206,6 +260,11 @@ async function run(): Promise<void> {
           data: techNotifData,
           skipDuplicates: true,
         }),
+      adminAssigneeNotifData.length &&
+        prisma.notification.createMany({
+          data: adminAssigneeNotifData,
+          skipDuplicates: true,
+        }),
       emailSentinelRows.length &&
         prisma.techNotification.createMany({
           data: emailSentinelRows,
@@ -222,6 +281,7 @@ async function run(): Promise<void> {
       await prisma.$transaction(dbOps as Prisma.PrismaPromise<unknown>[]);
       console.log(
         `[Escalation] DB — tech_notifs=${techNotifData.length}` +
+          ` admin_assignee_notifs=${adminAssigneeNotifData.length}` +
           ` email_sentinels=${emailSentinelRows.length}` +
           ` admin_notifs=${adminNotifData.length}`,
       );

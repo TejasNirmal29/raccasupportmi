@@ -201,10 +201,33 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
           script: |
-            sudo mkdir -p /opt/racca-staging
-            sudo mkdir -p /opt/racca-staging/storage
-            sudo chown $USER:$USER /opt/racca-staging
-            sudo chown $USER:$USER /opt/racca-staging/storage
+            set -euo pipefail
+            # No broad sudo in CI. Bootstrap once as admin — see infra/FIRST_DEPLOY.md
+            ROOT=/opt/racca-staging
+            DATA=/mnt/racca-data/racca-supportmi-staging
+
+            if mkdir -p "$ROOT"/storage 2>/dev/null; then
+              echo "✅ $ROOT writable by $USER"
+            else
+              echo "❌ Cannot write $ROOT as $USER."
+              echo "One-time (interactive sudo as admin — do NOT grant deploy NOPASSWD: ALL):"
+              echo "  sudo mkdir -p $ROOT/storage"
+              echo "  sudo chown -R $USER:$USER $ROOT"
+              echo "See infra/FIRST_DEPLOY.md"
+              exit 1
+            fi
+
+            missing=0
+            for d in database uploads backups backups/database backups/uploads; do
+              if [ ! -d "$DATA/$d" ]; then
+                echo "❌ Missing $DATA/$d"
+                missing=1
+              fi
+            done
+            if [ "$missing" -ne 0 ]; then
+              echo "Create data dirs once as admin (infra/FIRST_DEPLOY.md) — CI will not sudo chown."
+              exit 1
+            fi
 
       - name: Copy .env.staging to server
         uses: appleboy/scp-action@v0.1.7
@@ -226,12 +249,28 @@ jobs:
           port: 22
           script: |
             set -euo pipefail
-            sudo mkdir -p /mnt/racca-data/racca-supportmi-staging/database
-            sudo mkdir -p /mnt/racca-data/racca-supportmi-staging/uploads/tickets/proofs
-            sudo chown -R 70:70 /mnt/racca-data/racca-supportmi-staging/database
-            sudo chown -R 1001:1001 /mnt/racca-data/racca-supportmi-staging/uploads
-            sudo chmod 700 /mnt/racca-data/racca-supportmi-staging/database
-            sudo chmod -R u+rwX,go+rX /mnt/racca-data/racca-supportmi-staging/uploads
+            # Verify only. Ownership/modes are set once by an admin — CI never sudo chowns.
+            DATA=/mnt/racca-data/racca-supportmi-staging
+
+            missing=0
+            for d in database uploads uploads/tickets/proofs; do
+              if [ ! -d "$DATA/$d" ]; then
+                echo "❌ Missing $DATA/$d"
+                missing=1
+              fi
+            done
+
+            if [ "$missing" -ne 0 ]; then
+              echo "One-time (interactive sudo as admin — do NOT grant deploy NOPASSWD: ALL):"
+              echo "  sudo mkdir -p $DATA/database $DATA/uploads/tickets/proofs"
+              echo "  sudo chown -R 70:70 $DATA/database"
+              echo "  sudo chown -R 1001:1001 $DATA/uploads"
+              echo "  sudo chmod 700 $DATA/database"
+              echo "See infra/FIRST_DEPLOY.md"
+              exit 1
+            fi
+
+            echo "✅ staging data directories present"
 
       - name: Copy docker-compose.staging.yml to server
         uses: appleboy/scp-action@v0.1.7

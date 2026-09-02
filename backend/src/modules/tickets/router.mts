@@ -18,6 +18,7 @@ import {
   CloseTicketDto,
   TicketListQueryDto,
   IdParamDto,
+  TicketAssigneeOptionsQueryDto,
 } from "./dto.mts";
 import {
   ticketProofUploadMiddleware,
@@ -57,6 +58,14 @@ router.get(
   requireModulePermission(AppModule.TICKETS, "view"),
   validate(TicketListQueryDto, "query"),
   asyncHandler(ticketController.exportTicketsPdf),
+);
+
+router.get(
+  "/assignee-options",
+  requireRole("SUPER_ADMIN"),
+  requireModulePermission(AppModule.TICKETS, "view"),
+  validate(TicketAssigneeOptionsQueryDto, "query"),
+  asyncHandler(ticketController.getAssigneeOptions),
 );
 
 router.get(

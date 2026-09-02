@@ -33,7 +33,7 @@ import {
   UploadOutlined,
 } from "@ant-design/icons";
 import { useDebounce } from "use-debounce";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
@@ -49,6 +49,7 @@ import {
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
+import { vendorBasePath, purchaseOrderBasePath, portalHomePath } from "@helpers/portalPaths";
 
 const { Text } = Typography;
 const BRAND = "#0f766e";
@@ -62,6 +63,10 @@ function vendorInitials(name) {
 
 export default function VendorsList({ embedded = false }) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const base = vendorBasePath(pathname);
+  const poBase = purchaseOrderBasePath(pathname);
+  const homePath = portalHomePath(pathname);
   const notify = useNotifier();
   const { can, isSystemAdmin } = useModulePermission();
   const canCreate = can(MODULE.VENDORS, "create");
@@ -285,7 +290,7 @@ export default function VendorsList({ embedded = false }) {
               key: "edit",
               icon: <EditOutlined />,
               label: "Edit vendor",
-              onClick: () => navigate(`/super-admin/vendors/edit/${row.id}`),
+              onClick: () => navigate(`${base}/edit/${row.id}`),
             },
             {
               key: "po",
@@ -294,7 +299,7 @@ export default function VendorsList({ embedded = false }) {
               disabled: row.isActive === false,
               onClick: () =>
                 navigate(
-                  `/super-admin/purchase-orders/new?vendorId=${encodeURIComponent(row.id)}`,
+                  `${poBase}/new?vendorId=${encodeURIComponent(row.id)}`,
                 ),
             },
             {
@@ -318,7 +323,7 @@ export default function VendorsList({ embedded = false }) {
                   size="small"
                   icon={<EditOutlined style={{ color: BRAND }} />}
                   aria-label="Edit vendor"
-                  onClick={() => navigate(`/super-admin/vendors/edit/${row.id}`)}
+                  onClick={() => navigate(`${base}/edit/${row.id}`)}
                 />
               </Tooltip>
               {isSystemAdmin ? (
@@ -372,12 +377,12 @@ export default function VendorsList({ embedded = false }) {
         title="Vendors"
         subtitle="Suppliers used on purchase orders"
         roleTag="Procurement"
-        backPath="/super-admin/home"
+        backPath={homePath}
         extra={
           <PageActionBar>
             <Button
               icon={<ShoppingCartOutlined />}
-              onClick={() => navigate("/super-admin/purchase-orders")}
+              onClick={() => navigate(poBase)}
             >
               Purchase Orders
             </Button>
@@ -391,7 +396,7 @@ export default function VendorsList({ embedded = false }) {
                 type="primary"
                 icon={<PlusOutlined />}
                 style={{ background: BRAND, borderColor: BRAND }}
-                onClick={() => navigate("/super-admin/vendors/new")}
+                onClick={() => navigate(`${base}/new`)}
               >
                 New Vendor
               </Button>
@@ -489,7 +494,7 @@ export default function VendorsList({ embedded = false }) {
                         background: BRAND,
                         borderColor: BRAND,
                       }}
-                      onClick={() => navigate("/super-admin/vendors/new")}
+                      onClick={() => navigate(`${base}/new`)}
                     >
                       Create your first vendor
                     </Button>
@@ -513,7 +518,7 @@ export default function VendorsList({ embedded = false }) {
                   onClick={() => {
                     const id = viewVendor.id;
                     setViewVendor(null);
-                    navigate(`/super-admin/vendors/edit/${id}`);
+                    navigate(`${base}/edit/${id}`);
                   }}
                 >
                   Edit

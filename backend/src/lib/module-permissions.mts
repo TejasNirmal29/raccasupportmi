@@ -11,27 +11,40 @@ export type ModuleAction = "view" | "create" | "edit" | "approve" | "delete";
 
 export const ALL_MODULES = Object.values(AppModule) as AppModule[];
 
-/** Modules technicians may ever hold (portal + clamp). Inventory is opt-in via role. */
+/** Modules technicians may ever hold (portal + clamp). Inventory/procurement opt-in via role. */
 export const TECH_ALLOWED_MODULES: ReadonlySet<AppModule> = new Set([
   AppModule.TICKETS,
   AppModule.WARRANTY,
   AppModule.QUOTATIONS,
+  AppModule.PURCHASE_ENQUIRY,
+  AppModule.PURCHASE_ORDERS,
+  AppModule.CUSTOMER_POS,
   AppModule.EXPENSES,
   AppModule.REMINDERS,
   AppModule.PERFORMANCE,
   AppModule.LEAVE,
   AppModule.ATTENDANCE,
   AppModule.CUSTOMERS,
+  AppModule.VENDORS,
   AppModule.INVENTORY,
   AppModule.DELIVERY_CHALLANS,
 ]);
 
+/** Field modules granted only when the org role explicitly includes them. */
+export const TECH_OPT_IN_MODULES: ReadonlySet<AppModule> = new Set([
+  AppModule.INVENTORY,
+  AppModule.VENDORS,
+  AppModule.PURCHASE_ENQUIRY,
+  AppModule.PURCHASE_ORDERS,
+  AppModule.CUSTOMER_POS,
+]);
+
 /**
  * Modules granted when a technician has no org role.
- * Inventory is intentionally excluded — grant via Logistics / leadership roles.
+ * Inventory and procurement modules are opt-in via field roles.
  */
 export const TECH_DEFAULT_MODULES: ReadonlySet<AppModule> = new Set(
-  [...TECH_ALLOWED_MODULES].filter((m) => m !== AppModule.INVENTORY),
+  [...TECH_ALLOWED_MODULES].filter((m) => !TECH_OPT_IN_MODULES.has(m)),
 );
 export type ModuleGrant = {
   canView: boolean;
@@ -380,8 +393,8 @@ export const MODULE_GROUPS: {
     key: "procurement",
     label: "Procurement",
     modules: [AppModule.PURCHASE_ENQUIRY, AppModule.PURCHASE_ORDERS],
-    hint: "Vendor enquiry and vendor POs — office only.",
-    audiences: [OrgRoleAudience.ADMIN],
+    hint: "Vendor enquiry and vendor POs. Field roles can grant self-scoped access.",
+    audiences: [OrgRoleAudience.ADMIN, OrgRoleAudience.TECHNICIAN],
   },
   {
     key: "logistics",
@@ -407,8 +420,8 @@ export const MODULE_GROUPS: {
   {
     key: "field",
     label: "Field extras",
-    modules: [AppModule.CUSTOMERS, AppModule.PERFORMANCE],
-    hint: "Field portal only. Data stays self-scoped for technicians.",
+    modules: [AppModule.CUSTOMERS, AppModule.VENDORS, AppModule.PERFORMANCE],
+    hint: "Field portal only. Customers/vendors respect module grants on home and API.",
     audiences: [OrgRoleAudience.TECHNICIAN],
   },
   {

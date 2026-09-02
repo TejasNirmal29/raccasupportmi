@@ -11,6 +11,7 @@ import type {
   TicketFilters,
   PaginatedTickets,
 } from "./interface.mts";
+import { ticketAssignmentSelect } from "./assignment.mts";
 
 // ─── Full include (detail view) ───────────────────────────────────────────────
 export const ticketInclude = {
@@ -32,17 +33,7 @@ export const ticketInclude = {
   },
   technician: { select: { id: true, techId: true, fullName: true } },
   ticketAssignments: {
-    select: {
-      id: true,
-      ticketId: true,
-      technicianId: true,
-      assignedById: true,
-      assignedAt: true,
-      technician: {
-        select: { id: true, techId: true, fullName: true, email: true },
-      },
-      assignedBy: { select: { id: true, name: true } },
-    },
+    select: ticketAssignmentSelect,
   },
   createdByUser: { select: { id: true, name: true } },
   createdByTech: { select: { id: true, techId: true, fullName: true } },
@@ -56,6 +47,7 @@ export const ticketListSelect = {
   status: true,
   priority: true,
   source: true,
+  branchId: true,
   issueBrief: true,
   serviceLocation: true,
   serialNumber: true,
@@ -75,17 +67,7 @@ export const ticketListSelect = {
   createdByUser: { select: { name: true } },
   createdByTech: { select: { fullName: true } },
   ticketAssignments: {
-    select: {
-      id: true,
-      ticketId: true,
-      technicianId: true,
-      assignedById: true,
-      assignedAt: true,
-      technician: {
-        select: { id: true, techId: true, fullName: true, email: true },
-      },
-      assignedBy: { select: { id: true, name: true } },
-    },
+    select: ticketAssignmentSelect,
   },
 } satisfies Prisma.TicketSelect;
 
@@ -110,7 +92,14 @@ class TicketRepository implements ITicketRepository {
         OR: [
           { technicianId: filters.technicianId },
           {
-            ticketAssignments: { some: { technicianId: filters.technicianId } },
+            ticketAssignments: {
+              some: {
+                OR: [
+                  { technicianId: filters.technicianId },
+                  { userId: filters.technicianId },
+                ],
+              },
+            },
           },
         ],
       });

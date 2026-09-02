@@ -33,6 +33,7 @@ import { useLazyLookupWarrantyQuery } from "@redux/api/warrantyApi";
 import {
   useGetProductCategoryOptionsQuery,
 } from "@redux/api/serviceApi";
+import TechnicianOptionsSelect from "@components/TechnicianOptionsSelect";
 import Helpers from "@helpers/common";
 import { useDebounce } from "use-debounce";
 import { useBranch } from "@contexts/BranchContext";
@@ -299,8 +300,22 @@ export default function TechnicianCreateTicket() {
   const user = useSelector((state) => state.auth?.user ?? state.AUTH?.user);
   const { createBranchId } = useBranch();
 
+  useEffect(() => {
+    if (!user?.id) return;
+    const current = form.getFieldValue("technicianIds");
+    if (!Array.isArray(current) || current.length === 0) {
+      form.setFieldsValue({ technicianIds: [user.id] });
+    }
+  }, [user?.id, form]);
+
   const onFinish = async (values) => {
     try {
+      const selectedIds = Array.isArray(values.technicianIds)
+        ? values.technicianIds
+        : [];
+      const technicianIds = [
+        ...new Set([...(user?.id ? [user.id] : []), ...selectedIds]),
+      ];
       await createTicket({
         customerId: values.customerId,
         productCategoryId: values.productCategoryId,
@@ -311,7 +326,7 @@ export default function TechnicianCreateTicket() {
         priority: values.priority,
         serviceLocation: values.serviceLocation || undefined,
         secondaryPhone: values.secondaryPhone || undefined,
-        technicianIds: user?.id ? [user.id] : undefined,
+        technicianIds: technicianIds.length > 0 ? technicianIds : undefined,
         branchId: createBranchId || undefined,
       }).unwrap();
       notify("success", {
@@ -339,7 +354,10 @@ export default function TechnicianCreateTicket() {
           form={form}
           layout="vertical"
           onFinish={onFinish}
-          initialValues={{ priority: "NORMAL" }}
+          initialValues={{
+            priority: "NORMAL",
+            technicianIds: user?.id ? [user.id] : [],
+          }}
         >
           <div
             style={{
@@ -514,6 +532,23 @@ export default function TechnicianCreateTicket() {
                     placeholder="Alternate contact"
                     maxLength={10}
                     style={{ borderRadius: 8 }}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={24}>
+                <Form.Item
+                  name="technicianIds"
+                  label="Assign Technician(s)"
+                  extra="You are included by default. Add others from this branch if they should also work this ticket."
+                >
+                  <TechnicianOptionsSelect
+                    branchId={createBranchId || undefined}
+                    extraOptions={
+                      user?.id
+                        ? [{ id: user.id, fullName: user.fullName || user.name, techId: user.techId }]
+                        : undefined
+                    }
+                    placeholder="Search and select one or more technicians"
                   />
                 </Form.Item>
               </Col>

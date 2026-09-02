@@ -28,8 +28,8 @@ interface TicketExportRow {
   "Call Outcome": string;
   "Work Notes": string;
   "Proof Photos": number;
-  "Assigned Technician": string;
-  "Additional Technicians": string;
+  "Assigned Technicians": string;
+  "Assigned Super Admins": string;
   "Created By": string;
   "Created At": string;
   "Updated At": string;
@@ -64,10 +64,10 @@ const COLUMNS: { header: string; key: keyof TicketExportRow; width: number }[] =
     { header: "Call Outcome", key: "Call Outcome", width: 18 },
     { header: "Work Notes", key: "Work Notes", width: 28 },
     { header: "Proof Photos", key: "Proof Photos", width: 13 },
-    { header: "Assigned Technician", key: "Assigned Technician", width: 20 },
+    { header: "Assigned Technicians", key: "Assigned Technicians", width: 24 },
     {
-      header: "Additional Technicians",
-      key: "Additional Technicians",
+      header: "Assigned Super Admins",
+      key: "Assigned Super Admins",
       width: 24,
     },
     { header: "Created By", key: "Created By", width: 18 },
@@ -120,9 +120,17 @@ class TicketExportService {
   }
 
   private flattenRow(ticket: ITicket): TicketExportRow {
-    const additionalTechs = ticket.ticketAssignments
-      .map((a) => a.technician.fullName)
-      .join("; ");
+    const legacyTechName = ticket.technician?.fullName ?? null;
+    const assignedTechnicians = ticket.ticketAssignments
+      .map((a) => a.technician?.fullName)
+      .filter((name): name is string => Boolean(name));
+    if (legacyTechName && !assignedTechnicians.includes(legacyTechName)) {
+      assignedTechnicians.unshift(legacyTechName);
+    }
+
+    const assignedSuperAdmins = ticket.ticketAssignments
+      .map((a) => a.user?.name)
+      .filter((name): name is string => Boolean(name));
 
     return {
       "Ticket No.": ticket.ticketNo,
@@ -147,8 +155,12 @@ class TicketExportService {
       "Call Outcome": this.str(ticket.callOutcome),
       "Work Notes": this.str(ticket.workNotes),
       "Proof Photos": ticket.proofPhotoUrls.length,
-      "Assigned Technician": this.str(ticket.technician?.fullName),
-      "Additional Technicians": additionalTechs || "None",
+      "Assigned Technicians":
+        assignedTechnicians.length > 0
+          ? assignedTechnicians.join("; ")
+          : "None",
+      "Assigned Super Admins":
+        assignedSuperAdmins.length > 0 ? assignedSuperAdmins.join("; ") : "None",
       "Created By": this.str(ticket.createdByUser?.name),
       "Created At": this.formatDate(ticket.createdAt),
       "Updated At": this.formatDate(ticket.updatedAt),

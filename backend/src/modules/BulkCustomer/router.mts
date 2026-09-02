@@ -13,7 +13,7 @@ import { BulkCreateCustomerDto } from "./dto.mts";
 const router = Router();
 
 router.use(authMiddleware);
-router.use(requireRole("SUPER_ADMIN"));
+router.use(requireRole("SUPER_ADMIN", "TECHNICIAN"));
 router.use(requireModulePermission(AppModule.CUSTOMERS, "create"));
 
 router.get(

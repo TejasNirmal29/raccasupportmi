@@ -240,6 +240,16 @@ export interface IQuotation {
 
   emailSentTo: string | null;
 
+  completedAt: Date | null;
+
+  nextFollowUpAt: Date | null;
+
+  closeReason: string | null;
+
+  closeReasonNote: string | null;
+
+  closedAt: Date | null;
+
   createdByUserId: string | null;
 
   createdByTechId?: string | null;

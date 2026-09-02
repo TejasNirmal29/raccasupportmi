@@ -23,7 +23,7 @@ import {
   UserOutlined,
   UploadOutlined,
 } from "@ant-design/icons";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useDebounce } from "use-debounce";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
@@ -43,12 +43,15 @@ import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import GstDownloadButton from "@components/GstDownloadButton";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
+import { customerBasePath } from "@helpers/portalPaths";
 
 const { Text } = Typography;
 const PRIMARY_COLOR = "#701a40";
 
 export default function CustomerList({ embedded = false }) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const base = customerBasePath(pathname);
   const notify = useNotifier();
   const { can, isSystemAdmin } = useModulePermission();
   const canCreate = can(MODULE.CUSTOMERS, "create");
@@ -310,7 +313,7 @@ export default function CustomerList({ embedded = false }) {
                 icon={<EditOutlined style={{ color: PRIMARY_COLOR }} />}
                 onClick={(e) => {
                   e.stopPropagation();
-                  navigate(`/super-admin/customers/edit/${row.id}`);
+                  navigate(`${base}/edit/${row.id}`);
                 }}
               />
             </Tooltip>
@@ -370,7 +373,7 @@ export default function CustomerList({ embedded = false }) {
                 type="primary"
                 icon={<PlusOutlined />}
                 style={{ background: PRIMARY_COLOR }}
-                onClick={() => navigate("/super-admin/customers/create")}
+                onClick={() => navigate(`${base}/create`)}
               >
                 Add New Customer
               </Button>
@@ -442,7 +445,7 @@ export default function CustomerList({ embedded = false }) {
                 setLimit(l);
               }}
               onRow={(record) => ({
-                onClick: () => navigate(`/super-admin/customers/${record.id}`),
+                onClick: () => navigate(`${base}/${record.id}`),
                 style: { cursor: "pointer" },
               })}
             />

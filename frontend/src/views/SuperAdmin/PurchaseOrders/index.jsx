@@ -5,7 +5,7 @@ import {
   PlusOutlined,
   ShoppingCartOutlined,
 } from "@ant-design/icons";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
@@ -13,12 +13,21 @@ import PageActionBar from "@components/PageActionBar";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 import CustomerPoList from "@views/SuperAdmin/CustomerPos/List";
 import VendorPoList from "@views/SuperAdmin/PurchaseOrders/List";
+import {
+  portalHomePath,
+  portalModulePath,
+  purchaseOrderBasePath,
+} from "@helpers/portalPaths";
 
 const BRAND = "#701a40";
 const TAB_KEYS = ["customer", "vendor"];
 
 export default function PurchaseOrdersHub() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const poBase = purchaseOrderBasePath(pathname);
+  const customerPoBase = portalModulePath(pathname, "customer-pos");
+  const homePath = portalHomePath(pathname);
   const [searchParams, setSearchParams] = useSearchParams();
   const { can } = useModulePermission();
 
@@ -72,7 +81,7 @@ export default function PurchaseOrdersHub() {
         type="primary"
         icon={<PlusOutlined />}
         style={{ background: BRAND, borderRadius: 8 }}
-        onClick={() => navigate("/super-admin/customer-pos/new")}
+        onClick={() => navigate(`${customerPoBase}/new`)}
       >
         Add Customer PO
       </Button>
@@ -81,7 +90,7 @@ export default function PurchaseOrdersHub() {
         type="primary"
         icon={<PlusOutlined />}
         style={{ background: BRAND, borderRadius: 8 }}
-        onClick={() => navigate("/super-admin/purchase-orders/new")}
+        onClick={() => navigate(`${poBase}/new`)}
       >
         Add Vendor PO
       </Button>
@@ -93,7 +102,7 @@ export default function PurchaseOrdersHub() {
         title="Purchase Orders"
         subtitle="Customer POs and vendor purchase orders"
         roleTag="Purchasing"
-        backPath="/super-admin/home"
+        backPath={homePath}
         extra={addButton ? <PageActionBar>{addButton}</PageActionBar> : null}
       >
         <Tabs

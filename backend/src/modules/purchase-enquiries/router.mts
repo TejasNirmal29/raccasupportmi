@@ -21,7 +21,7 @@ import {
 
 const router = Router();
 router.use(authMiddleware);
-router.use(requireRole("SUPER_ADMIN"));
+router.use(requireRole("SUPER_ADMIN", "TECHNICIAN"));
 
 router.get(
   "/",
