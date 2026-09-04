@@ -16,7 +16,9 @@ import {
   resolveBranchFilter,
   resolveCreateBranchId,
 } from "@/lib/branch-scope.mts";
-import AuditService from "@/utils/audit.service.mts";
+import AuditService, {
+  auditPerformerFields,
+} from "@/utils/audit.service.mts";
 import { generatePurchaseOrderNo } from "@/utils/generateEntityNo.mts";
 import {
   computeQuotationTotals,
@@ -54,6 +56,18 @@ import { settingsToOrgRecord } from "../quotations/quotation-letter-common.mts";
 import { resolveCompanyStateFromGstCode } from "../quotations/gst-state-codes.mts";
 import inventoryRepository from "../inventory/repository.mts";
 import { validateAndApplyProductSnapshots } from "../inventory/product-validate.mts";
+
+function resolveActorType(actor: JWTPayload): ActorType {
+  return actor.role === "TECHNICIAN" ? ActorType.TECHNICIAN : ActorType.USER;
+}
+
+/** Map JWT actor to PurchaseOrder createdBy* FK fields (User vs Technician). */
+function purchaseOrderCreatorFields(actor: JWTPayload) {
+  if (actor.role === "TECHNICIAN") {
+    return { createdByUserId: null as string | null, createdByTechId: actor.id };
+  }
+  return { createdByUserId: actor.id, createdByTechId: null as string | null };
+}
 
 interface PoLineInput {
   sortOrder?: number;
@@ -288,20 +302,21 @@ class PurchaseOrderService {
           igstAmount: totals.igstAmount,
           taxTotal: totals.taxTotal,
           grandTotal: totals.grandTotal,
-          createdByUserId: actor.id,
+          ...purchaseOrderCreatorFields(actor),
           lineItems: { create: totals.lineItems.map(lineItemCreateData) },
         },
         include: purchaseOrderInclude,
       });
     });
 
+    const actorType = resolveActorType(actor);
     void AuditService.log({
       action: AuditAction.PURCHASE_ORDER_CREATED,
       entityType: "PurchaseOrder",
       entityId: po.id,
       actorName: actor.name,
-      actorType: ActorType.USER,
-      performedByUserId: actor.id,
+      actorType,
+      ...auditPerformerFields(actor, actorType),
       detail: { poNo: po.poNo, vendorId: po.vendorId, branchId },
     }).catch((err) => console.error("[audit] PURCHASE_ORDER_CREATED failed:", err));
 
@@ -447,8 +462,8 @@ class PurchaseOrderService {
       entityType: "PurchaseOrder",
       entityId: id,
       actorName: actor.name,
-      actorType: ActorType.USER,
-      performedByUserId: actor.id,
+      actorType: resolveActorType(actor),
+      ...auditPerformerFields(actor, resolveActorType(actor)),
       detail: { changes: Object.keys(dto), poNo: existing.poNo },
     }).catch((err) => console.error("[audit] PURCHASE_ORDER_UPDATED failed:", err));
 
@@ -469,8 +484,8 @@ class PurchaseOrderService {
       entityType: "PurchaseOrder",
       entityId: id,
       actorName: actor.name,
-      actorType: ActorType.USER,
-      performedByUserId: actor.id,
+      actorType: resolveActorType(actor),
+      ...auditPerformerFields(actor, resolveActorType(actor)),
       detail: { poNo: existing.poNo },
     }).catch((err) => console.error("[audit] PURCHASE_ORDER_DELETED failed:", err));
 
@@ -518,8 +533,8 @@ class PurchaseOrderService {
       entityType: "PurchaseOrder",
       entityId: id,
       actorName: actor.name,
-      actorType: ActorType.USER,
-      performedByUserId: actor.id,
+      actorType: resolveActorType(actor),
+      ...auditPerformerFields(actor, resolveActorType(actor)),
       detail: { poNo: existing.poNo, from: fromStatus, to: nextStatus, notes: notes ?? null },
     }).catch((err) => console.error(`[audit] ${auditAction} failed:`, err));
 
@@ -687,7 +702,7 @@ class PurchaseOrderService {
           igstAmount: totals.igstAmount,
           taxTotal: totals.taxTotal,
           grandTotal: totals.grandTotal,
-          createdByUserId: actor.id,
+          ...purchaseOrderCreatorFields(actor),
           lineItems: { create: totals.lineItems.map(lineItemCreateData) },
         },
         include: purchaseOrderInclude,
@@ -713,13 +728,14 @@ class PurchaseOrderService {
       return created;
     });
 
+    const actorType = resolveActorType(actor);
     void AuditService.log({
       action: AuditAction.PURCHASE_ORDER_CREATED,
       entityType: "PurchaseOrder",
       entityId: po.id,
       actorName: actor.name,
-      actorType: ActorType.USER,
-      performedByUserId: actor.id,
+      actorType,
+      ...auditPerformerFields(actor, actorType),
       detail: {
         poNo: po.poNo,
         vendorId: po.vendorId,
@@ -733,8 +749,8 @@ class PurchaseOrderService {
       entityType: "Quotation",
       entityId: quotation.id,
       actorName: actor.name,
-      actorType: ActorType.USER,
-      performedByUserId: actor.id,
+      actorType,
+      ...auditPerformerFields(actor, actorType),
       detail: { quoteNo: quotation.quoteNo, purchaseOrderId: po.id, poNo: po.poNo },
     }).catch((err) => console.error("[audit] QUOTATION_CONVERTED failed:", err));
 
@@ -1043,7 +1059,8 @@ class PurchaseOrderService {
             reason: dto.notes ?? `PO receive ${existing.poNo}`,
             referenceType: "PurchaseOrder",
             referenceId: existing.id,
-            createdByUserId: actor.id,
+            createdByUserId:
+              actor.role === "TECHNICIAN" ? null : actor.id,
           },
           tx,
         );
@@ -1068,8 +1085,8 @@ class PurchaseOrderService {
       entityType: "PurchaseOrder",
       entityId: id,
       actorName: actor.name,
-      actorType: ActorType.USER,
-      performedByUserId: actor.id,
+      actorType: resolveActorType(actor),
+      ...auditPerformerFields(actor, resolveActorType(actor)),
       detail: {
         poNo: existing.poNo,
         receivedCount: received.length,

@@ -597,6 +597,7 @@ model Technician {
   expenseAssignmentEventsFrom  ExpenseAssignmentEvent[] @relation("ExpenseAssignmentFromTech")
   expenseAssignmentEventsTo    ExpenseAssignmentEvent[] @relation("ExpenseAssignmentToTech")
   createdQuotations Quotation[] @relation("QuotationCreatedByTech")
+  createdPurchaseOrders PurchaseOrder[] @relation("PurchaseOrderCreatedByTech")
   technicianBranches TechnicianBranch[]
   leaveRequests LeaveRequest[] @relation("LeaveRequestedByTech")
   permissionOverrides ActorPermissionOverride[]
@@ -1926,6 +1927,8 @@ model PurchaseOrder {
 
   createdByUserId String?
   createdByUser   User? @relation("PurchaseOrderCreatedByUser", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  createdByTechId String?
+  createdByTech   Technician? @relation("PurchaseOrderCreatedByTech", fields: [createdByTechId], references: [id], onDelete: SetNull)
   approvedByUserId String?
   approvedByUser   User? @relation("PurchaseOrderApprovedBy", fields: [approvedByUserId], references: [id], onDelete: SetNull)
   approvedAt DateTime?
@@ -1943,6 +1946,8 @@ model PurchaseOrder {
   @@index([isDeleted, branchId, status, issueDate])
   @@index([branchId, status, issueDate])
   @@index([branchId, createdAt(sort: Desc)])
+  @@index([createdByTechId])
+  @@index([createdByUserId])
   @@map("purchase_orders")
 }
 

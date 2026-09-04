@@ -5356,6 +5356,7 @@ export const PurchaseOrderScalarFieldEnum = {
   isDeleted: 'isDeleted',
   deletedAt: 'deletedAt',
   createdByUserId: 'createdByUserId',
+  createdByTechId: 'createdByTechId',
   approvedByUserId: 'approvedByUserId',
   approvedAt: 'approvedAt',
   receivedAt: 'receivedAt',

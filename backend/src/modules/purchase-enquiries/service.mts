@@ -14,7 +14,9 @@ import {
   resolveBranchFilter,
   resolveCreateBranchId,
 } from "@/lib/branch-scope.mts";
-import AuditService from "@/utils/audit.service.mts";
+import AuditService, {
+  auditPerformerFields,
+} from "@/utils/audit.service.mts";
 import {
   generateEnquiryNo,
   generatePurchaseOrderNo,
@@ -52,6 +54,21 @@ import inventoryService from "../inventory/service.mts";
 import {
   productToPoLineSnapshot,
 } from "../inventory/product-snapshot.mts";
+
+function resolveActorType(actor: JWTPayload): ActorType {
+  return actor.role === "TECHNICIAN" ? ActorType.TECHNICIAN : ActorType.USER;
+}
+
+function enquiryCreatorUserId(actor: JWTPayload): string | null {
+  return actor.role === "TECHNICIAN" ? null : actor.id;
+}
+
+function purchaseOrderCreatorFields(actor: JWTPayload) {
+  if (actor.role === "TECHNICIAN") {
+    return { createdByUserId: null as string | null, createdByTechId: actor.id };
+  }
+  return { createdByUserId: actor.id, createdByTechId: null as string | null };
+}
 
 class PurchaseEnquiryService {
   private async ensureExists(
@@ -117,7 +134,7 @@ class PurchaseEnquiryService {
           notes: dto.notes ?? null,
           issueDate: dto.issueDate,
           validUntil: dto.validUntil ?? null,
-          createdByUserId: actor.id,
+          createdByUserId: enquiryCreatorUserId(actor),
           lineItems: {
             create: lineItems.map((line, idx) => ({
               sortOrder: line.sortOrder ?? idx,
@@ -135,13 +152,14 @@ class PurchaseEnquiryService {
       });
     });
 
+    const actorType = resolveActorType(actor);
     void AuditService.log({
       action: AuditAction.PURCHASE_ENQUIRY_CREATED,
       entityType: "PurchaseEnquiry",
       entityId: row.id,
       actorName: actor.name,
-      actorType: ActorType.USER,
-      performedByUserId: actor.id,
+      actorType,
+      ...auditPerformerFields(actor, actorType),
       detail: { enqNo: row.enqNo, branchId },
     }).catch((err) =>
       console.error("[audit] PURCHASE_ENQUIRY_CREATED failed:", err),
@@ -241,8 +259,8 @@ class PurchaseEnquiryService {
       entityType: "PurchaseEnquiry",
       entityId: id,
       actorName: actor.name,
-      actorType: ActorType.USER,
-      performedByUserId: actor.id,
+      actorType: resolveActorType(actor),
+      ...auditPerformerFields(actor, resolveActorType(actor)),
       detail: { changes: Object.keys(dto), enqNo: existing.enqNo },
     }).catch((err) =>
       console.error("[audit] PURCHASE_ENQUIRY_UPDATED failed:", err),
@@ -268,8 +286,8 @@ class PurchaseEnquiryService {
       entityType: "PurchaseEnquiry",
       entityId: id,
       actorName: actor.name,
-      actorType: ActorType.USER,
-      performedByUserId: actor.id,
+      actorType: resolveActorType(actor),
+      ...auditPerformerFields(actor, resolveActorType(actor)),
       detail: { enqNo: existing.enqNo },
     }).catch((err) =>
       console.error("[audit] PURCHASE_ENQUIRY_SENT failed:", err),
@@ -292,8 +310,8 @@ class PurchaseEnquiryService {
       entityType: "PurchaseEnquiry",
       entityId: id,
       actorName: actor.name,
-      actorType: ActorType.USER,
-      performedByUserId: actor.id,
+      actorType: resolveActorType(actor),
+      ...auditPerformerFields(actor, resolveActorType(actor)),
       detail: { enqNo: existing.enqNo, action: "close" },
     }).catch((err) =>
       console.error("[audit] PURCHASE_ENQUIRY_UPDATED failed:", err),
@@ -346,7 +364,7 @@ class PurchaseEnquiryService {
           issueDate,
           validUntil,
           notes: dto.notes ?? existing.notes ?? null,
-          createdByUserId: actor.id,
+          ...purchaseOrderCreatorFields(actor),
           lineItems: {
             create: existing.lineItems.map((line) => {
               const product = line.productId
@@ -400,8 +418,8 @@ class PurchaseEnquiryService {
       entityType: "PurchaseEnquiry",
       entityId: id,
       actorName: actor.name,
-      actorType: ActorType.USER,
-      performedByUserId: actor.id,
+      actorType: resolveActorType(actor),
+      ...auditPerformerFields(actor, resolveActorType(actor)),
       detail: {
         enqNo: existing.enqNo,
         poId: result.po.id,
@@ -430,8 +448,8 @@ class PurchaseEnquiryService {
       entityType: "PurchaseEnquiry",
       entityId: id,
       actorName: actor.name,
-      actorType: ActorType.USER,
-      performedByUserId: actor.id,
+      actorType: resolveActorType(actor),
+      ...auditPerformerFields(actor, resolveActorType(actor)),
       detail: { enqNo: existing.enqNo },
     }).catch((err) =>
       console.error("[audit] PURCHASE_ENQUIRY_DELETED failed:", err),

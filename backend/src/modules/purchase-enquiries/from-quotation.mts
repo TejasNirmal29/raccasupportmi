@@ -6,10 +6,17 @@ import {
 } from "@prisma/client.ts";
 import type { Prisma } from "@prisma/client.ts";
 import { AppError } from "@/middlewares/error.middleware.mts";
-import AuditService from "@/utils/audit.service.mts";
+import AuditService, {
+  auditPerformerFields,
+} from "@/utils/audit.service.mts";
 import { generateEnquiryNo } from "@/utils/generateEntityNo.mts";
+import type { JWTPayload } from "@/lib/jwt.mts";
 
 type Tx = Prisma.TransactionClient;
+
+function resolveActorType(actor: JWTPayload): ActorType {
+  return actor.role === "TECHNICIAN" ? ActorType.TECHNICIAN : ActorType.USER;
+}
 
 export async function findEnquiryForQuotation(
   tx: Tx,
@@ -24,7 +31,7 @@ export async function findEnquiryForQuotation(
 export async function createDraftEnquiryFromQuotationInTx(
   tx: Tx,
   quotationId: string,
-  actor: { id: string; name: string },
+  actor: JWTPayload,
 ): Promise<{ id: string; enqNo: string }> {
   const existing = await findEnquiryForQuotation(tx, quotationId);
   if (existing) return existing;
@@ -71,7 +78,7 @@ export async function createDraftEnquiryFromQuotationInTx(
         : `From sales quote ${quotation.quoteNo}`,
       issueDate: quotation.issueDate,
       validUntil: quotation.validUntil,
-      createdByUserId: actor.id,
+      createdByUserId: actor.role === "TECHNICIAN" ? null : actor.id,
       lineItems: {
         create: productLines.map((line, idx) => ({
           sortOrder: line.sortOrder ?? idx,
@@ -93,8 +100,8 @@ export async function createDraftEnquiryFromQuotationInTx(
     entityType: "PurchaseEnquiry",
     entityId: created.id,
     actorName: actor.name,
-    actorType: ActorType.USER,
-    performedByUserId: actor.id,
+    actorType: resolveActorType(actor),
+    ...auditPerformerFields(actor, resolveActorType(actor)),
     detail: {
       enqNo: created.enqNo,
       sourceQuotationId: quotation.id,
