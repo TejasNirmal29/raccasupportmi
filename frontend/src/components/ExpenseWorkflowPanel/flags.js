@@ -51,7 +51,6 @@ export function getWorkflowFlags(expense, actor) {
         actor.isSa ||
         (actor.isAccounts &&
           (status === "PENDING_PAYMENT" || status === "PAID"))) &&
-      // Rejected: submitter/SA can still discuss; Paid: same as backend
       (status !== "REJECTED" || isSubmitter || actor.isSa),
     isTerminal: terminal,
   };

@@ -130,7 +130,11 @@ describe("CHART_ROLE_GRANTS matrix (org chart)", () => {
       false,
     );
     assert.equal(
-      CHART_ROLE_GRANTS.BRANCH_HEAD[AppModule.AUDIT]?.canView,
+      CHART_ROLE_GRANTS.BRANCH_HEAD[AppModule.EXPENSES]?.canApprove,
+      true,
+    );
+    assert.equal(
+      CHART_ROLE_GRANTS.BRANCH_HEAD[AppModule.EXPENSES]?.canView,
       true,
     );
     assert.equal(

@@ -64,6 +64,7 @@ import {
   notifyAdmins,
   notifyAssignee,
   notifySubmitter,
+  PENDING_REVIEW_STATUSES,
   recordAssignmentEvent,
   recordStatusHistory,
   resolveAssigneePerson,
@@ -201,12 +202,12 @@ class ExpenseService {
 
     if (isTechnician(actor)) {
       clauses.push({
-        status: ExpenseStatus.PENDING_ASSIGNEE,
+        status: PENDING_REVIEW_STATUSES,
         assigneeTechId: actor.id,
       });
     } else if (isSuperAdmin(actor)) {
       clauses.push({
-        status: ExpenseStatus.PENDING_ASSIGNEE,
+        status: PENDING_REVIEW_STATUSES,
         assigneeUserId: actor.id,
       });
     }

@@ -12,6 +12,15 @@ import AuditService, {
   auditPerformerFields,
 } from "@/utils/audit.service.mts";
 
+/** Statuses shown as “pending assignee / pending review” in the UI. */
+export const PENDING_REVIEW_STATUSES: ExpenseStatus[] = [
+  ExpenseStatus.PENDING,
+  ExpenseStatus.PENDING_BRANCH_HEAD,
+  ExpenseStatus.PENDING_SUPER_ADMIN,
+  ExpenseStatus.PENDING_ASSIGNEE,
+  ExpenseStatus.RESUBMITTED,
+];
+
 export function normalizeExpenseStatus(status: ExpenseStatus): ExpenseStatus {
   if (status === ExpenseStatus.PENDING) return ExpenseStatus.PENDING_ASSIGNEE;
   if (status === ExpenseStatus.PENDING_BRANCH_HEAD) {

@@ -9,7 +9,7 @@
 //   "Other"       → shows text field, sends approvalTakenFromName + type=OTHER
 //   No admins     → auto-selects OTHER, dropdown shows only "Other / Manual Entry"
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo } from "react";
 import {
   Button,
   Card,
@@ -34,9 +34,9 @@ import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 import {
   useGetApprovalAdminOptionsQuery,
-  useLazySearchExpenseAssigneesQuery,
 } from "@redux/api/expenseApi";
 import BranchCreateBanner from "@components/BranchCreateBanner";
+import AssigneeSelect from "@components/ExpenseWorkflowPanel/AssigneeSelect";
 import {
   decodeAssigneeValue,
   encodeAssigneeValue,
@@ -214,9 +214,6 @@ export default function ExpenseForm({
 
   const { data: approvalAdminData, isLoading: loadingAdmins } =
     useGetApprovalAdminOptionsQuery();
-  const [searchAssignees, { data: assigneeSearchData, isFetching: searchingAssignees }] =
-    useLazySearchExpenseAssigneesQuery();
-  const [assigneeOptions, setAssigneeOptions] = useState([]);
 
   const approvalAdmins = useMemo(
     () => getOptionsPayload(approvalAdminData),
@@ -249,53 +246,7 @@ export default function ExpenseForm({
   useEffect(() => {
     if (!initialExpense) return;
     form.setFieldsValue(expenseToFormValues(initialExpense));
-
-    const currentValue = expenseToFormValues(initialExpense).assigneeSelection;
-    const currentLabel =
-      initialExpense.assigneeUser?.name ||
-      initialExpense.assigneeTech?.fullName;
-    if (currentValue && currentLabel) {
-      setAssigneeOptions([{ value: currentValue, label: currentLabel }]);
-    }
   }, [initialExpense, form]);
-
-  useEffect(() => {
-    searchAssignees({ limit: 20 })
-      .unwrap()
-      .then((res) => {
-        const rows = getOptionsPayload(res);
-        setAssigneeOptions((prev) => {
-          const mapped = rows.map((row) => ({
-            value: encodeAssigneeValue(row.type, row.id),
-            label: row.label || row.name,
-          }));
-          const missing = prev.filter(
-            (p) => !mapped.some((m) => m.value === p.value),
-          );
-          return [...missing, ...mapped];
-        });
-      })
-      .catch(() => {});
-  }, [searchAssignees]);
-
-  const handleAssigneeSearch = (q) => {
-    searchAssignees({ q: q || undefined, limit: 20 })
-      .unwrap()
-      .then((res) => {
-        const rows = getOptionsPayload(res);
-        setAssigneeOptions((prev) => {
-          const mapped = rows.map((row) => ({
-            value: encodeAssigneeValue(row.type, row.id),
-            label: row.label || row.name,
-          }));
-          const missing = prev.filter(
-            (p) => !mapped.some((m) => m.value === p.value),
-          );
-          return [...missing, ...mapped];
-        });
-      })
-      .catch(() => {});
-  };
 
   const editStatus = normalizeExpenseStatus(initialExpense?.status);
   const assigneeRequired =
@@ -304,6 +255,15 @@ export default function ExpenseForm({
     !approvalSelection ||
     !hasSystemApprovers ||
     approvalSelection === OTHER_APPROVER_VALUE;
+  const assigneeSeedOptions = useMemo(() => {
+    if (!initialExpense) return [];
+    const values = expenseToFormValues(initialExpense);
+    const label =
+      initialExpense.assigneeUser?.name ||
+      initialExpense.assigneeTech?.fullName;
+    if (!values.assigneeSelection || !label) return [];
+    return [{ value: values.assigneeSelection, label }];
+  }, [initialExpense]);
   const isLogistics = selectedCategory === "LOGISTICS";
   const isOtherCategory = selectedCategory === "OTHER";
   const existingReceipts = initialExpense?.receiptUrl ?? [];
@@ -612,20 +572,9 @@ export default function ExpenseForm({
                     : "Required to submit. Search any Technician or Admin."
                 }
               >
-                <Select
-                  showSearch
-                  filterOption={false}
-                  onSearch={handleAssigneeSearch}
-                  loading={searchingAssignees}
-                  options={assigneeOptions}
+                <AssigneeSelect
                   placeholder="Search name or email…"
-                  notFoundContent={
-                    searchingAssignees
-                      ? "Searching…"
-                      : getOptionsPayload(assigneeSearchData).length === 0
-                        ? "No matches"
-                        : null
-                  }
+                  seedOptions={assigneeSeedOptions}
                 />
               </Form.Item>
             </Card>
@@ -646,6 +595,8 @@ export default function ExpenseForm({
               >
                 <Select
                   allowClear
+                  showSearch
+                  optionFilterProp="label"
                   loading={loadingAdmins}
                   options={approvalOptions}
                   placeholder="Optional offline approver"

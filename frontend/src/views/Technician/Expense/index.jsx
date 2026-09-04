@@ -378,10 +378,10 @@ export default function TechnicianExpenseList() {
           }
         >
           <Input
-            placeholder="Search EXP-…, description, PO…"
+            placeholder="Search EXP-…, description, PO, assignee…"
             prefix={<SearchOutlined />}
             allowClear
-            style={{ width: 280, borderRadius: 8 }}
+            style={{ minWidth: 220, flex: "1 1 240px", maxWidth: 360, borderRadius: 8 }}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -390,6 +390,8 @@ export default function TechnicianExpenseList() {
           />
           <Select
             allowClear
+            showSearch
+            optionFilterProp="label"
             placeholder="Status"
             style={{ width: 200 }}
             value={statusFilter || undefined}
@@ -401,6 +403,8 @@ export default function TechnicianExpenseList() {
           />
           <Select
             allowClear
+            showSearch
+            optionFilterProp="label"
             placeholder="Category"
             style={{ width: 180 }}
             value={categoryFilter || undefined}

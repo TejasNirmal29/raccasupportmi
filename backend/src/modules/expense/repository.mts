@@ -359,6 +359,16 @@ function searchOr(search: string): Prisma.ExpenseReportWhereInput["OR"] {
         mode: "insensitive",
       },
     },
+    {
+      assigneeUser: {
+        is: { name: { contains: search, mode: "insensitive" } },
+      },
+    },
+    {
+      assigneeTech: {
+        is: { fullName: { contains: search, mode: "insensitive" } },
+      },
+    },
   ];
 }
 
@@ -708,6 +718,8 @@ class ExpenseRepository implements IExpenseRepository {
       ? { contains: term, mode: "insensitive" as const }
       : undefined;
 
+    const fetchTake = Math.min(take * 2, 50);
+
     const [admins, techs] = await Promise.all([
       prisma.user.findMany({
         where: {
@@ -730,7 +742,7 @@ class ExpenseRepository implements IExpenseRepository {
           orgRole: { select: { code: true } },
         },
         orderBy: { name: "asc" },
-        take,
+        take: fetchTake,
       }),
       prisma.technician.findMany({
         where: {
@@ -751,7 +763,7 @@ class ExpenseRepository implements IExpenseRepository {
           orgRole: { select: { code: true } },
         },
         orderBy: { fullName: "asc" },
-        take,
+        take: fetchTake,
       }),
     ]);
 
