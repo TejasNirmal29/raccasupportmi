@@ -8,10 +8,14 @@ export interface QuotationLineItemInput {
   hsnSac?: string | null;
   quantity: number;
   unitPrice: number;
+  /** Internal cost — not used in GST totals; carried through for persistence. */
+  purchasePrice?: number | null;
   discountPercent?: number;
   gstRate: number;
   warrantyMonths?: number | null;
   warrantyNotes?: string | null;
+  /** Internal note — not on PDF; carried through for persistence. */
+  internalNote?: string | null;
   productId?: string | null;
 }
 

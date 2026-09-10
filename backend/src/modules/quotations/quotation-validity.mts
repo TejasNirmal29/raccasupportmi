@@ -51,7 +51,7 @@ export function shouldAutoReviveExpired(
 export function pickExpiredReviveStatus(input: {
   lastFromStatusBeforeExpire?: QuotationStatus | null;
   sentAt?: Date | null;
-}): QuotationStatus.DRAFT | QuotationStatus.SENT {
+}): Extract<QuotationStatus, "DRAFT" | "SENT"> {
   const from = input.lastFromStatusBeforeExpire;
   if (from === QuotationStatus.SENT) return QuotationStatus.SENT;
   if (from === QuotationStatus.DRAFT) return QuotationStatus.DRAFT;

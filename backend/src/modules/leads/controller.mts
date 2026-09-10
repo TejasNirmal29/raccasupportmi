@@ -19,20 +19,35 @@ import type {
 import { PUBLIC_PLATFORM_SLUGS, PLATFORM_LABELS, platformFromSlug } from "./platform.mts";
 import { LeadPlatform } from "@prisma/client.ts";
 
+function getParsedParams<T>(req: Request): T {
+  return ((req as AuthRequest).parsedParams ?? req.parsedParams) as T;
+}
+
+function getParsedQuery<T>(req: Request): T {
+  return ((req as AuthRequest).parsedQuery ?? req.parsedQuery) as T;
+}
+
+function getParsedBody<T>(req: Request): T {
+  // validate() writes body onto req.body (no parsedBody)
+  return req.body as T;
+}
+
 class LeadController {
   private id(req: Request): string {
-    return (req.parsedParams as IdParamDtoType).id;
+    return getParsedParams<IdParamDtoType>(req).id;
   }
 
   getPublic = async (req: Request, res: Response) => {
-    const { campaign, platform } = req.parsedParams as PublicLeadParamsDtoType;
+    const { campaign, platform } =
+      getParsedParams<PublicLeadParamsDtoType>(req);
     const data = await leadService.getPublicForm(campaign, platform);
     HttpResponse.ok(res, data, "Lead form available");
   };
 
   submitPublic = async (req: Request, res: Response) => {
-    const { campaign, platform } = req.parsedParams as PublicLeadParamsDtoType;
-    const body = (req.parsedBody ?? req.body) as PublicSubmitLeadDtoType;
+    const { campaign, platform } =
+      getParsedParams<PublicLeadParamsDtoType>(req);
+    const body = getParsedBody<PublicSubmitLeadDtoType>(req);
     const data = await leadService.submitPublic(campaign, platform, body);
     HttpResponse.created(
       res,
@@ -51,7 +66,8 @@ class LeadController {
 
   list = async (req: Request, res: Response) => {
     const data = await leadService.list(
-      (req.parsedQuery ?? {}) as LeadListQueryDtoType,
+      (getParsedQuery<LeadListQueryDtoType>(req) ??
+        {}) as LeadListQueryDtoType,
       (req as AuthRequest).user,
     );
     HttpResponse.ok(res, data, "Leads fetched");
@@ -67,7 +83,7 @@ class LeadController {
 
   create = async (req: Request, res: Response) => {
     const data = await leadService.create(
-      (req.parsedBody ?? req.body) as CreateLeadDtoType,
+      getParsedBody<CreateLeadDtoType>(req),
       (req as AuthRequest).user,
     );
     HttpResponse.created(res, data, "Lead created");
@@ -76,7 +92,7 @@ class LeadController {
   update = async (req: Request, res: Response) => {
     const data = await leadService.update(
       this.id(req),
-      (req.parsedBody ?? req.body) as UpdateLeadDtoType,
+      getParsedBody<UpdateLeadDtoType>(req),
       (req as AuthRequest).user,
     );
     HttpResponse.ok(res, data, "Lead updated");
@@ -85,7 +101,7 @@ class LeadController {
   assign = async (req: Request, res: Response) => {
     const data = await leadService.assign(
       this.id(req),
-      (req.parsedBody ?? req.body) as AssignLeadDtoType,
+      getParsedBody<AssignLeadDtoType>(req),
       (req as AuthRequest).user,
     );
     HttpResponse.ok(res, data, "Lead assigned");
@@ -101,7 +117,8 @@ class LeadController {
 
   listCampaigns = async (req: Request, res: Response) => {
     const data = await leadService.listCampaigns(
-      (req.parsedQuery ?? {}) as CampaignListQueryDtoType,
+      (getParsedQuery<CampaignListQueryDtoType>(req) ??
+        {}) as CampaignListQueryDtoType,
       (req as AuthRequest).user,
     );
     HttpResponse.ok(res, data, "Campaigns fetched");
@@ -109,7 +126,7 @@ class LeadController {
 
   createCampaign = async (req: Request, res: Response) => {
     const data = await leadService.createCampaign(
-      (req.parsedBody ?? req.body) as CreateCampaignDtoType,
+      getParsedBody<CreateCampaignDtoType>(req),
       (req as AuthRequest).user,
     );
     HttpResponse.created(res, data, "Campaign created");
@@ -118,7 +135,7 @@ class LeadController {
   updateCampaign = async (req: Request, res: Response) => {
     const data = await leadService.updateCampaign(
       this.id(req),
-      (req.parsedBody ?? req.body) as UpdateCampaignDtoType,
+      getParsedBody<UpdateCampaignDtoType>(req),
       (req as AuthRequest).user,
     );
     HttpResponse.ok(res, data, "Campaign updated");
