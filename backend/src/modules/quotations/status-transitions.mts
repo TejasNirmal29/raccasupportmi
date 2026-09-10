@@ -6,6 +6,7 @@ export const EDIT_TRANSITIONS: Partial<
 > = {
   [QuotationStatus.DRAFT]: [QuotationStatus.SENT],
   [QuotationStatus.SENT]: [QuotationStatus.DRAFT],
+  [QuotationStatus.EXPIRED]: [QuotationStatus.DRAFT, QuotationStatus.SENT],
 };
 
 /**

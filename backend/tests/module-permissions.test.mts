@@ -171,6 +171,17 @@ describe("CHART_ROLE_GRANTS matrix (org chart)", () => {
     }
   });
 
+  it("SALES admin and TECH_SALES include Leads", () => {
+    assert.equal(CHART_ROLE_GRANTS.SALES[AppModule.LEADS]?.canEdit, true);
+    assert.equal(CHART_ROLE_GRANTS.TECH_SALES[AppModule.LEADS]?.canEdit, true);
+    assert.equal(
+      CHART_ROLE_GRANTS.SITE_SUPERVISOR[AppModule.LEADS]?.canEdit,
+      true,
+    );
+    assert.equal(CHART_ROLE_GRANTS.TECH_FIELD[AppModule.LEADS]?.canView, true);
+    assert.ok(TECH_ALLOWED_MODULES.has(AppModule.LEADS));
+  });
+
   it("TECH opt-in modules are excluded from default technician grants", () => {
     assert.ok(!TECH_DEFAULT_MODULES.has(AppModule.INVENTORY));
     assert.ok(!TECH_DEFAULT_MODULES.has(AppModule.VENDORS));
@@ -178,6 +189,7 @@ describe("CHART_ROLE_GRANTS matrix (org chart)", () => {
     assert.ok(!TECH_DEFAULT_MODULES.has(AppModule.PURCHASE_ORDERS));
     assert.ok(!TECH_DEFAULT_MODULES.has(AppModule.CUSTOMER_POS));
     assert.ok(TECH_DEFAULT_MODULES.has(AppModule.CUSTOMERS));
+    assert.ok(TECH_DEFAULT_MODULES.has(AppModule.LEADS));
   });
 
   it("TECH_LOGISTICS / TECH_SERVICE can hold inventory", () => {

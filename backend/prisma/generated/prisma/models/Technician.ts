@@ -410,6 +410,9 @@ export type TechnicianWhereInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventListRelationFilter
   createdQuotations?: Prisma.QuotationListRelationFilter
   createdPurchaseOrders?: Prisma.PurchaseOrderListRelationFilter
+  createdEnquiries?: Prisma.PurchaseEnquiryListRelationFilter
+  assignedLeads?: Prisma.LeadListRelationFilter
+  createdLeads?: Prisma.LeadListRelationFilter
   technicianBranches?: Prisma.TechnicianBranchListRelationFilter
   leaveRequests?: Prisma.LeaveRequestListRelationFilter
   permissionOverrides?: Prisma.ActorPermissionOverrideListRelationFilter
@@ -462,6 +465,9 @@ export type TechnicianOrderByWithRelationInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventOrderByRelationAggregateInput
   createdQuotations?: Prisma.QuotationOrderByRelationAggregateInput
   createdPurchaseOrders?: Prisma.PurchaseOrderOrderByRelationAggregateInput
+  createdEnquiries?: Prisma.PurchaseEnquiryOrderByRelationAggregateInput
+  assignedLeads?: Prisma.LeadOrderByRelationAggregateInput
+  createdLeads?: Prisma.LeadOrderByRelationAggregateInput
   technicianBranches?: Prisma.TechnicianBranchOrderByRelationAggregateInput
   leaveRequests?: Prisma.LeaveRequestOrderByRelationAggregateInput
   permissionOverrides?: Prisma.ActorPermissionOverrideOrderByRelationAggregateInput
@@ -517,6 +523,9 @@ export type TechnicianWhereUniqueInput = Prisma.AtLeast<{
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventListRelationFilter
   createdQuotations?: Prisma.QuotationListRelationFilter
   createdPurchaseOrders?: Prisma.PurchaseOrderListRelationFilter
+  createdEnquiries?: Prisma.PurchaseEnquiryListRelationFilter
+  assignedLeads?: Prisma.LeadListRelationFilter
+  createdLeads?: Prisma.LeadListRelationFilter
   technicianBranches?: Prisma.TechnicianBranchListRelationFilter
   leaveRequests?: Prisma.LeaveRequestListRelationFilter
   permissionOverrides?: Prisma.ActorPermissionOverrideListRelationFilter
@@ -636,6 +645,9 @@ export type TechnicianCreateInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
@@ -687,6 +699,9 @@ export type TechnicianUncheckedCreateInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
@@ -738,6 +753,9 @@ export type TechnicianUpdateInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
@@ -789,6 +807,9 @@ export type TechnicianUncheckedUpdateInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
@@ -1360,6 +1381,22 @@ export type TechnicianUpdateOneWithoutPermissionOverridesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TechnicianUpdateToOneWithWhereWithoutPermissionOverridesInput, Prisma.TechnicianUpdateWithoutPermissionOverridesInput>, Prisma.TechnicianUncheckedUpdateWithoutPermissionOverridesInput>
 }
 
+export type TechnicianCreateNestedOneWithoutCreatedEnquiriesInput = {
+  create?: Prisma.XOR<Prisma.TechnicianCreateWithoutCreatedEnquiriesInput, Prisma.TechnicianUncheckedCreateWithoutCreatedEnquiriesInput>
+  connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutCreatedEnquiriesInput
+  connect?: Prisma.TechnicianWhereUniqueInput
+}
+
+export type TechnicianUpdateOneWithoutCreatedEnquiriesNestedInput = {
+  create?: Prisma.XOR<Prisma.TechnicianCreateWithoutCreatedEnquiriesInput, Prisma.TechnicianUncheckedCreateWithoutCreatedEnquiriesInput>
+  connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutCreatedEnquiriesInput
+  upsert?: Prisma.TechnicianUpsertWithoutCreatedEnquiriesInput
+  disconnect?: Prisma.TechnicianWhereInput | boolean
+  delete?: Prisma.TechnicianWhereInput | boolean
+  connect?: Prisma.TechnicianWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TechnicianUpdateToOneWithWhereWithoutCreatedEnquiriesInput, Prisma.TechnicianUpdateWithoutCreatedEnquiriesInput>, Prisma.TechnicianUncheckedUpdateWithoutCreatedEnquiriesInput>
+}
+
 export type TechnicianCreateNestedOneWithoutLeaveRequestsInput = {
   create?: Prisma.XOR<Prisma.TechnicianCreateWithoutLeaveRequestsInput, Prisma.TechnicianUncheckedCreateWithoutLeaveRequestsInput>
   connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutLeaveRequestsInput
@@ -1374,6 +1411,38 @@ export type TechnicianUpdateOneWithoutLeaveRequestsNestedInput = {
   delete?: Prisma.TechnicianWhereInput | boolean
   connect?: Prisma.TechnicianWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.TechnicianUpdateToOneWithWhereWithoutLeaveRequestsInput, Prisma.TechnicianUpdateWithoutLeaveRequestsInput>, Prisma.TechnicianUncheckedUpdateWithoutLeaveRequestsInput>
+}
+
+export type TechnicianCreateNestedOneWithoutAssignedLeadsInput = {
+  create?: Prisma.XOR<Prisma.TechnicianCreateWithoutAssignedLeadsInput, Prisma.TechnicianUncheckedCreateWithoutAssignedLeadsInput>
+  connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutAssignedLeadsInput
+  connect?: Prisma.TechnicianWhereUniqueInput
+}
+
+export type TechnicianCreateNestedOneWithoutCreatedLeadsInput = {
+  create?: Prisma.XOR<Prisma.TechnicianCreateWithoutCreatedLeadsInput, Prisma.TechnicianUncheckedCreateWithoutCreatedLeadsInput>
+  connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutCreatedLeadsInput
+  connect?: Prisma.TechnicianWhereUniqueInput
+}
+
+export type TechnicianUpdateOneWithoutAssignedLeadsNestedInput = {
+  create?: Prisma.XOR<Prisma.TechnicianCreateWithoutAssignedLeadsInput, Prisma.TechnicianUncheckedCreateWithoutAssignedLeadsInput>
+  connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutAssignedLeadsInput
+  upsert?: Prisma.TechnicianUpsertWithoutAssignedLeadsInput
+  disconnect?: Prisma.TechnicianWhereInput | boolean
+  delete?: Prisma.TechnicianWhereInput | boolean
+  connect?: Prisma.TechnicianWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TechnicianUpdateToOneWithWhereWithoutAssignedLeadsInput, Prisma.TechnicianUpdateWithoutAssignedLeadsInput>, Prisma.TechnicianUncheckedUpdateWithoutAssignedLeadsInput>
+}
+
+export type TechnicianUpdateOneWithoutCreatedLeadsNestedInput = {
+  create?: Prisma.XOR<Prisma.TechnicianCreateWithoutCreatedLeadsInput, Prisma.TechnicianUncheckedCreateWithoutCreatedLeadsInput>
+  connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutCreatedLeadsInput
+  upsert?: Prisma.TechnicianUpsertWithoutCreatedLeadsInput
+  disconnect?: Prisma.TechnicianWhereInput | boolean
+  delete?: Prisma.TechnicianWhereInput | boolean
+  connect?: Prisma.TechnicianWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TechnicianUpdateToOneWithWhereWithoutCreatedLeadsInput, Prisma.TechnicianUpdateWithoutCreatedLeadsInput>, Prisma.TechnicianUncheckedUpdateWithoutCreatedLeadsInput>
 }
 
 export type TechnicianCreateWithoutHrFormSubmissionsInput = {
@@ -1421,6 +1490,9 @@ export type TechnicianCreateWithoutHrFormSubmissionsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
@@ -1471,6 +1543,9 @@ export type TechnicianUncheckedCreateWithoutHrFormSubmissionsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
@@ -1537,6 +1612,9 @@ export type TechnicianUpdateWithoutHrFormSubmissionsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
@@ -1587,6 +1665,9 @@ export type TechnicianUncheckedUpdateWithoutHrFormSubmissionsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
@@ -1637,6 +1718,9 @@ export type TechnicianCreateWithoutTechnicianBranchesInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByTechInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
   hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
@@ -1687,6 +1771,9 @@ export type TechnicianUncheckedCreateWithoutTechnicianBranchesInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByTechInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
   hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
@@ -1753,6 +1840,9 @@ export type TechnicianUpdateWithoutTechnicianBranchesInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByTechNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
   hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
@@ -1803,6 +1893,9 @@ export type TechnicianUncheckedUpdateWithoutTechnicianBranchesInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByTechNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
   hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
@@ -1852,6 +1945,9 @@ export type TechnicianCreateWithoutClockLogsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
@@ -1902,6 +1998,9 @@ export type TechnicianUncheckedCreateWithoutClockLogsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
@@ -1968,6 +2067,9 @@ export type TechnicianUpdateWithoutClockLogsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
@@ -2018,6 +2120,9 @@ export type TechnicianUncheckedUpdateWithoutClockLogsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
@@ -2068,6 +2173,9 @@ export type TechnicianCreateWithoutCreatedWarrantiesInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
@@ -2118,6 +2226,9 @@ export type TechnicianUncheckedCreateWithoutCreatedWarrantiesInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
@@ -2184,6 +2295,9 @@ export type TechnicianUpdateWithoutCreatedWarrantiesInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
@@ -2234,6 +2348,9 @@ export type TechnicianUncheckedUpdateWithoutCreatedWarrantiesInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
@@ -2284,6 +2401,9 @@ export type TechnicianCreateWithoutAssignedTicketsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
@@ -2334,6 +2454,9 @@ export type TechnicianUncheckedCreateWithoutAssignedTicketsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
@@ -2389,6 +2512,9 @@ export type TechnicianCreateWithoutCreatedTicketsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
@@ -2439,6 +2565,9 @@ export type TechnicianUncheckedCreateWithoutCreatedTicketsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
@@ -2505,6 +2634,9 @@ export type TechnicianUpdateWithoutAssignedTicketsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
@@ -2555,6 +2687,9 @@ export type TechnicianUncheckedUpdateWithoutAssignedTicketsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
@@ -2616,6 +2751,9 @@ export type TechnicianUpdateWithoutCreatedTicketsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
@@ -2666,6 +2804,9 @@ export type TechnicianUncheckedUpdateWithoutCreatedTicketsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
@@ -2716,6 +2857,9 @@ export type TechnicianCreateWithoutTicketAssignmentsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
@@ -2766,6 +2910,9 @@ export type TechnicianUncheckedCreateWithoutTicketAssignmentsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
@@ -2832,6 +2979,9 @@ export type TechnicianUpdateWithoutTicketAssignmentsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
@@ -2882,6 +3032,9 @@ export type TechnicianUncheckedUpdateWithoutTicketAssignmentsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
@@ -2932,6 +3085,9 @@ export type TechnicianCreateWithoutAuditLogsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
@@ -2982,6 +3138,9 @@ export type TechnicianUncheckedCreateWithoutAuditLogsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
@@ -3048,6 +3207,9 @@ export type TechnicianUpdateWithoutAuditLogsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
@@ -3098,6 +3260,9 @@ export type TechnicianUncheckedUpdateWithoutAuditLogsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
@@ -3148,6 +3313,9 @@ export type TechnicianCreateWithoutNotificationsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
@@ -3198,6 +3366,9 @@ export type TechnicianUncheckedCreateWithoutNotificationsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
@@ -3264,6 +3435,9 @@ export type TechnicianUpdateWithoutNotificationsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
@@ -3314,6 +3488,9 @@ export type TechnicianUncheckedUpdateWithoutNotificationsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
@@ -3364,6 +3541,9 @@ export type TechnicianCreateWithoutAssignedExpensesInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
@@ -3414,6 +3594,9 @@ export type TechnicianUncheckedCreateWithoutAssignedExpensesInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
@@ -3469,6 +3652,9 @@ export type TechnicianCreateWithoutSubmittedExpensesInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
@@ -3519,6 +3705,9 @@ export type TechnicianUncheckedCreateWithoutSubmittedExpensesInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
@@ -3585,6 +3774,9 @@ export type TechnicianUpdateWithoutAssignedExpensesInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
@@ -3635,6 +3827,9 @@ export type TechnicianUncheckedUpdateWithoutAssignedExpensesInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
@@ -3696,6 +3891,9 @@ export type TechnicianUpdateWithoutSubmittedExpensesInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
@@ -3746,6 +3944,9 @@ export type TechnicianUncheckedUpdateWithoutSubmittedExpensesInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
@@ -3796,6 +3997,9 @@ export type TechnicianCreateWithoutExpenseAssignmentEventsActorInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
@@ -3846,6 +4050,9 @@ export type TechnicianUncheckedCreateWithoutExpenseAssignmentEventsActorInput = 
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
@@ -3901,6 +4108,9 @@ export type TechnicianCreateWithoutExpenseAssignmentEventsFromInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
@@ -3951,6 +4161,9 @@ export type TechnicianUncheckedCreateWithoutExpenseAssignmentEventsFromInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
@@ -4006,6 +4219,9 @@ export type TechnicianCreateWithoutExpenseAssignmentEventsToInput = {
   expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
@@ -4056,6 +4272,9 @@ export type TechnicianUncheckedCreateWithoutExpenseAssignmentEventsToInput = {
   expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
@@ -4122,6 +4341,9 @@ export type TechnicianUpdateWithoutExpenseAssignmentEventsActorInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
@@ -4172,6 +4394,9 @@ export type TechnicianUncheckedUpdateWithoutExpenseAssignmentEventsActorInput = 
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
@@ -4233,6 +4458,9 @@ export type TechnicianUpdateWithoutExpenseAssignmentEventsFromInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
@@ -4283,6 +4511,9 @@ export type TechnicianUncheckedUpdateWithoutExpenseAssignmentEventsFromInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
@@ -4344,6 +4575,9 @@ export type TechnicianUpdateWithoutExpenseAssignmentEventsToInput = {
   expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
@@ -4394,6 +4628,9 @@ export type TechnicianUncheckedUpdateWithoutExpenseAssignmentEventsToInput = {
   expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
@@ -4444,6 +4681,9 @@ export type TechnicianCreateWithoutExpenseStatusChangesInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
@@ -4494,6 +4734,9 @@ export type TechnicianUncheckedCreateWithoutExpenseStatusChangesInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
@@ -4560,6 +4803,9 @@ export type TechnicianUpdateWithoutExpenseStatusChangesInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
@@ -4610,6 +4856,9 @@ export type TechnicianUncheckedUpdateWithoutExpenseStatusChangesInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
@@ -4660,6 +4909,9 @@ export type TechnicianCreateWithoutExpenseCommentsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
@@ -4710,6 +4962,9 @@ export type TechnicianUncheckedCreateWithoutExpenseCommentsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
@@ -4776,6 +5031,9 @@ export type TechnicianUpdateWithoutExpenseCommentsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
@@ -4826,6 +5084,9 @@ export type TechnicianUncheckedUpdateWithoutExpenseCommentsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
@@ -4876,6 +5137,9 @@ export type TechnicianCreateWithoutExpenseAttachmentsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
@@ -4926,6 +5190,9 @@ export type TechnicianUncheckedCreateWithoutExpenseAttachmentsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
@@ -4992,6 +5259,9 @@ export type TechnicianUpdateWithoutExpenseAttachmentsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
@@ -5042,6 +5312,9 @@ export type TechnicianUncheckedUpdateWithoutExpenseAttachmentsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
@@ -5092,6 +5365,9 @@ export type TechnicianCreateWithoutCreatedQuotationsInput = {
   expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
@@ -5142,6 +5418,9 @@ export type TechnicianUncheckedCreateWithoutCreatedQuotationsInput = {
   expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
@@ -5208,6 +5487,9 @@ export type TechnicianUpdateWithoutCreatedQuotationsInput = {
   expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
@@ -5258,6 +5540,9 @@ export type TechnicianUncheckedUpdateWithoutCreatedQuotationsInput = {
   expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
@@ -5308,6 +5593,9 @@ export type TechnicianCreateWithoutCreatedPurchaseOrdersInput = {
   expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
@@ -5358,6 +5646,9 @@ export type TechnicianUncheckedCreateWithoutCreatedPurchaseOrdersInput = {
   expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
@@ -5424,6 +5715,9 @@ export type TechnicianUpdateWithoutCreatedPurchaseOrdersInput = {
   expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
@@ -5474,6 +5768,9 @@ export type TechnicianUncheckedUpdateWithoutCreatedPurchaseOrdersInput = {
   expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
@@ -5524,6 +5821,9 @@ export type TechnicianCreateWithoutOrgRoleInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
@@ -5574,6 +5874,9 @@ export type TechnicianUncheckedCreateWithoutOrgRoleInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
@@ -5684,6 +5987,9 @@ export type TechnicianCreateWithoutPermissionOverridesInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
   hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
@@ -5734,6 +6040,9 @@ export type TechnicianUncheckedCreateWithoutPermissionOverridesInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
   hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
@@ -5800,6 +6109,9 @@ export type TechnicianUpdateWithoutPermissionOverridesInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
@@ -5850,8 +6162,239 @@ export type TechnicianUncheckedUpdateWithoutPermissionOverridesInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
+}
+
+export type TechnicianCreateWithoutCreatedEnquiriesInput = {
+  id?: string
+  techId: string
+  fullName: string
+  role?: $Enums.Role
+  phone: string
+  email: string
+  city: string
+  panNumber?: string | null
+  address?: string | null
+  passwordHash: string
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  canViewAllBranches?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  joinDate?: Date | string
+  exitDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutTechniciansInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutTechnicianInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTechnicianInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
+  clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
+  notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByTechInput
+  technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
+}
+
+export type TechnicianUncheckedCreateWithoutCreatedEnquiriesInput = {
+  id?: string
+  techId: string
+  fullName: string
+  role?: $Enums.Role
+  phone: string
+  email: string
+  city: string
+  panNumber?: string | null
+  address?: string | null
+  passwordHash: string
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  canViewAllBranches?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  joinDate?: Date | string
+  exitDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
+  orgRoleId?: string | null
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutTechnicianInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTechnicianInput
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
+  clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
+  notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByTechInput
+  technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
+}
+
+export type TechnicianCreateOrConnectWithoutCreatedEnquiriesInput = {
+  where: Prisma.TechnicianWhereUniqueInput
+  create: Prisma.XOR<Prisma.TechnicianCreateWithoutCreatedEnquiriesInput, Prisma.TechnicianUncheckedCreateWithoutCreatedEnquiriesInput>
+}
+
+export type TechnicianUpsertWithoutCreatedEnquiriesInput = {
+  update: Prisma.XOR<Prisma.TechnicianUpdateWithoutCreatedEnquiriesInput, Prisma.TechnicianUncheckedUpdateWithoutCreatedEnquiriesInput>
+  create: Prisma.XOR<Prisma.TechnicianCreateWithoutCreatedEnquiriesInput, Prisma.TechnicianUncheckedCreateWithoutCreatedEnquiriesInput>
+  where?: Prisma.TechnicianWhereInput
+}
+
+export type TechnicianUpdateToOneWithWhereWithoutCreatedEnquiriesInput = {
+  where?: Prisma.TechnicianWhereInput
+  data: Prisma.XOR<Prisma.TechnicianUpdateWithoutCreatedEnquiriesInput, Prisma.TechnicianUncheckedUpdateWithoutCreatedEnquiriesInput>
+}
+
+export type TechnicianUpdateWithoutCreatedEnquiriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  techId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutTechniciansNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutTechnicianNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTechnicianNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
+  clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
+  notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByTechNestedInput
+  technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
+}
+
+export type TechnicianUncheckedUpdateWithoutCreatedEnquiriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  techId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutTechnicianNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTechnicianNestedInput
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
+  notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
   hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
 }
 
@@ -5900,6 +6443,9 @@ export type TechnicianCreateWithoutLeaveRequestsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
   hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
@@ -5950,6 +6496,9 @@ export type TechnicianUncheckedCreateWithoutLeaveRequestsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
   createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByTechInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
   hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
@@ -6016,6 +6565,9 @@ export type TechnicianUpdateWithoutLeaveRequestsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
   hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
@@ -6066,7 +6618,466 @@ export type TechnicianUncheckedUpdateWithoutLeaveRequestsInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
+}
+
+export type TechnicianCreateWithoutAssignedLeadsInput = {
+  id?: string
+  techId: string
+  fullName: string
+  role?: $Enums.Role
+  phone: string
+  email: string
+  city: string
+  panNumber?: string | null
+  address?: string | null
+  passwordHash: string
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  canViewAllBranches?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  joinDate?: Date | string
+  exitDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutTechniciansInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutTechnicianInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTechnicianInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
+  clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
+  notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByTechInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByTechInput
+  technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
+}
+
+export type TechnicianUncheckedCreateWithoutAssignedLeadsInput = {
+  id?: string
+  techId: string
+  fullName: string
+  role?: $Enums.Role
+  phone: string
+  email: string
+  city: string
+  panNumber?: string | null
+  address?: string | null
+  passwordHash: string
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  canViewAllBranches?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  joinDate?: Date | string
+  exitDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
+  orgRoleId?: string | null
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutTechnicianInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTechnicianInput
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
+  clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
+  notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByTechInput
+  technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
+}
+
+export type TechnicianCreateOrConnectWithoutAssignedLeadsInput = {
+  where: Prisma.TechnicianWhereUniqueInput
+  create: Prisma.XOR<Prisma.TechnicianCreateWithoutAssignedLeadsInput, Prisma.TechnicianUncheckedCreateWithoutAssignedLeadsInput>
+}
+
+export type TechnicianCreateWithoutCreatedLeadsInput = {
+  id?: string
+  techId: string
+  fullName: string
+  role?: $Enums.Role
+  phone: string
+  email: string
+  city: string
+  panNumber?: string | null
+  address?: string | null
+  passwordHash: string
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  canViewAllBranches?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  joinDate?: Date | string
+  exitDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutTechniciansInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutTechnicianInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTechnicianInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
+  clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
+  notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeTechInput
+  technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
+}
+
+export type TechnicianUncheckedCreateWithoutCreatedLeadsInput = {
+  id?: string
+  techId: string
+  fullName: string
+  role?: $Enums.Role
+  phone: string
+  email: string
+  city: string
+  panNumber?: string | null
+  address?: string | null
+  passwordHash: string
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  canViewAllBranches?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  joinDate?: Date | string
+  exitDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
+  orgRoleId?: string | null
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutTechnicianInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTechnicianInput
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
+  clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
+  notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeTechInput
+  technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
+}
+
+export type TechnicianCreateOrConnectWithoutCreatedLeadsInput = {
+  where: Prisma.TechnicianWhereUniqueInput
+  create: Prisma.XOR<Prisma.TechnicianCreateWithoutCreatedLeadsInput, Prisma.TechnicianUncheckedCreateWithoutCreatedLeadsInput>
+}
+
+export type TechnicianUpsertWithoutAssignedLeadsInput = {
+  update: Prisma.XOR<Prisma.TechnicianUpdateWithoutAssignedLeadsInput, Prisma.TechnicianUncheckedUpdateWithoutAssignedLeadsInput>
+  create: Prisma.XOR<Prisma.TechnicianCreateWithoutAssignedLeadsInput, Prisma.TechnicianUncheckedCreateWithoutAssignedLeadsInput>
+  where?: Prisma.TechnicianWhereInput
+}
+
+export type TechnicianUpdateToOneWithWhereWithoutAssignedLeadsInput = {
+  where?: Prisma.TechnicianWhereInput
+  data: Prisma.XOR<Prisma.TechnicianUpdateWithoutAssignedLeadsInput, Prisma.TechnicianUncheckedUpdateWithoutAssignedLeadsInput>
+}
+
+export type TechnicianUpdateWithoutAssignedLeadsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  techId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutTechniciansNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutTechnicianNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTechnicianNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
+  clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
+  notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByTechNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByTechNestedInput
+  technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
+}
+
+export type TechnicianUncheckedUpdateWithoutAssignedLeadsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  techId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutTechnicianNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTechnicianNestedInput
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
+  notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
+}
+
+export type TechnicianUpsertWithoutCreatedLeadsInput = {
+  update: Prisma.XOR<Prisma.TechnicianUpdateWithoutCreatedLeadsInput, Prisma.TechnicianUncheckedUpdateWithoutCreatedLeadsInput>
+  create: Prisma.XOR<Prisma.TechnicianCreateWithoutCreatedLeadsInput, Prisma.TechnicianUncheckedCreateWithoutCreatedLeadsInput>
+  where?: Prisma.TechnicianWhereInput
+}
+
+export type TechnicianUpdateToOneWithWhereWithoutCreatedLeadsInput = {
+  where?: Prisma.TechnicianWhereInput
+  data: Prisma.XOR<Prisma.TechnicianUpdateWithoutCreatedLeadsInput, Prisma.TechnicianUncheckedUpdateWithoutCreatedLeadsInput>
+}
+
+export type TechnicianUpdateWithoutCreatedLeadsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  techId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutTechniciansNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutTechnicianNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTechnicianNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
+  clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
+  notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeTechNestedInput
+  technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
+}
+
+export type TechnicianUncheckedUpdateWithoutCreatedLeadsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  techId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutTechnicianNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTechnicianNestedInput
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
+  notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
   hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
 }
@@ -6144,6 +7155,9 @@ export type TechnicianUpdateWithoutOrgRoleInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
@@ -6194,6 +7208,9 @@ export type TechnicianUncheckedUpdateWithoutOrgRoleInput = {
   expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
   createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByTechNestedInput
   technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
@@ -6252,6 +7269,9 @@ export type TechnicianCountOutputType = {
   expenseAssignmentEventsTo: number
   createdQuotations: number
   createdPurchaseOrders: number
+  createdEnquiries: number
+  assignedLeads: number
+  createdLeads: number
   technicianBranches: number
   leaveRequests: number
   permissionOverrides: number
@@ -6276,6 +7296,9 @@ export type TechnicianCountOutputTypeSelect<ExtArgs extends runtime.Types.Extens
   expenseAssignmentEventsTo?: boolean | TechnicianCountOutputTypeCountExpenseAssignmentEventsToArgs
   createdQuotations?: boolean | TechnicianCountOutputTypeCountCreatedQuotationsArgs
   createdPurchaseOrders?: boolean | TechnicianCountOutputTypeCountCreatedPurchaseOrdersArgs
+  createdEnquiries?: boolean | TechnicianCountOutputTypeCountCreatedEnquiriesArgs
+  assignedLeads?: boolean | TechnicianCountOutputTypeCountAssignedLeadsArgs
+  createdLeads?: boolean | TechnicianCountOutputTypeCountCreatedLeadsArgs
   technicianBranches?: boolean | TechnicianCountOutputTypeCountTechnicianBranchesArgs
   leaveRequests?: boolean | TechnicianCountOutputTypeCountLeaveRequestsArgs
   permissionOverrides?: boolean | TechnicianCountOutputTypeCountPermissionOverridesArgs
@@ -6414,6 +7437,27 @@ export type TechnicianCountOutputTypeCountCreatedPurchaseOrdersArgs<ExtArgs exte
 /**
  * TechnicianCountOutputType without action
  */
+export type TechnicianCountOutputTypeCountCreatedEnquiriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PurchaseEnquiryWhereInput
+}
+
+/**
+ * TechnicianCountOutputType without action
+ */
+export type TechnicianCountOutputTypeCountAssignedLeadsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LeadWhereInput
+}
+
+/**
+ * TechnicianCountOutputType without action
+ */
+export type TechnicianCountOutputTypeCountCreatedLeadsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LeadWhereInput
+}
+
+/**
+ * TechnicianCountOutputType without action
+ */
 export type TechnicianCountOutputTypeCountTechnicianBranchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.TechnicianBranchWhereInput
 }
@@ -6486,6 +7530,9 @@ export type TechnicianSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   expenseAssignmentEventsTo?: boolean | Prisma.Technician$expenseAssignmentEventsToArgs<ExtArgs>
   createdQuotations?: boolean | Prisma.Technician$createdQuotationsArgs<ExtArgs>
   createdPurchaseOrders?: boolean | Prisma.Technician$createdPurchaseOrdersArgs<ExtArgs>
+  createdEnquiries?: boolean | Prisma.Technician$createdEnquiriesArgs<ExtArgs>
+  assignedLeads?: boolean | Prisma.Technician$assignedLeadsArgs<ExtArgs>
+  createdLeads?: boolean | Prisma.Technician$createdLeadsArgs<ExtArgs>
   technicianBranches?: boolean | Prisma.Technician$technicianBranchesArgs<ExtArgs>
   leaveRequests?: boolean | Prisma.Technician$leaveRequestsArgs<ExtArgs>
   permissionOverrides?: boolean | Prisma.Technician$permissionOverridesArgs<ExtArgs>
@@ -6605,6 +7652,9 @@ export type TechnicianInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   expenseAssignmentEventsTo?: boolean | Prisma.Technician$expenseAssignmentEventsToArgs<ExtArgs>
   createdQuotations?: boolean | Prisma.Technician$createdQuotationsArgs<ExtArgs>
   createdPurchaseOrders?: boolean | Prisma.Technician$createdPurchaseOrdersArgs<ExtArgs>
+  createdEnquiries?: boolean | Prisma.Technician$createdEnquiriesArgs<ExtArgs>
+  assignedLeads?: boolean | Prisma.Technician$assignedLeadsArgs<ExtArgs>
+  createdLeads?: boolean | Prisma.Technician$createdLeadsArgs<ExtArgs>
   technicianBranches?: boolean | Prisma.Technician$technicianBranchesArgs<ExtArgs>
   leaveRequests?: boolean | Prisma.Technician$leaveRequestsArgs<ExtArgs>
   permissionOverrides?: boolean | Prisma.Technician$permissionOverridesArgs<ExtArgs>
@@ -6639,6 +7689,9 @@ export type $TechnicianPayload<ExtArgs extends runtime.Types.Extensions.Internal
     expenseAssignmentEventsTo: Prisma.$ExpenseAssignmentEventPayload<ExtArgs>[]
     createdQuotations: Prisma.$QuotationPayload<ExtArgs>[]
     createdPurchaseOrders: Prisma.$PurchaseOrderPayload<ExtArgs>[]
+    createdEnquiries: Prisma.$PurchaseEnquiryPayload<ExtArgs>[]
+    assignedLeads: Prisma.$LeadPayload<ExtArgs>[]
+    createdLeads: Prisma.$LeadPayload<ExtArgs>[]
     technicianBranches: Prisma.$TechnicianBranchPayload<ExtArgs>[]
     leaveRequests: Prisma.$LeaveRequestPayload<ExtArgs>[]
     permissionOverrides: Prisma.$ActorPermissionOverridePayload<ExtArgs>[]
@@ -7087,6 +8140,9 @@ export interface Prisma__TechnicianClient<T, Null = never, ExtArgs extends runti
   expenseAssignmentEventsTo<T extends Prisma.Technician$expenseAssignmentEventsToArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$expenseAssignmentEventsToArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseAssignmentEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdQuotations<T extends Prisma.Technician$createdQuotationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$createdQuotationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuotationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdPurchaseOrders<T extends Prisma.Technician$createdPurchaseOrdersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$createdPurchaseOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdEnquiries<T extends Prisma.Technician$createdEnquiriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$createdEnquiriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseEnquiryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assignedLeads<T extends Prisma.Technician$assignedLeadsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$assignedLeadsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeadPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdLeads<T extends Prisma.Technician$createdLeadsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$createdLeadsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeadPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   technicianBranches<T extends Prisma.Technician$technicianBranchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$technicianBranchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TechnicianBranchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   leaveRequests<T extends Prisma.Technician$leaveRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$leaveRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   permissionOverrides<T extends Prisma.Technician$permissionOverridesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$permissionOverridesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActorPermissionOverridePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -7972,6 +9028,78 @@ export type Technician$createdPurchaseOrdersArgs<ExtArgs extends runtime.Types.E
   take?: number
   skip?: number
   distinct?: Prisma.PurchaseOrderScalarFieldEnum | Prisma.PurchaseOrderScalarFieldEnum[]
+}
+
+/**
+ * Technician.createdEnquiries
+ */
+export type Technician$createdEnquiriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PurchaseEnquiry
+   */
+  select?: Prisma.PurchaseEnquirySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PurchaseEnquiry
+   */
+  omit?: Prisma.PurchaseEnquiryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PurchaseEnquiryInclude<ExtArgs> | null
+  where?: Prisma.PurchaseEnquiryWhereInput
+  orderBy?: Prisma.PurchaseEnquiryOrderByWithRelationInput | Prisma.PurchaseEnquiryOrderByWithRelationInput[]
+  cursor?: Prisma.PurchaseEnquiryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PurchaseEnquiryScalarFieldEnum | Prisma.PurchaseEnquiryScalarFieldEnum[]
+}
+
+/**
+ * Technician.assignedLeads
+ */
+export type Technician$assignedLeadsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Lead
+   */
+  select?: Prisma.LeadSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Lead
+   */
+  omit?: Prisma.LeadOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LeadInclude<ExtArgs> | null
+  where?: Prisma.LeadWhereInput
+  orderBy?: Prisma.LeadOrderByWithRelationInput | Prisma.LeadOrderByWithRelationInput[]
+  cursor?: Prisma.LeadWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LeadScalarFieldEnum | Prisma.LeadScalarFieldEnum[]
+}
+
+/**
+ * Technician.createdLeads
+ */
+export type Technician$createdLeadsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Lead
+   */
+  select?: Prisma.LeadSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Lead
+   */
+  omit?: Prisma.LeadOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LeadInclude<ExtArgs> | null
+  where?: Prisma.LeadWhereInput
+  orderBy?: Prisma.LeadOrderByWithRelationInput | Prisma.LeadOrderByWithRelationInput[]
+  cursor?: Prisma.LeadWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LeadScalarFieldEnum | Prisma.LeadScalarFieldEnum[]
 }
 
 /**

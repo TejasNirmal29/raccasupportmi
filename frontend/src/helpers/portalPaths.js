@@ -17,6 +17,10 @@ export function customerBasePath(pathname = "") {
   return portalModulePath(pathname, "customers");
 }
 
+export function leadsBasePath(pathname = "") {
+  return portalModulePath(pathname, "leads");
+}
+
 export function vendorBasePath(pathname = "") {
   return portalModulePath(pathname, "vendors");
 }

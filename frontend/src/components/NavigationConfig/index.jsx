@@ -25,6 +25,7 @@ import {
   UserOutlined,
   LockOutlined,
   FileDoneOutlined,
+  ContactsOutlined,
 } from "@ant-design/icons";
 import { MODULE } from "@hooks/useModulePermission";
 
@@ -35,8 +36,10 @@ export const NAV_GROUP = {
 
 const COMMON_PATH_PREFIXES = [
   "/super-admin/customers",
+  "/super-admin/leads",
   "/super-admin/vendors",
   "/technician/customers",
+  "/technician/leads",
   "/technician/vendors",
   "/super-admin/products",
   "/technician/products",
@@ -145,6 +148,17 @@ const SA = {
     moduleAction: "view",
     group: NAV_GROUP.COMMON,
     keywords: ["client", "sales"],
+  },
+  leads: {
+    key: "leads",
+    label: "Leads",
+    icon: <ContactsOutlined />,
+    path: "/super-admin/leads",
+    color: "#0284c7",
+    module: MODULE.LEADS,
+    moduleAction: "view",
+    group: NAV_GROUP.COMMON,
+    keywords: ["crm", "campaign", "instagram", "facebook", "inbound"],
   },
   vendors: {
     key: "vendors",
@@ -402,6 +416,7 @@ export const SUPER_ADMIN_HOME_CATEGORIES = [
     label: "Sales & Procurement",
     items: [
       SA.customers,
+      SA.leads,
       SA.vendors,
       SA.products,
       SA.quotations,
@@ -461,6 +476,7 @@ export const NAV_CONFIG = {
       SA.inventory,
       SA.warranty,
       SA.customers,
+      SA.leads,
       SA.vendors,
       SA.expenses,
       SA.leave,
@@ -516,6 +532,16 @@ export const NAV_CONFIG = {
           { module: MODULE.CUSTOMERS, action: "view" },
           { module: MODULE.CUSTOMERS, action: "create" },
         ],
+        group: NAV_GROUP.COMMON,
+      },
+      {
+        key: "leads",
+        label: "Leads",
+        icon: <ContactsOutlined />,
+        path: "/technician/leads",
+        color: "#0284c7",
+        module: MODULE.LEADS,
+        moduleAction: "view",
         group: NAV_GROUP.COMMON,
       },
       {

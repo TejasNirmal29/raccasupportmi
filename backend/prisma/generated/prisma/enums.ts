@@ -316,10 +316,37 @@ export const AppModule = {
   PERFORMANCE: 'PERFORMANCE',
   AUDIT: 'AUDIT',
   SETTINGS: 'SETTINGS',
-  REMINDERS: 'REMINDERS'
+  REMINDERS: 'REMINDERS',
+  LEADS: 'LEADS'
 } as const
 
 export type AppModule = (typeof AppModule)[keyof typeof AppModule]
+
+
+export const LeadPlatform = {
+  INSTAGRAM: 'INSTAGRAM',
+  FACEBOOK: 'FACEBOOK',
+  LINKEDIN: 'LINKEDIN',
+  WHATSAPP: 'WHATSAPP',
+  GOOGLE_MAPS: 'GOOGLE_MAPS',
+  GOOGLE_ADS: 'GOOGLE_ADS',
+  TWITTER: 'TWITTER',
+  THREADS: 'THREADS',
+  MANUAL: 'MANUAL'
+} as const
+
+export type LeadPlatform = (typeof LeadPlatform)[keyof typeof LeadPlatform]
+
+
+export const LeadStatus = {
+  NEW: 'NEW',
+  CONTACTED: 'CONTACTED',
+  QUALIFIED: 'QUALIFIED',
+  CONVERTED: 'CONVERTED',
+  LOST: 'LOST'
+} as const
+
+export type LeadStatus = (typeof LeadStatus)[keyof typeof LeadStatus]
 
 
 export const PurchaseEnquiryStatus = {

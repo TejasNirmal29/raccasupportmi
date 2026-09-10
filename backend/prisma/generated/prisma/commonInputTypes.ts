@@ -1078,6 +1078,40 @@ export type EnumLeaveStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumLeaveStatusFilter<$PrismaModel>
 }
 
+export type EnumLeadPlatformFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeadPlatform | Prisma.EnumLeadPlatformFieldRefInput<$PrismaModel>
+  in?: $Enums.LeadPlatform[] | Prisma.ListEnumLeadPlatformFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeadPlatform[] | Prisma.ListEnumLeadPlatformFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeadPlatformFilter<$PrismaModel> | $Enums.LeadPlatform
+}
+
+export type EnumLeadStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeadStatus | Prisma.EnumLeadStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LeadStatus[] | Prisma.ListEnumLeadStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeadStatus[] | Prisma.ListEnumLeadStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeadStatusFilter<$PrismaModel> | $Enums.LeadStatus
+}
+
+export type EnumLeadPlatformWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeadPlatform | Prisma.EnumLeadPlatformFieldRefInput<$PrismaModel>
+  in?: $Enums.LeadPlatform[] | Prisma.ListEnumLeadPlatformFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeadPlatform[] | Prisma.ListEnumLeadPlatformFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeadPlatformWithAggregatesFilter<$PrismaModel> | $Enums.LeadPlatform
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLeadPlatformFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLeadPlatformFilter<$PrismaModel>
+}
+
+export type EnumLeadStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeadStatus | Prisma.EnumLeadStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LeadStatus[] | Prisma.ListEnumLeadStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeadStatus[] | Prisma.ListEnumLeadStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeadStatusWithAggregatesFilter<$PrismaModel> | $Enums.LeadStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLeadStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLeadStatusFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -2115,6 +2149,40 @@ export type NestedEnumLeaveStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumLeaveStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumLeaveStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumLeadPlatformFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeadPlatform | Prisma.EnumLeadPlatformFieldRefInput<$PrismaModel>
+  in?: $Enums.LeadPlatform[] | Prisma.ListEnumLeadPlatformFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeadPlatform[] | Prisma.ListEnumLeadPlatformFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeadPlatformFilter<$PrismaModel> | $Enums.LeadPlatform
+}
+
+export type NestedEnumLeadStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeadStatus | Prisma.EnumLeadStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LeadStatus[] | Prisma.ListEnumLeadStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeadStatus[] | Prisma.ListEnumLeadStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeadStatusFilter<$PrismaModel> | $Enums.LeadStatus
+}
+
+export type NestedEnumLeadPlatformWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeadPlatform | Prisma.EnumLeadPlatformFieldRefInput<$PrismaModel>
+  in?: $Enums.LeadPlatform[] | Prisma.ListEnumLeadPlatformFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeadPlatform[] | Prisma.ListEnumLeadPlatformFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeadPlatformWithAggregatesFilter<$PrismaModel> | $Enums.LeadPlatform
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLeadPlatformFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLeadPlatformFilter<$PrismaModel>
+}
+
+export type NestedEnumLeadStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeadStatus | Prisma.EnumLeadStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LeadStatus[] | Prisma.ListEnumLeadStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeadStatus[] | Prisma.ListEnumLeadStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeadStatusWithAggregatesFilter<$PrismaModel> | $Enums.LeadStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLeadStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLeadStatusFilter<$PrismaModel>
 }
 
 

@@ -63,6 +63,8 @@ export const baseApi = createApi({
     "Technicians",
     "Tickets",
     "HrForms",
+    "Leads",
+    "LeadCampaigns",
     "Attendance",
     "Overview",
     "TechReport",

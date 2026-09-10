@@ -104,7 +104,9 @@ export const ModelName = {
   DeliveryChallanLineItem: 'DeliveryChallanLineItem',
   DeliveryChallanLineSerial: 'DeliveryChallanLineSerial',
   DeliveryChallanSettings: 'DeliveryChallanSettings',
-  LeaveRequest: 'LeaveRequest'
+  LeaveRequest: 'LeaveRequest',
+  LeadCampaign: 'LeadCampaign',
+  Lead: 'Lead'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -728,6 +730,7 @@ export const QuotationLineItemScalarFieldEnum = {
   hsnSac: 'hsnSac',
   quantity: 'quantity',
   unitPrice: 'unitPrice',
+  purchasePrice: 'purchasePrice',
   discountPercent: 'discountPercent',
   taxableAmount: 'taxableAmount',
   gstRate: 'gstRate',
@@ -737,6 +740,7 @@ export const QuotationLineItemScalarFieldEnum = {
   lineTotal: 'lineTotal',
   warrantyMonths: 'warrantyMonths',
   warrantyNotes: 'warrantyNotes',
+  internalNote: 'internalNote',
   productId: 'productId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -1096,6 +1100,7 @@ export const PurchaseEnquiryScalarFieldEnum = {
   convertedPurchaseOrderId: 'convertedPurchaseOrderId',
   sourceQuotationId: 'sourceQuotationId',
   createdByUserId: 'createdByUserId',
+  createdByTechId: 'createdByTechId',
   isDeleted: 'isDeleted',
   deletedAt: 'deletedAt',
   createdAt: 'createdAt',
@@ -1241,6 +1246,51 @@ export const LeaveRequestScalarFieldEnum = {
 } as const
 
 export type LeaveRequestScalarFieldEnum = (typeof LeaveRequestScalarFieldEnum)[keyof typeof LeaveRequestScalarFieldEnum]
+
+
+export const LeadCampaignScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  name: 'name',
+  isActive: 'isActive',
+  branchId: 'branchId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LeadCampaignScalarFieldEnum = (typeof LeadCampaignScalarFieldEnum)[keyof typeof LeadCampaignScalarFieldEnum]
+
+
+export const LeadScalarFieldEnum = {
+  id: 'id',
+  companyName: 'companyName',
+  contactName: 'contactName',
+  email: 'email',
+  phone: 'phone',
+  city: 'city',
+  address: 'address',
+  notes: 'notes',
+  platform: 'platform',
+  campaignId: 'campaignId',
+  utmSource: 'utmSource',
+  utmMedium: 'utmMedium',
+  utmCampaign: 'utmCampaign',
+  utmContent: 'utmContent',
+  utmTerm: 'utmTerm',
+  status: 'status',
+  branchId: 'branchId',
+  assigneeUserId: 'assigneeUserId',
+  assigneeTechId: 'assigneeTechId',
+  createdByUserId: 'createdByUserId',
+  createdByTechId: 'createdByTechId',
+  convertedCustomerId: 'convertedCustomerId',
+  isDeleted: 'isDeleted',
+  deletedAt: 'deletedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LeadScalarFieldEnum = (typeof LeadScalarFieldEnum)[keyof typeof LeadScalarFieldEnum]
 
 
 export const SortOrder = {

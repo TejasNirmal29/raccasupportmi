@@ -27,7 +27,8 @@ export function BranchProvider({ children }) {
   const { token, user } = useSelector((state) => state.auth ?? {});
   const { pathname } = useLocation();
   const isAuthenticated = Boolean(token && user);
-  const isPublicForm = pathname.startsWith("/forms/");
+  const isPublicForm =
+    pathname.startsWith("/forms/") || pathname.startsWith("/l/");
 
   const { data: response, isLoading, isFetching, refetch } =
     useGetMyBranchesQuery(undefined, {

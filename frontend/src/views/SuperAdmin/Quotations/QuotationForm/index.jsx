@@ -65,7 +65,14 @@ import QuotationAddressSection, {
   applyCustomerBillingToForm,
 } from "./QuotationAddressSection";
 import FormSection from "./FormSection";
-import LineItemRow, { EMPTY_LINE_ITEM } from "./LineItemRow";
+import LineItemRow, {
+  createEmptyLineItem,
+} from "./LineItemRow";
+import {
+  lineSkuHsnBlank,
+  productSelectLabel,
+  reorderLineItems,
+} from "@views/SuperAdmin/Inventory/productUtils";
 import QuotationDetailsSection from "./QuotationDetailsSection";
 import QuotationTermsSection from "./QuotationTermsSection";
 import QuotationFromSection from "./QuotationFromSection";
@@ -73,7 +80,6 @@ import QuotationEditHeader from "./QuotationEditHeader";
 import PricingSummary from "./PricingSummary";
 import ReviewStep from "./ReviewStep";
 import { FormActionBar } from "./formUi";
-import { lineSkuHsnBlank } from "@views/SuperAdmin/Inventory/productUtils";
 import {
   cloneSnapshot,
   quoteLineLabel,
@@ -148,11 +154,17 @@ function mapLineItemsPayload(values, { gstEnabled = true, showDiscount = false, 
         hsnSac: code,
         quantity: item.quantity,
         unitPrice: item.unitPrice,
+        purchasePrice: (() => {
+          if (item.purchasePrice == null || item.purchasePrice === "") return null;
+          const n = Number(item.purchasePrice);
+          return Number.isFinite(n) ? n : null;
+        })(),
         discountPercent: showDiscount ? item.discountPercent ?? 0 : 0,
         gstRate: gstEnabled ? Number(item.gstRate) || 0 : 0,
         warrantyMonths:
           item.warrantyMonths != null ? Number(item.warrantyMonths) : null,
         warrantyNotes: null,
+        internalNote: item.internalNote?.trim() || null,
       };
     });
 }
@@ -292,9 +304,23 @@ export default function QuotationForm() {
         : 0;
 
   const [selectedCustomer, setSelectedCustomer] = useState(null);
+  /**
+   * Remount Form.List after hydrate + every reorder.
+   * Ant Design Form.List move() leaves ProductSearchSelect labels stuck; rewriting
+   * lineItems + remounting is the reliable fix (create and edit).
+   */
+  const [lineListEpoch, setLineListEpoch] = useState(0);
+  /** Re-applies lines after remount so Form.List unmount cannot drop values. */
+  const pendingLineItemsRef = useRef(null);
   const [createQuotation, { isLoading: creating }] = useCreateQuotationMutation();
   const [updateQuotation, { isLoading: updating }] = useUpdateQuotationMutation();
   const saving = creating || updating;
+
+  useEffect(() => {
+    if (!pendingLineItemsRef.current) return;
+    form.setFieldsValue({ lineItems: pendingLineItemsRef.current });
+    pendingLineItemsRef.current = null;
+  }, [lineListEpoch, form]);
 
   const isInterState = useMemo(
     () =>
@@ -333,25 +359,44 @@ export default function QuotationForm() {
     const mappedLines =
       quotation.lineItems?.length > 0
         ? quotation.lineItems.map((item) => {
+            const productLabel = item.product
+              ? productSelectLabel(item.product)
+              : item.productId
+                ? item.description?.trim()?.split(/\n/)[0]?.trim() ||
+                  "Product"
+                : null;
             return {
               lineType: "PRODUCT",
               productId: item.productId ?? null,
-              productSeed: item.product ?? null,
+              productLabel,
               description: item.description ?? "",
               sku: item.sku ?? "",
               uom: item.uom ?? defaultUom,
               hsnSac: lineSkuHsnBlank(item),
               quantity: Number(item.quantity),
               unitPrice: Number(item.unitPrice),
+              purchasePrice: (() => {
+                if (item.purchasePrice == null || item.purchasePrice === "") {
+                  return null;
+                }
+                const n = Number(item.purchasePrice);
+                return Number.isFinite(n) ? n : null;
+              })(),
               discountPercent: Number(item.discountPercent),
               gstRate: Number(item.gstRate),
               warrantyMonths:
                 item.warrantyMonths != null
                   ? Number(item.warrantyMonths)
                   : null,
+              internalNote: item.internalNote ?? "",
             };
           })
-        : [{ ...EMPTY_LINE_ITEM, uom: defaultUom, gstRate: defaultGstRate }];
+        : [
+            createEmptyLineItem({
+              uom: defaultUom,
+              gstRate: defaultGstRate,
+            }),
+          ];
 
     const termsCategory = quotation.termsCategory || "GENERAL";
     const termsText =
@@ -384,6 +429,8 @@ export default function QuotationForm() {
       ...quotationToAddressFormValues(quotation),
       lineItems: mappedLines,
     });
+    pendingLineItemsRef.current = mappedLines;
+    setLineListEpoch((e) => e + 1);
   }, [quotation, form, defaultUom, defaultGstRate, settings]);
 
   useEffect(() => {
@@ -758,6 +805,16 @@ export default function QuotationForm() {
                 message="Approved — still editable until converted to a purchase order."
               />
             )}
+          {isEdit &&
+            !quoteLocked &&
+            quotation?.status === "EXPIRED" && (
+              <Alert
+                type="warning"
+                showIcon
+                style={{ marginBottom: 16 }}
+                message="Expired — still editable. Extend Valid until to today or later and save: status returns to Sent (or Draft) automatically."
+              />
+            )}
 
           {isEdit && <QuotationEditHeader quotation={quotation} />}
 
@@ -815,7 +872,12 @@ export default function QuotationForm() {
               showUom: true,
               showDiscount: false,
               branchId: createBranchId || undefined,
-              lineItems: [{ ...EMPTY_LINE_ITEM, uom: DEFAULT_UOM, gstRate: defaultGstRate }],
+              lineItems: [
+                createEmptyLineItem({
+                  uom: DEFAULT_UOM,
+                  gstRate: defaultGstRate,
+                }),
+              ],
               fromName: "",
               fromTitle: "",
               fromPhone: "",
@@ -838,6 +900,8 @@ export default function QuotationForm() {
                   }
                   currentStatus={quotation?.status || "DRAFT"}
                   statusDisabled={!isEdit}
+                  sentAt={quotation?.sentAt ?? null}
+                  statusHistory={quotation?.statusHistory ?? null}
                 />
               </FormSection>
 
@@ -889,6 +953,7 @@ export default function QuotationForm() {
                       </Form.Item>
                     </Space>
                     <Form.List
+                      key={`quote-lines-${lineListEpoch}`}
                       name="lineItems"
                       rules={[
                         {
@@ -907,7 +972,7 @@ export default function QuotationForm() {
                         },
                       ]}
                     >
-                      {(fields, { add, remove, move }, { errors }) => {
+                      {(fields, { add, remove }, { errors }) => {
                         const undoKey = "quotation-line-undo";
 
                         const removeLineWithUndo = (fieldName) => {
@@ -927,12 +992,24 @@ export default function QuotationForm() {
                         };
 
                         const moveLineWithUndo = (from, to) => {
-                          if (from === to) return;
-                          move(from, to);
+                          const before = cloneSnapshot(
+                            form.getFieldValue("lineItems") ?? [],
+                          );
+                          if (!reorderLineItems(form, from, to)) return;
+                          // Remount list from the post-reorder snapshot (do not use
+                          // Form.List move() — product search labels desync).
+                          pendingLineItemsRef.current = cloneSnapshot(
+                            form.getFieldValue("lineItems") ?? [],
+                          );
+                          setLineListEpoch((e) => e + 1);
                           showUndo({
                             key: undoKey,
                             content: `Moved line ${from + 1} → ${to + 1}`,
-                            onUndo: () => move(to, from),
+                            onUndo: () => {
+                              pendingLineItemsRef.current = before;
+                              form.setFieldsValue({ lineItems: before });
+                              setLineListEpoch((e) => e + 1);
+                            },
                           });
                         };
 
@@ -940,10 +1017,9 @@ export default function QuotationForm() {
                         <>
                           {fields.map(({ key, name, ...restField }, index) => (
                             <LineItemRow
-                              key={key}
+                              key={`${lineListEpoch}-${key}`}
                               name={name}
                               restField={restField}
-                              showLabels={index === 0}
                               serialNo={index + 1}
                               canRemove={fields.length > 1}
                               canMoveUp={index > 0}
@@ -974,12 +1050,13 @@ export default function QuotationForm() {
                                 type="dashed"
                                 size="large"
                                 onClick={() =>
-                                  add({
-                                    ...EMPTY_LINE_ITEM,
-                                    uom: defaultUom,
-                                    gstRate: defaultGstRate,
-                                    warrantyMonths: defaultWarrantyMonths,
-                                  })
+                                  add(
+                                    createEmptyLineItem({
+                                      uom: defaultUom || DEFAULT_UOM,
+                                      gstRate: defaultGstRate,
+                                      warrantyMonths: defaultWarrantyMonths,
+                                    }),
+                                  )
                                 }
                                 icon={<PlusOutlined />}
                               >

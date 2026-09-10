@@ -9,7 +9,8 @@ import {
 
 /**
  * Reactive product picker for Form.List line rows (Quote/PE/PO).
- * listName defaults to "lineItems".
+ * Uses form `productLabel` so native Form.List move() keeps the Select in sync
+ * without remounting rows.
  */
 export default function ProductLinePicker({
   listName = "lineItems",
@@ -20,17 +21,22 @@ export default function ProductLinePicker({
 }) {
   const form = Form.useFormInstance();
   const productId = Form.useWatch([listName, fieldName, "productId"]);
+  const productLabel = Form.useWatch([listName, fieldName, "productLabel"]);
+
+  const clear = () => clearProductLink(form, fieldName);
 
   return (
     <Space.Compact style={{ width: "100%" }}>
       <ProductSearchSelect
+        key={`${productId || "none"}::${productLabel || ""}`}
         value={productId || undefined}
+        displayLabel={productLabel || null}
         onChange={(id) => {
-          if (!id) clearProductLink(form, fieldName);
+          if (!id) clear();
         }}
         onSelect={(_id, product) => {
           if (!product) {
-            clearProductLink(form, fieldName);
+            clear();
             return;
           }
           patchLineItem(form, fieldName, applyProduct(product));
@@ -42,7 +48,7 @@ export default function ProductLinePicker({
         <Button
           htmlType="button"
           icon={<CloseCircleOutlined />}
-          onClick={() => clearProductLink(form, fieldName)}
+          onClick={clear}
         >
           Clear
         </Button>

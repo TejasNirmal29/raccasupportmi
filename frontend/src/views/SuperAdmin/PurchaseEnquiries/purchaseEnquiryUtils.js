@@ -38,6 +38,7 @@ export const ENQUIRY_STATUS_OPTIONS = [
 
 export const EMPTY_ENQUIRY_LINE = {
   productId: null,
+  productLabel: null,
   description: undefined,
   sku: undefined,
   hsnSac: undefined,
@@ -45,6 +46,13 @@ export const EMPTY_ENQUIRY_LINE = {
   quantity: 1,
   notes: undefined,
 };
+
+export function createEmptyEnquiryLine(overrides = {}) {
+  return {
+    ...EMPTY_ENQUIRY_LINE,
+    ...overrides,
+  };
+}
 
 export function formatEnquiryDate(value) {
   if (!value) return "—";

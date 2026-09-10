@@ -181,7 +181,7 @@ export function buildPreviewQuotation(settings: IQuotationSettings): IQuotation 
     termsCategory: "GENERAL",
     notes: "This is a preview quotation generated from current settings.",
     fromName: settings.signatoryName,
-    fromTitle: null,
+    fromTitle: settings.signatoryTitle,
     fromPhone: settings.companyPhone,
     fromEmail: settings.companyEmail,
     referenceNo: "REF-PREVIEW",

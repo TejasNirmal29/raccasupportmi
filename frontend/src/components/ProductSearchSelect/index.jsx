@@ -58,27 +58,36 @@ function ProductOption({ product }) {
   );
 }
 
+function formatProductOptionLabel(p) {
+  if (!p) return undefined;
+  const sku = p.sku?.trim();
+  return sku ? `${p.name} (${sku})` : p.name;
+}
+
+/**
+ * Product catalog Select. Pass `displayLabel` from the form so Form.List move()
+ * updates the visible label without remounting the row.
+ */
 export default function ProductSearchSelect({
   value,
   onChange,
   onSelect,
+  /** Authoritative selected label from form (survives list reorder). */
+  displayLabel = null,
   initialProduct = null,
   placeholder = "Type product name, SKU, or HSN (stock not required)…",
   size = "large",
   disabled = false,
   style,
-  /** When true, empty search offers “Add …” into the product catalog. */
   allowCreate = false,
-  /** When false and no match: hint that Description + save adds to catalog (quotes). */
   deferCatalogCreateOnSave = false,
-  /** Optional defaults applied when creating from search (unit price, UOM, …). */
   createDefaults = null,
 }) {
   const role = useSelector((s) => s.auth?.user?.role);
   const isTechnician = role === "TECHNICIAN";
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedQ] = useDebounce(searchTerm, 250);
-  const [selectedProduct, setSelectedProduct] = useState(initialProduct);
+  const [pickedProduct, setPickedProduct] = useState(null);
   const [createItem, { isLoading: creating }] =
     useCreateInventoryItemMutation();
 
@@ -96,46 +105,61 @@ export default function ProductSearchSelect({
 
   useEffect(() => {
     if (!value) {
-      setSelectedProduct(null);
+      setPickedProduct(null);
       return;
     }
+    setPickedProduct((prev) => (prev?.id === value ? prev : null));
+  }, [value]);
+
+  const selectedOptionLabel = useMemo(() => {
+    if (!value) return undefined;
+    if (displayLabel) return displayLabel;
     if (initialProduct?.id === value) {
-      setSelectedProduct(initialProduct);
-      return;
+      return formatProductOptionLabel(initialProduct);
+    }
+    if (pickedProduct?.id === value) {
+      return formatProductOptionLabel(pickedProduct);
     }
     const fromSearch = products.find((p) => p.id === value);
-    if (fromSearch) setSelectedProduct(fromSearch);
-  }, [value, initialProduct, products]);
+    if (fromSearch) return formatProductOptionLabel(fromSearch);
+    return "Product";
+  }, [value, displayLabel, initialProduct, pickedProduct, products]);
 
-  const productLabel = (p) => {
-    if (!p) return undefined;
-    const sku = p.sku?.trim();
-    return sku ? `${p.name} (${sku})` : p.name;
-  };
+  const selectedProductForOption = useMemo(() => {
+    if (!value) return null;
+    if (pickedProduct?.id === value) return pickedProduct;
+    if (initialProduct?.id === value) return initialProduct;
+    const fromSearch = products.find((p) => p.id === value);
+    if (fromSearch) return fromSearch;
+    return {
+      id: value,
+      name: displayLabel || "Product",
+    };
+  }, [value, displayLabel, initialProduct, pickedProduct, products]);
 
   const options = useMemo(() => {
     const byId = new Map();
-    if (selectedProduct?.id) {
-      byId.set(selectedProduct.id, {
-        value: selectedProduct.id,
-        label: productLabel(selectedProduct),
-        product: selectedProduct,
+    if (value && selectedOptionLabel) {
+      byId.set(value, {
+        value,
+        label: selectedOptionLabel,
+        product: selectedProductForOption,
       });
     }
     for (const p of products) {
       byId.set(p.id, {
         value: p.id,
-        label: productLabel(p),
+        label: formatProductOptionLabel(p),
         product: p,
       });
     }
     return Array.from(byId.values());
-  }, [products, selectedProduct]);
+  }, [products, value, selectedOptionLabel, selectedProductForOption]);
 
   const handleChange = (id, opt) => {
     if (!id) {
       setSearchTerm("");
-      setSelectedProduct(null);
+      setPickedProduct(null);
       onChange?.(undefined);
       onSelect?.(undefined, null);
       return;
@@ -144,9 +168,9 @@ export default function ProductSearchSelect({
     const next =
       opt?.product ??
       products.find((p) => p.id === id) ??
-      selectedProduct ??
+      (initialProduct?.id === id ? initialProduct : null) ??
       null;
-    setSelectedProduct(next);
+    setPickedProduct(next);
     onSelect?.(id, next);
   };
 
@@ -166,7 +190,6 @@ export default function ProductSearchSelect({
         ...(defaults.defaultGstRate != null
           ? { defaultGstRate: Number(defaults.defaultGstRate) }
           : {}),
-        // Always catalog-only — never enable stock / serial inventory
         trackInventory: false,
         requireSerialNumbers: false,
         reorderLevel: null,
@@ -176,7 +199,7 @@ export default function ProductSearchSelect({
         throw new Error("Product was created but no id was returned");
       }
       setSearchTerm("");
-      setSelectedProduct(product);
+      setPickedProduct(product);
       onChange?.(product.id);
       onSelect?.(product.id, product);
       message.success(
@@ -185,8 +208,6 @@ export default function ProductSearchSelect({
     } catch (err) {
       const status = err?.status ?? err?.originalStatus;
       if (status === 403 || status === 401) {
-        // Use as line description. Non-technicians: quote save may auto-create
-        // a non-stock catalog product; technicians never create catalog items.
         onSelect?.(undefined, {
           id: null,
           name,

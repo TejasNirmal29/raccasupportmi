@@ -214,7 +214,7 @@ export function HomePageShell({
     (categoryItems) => {
       const count = categoryItems.length;
       const popCols = Math.min(4, Math.max(count || 1, 1));
-      const tile = 116;
+      const tile = 120;
       const gap = 12;
       const pad = 4;
       const width = popCols * tile + (popCols - 1) * gap + pad * 2;
@@ -329,7 +329,6 @@ export function HomePageShell({
                 <Badge
                   count={category.items?.length ?? 0}
                   showZero
-                  color="#94a3b8"
                   className="home-pillar-badge"
                 />
                 <DownOutlined className="home-category-word__chevron" />
@@ -635,7 +634,6 @@ const MenuCard = memo(function MenuCard({
                 : isCompact
                   ? 22
                   : 26,
-            color: "#fff",
             flexShrink: 0,
           }}
         >

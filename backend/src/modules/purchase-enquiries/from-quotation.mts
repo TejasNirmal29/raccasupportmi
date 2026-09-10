@@ -1,6 +1,5 @@
 import {
   AuditAction,
-  ActorType,
   PurchaseEnquiryStatus,
   QuotationStatus,
 } from "@prisma/client.ts";
@@ -9,14 +8,14 @@ import { AppError } from "@/middlewares/error.middleware.mts";
 import AuditService, {
   auditPerformerFields,
 } from "@/utils/audit.service.mts";
+import {
+  dualCreatorFields,
+  resolveActorType,
+} from "@/utils/actor-creator.mts";
 import { generateEnquiryNo } from "@/utils/generateEntityNo.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 
 type Tx = Prisma.TransactionClient;
-
-function resolveActorType(actor: JWTPayload): ActorType {
-  return actor.role === "TECHNICIAN" ? ActorType.TECHNICIAN : ActorType.USER;
-}
 
 export async function findEnquiryForQuotation(
   tx: Tx,
@@ -78,7 +77,7 @@ export async function createDraftEnquiryFromQuotationInTx(
         : `From sales quote ${quotation.quoteNo}`,
       issueDate: quotation.issueDate,
       validUntil: quotation.validUntil,
-      createdByUserId: actor.role === "TECHNICIAN" ? null : actor.id,
+      ...dualCreatorFields(actor),
       lineItems: {
         create: productLines.map((line, idx) => ({
           sortOrder: line.sortOrder ?? idx,
@@ -95,13 +94,14 @@ export async function createDraftEnquiryFromQuotationInTx(
     select: { id: true, enqNo: true },
   });
 
+  const actorType = resolveActorType(actor);
   void AuditService.log({
     action: AuditAction.PURCHASE_ENQUIRY_CREATED,
     entityType: "PurchaseEnquiry",
     entityId: created.id,
     actorName: actor.name,
-    actorType: resolveActorType(actor),
-    ...auditPerformerFields(actor, resolveActorType(actor)),
+    actorType,
+    ...auditPerformerFields(actor, actorType),
     detail: {
       enqNo: created.enqNo,
       sourceQuotationId: quotation.id,

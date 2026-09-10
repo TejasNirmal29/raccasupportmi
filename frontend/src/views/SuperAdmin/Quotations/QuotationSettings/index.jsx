@@ -142,6 +142,8 @@ function settingsFormValues(settings) {
     companyPincode: settings?.companyPincode,
     companyPhone: settings?.companyPhone,
     companyEmail: settings?.companyEmail,
+    signatoryName: settings?.signatoryName,
+    signatoryTitle: settings?.signatoryTitle,
     companyGstin: settings?.companyGstin,
     companyGstState: settings?.companyGstState,
     pan: settings?.pan,
@@ -344,6 +346,8 @@ export default function QuotationSettingsPage({ embedded = false }) {
         companyPincode: values.companyPincode,
         companyPhone: values.companyPhone,
         companyEmail: values.companyEmail,
+        signatoryName: values.signatoryName || null,
+        signatoryTitle: values.signatoryTitle || null,
         companyGstin: values.companyGstin,
         companyGstState: values.companyGstState,
         pan: values.pan,
@@ -507,6 +511,24 @@ export default function QuotationSettingsPage({ embedded = false }) {
           <Col xs={24} md={12}>
             <Form.Item name="companyPhone" label="Phone">
               <Input />
+            </Form.Item>
+          </Col>
+          <Col xs={24} md={12}>
+            <Form.Item
+              name="signatoryName"
+              label="Authorised signatory name"
+              extra="Printed under “From,” on quotation and purchase order PDFs."
+            >
+              <Input placeholder="Full name" allowClear />
+            </Form.Item>
+          </Col>
+          <Col xs={24} md={12}>
+            <Form.Item
+              name="signatoryTitle"
+              label="Authorised signatory designation"
+              extra="e.g. Technical Director, Purchase Manager"
+            >
+              <Input placeholder="Designation" allowClear />
             </Form.Item>
           </Col>
           <Col xs={24} md={12}>

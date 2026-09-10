@@ -66,10 +66,19 @@ const lineItemSchema = z.object({
   hsnSac: optionalText(50),
   quantity: decimalField("Quantity", 0.01),
   unitPrice: decimalField("Unit price"),
+  /** Empty / blank → null (do not coerce "" to 0). */
+  purchasePrice: z.preprocess(
+    (v) => (v === "" || v === undefined || v === null ? null : v),
+    z.coerce
+      .number()
+      .min(0, "Purchase price must be >= 0")
+      .nullable(),
+  ),
   discountPercent: decimalField("Discount percent").max(100).default(0),
   gstRate: decimalField("GST rate").max(100).optional().default(0),
   warrantyMonths: z.coerce.number().int().min(1).max(120).optional().nullable(),
   warrantyNotes: optionalText(500),
+  internalNote: optionalText(2000),
   productId: z.string().cuid("Invalid product ID").optional().nullable(),
 });
 

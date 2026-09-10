@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import { Form, Select, DatePicker, Row, Col } from "antd";
 import {
   UserOutlined,
@@ -12,6 +12,9 @@ import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 import {
   getAllowedStatusOptions,
   QUOTATION_DATE_FORMAT,
+  isValidUntilCurrentUtc,
+  lastStatusBeforeExpire,
+  pickExpiredReviveStatus,
 } from "../quotationUtils";
 import { applyCustomerBillingToForm } from "./QuotationAddressSection";
 import { InfoChip, InfoChipGrid } from "./formUi";
@@ -25,14 +28,29 @@ export default function QuotationDetailsSection({
   onCustomerSelect,
   currentStatus = "DRAFT",
   statusDisabled = false,
+  sentAt = null,
+  statusHistory = null,
 }) {
   const { can } = useModulePermission();
   const canCreateCustomer = can(MODULE.CUSTOMERS, "create");
+  const status = Form.useWatch("status", form);
+  const validUntil = Form.useWatch("validUntil", form);
+
+  // When an expired quote's date is extended, mirror server auto-revive in the form.
+  useEffect(() => {
+    if (currentStatus !== "EXPIRED") return;
+    if (status !== "EXPIRED") return;
+    if (!isValidUntilCurrentUtc(validUntil)) return;
+    const reviveTo = pickExpiredReviveStatus({
+      lastFromStatusBeforeExpire: lastStatusBeforeExpire(statusHistory),
+      sentAt,
+    });
+    form.setFieldValue("status", reviveTo);
+  }, [currentStatus, status, validUntil, form, sentAt, statusHistory]);
   const customer = selectedCustomer || initialCustomer;
-  const formStatus = Form.useWatch("status", form);
   const statusOptions = useMemo(
-    () => getAllowedStatusOptions(formStatus || currentStatus),
-    [formStatus, currentStatus],
+    () => getAllowedStatusOptions(status || currentStatus),
+    [status, currentStatus],
   );
 
   const branchOptions = useMemo(() => {

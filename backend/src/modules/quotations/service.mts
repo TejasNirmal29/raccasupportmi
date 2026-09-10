@@ -57,12 +57,39 @@ import type {
 } from "./dto.mts";
 import { resolveCompletionFollowUpFields } from "./follow-up-schedule.mts";
 import { parseQuotationDate } from "./quotation-date.mts";
-import { startOfUtcDay } from "./quotation-validity.mts";
+import { startOfUtcDay, shouldAutoReviveExpired, pickExpiredReviveStatus } from "./quotation-validity.mts";
 import type { UpdateQuotationSettingsDtoType } from "./settings.dto.mts";
 import type { IQuotationSettings } from "./settings.service.mts";
 import type { BrandingSlot } from "./branding-upload.mts";
 import { resolveFromSignOff } from "./from-signoff.mts";
 import { assertQuotationStatusTransition } from "./status-machine.mts";
+import {
+  hasQuotationPermission,
+  loadQuotationPermsForActor,
+} from "./permissions.mts";
+
+/** Hide margin fields from viewers without edit (API + UI). */
+function stripInternalLineFields(quotation: IQuotation): IQuotation {
+  return {
+    ...quotation,
+    lineItems: (quotation.lineItems ?? []).map((li) => ({
+      ...li,
+      purchasePrice: null,
+      internalNote: null,
+    })),
+  };
+}
+
+async function maybeStripInternalLineFields(
+  quotation: IQuotation,
+  actor: JWTPayload,
+): Promise<IQuotation> {
+  const perms = await loadQuotationPermsForActor(actor);
+  if (perms && hasQuotationPermission(perms, "edit")) {
+    return quotation;
+  }
+  return stripInternalLineFields(quotation);
+}
 
 function quotationLineCreateData(
   li: {
@@ -73,6 +100,7 @@ function quotationLineCreateData(
     uom?: string | null;
     quantity: number;
     unitPrice: number;
+    purchasePrice?: number | null;
     discountPercent?: number;
     taxableAmount: number;
     gstRate: number;
@@ -82,6 +110,7 @@ function quotationLineCreateData(
     lineTotal: number;
     warrantyMonths?: number | null;
     warrantyNotes?: string | null;
+    internalNote?: string | null;
     productId?: string | null;
   },
   defaultUom: string,
@@ -96,6 +125,11 @@ function quotationLineCreateData(
     hsnSac: li.hsnSac?.trim() || null,
     quantity: li.quantity,
     unitPrice: li.unitPrice,
+    purchasePrice: (() => {
+      if (li.purchasePrice == null || li.purchasePrice === undefined) return null;
+      const n = Number(li.purchasePrice);
+      return Number.isFinite(n) ? n : null;
+    })(),
     discountPercent: li.discountPercent ?? 0,
     taxableAmount: li.taxableAmount,
     gstRate: li.gstRate,
@@ -105,6 +139,7 @@ function quotationLineCreateData(
     lineTotal: li.lineTotal,
     warrantyMonths: li.warrantyMonths ?? null,
     warrantyNotes: li.warrantyNotes ?? null,
+    internalNote: li.internalNote?.trim() || null,
   };
 }
 
@@ -268,11 +303,19 @@ class QuotationService {
     return quotationRepository.findAll({
       ...scoped,
       ...("branchId" in branchFilter ? { branchId: branchFilter.branchId } : {}),
+    }).then(async (page) => {
+      const perms = await loadQuotationPermsForActor(actor);
+      if (perms && hasQuotationPermission(perms, "edit")) return page;
+      return {
+        ...page,
+        data: page.data.map(stripInternalLineFields),
+      };
     });
   }
 
   async getById(id: string, actor: JWTPayload): Promise<IQuotation> {
-    return this.ensureQuotationAccess(id, actor);
+    const q = await this.ensureQuotationAccess(id, actor);
+    return maybeStripInternalLineFields(q, actor);
   }
 
   async getStats(query: QuotationStatsQueryDtoType, actor: JWTPayload) {
@@ -609,11 +652,10 @@ class QuotationService {
   ): Promise<IQuotation> {
     const existing = await this.ensureQuotationAccess(id, actor);
 
-    // ACCEPTED (Approved) stays editable until converted to a purchase order.
+    // ACCEPTED and EXPIRED stay editable (extend validity / revive).
     // Truly closed quotes cannot be mutated — use Duplicate for a new draft.
     const lockedStatuses: QuotationStatus[] = [
       QuotationStatus.REJECTED,
-      QuotationStatus.EXPIRED,
       QuotationStatus.CONVERTED,
       QuotationStatus.CLOSED,
     ];
@@ -684,10 +726,12 @@ class QuotationService {
           hsnSac: li.hsnSac,
           quantity: li.quantity,
           unitPrice: li.unitPrice,
+          purchasePrice: li.purchasePrice,
           discountPercent: li.discountPercent,
           gstRate: li.gstRate,
           warrantyMonths: li.warrantyMonths,
           warrantyNotes: li.warrantyNotes,
+          internalNote: li.internalNote,
           productId: li.productId,
         }));
 
@@ -746,7 +790,45 @@ class QuotationService {
       gstEnabled,
     });
 
-    const nextStatus = dto.status ?? existing.status;
+    // Merged date validation (partial PATCH may only send one date).
+    const nextIssueDate = dto.issueDate ?? existing.issueDate;
+    const nextValidUntil = dto.validUntil ?? existing.validUntil;
+    if (nextValidUntil < nextIssueDate) {
+      throw new AppError(
+        "Valid until must be on or after issue date",
+        400,
+      );
+    }
+
+    let nextStatus = dto.status ?? existing.status;
+    let autoRevivedFromExpired = false;
+
+    // Senior rule: EXPIRED is derived from validity. Extending validUntil into
+    // a still-current window commits the quote back to its pre-expire status
+    // (usually SENT). Callers may still choose DRAFT or SENT explicitly.
+    if (shouldAutoReviveExpired(existing.status, nextValidUntil)) {
+      const explicit =
+        dto.status === QuotationStatus.DRAFT ||
+        dto.status === QuotationStatus.SENT;
+      if (explicit) {
+        nextStatus = dto.status!;
+      } else {
+        const lastExpire = await prisma.quotationStatusHistory.findFirst({
+          where: {
+            quotationId: id,
+            toStatus: QuotationStatus.EXPIRED,
+          },
+          orderBy: { createdAt: "desc" },
+          select: { fromStatus: true },
+        });
+        nextStatus = pickExpiredReviveStatus({
+          lastFromStatusBeforeExpire: lastExpire?.fromStatus,
+          sentAt: existing.sentAt,
+        });
+      }
+      autoRevivedFromExpired = nextStatus !== QuotationStatus.EXPIRED;
+    }
+
     if (
       nextStatus !== QuotationStatus.DRAFT &&
       lineSource.length < 1
@@ -761,16 +843,6 @@ class QuotationService {
         existing.status,
         nextStatus,
         actor,
-      );
-    }
-
-    // Merged date validation (partial PATCH may only send one date).
-    const nextIssueDate = dto.issueDate ?? existing.issueDate;
-    const nextValidUntil = dto.validUntil ?? existing.validUntil;
-    if (nextValidUntil < nextIssueDate) {
-      throw new AppError(
-        "Valid until must be on or after issue date",
-        400,
       );
     }
 
@@ -901,7 +973,9 @@ class QuotationService {
         toStatus: nextStatus,
         changedByUserId: actor.id,
         changedByName: actor.name,
-        note: "Status updated",
+        note: autoRevivedFromExpired
+          ? "Auto-revived after validity date was extended"
+          : "Status updated",
       });
     }
 

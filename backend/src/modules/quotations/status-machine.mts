@@ -15,8 +15,8 @@ export {
 
 /**
  * Enforce quotation status transitions on create/update/bulk.
- * ACCEPTED / REJECTED require approve permission; EXPIRED / CONVERTED are
- * system-only (use expire cron / convert endpoints).
+ * ACCEPTED / REJECTED require approve permission; CONVERTED is
+ * system-only (convert endpoints). EXPIRED may be revived to DRAFT/SENT.
  * Create is always DRAFT (including technicians with access).
  */
 export async function assertQuotationStatusTransition(

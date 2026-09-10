@@ -25,6 +25,7 @@ export const TECH_ALLOWED_MODULES: ReadonlySet<AppModule> = new Set([
   AppModule.LEAVE,
   AppModule.ATTENDANCE,
   AppModule.CUSTOMERS,
+  AppModule.LEADS,
   AppModule.VENDORS,
   AppModule.INVENTORY,
   AppModule.DELIVERY_CHALLANS,
@@ -212,6 +213,7 @@ export const MODULE_ACTIONS_BY_MODULE: Record<AppModule, ModuleAction[]> = {
   [AppModule.BRANCHES]: ["view"],
   [AppModule.VENDORS]: ["view", "create", "edit"],
   [AppModule.CUSTOMERS]: ["view", "create", "edit"],
+  [AppModule.LEADS]: ["view", "create", "edit"],
   [AppModule.TECHNICIANS]: ["view", "create", "edit"],
   [AppModule.DEPARTMENTS]: ["view", "create", "edit"],
   [AppModule.ROLES]: ["view", "create", "edit"],
@@ -344,6 +346,8 @@ export const MODULE_DEPENDENCY_HINTS: Partial<Record<AppModule, string>> = {
   [AppModule.REMINDERS]: "View only — reminder APIs do not use Create/Edit.",
   [AppModule.CUSTOMER_POS]:
     "Purchase Orders hub tab opens with Customer POs View or Purchase Orders View.",
+  [AppModule.LEADS]:
+    "CRM inbound leads and campaigns. Public capture links; admins assign; technicians see assigned or self-created leads.",
 };
 
 export function allowedActionsForModule(module: AppModule): ModuleAction[] {
@@ -420,8 +424,8 @@ export const MODULE_GROUPS: {
   {
     key: "field",
     label: "Field extras",
-    modules: [AppModule.CUSTOMERS, AppModule.VENDORS, AppModule.PERFORMANCE],
-    hint: "Field portal only. Customers/vendors respect module grants on home and API.",
+    modules: [AppModule.CUSTOMERS, AppModule.LEADS, AppModule.VENDORS, AppModule.PERFORMANCE],
+    hint: "Field portal only. Customers/leads/vendors respect module grants on home and API.",
     audiences: [OrgRoleAudience.TECHNICIAN],
   },
   {
@@ -430,6 +434,7 @@ export const MODULE_GROUPS: {
     modules: [
       AppModule.BRANCHES,
       AppModule.CUSTOMERS,
+      AppModule.LEADS,
       AppModule.VENDORS,
       AppModule.TECHNICIANS,
       AppModule.DEPARTMENTS,
@@ -462,6 +467,7 @@ const SETUP_MANAGE = grant(["view", "create", "edit"]);
 const MANAGEMENT_SETUP: Partial<Record<AppModule, ModuleGrant>> = {
   [AppModule.BRANCHES]: SETUP_VIEW,
   [AppModule.CUSTOMERS]: SETUP_MANAGE,
+  [AppModule.LEADS]: SETUP_MANAGE,
   [AppModule.VENDORS]: SETUP_MANAGE,
   [AppModule.TECHNICIANS]: SETUP_MANAGE,
   [AppModule.DEPARTMENTS]: SETUP_MANAGE,
@@ -487,6 +493,7 @@ const TECH_CORE: Partial<Record<AppModule, ModuleGrant>> = {
   ...WITH_REMINDERS,
   [AppModule.LEAVE]: grant(["view", "create"]),
   [AppModule.ATTENDANCE]: grant(["view"]),
+  [AppModule.LEADS]: grant(["view", "create", "edit"]),
 };
 
 /** Field leadership — broad tech portal, still self-scoped. */
@@ -496,6 +503,7 @@ const TECH_LEADERSHIP: Partial<Record<AppModule, ModuleGrant>> = {
   [AppModule.QUOTATIONS]: grant(["view", "create", "edit"]),
   [AppModule.EXPENSES]: grant(["view", "create", "edit"]),
   [AppModule.CUSTOMERS]: grant(["view", "create", "edit"]),
+  [AppModule.LEADS]: grant(["view", "create", "edit"]),
   [AppModule.INVENTORY]: grant(["view", "create", "edit"]),
   [AppModule.DELIVERY_CHALLANS]: grant(["view", "create", "edit", "approve"]),
   [AppModule.PERFORMANCE]: grant(["view"]),
@@ -522,6 +530,7 @@ export const CHART_ROLE_GRANTS: Record<
     [AppModule.CUSTOMER_POS]: grant(["view", "create", "edit"]),
     [AppModule.DELIVERY_CHALLANS]: grant(["view", "create", "edit", "approve"]),
     [AppModule.EXPENSES]: grant(["view", "create", "edit"]),
+    [AppModule.LEADS]: grant(["view", "create", "edit"]),
     ...WITH_REMINDERS,
   },
   /** Procurement: Vendor enquiry, Vendor POs, Expenses, Reminders */
@@ -586,6 +595,7 @@ export const CHART_ROLE_GRANTS: Record<
     [AppModule.DELIVERY_CHALLANS]: grant(["view", "create", "edit", "approve"]),
     [AppModule.EXPENSES]: grant(["view", "create", "edit"]),
     [AppModule.CUSTOMERS]: grant(["view"]),
+    [AppModule.LEADS]: grant(["view", "create", "edit"]),
     ...TECH_CORE,
   },
   /** Legacy alias — same matrix as TECH_SALES */
@@ -594,6 +604,7 @@ export const CHART_ROLE_GRANTS: Record<
     [AppModule.DELIVERY_CHALLANS]: grant(["view", "create", "edit", "approve"]),
     [AppModule.EXPENSES]: grant(["view", "create", "edit"]),
     [AppModule.CUSTOMERS]: grant(["view"]),
+    [AppModule.LEADS]: grant(["view", "create", "edit"]),
     ...TECH_CORE,
   },
   /** Procurement (Field): expenses / leave support only (no vendor admin modules) */
@@ -653,7 +664,7 @@ export const CHART_ORG_ROLES: {
     isSystem: true,
     audience: OrgRoleAudience.ADMIN,
     description:
-      "Admin · Quotes + Customer PO + Delivery Challans, Expenses, Reminders",
+      "Admin · Quotes + Customer PO + Delivery Challans, Leads, Expenses, Reminders",
   },
   {
     code: "PROCUREMENT",
@@ -713,7 +724,7 @@ export const CHART_ORG_ROLES: {
     name: "Field Technician",
     isSystem: true,
     audience: OrgRoleAudience.TECHNICIAN,
-    description: "Tech · Tickets, Expenses, Leave, Reminders — self-scoped",
+    description: "Tech · Tickets, Expenses, Leave, Leads, Reminders — self-scoped",
   },
   {
     code: "TECH_SERVICE",
@@ -721,14 +732,15 @@ export const CHART_ORG_ROLES: {
     isSystem: true,
     audience: OrgRoleAudience.TECHNICIAN,
     description:
-      "Tech · Tickets, Warranty, Inventory view, Expenses, Reminders — self-scoped",
+      "Tech · Tickets, Warranty, Inventory view, Expenses, Leads, Reminders — self-scoped",
   },
   {
     code: "TECH_SALES",
     name: "Sales (Field)",
     isSystem: true,
     audience: OrgRoleAudience.TECHNICIAN,
-    description: "Tech · Quotes + Delivery Challans, Expenses, Reminders — self-scoped",
+    description:
+      "Tech · Quotes + Delivery Challans, Customers, Leads, Expenses, Reminders — self-scoped",
   },
   {
     code: "TECH_QUOTES",
@@ -806,6 +818,7 @@ export const MODULE_LABELS: Record<AppModule, string> = {
   [AppModule.BRANCHES]: "Branches",
   [AppModule.VENDORS]: "Vendors",
   [AppModule.CUSTOMERS]: "Customers",
+  [AppModule.LEADS]: "Leads",
   [AppModule.TECHNICIANS]: "Technicians / Employees",
   [AppModule.DEPARTMENTS]: "Department",
   [AppModule.ROLES]: "Roles and Permissions",

@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Form,
   Input,
@@ -37,13 +37,14 @@ import { useGetQuotationSettingsQuery } from "@redux/api/quotationApi";
 import VendorSelect from "../../PurchaseOrders/VendorSelect";
 import ProductLinePicker from "@components/ProductLinePicker";
 import LineReorderButtons from "@components/LineReorderButtons";
-import { applyProductToEnquiryLine, SKU_HSN_LINE_MAX, lineSkuHsnBlank } from "@views/SuperAdmin/Inventory/productUtils";
+import { applyProductToEnquiryLine, SKU_HSN_LINE_MAX, lineSkuHsnBlank, productSelectLabel, reorderLineItems } from "@views/SuperAdmin/Inventory/productUtils";
 import {
-  EMPTY_ENQUIRY_LINE,
+  createEmptyEnquiryLine,
   isEnquiryEditable,
   mapEnquiryLineItemsPayload,
   toEnquiryDatePayload,
 } from "../purchaseEnquiryUtils";
+import { cloneSnapshot } from "@utils/undoToast";
 import { purchaseEnquiryBasePath } from "@helpers/portalPaths";
 
 const { TextArea } = Input;
@@ -81,6 +82,9 @@ export default function PurchaseEnquiryCreateEdit() {
   const notify = useNotifier();
   const [form] = Form.useForm();
   const { branches, createBranchId } = useBranch();
+  const [lineListEpoch, setLineListEpoch] = useState(0);
+  const pendingLineItemsRef = useRef(null);
+  const hydratedEnqIdRef = useRef(null);
 
   const {
     data: existingRes,
@@ -104,7 +108,15 @@ export default function PurchaseEnquiryCreateEdit() {
   const defaultUom = normalizeUom(settings?.defaultUom) || DEFAULT_UOM;
 
   useEffect(() => {
+    if (!pendingLineItemsRef.current) return;
+    form.setFieldsValue({ lineItems: pendingLineItemsRef.current });
+    pendingLineItemsRef.current = null;
+  }, [lineListEpoch, form]);
+
+  useEffect(() => {
     if (!enq) return;
+    if (hydratedEnqIdRef.current === enq.id) return;
+    hydratedEnqIdRef.current = enq.id;
     form.setFieldsValue({
       subject: enq.subject,
       notes: enq.notes,
@@ -116,6 +128,9 @@ export default function PurchaseEnquiryCreateEdit() {
         enq.lineItems?.length > 0
           ? enq.lineItems.map((li) => ({
               productId: li.productId ?? null,
+              productLabel: li.product
+                ? productSelectLabel(li.product)
+                : null,
               description: li.description,
               sku: li.sku,
               hsnSac: lineSkuHsnBlank(li),
@@ -123,8 +138,10 @@ export default function PurchaseEnquiryCreateEdit() {
               quantity: Number(li.quantity),
               notes: li.notes,
             }))
-          : [{ ...EMPTY_ENQUIRY_LINE, uom: defaultUom }],
+          : [createEmptyEnquiryLine({ uom: defaultUom })],
     });
+    pendingLineItemsRef.current = form.getFieldValue("lineItems");
+    setLineListEpoch((e) => e + 1);
   }, [enq, form, defaultUom]);
 
   useEffect(() => {
@@ -288,7 +305,7 @@ export default function PurchaseEnquiryCreateEdit() {
           initialValues={{
             issueDate: dayjs(),
             branchId: createBranchId || undefined,
-            lineItems: [{ ...EMPTY_ENQUIRY_LINE, uom: defaultUom }],
+            lineItems: [createEmptyEnquiryLine({ uom: defaultUom })],
           }}
         >
           {!isEdit && <BranchCreateBanner />}
@@ -378,12 +395,20 @@ export default function PurchaseEnquiryCreateEdit() {
             title="Line Items"
             style={{ borderRadius: 12, marginBottom: 16 }}
           >
-            <Form.List name="lineItems">
-              {(fields, { add, remove, move }) => (
+            <Form.List key={`pe-lines-${lineListEpoch}`} name="lineItems">
+              {(fields, { add, remove }) => {
+                const moveLine = (from, to) => {
+                  if (!reorderLineItems(form, from, to)) return;
+                  pendingLineItemsRef.current = cloneSnapshot(
+                    form.getFieldValue("lineItems") ?? [],
+                  );
+                  setLineListEpoch((e) => e + 1);
+                };
+                return (
                 <>
                   {fields.map((field, index) => (
                     <div
-                      key={field.key}
+                      key={`${lineListEpoch}-${field.key}`}
                       style={{
                         marginBottom: 12,
                         padding: 12,
@@ -393,6 +418,9 @@ export default function PurchaseEnquiryCreateEdit() {
                       }}
                     >
                       <Form.Item name={[field.name, "productId"]} hidden>
+                        <Input />
+                      </Form.Item>
+                      <Form.Item name={[field.name, "productLabel"]} hidden>
                         <Input />
                       </Form.Item>
                       <Form.Item
@@ -482,8 +510,8 @@ export default function PurchaseEnquiryCreateEdit() {
                             <LineReorderButtons
                               canMoveUp={index > 0}
                               canMoveDown={index < fields.length - 1}
-                              onMoveUp={() => move(index, index - 1)}
-                              onMoveDown={() => move(index, index + 1)}
+                              onMoveUp={() => moveLine(index, index - 1)}
+                              onMoveDown={() => moveLine(index, index + 1)}
                             />
                             {fields.length > 1 ? (
                               <Button
@@ -504,14 +532,15 @@ export default function PurchaseEnquiryCreateEdit() {
                     type="dashed"
                     icon={<PlusOutlined />}
                     onClick={() =>
-                      add({ ...EMPTY_ENQUIRY_LINE, uom: defaultUom })
+                      add(createEmptyEnquiryLine({ uom: defaultUom }))
                     }
                     block
                   >
                     Add Line Item
                   </Button>
                 </>
-              )}
+                );
+              }}
             </Form.List>
           </Card>
 

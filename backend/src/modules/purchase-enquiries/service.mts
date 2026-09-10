@@ -1,7 +1,6 @@
 // src/modules/purchase-enquiries/service.mts
 
 import {
-  ActorType,
   AuditAction,
   PurchaseEnquiryStatus,
   PurchaseOrderStatus,
@@ -17,6 +16,10 @@ import {
 import AuditService, {
   auditPerformerFields,
 } from "@/utils/audit.service.mts";
+import {
+  dualCreatorFields,
+  resolveActorType,
+} from "@/utils/actor-creator.mts";
 import {
   generateEnquiryNo,
   generatePurchaseOrderNo,
@@ -54,21 +57,6 @@ import inventoryService from "../inventory/service.mts";
 import {
   productToPoLineSnapshot,
 } from "../inventory/product-snapshot.mts";
-
-function resolveActorType(actor: JWTPayload): ActorType {
-  return actor.role === "TECHNICIAN" ? ActorType.TECHNICIAN : ActorType.USER;
-}
-
-function enquiryCreatorUserId(actor: JWTPayload): string | null {
-  return actor.role === "TECHNICIAN" ? null : actor.id;
-}
-
-function purchaseOrderCreatorFields(actor: JWTPayload) {
-  if (actor.role === "TECHNICIAN") {
-    return { createdByUserId: null as string | null, createdByTechId: actor.id };
-  }
-  return { createdByUserId: actor.id, createdByTechId: null as string | null };
-}
 
 class PurchaseEnquiryService {
   private async ensureExists(
@@ -134,7 +122,7 @@ class PurchaseEnquiryService {
           notes: dto.notes ?? null,
           issueDate: dto.issueDate,
           validUntil: dto.validUntil ?? null,
-          createdByUserId: enquiryCreatorUserId(actor),
+          ...dualCreatorFields(actor),
           lineItems: {
             create: lineItems.map((line, idx) => ({
               sortOrder: line.sortOrder ?? idx,
@@ -364,7 +352,7 @@ class PurchaseEnquiryService {
           issueDate,
           validUntil,
           notes: dto.notes ?? existing.notes ?? null,
-          ...purchaseOrderCreatorFields(actor),
+          ...dualCreatorFields(actor),
           lineItems: {
             create: existing.lineItems.map((line) => {
               const product = line.productId

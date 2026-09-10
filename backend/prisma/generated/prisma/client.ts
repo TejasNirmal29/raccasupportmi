@@ -312,3 +312,13 @@ export type DeliveryChallanSettings = Prisma.DeliveryChallanSettingsModel
  * 
  */
 export type LeaveRequest = Prisma.LeaveRequestModel
+/**
+ * Model LeadCampaign
+ * 
+ */
+export type LeadCampaign = Prisma.LeadCampaignModel
+/**
+ * Model Lead
+ * 
+ */
+export type Lead = Prisma.LeadModel

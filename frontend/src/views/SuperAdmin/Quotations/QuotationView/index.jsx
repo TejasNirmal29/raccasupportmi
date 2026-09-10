@@ -713,6 +713,11 @@ export default function QuotationView() {
                       <span style={{ whiteSpace: "nowrap" }}>UOM {item.uom || ""}</span>
                     ) : null}
                     <span>@ {formatQuotationCurrency(item.unitPrice)}</span>
+                    {canEdit && item.purchasePrice != null ? (
+                      <span style={{ color: "#64748b" }}>
+                        Purchase {formatQuotationCurrency(item.purchasePrice)}
+                      </span>
+                    ) : null}
                     {showDiscount && Number(item.discountPercent) > 0 ? (
                       <span>Disc {Number(item.discountPercent)}%</span>
                     ) : null}
@@ -720,6 +725,19 @@ export default function QuotationView() {
                       Line {formatQuotationCurrency(item.lineTotal)}
                     </span>
                   </Space>
+                  {canEdit && item.internalNote?.trim() ? (
+                    <Text
+                      type="secondary"
+                      style={{
+                        display: "block",
+                        marginTop: 8,
+                        whiteSpace: "pre-wrap",
+                        fontSize: 12,
+                      }}
+                    >
+                      Internal: {item.internalNote}
+                    </Text>
+                  ) : null}
                 </Card>
               );
             })

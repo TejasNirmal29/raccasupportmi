@@ -7,7 +7,6 @@ import {
   resolveStoredImagePath,
   formatQuoteDate,
   formatTermsDisplayLines,
-  orgSetting,
 } from "../../quotations/quotation-letter-common.mts";
 import { resolveBrandingAbsolutePath } from "../../quotations/branding-upload.mts";
 import { registerQuotationPdfFonts } from "../../quotations/pdf/utils/pdfFonts.mts";
@@ -56,7 +55,6 @@ import {
   SPACING,
 } from "../../quotations/pdf/constants/index.mts";
 import type { PDFDoc, AddressCardData } from "../../quotations/pdf/types.mts";
-import type { FromSignOff } from "../../quotations/from-signoff.mts";
 import type { PurchaseOrderExportContext } from "./types.mts";
 
 export { purchaseOrderPdfFilename };
@@ -70,18 +68,6 @@ function resolveUploadPath(relative: string | null | undefined): string | null {
   const abs = resolveBrandingAbsolutePath(relative);
   if (!abs || !fs.existsSync(abs)) return null;
   return abs;
-}
-
-/** Sign-off from quotation company settings (Racca has no org settings bag). */
-function resolvePoFromSignOff(
-  settings: Record<string, unknown>,
-): FromSignOff {
-  return {
-    fromName: orgSetting(settings, "quotationSignatoryName") || null,
-    fromTitle: orgSetting(settings, "quotationSignatoryTitle") || null,
-    fromPhone: orgSetting(settings, "quotationContactPhone") || null,
-    fromEmail: orgSetting(settings, "quotationContactEmail") || null,
-  };
 }
 
 /** TO = vendor with full available address block (no truncation). */
@@ -230,7 +216,7 @@ export async function generatePurchaseOrderPdf(
   const metaCells = buildPoMetaCells(po);
   const addressCards = buildPoAddressCards(po);
 
-  const from = resolvePoFromSignOff(settings);
+  const from = context.fromSignOff;
   const hasFrom = Boolean(
     from.fromName || from.fromTitle || from.fromPhone || from.fromEmail,
   );

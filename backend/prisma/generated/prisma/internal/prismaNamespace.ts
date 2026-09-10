@@ -437,7 +437,9 @@ export const ModelName = {
   DeliveryChallanLineItem: 'DeliveryChallanLineItem',
   DeliveryChallanLineSerial: 'DeliveryChallanLineSerial',
   DeliveryChallanSettings: 'DeliveryChallanSettings',
-  LeaveRequest: 'LeaveRequest'
+  LeaveRequest: 'LeaveRequest',
+  LeadCampaign: 'LeadCampaign',
+  Lead: 'Lead'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -453,7 +455,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "idCounter" | "user" | "technician" | "hrFormLink" | "hrFormSubmission" | "hrFormAttachment" | "branch" | "userBranch" | "technicianBranch" | "clockLog" | "attendanceSettings" | "customerType" | "customerCategory" | "customer" | "productCategory" | "warranty" | "ticket" | "ticketAssignment" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification" | "techNotification" | "expenseReport" | "expenseAssignmentEvent" | "expenseStatusHistory" | "expenseComment" | "expenseAttachment" | "quotation" | "quotationLineItem" | "quotationSettings" | "quotationStatusHistory" | "quotationComment" | "quotationAttachment" | "quotationApproval" | "product" | "inventoryBranchStock" | "inventoryMovement" | "inventoryItemSerial" | "vendor" | "purchaseOrder" | "purchaseOrderLineItem" | "department" | "orgRole" | "orgRolePermission" | "actorPermissionOverride" | "purchaseEnquiry" | "purchaseEnquiryLineItem" | "customerPurchaseOrder" | "deliveryChallan" | "deliveryChallanLineItem" | "deliveryChallanLineSerial" | "deliveryChallanSettings" | "leaveRequest"
+    modelProps: "idCounter" | "user" | "technician" | "hrFormLink" | "hrFormSubmission" | "hrFormAttachment" | "branch" | "userBranch" | "technicianBranch" | "clockLog" | "attendanceSettings" | "customerType" | "customerCategory" | "customer" | "productCategory" | "warranty" | "ticket" | "ticketAssignment" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification" | "techNotification" | "expenseReport" | "expenseAssignmentEvent" | "expenseStatusHistory" | "expenseComment" | "expenseAttachment" | "quotation" | "quotationLineItem" | "quotationSettings" | "quotationStatusHistory" | "quotationComment" | "quotationAttachment" | "quotationApproval" | "product" | "inventoryBranchStock" | "inventoryMovement" | "inventoryItemSerial" | "vendor" | "purchaseOrder" | "purchaseOrderLineItem" | "department" | "orgRole" | "orgRolePermission" | "actorPermissionOverride" | "purchaseEnquiry" | "purchaseEnquiryLineItem" | "customerPurchaseOrder" | "deliveryChallan" | "deliveryChallanLineItem" | "deliveryChallanLineSerial" | "deliveryChallanSettings" | "leaveRequest" | "leadCampaign" | "lead"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4453,6 +4455,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    LeadCampaign: {
+      payload: Prisma.$LeadCampaignPayload<ExtArgs>
+      fields: Prisma.LeadCampaignFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LeadCampaignFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadCampaignPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LeadCampaignFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadCampaignPayload>
+        }
+        findFirst: {
+          args: Prisma.LeadCampaignFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadCampaignPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LeadCampaignFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadCampaignPayload>
+        }
+        findMany: {
+          args: Prisma.LeadCampaignFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadCampaignPayload>[]
+        }
+        create: {
+          args: Prisma.LeadCampaignCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadCampaignPayload>
+        }
+        createMany: {
+          args: Prisma.LeadCampaignCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LeadCampaignCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadCampaignPayload>[]
+        }
+        delete: {
+          args: Prisma.LeadCampaignDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadCampaignPayload>
+        }
+        update: {
+          args: Prisma.LeadCampaignUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadCampaignPayload>
+        }
+        deleteMany: {
+          args: Prisma.LeadCampaignDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LeadCampaignUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LeadCampaignUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadCampaignPayload>[]
+        }
+        upsert: {
+          args: Prisma.LeadCampaignUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadCampaignPayload>
+        }
+        aggregate: {
+          args: Prisma.LeadCampaignAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLeadCampaign>
+        }
+        groupBy: {
+          args: Prisma.LeadCampaignGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LeadCampaignGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LeadCampaignCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LeadCampaignCountAggregateOutputType> | number
+        }
+      }
+    }
+    Lead: {
+      payload: Prisma.$LeadPayload<ExtArgs>
+      fields: Prisma.LeadFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LeadFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LeadFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadPayload>
+        }
+        findFirst: {
+          args: Prisma.LeadFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LeadFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadPayload>
+        }
+        findMany: {
+          args: Prisma.LeadFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadPayload>[]
+        }
+        create: {
+          args: Prisma.LeadCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadPayload>
+        }
+        createMany: {
+          args: Prisma.LeadCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LeadCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadPayload>[]
+        }
+        delete: {
+          args: Prisma.LeadDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadPayload>
+        }
+        update: {
+          args: Prisma.LeadUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadPayload>
+        }
+        deleteMany: {
+          args: Prisma.LeadDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LeadUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LeadUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadPayload>[]
+        }
+        upsert: {
+          args: Prisma.LeadUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadPayload>
+        }
+        aggregate: {
+          args: Prisma.LeadAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLead>
+        }
+        groupBy: {
+          args: Prisma.LeadGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LeadGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LeadCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LeadCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -5097,6 +5247,7 @@ export const QuotationLineItemScalarFieldEnum = {
   hsnSac: 'hsnSac',
   quantity: 'quantity',
   unitPrice: 'unitPrice',
+  purchasePrice: 'purchasePrice',
   discountPercent: 'discountPercent',
   taxableAmount: 'taxableAmount',
   gstRate: 'gstRate',
@@ -5106,6 +5257,7 @@ export const QuotationLineItemScalarFieldEnum = {
   lineTotal: 'lineTotal',
   warrantyMonths: 'warrantyMonths',
   warrantyNotes: 'warrantyNotes',
+  internalNote: 'internalNote',
   productId: 'productId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -5465,6 +5617,7 @@ export const PurchaseEnquiryScalarFieldEnum = {
   convertedPurchaseOrderId: 'convertedPurchaseOrderId',
   sourceQuotationId: 'sourceQuotationId',
   createdByUserId: 'createdByUserId',
+  createdByTechId: 'createdByTechId',
   isDeleted: 'isDeleted',
   deletedAt: 'deletedAt',
   createdAt: 'createdAt',
@@ -5610,6 +5763,51 @@ export const LeaveRequestScalarFieldEnum = {
 } as const
 
 export type LeaveRequestScalarFieldEnum = (typeof LeaveRequestScalarFieldEnum)[keyof typeof LeaveRequestScalarFieldEnum]
+
+
+export const LeadCampaignScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  name: 'name',
+  isActive: 'isActive',
+  branchId: 'branchId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LeadCampaignScalarFieldEnum = (typeof LeadCampaignScalarFieldEnum)[keyof typeof LeadCampaignScalarFieldEnum]
+
+
+export const LeadScalarFieldEnum = {
+  id: 'id',
+  companyName: 'companyName',
+  contactName: 'contactName',
+  email: 'email',
+  phone: 'phone',
+  city: 'city',
+  address: 'address',
+  notes: 'notes',
+  platform: 'platform',
+  campaignId: 'campaignId',
+  utmSource: 'utmSource',
+  utmMedium: 'utmMedium',
+  utmCampaign: 'utmCampaign',
+  utmContent: 'utmContent',
+  utmTerm: 'utmTerm',
+  status: 'status',
+  branchId: 'branchId',
+  assigneeUserId: 'assigneeUserId',
+  assigneeTechId: 'assigneeTechId',
+  createdByUserId: 'createdByUserId',
+  createdByTechId: 'createdByTechId',
+  convertedCustomerId: 'convertedCustomerId',
+  isDeleted: 'isDeleted',
+  deletedAt: 'deletedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LeadScalarFieldEnum = (typeof LeadScalarFieldEnum)[keyof typeof LeadScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -6281,6 +6479,34 @@ export type EnumLeaveStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pris
 export type ListEnumLeaveStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LeaveStatus[]'>
     
 
+
+/**
+ * Reference to a field of type 'LeadPlatform'
+ */
+export type EnumLeadPlatformFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LeadPlatform'>
+    
+
+
+/**
+ * Reference to a field of type 'LeadPlatform[]'
+ */
+export type ListEnumLeadPlatformFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LeadPlatform[]'>
+    
+
+
+/**
+ * Reference to a field of type 'LeadStatus'
+ */
+export type EnumLeadStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LeadStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'LeadStatus[]'
+ */
+export type ListEnumLeadStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LeadStatus[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -6430,6 +6656,8 @@ export type GlobalOmitConfig = {
   deliveryChallanLineSerial?: Prisma.DeliveryChallanLineSerialOmit
   deliveryChallanSettings?: Prisma.DeliveryChallanSettingsOmit
   leaveRequest?: Prisma.LeaveRequestOmit
+  leadCampaign?: Prisma.LeadCampaignOmit
+  lead?: Prisma.LeadOmit
 }
 
 /* Types for Logging */

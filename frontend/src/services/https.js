@@ -67,15 +67,15 @@ let https = axios.create({
   },
 });
 
-function isPublicHrFormRequest(config) {
+function isPublicUnauthRequest(config) {
   const url = `${config?.url || ""}`;
-  return url.includes("/hr-forms/public");
+  return url.includes("/hr-forms/public") || url.includes("/leads/public");
 }
 
 // request header
 https.interceptors.request.use(
   (config) => {
-    if (isPublicHrFormRequest(config)) {
+    if (isPublicUnauthRequest(config)) {
       return config;
     }
 
@@ -101,7 +101,7 @@ https.interceptors.response.use(
   (error) => {
     const status = error?.response?.status;
 
-    if (status === 401 && !isPublicHrFormRequest(error?.config)) {
+    if (status === 401 && !isPublicUnauthRequest(error?.config)) {
       // Clear auth persist + branch scope only — leave unrelated localStorage intact
       localStorage.removeItem("persist:root");
       localStorage.removeItem("raccasupportmi:branch");

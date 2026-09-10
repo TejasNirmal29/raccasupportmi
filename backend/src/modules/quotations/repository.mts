@@ -93,6 +93,8 @@ function mapQuotation(row: any): IQuotation {
       ...li,
       quantity: dec(li.quantity),
       unitPrice: dec(li.unitPrice),
+      purchasePrice:
+        li.purchasePrice != null ? dec(li.purchasePrice) : null,
       discountPercent: dec(li.discountPercent),
       taxableAmount: dec(li.taxableAmount),
       gstRate: dec(li.gstRate),

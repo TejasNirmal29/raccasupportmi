@@ -63,7 +63,7 @@ export interface IPurchaseOrder {
   notes: string | null;
   isDeleted: boolean;
   createdByUserId: string | null;
-  createdByTechId?: string | null;
+  createdByTechId: string | null;
   approvedByUserId: string | null;
   approvedAt: Date | null;
   receivedAt: Date | null;

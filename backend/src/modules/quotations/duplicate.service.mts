@@ -59,10 +59,12 @@ class QuotationDuplicateService {
         hsnSac: li.hsnSac,
         quantity: li.quantity,
         unitPrice: li.unitPrice,
+        purchasePrice: li.purchasePrice,
         discountPercent: showDiscount ? li.discountPercent : 0,
         gstRate: gstEnabled ? li.gstRate : 0,
         warrantyMonths: li.warrantyMonths,
         warrantyNotes: li.warrantyNotes,
+        internalNote: li.internalNote,
         productId: li.productId,
       })),
       {
@@ -145,6 +147,10 @@ class QuotationDuplicateService {
               hsnSac: li.hsnSac?.trim() || null,
               quantity: li.quantity,
               unitPrice: li.unitPrice,
+              purchasePrice:
+                li.purchasePrice != null && Number.isFinite(Number(li.purchasePrice))
+                  ? Number(li.purchasePrice)
+                  : null,
               discountPercent: li.discountPercent ?? 0,
               taxableAmount: li.taxableAmount,
               gstRate: li.gstRate,
@@ -154,6 +160,9 @@ class QuotationDuplicateService {
               lineTotal: li.lineTotal,
               warrantyMonths: li.warrantyMonths ?? null,
               warrantyNotes: li.warrantyNotes ?? null,
+              internalNote: li.internalNote?.trim?.()
+                ? li.internalNote.trim()
+                : li.internalNote ?? null,
             })),
           },
         },

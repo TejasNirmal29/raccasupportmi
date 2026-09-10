@@ -49,7 +49,6 @@ function writeLineSnapshot(form, name, snapshot) {
 export default function LineItemRow({
   name,
   restField,
-  showLabels,
   serialNo,
   onRemove,
   canRemove,
@@ -68,7 +67,7 @@ export default function LineItemRow({
   const isTechnician =
     useSelector((s) => s.auth?.user?.role) === "TECHNICIAN";
   const productId = Form.useWatch(["lineItems", name, "productId"]);
-  const productSeed = Form.useWatch(["lineItems", name, "productSeed"]);
+  const productLabel = Form.useWatch(["lineItems", name, "productLabel"]);
   const qty = Form.useWatch(["lineItems", name, "quantity"]);
   const unitPrice = Form.useWatch(["lineItems", name, "unitPrice"]);
   const discountPercent = Form.useWatch(["lineItems", name, "discountPercent"]);
@@ -89,15 +88,23 @@ export default function LineItemRow({
     [qty, unitPrice, discountPercent, gstRate, gstEnabled, showDiscount],
   );
 
-  const fieldLabel = (text) => (showLabels ? text : undefined);
-  const compactLabel = (text) =>
-    showLabels ? (
-      <span style={{ whiteSpace: "nowrap" }}>{text}</span>
-    ) : undefined;
-
   const patchLine = (patch) => {
     Object.entries(patch).forEach(([key, value]) => {
       form.setFieldValue(["lineItems", name, key], value);
+    });
+  };
+
+  const clearProduct = () => {
+    const before = readLineSnapshot(form, name);
+    if (!before?.productId && !before?.productLabel) {
+      patchLine({ productId: null, productLabel: null });
+      return;
+    }
+    patchLine({ productId: null, productLabel: null });
+    showUndo({
+      key: LINE_UNDO_KEY,
+      content: "Cleared product link",
+      onUndo: () => writeLineSnapshot(form, name, before),
     });
   };
 
@@ -107,31 +114,10 @@ export default function LineItemRow({
       return;
     }
     const before = readLineSnapshot(form, name);
-    patchLine({
-      ...applyProductToQuoteLine(product),
-      productSeed: {
-        id: product.id,
-        name: product.name,
-        sku: product.sku,
-      },
-    });
+    patchLine(applyProductToQuoteLine(product));
     showUndo({
       key: LINE_UNDO_KEY,
       content: `Applied “${product.name || quoteLineLabel(before)}”`,
-      onUndo: () => writeLineSnapshot(form, name, before),
-    });
-  };
-
-  const clearProduct = () => {
-    const before = readLineSnapshot(form, name);
-    if (!before?.productId && !before?.productSeed) {
-      patchLine({ productId: null, productSeed: null });
-      return;
-    }
-    patchLine({ productId: null, productSeed: null });
-    showUndo({
-      key: LINE_UNDO_KEY,
-      content: "Cleared product link",
       onUndo: () => writeLineSnapshot(form, name, before),
     });
   };
@@ -183,15 +169,15 @@ export default function LineItemRow({
       <Form.Item {...restField} name={[name, "productId"]} hidden>
         <Input />
       </Form.Item>
-      <Form.Item {...restField} name={[name, "productSeed"]} hidden>
+      <Form.Item {...restField} name={[name, "productLabel"]} hidden>
         <Input />
       </Form.Item>
 
       <Form.Item
-        label={fieldLabel("Product")}
+        label="Product"
         style={{ marginBottom: 10 }}
         extra={
-          showLabels ? (
+          serialNo === 1 ? (
             <Text type="secondary" style={{ fontSize: 12 }}>
               {isTechnician
                 ? "Search to link an existing catalog product. If not listed, type the name in Description below (matches by name on save)."
@@ -202,11 +188,12 @@ export default function LineItemRow({
       >
         <Space.Compact style={{ width: "100%" }}>
           <ProductSearchSelect
+            key={`${productId || "none"}::${productLabel || ""}`}
             value={productId || undefined}
-            initialProduct={productSeed?.id ? productSeed : null}
+            displayLabel={productLabel || null}
             deferCatalogCreateOnSave
             onChange={(id) => {
-              if (!id) patchLine({ productId: null, productSeed: null });
+              if (!id) clearProduct();
             }}
             onSelect={handleProductSelect}
             placeholder="Search catalog (name, SKU, or HSN)"
@@ -223,7 +210,7 @@ export default function LineItemRow({
       <Form.Item
         {...restField}
         name={[name, "description"]}
-        label={fieldLabel("Description")}
+        label="Description"
         rules={[
           { required: true, whitespace: true, message: "Enter a description" },
           { max: LINE_ITEM_LIMITS.description },
@@ -243,7 +230,7 @@ export default function LineItemRow({
             <Form.Item
               {...restField}
               name={[name, "hsnSac"]}
-              label={fieldLabel("SKU / HSN (optional)")}
+              label="SKU / HSN (optional)"
               rules={[{ max: SKU_HSN_LINE_MAX }]}
             >
               <Input
@@ -262,7 +249,7 @@ export default function LineItemRow({
           <Form.Item
             {...restField}
             name={[name, "quantity"]}
-            label={compactLabel("Qty")}
+            label={<span style={{ whiteSpace: "nowrap" }}>Qty</span>}
             rules={[{ required: true, message: "Enter quantity" }]}
           >
             <InputNumber min={0.01} step={1} size="large" style={{ width: "100%" }} />
@@ -273,7 +260,7 @@ export default function LineItemRow({
             <Form.Item
               {...restField}
               name={[name, "uom"]}
-              label={compactLabel("UOM")}
+              label={<span style={{ whiteSpace: "nowrap" }}>UOM</span>}
               rules={uomFieldRules({ required: true, max: LINE_ITEM_LIMITS.uom })}
             >
               <UomSelect size="large" placeholder={defaultUom || DEFAULT_UOM} />
@@ -288,7 +275,7 @@ export default function LineItemRow({
           <Form.Item
             {...restField}
             name={[name, "unitPrice"]}
-            label={fieldLabel("Unit price")}
+            label="Unit price"
             rules={[{ required: true, message: "Enter unit price" }]}
           >
             <InputNumber
@@ -306,7 +293,7 @@ export default function LineItemRow({
             <Form.Item
               {...restField}
               name={[name, "discountPercent"]}
-              label={compactLabel("Disc %")}
+              label={<span style={{ whiteSpace: "nowrap" }}>Disc %</span>}
             >
               <InputNumber min={0} max={100} size="large" style={{ width: "100%" }} />
             </Form.Item>
@@ -321,7 +308,7 @@ export default function LineItemRow({
             <Form.Item
               {...restField}
               name={[name, "gstRate"]}
-              label={compactLabel("GST %")}
+              label={<span style={{ whiteSpace: "nowrap" }}>GST %</span>}
               rules={[{ required: true, message: "Enter GST %" }]}
             >
               <InputNumber min={0} max={100} size="large" style={{ width: "100%" }} />
@@ -331,11 +318,11 @@ export default function LineItemRow({
       </Row>
 
       <Row gutter={[12, 8]} align="middle">
-        <Col xs={12} md={8} lg={4}>
+        <Col xs={12} md={6} lg={4}>
           <Form.Item
             {...restField}
             name={[name, "warrantyMonths"]}
-            label={fieldLabel("Warranty (mo)")}
+            label="Warranty (mo)"
             tooltip="Shown on the quote PDF for this line"
           >
             <InputNumber
@@ -347,22 +334,42 @@ export default function LineItemRow({
             />
           </Form.Item>
         </Col>
-        <Col xs={24} lg={20}>
+        <Col xs={12} md={6} lg={5}>
+          <Form.Item
+            {...restField}
+            name={[name, "purchasePrice"]}
+            label="Purchase price"
+            tooltip="Internal cost — not shown on the customer PDF"
+          >
+            <InputNumber
+              min={0}
+              step={100}
+              size="large"
+              style={{ width: "100%" }}
+              placeholder="Cost"
+              formatter={(v) =>
+                v != null && v !== ""
+                  ? `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                  : ""
+              }
+              parser={(v) => v?.replace(/,/g, "") ?? ""}
+            />
+          </Form.Item>
+        </Col>
+        <Col xs={24} md={12} lg={15}>
           <div
             style={{
               display: "flex",
               alignItems: "center",
               justifyContent: "flex-end",
               gap: 10,
-              minHeight: showLabels ? 56 : 40,
+              minHeight: 56,
             }}
           >
             <div style={{ textAlign: "right" }}>
-              {showLabels && (
-                <Text type="secondary" style={{ fontSize: 12, display: "block" }}>
-                  Line total
-                </Text>
-              )}
+              <Text type="secondary" style={{ fontSize: 12, display: "block" }}>
+                Line total
+              </Text>
               <div style={{ fontWeight: 600, fontSize: 15, color: Q.text }}>
                 {formatQuotationCurrency(
                   gstEnabled ? preview.taxable : preview.lineTotal,
@@ -399,6 +406,24 @@ export default function LineItemRow({
           </div>
         </Col>
       </Row>
+
+      <Row gutter={[12, 8]}>
+        <Col span={24}>
+          <Form.Item
+            {...restField}
+            name={[name, "internalNote"]}
+            label="Internal note"
+            tooltip="Staff only — never printed on the customer PDF"
+          >
+            <Input.TextArea
+              rows={2}
+              maxLength={2000}
+              placeholder="Internal note (not on PDF)"
+              showCount
+            />
+          </Form.Item>
+        </Col>
+      </Row>
     </Card>
   );
 }
@@ -406,14 +431,24 @@ export default function LineItemRow({
 export const EMPTY_LINE_ITEM = {
   lineType: "PRODUCT",
   productId: null,
+  productLabel: null,
   description: "",
   sku: "",
   uom: DEFAULT_UOM,
   hsnSac: "",
   quantity: 1,
   unitPrice: 0,
+  purchasePrice: null,
   discountPercent: 0,
   gstRate: 18,
   warrantyMonths: null,
   warrantyNotes: "",
+  internalNote: "",
 };
+
+export function createEmptyLineItem(overrides = {}) {
+  return {
+    ...EMPTY_LINE_ITEM,
+    ...overrides,
+  };
+}

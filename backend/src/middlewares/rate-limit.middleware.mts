@@ -42,3 +42,18 @@ export const formRateLimiter = rateLimit({
     message: "Too many form attempts, please try again later.",
   },
 });
+
+/** Public CRM lead capture — stricter than generic HR forms. */
+export const leadPublicRateLimiter = rateLimit({
+  windowMs: parseInt(
+    process.env.LEAD_PUBLIC_RATE_LIMIT_WINDOW_MS ?? String(15 * 60 * 1000),
+    10,
+  ),
+  max: parseInt(process.env.LEAD_PUBLIC_RATE_LIMIT_MAX ?? "15", 10),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many lead submissions, please try again later.",
+  },
+});

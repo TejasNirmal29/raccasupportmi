@@ -71,6 +71,7 @@ export const PO_LINE_LIMITS = {
 
 export const EMPTY_PO_LINE_ITEM = {
   productId: null,
+  productLabel: null,
   description: undefined,
   sku: undefined,
   uom: DEFAULT_UOM,
@@ -80,6 +81,13 @@ export const EMPTY_PO_LINE_ITEM = {
   discountPercent: 0,
   gstRate: 18,
 };
+
+export function createEmptyPoLineItem(overrides = {}) {
+  return {
+    ...EMPTY_PO_LINE_ITEM,
+    ...overrides,
+  };
+}
 
 export function isFilledPoLineItem(item) {
   return Boolean(

@@ -30,6 +30,7 @@ export type QuotationLineItemAvgAggregateOutputType = {
   sortOrder: number | null
   quantity: runtime.Decimal | null
   unitPrice: runtime.Decimal | null
+  purchasePrice: runtime.Decimal | null
   discountPercent: runtime.Decimal | null
   taxableAmount: runtime.Decimal | null
   gstRate: runtime.Decimal | null
@@ -44,6 +45,7 @@ export type QuotationLineItemSumAggregateOutputType = {
   sortOrder: number | null
   quantity: runtime.Decimal | null
   unitPrice: runtime.Decimal | null
+  purchasePrice: runtime.Decimal | null
   discountPercent: runtime.Decimal | null
   taxableAmount: runtime.Decimal | null
   gstRate: runtime.Decimal | null
@@ -65,6 +67,7 @@ export type QuotationLineItemMinAggregateOutputType = {
   hsnSac: string | null
   quantity: runtime.Decimal | null
   unitPrice: runtime.Decimal | null
+  purchasePrice: runtime.Decimal | null
   discountPercent: runtime.Decimal | null
   taxableAmount: runtime.Decimal | null
   gstRate: runtime.Decimal | null
@@ -74,6 +77,7 @@ export type QuotationLineItemMinAggregateOutputType = {
   lineTotal: runtime.Decimal | null
   warrantyMonths: number | null
   warrantyNotes: string | null
+  internalNote: string | null
   productId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -90,6 +94,7 @@ export type QuotationLineItemMaxAggregateOutputType = {
   hsnSac: string | null
   quantity: runtime.Decimal | null
   unitPrice: runtime.Decimal | null
+  purchasePrice: runtime.Decimal | null
   discountPercent: runtime.Decimal | null
   taxableAmount: runtime.Decimal | null
   gstRate: runtime.Decimal | null
@@ -99,6 +104,7 @@ export type QuotationLineItemMaxAggregateOutputType = {
   lineTotal: runtime.Decimal | null
   warrantyMonths: number | null
   warrantyNotes: string | null
+  internalNote: string | null
   productId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -115,6 +121,7 @@ export type QuotationLineItemCountAggregateOutputType = {
   hsnSac: number
   quantity: number
   unitPrice: number
+  purchasePrice: number
   discountPercent: number
   taxableAmount: number
   gstRate: number
@@ -124,6 +131,7 @@ export type QuotationLineItemCountAggregateOutputType = {
   lineTotal: number
   warrantyMonths: number
   warrantyNotes: number
+  internalNote: number
   productId: number
   createdAt: number
   updatedAt: number
@@ -135,6 +143,7 @@ export type QuotationLineItemAvgAggregateInputType = {
   sortOrder?: true
   quantity?: true
   unitPrice?: true
+  purchasePrice?: true
   discountPercent?: true
   taxableAmount?: true
   gstRate?: true
@@ -149,6 +158,7 @@ export type QuotationLineItemSumAggregateInputType = {
   sortOrder?: true
   quantity?: true
   unitPrice?: true
+  purchasePrice?: true
   discountPercent?: true
   taxableAmount?: true
   gstRate?: true
@@ -170,6 +180,7 @@ export type QuotationLineItemMinAggregateInputType = {
   hsnSac?: true
   quantity?: true
   unitPrice?: true
+  purchasePrice?: true
   discountPercent?: true
   taxableAmount?: true
   gstRate?: true
@@ -179,6 +190,7 @@ export type QuotationLineItemMinAggregateInputType = {
   lineTotal?: true
   warrantyMonths?: true
   warrantyNotes?: true
+  internalNote?: true
   productId?: true
   createdAt?: true
   updatedAt?: true
@@ -195,6 +207,7 @@ export type QuotationLineItemMaxAggregateInputType = {
   hsnSac?: true
   quantity?: true
   unitPrice?: true
+  purchasePrice?: true
   discountPercent?: true
   taxableAmount?: true
   gstRate?: true
@@ -204,6 +217,7 @@ export type QuotationLineItemMaxAggregateInputType = {
   lineTotal?: true
   warrantyMonths?: true
   warrantyNotes?: true
+  internalNote?: true
   productId?: true
   createdAt?: true
   updatedAt?: true
@@ -220,6 +234,7 @@ export type QuotationLineItemCountAggregateInputType = {
   hsnSac?: true
   quantity?: true
   unitPrice?: true
+  purchasePrice?: true
   discountPercent?: true
   taxableAmount?: true
   gstRate?: true
@@ -229,6 +244,7 @@ export type QuotationLineItemCountAggregateInputType = {
   lineTotal?: true
   warrantyMonths?: true
   warrantyNotes?: true
+  internalNote?: true
   productId?: true
   createdAt?: true
   updatedAt?: true
@@ -332,6 +348,7 @@ export type QuotationLineItemGroupByOutputType = {
   hsnSac: string | null
   quantity: runtime.Decimal
   unitPrice: runtime.Decimal
+  purchasePrice: runtime.Decimal | null
   discountPercent: runtime.Decimal
   taxableAmount: runtime.Decimal
   gstRate: runtime.Decimal
@@ -341,6 +358,7 @@ export type QuotationLineItemGroupByOutputType = {
   lineTotal: runtime.Decimal
   warrantyMonths: number | null
   warrantyNotes: string | null
+  internalNote: string | null
   productId: string | null
   createdAt: Date
   updatedAt: Date
@@ -380,6 +398,7 @@ export type QuotationLineItemWhereInput = {
   hsnSac?: Prisma.StringNullableFilter<"QuotationLineItem"> | string | null
   quantity?: Prisma.DecimalFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.DecimalFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  purchasePrice?: Prisma.DecimalNullableFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discountPercent?: Prisma.DecimalFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxableAmount?: Prisma.DecimalFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   gstRate?: Prisma.DecimalFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -389,6 +408,7 @@ export type QuotationLineItemWhereInput = {
   lineTotal?: Prisma.DecimalFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: Prisma.IntNullableFilter<"QuotationLineItem"> | number | null
   warrantyNotes?: Prisma.StringNullableFilter<"QuotationLineItem"> | string | null
+  internalNote?: Prisma.StringNullableFilter<"QuotationLineItem"> | string | null
   productId?: Prisma.StringNullableFilter<"QuotationLineItem"> | string | null
   createdAt?: Prisma.DateTimeFilter<"QuotationLineItem"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"QuotationLineItem"> | Date | string
@@ -407,6 +427,7 @@ export type QuotationLineItemOrderByWithRelationInput = {
   hsnSac?: Prisma.SortOrderInput | Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
+  purchasePrice?: Prisma.SortOrderInput | Prisma.SortOrder
   discountPercent?: Prisma.SortOrder
   taxableAmount?: Prisma.SortOrder
   gstRate?: Prisma.SortOrder
@@ -416,6 +437,7 @@ export type QuotationLineItemOrderByWithRelationInput = {
   lineTotal?: Prisma.SortOrder
   warrantyMonths?: Prisma.SortOrderInput | Prisma.SortOrder
   warrantyNotes?: Prisma.SortOrderInput | Prisma.SortOrder
+  internalNote?: Prisma.SortOrderInput | Prisma.SortOrder
   productId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -437,6 +459,7 @@ export type QuotationLineItemWhereUniqueInput = Prisma.AtLeast<{
   hsnSac?: Prisma.StringNullableFilter<"QuotationLineItem"> | string | null
   quantity?: Prisma.DecimalFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.DecimalFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  purchasePrice?: Prisma.DecimalNullableFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discountPercent?: Prisma.DecimalFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxableAmount?: Prisma.DecimalFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   gstRate?: Prisma.DecimalFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -446,6 +469,7 @@ export type QuotationLineItemWhereUniqueInput = Prisma.AtLeast<{
   lineTotal?: Prisma.DecimalFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: Prisma.IntNullableFilter<"QuotationLineItem"> | number | null
   warrantyNotes?: Prisma.StringNullableFilter<"QuotationLineItem"> | string | null
+  internalNote?: Prisma.StringNullableFilter<"QuotationLineItem"> | string | null
   productId?: Prisma.StringNullableFilter<"QuotationLineItem"> | string | null
   createdAt?: Prisma.DateTimeFilter<"QuotationLineItem"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"QuotationLineItem"> | Date | string
@@ -464,6 +488,7 @@ export type QuotationLineItemOrderByWithAggregationInput = {
   hsnSac?: Prisma.SortOrderInput | Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
+  purchasePrice?: Prisma.SortOrderInput | Prisma.SortOrder
   discountPercent?: Prisma.SortOrder
   taxableAmount?: Prisma.SortOrder
   gstRate?: Prisma.SortOrder
@@ -473,6 +498,7 @@ export type QuotationLineItemOrderByWithAggregationInput = {
   lineTotal?: Prisma.SortOrder
   warrantyMonths?: Prisma.SortOrderInput | Prisma.SortOrder
   warrantyNotes?: Prisma.SortOrderInput | Prisma.SortOrder
+  internalNote?: Prisma.SortOrderInput | Prisma.SortOrder
   productId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -497,6 +523,7 @@ export type QuotationLineItemScalarWhereWithAggregatesInput = {
   hsnSac?: Prisma.StringNullableWithAggregatesFilter<"QuotationLineItem"> | string | null
   quantity?: Prisma.DecimalWithAggregatesFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.DecimalWithAggregatesFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  purchasePrice?: Prisma.DecimalNullableWithAggregatesFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discountPercent?: Prisma.DecimalWithAggregatesFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxableAmount?: Prisma.DecimalWithAggregatesFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   gstRate?: Prisma.DecimalWithAggregatesFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -506,6 +533,7 @@ export type QuotationLineItemScalarWhereWithAggregatesInput = {
   lineTotal?: Prisma.DecimalWithAggregatesFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: Prisma.IntNullableWithAggregatesFilter<"QuotationLineItem"> | number | null
   warrantyNotes?: Prisma.StringNullableWithAggregatesFilter<"QuotationLineItem"> | string | null
+  internalNote?: Prisma.StringNullableWithAggregatesFilter<"QuotationLineItem"> | string | null
   productId?: Prisma.StringNullableWithAggregatesFilter<"QuotationLineItem"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"QuotationLineItem"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"QuotationLineItem"> | Date | string
@@ -521,6 +549,7 @@ export type QuotationLineItemCreateInput = {
   hsnSac?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  purchasePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discountPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxableAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   gstRate: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -530,6 +559,7 @@ export type QuotationLineItemCreateInput = {
   lineTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: number | null
   warrantyNotes?: string | null
+  internalNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotation: Prisma.QuotationCreateNestedOneWithoutLineItemsInput
@@ -547,6 +577,7 @@ export type QuotationLineItemUncheckedCreateInput = {
   hsnSac?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  purchasePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discountPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxableAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   gstRate: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -556,6 +587,7 @@ export type QuotationLineItemUncheckedCreateInput = {
   lineTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: number | null
   warrantyNotes?: string | null
+  internalNote?: string | null
   productId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -571,6 +603,7 @@ export type QuotationLineItemUpdateInput = {
   hsnSac?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  purchasePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discountPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   gstRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -580,6 +613,7 @@ export type QuotationLineItemUpdateInput = {
   lineTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warrantyNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotation?: Prisma.QuotationUpdateOneRequiredWithoutLineItemsNestedInput
@@ -597,6 +631,7 @@ export type QuotationLineItemUncheckedUpdateInput = {
   hsnSac?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  purchasePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discountPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   gstRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -606,6 +641,7 @@ export type QuotationLineItemUncheckedUpdateInput = {
   lineTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warrantyNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -622,6 +658,7 @@ export type QuotationLineItemCreateManyInput = {
   hsnSac?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  purchasePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discountPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxableAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   gstRate: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -631,6 +668,7 @@ export type QuotationLineItemCreateManyInput = {
   lineTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: number | null
   warrantyNotes?: string | null
+  internalNote?: string | null
   productId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -646,6 +684,7 @@ export type QuotationLineItemUpdateManyMutationInput = {
   hsnSac?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  purchasePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discountPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   gstRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -655,6 +694,7 @@ export type QuotationLineItemUpdateManyMutationInput = {
   lineTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warrantyNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -670,6 +710,7 @@ export type QuotationLineItemUncheckedUpdateManyInput = {
   hsnSac?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  purchasePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discountPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   gstRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -679,6 +720,7 @@ export type QuotationLineItemUncheckedUpdateManyInput = {
   lineTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warrantyNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -705,6 +747,7 @@ export type QuotationLineItemCountOrderByAggregateInput = {
   hsnSac?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
+  purchasePrice?: Prisma.SortOrder
   discountPercent?: Prisma.SortOrder
   taxableAmount?: Prisma.SortOrder
   gstRate?: Prisma.SortOrder
@@ -714,6 +757,7 @@ export type QuotationLineItemCountOrderByAggregateInput = {
   lineTotal?: Prisma.SortOrder
   warrantyMonths?: Prisma.SortOrder
   warrantyNotes?: Prisma.SortOrder
+  internalNote?: Prisma.SortOrder
   productId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -723,6 +767,7 @@ export type QuotationLineItemAvgOrderByAggregateInput = {
   sortOrder?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
+  purchasePrice?: Prisma.SortOrder
   discountPercent?: Prisma.SortOrder
   taxableAmount?: Prisma.SortOrder
   gstRate?: Prisma.SortOrder
@@ -744,6 +789,7 @@ export type QuotationLineItemMaxOrderByAggregateInput = {
   hsnSac?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
+  purchasePrice?: Prisma.SortOrder
   discountPercent?: Prisma.SortOrder
   taxableAmount?: Prisma.SortOrder
   gstRate?: Prisma.SortOrder
@@ -753,6 +799,7 @@ export type QuotationLineItemMaxOrderByAggregateInput = {
   lineTotal?: Prisma.SortOrder
   warrantyMonths?: Prisma.SortOrder
   warrantyNotes?: Prisma.SortOrder
+  internalNote?: Prisma.SortOrder
   productId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -769,6 +816,7 @@ export type QuotationLineItemMinOrderByAggregateInput = {
   hsnSac?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
+  purchasePrice?: Prisma.SortOrder
   discountPercent?: Prisma.SortOrder
   taxableAmount?: Prisma.SortOrder
   gstRate?: Prisma.SortOrder
@@ -778,6 +826,7 @@ export type QuotationLineItemMinOrderByAggregateInput = {
   lineTotal?: Prisma.SortOrder
   warrantyMonths?: Prisma.SortOrder
   warrantyNotes?: Prisma.SortOrder
+  internalNote?: Prisma.SortOrder
   productId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -787,6 +836,7 @@ export type QuotationLineItemSumOrderByAggregateInput = {
   sortOrder?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
+  purchasePrice?: Prisma.SortOrder
   discountPercent?: Prisma.SortOrder
   taxableAmount?: Prisma.SortOrder
   gstRate?: Prisma.SortOrder
@@ -895,6 +945,7 @@ export type QuotationLineItemCreateWithoutQuotationInput = {
   hsnSac?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  purchasePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discountPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxableAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   gstRate: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -904,6 +955,7 @@ export type QuotationLineItemCreateWithoutQuotationInput = {
   lineTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: number | null
   warrantyNotes?: string | null
+  internalNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   product?: Prisma.ProductCreateNestedOneWithoutQuotationLineItemsInput
@@ -919,6 +971,7 @@ export type QuotationLineItemUncheckedCreateWithoutQuotationInput = {
   hsnSac?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  purchasePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discountPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxableAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   gstRate: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -928,6 +981,7 @@ export type QuotationLineItemUncheckedCreateWithoutQuotationInput = {
   lineTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: number | null
   warrantyNotes?: string | null
+  internalNote?: string | null
   productId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -973,6 +1027,7 @@ export type QuotationLineItemScalarWhereInput = {
   hsnSac?: Prisma.StringNullableFilter<"QuotationLineItem"> | string | null
   quantity?: Prisma.DecimalFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.DecimalFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  purchasePrice?: Prisma.DecimalNullableFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discountPercent?: Prisma.DecimalFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxableAmount?: Prisma.DecimalFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   gstRate?: Prisma.DecimalFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -982,6 +1037,7 @@ export type QuotationLineItemScalarWhereInput = {
   lineTotal?: Prisma.DecimalFilter<"QuotationLineItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: Prisma.IntNullableFilter<"QuotationLineItem"> | number | null
   warrantyNotes?: Prisma.StringNullableFilter<"QuotationLineItem"> | string | null
+  internalNote?: Prisma.StringNullableFilter<"QuotationLineItem"> | string | null
   productId?: Prisma.StringNullableFilter<"QuotationLineItem"> | string | null
   createdAt?: Prisma.DateTimeFilter<"QuotationLineItem"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"QuotationLineItem"> | Date | string
@@ -997,6 +1053,7 @@ export type QuotationLineItemCreateWithoutProductInput = {
   hsnSac?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  purchasePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discountPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxableAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   gstRate: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1006,6 +1063,7 @@ export type QuotationLineItemCreateWithoutProductInput = {
   lineTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: number | null
   warrantyNotes?: string | null
+  internalNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   quotation: Prisma.QuotationCreateNestedOneWithoutLineItemsInput
@@ -1022,6 +1080,7 @@ export type QuotationLineItemUncheckedCreateWithoutProductInput = {
   hsnSac?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  purchasePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discountPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxableAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   gstRate: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1031,6 +1090,7 @@ export type QuotationLineItemUncheckedCreateWithoutProductInput = {
   lineTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: number | null
   warrantyNotes?: string | null
+  internalNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1071,6 +1131,7 @@ export type QuotationLineItemCreateManyQuotationInput = {
   hsnSac?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  purchasePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discountPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxableAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   gstRate: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1080,6 +1141,7 @@ export type QuotationLineItemCreateManyQuotationInput = {
   lineTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: number | null
   warrantyNotes?: string | null
+  internalNote?: string | null
   productId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1095,6 +1157,7 @@ export type QuotationLineItemUpdateWithoutQuotationInput = {
   hsnSac?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  purchasePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discountPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   gstRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1104,6 +1167,7 @@ export type QuotationLineItemUpdateWithoutQuotationInput = {
   lineTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warrantyNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   product?: Prisma.ProductUpdateOneWithoutQuotationLineItemsNestedInput
@@ -1119,6 +1183,7 @@ export type QuotationLineItemUncheckedUpdateWithoutQuotationInput = {
   hsnSac?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  purchasePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discountPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   gstRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1128,6 +1193,7 @@ export type QuotationLineItemUncheckedUpdateWithoutQuotationInput = {
   lineTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warrantyNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1143,6 +1209,7 @@ export type QuotationLineItemUncheckedUpdateManyWithoutQuotationInput = {
   hsnSac?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  purchasePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discountPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   gstRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1152,6 +1219,7 @@ export type QuotationLineItemUncheckedUpdateManyWithoutQuotationInput = {
   lineTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warrantyNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1168,6 +1236,7 @@ export type QuotationLineItemCreateManyProductInput = {
   hsnSac?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  purchasePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discountPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxableAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   gstRate: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1177,6 +1246,7 @@ export type QuotationLineItemCreateManyProductInput = {
   lineTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: number | null
   warrantyNotes?: string | null
+  internalNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1191,6 +1261,7 @@ export type QuotationLineItemUpdateWithoutProductInput = {
   hsnSac?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  purchasePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discountPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   gstRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1200,6 +1271,7 @@ export type QuotationLineItemUpdateWithoutProductInput = {
   lineTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warrantyNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   quotation?: Prisma.QuotationUpdateOneRequiredWithoutLineItemsNestedInput
@@ -1216,6 +1288,7 @@ export type QuotationLineItemUncheckedUpdateWithoutProductInput = {
   hsnSac?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  purchasePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discountPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   gstRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1225,6 +1298,7 @@ export type QuotationLineItemUncheckedUpdateWithoutProductInput = {
   lineTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warrantyNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1240,6 +1314,7 @@ export type QuotationLineItemUncheckedUpdateManyWithoutProductInput = {
   hsnSac?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  purchasePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discountPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   gstRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1249,6 +1324,7 @@ export type QuotationLineItemUncheckedUpdateManyWithoutProductInput = {
   lineTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   warrantyMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warrantyNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1266,6 +1342,7 @@ export type QuotationLineItemSelect<ExtArgs extends runtime.Types.Extensions.Int
   hsnSac?: boolean
   quantity?: boolean
   unitPrice?: boolean
+  purchasePrice?: boolean
   discountPercent?: boolean
   taxableAmount?: boolean
   gstRate?: boolean
@@ -1275,6 +1352,7 @@ export type QuotationLineItemSelect<ExtArgs extends runtime.Types.Extensions.Int
   lineTotal?: boolean
   warrantyMonths?: boolean
   warrantyNotes?: boolean
+  internalNote?: boolean
   productId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1293,6 +1371,7 @@ export type QuotationLineItemSelectCreateManyAndReturn<ExtArgs extends runtime.T
   hsnSac?: boolean
   quantity?: boolean
   unitPrice?: boolean
+  purchasePrice?: boolean
   discountPercent?: boolean
   taxableAmount?: boolean
   gstRate?: boolean
@@ -1302,6 +1381,7 @@ export type QuotationLineItemSelectCreateManyAndReturn<ExtArgs extends runtime.T
   lineTotal?: boolean
   warrantyMonths?: boolean
   warrantyNotes?: boolean
+  internalNote?: boolean
   productId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1320,6 +1400,7 @@ export type QuotationLineItemSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   hsnSac?: boolean
   quantity?: boolean
   unitPrice?: boolean
+  purchasePrice?: boolean
   discountPercent?: boolean
   taxableAmount?: boolean
   gstRate?: boolean
@@ -1329,6 +1410,7 @@ export type QuotationLineItemSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   lineTotal?: boolean
   warrantyMonths?: boolean
   warrantyNotes?: boolean
+  internalNote?: boolean
   productId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1347,6 +1429,7 @@ export type QuotationLineItemSelectScalar = {
   hsnSac?: boolean
   quantity?: boolean
   unitPrice?: boolean
+  purchasePrice?: boolean
   discountPercent?: boolean
   taxableAmount?: boolean
   gstRate?: boolean
@@ -1356,12 +1439,13 @@ export type QuotationLineItemSelectScalar = {
   lineTotal?: boolean
   warrantyMonths?: boolean
   warrantyNotes?: boolean
+  internalNote?: boolean
   productId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type QuotationLineItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "quotationId" | "sortOrder" | "lineType" | "description" | "sku" | "uom" | "hsnSac" | "quantity" | "unitPrice" | "discountPercent" | "taxableAmount" | "gstRate" | "cgst" | "sgst" | "igst" | "lineTotal" | "warrantyMonths" | "warrantyNotes" | "productId" | "createdAt" | "updatedAt", ExtArgs["result"]["quotationLineItem"]>
+export type QuotationLineItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "quotationId" | "sortOrder" | "lineType" | "description" | "sku" | "uom" | "hsnSac" | "quantity" | "unitPrice" | "purchasePrice" | "discountPercent" | "taxableAmount" | "gstRate" | "cgst" | "sgst" | "igst" | "lineTotal" | "warrantyMonths" | "warrantyNotes" | "internalNote" | "productId" | "createdAt" | "updatedAt", ExtArgs["result"]["quotationLineItem"]>
 export type QuotationLineItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   quotation?: boolean | Prisma.QuotationDefaultArgs<ExtArgs>
   product?: boolean | Prisma.QuotationLineItem$productArgs<ExtArgs>
@@ -1392,6 +1476,10 @@ export type $QuotationLineItemPayload<ExtArgs extends runtime.Types.Extensions.I
     hsnSac: string | null
     quantity: runtime.Decimal
     unitPrice: runtime.Decimal
+    /**
+     * Internal cost — CRM only, never shown on customer PDF/Excel
+     */
+    purchasePrice: runtime.Decimal | null
     discountPercent: runtime.Decimal
     taxableAmount: runtime.Decimal
     gstRate: runtime.Decimal
@@ -1401,6 +1489,10 @@ export type $QuotationLineItemPayload<ExtArgs extends runtime.Types.Extensions.I
     lineTotal: runtime.Decimal
     warrantyMonths: number | null
     warrantyNotes: string | null
+    /**
+     * Staff-only note — never shown on customer PDF/Excel
+     */
+    internalNote: string | null
     productId: string | null
     createdAt: Date
     updatedAt: Date
@@ -1839,6 +1931,7 @@ export interface QuotationLineItemFieldRefs {
   readonly hsnSac: Prisma.FieldRef<"QuotationLineItem", 'String'>
   readonly quantity: Prisma.FieldRef<"QuotationLineItem", 'Decimal'>
   readonly unitPrice: Prisma.FieldRef<"QuotationLineItem", 'Decimal'>
+  readonly purchasePrice: Prisma.FieldRef<"QuotationLineItem", 'Decimal'>
   readonly discountPercent: Prisma.FieldRef<"QuotationLineItem", 'Decimal'>
   readonly taxableAmount: Prisma.FieldRef<"QuotationLineItem", 'Decimal'>
   readonly gstRate: Prisma.FieldRef<"QuotationLineItem", 'Decimal'>
@@ -1848,6 +1941,7 @@ export interface QuotationLineItemFieldRefs {
   readonly lineTotal: Prisma.FieldRef<"QuotationLineItem", 'Decimal'>
   readonly warrantyMonths: Prisma.FieldRef<"QuotationLineItem", 'Int'>
   readonly warrantyNotes: Prisma.FieldRef<"QuotationLineItem", 'String'>
+  readonly internalNote: Prisma.FieldRef<"QuotationLineItem", 'String'>
   readonly productId: Prisma.FieldRef<"QuotationLineItem", 'String'>
   readonly createdAt: Prisma.FieldRef<"QuotationLineItem", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"QuotationLineItem", 'DateTime'>

@@ -266,6 +266,7 @@ export default function AssignmentsPanel() {
         MODULE.LEAVE,
         MODULE.ATTENDANCE,
         MODULE.CUSTOMERS,
+        MODULE.LEADS,
         MODULE.VENDORS,
         MODULE.INVENTORY,
         MODULE.DELIVERY_CHALLANS,

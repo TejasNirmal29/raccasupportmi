@@ -22,6 +22,8 @@ export interface QuotationLineItemRow {
 
   unitPrice: number;
 
+  purchasePrice: number | null;
+
   discountPercent: number;
 
   taxableAmount: number;
@@ -39,6 +41,8 @@ export interface QuotationLineItemRow {
   warrantyMonths: number | null;
 
   warrantyNotes: string | null;
+
+  internalNote: string | null;
 
   productId: string | null;
 

@@ -1,7 +1,6 @@
 // src/modules/purchase-orders/service.mts
 
 import {
-  ActorType,
   AuditAction,
   InventoryMovementType,
   Prisma,
@@ -19,6 +18,11 @@ import {
 import AuditService, {
   auditPerformerFields,
 } from "@/utils/audit.service.mts";
+import {
+  dualCreatorFields,
+  resolveActorType,
+  userOnlyCreatorId,
+} from "@/utils/actor-creator.mts";
 import { generatePurchaseOrderNo } from "@/utils/generateEntityNo.mts";
 import {
   computeQuotationTotals,
@@ -56,18 +60,6 @@ import { settingsToOrgRecord } from "../quotations/quotation-letter-common.mts";
 import { resolveCompanyStateFromGstCode } from "../quotations/gst-state-codes.mts";
 import inventoryRepository from "../inventory/repository.mts";
 import { validateAndApplyProductSnapshots } from "../inventory/product-validate.mts";
-
-function resolveActorType(actor: JWTPayload): ActorType {
-  return actor.role === "TECHNICIAN" ? ActorType.TECHNICIAN : ActorType.USER;
-}
-
-/** Map JWT actor to PurchaseOrder createdBy* FK fields (User vs Technician). */
-function purchaseOrderCreatorFields(actor: JWTPayload) {
-  if (actor.role === "TECHNICIAN") {
-    return { createdByUserId: null as string | null, createdByTechId: actor.id };
-  }
-  return { createdByUserId: actor.id, createdByTechId: null as string | null };
-}
 
 interface PoLineInput {
   sortOrder?: number;
@@ -302,7 +294,7 @@ class PurchaseOrderService {
           igstAmount: totals.igstAmount,
           taxTotal: totals.taxTotal,
           grandTotal: totals.grandTotal,
-          ...purchaseOrderCreatorFields(actor),
+          ...dualCreatorFields(actor),
           lineItems: { create: totals.lineItems.map(lineItemCreateData) },
         },
         include: purchaseOrderInclude,
@@ -702,7 +694,7 @@ class PurchaseOrderService {
           igstAmount: totals.igstAmount,
           taxTotal: totals.taxTotal,
           grandTotal: totals.grandTotal,
-          ...purchaseOrderCreatorFields(actor),
+          ...dualCreatorFields(actor),
           lineItems: { create: totals.lineItems.map(lineItemCreateData) },
         },
         include: purchaseOrderInclude,
@@ -845,12 +837,14 @@ class PurchaseOrderService {
         gstState: settings.companyGstState,
         settings: {
           ...settingsToOrgRecord(settings),
-          quotationSignatoryName: settings.signatoryName ?? "",
-          quotationSignatoryTitle: settings.signatoryTitle ?? "",
-          quotationContactPhone: settings.companyPhone ?? "",
-          quotationContactEmail: settings.companyEmail ?? "",
           purchaseOrderDefaultTerms: settings.defaultTerms ?? "",
         },
+      },
+      fromSignOff: {
+        fromName: settings.signatoryName?.trim() || null,
+        fromTitle: settings.signatoryTitle?.trim() || null,
+        fromPhone: settings.companyPhone?.trim() || null,
+        fromEmail: settings.companyEmail?.trim() || null,
       },
     };
   }
@@ -1059,8 +1053,7 @@ class PurchaseOrderService {
             reason: dto.notes ?? `PO receive ${existing.poNo}`,
             referenceType: "PurchaseOrder",
             referenceId: existing.id,
-            createdByUserId:
-              actor.role === "TECHNICIAN" ? null : actor.id,
+            createdByUserId: userOnlyCreatorId(actor),
           },
           tx,
         );

@@ -17,10 +17,9 @@ export function formatQuotationStatusLabel(status) {
   return STATUS_CONFIG[status]?.label || status;
 }
 
-/** Statuses that cannot be edited (must Duplicate). ACCEPTED stays editable until convert. */
+/** Statuses that cannot be edited (must Duplicate). ACCEPTED and EXPIRED stay editable. */
 export const QUOTATION_LOCKED_STATUSES = [
   "REJECTED",
-  "EXPIRED",
   "CONVERTED",
   "CLOSED",
 ];
@@ -42,6 +41,44 @@ export function isQuotationEditable(status) {
   return Boolean(status) && !QUOTATION_LOCKED_STATUSES.includes(status);
 }
 
+/**
+ * Calendar-date compare aligned with backend isPastValidityDate (UTC day).
+ * `value` is a dayjs (DatePicker); Y-M-D is the intended @db.Date.
+ */
+export function isValidUntilCurrentUtc(value, asOf = new Date()) {
+  if (!value || typeof value.year !== "function") return false;
+  const until = Date.UTC(value.year(), value.month(), value.date());
+  const today = Date.UTC(
+    asOf.getUTCFullYear(),
+    asOf.getUTCMonth(),
+    asOf.getUTCDate(),
+  );
+  return until >= today;
+}
+
+/** Mirror backend pickExpiredReviveStatus for form UX before save. */
+export function pickExpiredReviveStatus({
+  lastFromStatusBeforeExpire,
+  sentAt,
+} = {}) {
+  if (lastFromStatusBeforeExpire === "SENT") return "SENT";
+  if (lastFromStatusBeforeExpire === "DRAFT") return "DRAFT";
+  if (sentAt) return "SENT";
+  return "DRAFT";
+}
+
+/** fromStatus of the latest transition into EXPIRED (status history desc). */
+export function lastStatusBeforeExpire(statusHistory) {
+  if (!Array.isArray(statusHistory) || statusHistory.length === 0) return null;
+  const sorted = [...statusHistory].sort((a, b) => {
+    const ta = new Date(a.createdAt).getTime();
+    const tb = new Date(b.createdAt).getTime();
+    return tb - ta;
+  });
+  const row = sorted.find((h) => h.toStatus === "EXPIRED");
+  return row?.fromStatus ?? null;
+}
+
 export function hasPendingQuotationApproval(quotation) {
   return (quotation?.approvals ?? []).some((a) => a.status === "PENDING");
 }
@@ -57,6 +94,7 @@ export function canEditQuotationRecord(quotation) {
 const EDIT_STATUS_TRANSITIONS = {
   DRAFT: ["SENT"],
   SENT: ["DRAFT"],
+  EXPIRED: ["DRAFT", "SENT"],
 };
 
 /**

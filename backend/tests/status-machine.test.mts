@@ -54,6 +54,25 @@ describe("quotation status machine", () => {
     if (!rejected.ok) assert.match(rejected.message, /approve\/reject/);
   });
 
+  it("allows EXPIRED → DRAFT / SENT so expired quotes can be revived", () => {
+    assert.equal(
+      evaluateStatusTransition(
+        QuotationStatus.EXPIRED,
+        QuotationStatus.DRAFT,
+        false,
+      ).ok,
+      true,
+    );
+    assert.equal(
+      evaluateStatusTransition(
+        QuotationStatus.EXPIRED,
+        QuotationStatus.SENT,
+        false,
+      ).ok,
+      true,
+    );
+  });
+
   it("blocks system-only transitions via update", () => {
     const result = evaluateStatusTransition(
       QuotationStatus.SENT,

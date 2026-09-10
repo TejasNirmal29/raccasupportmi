@@ -59,6 +59,32 @@ function ticketWhere(
   return { createdAt: { gte: from, lte: to }, ...extra };
 }
 
+/** Match tickets by assignment join and/or legacy Ticket.technicianId. */
+function ticketsForTechnician(
+  technicianId: string,
+): Prisma.TicketWhereInput {
+  return {
+    OR: [
+      { technicianId },
+      { ticketAssignments: { some: { technicianId } } },
+    ],
+  };
+}
+
+function sqlTicketBranchAliased(
+  filter: BranchFilter = {},
+  alias = "t",
+): Prisma.Sql {
+  if (!("branchId" in filter)) return Prisma.empty;
+  const col = Prisma.raw(`"${alias}"."branchId"`);
+  if (typeof filter.branchId === "string") {
+    return Prisma.sql` AND ${col} = ${filter.branchId}`;
+  }
+  const ids = filter.branchId.in;
+  if (!ids.length) return Prisma.sql` AND FALSE`;
+  return Prisma.sql` AND ${col} IN (${Prisma.join(ids)})`;
+}
+
 function buildSummary(
   rows: { status: string; _count: number }[],
 ): TicketSummary {
@@ -88,6 +114,49 @@ async function groupTicketsByStatus(
     key: r[groupField] as string,
     status: r.status as string,
     _count: r._count._all as number,
+  }));
+}
+
+/**
+ * Attribute tickets to technicians via ticket_assignments and legacy
+ * tickets.technicianId (create/assign often leaves the legacy column null).
+ */
+async function groupTicketsByAssignedTechnician(
+  from: Date,
+  to: Date,
+  technicianIds: string[],
+  branchFilter: BranchFilter = {},
+): Promise<{ key: string; status: string; _count: number }[]> {
+  if (!technicianIds.length) return [];
+
+  const branchSql = sqlTicketBranchAliased(branchFilter, "t");
+  const rows = await prisma.$queryRaw<
+    { key: string; status: string; cnt: number | bigint }[]
+  >`
+    SELECT assignee_id AS key, status, COUNT(*)::int AS cnt
+    FROM (
+      SELECT ta."technicianId" AS assignee_id, t.id AS ticket_id, t.status
+      FROM tickets t
+      INNER JOIN ticket_assignments ta ON ta."ticketId" = t.id
+      WHERE t."createdAt" >= ${from}
+        AND t."createdAt" <= ${to}
+        AND ta."technicianId" IN (${Prisma.join(technicianIds)})
+        ${branchSql}
+      UNION
+      SELECT t."technicianId" AS assignee_id, t.id AS ticket_id, t.status
+      FROM tickets t
+      WHERE t."createdAt" >= ${from}
+        AND t."createdAt" <= ${to}
+        AND t."technicianId" IN (${Prisma.join(technicianIds)})
+        ${branchSql}
+    ) attributed
+    GROUP BY assignee_id, status
+  `;
+
+  return rows.map((r) => ({
+    key: r.key,
+    status: r.status,
+    _count: Number(r.cnt),
   }));
 }
 
@@ -266,26 +335,29 @@ class ReportsRepository {
       _count: { _all: true },
     });
 
-    const cityBranchSql = (() => {
-      if (!("branchId" in branchFilter)) return Prisma.empty;
-      if (typeof branchFilter.branchId === "string") {
-        return Prisma.sql` AND t."branchId" = ${branchFilter.branchId}`;
-      }
-      const ids = branchFilter.branchId.in;
-      if (!ids.length) return Prisma.sql` AND FALSE`;
-      return Prisma.sql` AND t."branchId" IN (${Prisma.join(ids)})`;
-    })();
+    const cityBranchSql = sqlTicketBranchAliased(branchFilter, "t");
 
     const cityTickets = await prisma.$queryRaw<
       { city: string; status: string; cnt: bigint }[]
     >`
-      SELECT t2.city, t.status, COUNT(*)::int AS cnt
-      FROM tickets t
-      JOIN technicians t2 ON t."technicianId" = t2.id
-      WHERE t."createdAt" >= ${from} AND t."createdAt" <= ${to}
-        AND t."technicianId" IS NOT NULL
-        ${cityBranchSql}
-      GROUP BY 1, 2
+      SELECT city, status, COUNT(*)::int AS cnt
+      FROM (
+        SELECT DISTINCT t.id AS ticket_id, t2.city, t.status
+        FROM tickets t
+        INNER JOIN ticket_assignments ta ON ta."ticketId" = t.id
+        INNER JOIN technicians t2 ON ta."technicianId" = t2.id
+        WHERE t."createdAt" >= ${from} AND t."createdAt" <= ${to}
+          AND ta."technicianId" IS NOT NULL
+          ${cityBranchSql}
+        UNION
+        SELECT DISTINCT t.id AS ticket_id, t2.city, t.status
+        FROM tickets t
+        INNER JOIN technicians t2 ON t."technicianId" = t2.id
+        WHERE t."createdAt" >= ${from} AND t."createdAt" <= ${to}
+          AND t."technicianId" IS NOT NULL
+          ${cityBranchSql}
+      ) attributed
+      GROUP BY city, status
     `;
 
     const cityMap = new Map<
@@ -396,13 +468,7 @@ class ReportsRepository {
 
     const ids = technicians.map((t) => t.id);
     const [ticketRows, clockLogs] = await Promise.all([
-      groupTicketsByStatus(
-        ticketWhere(from, to, {
-          technicianId: { in: ids },
-          ...ticketBranchExtra(branchFilter),
-        }),
-        "technicianId",
-      ),
+      groupTicketsByAssignedTechnician(from, to, ids, branchFilter),
       prisma.clockLog.findMany({
         where: {
           technicianId: { in: ids },
@@ -513,13 +579,7 @@ class ReportsRepository {
 
     const ids = technicians.map((t) => t.id);
     const [ticketRows, clockLogs] = await Promise.all([
-      groupTicketsByStatus(
-        ticketWhere(from, to, {
-          technicianId: { in: ids },
-          ...ticketBranchExtra(branchFilter),
-        }),
-        "technicianId",
-      ),
+      groupTicketsByAssignedTechnician(from, to, ids, branchFilter),
       prisma.clockLog.findMany({
         where: {
           technicianId: { in: ids },
@@ -569,7 +629,9 @@ class ReportsRepository {
     },
   ): Promise<SiteOverviewReport> {
     const tWhere = ticketWhere(from, to, {
-      ...(opts.technicianId && { technicianId: opts.technicianId }),
+      ...(opts.technicianId
+        ? ticketsForTechnician(opts.technicianId)
+        : {}),
       ...ticketBranchExtra(opts.branchFilter ?? {}),
     });
 
@@ -649,13 +711,17 @@ class ReportsRepository {
     if (!tech) return null;
 
     const tWhere = ticketWhere(from, to, {
-      technicianId,
+      ...ticketsForTechnician(technicianId),
       ...ticketBranchExtra(branchFilter),
     });
 
     const [statusRows, recentTickets, clockLogs, leaderboard, catRows] =
       await Promise.all([
-        groupTicketsByStatus(tWhere, "technicianId"),
+        prisma.ticket.groupBy({
+          by: ["status"],
+          where: tWhere,
+          _count: { _all: true },
+        }),
         prisma.ticket.findMany({
           where: tWhere,
           orderBy: { createdAt: "desc" },
@@ -762,9 +828,10 @@ class ReportsRepository {
       }))
       .sort((a, b) => b.total - a.total);
 
-    const myRows = statusRows
-      .filter((r) => r.key === technicianId)
-      .map((r) => ({ status: r.status, _count: r._count }));
+    const myRows = statusRows.map((r) => ({
+      status: r.status,
+      _count: r._count._all,
+    }));
 
     const recentMapped: RecentTicketRow[] = recentTickets.map((t) => ({
       id: t.id,
@@ -954,12 +1021,30 @@ class ReportsRepository {
         _count: { _all: true },
         orderBy: [],
       }),
-      prisma.ticket.groupBy({
-        by: ["technicianId", "status"] as any,
-        where: { ...tWhere, technicianId: { not: null } },
-        _count: { _all: true },
-        orderBy: [],
-      }),
+      prisma.$queryRaw<
+        { technicianId: string; status: string; cnt: number | bigint }[]
+      >`
+        SELECT assignee_id AS "technicianId", status, COUNT(*)::int AS cnt
+        FROM (
+          SELECT ta."technicianId" AS assignee_id, t.id AS ticket_id, t.status
+          FROM tickets t
+          INNER JOIN ticket_assignments ta ON ta."ticketId" = t.id
+          WHERE t."customerId" = ${customerId}
+            AND t."createdAt" >= ${from}
+            AND t."createdAt" <= ${to}
+            AND ta."technicianId" IS NOT NULL
+            ${sqlTicketBranchAliased(branchFilter, "t")}
+          UNION
+          SELECT t."technicianId" AS assignee_id, t.id AS ticket_id, t.status
+          FROM tickets t
+          WHERE t."customerId" = ${customerId}
+            AND t."createdAt" >= ${from}
+            AND t."createdAt" <= ${to}
+            AND t."technicianId" IS NOT NULL
+            ${sqlTicketBranchAliased(branchFilter, "t")}
+        ) attributed
+        GROUP BY assignee_id, status
+      `,
     ]);
 
     // Category breakdown
@@ -992,9 +1077,7 @@ class ReportsRepository {
     // Technician breakdown
     const techIds = [
       ...new Set(
-        (techRows as any[])
-          .map((r: any) => r.technicianId as string)
-          .filter(Boolean),
+        techRows.map((r) => r.technicianId).filter(Boolean),
       ),
     ];
     const techNames = await prisma.technician.findMany({
@@ -1003,13 +1086,14 @@ class ReportsRepository {
     });
     const techNameMap = new Map(techNames.map((t) => [t.id, t]));
     const techAgg = new Map<string, { total: number; done: number }>();
-    for (const r of techRows as any[]) {
-      const id = r.technicianId as string;
+    for (const r of techRows) {
+      const id = r.technicianId;
       if (!id) continue;
       if (!techAgg.has(id)) techAgg.set(id, { total: 0, done: 0 });
       const e = techAgg.get(id)!;
-      e.total += r._count._all as number;
-      if (r.status === "DONE") e.done += r._count._all as number;
+      const cnt = Number(r.cnt);
+      e.total += cnt;
+      if (r.status === "DONE") e.done += cnt;
     }
     const technicianBreakdown = [...techAgg.entries()]
       .map(([id, v]) => {

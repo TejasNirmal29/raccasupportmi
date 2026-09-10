@@ -3,8 +3,11 @@ import { describe, it } from "node:test";
 import {
   expiredBeforeDateFilter,
   isPastValidityDate,
+  pickExpiredReviveStatus,
+  shouldAutoReviveExpired,
   startOfUtcDay,
 } from "../src/modules/quotations/quotation-validity.mts";
+import { QuotationStatus } from "@prisma/client.ts";
 
 describe("quotation validity / expire calendar day", () => {
   it("keeps quote valid through the entire validUntil calendar day", () => {
@@ -39,5 +42,47 @@ describe("quotation validity / expire calendar day", () => {
   it("startOfUtcDay strips time components", () => {
     const d = new Date(Date.UTC(2026, 6, 31, 23, 59, 59));
     assert.equal(startOfUtcDay(d).toISOString(), "2026-07-31T00:00:00.000Z");
+  });
+
+  it("auto-revives EXPIRED when validUntil is still current", () => {
+    const validUntil = new Date(Date.UTC(2026, 7, 10));
+    const asOf = new Date(Date.UTC(2026, 7, 5));
+    assert.equal(
+      shouldAutoReviveExpired(QuotationStatus.EXPIRED, validUntil, asOf),
+      true,
+    );
+    assert.equal(
+      shouldAutoReviveExpired(QuotationStatus.SENT, validUntil, asOf),
+      false,
+    );
+  });
+
+  it("pickExpiredReviveStatus prefers pre-expire SENT", () => {
+    assert.equal(
+      pickExpiredReviveStatus({
+        lastFromStatusBeforeExpire: QuotationStatus.SENT,
+      }),
+      QuotationStatus.SENT,
+    );
+    assert.equal(
+      pickExpiredReviveStatus({
+        lastFromStatusBeforeExpire: QuotationStatus.DRAFT,
+      }),
+      QuotationStatus.DRAFT,
+    );
+    assert.equal(
+      pickExpiredReviveStatus({ sentAt: new Date() }),
+      QuotationStatus.SENT,
+    );
+    assert.equal(pickExpiredReviveStatus({}), QuotationStatus.DRAFT);
+  });
+
+  it("does not auto-revive when validUntil is still past", () => {
+    const validUntil = new Date(Date.UTC(2026, 7, 1));
+    const asOf = new Date(Date.UTC(2026, 7, 5));
+    assert.equal(
+      shouldAutoReviveExpired(QuotationStatus.EXPIRED, validUntil, asOf),
+      false,
+    );
   });
 });

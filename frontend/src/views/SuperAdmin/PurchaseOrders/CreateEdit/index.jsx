@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Form,
   Input,
@@ -38,7 +38,7 @@ import { getGstStateName } from "../../Quotations/gstStateCodes";
 import {
   computeLineTaxable,
   computeLineTotal,
-  EMPTY_PO_LINE_ITEM,
+  createEmptyPoLineItem,
   PO_LINE_LIMITS,
   mapPoLineItemsPayload,
   formatPoCurrency,
@@ -50,7 +50,10 @@ import {
   applyProductToPoLine,
   SKU_HSN_LINE_MAX,
   lineSkuHsnBlank,
+  productSelectLabel,
+  reorderLineItems,
 } from "@views/SuperAdmin/Inventory/productUtils";
+import { cloneSnapshot } from "@utils/undoToast";
 import { purchaseOrderBasePath } from "@helpers/portalPaths";
 
 const { TextArea } = Input;
@@ -90,6 +93,9 @@ export default function PurchaseOrderCreateEdit() {
   const notify = useNotifier();
   const [form] = Form.useForm();
   const { branches, createBranchId } = useBranch();
+  const [lineListEpoch, setLineListEpoch] = useState(0);
+  const pendingLineItemsRef = useRef(null);
+  const hydratedPoIdRef = useRef(null);
 
   const {
     data: response,
@@ -112,37 +118,49 @@ export default function PurchaseOrderCreateEdit() {
   const settings = settingsRes?.data;
 
   useEffect(() => {
-    if (po) {
-      form.setFieldsValue({
-        vendorId: po.vendorId,
-        branchId: po.branchId,
-        issueDate: po.issueDate ? dayjs(po.issueDate) : undefined,
-        validUntil: po.validUntil ? dayjs(po.validUntil) : undefined,
-        terms: po.terms,
-        notes: po.notes,
-        billingCompanyName: po.billingCompanyName,
-        billingContactName: po.billingContactName,
-        billingPhone: po.billingPhone,
-        billingAddress: po.billingAddress,
-        billingCity: po.billingCity,
-        billingState: po.billingState,
-        billingPincode: po.billingPincode,
-        billingGstNumber: po.billingGstNumber,
-        lineItems: po.lineItems?.length
-          ? po.lineItems.map((li) => ({
-              productId: li.productId ?? null,
-              description: li.description,
-              sku: li.sku,
-              uom: li.uom,
-              hsnSac: lineSkuHsnBlank(li),
-              quantity: Number(li.quantity),
-              unitPrice: Number(li.unitPrice),
-              discountPercent: Number(li.discountPercent) || 0,
-              gstRate: Number(li.gstRate) || 0,
-            }))
-          : [{ ...EMPTY_PO_LINE_ITEM }],
-      });
-    }
+    if (!pendingLineItemsRef.current) return;
+    form.setFieldsValue({ lineItems: pendingLineItemsRef.current });
+    pendingLineItemsRef.current = null;
+  }, [lineListEpoch, form]);
+
+  useEffect(() => {
+    if (!po) return;
+    if (hydratedPoIdRef.current === po.id) return;
+    hydratedPoIdRef.current = po.id;
+    form.setFieldsValue({
+      vendorId: po.vendorId,
+      branchId: po.branchId,
+      issueDate: po.issueDate ? dayjs(po.issueDate) : undefined,
+      validUntil: po.validUntil ? dayjs(po.validUntil) : undefined,
+      terms: po.terms,
+      notes: po.notes,
+      billingCompanyName: po.billingCompanyName,
+      billingContactName: po.billingContactName,
+      billingPhone: po.billingPhone,
+      billingAddress: po.billingAddress,
+      billingCity: po.billingCity,
+      billingState: po.billingState,
+      billingPincode: po.billingPincode,
+      billingGstNumber: po.billingGstNumber,
+      lineItems: po.lineItems?.length
+        ? po.lineItems.map((li) => ({
+            productId: li.productId ?? null,
+            productLabel: li.product
+              ? productSelectLabel(li.product)
+              : null,
+            description: li.description,
+            sku: li.sku,
+            uom: li.uom,
+            hsnSac: lineSkuHsnBlank(li),
+            quantity: Number(li.quantity),
+            unitPrice: Number(li.unitPrice),
+            discountPercent: Number(li.discountPercent) || 0,
+            gstRate: Number(li.gstRate) || 0,
+          }))
+        : [createEmptyPoLineItem()],
+    });
+    pendingLineItemsRef.current = form.getFieldValue("lineItems");
+    setLineListEpoch((e) => e + 1);
   }, [po, form]);
 
   useEffect(() => {
@@ -397,7 +415,7 @@ export default function PurchaseOrderCreateEdit() {
             issueDate: dayjs(),
             validUntil: dayjs().add(15, "day"),
             branchId: isEdit ? undefined : createBranchId || undefined,
-            lineItems: [{ ...EMPTY_PO_LINE_ITEM }],
+            lineItems: [createEmptyPoLineItem()],
           }}
         >
           {!isEdit && <BranchCreateBanner />}
@@ -535,6 +553,7 @@ export default function PurchaseOrderCreateEdit() {
 
           <Card title="Line Items" style={{ borderRadius: 12, marginBottom: 16 }}>
             <Form.List
+              key={`po-lines-${lineListEpoch}`}
               name="lineItems"
               rules={[
                 {
@@ -554,11 +573,19 @@ export default function PurchaseOrderCreateEdit() {
                 },
               ]}
             >
-              {(fields, { add, remove, move }, { errors }) => (
+              {(fields, { add, remove }, { errors }) => {
+                const moveLine = (from, to) => {
+                  if (!reorderLineItems(form, from, to)) return;
+                  pendingLineItemsRef.current = cloneSnapshot(
+                    form.getFieldValue("lineItems") ?? [],
+                  );
+                  setLineListEpoch((e) => e + 1);
+                };
+                return (
                 <>
                   {fields.map((field, index) => (
                     <div
-                      key={field.key}
+                      key={`${lineListEpoch}-${field.key}`}
                       style={{
                         marginBottom: 12,
                         padding: 12,
@@ -570,6 +597,9 @@ export default function PurchaseOrderCreateEdit() {
                       <Row gutter={[8, 0]} align="top">
                         <Col xs={24}>
                           <Form.Item name={[field.name, "productId"]} hidden>
+                            <Input />
+                          </Form.Item>
+                          <Form.Item name={[field.name, "productLabel"]} hidden>
                             <Input />
                           </Form.Item>
                           <Form.Item
@@ -615,8 +645,8 @@ export default function PurchaseOrderCreateEdit() {
                             <LineReorderButtons
                               canMoveUp={index > 0}
                               canMoveDown={index < fields.length - 1}
-                              onMoveUp={() => move(index, index - 1)}
-                              onMoveDown={() => move(index, index + 1)}
+                              onMoveUp={() => moveLine(index, index - 1)}
+                              onMoveDown={() => moveLine(index, index + 1)}
                             />
                             {fields.length > 1 && (
                               <Button
@@ -735,14 +765,15 @@ export default function PurchaseOrderCreateEdit() {
                   <Button
                     type="dashed"
                     icon={<PlusOutlined />}
-                    onClick={() => add({ ...EMPTY_PO_LINE_ITEM })}
+                    onClick={() => add(createEmptyPoLineItem())}
                     block
                   >
                     Add Line Item
                   </Button>
                   <Form.ErrorList errors={errors} />
                 </>
-              )}
+                );
+              }}
             </Form.List>
 
             <Divider />

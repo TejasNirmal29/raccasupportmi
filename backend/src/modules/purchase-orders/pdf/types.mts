@@ -74,4 +74,11 @@ export interface PurchaseOrderExportContext {
     gstState: string | null;
     settings: Record<string, unknown>;
   };
+  /** PDF “From,” sign-off (name, designation, contact). */
+  fromSignOff: {
+    fromName: string | null;
+    fromTitle: string | null;
+    fromPhone: string | null;
+    fromEmail: string | null;
+  };
 }

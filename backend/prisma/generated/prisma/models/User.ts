@@ -439,6 +439,8 @@ export type UserWhereInput = {
   hrFormReviews?: Prisma.HrFormSubmissionListRelationFilter
   hrFormAttachments?: Prisma.HrFormAttachmentListRelationFilter
   clockLogs?: Prisma.ClockLogListRelationFilter
+  assignedLeads?: Prisma.LeadListRelationFilter
+  createdLeads?: Prisma.LeadListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -509,6 +511,8 @@ export type UserOrderByWithRelationInput = {
   hrFormReviews?: Prisma.HrFormSubmissionOrderByRelationAggregateInput
   hrFormAttachments?: Prisma.HrFormAttachmentOrderByRelationAggregateInput
   clockLogs?: Prisma.ClockLogOrderByRelationAggregateInput
+  assignedLeads?: Prisma.LeadOrderByRelationAggregateInput
+  createdLeads?: Prisma.LeadOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -582,6 +586,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   hrFormReviews?: Prisma.HrFormSubmissionListRelationFilter
   hrFormAttachments?: Prisma.HrFormAttachmentListRelationFilter
   clockLogs?: Prisma.ClockLogListRelationFilter
+  assignedLeads?: Prisma.LeadListRelationFilter
+  createdLeads?: Prisma.LeadListRelationFilter
 }, "id" | "email" | "phone">
 
 export type UserOrderByWithAggregationInput = {
@@ -720,6 +726,8 @@ export type UserCreateInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -788,6 +796,8 @@ export type UserUncheckedCreateInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUpdateInput = {
@@ -856,6 +866,8 @@ export type UserUpdateInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -924,6 +936,8 @@ export type UserUncheckedUpdateInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -1834,6 +1848,38 @@ export type UserUpdateOneWithoutLeaveApprovalsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutLeaveApprovalsInput, Prisma.UserUpdateWithoutLeaveApprovalsInput>, Prisma.UserUncheckedUpdateWithoutLeaveApprovalsInput>
 }
 
+export type UserCreateNestedOneWithoutAssignedLeadsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedLeadsInput, Prisma.UserUncheckedCreateWithoutAssignedLeadsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedLeadsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutCreatedLeadsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedLeadsInput, Prisma.UserUncheckedCreateWithoutCreatedLeadsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedLeadsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutAssignedLeadsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedLeadsInput, Prisma.UserUncheckedCreateWithoutAssignedLeadsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedLeadsInput
+  upsert?: Prisma.UserUpsertWithoutAssignedLeadsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAssignedLeadsInput, Prisma.UserUpdateWithoutAssignedLeadsInput>, Prisma.UserUncheckedUpdateWithoutAssignedLeadsInput>
+}
+
+export type UserUpdateOneWithoutCreatedLeadsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedLeadsInput, Prisma.UserUncheckedCreateWithoutCreatedLeadsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedLeadsInput
+  upsert?: Prisma.UserUpsertWithoutCreatedLeadsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedLeadsInput, Prisma.UserUpdateWithoutCreatedLeadsInput>, Prisma.UserUncheckedUpdateWithoutCreatedLeadsInput>
+}
+
 export type UserCreateWithoutHrFormReviewsInput = {
   id?: string
   name: string
@@ -1899,6 +1945,8 @@ export type UserCreateWithoutHrFormReviewsInput = {
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutHrFormReviewsInput = {
@@ -1966,6 +2014,8 @@ export type UserUncheckedCreateWithoutHrFormReviewsInput = {
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutHrFormReviewsInput = {
@@ -2049,6 +2099,8 @@ export type UserUpdateWithoutHrFormReviewsInput = {
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutHrFormReviewsInput = {
@@ -2116,6 +2168,8 @@ export type UserUncheckedUpdateWithoutHrFormReviewsInput = {
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateWithoutHrFormAttachmentsInput = {
@@ -2183,6 +2237,8 @@ export type UserCreateWithoutHrFormAttachmentsInput = {
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutHrFormAttachmentsInput = {
@@ -2250,6 +2306,8 @@ export type UserUncheckedCreateWithoutHrFormAttachmentsInput = {
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutHrFormAttachmentsInput = {
@@ -2333,6 +2391,8 @@ export type UserUpdateWithoutHrFormAttachmentsInput = {
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutHrFormAttachmentsInput = {
@@ -2400,6 +2460,8 @@ export type UserUncheckedUpdateWithoutHrFormAttachmentsInput = {
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateWithoutUserBranchesInput = {
@@ -2467,6 +2529,8 @@ export type UserCreateWithoutUserBranchesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutUserBranchesInput = {
@@ -2534,6 +2598,8 @@ export type UserUncheckedCreateWithoutUserBranchesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutUserBranchesInput = {
@@ -2617,6 +2683,8 @@ export type UserUpdateWithoutUserBranchesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUserBranchesInput = {
@@ -2684,6 +2752,8 @@ export type UserUncheckedUpdateWithoutUserBranchesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateWithoutClockLogsInput = {
@@ -2751,6 +2821,8 @@ export type UserCreateWithoutClockLogsInput = {
   permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutClockLogsInput = {
@@ -2818,6 +2890,8 @@ export type UserUncheckedCreateWithoutClockLogsInput = {
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutClockLogsInput = {
@@ -2901,6 +2975,8 @@ export type UserUpdateWithoutClockLogsInput = {
   permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutClockLogsInput = {
@@ -2968,6 +3044,8 @@ export type UserUncheckedUpdateWithoutClockLogsInput = {
   permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateWithoutCreatedWarrantiesInput = {
@@ -3035,6 +3113,8 @@ export type UserCreateWithoutCreatedWarrantiesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedWarrantiesInput = {
@@ -3102,6 +3182,8 @@ export type UserUncheckedCreateWithoutCreatedWarrantiesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedWarrantiesInput = {
@@ -3185,6 +3267,8 @@ export type UserUpdateWithoutCreatedWarrantiesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedWarrantiesInput = {
@@ -3252,6 +3336,8 @@ export type UserUncheckedUpdateWithoutCreatedWarrantiesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateWithoutCreatedTicketsInput = {
@@ -3319,6 +3405,8 @@ export type UserCreateWithoutCreatedTicketsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedTicketsInput = {
@@ -3386,6 +3474,8 @@ export type UserUncheckedCreateWithoutCreatedTicketsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedTicketsInput = {
@@ -3458,6 +3548,8 @@ export type UserCreateWithoutAssignedTicketsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutAssignedTicketsInput = {
@@ -3525,6 +3617,8 @@ export type UserUncheckedCreateWithoutAssignedTicketsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutAssignedTicketsInput = {
@@ -3608,6 +3702,8 @@ export type UserUpdateWithoutCreatedTicketsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedTicketsInput = {
@@ -3675,6 +3771,8 @@ export type UserUncheckedUpdateWithoutCreatedTicketsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUpsertWithoutAssignedTicketsInput = {
@@ -3753,6 +3851,8 @@ export type UserUpdateWithoutAssignedTicketsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedTicketsInput = {
@@ -3820,6 +3920,8 @@ export type UserUncheckedUpdateWithoutAssignedTicketsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateWithoutTicketAssigneeAssignmentsInput = {
@@ -3887,6 +3989,8 @@ export type UserCreateWithoutTicketAssigneeAssignmentsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutTicketAssigneeAssignmentsInput = {
@@ -3954,6 +4058,8 @@ export type UserUncheckedCreateWithoutTicketAssigneeAssignmentsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutTicketAssigneeAssignmentsInput = {
@@ -4026,6 +4132,8 @@ export type UserCreateWithoutTicketAssignmentsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutTicketAssignmentsInput = {
@@ -4093,6 +4201,8 @@ export type UserUncheckedCreateWithoutTicketAssignmentsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutTicketAssignmentsInput = {
@@ -4176,6 +4286,8 @@ export type UserUpdateWithoutTicketAssigneeAssignmentsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTicketAssigneeAssignmentsInput = {
@@ -4243,6 +4355,8 @@ export type UserUncheckedUpdateWithoutTicketAssigneeAssignmentsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUpsertWithoutTicketAssignmentsInput = {
@@ -4321,6 +4435,8 @@ export type UserUpdateWithoutTicketAssignmentsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTicketAssignmentsInput = {
@@ -4388,6 +4504,8 @@ export type UserUncheckedUpdateWithoutTicketAssignmentsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateWithoutAuditLogsInput = {
@@ -4455,6 +4573,8 @@ export type UserCreateWithoutAuditLogsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -4522,6 +4642,8 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -4605,6 +4727,8 @@ export type UserUpdateWithoutAuditLogsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -4672,6 +4796,8 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -4739,6 +4865,8 @@ export type UserCreateWithoutNotificationsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -4806,6 +4934,8 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -4889,6 +5019,8 @@ export type UserUpdateWithoutNotificationsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -4956,6 +5088,8 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateWithoutApprovalGivenExpensesInput = {
@@ -5023,6 +5157,8 @@ export type UserCreateWithoutApprovalGivenExpensesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovalGivenExpensesInput = {
@@ -5090,6 +5226,8 @@ export type UserUncheckedCreateWithoutApprovalGivenExpensesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovalGivenExpensesInput = {
@@ -5162,6 +5300,8 @@ export type UserCreateWithoutAssignedExpensesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutAssignedExpensesInput = {
@@ -5229,6 +5369,8 @@ export type UserUncheckedCreateWithoutAssignedExpensesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutAssignedExpensesInput = {
@@ -5301,6 +5443,8 @@ export type UserCreateWithoutApprovedExpensesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedExpensesInput = {
@@ -5368,6 +5512,8 @@ export type UserUncheckedCreateWithoutApprovedExpensesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedExpensesInput = {
@@ -5440,6 +5586,8 @@ export type UserCreateWithoutPaidExpensesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutPaidExpensesInput = {
@@ -5507,6 +5655,8 @@ export type UserUncheckedCreateWithoutPaidExpensesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutPaidExpensesInput = {
@@ -5579,6 +5729,8 @@ export type UserCreateWithoutClosedExpensesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutClosedExpensesInput = {
@@ -5646,6 +5798,8 @@ export type UserUncheckedCreateWithoutClosedExpensesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutClosedExpensesInput = {
@@ -5718,6 +5872,8 @@ export type UserCreateWithoutSubmittedExpensesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutSubmittedExpensesInput = {
@@ -5785,6 +5941,8 @@ export type UserUncheckedCreateWithoutSubmittedExpensesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutSubmittedExpensesInput = {
@@ -5868,6 +6026,8 @@ export type UserUpdateWithoutApprovalGivenExpensesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovalGivenExpensesInput = {
@@ -5935,6 +6095,8 @@ export type UserUncheckedUpdateWithoutApprovalGivenExpensesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUpsertWithoutAssignedExpensesInput = {
@@ -6013,6 +6175,8 @@ export type UserUpdateWithoutAssignedExpensesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedExpensesInput = {
@@ -6080,6 +6244,8 @@ export type UserUncheckedUpdateWithoutAssignedExpensesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUpsertWithoutApprovedExpensesInput = {
@@ -6158,6 +6324,8 @@ export type UserUpdateWithoutApprovedExpensesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedExpensesInput = {
@@ -6225,6 +6393,8 @@ export type UserUncheckedUpdateWithoutApprovedExpensesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUpsertWithoutPaidExpensesInput = {
@@ -6303,6 +6473,8 @@ export type UserUpdateWithoutPaidExpensesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPaidExpensesInput = {
@@ -6370,6 +6542,8 @@ export type UserUncheckedUpdateWithoutPaidExpensesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUpsertWithoutClosedExpensesInput = {
@@ -6448,6 +6622,8 @@ export type UserUpdateWithoutClosedExpensesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutClosedExpensesInput = {
@@ -6515,6 +6691,8 @@ export type UserUncheckedUpdateWithoutClosedExpensesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUpsertWithoutSubmittedExpensesInput = {
@@ -6593,6 +6771,8 @@ export type UserUpdateWithoutSubmittedExpensesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSubmittedExpensesInput = {
@@ -6660,6 +6840,8 @@ export type UserUncheckedUpdateWithoutSubmittedExpensesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateWithoutExpenseAssignmentEventsActorInput = {
@@ -6727,6 +6909,8 @@ export type UserCreateWithoutExpenseAssignmentEventsActorInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutExpenseAssignmentEventsActorInput = {
@@ -6794,6 +6978,8 @@ export type UserUncheckedCreateWithoutExpenseAssignmentEventsActorInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutExpenseAssignmentEventsActorInput = {
@@ -6866,6 +7052,8 @@ export type UserCreateWithoutExpenseAssignmentEventsFromInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutExpenseAssignmentEventsFromInput = {
@@ -6933,6 +7121,8 @@ export type UserUncheckedCreateWithoutExpenseAssignmentEventsFromInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutExpenseAssignmentEventsFromInput = {
@@ -7005,6 +7195,8 @@ export type UserCreateWithoutExpenseAssignmentEventsToInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutExpenseAssignmentEventsToInput = {
@@ -7072,6 +7264,8 @@ export type UserUncheckedCreateWithoutExpenseAssignmentEventsToInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutExpenseAssignmentEventsToInput = {
@@ -7155,6 +7349,8 @@ export type UserUpdateWithoutExpenseAssignmentEventsActorInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutExpenseAssignmentEventsActorInput = {
@@ -7222,6 +7418,8 @@ export type UserUncheckedUpdateWithoutExpenseAssignmentEventsActorInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUpsertWithoutExpenseAssignmentEventsFromInput = {
@@ -7300,6 +7498,8 @@ export type UserUpdateWithoutExpenseAssignmentEventsFromInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutExpenseAssignmentEventsFromInput = {
@@ -7367,6 +7567,8 @@ export type UserUncheckedUpdateWithoutExpenseAssignmentEventsFromInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUpsertWithoutExpenseAssignmentEventsToInput = {
@@ -7445,6 +7647,8 @@ export type UserUpdateWithoutExpenseAssignmentEventsToInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutExpenseAssignmentEventsToInput = {
@@ -7512,6 +7716,8 @@ export type UserUncheckedUpdateWithoutExpenseAssignmentEventsToInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateWithoutExpenseStatusChangesInput = {
@@ -7579,6 +7785,8 @@ export type UserCreateWithoutExpenseStatusChangesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutExpenseStatusChangesInput = {
@@ -7646,6 +7854,8 @@ export type UserUncheckedCreateWithoutExpenseStatusChangesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutExpenseStatusChangesInput = {
@@ -7729,6 +7939,8 @@ export type UserUpdateWithoutExpenseStatusChangesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutExpenseStatusChangesInput = {
@@ -7796,6 +8008,8 @@ export type UserUncheckedUpdateWithoutExpenseStatusChangesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateWithoutExpenseCommentsInput = {
@@ -7863,6 +8077,8 @@ export type UserCreateWithoutExpenseCommentsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutExpenseCommentsInput = {
@@ -7930,6 +8146,8 @@ export type UserUncheckedCreateWithoutExpenseCommentsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutExpenseCommentsInput = {
@@ -8013,6 +8231,8 @@ export type UserUpdateWithoutExpenseCommentsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutExpenseCommentsInput = {
@@ -8080,6 +8300,8 @@ export type UserUncheckedUpdateWithoutExpenseCommentsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateWithoutExpenseAttachmentsInput = {
@@ -8147,6 +8369,8 @@ export type UserCreateWithoutExpenseAttachmentsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutExpenseAttachmentsInput = {
@@ -8214,6 +8438,8 @@ export type UserUncheckedCreateWithoutExpenseAttachmentsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutExpenseAttachmentsInput = {
@@ -8297,6 +8523,8 @@ export type UserUpdateWithoutExpenseAttachmentsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutExpenseAttachmentsInput = {
@@ -8364,6 +8592,8 @@ export type UserUncheckedUpdateWithoutExpenseAttachmentsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateWithoutSalesQuotationsInput = {
@@ -8431,6 +8661,8 @@ export type UserCreateWithoutSalesQuotationsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutSalesQuotationsInput = {
@@ -8498,6 +8730,8 @@ export type UserUncheckedCreateWithoutSalesQuotationsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutSalesQuotationsInput = {
@@ -8570,6 +8804,8 @@ export type UserCreateWithoutApprovedQuotationsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedQuotationsInput = {
@@ -8637,6 +8873,8 @@ export type UserUncheckedCreateWithoutApprovedQuotationsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedQuotationsInput = {
@@ -8709,6 +8947,8 @@ export type UserCreateWithoutCreatedQuotationsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedQuotationsInput = {
@@ -8776,6 +9016,8 @@ export type UserUncheckedCreateWithoutCreatedQuotationsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedQuotationsInput = {
@@ -8859,6 +9101,8 @@ export type UserUpdateWithoutSalesQuotationsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSalesQuotationsInput = {
@@ -8926,6 +9170,8 @@ export type UserUncheckedUpdateWithoutSalesQuotationsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUpsertWithoutApprovedQuotationsInput = {
@@ -9004,6 +9250,8 @@ export type UserUpdateWithoutApprovedQuotationsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedQuotationsInput = {
@@ -9071,6 +9319,8 @@ export type UserUncheckedUpdateWithoutApprovedQuotationsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUpsertWithoutCreatedQuotationsInput = {
@@ -9149,6 +9399,8 @@ export type UserUpdateWithoutCreatedQuotationsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedQuotationsInput = {
@@ -9216,6 +9468,8 @@ export type UserUncheckedUpdateWithoutCreatedQuotationsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateWithoutQuotationCommentsInput = {
@@ -9283,6 +9537,8 @@ export type UserCreateWithoutQuotationCommentsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutQuotationCommentsInput = {
@@ -9350,6 +9606,8 @@ export type UserUncheckedCreateWithoutQuotationCommentsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutQuotationCommentsInput = {
@@ -9433,6 +9691,8 @@ export type UserUpdateWithoutQuotationCommentsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutQuotationCommentsInput = {
@@ -9500,6 +9760,8 @@ export type UserUncheckedUpdateWithoutQuotationCommentsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateWithoutQuotationApprovalsRequestedInput = {
@@ -9567,6 +9829,8 @@ export type UserCreateWithoutQuotationApprovalsRequestedInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutQuotationApprovalsRequestedInput = {
@@ -9634,6 +9898,8 @@ export type UserUncheckedCreateWithoutQuotationApprovalsRequestedInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutQuotationApprovalsRequestedInput = {
@@ -9706,6 +9972,8 @@ export type UserCreateWithoutQuotationApprovalsGivenInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutQuotationApprovalsGivenInput = {
@@ -9773,6 +10041,8 @@ export type UserUncheckedCreateWithoutQuotationApprovalsGivenInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutQuotationApprovalsGivenInput = {
@@ -9856,6 +10126,8 @@ export type UserUpdateWithoutQuotationApprovalsRequestedInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutQuotationApprovalsRequestedInput = {
@@ -9923,6 +10195,8 @@ export type UserUncheckedUpdateWithoutQuotationApprovalsRequestedInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUpsertWithoutQuotationApprovalsGivenInput = {
@@ -10001,6 +10275,8 @@ export type UserUpdateWithoutQuotationApprovalsGivenInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutQuotationApprovalsGivenInput = {
@@ -10068,6 +10344,8 @@ export type UserUncheckedUpdateWithoutQuotationApprovalsGivenInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateWithoutCreatedPurchaseOrdersInput = {
@@ -10135,6 +10413,8 @@ export type UserCreateWithoutCreatedPurchaseOrdersInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedPurchaseOrdersInput = {
@@ -10202,6 +10482,8 @@ export type UserUncheckedCreateWithoutCreatedPurchaseOrdersInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedPurchaseOrdersInput = {
@@ -10274,6 +10556,8 @@ export type UserCreateWithoutApprovedPurchaseOrdersInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedPurchaseOrdersInput = {
@@ -10341,6 +10625,8 @@ export type UserUncheckedCreateWithoutApprovedPurchaseOrdersInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedPurchaseOrdersInput = {
@@ -10424,6 +10710,8 @@ export type UserUpdateWithoutCreatedPurchaseOrdersInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedPurchaseOrdersInput = {
@@ -10491,6 +10779,8 @@ export type UserUncheckedUpdateWithoutCreatedPurchaseOrdersInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUpsertWithoutApprovedPurchaseOrdersInput = {
@@ -10569,6 +10859,8 @@ export type UserUpdateWithoutApprovedPurchaseOrdersInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedPurchaseOrdersInput = {
@@ -10636,6 +10928,8 @@ export type UserUncheckedUpdateWithoutApprovedPurchaseOrdersInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateWithoutDepartmentInput = {
@@ -10703,6 +10997,8 @@ export type UserCreateWithoutDepartmentInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutDepartmentInput = {
@@ -10770,6 +11066,8 @@ export type UserUncheckedCreateWithoutDepartmentInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutDepartmentInput = {
@@ -10897,6 +11195,8 @@ export type UserCreateWithoutOrgRoleInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutOrgRoleInput = {
@@ -10964,6 +11264,8 @@ export type UserUncheckedCreateWithoutOrgRoleInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutOrgRoleInput = {
@@ -11057,6 +11359,8 @@ export type UserCreateWithoutPermissionOverridesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutPermissionOverridesInput = {
@@ -11124,6 +11428,8 @@ export type UserUncheckedCreateWithoutPermissionOverridesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutPermissionOverridesInput = {
@@ -11207,6 +11513,8 @@ export type UserUpdateWithoutPermissionOverridesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPermissionOverridesInput = {
@@ -11274,6 +11582,8 @@ export type UserUncheckedUpdateWithoutPermissionOverridesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateWithoutCreatedEnquiriesInput = {
@@ -11341,6 +11651,8 @@ export type UserCreateWithoutCreatedEnquiriesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedEnquiriesInput = {
@@ -11408,6 +11720,8 @@ export type UserUncheckedCreateWithoutCreatedEnquiriesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedEnquiriesInput = {
@@ -11491,6 +11805,8 @@ export type UserUpdateWithoutCreatedEnquiriesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedEnquiriesInput = {
@@ -11558,6 +11874,8 @@ export type UserUncheckedUpdateWithoutCreatedEnquiriesInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateWithoutCreatedCustomerPosInput = {
@@ -11625,6 +11943,8 @@ export type UserCreateWithoutCreatedCustomerPosInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedCustomerPosInput = {
@@ -11692,6 +12012,8 @@ export type UserUncheckedCreateWithoutCreatedCustomerPosInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedCustomerPosInput = {
@@ -11775,6 +12097,8 @@ export type UserUpdateWithoutCreatedCustomerPosInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedCustomerPosInput = {
@@ -11842,6 +12166,8 @@ export type UserUncheckedUpdateWithoutCreatedCustomerPosInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateWithoutCreatedDeliveryChallansInput = {
@@ -11909,6 +12235,8 @@ export type UserCreateWithoutCreatedDeliveryChallansInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedDeliveryChallansInput = {
@@ -11976,6 +12304,8 @@ export type UserUncheckedCreateWithoutCreatedDeliveryChallansInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedDeliveryChallansInput = {
@@ -12059,6 +12389,8 @@ export type UserUpdateWithoutCreatedDeliveryChallansInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedDeliveryChallansInput = {
@@ -12126,6 +12458,8 @@ export type UserUncheckedUpdateWithoutCreatedDeliveryChallansInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateWithoutLeaveRequestsInput = {
@@ -12193,6 +12527,8 @@ export type UserCreateWithoutLeaveRequestsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutLeaveRequestsInput = {
@@ -12260,6 +12596,8 @@ export type UserUncheckedCreateWithoutLeaveRequestsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutLeaveRequestsInput = {
@@ -12332,6 +12670,8 @@ export type UserCreateWithoutLeaveApprovalsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutLeaveApprovalsInput = {
@@ -12399,6 +12739,8 @@ export type UserUncheckedCreateWithoutLeaveApprovalsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutLeaveApprovalsInput = {
@@ -12482,6 +12824,8 @@ export type UserUpdateWithoutLeaveRequestsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLeaveRequestsInput = {
@@ -12549,6 +12893,8 @@ export type UserUncheckedUpdateWithoutLeaveRequestsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUpsertWithoutLeaveApprovalsInput = {
@@ -12627,6 +12973,8 @@ export type UserUpdateWithoutLeaveApprovalsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLeaveApprovalsInput = {
@@ -12694,6 +13042,592 @@ export type UserUncheckedUpdateWithoutLeaveApprovalsInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
+}
+
+export type UserCreateWithoutAssignedLeadsInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeUserInput
+  paidExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutPaidByInput
+  closedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutClosedByInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutUserInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByUserInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByUserInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorUserInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromUserInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToUserInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
+  hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
+  hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
+  clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByUserInput
+}
+
+export type UserUncheckedCreateWithoutAssignedLeadsInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeUserInput
+  paidExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutPaidByInput
+  closedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutClosedByInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutUserInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByUserInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByUserInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorUserInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromUserInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToUserInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
+  hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
+  hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByUserInput
+}
+
+export type UserCreateOrConnectWithoutAssignedLeadsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedLeadsInput, Prisma.UserUncheckedCreateWithoutAssignedLeadsInput>
+}
+
+export type UserCreateWithoutCreatedLeadsInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchCreateNestedManyWithoutUserInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutApprovalTakenFromInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeUserInput
+  paidExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutPaidByInput
+  closedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutClosedByInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutUserInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByUserInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByUserInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorUserInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromUserInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToUserInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutUserInput
+  hrFormReviews?: Prisma.HrFormSubmissionCreateNestedManyWithoutReviewedByInput
+  hrFormAttachments?: Prisma.HrFormAttachmentCreateNestedManyWithoutUploadedByInput
+  clockLogs?: Prisma.ClockLogCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeUserInput
+}
+
+export type UserUncheckedCreateWithoutCreatedLeadsInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  designation?: string | null
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanApprove?: boolean
+  quotationCanExport?: boolean
+  quotationCanDelete?: boolean
+  quotationViewOnly?: boolean
+  canViewAllBranches?: boolean
+  departmentId?: string | null
+  orgRoleId?: string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  salesQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutSalespersonUserInput
+  approvedQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutApprovedByUserInput
+  quotationComments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutUserInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByUserInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutApprovedByUserInput
+  userBranches?: Prisma.UserBranchUncheckedCreateNestedManyWithoutUserInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByUserInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovedByInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutApprovalTakenFromInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeUserInput
+  paidExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutPaidByInput
+  closedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutClosedByInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutUserInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByUserInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByUserInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorUserInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromUserInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToUserInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByUserInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByUserInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutUserInput
+  hrFormReviews?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
+  hrFormAttachments?: Prisma.HrFormAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutUserInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeUserInput
+}
+
+export type UserCreateOrConnectWithoutCreatedLeadsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedLeadsInput, Prisma.UserUncheckedCreateWithoutCreatedLeadsInput>
+}
+
+export type UserUpsertWithoutAssignedLeadsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAssignedLeadsInput, Prisma.UserUncheckedUpdateWithoutAssignedLeadsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedLeadsInput, Prisma.UserUncheckedCreateWithoutAssignedLeadsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAssignedLeadsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAssignedLeadsInput, Prisma.UserUncheckedUpdateWithoutAssignedLeadsInput>
+}
+
+export type UserUpdateWithoutAssignedLeadsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeUserNestedInput
+  paidExpenses?: Prisma.ExpenseReportUpdateManyWithoutPaidByNestedInput
+  closedExpenses?: Prisma.ExpenseReportUpdateManyWithoutClosedByNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutUserNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByUserNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByUserNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorUserNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromUserNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToUserNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
+  hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
+  hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
+  clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAssignedLeadsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  paidExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutPaidByNestedInput
+  closedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutClosedByNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutUserNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByUserNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorUserNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromUserNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToUserNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
+  hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
+  hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
+}
+
+export type UserUpsertWithoutCreatedLeadsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCreatedLeadsInput, Prisma.UserUncheckedUpdateWithoutCreatedLeadsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedLeadsInput, Prisma.UserUncheckedCreateWithoutCreatedLeadsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCreatedLeadsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCreatedLeadsInput, Prisma.UserUncheckedUpdateWithoutCreatedLeadsInput>
+}
+
+export type UserUpdateWithoutCreatedLeadsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUpdateManyWithoutUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUpdateManyWithoutApprovalTakenFromNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeUserNestedInput
+  paidExpenses?: Prisma.ExpenseReportUpdateManyWithoutPaidByNestedInput
+  closedExpenses?: Prisma.ExpenseReportUpdateManyWithoutClosedByNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutUserNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByUserNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByUserNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorUserNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromUserNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToUserNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutUserNestedInput
+  hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
+  hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
+  clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCreatedLeadsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanApprove?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationViewOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssigneeAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  salesQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutSalespersonUserNestedInput
+  approvedQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  quotationComments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutUserNestedInput
+  quotationApprovalsRequested?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  quotationApprovalsGiven?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  userBranches?: Prisma.UserBranchUncheckedUpdateManyWithoutUserNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByUserNestedInput
+  approvedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovedByNestedInput
+  approvalGivenExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutApprovalTakenFromNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  paidExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutPaidByNestedInput
+  closedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutClosedByNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutUserNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByUserNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorUserNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromUserNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToUserNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  approvedPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leaveApprovals?: Prisma.LeaveRequestUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdCustomerPos?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutUserNestedInput
+  hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
+  hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
 }
 
 export type UserCreateManyDepartmentInput = {
@@ -12791,6 +13725,8 @@ export type UserUpdateWithoutDepartmentInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDepartmentInput = {
@@ -12858,6 +13794,8 @@ export type UserUncheckedUpdateWithoutDepartmentInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutDepartmentInput = {
@@ -12985,6 +13923,8 @@ export type UserUpdateWithoutOrgRoleInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrgRoleInput = {
@@ -13052,6 +13992,8 @@ export type UserUncheckedUpdateWithoutOrgRoleInput = {
   hrFormReviews?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   hrFormAttachments?: Prisma.HrFormAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutOrgRoleInput = {
@@ -13127,6 +14069,8 @@ export type UserCountOutputType = {
   hrFormReviews: number
   hrFormAttachments: number
   clockLogs: number
+  assignedLeads: number
+  createdLeads: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -13167,6 +14111,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   hrFormReviews?: boolean | UserCountOutputTypeCountHrFormReviewsArgs
   hrFormAttachments?: boolean | UserCountOutputTypeCountHrFormAttachmentsArgs
   clockLogs?: boolean | UserCountOutputTypeCountClockLogsArgs
+  assignedLeads?: boolean | UserCountOutputTypeCountAssignedLeadsArgs
+  createdLeads?: boolean | UserCountOutputTypeCountCreatedLeadsArgs
 }
 
 /**
@@ -13438,6 +14384,20 @@ export type UserCountOutputTypeCountClockLogsArgs<ExtArgs extends runtime.Types.
   where?: Prisma.ClockLogWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAssignedLeadsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LeadWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCreatedLeadsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LeadWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -13507,6 +14467,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   hrFormReviews?: boolean | Prisma.User$hrFormReviewsArgs<ExtArgs>
   hrFormAttachments?: boolean | Prisma.User$hrFormAttachmentsArgs<ExtArgs>
   clockLogs?: boolean | Prisma.User$clockLogsArgs<ExtArgs>
+  assignedLeads?: boolean | Prisma.User$assignedLeadsArgs<ExtArgs>
+  createdLeads?: boolean | Prisma.User$createdLeadsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -13648,6 +14610,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   hrFormReviews?: boolean | Prisma.User$hrFormReviewsArgs<ExtArgs>
   hrFormAttachments?: boolean | Prisma.User$hrFormAttachmentsArgs<ExtArgs>
   clockLogs?: boolean | Prisma.User$clockLogsArgs<ExtArgs>
+  assignedLeads?: boolean | Prisma.User$assignedLeadsArgs<ExtArgs>
+  createdLeads?: boolean | Prisma.User$createdLeadsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -13701,6 +14665,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     hrFormReviews: Prisma.$HrFormSubmissionPayload<ExtArgs>[]
     hrFormAttachments: Prisma.$HrFormAttachmentPayload<ExtArgs>[]
     clockLogs: Prisma.$ClockLogPayload<ExtArgs>[]
+    assignedLeads: Prisma.$LeadPayload<ExtArgs>[]
+    createdLeads: Prisma.$LeadPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -14164,6 +15130,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   hrFormReviews<T extends Prisma.User$hrFormReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$hrFormReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HrFormSubmissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   hrFormAttachments<T extends Prisma.User$hrFormAttachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$hrFormAttachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HrFormAttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   clockLogs<T extends Prisma.User$clockLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$clockLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClockLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assignedLeads<T extends Prisma.User$assignedLeadsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedLeadsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeadPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdLeads<T extends Prisma.User$createdLeadsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdLeadsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeadPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -15545,6 +16513,54 @@ export type User$clockLogsArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.ClockLogScalarFieldEnum | Prisma.ClockLogScalarFieldEnum[]
+}
+
+/**
+ * User.assignedLeads
+ */
+export type User$assignedLeadsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Lead
+   */
+  select?: Prisma.LeadSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Lead
+   */
+  omit?: Prisma.LeadOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LeadInclude<ExtArgs> | null
+  where?: Prisma.LeadWhereInput
+  orderBy?: Prisma.LeadOrderByWithRelationInput | Prisma.LeadOrderByWithRelationInput[]
+  cursor?: Prisma.LeadWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LeadScalarFieldEnum | Prisma.LeadScalarFieldEnum[]
+}
+
+/**
+ * User.createdLeads
+ */
+export type User$createdLeadsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Lead
+   */
+  select?: Prisma.LeadSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Lead
+   */
+  omit?: Prisma.LeadOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LeadInclude<ExtArgs> | null
+  where?: Prisma.LeadWhereInput
+  orderBy?: Prisma.LeadOrderByWithRelationInput | Prisma.LeadOrderByWithRelationInput[]
+  cursor?: Prisma.LeadWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LeadScalarFieldEnum | Prisma.LeadScalarFieldEnum[]
 }
 
 /**

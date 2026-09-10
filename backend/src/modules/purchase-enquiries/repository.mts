@@ -61,6 +61,7 @@ export function mapPurchaseEnquiry(row: EnquiryRow): IPurchaseEnquiry {
     convertedPurchaseOrderId: row.convertedPurchaseOrderId,
     sourceQuotationId: row.sourceQuotationId,
     createdByUserId: row.createdByUserId,
+    createdByTechId: row.createdByTechId,
     isDeleted: row.isDeleted,
     deletedAt: row.deletedAt,
     createdAt: row.createdAt,

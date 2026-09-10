@@ -4,6 +4,8 @@
  * the entire calendar day of validUntil and expires starting the next day.
  */
 
+import { QuotationStatus } from "@prisma/client.ts";
+
 /** UTC midnight for the calendar day of `d`. */
 export function startOfUtcDay(d: Date): Date {
   return new Date(
@@ -26,6 +28,35 @@ export function isPastValidityDate(
   asOf: Date = new Date(),
 ): boolean {
   return startOfUtcDay(validUntil).getTime() < startOfUtcDay(asOf).getTime();
+}
+
+/**
+ * EXPIRED + a still-current validUntil is inconsistent — revive on save.
+ */
+export function shouldAutoReviveExpired(
+  status: QuotationStatus,
+  nextValidUntil: Date,
+  asOf: Date = new Date(),
+): boolean {
+  return (
+    status === QuotationStatus.EXPIRED &&
+    !isPastValidityDate(nextValidUntil, asOf)
+  );
+}
+
+/**
+ * Prefer the status that led into EXPIRED (almost always SENT from the cron).
+ * Fall back to SENT if the quote was ever sent, else DRAFT.
+ */
+export function pickExpiredReviveStatus(input: {
+  lastFromStatusBeforeExpire?: QuotationStatus | null;
+  sentAt?: Date | null;
+}): QuotationStatus.DRAFT | QuotationStatus.SENT {
+  const from = input.lastFromStatusBeforeExpire;
+  if (from === QuotationStatus.SENT) return QuotationStatus.SENT;
+  if (from === QuotationStatus.DRAFT) return QuotationStatus.DRAFT;
+  if (input.sentAt) return QuotationStatus.SENT;
+  return QuotationStatus.DRAFT;
 }
 
 /**
