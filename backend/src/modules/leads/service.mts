@@ -107,7 +107,7 @@ class LeadService {
 
   async getPublicForm(campaignSlug: string, platformSlug: string) {
     const platform = platformFromSlug(platformSlug);
-    if (!platform || platform === LeadPlatform.MANUAL) {
+    if (!platform) {
       throw new AppError("Unknown platform", 404);
     }
     const campaign = await prisma.leadCampaign.findFirst({
@@ -134,7 +134,7 @@ class LeadService {
     }
 
     const platform = platformFromSlug(platformSlug);
-    if (!platform || platform === LeadPlatform.MANUAL) {
+    if (!platform) {
       throw new AppError("Unknown platform", 404);
     }
     const campaign = await prisma.leadCampaign.findFirst({

@@ -32,6 +32,12 @@ const PLATFORM_COLORS = {
   "Google Ads": "#FBBC04",
   "Twitter / X": "#111827",
   Threads: "#111827",
+  Website: "#0284c7",
+  Email: "#7c3aed",
+  YouTube: "#FF0000",
+  Referral: "#0d9488",
+  Other: "#64748b",
+  Manual: "#64748b",
 };
 
 export default function LeadCaptureForm() {

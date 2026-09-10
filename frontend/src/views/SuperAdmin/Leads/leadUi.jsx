@@ -37,6 +37,12 @@ const PLATFORM_META = {
   "google-ads": { color: "#FBBC04", icon: <GoogleOutlined /> },
   twitter: { color: "#111827", icon: <XOutlined /> },
   threads: { color: "#111827", icon: <GlobalOutlined /> },
+  website: { color: "#0284c7", icon: <GlobalOutlined /> },
+  email: { color: "#7c3aed", icon: <FormOutlined /> },
+  youtube: { color: "#FF0000", icon: <GlobalOutlined /> },
+  referral: { color: "#0d9488", icon: <FormOutlined /> },
+  other: { color: "#64748b", icon: <GlobalOutlined /> },
+  manual: { color: "#64748b", icon: <FormOutlined /> },
   MANUAL: { color: "#64748b", icon: <FormOutlined /> },
 };
 

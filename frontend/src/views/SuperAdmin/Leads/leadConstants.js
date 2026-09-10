@@ -23,9 +23,15 @@ export const LEAD_PLATFORM_LABELS = {
   GOOGLE_ADS: "Google Ads",
   TWITTER: "Twitter / X",
   THREADS: "Threads",
+  WEBSITE: "Website",
+  EMAIL: "Email",
+  YOUTUBE: "YouTube",
+  REFERRAL: "Referral",
+  OTHER: "Other",
   MANUAL: "Manual",
 };
 
+/** Keep in sync with backend PLATFORM_SLUGS (public capture links). */
 export const PUBLIC_PLATFORM_SLUGS = [
   "instagram",
   "facebook",
@@ -35,6 +41,12 @@ export const PUBLIC_PLATFORM_SLUGS = [
   "google-ads",
   "twitter",
   "threads",
+  "website",
+  "email",
+  "youtube",
+  "referral",
+  "other",
+  "manual",
 ];
 
 export function assigneeLabel(lead) {
@@ -54,7 +66,7 @@ export function creatorLabel(lead) {
       lead.createdByTech.techId ? ` (${lead.createdByTech.techId})` : ""
     }`;
   }
-  if (lead?.platform && lead.platform !== "MANUAL") return "Public form";
+  if (lead?.platform) return "Public form";
   return "—";
 }
 

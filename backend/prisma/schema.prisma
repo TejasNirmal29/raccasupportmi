@@ -317,6 +317,11 @@ enum LeadPlatform {
   GOOGLE_ADS
   TWITTER
   THREADS
+  WEBSITE
+  EMAIL
+  YOUTUBE
+  REFERRAL
+  OTHER
   MANUAL
 }
 

@@ -332,6 +332,11 @@ export const LeadPlatform = {
   GOOGLE_ADS: 'GOOGLE_ADS',
   TWITTER: 'TWITTER',
   THREADS: 'THREADS',
+  WEBSITE: 'WEBSITE',
+  EMAIL: 'EMAIL',
+  YOUTUBE: 'YOUTUBE',
+  REFERRAL: 'REFERRAL',
+  OTHER: 'OTHER',
   MANUAL: 'MANUAL'
 } as const
 

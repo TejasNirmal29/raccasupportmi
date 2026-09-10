@@ -2,8 +2,11 @@
 
 import { LeadPlatform } from "@prisma/client.ts";
 
-/** URL slug → enum (campaign-first public paths). */
-export const PLATFORM_SLUGS: Record<string, Exclude<LeadPlatform, "MANUAL">> = {
+/**
+ * Public capture URL slugs → enum.
+ * Includes website + manual so campaigns can share those forms too.
+ */
+export const PLATFORM_SLUGS: Record<string, LeadPlatform> = {
   instagram: LeadPlatform.INSTAGRAM,
   facebook: LeadPlatform.FACEBOOK,
   linkedin: LeadPlatform.LINKEDIN,
@@ -12,6 +15,12 @@ export const PLATFORM_SLUGS: Record<string, Exclude<LeadPlatform, "MANUAL">> = {
   "google-ads": LeadPlatform.GOOGLE_ADS,
   twitter: LeadPlatform.TWITTER,
   threads: LeadPlatform.THREADS,
+  website: LeadPlatform.WEBSITE,
+  email: LeadPlatform.EMAIL,
+  youtube: LeadPlatform.YOUTUBE,
+  referral: LeadPlatform.REFERRAL,
+  other: LeadPlatform.OTHER,
+  manual: LeadPlatform.MANUAL,
 };
 
 export const PUBLIC_PLATFORM_SLUGS = Object.keys(PLATFORM_SLUGS);
@@ -22,9 +31,8 @@ export function platformFromSlug(slug: string): LeadPlatform | null {
 }
 
 export function slugFromPlatform(platform: LeadPlatform): string {
-  if (platform === LeadPlatform.MANUAL) return "manual";
   const entry = Object.entries(PLATFORM_SLUGS).find(([, v]) => v === platform);
-  return entry?.[0] ?? platform.toLowerCase();
+  return entry?.[0] ?? platform.toLowerCase().replace(/_/g, "-");
 }
 
 export const PLATFORM_LABELS: Record<LeadPlatform, string> = {
@@ -36,5 +44,10 @@ export const PLATFORM_LABELS: Record<LeadPlatform, string> = {
   [LeadPlatform.GOOGLE_ADS]: "Google Ads",
   [LeadPlatform.TWITTER]: "Twitter / X",
   [LeadPlatform.THREADS]: "Threads",
+  [LeadPlatform.WEBSITE]: "Website",
+  [LeadPlatform.EMAIL]: "Email",
+  [LeadPlatform.YOUTUBE]: "YouTube",
+  [LeadPlatform.REFERRAL]: "Referral",
+  [LeadPlatform.OTHER]: "Other",
   [LeadPlatform.MANUAL]: "Manual",
 };
