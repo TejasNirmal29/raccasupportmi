@@ -30,8 +30,9 @@ import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 import {
   getClockLocation,
   getLocationPermissionState,
-  locationDeniedFixSteps,
+  locationHelpCopy,
   mapsUrl,
+  probeClockLocation,
 } from "@utils/geolocation";
 import {
   useEveningClockOutMutation,
@@ -41,7 +42,7 @@ import {
   useVisitClockInMutation,
 } from "@redux/api/attendanceApi";
 
-const { Text, Title } = Typography;
+const { Text, Title, Paragraph } = Typography;
 const BRAND = "#701a40";
 
 const STATUS_META = {
@@ -148,6 +149,8 @@ export default function MyAttendanceClock({
   const [visitOpen, setVisitOpen] = useState(false);
   const [morningOpen, setMorningOpen] = useState(false);
   const [eveningOpen, setEveningOpen] = useState(false);
+  const [locationHelpOpen, setLocationHelpOpen] = useState(false);
+  const [locationHelp, setLocationHelp] = useState(() => locationHelpCopy());
   const [submitting, setSubmitting] = useState(false);
   const [locationPermission, setLocationPermission] = useState("prompt");
   const submitLockRef = useRef(false);
@@ -214,6 +217,21 @@ export default function MyAttendanceClock({
   const actionBusy =
     submitting || morningLoading || visitLoading || eveningLoading;
 
+  const openLocationHelp = (info) => {
+    const help = info?.help || locationHelpCopy();
+    setLocationHelp({
+      title: info?.title || help.title,
+      intro: info?.message || help.intro,
+      steps: info?.steps?.length ? info.steps : help.steps,
+    });
+    setMorningOpen(false);
+    setVisitOpen(false);
+    setEveningOpen(false);
+    setLocationHelpOpen(true);
+    // Only mark as site-permission denied when the browser actually blocked it.
+    if (info?.denied) setLocationPermission("denied");
+  };
+
   const runOnce = async (fn) => {
     if (submitLockRef.current) return;
     submitLockRef.current = true;
@@ -223,24 +241,27 @@ export default function MyAttendanceClock({
     } catch (err) {
       if (err?.errorFields) return;
       const info = err?.info;
-      notify("error", {
-        message: info?.title || "Attendance failed",
-        description: (
-          <div>
-            <div>{info?.message || err?.message || Helpers.errorHandler(err)}</div>
-            {info?.steps?.length ? (
-              <ul style={{ margin: "8px 0 0", paddingLeft: 18 }}>
-                {info.steps.map((step) => (
-                  <li key={step}>{step}</li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
-        ),
-        duration: info?.denied ? 12 : 6,
-      });
       if (info?.denied) {
-        setLocationPermission("denied");
+        openLocationHelp(info);
+        notify("error", {
+          message: info.title || "Website location blocked",
+          description: info.message || err?.message,
+          duration: 8,
+        });
+      } else if (info?.steps?.length) {
+        openLocationHelp(info);
+        notify("warning", {
+          message: info.title || "GPS not ready",
+          description: info.message || err?.message,
+          duration: 8,
+        });
+      } else {
+        notify("error", {
+          message: info?.title || "Attendance failed",
+          description:
+            info?.message || err?.message || Helpers.errorHandler(err),
+          duration: 6,
+        });
       }
     } finally {
       submitLockRef.current = false;
@@ -303,6 +324,8 @@ export default function MyAttendanceClock({
         eveningForm.resetFields();
       });
     });
+
+  const locationGuide = useMemo(() => locationHelpCopy(), []);
 
   const historyItems = useMemo(
     () =>
@@ -383,6 +406,50 @@ export default function MyAttendanceClock({
               place.
             </Text>
 
+            <Collapse
+              size="small"
+              items={[
+                {
+                  key: "location-help",
+                  label: (
+                    <Space>
+                      <EnvironmentOutlined />
+                      <span>How to allow location on your phone</span>
+                    </Space>
+                  ),
+                  children: (
+                    <div>
+                      <Paragraph type="secondary" style={{ marginBottom: 8 }}>
+                        Phone Location ON is not enough. This website must also
+                        be Allowed to use GPS.
+                      </Paragraph>
+                      <ol style={{ margin: 0, paddingLeft: 22 }}>
+                        {locationGuide.steps.map((step, i) => (
+                          <li key={step} style={{ marginBottom: 6 }}>
+                            <Text>
+                              <Text strong>Step {i + 1}. </Text>
+                              {step}
+                            </Text>
+                          </li>
+                        ))}
+                      </ol>
+                      <Button
+                        size="small"
+                        type="link"
+                        style={{ paddingLeft: 0, marginTop: 4 }}
+                        onClick={() => {
+                          setLocationHelp(locationGuide);
+                          setLocationHelpOpen(true);
+                        }}
+                      >
+                        Open full guide
+                      </Button>
+                    </div>
+                  ),
+                },
+              ]}
+            />
+
             {locationPermission === "denied" ||
             locationPermission === "insecure" ? (
               <Alert
@@ -398,43 +465,68 @@ export default function MyAttendanceClock({
                     <div style={{ marginBottom: 8 }}>
                       {locationPermission === "insecure"
                         ? "Open this app with https:// (not http://), then allow location and try again."
-                        : "Allow location for this site, then reload and clock in again."}
+                        : "Phone Location can be ON, but this website is still blocked. Allow Location for this site (steps below)."}
                     </div>
                     {locationPermission === "denied" ? (
-                      <ul style={{ margin: 0, paddingLeft: 18 }}>
-                        {locationDeniedFixSteps().map((step) => (
-                          <li key={step}>{step}</li>
+                      <ol style={{ margin: "0 0 8px", paddingLeft: 22 }}>
+                        {locationGuide.steps.map((step, i) => (
+                          <li key={step} style={{ marginBottom: 6 }}>
+                            <Text strong>Step {i + 1}. </Text>
+                            {step}
+                          </li>
                         ))}
-                      </ul>
+                      </ol>
                     ) : null}
-                    <Button
-                      size="small"
-                      style={{ marginTop: 10 }}
-                      onClick={async () => {
-                        const state = await getLocationPermissionState();
-                        setLocationPermission(state);
-                        if (state === "denied") {
-                          notify("warning", {
-                            message: "Still blocked",
-                            description:
-                              "Use the steps above to Allow location, then tap Check again.",
-                          });
-                        } else if (state === "granted") {
-                          notify("success", {
-                            message: "Location allowed",
-                            description: "You can clock in / out now.",
-                          });
-                        } else {
-                          notify("info", {
-                            message: "Ready",
-                            description:
-                              "Tap clock-in — the browser will ask for location.",
-                          });
-                        }
-                      }}
-                    >
-                      Check again
-                    </Button>
+                    <Space wrap>
+                      <Button
+                        size="small"
+                        type="primary"
+                        onClick={() => {
+                          setLocationHelp(locationGuide);
+                          setLocationHelpOpen(true);
+                        }}
+                      >
+                        Show all steps
+                      </Button>
+                      <Button
+                        size="small"
+                        onClick={async () => {
+                          const state = await probeClockLocation();
+                          if (state === "granted") {
+                            setLocationPermission("granted");
+                            notify("success", {
+                              message: "Location works",
+                              description: "You can clock in / out now.",
+                            });
+                          } else if (state === "denied") {
+                            setLocationPermission("denied");
+                            notify("warning", {
+                              message: "Website still blocked",
+                              description:
+                                "Phone GPS can be ON — allow this site in browser settings, reload, then Check again.",
+                              duration: 8,
+                            });
+                          } else if (state === "insecure") {
+                            setLocationPermission("insecure");
+                            notify("warning", {
+                              message: "Use HTTPS",
+                              description:
+                                "Open the app with https:// then try again.",
+                            });
+                          } else {
+                            setLocationPermission("prompt");
+                            notify("info", {
+                              message: "GPS not ready yet",
+                              description:
+                                "Permission may be OK. Move near a window and tap clock-in again.",
+                              duration: 8,
+                            });
+                          }
+                        }}
+                      >
+                        Check again
+                      </Button>
+                    </Space>
                   </div>
                 }
               />
@@ -515,7 +607,8 @@ export default function MyAttendanceClock({
             />
           </Form.Item>
           <Text type="secondary">
-            Your current GPS will be saved with this location name.
+            Your phone will ask for Location — tap <Text strong>Allow</Text>.
+            GPS is saved with this place name.
           </Text>
         </Form>
       </Modal>
@@ -557,8 +650,8 @@ export default function MyAttendanceClock({
             />
           </Form.Item>
           <Text type="secondary">
-            Your current GPS location will be saved and linked on the map.
-            The previous open place will be clocked out automatically.
+            Tap <Text strong>Allow</Text> when asked for location. Previous open
+            visit will clock out automatically.
           </Text>
         </Form>
       </Modal>
@@ -603,10 +696,83 @@ export default function MyAttendanceClock({
             />
           </Form.Item>
           <Text type="secondary">
-            This ends your shift for today. GPS will be saved with this
-            location name.
+            Ends your shift for today. Tap <Text strong>Allow</Text> for GPS,
+            then clock out.
           </Text>
         </Form>
+      </Modal>
+
+      <Modal
+        title={
+          <Space>
+            <EnvironmentOutlined />
+            {locationHelp.title || "Allow location"}
+          </Space>
+        }
+        open={locationHelpOpen}
+        onCancel={() => setLocationHelpOpen(false)}
+        footer={[
+          <Button key="reload" onClick={() => window.location.reload()}>
+            Reload page
+          </Button>,
+          <Button
+            key="check"
+            type="primary"
+            onClick={async () => {
+              const state = await probeClockLocation();
+              if (state === "granted") {
+                setLocationPermission("granted");
+                setLocationHelpOpen(false);
+                notify("success", {
+                  message: "Location works",
+                  description: "You can clock in / out now.",
+                });
+              } else if (state === "denied") {
+                setLocationPermission("denied");
+                notify("warning", {
+                  message: "Website still blocked",
+                  description:
+                    "Phone Location ON is not enough — Allow this site, reload, then Check again.",
+                  duration: 8,
+                });
+              } else if (state === "insecure") {
+                setLocationPermission("insecure");
+                notify("warning", {
+                  message: "Use HTTPS",
+                  description: "Open the app with https:// then try again.",
+                });
+              } else {
+                setLocationPermission("prompt");
+                setLocationHelpOpen(false);
+                notify("info", {
+                  message: "Try clock-in again",
+                  description:
+                    "Site permission looks OK — move near a window if GPS is slow.",
+                  duration: 8,
+                });
+              }
+            }}
+          >
+            Check again
+          </Button>,
+        ]}
+        centered
+        width="min(440px, 94vw)"
+        styles={{ body: { maxHeight: "70vh", overflowY: "auto" } }}
+      >
+        <Paragraph style={{ marginBottom: 12 }}>
+          {locationHelp.intro}
+        </Paragraph>
+        <ol style={{ margin: 0, paddingLeft: 22 }}>
+          {(locationHelp.steps || []).map((step, i) => (
+            <li key={step} style={{ marginBottom: 10 }}>
+              <Text>
+                <Text strong>Step {i + 1}. </Text>
+                {step}
+              </Text>
+            </li>
+          ))}
+        </ol>
       </Modal>
     </>
   );

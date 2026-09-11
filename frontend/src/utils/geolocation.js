@@ -1,64 +1,103 @@
 /**
  * Request the browser GPS fix for clock-in / clock-out.
  * Rejects with a user-friendly message if permission is denied or unavailable.
+ *
+ * Note: Phone "Location ON" is not enough — this website must also be Allowed
+ * in the browser site settings.
  */
 
 export const LOCATION_DENIED_HINT =
-  "Location is blocked for this site. Enable it, then try clock-in again.";
+  "Your phone Location can be ON, but this website is still blocked. Allow Location for this site, then try again.";
 
-/** Short steps shown when permission is denied (browser “Block”). */
-export function locationDeniedFixSteps() {
+function detectMobilePlatform() {
   const ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
-  const isIOS = /iPad|iPhone|iPod/i.test(ua);
-  const isAndroid = /Android/i.test(ua);
+  if (/iPad|iPhone|iPod/i.test(ua)) return "ios";
+  if (/Android/i.test(ua)) return "android";
+  return "desktop";
+}
 
-  if (isIOS) {
+/** Numbered steps — site permission (not only phone GPS). */
+export function locationDeniedFixSteps() {
+  const platform = detectMobilePlatform();
+
+  if (platform === "ios") {
     return [
-      "Open iPhone Settings → Safari (or Chrome) → Location",
-      "Set Location to Allow / Ask",
-      "Or tap Aa in the address bar → Website Settings → Location → Allow",
-      "Reload this page and clock in again",
+      "Phone Location can stay ON — that alone is not enough",
+      "In Safari: tap Aa in the address bar → Website Settings → Location → Allow",
+      "Or: iPhone Settings → Safari → Location → Allow / Ask",
+      "If using Chrome: Settings → Sites → this site → Location → Allow",
+      "Reload this page, then tap clock-in again and choose Allow",
     ];
   }
-  if (isAndroid) {
+  if (platform === "android") {
     return [
-      "Tap the lock / tune icon in the address bar",
-      "Permissions → Location → Allow",
-      "Also turn on device Location / GPS",
-      "Reload this page and clock in again",
+      "Phone Location / GPS can stay ON — that alone is not enough",
+      "Tap the lock or tune icon next to the website address",
+      "Permissions → Location → Allow (for this site)",
+      "Reload this page, then tap clock-in again and choose Allow",
     ];
   }
   return [
+    "PC/phone Location can stay ON — this website still needs Allow",
     "Click the lock icon left of the URL",
     "Site settings → Location → Allow",
     "Reload this page and clock in again",
   ];
 }
 
+export function locationHelpCopy() {
+  const platform = detectMobilePlatform();
+  const title =
+    platform === "ios"
+      ? "Allow this website on iPhone"
+      : platform === "android"
+        ? "Allow this website on Android"
+        : "Allow this website in your browser";
+
+  return {
+    platform,
+    title,
+    intro:
+      "Phone Location ON ≠ website permission. Attendance needs this site allowed to use GPS.",
+    steps: locationDeniedFixSteps(),
+  };
+}
+
 export function formatLocationError(err) {
   const code = err?.code;
   if (code === 1) {
+    const help = locationHelpCopy();
     return {
-      title: "Location permission denied",
+      title: "Website location is blocked",
       message: LOCATION_DENIED_HINT,
-      steps: locationDeniedFixSteps(),
+      steps: help.steps,
       denied: true,
+      help,
     };
   }
   if (code === 2) {
     return {
-      title: "Location unavailable",
+      title: "Could not read GPS",
       message:
-        "Turn on GPS / location services, move outdoors or near a window, then try again.",
-      steps: [],
+        "Permission may be OK, but the phone could not get a GPS fix yet. Move near a window or outdoors and try again.",
+      steps: [
+        "Keep phone Location / GPS ON",
+        "Move outdoors or near a window",
+        "Wait 5–10 seconds, then tap clock-in again",
+      ],
       denied: false,
     };
   }
   if (code === 3) {
     return {
-      title: "Location timed out",
-      message: "Try again outdoors or near a window with a clearer GPS signal.",
-      steps: [],
+      title: "GPS timed out",
+      message:
+        "Location permission may already be allowed — GPS just took too long. Try again near a window.",
+      steps: [
+        "Move outdoors or near a window",
+        "Wait a few seconds",
+        "Tap clock-in again",
+      ],
       denied: false,
     };
   }
@@ -71,8 +110,8 @@ export function formatLocationError(err) {
 }
 
 /**
- * Query Permissions API when available (Chrome/Edge/Android).
- * Returns "granted" | "denied" | "prompt" | "unsupported"
+ * Query Permissions API when available.
+ * Returns "granted" | "denied" | "prompt" | "unsupported" | "insecure"
  */
 export async function getLocationPermissionState() {
   if (typeof window === "undefined") return "unsupported";
@@ -81,63 +120,120 @@ export async function getLocationPermissionState() {
   try {
     if (!navigator.permissions?.query) return "prompt";
     const status = await navigator.permissions.query({ name: "geolocation" });
-    return status.state; // granted | denied | prompt
+    return status.state;
   } catch {
     return "prompt";
   }
 }
 
-export function getClockLocation(timeoutMs = 20_000) {
-  return new Promise((resolve, reject) => {
+/**
+ * Actually request a position once to verify access (better than Permissions API alone).
+ * Resolves with "granted" | "denied" | "unavailable" | "timeout" | "insecure" | "unsupported"
+ */
+export function probeClockLocation(timeoutMs = 12_000) {
+  return new Promise((resolve) => {
     if (typeof window !== "undefined" && !window.isSecureContext) {
-      const info = {
-        title: "Location needs HTTPS",
-        message:
-          "Open this app with https:// (not http://), then allow location and try again.",
-        steps: [],
-        denied: true,
-      };
-      reject(
-        Object.assign(new Error(info.message), { code: 1, info }),
-      );
+      resolve("insecure");
       return;
     }
-
     if (typeof navigator === "undefined" || !navigator.geolocation) {
-      const info = formatLocationError({ code: 2 });
-      reject(
-        Object.assign(
-          new Error(
-            "Location is not supported on this device. Use a phone or browser with GPS.",
-          ),
-          { code: 2, info },
-        ),
-      );
+      resolve("unsupported");
       return;
     }
-
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        resolve({
-          latitude: pos.coords.latitude,
-          longitude: pos.coords.longitude,
-          accuracy:
-            typeof pos.coords.accuracy === "number"
-              ? pos.coords.accuracy
-              : null,
-        });
-      },
+      () => resolve("granted"),
       (err) => {
-        const info = formatLocationError(err);
-        reject(Object.assign(new Error(info.message), { code: err?.code, info }));
+        if (err?.code === 1) resolve("denied");
+        else if (err?.code === 3) resolve("timeout");
+        else resolve("unavailable");
       },
       {
-        enableHighAccuracy: true,
+        enableHighAccuracy: false,
         timeout: timeoutMs,
-        maximumAge: 0,
+        maximumAge: 60_000,
       },
     );
   });
+}
+
+function readPosition(options) {
+  return new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(resolve, reject, options);
+  });
+}
+
+export async function getClockLocation(timeoutMs = 20_000) {
+  if (typeof window !== "undefined" && !window.isSecureContext) {
+    const info = {
+      title: "Location needs HTTPS",
+      message:
+        "Open this app with https:// (not http://), then allow location and try again.",
+      steps: [
+        "Open the app using https:// in your mobile browser",
+        "Allow Location when the phone asks",
+        "Try clock-in again",
+      ],
+      denied: true,
+      help: locationHelpCopy(),
+    };
+    throw Object.assign(new Error(info.message), { code: 1, info });
+  }
+
+  if (typeof navigator === "undefined" || !navigator.geolocation) {
+    const info = formatLocationError({ code: 2 });
+    throw Object.assign(
+      new Error(
+        "Location is not supported on this device. Use a phone or browser with GPS.",
+      ),
+      { code: 2, info },
+    );
+  }
+
+  try {
+    // Prefer high accuracy first (maps / audit).
+    const pos = await readPosition({
+      enableHighAccuracy: true,
+      timeout: timeoutMs,
+      maximumAge: 0,
+    });
+    return {
+      latitude: pos.coords.latitude,
+      longitude: pos.coords.longitude,
+      accuracy:
+        typeof pos.coords.accuracy === "number" ? pos.coords.accuracy : null,
+    };
+  } catch (firstErr) {
+    // Real site-block — do not retry as if GPS failed.
+    if (firstErr?.code === 1) {
+      const info = formatLocationError(firstErr);
+      throw Object.assign(new Error(info.message), {
+        code: 1,
+        info,
+      });
+    }
+
+    // Permission OK but high-accuracy failed (indoors) — retry network/Wi‑Fi fix.
+    try {
+      const pos = await readPosition({
+        enableHighAccuracy: false,
+        timeout: Math.min(timeoutMs, 15_000),
+        maximumAge: 30_000,
+      });
+      return {
+        latitude: pos.coords.latitude,
+        longitude: pos.coords.longitude,
+        accuracy:
+          typeof pos.coords.accuracy === "number" ? pos.coords.accuracy : null,
+      };
+    } catch (secondErr) {
+      const err = secondErr?.code ? secondErr : firstErr;
+      const info = formatLocationError(err);
+      throw Object.assign(new Error(info.message), {
+        code: err?.code,
+        info,
+      });
+    }
+  }
 }
 
 export function mapsUrl(lat, lng) {

@@ -22,10 +22,11 @@ const NotificationProvider = ({ children }) => {
     return () => bindUndoNotificationApi(null);
   }, [undoApi]);
 
-  const notify = (type, { message, description }) => {
+  const notify = (type, { message, description, duration }) => {
     api[type]({
-      message: message,
-      description: description,
+      message,
+      description,
+      duration: duration ?? 4.5,
     });
   };
 
