@@ -1,5 +1,6 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
+  Alert,
   Button,
   Card,
   Collapse,
@@ -26,7 +27,12 @@ import { PageEmpty } from "@components/PageStates";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
-import { getClockLocation, mapsUrl } from "@utils/geolocation";
+import {
+  getClockLocation,
+  getLocationPermissionState,
+  locationDeniedFixSteps,
+  mapsUrl,
+} from "@utils/geolocation";
 import {
   useEveningClockOutMutation,
   useGetMyAttendanceHistoryQuery,
@@ -143,6 +149,7 @@ export default function MyAttendanceClock({
   const [morningOpen, setMorningOpen] = useState(false);
   const [eveningOpen, setEveningOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [locationPermission, setLocationPermission] = useState("prompt");
   const submitLockRef = useRef(false);
   const [visitForm] = Form.useForm();
   const [morningForm] = Form.useForm();
@@ -163,6 +170,41 @@ export default function MyAttendanceClock({
   const [eveningClockOut, { isLoading: eveningLoading }] =
     useEveningClockOutMutation();
 
+  useEffect(() => {
+    let cancelled = false;
+    let permStatus = null;
+
+    const refresh = async () => {
+      const state = await getLocationPermissionState();
+      if (!cancelled) setLocationPermission(state);
+    };
+
+    const onVis = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+
+    refresh();
+    document.addEventListener("visibilitychange", onVis);
+
+    (async () => {
+      try {
+        if (!navigator.permissions?.query) return;
+        permStatus = await navigator.permissions.query({ name: "geolocation" });
+        permStatus.onchange = () => {
+          if (!cancelled) setLocationPermission(permStatus.state);
+        };
+      } catch {
+        /* ignore */
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", onVis);
+      if (permStatus) permStatus.onchange = null;
+    };
+  }, []);
+
   const today = todayRes?.data;
   const status = today?.status ?? "NOT_STARTED";
   const statusMeta = STATUS_META[status] ?? STATUS_META.NOT_STARTED;
@@ -180,10 +222,26 @@ export default function MyAttendanceClock({
       await fn();
     } catch (err) {
       if (err?.errorFields) return;
+      const info = err?.info;
       notify("error", {
-        message: "Attendance failed",
-        description: err?.message || Helpers.errorHandler(err),
+        message: info?.title || "Attendance failed",
+        description: (
+          <div>
+            <div>{info?.message || err?.message || Helpers.errorHandler(err)}</div>
+            {info?.steps?.length ? (
+              <ul style={{ margin: "8px 0 0", paddingLeft: 18 }}>
+                {info.steps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ),
+        duration: info?.denied ? 12 : 6,
       });
+      if (info?.denied) {
+        setLocationPermission("denied");
+      }
     } finally {
       submitLockRef.current = false;
       setSubmitting(false);
@@ -324,6 +382,63 @@ export default function MyAttendanceClock({
               action. Clocking into a new visit auto clock-outs the previous
               place.
             </Text>
+
+            {locationPermission === "denied" ||
+            locationPermission === "insecure" ? (
+              <Alert
+                type="warning"
+                showIcon
+                message={
+                  locationPermission === "insecure"
+                    ? "Location needs HTTPS"
+                    : "Location permission denied"
+                }
+                description={
+                  <div>
+                    <div style={{ marginBottom: 8 }}>
+                      {locationPermission === "insecure"
+                        ? "Open this app with https:// (not http://), then allow location and try again."
+                        : "Allow location for this site, then reload and clock in again."}
+                    </div>
+                    {locationPermission === "denied" ? (
+                      <ul style={{ margin: 0, paddingLeft: 18 }}>
+                        {locationDeniedFixSteps().map((step) => (
+                          <li key={step}>{step}</li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    <Button
+                      size="small"
+                      style={{ marginTop: 10 }}
+                      onClick={async () => {
+                        const state = await getLocationPermissionState();
+                        setLocationPermission(state);
+                        if (state === "denied") {
+                          notify("warning", {
+                            message: "Still blocked",
+                            description:
+                              "Use the steps above to Allow location, then tap Check again.",
+                          });
+                        } else if (state === "granted") {
+                          notify("success", {
+                            message: "Location allowed",
+                            description: "You can clock in / out now.",
+                          });
+                        } else {
+                          notify("info", {
+                            message: "Ready",
+                            description:
+                              "Tap clock-in — the browser will ask for location.",
+                          });
+                        }
+                      }}
+                    >
+                      Check again
+                    </Button>
+                  </div>
+                }
+              />
+            ) : null}
 
             <SegmentTimeline segments={today?.segments || []} />
           </Space>
