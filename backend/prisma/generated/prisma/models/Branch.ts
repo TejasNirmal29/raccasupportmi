@@ -608,10 +608,12 @@ export type BranchCreateNestedOneWithoutTicketsInput = {
   connect?: Prisma.BranchWhereUniqueInput
 }
 
-export type BranchUpdateOneRequiredWithoutTicketsNestedInput = {
+export type BranchUpdateOneWithoutTicketsNestedInput = {
   create?: Prisma.XOR<Prisma.BranchCreateWithoutTicketsInput, Prisma.BranchUncheckedCreateWithoutTicketsInput>
   connectOrCreate?: Prisma.BranchCreateOrConnectWithoutTicketsInput
   upsert?: Prisma.BranchUpsertWithoutTicketsInput
+  disconnect?: Prisma.BranchWhereInput | boolean
+  delete?: Prisma.BranchWhereInput | boolean
   connect?: Prisma.BranchWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.BranchUpdateToOneWithWhereWithoutTicketsInput, Prisma.BranchUpdateWithoutTicketsInput>, Prisma.BranchUncheckedUpdateWithoutTicketsInput>
 }

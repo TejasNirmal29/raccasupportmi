@@ -180,6 +180,10 @@ export interface IQuotation {
 
   showDiscount: boolean;
 
+  pricingMode: "PER_LINE" | "TOTAL";
+
+  combinedProductTotal: number | null;
+
   companyGstState: string | null;
 
   billingCompanyName: string | null;
@@ -329,5 +333,4 @@ export interface QuotationPdfContext {
 
 /** CRMMI-compatible alias used by the Excel/PDF export modules. */
 export type QuotationExportContext = QuotationPdfContext;
-
 

@@ -127,14 +127,19 @@ router.get(
   asyncHandler(controller.exportPdf),
 );
 
-// Excel export intentionally deferred (layout not finalized). Keep route disabled;
-// do not wire frontend until re-enabled here.
-// router.get(
-//   "/:id/export/excel",
-//   requireQuotationPermission("export"),
-//   validate(IdParamDto, "params"),
-//   asyncHandler(controller.exportExcel),
-// );
+router.get(
+  "/:id/export/excel",
+  requireQuotationPermission("export"),
+  validate(IdParamDto, "params"),
+  asyncHandler(controller.exportExcel),
+);
+
+router.get(
+  "/:id/export/excel/products",
+  requireQuotationPermission("export"),
+  validate(IdParamDto, "params"),
+  asyncHandler(controller.exportProductsExcel),
+);
 
 router.post(
   "/:id/duplicate",

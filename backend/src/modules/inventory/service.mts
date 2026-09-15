@@ -96,15 +96,6 @@ function isQuantityOnlyStockOut(dto: StockOutDtoType): boolean {
   return typeof dto.quantity === "number" && dto.quantity > 0;
 }
 
-function assertTechnicianCannotMutateItem(actor: JWTPayload) {
-  if (actor.role === "TECHNICIAN") {
-    throw new AppError(
-      "Technicians cannot create, edit, or delete inventory items",
-      403,
-    );
-  }
-}
-
 function assertTechnicianCannotEditSerial(actor: JWTPayload) {
   if (actor.role === "TECHNICIAN") {
     throw new AppError("Technicians cannot edit serial numbers", 403);
@@ -885,7 +876,6 @@ class InventoryService {
   // ── Create / update / delete ─────────────────────────────────────────────
 
   async create(dto: CreateInventoryItemDtoType, actor: JWTPayload, ip?: string) {
-    assertTechnicianCannotMutateItem(actor);
     const sku = dto.sku?.trim() || null;
     if (sku) {
       const conflict = await inventoryRepository.findBySku(sku);
@@ -946,8 +936,20 @@ class InventoryService {
     actor: JWTPayload,
     ip?: string,
   ) {
-    assertTechnicianCannotMutateItem(actor);
     const existing = await this.ensureExists(id);
+
+    if (
+      actor.role === "TECHNICIAN" &&
+      (dto.trackInventory !== undefined ||
+        dto.requireSerialNumbers !== undefined ||
+        dto.reorderLevel !== undefined ||
+        dto.isActive !== undefined)
+    ) {
+      throw new AppError(
+        "Technicians can edit product details, but not inventory settings",
+        403,
+      );
+    }
 
     if (dto.sku?.trim()) {
       const conflict = await inventoryRepository.findBySku(dto.sku.trim(), id);

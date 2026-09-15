@@ -10,6 +10,7 @@ import authMiddleware, {
 } from "@/middlewares/authMiddleware.mts";
 import { validate } from "@/lib/validator.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
+import { formRateLimiter } from "@/middlewares/rate-limit.middleware.mts";
 import {
   BranchListQueryDto,
   CreateBranchDto,
@@ -22,6 +23,14 @@ import {
 } from "./dto.mts";
 
 const router = Router();
+
+// Public customer ticket form: expose only active branch display options.
+router.get(
+  "/public-options",
+  formRateLimiter,
+  asyncHandler(controller.getPublicOptions),
+);
+
 router.use(authMiddleware);
 
 // GET /branches/me — accessible to SUPER_ADMIN and TECHNICIAN

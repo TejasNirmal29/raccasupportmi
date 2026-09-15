@@ -3,6 +3,7 @@ export type QuoteColumnVisibility = {
   showUom: boolean;
   showDiscount: boolean;
   gstEnabled: boolean;
+  singleTotalPricing: boolean;
 };
 
 export const FULL_QUOTE_COLUMNS: QuoteColumnVisibility = {
@@ -10,6 +11,7 @@ export const FULL_QUOTE_COLUMNS: QuoteColumnVisibility = {
   showUom: true,
   showDiscount: false,
   gstEnabled: true,
+  singleTotalPricing: false,
 };
 
 type FlagSource = {
@@ -17,6 +19,7 @@ type FlagSource = {
   showUom?: boolean | null;
   showDiscount?: boolean | null;
   gstEnabled?: boolean | null;
+  pricingMode?: string | null;
 };
 
 function readFlag(source: unknown, key: string): boolean | undefined {
@@ -29,23 +32,25 @@ function pickFlag(
   quoteVal: boolean | null | undefined,
   settingsSource: unknown,
   settingsKey: string,
+  fallback = false,
 ): boolean {
   if (typeof quoteVal === "boolean") return quoteVal;
   const fromSettings = readFlag(settingsSource, settingsKey);
   if (typeof fromSettings === "boolean") return fromSettings;
-  return false;
+  return fallback;
 }
 
-/** Resolve table columns: quote snapshot wins, else settings defaults (off for SKU/Disc). */
+/** Resolve table columns. UOM is always present; SKU/HSN and discount remain optional. */
 export function quoteColumnVisibility(
   quotation?: FlagSource | null,
   settings?: FlagSource | Record<string, unknown> | null,
 ): QuoteColumnVisibility {
   return {
     showSkuHsn: pickFlag(quotation?.showSkuHsn, settings, "showSkuHsn"),
-    showUom: pickFlag(quotation?.showUom, settings, "showUom"),
+    showUom: true,
     showDiscount: pickFlag(quotation?.showDiscount, settings, "showDiscount"),
     gstEnabled: pickFlag(quotation?.gstEnabled, settings, "gstEnabled"),
+    singleTotalPricing: quotation?.pricingMode === "TOTAL",
   };
 }
 
@@ -56,10 +61,10 @@ export function invoiceColumnKeys(
   if (vis.showSkuHsn) keys.push("hsn");
   keys.push("qty");
   if (vis.showUom) keys.push("per");
-  keys.push("rate");
+  if (!vis.singleTotalPricing) keys.push("rate");
   if (vis.showDiscount) keys.push("disc");
   if (vis.gstEnabled) keys.push("gst");
-  keys.push("amount");
+  if (!vis.singleTotalPricing) keys.push("amount");
   return keys;
 }
 
@@ -107,7 +112,7 @@ export function invoiceTableColRatios(
   vis: QuoteColumnVisibility,
 ): Record<string, number> {
   const keys = invoiceColumnKeys(vis);
-  const dropped = (["hsn", "per", "disc", "gst"] as const)
+  const dropped = (["hsn", "per", "disc", "gst", "rate", "amount"] as const)
     .filter((k) => !keys.includes(k))
     .reduce((sum, k) => sum + (BASE_RATIO[k] ?? 0), 0);
   const raw: Record<string, number> = {};

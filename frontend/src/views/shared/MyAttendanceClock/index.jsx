@@ -18,6 +18,7 @@ import {
   EnvironmentOutlined,
   LogoutOutlined,
   PlusOutlined,
+  ReloadOutlined,
 } from "@ant-design/icons";
 import dayjs from "dayjs";
 
@@ -29,10 +30,8 @@ import Helpers from "@helpers/common";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 import {
   getClockLocation,
-  getLocationPermissionState,
-  locationHelpCopy,
+  locationErrorTitle,
   mapsUrl,
-  probeClockLocation,
 } from "@utils/geolocation";
 import {
   useEveningClockOutMutation,
@@ -42,7 +41,7 @@ import {
   useVisitClockInMutation,
 } from "@redux/api/attendanceApi";
 
-const { Text, Title, Paragraph } = Typography;
+const { Text, Title } = Typography;
 const BRAND = "#701a40";
 
 const STATUS_META = {
@@ -133,6 +132,72 @@ function SegmentTimeline({ segments }) {
   );
 }
 
+/** Live GPS status inside clock modals — capture before submit. */
+function LocationStatus({ status, location, error, onRetry, busy }) {
+  if (status === "ready" && location) {
+    const acc =
+      location.accuracy != null
+        ? ` (±${Math.round(location.accuracy)} m)`
+        : "";
+    return (
+      <div role="status" aria-live="polite">
+        <Alert
+          type="success"
+          showIcon
+          message={`Location ready${acc}`}
+          description={
+            <Space>
+              <Text>GPS captured. A fresh location will be captured when you clock.</Text>
+              <Button size="small" icon={<ReloadOutlined />} onClick={onRetry} disabled={busy}>
+                Refresh
+              </Button>
+            </Space>
+          }
+          style={{ marginBottom: 12 }}
+        />
+      </div>
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <div role="status" aria-live="polite"><Alert
+        type="warning"
+        showIcon
+        message={locationErrorTitle(error) || "Location failed"}
+        description={
+          <div>
+            <div style={{ marginBottom: 8 }}>
+              {error?.message ||
+                "Could not get GPS. Allow this website, then try again."}
+            </div>
+            <Button
+              size="small"
+              icon={<ReloadOutlined />}
+              onClick={onRetry}
+              disabled={busy}
+            >
+              Try location again
+            </Button>
+          </div>
+        }
+        style={{ marginBottom: 12 }}
+      /></div>
+    );
+  }
+
+  // idle + loading — always visible while the modal is open
+  return (
+    <div role="status" aria-live="polite"><Alert
+      type="info"
+      showIcon
+      message="Getting your location…"
+      description="If your phone asks, tap Allow. Phone GPS ON is not enough — this website must be allowed."
+      style={{ marginBottom: 12 }}
+    /></div>
+  );
+}
+
 /**
  * Shared morning / visit / evening clock UI for technicians and super admins.
  * @param {{ backPath?: string, pageExtra?: React.ReactNode, embedded?: boolean }} props
@@ -149,10 +214,11 @@ export default function MyAttendanceClock({
   const [visitOpen, setVisitOpen] = useState(false);
   const [morningOpen, setMorningOpen] = useState(false);
   const [eveningOpen, setEveningOpen] = useState(false);
-  const [locationHelpOpen, setLocationHelpOpen] = useState(false);
-  const [locationHelp, setLocationHelp] = useState(() => locationHelpCopy());
   const [submitting, setSubmitting] = useState(false);
-  const [locationPermission, setLocationPermission] = useState("prompt");
+  const [locStatus, setLocStatus] = useState("idle"); // idle | loading | ready | error
+  const [locFix, setLocFix] = useState(null);
+  const [locError, setLocError] = useState(null);
+  const locRequestId = useRef(0);
   const submitLockRef = useRef(false);
   const [visitForm] = Form.useForm();
   const [morningForm] = Form.useForm();
@@ -173,41 +239,6 @@ export default function MyAttendanceClock({
   const [eveningClockOut, { isLoading: eveningLoading }] =
     useEveningClockOutMutation();
 
-  useEffect(() => {
-    let cancelled = false;
-    let permStatus = null;
-
-    const refresh = async () => {
-      const state = await getLocationPermissionState();
-      if (!cancelled) setLocationPermission(state);
-    };
-
-    const onVis = () => {
-      if (document.visibilityState === "visible") refresh();
-    };
-
-    refresh();
-    document.addEventListener("visibilitychange", onVis);
-
-    (async () => {
-      try {
-        if (!navigator.permissions?.query) return;
-        permStatus = await navigator.permissions.query({ name: "geolocation" });
-        permStatus.onchange = () => {
-          if (!cancelled) setLocationPermission(permStatus.state);
-        };
-      } catch {
-        /* ignore */
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-      document.removeEventListener("visibilitychange", onVis);
-      if (permStatus) permStatus.onchange = null;
-    };
-  }, []);
-
   const today = todayRes?.data;
   const status = today?.status ?? "NOT_STARTED";
   const statusMeta = STATUS_META[status] ?? STATUS_META.NOT_STARTED;
@@ -216,20 +247,63 @@ export default function MyAttendanceClock({
 
   const actionBusy =
     submitting || morningLoading || visitLoading || eveningLoading;
+  const locationReady = locStatus === "ready" && !!locFix;
 
-  const openLocationHelp = (info) => {
-    const help = info?.help || locationHelpCopy();
-    setLocationHelp({
-      title: info?.title || help.title,
-      intro: info?.message || help.intro,
-      steps: info?.steps?.length ? info.steps : help.steps,
-    });
+  const resetLocation = () => {
+    locRequestId.current += 1;
+    setLocStatus("idle");
+    setLocFix(null);
+    setLocError(null);
+  };
+
+  const captureLocation = async () => {
+    const requestId = ++locRequestId.current;
+    setLocStatus("loading");
+    setLocFix(null);
+    setLocError(null);
+    try {
+      const location = await getClockLocation();
+      if (requestId !== locRequestId.current) return;
+      setLocFix(location);
+      setLocStatus("ready");
+    } catch (err) {
+      if (requestId !== locRequestId.current) return;
+      setLocFix(null);
+      setLocError(err);
+      setLocStatus("error");
+    }
+  };
+
+  const anyClockModalOpen = morningOpen || visitOpen || eveningOpen;
+
+  // Capture after the open modal mounts (avoids shared-panel / destroyOnClose races).
+  useEffect(() => {
+    if (!anyClockModalOpen) {
+      resetLocation();
+      return;
+    }
+    captureLocation();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when a clock modal opens/closes
+  }, [anyClockModalOpen]);
+
+  const openMorning = () => setMorningOpen(true);
+  const openVisit = () => setVisitOpen(true);
+  const openEvening = () => setEveningOpen(true);
+
+  const closeMorning = () => {
+    if (actionBusy) return;
     setMorningOpen(false);
+    morningForm.resetFields();
+  };
+  const closeVisit = () => {
+    if (actionBusy) return;
     setVisitOpen(false);
+    visitForm.resetFields();
+  };
+  const closeEvening = () => {
+    if (actionBusy) return;
     setEveningOpen(false);
-    setLocationHelpOpen(true);
-    // Only mark as site-permission denied when the browser actually blocked it.
-    if (info?.denied) setLocationPermission("denied");
+    eveningForm.resetFields();
   };
 
   const runOnce = async (fn) => {
@@ -240,38 +314,38 @@ export default function MyAttendanceClock({
       await fn();
     } catch (err) {
       if (err?.errorFields) return;
-      const info = err?.info;
-      if (info?.denied) {
-        openLocationHelp(info);
-        notify("error", {
-          message: info.title || "Website location blocked",
-          description: info.message || err?.message,
-          duration: 8,
-        });
-      } else if (info?.steps?.length) {
-        openLocationHelp(info);
-        notify("warning", {
-          message: info.title || "GPS not ready",
-          description: info.message || err?.message,
-          duration: 8,
-        });
-      } else {
-        notify("error", {
-          message: info?.title || "Attendance failed",
-          description:
-            info?.message || err?.message || Helpers.errorHandler(err),
-          duration: 6,
-        });
-      }
+      const isLocationErr = Boolean(err?.kind);
+      notify("error", {
+        message: isLocationErr
+          ? locationErrorTitle(err)
+          : "Attendance failed",
+        description: err?.message || Helpers.errorHandler(err),
+        duration: 8,
+      });
     } finally {
       submitLockRef.current = false;
       setSubmitting(false);
     }
   };
 
+  /** Capture a fresh GPS fix at submission time for an auditable clock event. */
   const withLocation = async (fn) => {
-    const location = await getClockLocation();
-    await fn(location);
+    const requestId = ++locRequestId.current;
+    setLocStatus("loading");
+    setLocError(null);
+    try {
+      const location = await getClockLocation();
+      if (requestId !== locRequestId.current) return;
+      setLocFix(location);
+      setLocStatus("ready");
+      await fn(location);
+    } catch (err) {
+      if (requestId !== locRequestId.current) return;
+      setLocFix(null);
+      setLocError(err);
+      setLocStatus("error");
+      throw err;
+    }
   };
 
   const handleMorning = () =>
@@ -288,6 +362,7 @@ export default function MyAttendanceClock({
         });
         setMorningOpen(false);
         morningForm.resetFields();
+        resetLocation();
       });
     });
 
@@ -305,6 +380,7 @@ export default function MyAttendanceClock({
         });
         setVisitOpen(false);
         visitForm.resetFields();
+        resetLocation();
       });
     });
 
@@ -322,10 +398,9 @@ export default function MyAttendanceClock({
         });
         setEveningOpen(false);
         eveningForm.resetFields();
+        resetLocation();
       });
     });
-
-  const locationGuide = useMemo(() => locationHelpCopy(), []);
 
   const historyItems = useMemo(
     () =>
@@ -343,6 +418,16 @@ export default function MyAttendanceClock({
         children: <SegmentTimeline segments={day.segments} />,
       })),
     [historyDays],
+  );
+
+  const renderLocationStatus = () => (
+    <LocationStatus
+      status={locStatus}
+      location={locFix}
+      error={locError}
+      onRetry={captureLocation}
+      busy={actionBusy || locStatus === "loading"}
+    />
   );
 
   const body = !canView ? (
@@ -371,7 +456,7 @@ export default function MyAttendanceClock({
                     icon={<ClockCircleOutlined />}
                     loading={morningLoading || submitting}
                     disabled={actionBusy}
-                    onClick={() => setMorningOpen(true)}
+                    onClick={openMorning}
                     style={{ background: BRAND }}
                   >
                     Morning clock-in
@@ -381,7 +466,7 @@ export default function MyAttendanceClock({
                   <Button
                     icon={<PlusOutlined />}
                     disabled={actionBusy}
-                    onClick={() => setVisitOpen(true)}
+                    onClick={openVisit}
                   >
                     Visit clock-in
                   </Button>
@@ -392,7 +477,7 @@ export default function MyAttendanceClock({
                     icon={<LogoutOutlined />}
                     loading={eveningLoading || submitting}
                     disabled={actionBusy}
-                    onClick={() => setEveningOpen(true)}
+                    onClick={openEvening}
                   >
                     Evening clock-out
                   </Button>
@@ -401,136 +486,10 @@ export default function MyAttendanceClock({
             </Space>
 
             <Text type="secondary">
-              <EnvironmentOutlined /> Location is required for every clock
-              action. Clocking into a new visit auto clock-outs the previous
+              <EnvironmentOutlined /> Location is captured when you open
+              clock-in. Clocking into a new visit auto clock-outs the previous
               place.
             </Text>
-
-            <Collapse
-              size="small"
-              items={[
-                {
-                  key: "location-help",
-                  label: (
-                    <Space>
-                      <EnvironmentOutlined />
-                      <span>How to allow location on your phone</span>
-                    </Space>
-                  ),
-                  children: (
-                    <div>
-                      <Paragraph type="secondary" style={{ marginBottom: 8 }}>
-                        Phone Location ON is not enough. This website must also
-                        be Allowed to use GPS.
-                      </Paragraph>
-                      <ol style={{ margin: 0, paddingLeft: 22 }}>
-                        {locationGuide.steps.map((step, i) => (
-                          <li key={step} style={{ marginBottom: 6 }}>
-                            <Text>
-                              <Text strong>Step {i + 1}. </Text>
-                              {step}
-                            </Text>
-                          </li>
-                        ))}
-                      </ol>
-                      <Button
-                        size="small"
-                        type="link"
-                        style={{ paddingLeft: 0, marginTop: 4 }}
-                        onClick={() => {
-                          setLocationHelp(locationGuide);
-                          setLocationHelpOpen(true);
-                        }}
-                      >
-                        Open full guide
-                      </Button>
-                    </div>
-                  ),
-                },
-              ]}
-            />
-
-            {locationPermission === "denied" ||
-            locationPermission === "insecure" ? (
-              <Alert
-                type="warning"
-                showIcon
-                message={
-                  locationPermission === "insecure"
-                    ? "Location needs HTTPS"
-                    : "Location permission denied"
-                }
-                description={
-                  <div>
-                    <div style={{ marginBottom: 8 }}>
-                      {locationPermission === "insecure"
-                        ? "Open this app with https:// (not http://), then allow location and try again."
-                        : "Phone Location can be ON, but this website is still blocked. Allow Location for this site (steps below)."}
-                    </div>
-                    {locationPermission === "denied" ? (
-                      <ol style={{ margin: "0 0 8px", paddingLeft: 22 }}>
-                        {locationGuide.steps.map((step, i) => (
-                          <li key={step} style={{ marginBottom: 6 }}>
-                            <Text strong>Step {i + 1}. </Text>
-                            {step}
-                          </li>
-                        ))}
-                      </ol>
-                    ) : null}
-                    <Space wrap>
-                      <Button
-                        size="small"
-                        type="primary"
-                        onClick={() => {
-                          setLocationHelp(locationGuide);
-                          setLocationHelpOpen(true);
-                        }}
-                      >
-                        Show all steps
-                      </Button>
-                      <Button
-                        size="small"
-                        onClick={async () => {
-                          const state = await probeClockLocation();
-                          if (state === "granted") {
-                            setLocationPermission("granted");
-                            notify("success", {
-                              message: "Location works",
-                              description: "You can clock in / out now.",
-                            });
-                          } else if (state === "denied") {
-                            setLocationPermission("denied");
-                            notify("warning", {
-                              message: "Website still blocked",
-                              description:
-                                "Phone GPS can be ON — allow this site in browser settings, reload, then Check again.",
-                              duration: 8,
-                            });
-                          } else if (state === "insecure") {
-                            setLocationPermission("insecure");
-                            notify("warning", {
-                              message: "Use HTTPS",
-                              description:
-                                "Open the app with https:// then try again.",
-                            });
-                          } else {
-                            setLocationPermission("prompt");
-                            notify("info", {
-                              message: "GPS not ready yet",
-                              description:
-                                "Permission may be OK. Move near a window and tap clock-in again.",
-                              duration: 8,
-                            });
-                          }
-                        }}
-                      >
-                        Check again
-                      </Button>
-                    </Space>
-                  </div>
-                }
-              />
-            ) : null}
 
             <SegmentTimeline segments={today?.segments || []} />
           </Space>
@@ -573,25 +532,24 @@ export default function MyAttendanceClock({
       <Modal
         title="Morning clock-in"
         open={morningOpen}
-        onCancel={() => {
-          if (actionBusy) return;
-          setMorningOpen(false);
-          morningForm.resetFields();
-        }}
+        onCancel={closeMorning}
         onOk={handleMorning}
-        confirmLoading={actionBusy}
-        okButtonProps={{ disabled: actionBusy }}
+        confirmLoading={actionBusy || locStatus === "loading"}
+        okButtonProps={{
+          disabled: actionBusy || !locationReady,
+        }}
         cancelButtonProps={{ disabled: actionBusy }}
         okText="Clock in"
         destroyOnClose
         maskClosable={!actionBusy}
       >
+        {morningOpen ? renderLocationStatus() : null}
         <Form form={morningForm} layout="vertical">
           <Form.Item
             name="placeName"
             label="Location name"
             rules={[
-              { required: true, message: "Enter your starting location name" },
+              { required: true, whitespace: true, message: "Enter your starting location name" },
               { max: 120, message: "Max 120 characters" },
             ]}
           >
@@ -602,39 +560,34 @@ export default function MyAttendanceClock({
               disabled={actionBusy}
               onPressEnter={(e) => {
                 e.preventDefault();
-                if (!actionBusy) handleMorning();
+                if (!actionBusy && locationReady) handleMorning();
               }}
             />
           </Form.Item>
-          <Text type="secondary">
-            Your phone will ask for Location — tap <Text strong>Allow</Text>.
-            GPS is saved with this place name.
-          </Text>
         </Form>
       </Modal>
 
       <Modal
         title="Clock in at visit"
         open={visitOpen}
-        onCancel={() => {
-          if (actionBusy) return;
-          setVisitOpen(false);
-          visitForm.resetFields();
-        }}
+        onCancel={closeVisit}
         onOk={handleVisit}
-        confirmLoading={actionBusy}
-        okButtonProps={{ disabled: actionBusy }}
+        confirmLoading={actionBusy || locStatus === "loading"}
+        okButtonProps={{
+          disabled: actionBusy || !locationReady,
+        }}
         cancelButtonProps={{ disabled: actionBusy }}
         okText="Clock in"
         destroyOnClose
         maskClosable={!actionBusy}
       >
+        {visitOpen ? renderLocationStatus() : null}
         <Form form={visitForm} layout="vertical">
           <Form.Item
             name="placeName"
             label="Location name"
             rules={[
-              { required: true, message: "Enter the place you are visiting" },
+              { required: true, whitespace: true, message: "Enter the place you are visiting" },
               { max: 120, message: "Max 120 characters" },
             ]}
           >
@@ -645,13 +598,12 @@ export default function MyAttendanceClock({
               disabled={actionBusy}
               onPressEnter={(e) => {
                 e.preventDefault();
-                if (!actionBusy) handleVisit();
+                if (!actionBusy && locationReady) handleVisit();
               }}
             />
           </Form.Item>
           <Text type="secondary">
-            Tap <Text strong>Allow</Text> when asked for location. Previous open
-            visit will clock out automatically.
+            The previous open place will be clocked out automatically.
           </Text>
         </Form>
       </Modal>
@@ -659,19 +611,19 @@ export default function MyAttendanceClock({
       <Modal
         title="Evening clock-out"
         open={eveningOpen}
-        onCancel={() => {
-          if (actionBusy) return;
-          setEveningOpen(false);
-          eveningForm.resetFields();
-        }}
+        onCancel={closeEvening}
         onOk={handleEvening}
-        confirmLoading={actionBusy}
-        okButtonProps={{ danger: true, disabled: actionBusy }}
+        confirmLoading={actionBusy || locStatus === "loading"}
+        okButtonProps={{
+          danger: true,
+          disabled: actionBusy || !locationReady,
+        }}
         cancelButtonProps={{ disabled: actionBusy }}
         okText="Clock out"
         destroyOnClose
         maskClosable={!actionBusy}
       >
+        {eveningOpen ? renderLocationStatus() : null}
         <Form form={eveningForm} layout="vertical">
           <Form.Item
             name="placeName"
@@ -679,6 +631,7 @@ export default function MyAttendanceClock({
             rules={[
               {
                 required: true,
+                whitespace: true,
                 message: "Enter your ending location name",
               },
               { max: 120, message: "Max 120 characters" },
@@ -691,88 +644,12 @@ export default function MyAttendanceClock({
               disabled={actionBusy}
               onPressEnter={(e) => {
                 e.preventDefault();
-                if (!actionBusy) handleEvening();
+                if (!actionBusy && locationReady) handleEvening();
               }}
             />
           </Form.Item>
-          <Text type="secondary">
-            Ends your shift for today. Tap <Text strong>Allow</Text> for GPS,
-            then clock out.
-          </Text>
+          <Text type="secondary">This ends your shift for today.</Text>
         </Form>
-      </Modal>
-
-      <Modal
-        title={
-          <Space>
-            <EnvironmentOutlined />
-            {locationHelp.title || "Allow location"}
-          </Space>
-        }
-        open={locationHelpOpen}
-        onCancel={() => setLocationHelpOpen(false)}
-        footer={[
-          <Button key="reload" onClick={() => window.location.reload()}>
-            Reload page
-          </Button>,
-          <Button
-            key="check"
-            type="primary"
-            onClick={async () => {
-              const state = await probeClockLocation();
-              if (state === "granted") {
-                setLocationPermission("granted");
-                setLocationHelpOpen(false);
-                notify("success", {
-                  message: "Location works",
-                  description: "You can clock in / out now.",
-                });
-              } else if (state === "denied") {
-                setLocationPermission("denied");
-                notify("warning", {
-                  message: "Website still blocked",
-                  description:
-                    "Phone Location ON is not enough — Allow this site, reload, then Check again.",
-                  duration: 8,
-                });
-              } else if (state === "insecure") {
-                setLocationPermission("insecure");
-                notify("warning", {
-                  message: "Use HTTPS",
-                  description: "Open the app with https:// then try again.",
-                });
-              } else {
-                setLocationPermission("prompt");
-                setLocationHelpOpen(false);
-                notify("info", {
-                  message: "Try clock-in again",
-                  description:
-                    "Site permission looks OK — move near a window if GPS is slow.",
-                  duration: 8,
-                });
-              }
-            }}
-          >
-            Check again
-          </Button>,
-        ]}
-        centered
-        width="min(440px, 94vw)"
-        styles={{ body: { maxHeight: "70vh", overflowY: "auto" } }}
-      >
-        <Paragraph style={{ marginBottom: 12 }}>
-          {locationHelp.intro}
-        </Paragraph>
-        <ol style={{ margin: 0, paddingLeft: 22 }}>
-          {(locationHelp.steps || []).map((step, i) => (
-            <li key={step} style={{ marginBottom: 10 }}>
-              <Text>
-                <Text strong>Step {i + 1}. </Text>
-                {step}
-              </Text>
-            </li>
-          ))}
-        </ol>
       </Modal>
     </>
   );

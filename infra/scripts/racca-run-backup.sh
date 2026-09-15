@@ -93,6 +93,10 @@ chmod 750 "${BACKUP_DIR}/database" "${BACKUP_DIR}/uploads" 2>/dev/null || true
 check_immutable_support
 
 if [ -n "${RCLONE_CONFIG_B64}" ]; then
+  if ! command -v rclone >/dev/null 2>&1; then
+    echo "[backup] ERROR: rclone is required when RCLONE_CONFIG_B64 is set"
+    exit 1
+  fi
   mkdir -p /tmp/rclone
   printf '%s' "${RCLONE_CONFIG_B64}" | base64 -d > /tmp/rclone/rclone.conf
   chmod 600 /tmp/rclone/rclone.conf
@@ -178,8 +182,16 @@ for old_file in $(find "${BACKUP_DIR}/uploads" -type f -mtime +"${RETENTION_DAYS
   rm -f "${old_file}" || true
 done
 
-if [ -n "${BACKUP_OFFSITE_REMOTE}" ] && [ -f /tmp/rclone/rclone.conf ]; then
-  rclone sync "${BACKUP_DIR}" "${BACKUP_OFFSITE_REMOTE}" --config /tmp/rclone/rclone.conf --transfers 4 --checkers 8 --fast-list --log-level INFO >/dev/null 2>&1 || true
+if [ -n "${BACKUP_OFFSITE_REMOTE}" ]; then
+  if [ ! -f /tmp/rclone/rclone.conf ]; then
+    echo "[backup] ERROR: BACKUP_OFFSITE_REMOTE requires RCLONE_CONFIG_B64"
+    exit 1
+  fi
+  echo "[backup] Syncing encrypted backups to configured off-site remote"
+  if ! rclone sync "${BACKUP_DIR}" "${BACKUP_OFFSITE_REMOTE}" --config /tmp/rclone/rclone.conf --transfers 4 --checkers 8 --fast-list --log-level INFO; then
+    echo "[backup] ERROR: off-site backup sync failed"
+    exit 1
+  fi
 fi
 
 echo "[backup] Racca Backup Run Completed"

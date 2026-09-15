@@ -12,7 +12,7 @@ export interface ITicket {
   status: TicketStatus;
   priority: TicketPriority;
   source: $Enums.TicketSource;
-  branchId: string;
+  branchId: string | null;
 
   // ── Customer ──────────────────────────────────────────────────────────────
   customerId: string;

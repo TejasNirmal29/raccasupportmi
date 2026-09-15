@@ -64,6 +64,14 @@ const ACTION_KEY = {
   delete: "canDelete",
 };
 
+/**
+ * Tracks whether the server matrix has been re-validated in this page session.
+ * Module-scope so it survives route changes (each route mounts its own gate)
+ * but resets on a full page load — where persisted stale grants must be
+ * refreshed instead of trusted.
+ */
+let sessionValidatedOnce = false;
+
 export function normalizeModulePermissions(raw) {
   if (!raw) return {};
   if (Array.isArray(raw)) {
@@ -104,43 +112,78 @@ export default function useModulePermission() {
   const isTechnician = user?.role === "TECHNICIAN";
 
   const [fetchPermissions] = useLazyGetMyPermissionsQuery();
-  const [permissionsLoading, setPermissionsLoading] = useState(false);
+  const needsValidation =
+    !isSystemAdmin && (isTechnician || (isSuperAdmin && user?.orgRoleId));
+  // Start in the "checking" state until the once-per-session server validation
+  // settles, so the route gate never renders content (or a denial) built from
+  // stale persisted grants. Sessions already validated within this page load
+  // start ready instead.
+  const [permissionsLoading, setPermissionsLoading] = useState(
+    () => needsValidation && !sessionValidatedOnce,
+  );
+  const [permissionCheckResolved, setPermissionCheckResolved] = useState(false);
   const inFlight = useRef(false);
 
+  const grantsMap = useMemo(
+    () => normalizeModulePermissions(user?.modulePermissions),
+    [user?.modulePermissions],
+  );
+
+  const hasUsableGrants = useMemo(
+    () =>
+      Object.values(grantsMap).some(
+        (g) => g && (g.canView || g.canCreate || g.canEdit || g.canApprove),
+      ),
+    [grantsMap],
+  );
+
+  const permissionsReady =
+    isSystemAdmin ||
+    (!isSuperAdmin && !isTechnician) ||
+    (user?.modulePermissions != null &&
+      (hasUsableGrants || permissionCheckResolved)) ||
+    (isSuperAdmin && !user?.orgRoleId);
+
+  // Full-access users never need server validation — their grants cannot be
+  // stale, so skip the fetch and the "Checking permissions…" spinner.
   const applyPermissions = useCallback(
     async ({ force = false } = {}) => {
       if (!token || (!isSuperAdmin && !isTechnician)) return;
+      if (isSystemAdmin || (isSuperAdmin && !user?.orgRoleId)) {
+        sessionValidatedOnce = true;
+        return;
+      }
       if (inFlight.current) return;
-      if (!force && user?.modulePermissions != null) return;
-
-      // Only block the route spinner on the first load. Focus/visibility refreshes
-      // (e.g. after a native file picker) must stay silent — otherwise Navigation
-      // unmounts the page and any open modal state is lost.
-      const blockUi = user?.modulePermissions == null;
+      const firstValidation = !sessionValidatedOnce;
+      // Always re-validate from the server once per page session. Persisted
+      // (redux-persist) grants can be stale — e.g. a module granted after the
+      // user's last login — so the mount must not trust the local store.
+      // After that, quiet mounts skip when usable grants already exist.
+      if (!force && !firstValidation && user?.modulePermissions != null && hasUsableGrants) return;
 
       inFlight.current = true;
-      if (blockUi) setPermissionsLoading(true);
+      let shouldMarkValidated = true;
+      if (firstValidation) setPermissionsLoading(true);
       try {
         const res = await fetchPermissions().unwrap();
         const data = res?.data ?? res;
-        if (!data) return;
         const modulePermissions =
-          data.modulePermissions ??
-          (data.grants
+          data?.modulePermissions ??
+          (data?.grants
             ? Object.entries(data.grants).map(([module, g]) => ({
                 module,
                 ...g,
               }))
-            : []);
+            : user?.modulePermissions ?? []);
         dispatch(
           patchUser({
-            departmentId: data.departmentId ?? user?.departmentId ?? null,
-            orgRoleId: data.orgRoleId ?? user?.orgRoleId ?? null,
-            orgRoleCode: data.orgRoleCode ?? user?.orgRoleCode ?? null,
-            orgRoleName: data.orgRoleName ?? user?.orgRoleName ?? null,
-            selfScoped: data.selfScoped ?? isTechnician,
+            departmentId: data?.departmentId ?? user?.departmentId ?? null,
+            orgRoleId: data?.orgRoleId ?? user?.orgRoleId ?? null,
+            orgRoleCode: data?.orgRoleCode ?? user?.orgRoleCode ?? null,
+            orgRoleName: data?.orgRoleName ?? user?.orgRoleName ?? null,
+            selfScoped: data?.selfScoped ?? isTechnician,
             modulePermissions,
-            ...(data.quotationCanCreate !== undefined
+            ...(data?.quotationCanCreate !== undefined
               ? {
                   quotationCanCreate: data.quotationCanCreate,
                   quotationCanEdit: data.quotationCanEdit,
@@ -149,29 +192,63 @@ export default function useModulePermission() {
               : {}),
           }),
         );
-      } catch {
+        setPermissionCheckResolved(true);
+      } catch (error) {
+        if (error?.status === 401 || error?.originalStatus === 401) {
+          shouldMarkValidated = false;
+          sessionValidatedOnce = false;
+          setPermissionCheckResolved(false);
+          return;
+        }
+        // Validation failed (e.g. a transient network error). Do not park the
+        // route on a permanent "Checking permissions…" spinner — degrade to the
+        // grants already in the store instead. The backend still re-checks
+        // access on every API call, and the next session can recover.
         dispatch(
-          patchUser({
-            modulePermissions: [],
-          }),
+          patchUser({ modulePermissions: user?.modulePermissions ?? [] }),
         );
+        setPermissionCheckResolved(true);
       } finally {
         inFlight.current = false;
-        if (blockUi) setPermissionsLoading(false);
+        if (firstValidation) setPermissionsLoading(false);
+        // Authentication failures must revalidate after the session recovers.
+        sessionValidatedOnce = shouldMarkValidated;
       }
     },
     [
       token,
+      isSystemAdmin,
       isSuperAdmin,
       isTechnician,
       user?.modulePermissions,
       user?.departmentId,
       user?.orgRoleId,
       user?.orgRoleName,
+      hasUsableGrants,
       fetchPermissions,
       dispatch,
     ],
   );
+
+  // Re-arm once-per-session validation ONLY when the validation context actually
+  // changes mid-session (a different user logging in within the same tab, or an
+  // org role being assigned/removed). On a plain route re-mount the context is
+  // unchanged, so the session flag survives and the fetch effect below keeps
+  // skipping the network round-trip. This MUST run before the applyPermissions
+  // effect — React runs effects in definition order, so re-arming the
+  // module-scope flag here first is what makes the fetch effect see a fresh
+  // session and re-validate instead of trusting stale grants. Order is
+  // load-bearing; do not move it below the fetch effect.
+  const validationContext = `${user?.id ?? ""}:${needsValidation ? 1 : 0}`;
+  const previousContextRef = useRef(validationContext);
+  useEffect(() => {
+    if (previousContextRef.current !== validationContext) {
+      previousContextRef.current = validationContext;
+      sessionValidatedOnce = false;
+      setPermissionCheckResolved(false);
+    }
+    setPermissionsLoading(needsValidation && !sessionValidatedOnce);
+  }, [validationContext, needsValidation]);
 
   useEffect(() => {
     void applyPermissions({ force: false });
@@ -193,17 +270,6 @@ export default function useModulePermission() {
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [token, isSuperAdmin, isTechnician, applyPermissions]);
-
-  const grantsMap = useMemo(
-    () => normalizeModulePermissions(user?.modulePermissions),
-    [user?.modulePermissions],
-  );
-
-  const permissionsReady =
-    isSystemAdmin ||
-    (!isSuperAdmin && !isTechnician) ||
-    user?.modulePermissions != null ||
-    (isSuperAdmin && !user?.orgRoleId);
 
   const can = useCallback(
     (module, action = "view") => {

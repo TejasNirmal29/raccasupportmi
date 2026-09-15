@@ -46,6 +46,11 @@ class BranchService {
     }
   }
 
+  async getPublicOptions(): Promise<Pick<IBranch, "id" | "name" | "code">[]> {
+    const branches = await branchRepository.findAllActive();
+    return branches.map(({ id, name, code }) => ({ id, name, code }));
+  }
+
   async getMe(actor: JWTPayload): Promise<MeBranchesResult> {
     const canViewAll = await canViewAllBranches(actor);
     const isTechnician = actor.role === "TECHNICIAN";

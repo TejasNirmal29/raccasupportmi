@@ -34,7 +34,6 @@ import {
   isProductsCatalogPath,
   productsCatalogPath,
 } from "../inventoryPaths";
-import useModulePermission from "@hooks/useModulePermission";
 import UomSelect from "@components/UomSelect";
 import { isStoredUom, uomFieldRules, DEFAULT_UOM } from "@constants/uom";
 
@@ -107,7 +106,6 @@ export default function InventoryCreateEdit() {
   const catalogMode = isProductsCatalogPath(pathname);
   const catalogBase = productsCatalogPath(pathname);
   const notify = useNotifier();
-  const { isTechnician } = useModulePermission();
   const [form] = Form.useForm();
   const requireSerialNumbers = Form.useWatch("requireSerialNumbers", form);
   const stockSettingsMode = isEdit && !catalogMode;
@@ -202,10 +200,6 @@ export default function InventoryCreateEdit() {
       });
     }
   };
-
-  if (isTechnician) {
-    return <Navigate to={catalogBase} replace />;
-  }
 
   if (!isEdit && !catalogMode) {
     return <Navigate to={`${catalogBase}/new`} replace />;

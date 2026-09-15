@@ -492,7 +492,7 @@ class HrFormService {
           orgRoleId: dto.orgRoleId,
           branchIds: dto.branchIds,
           primaryBranchId: dto.primaryBranchId,
-          canViewAllBranches: dto.canViewAllBranches ?? false,
+          canViewAllBranches: false,
           quotationCanCreate: false,
           quotationCanEdit: false,
           quotationCanExport: false,

@@ -35,6 +35,7 @@ import {
   useGetProductCategoryOptionsQuery,
 } from "@redux/api/serviceApi";
 import { useLazyLookupWarrantyQuery } from "@redux/api/warrantyApi";
+import { useGetBranchOptionsQuery } from "@redux/api/branchesApi";
 import Helpers from "@helpers/common";
 import {
   assignmentToValue,
@@ -196,6 +197,12 @@ export default function AdminEditTicket() {
 
   // Fetch all product categories so the user can change category on edit
   const { data: categoryRes } = useGetProductCategoryOptionsQuery();
+  const {
+    data: branchRes,
+    isFetching: areBranchesFetching,
+    isError: areBranchesUnavailable,
+  } = useGetBranchOptionsQuery();
+  const selectedBranchId = Form.useWatch("branchId", form) || ticket?.branchId;
 
   const categoryOptions = useMemo(
     () =>
@@ -219,6 +226,7 @@ export default function AdminEditTicket() {
         serialNumber: ticket.serialNumber,
         productCategoryId: ticket.productCategoryId,
         otherProduct: ticket.otherProduct,
+        branchId: ticket.branchId,
         technicianIds: [
           ...new Set(
             (ticket.ticketAssignments ?? [])
@@ -314,7 +322,7 @@ export default function AdminEditTicket() {
   const onFinish = async (values) => {
     try {
       const nextAssigneeIds = values.technicianIds ?? [];
-      if (nextAssigneeIds.length < 1) {
+      if (ticket.branchId && nextAssigneeIds.length < 1) {
         notify("error", {
           message: "Assignee required",
           description: "At least one technician or Super Admin must be assigned.",
@@ -334,6 +342,20 @@ export default function AdminEditTicket() {
       );
 
       if (!isOtherCategory) delete cleaned.otherProduct;
+
+      // An unassigned public ticket must be triaged to a branch before people
+      // can be assigned; the backend enforces the same branch membership rules.
+      if (!ticket.branchId && !cleaned.branchId) {
+        notify("error", {
+          message: "Branch required",
+          description: "Choose the responsible branch before assigning the ticket.",
+        });
+        return;
+      }
+
+      if (Object.keys(cleaned).length > 0) {
+        await updateTicket({ id, ...cleaned }).unwrap();
+      }
 
       const currentIds = new Set(
         (ticket.ticketAssignments ?? [])
@@ -370,13 +392,6 @@ export default function AdminEditTicket() {
         }).unwrap();
       }
 
-      if (Object.keys(cleaned).length > 0) {
-        await updateTicket({
-          id,
-          ...cleaned,
-        }).unwrap();
-      }
-
       notify("success", {
         message: "Ticket updated successfully",
         description: "Changes have been saved.",
@@ -409,6 +424,33 @@ export default function AdminEditTicket() {
             }}
           >
             <Row gutter={16}>
+              <Col xs={24} md={12}>
+                <Form.Item
+                  name="branchId"
+                  label={<Text strong>Responsible Branch</Text>}
+                  rules={[
+                    {
+                      required: !ticket.branchId,
+                      message: "Choose the branch that will handle this ticket",
+                    },
+                  ]}
+                >
+                  <Select
+                    placeholder="Choose branch for helpdesk triage"
+                    options={(branchRes?.data ?? []).map((branch) => ({
+                      value: branch.id,
+                      label: branch.code ? `${branch.name} (${branch.code})` : branch.name,
+                    }))}
+                    disabled={Boolean(ticket.branchId)}
+                    loading={areBranchesFetching}
+                    notFoundContent={
+                      areBranchesUnavailable
+                        ? "Branches could not be loaded"
+                        : "No active branches available"
+                    }
+                  />
+                </Form.Item>
+              </Col>
               {/* Priority */}
               <Col xs={24} md={12}>
                 <Form.Item name="priority" label={<Text strong>Priority</Text>}>
@@ -541,7 +583,7 @@ export default function AdminEditTicket() {
                   label={<Text strong>Assigned Technician(s) / Super Admin</Text>}
                   rules={[
                     {
-                      required: true,
+                      required: Boolean(ticket.branchId),
                       type: "array",
                       min: 1,
                       message: "Select at least one assignee",
@@ -550,7 +592,7 @@ export default function AdminEditTicket() {
                 >
                   <TechnicianOptionsSelect
                     includeSuperAdmins
-                    branchId={ticket.branchId}
+                    branchId={selectedBranchId}
                     extraOptions={(ticket.ticketAssignments ?? [])
                       .map((a) =>
                         a.userId

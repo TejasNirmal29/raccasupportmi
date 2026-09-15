@@ -16,6 +16,7 @@ export interface ICustomer {
   gstImageUrl: string | null;
   isActive: boolean;
   portalEnabled: boolean;
+  publicSlug: string | null;
   categoryId: string;
   category: { id: string; name: string };
   customerTypeId: string;
@@ -46,6 +47,8 @@ export interface ICustomerRepository {
   create(data: CreateCustomerData): Promise<ICustomer>;
   update(id: string, data: UpdateCustomerData): Promise<ICustomer>;
   hardDelete(id: string): Promise<void>;
+  findByPublicSlug(slug: string): Promise<PublicCustomerStatusRow | null>;
+  rotatePublicSlug(id: string, slug: string): Promise<void>;
   searchCustomers(q: string, limit: number): Promise<ICustomerSearchResult[]>;
   searchCustomersLite(
     q: string,
@@ -72,6 +75,7 @@ export interface CreateCustomerData {
   productCategoryIds?: string[];
   homeBranchId?: string | null;
   isActive?: boolean;
+  publicSlug?: string;
 }
 
 export interface UpdateCustomerData {
@@ -131,4 +135,33 @@ export interface ICustomerSearchResult {
   category: { id: string; name: string };
   customerType: { id: string; name: string };
   productCategories: Array<{ id: string; name: string }>;
+}
+
+// ─── Public status-link types ───────────────────────────────────────────────
+// Used by the public `/c/:slug` endpoint. Contacts/POC/GST data is omitted.
+
+export interface PublicTicketStatusItem {
+  ticketNo: string;
+  status: string;
+  productCategoryName: string | null;
+  createdAt: Date;
+  closedAt: Date | null;
+}
+
+/** Row returned by repository — Prisma result mapped to a flat, structurally-typed shape. */
+export interface PublicCustomerStatusRow {
+  id: string;
+  companyName: string;
+  portalEnabled: boolean;
+  ticketsCount: number;
+  productCategories: Array<{ id: string; name: string }>;
+  tickets: PublicTicketStatusItem[];
+}
+
+/** Public payload returned to the frontend — no internal IDs or flags. */
+export interface PublicCustomerStatus {
+  companyName: string;
+  ticketsCount: number;
+  productCategories: Array<{ id: string; name: string }>;
+  tickets: PublicTicketStatusItem[];
 }

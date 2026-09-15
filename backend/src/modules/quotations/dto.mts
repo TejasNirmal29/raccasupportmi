@@ -96,6 +96,8 @@ export const CreateQuotationDto = z.object({
   showSkuHsn: z.boolean().optional(),
   showUom: z.boolean().optional(),
   showDiscount: z.boolean().optional(),
+  pricingMode: z.enum(["PER_LINE", "TOTAL"]).optional().default("PER_LINE"),
+  combinedProductTotal: z.coerce.number().min(0).nullable().optional(),
   terms: optionalText(12000),
   termsCategory: z
     .enum(["GENERAL", "IT", "ELV", "NETWORKING", "SOFTWARE"])
@@ -122,6 +124,10 @@ export const CreateQuotationDto = z.object({
 
 export const UpdateQuotationDto = z
   .object({
+    /** Last quotation version observed by the client; prevents stale overwrites. */
+    expectedUpdatedAt: z.coerce.date().optional(),
+    pricingMode: z.enum(["PER_LINE", "TOTAL"]).optional(),
+    combinedProductTotal: z.coerce.number().min(0).nullable().optional(),
     customerId: z.string().cuid("Invalid customer ID").optional(),
     status: z.nativeEnum(QuotationStatus).optional(),
     issueDate: quotationDateField.optional(),

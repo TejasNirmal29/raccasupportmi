@@ -199,14 +199,20 @@ class QuotationApprovalService {
         });
       }
 
-      const updated = await tx.quotation.update({
-        where: { id },
+      const changed = await tx.quotation.updateMany({
+        where: { id, status: { in: APPROVAL_ELIGIBLE } },
         data: {
           status: toStatus,
           approvedAt: new Date(),
           approvedByUserId: actor.id,
           ...completionFields,
         },
+      });
+      if (changed.count !== 1) {
+        throw new AppError("Quotation was already resolved by another user", 409);
+      }
+      const updated = await tx.quotation.findFirstOrThrow({
+        where: { id },
         include: quotationInclude,
       });
 
@@ -305,9 +311,15 @@ class QuotationApprovalService {
         });
       }
 
-      return tx.quotation.update({
-        where: { id },
+      const changed = await tx.quotation.updateMany({
+        where: { id, status: { in: APPROVAL_ELIGIBLE } },
         data: { status: toStatus },
+      });
+      if (changed.count !== 1) {
+        throw new AppError("Quotation was already resolved by another user", 409);
+      }
+      return tx.quotation.findFirstOrThrow({
+        where: { id },
         include: quotationInclude,
       });
     });

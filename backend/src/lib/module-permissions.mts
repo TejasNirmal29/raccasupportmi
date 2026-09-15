@@ -161,10 +161,13 @@ function applyOverride(
   return next;
 }
 
-function clampForTechnician(map: ModulePermissionsMap): ModulePermissionsMap {
+export function clampForTechnician(map: ModulePermissionsMap): ModulePermissionsMap {
   const out = emptyMap();
   for (const m of TECH_ALLOWED_MODULES) {
-    out[m] = stripDeleteGrants(map[m] ?? EMPTY_GRANT);
+    out[m] = {
+      ...stripDeleteGrants(map[m] ?? EMPTY_GRANT),
+      canApprove: false,
+    };
   }
   return out;
 }
@@ -968,25 +971,17 @@ export async function resolveUserPermissions(
     };
   }
 
-  // Super Admin with no org role → full portal defaults (no delete).
-  // Assigning an org role specializes/restricts access.
+  // Non-system admins must have an active organization role. This keeps the
+  // permission engine aligned with middleware enforcement across every module.
   if (!user.orgRoleId || !user.orgRole) {
-    const base = Object.fromEntries(
-      ALL_MODULES.map((m) => [m, { ...FULL_GRANT_NO_DELETE }]),
-    ) as ModulePermissionsMap;
-    let overridesApplied = 0;
-    for (const ov of user.permissionOverrides) {
-      base[ov.module] = applyOverride(base[ov.module], ov);
-      overridesApplied += 1;
-    }
     return {
-      grants: base,
+      grants: emptyMap(),
       orgRoleId: null,
       orgRoleCode: null,
       orgRoleName: null,
       audience: null,
       selfScoped: false,
-      overridesApplied,
+      overridesApplied: 0,
     };
   }
 

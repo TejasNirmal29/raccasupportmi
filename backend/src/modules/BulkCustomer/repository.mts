@@ -1,5 +1,6 @@
 // src/modules/customer/bulk/repository.mts
 import { prisma } from "@/lib/prisma.mts";
+import { generatePublicSlug } from "@/modules/customer/public-slug.mts";
 import type { BulkCustomerRowType } from "./dto.mts";
 
 export interface BulkRowSuccess {
@@ -122,6 +123,7 @@ export async function bulkInsertCustomers(
               address: data.address,
               gmapLink: data.gmapLink,
               gstNumber: data.gstNumber,
+              publicSlug: generatePublicSlug(),
               category: { connect: { id: data.categoryId } },
               customerType: { connect: { id: data.customerTypeId } },
               ...(productCategoryIds.length

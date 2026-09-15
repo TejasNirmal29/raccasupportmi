@@ -212,6 +212,21 @@ class QuotationController {
     );
   };
 
+  exportProductsExcel = async (req: Request, res: Response): Promise<void> => {
+    const { buffer, filename } = await quotationService.exportProductsExcel(
+      (req.parsedParams as IdParamDtoType).id,
+      (req as AuthRequest).user,
+      actorType(req),
+      req.ip,
+    );
+    sendDownload(
+      res,
+      buffer,
+      filename,
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+  };
+
   duplicate = async (req: Request, res: Response): Promise<void> => {
     const data = await quotationService.duplicate(
       (req.parsedParams as IdParamDtoType).id,

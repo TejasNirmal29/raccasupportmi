@@ -14,6 +14,7 @@ import type {
   TicketListQueryDtoType,
   IdParamDtoType,
   TicketAssigneeOptionsQueryDtoType,
+  PublicCreateTicketDtoType,
 } from "./dto.mts";
 
 function getParsedParams<T>(req: Request): T {
@@ -70,6 +71,15 @@ function resolveExportDateRange(query: any): any {
 }
 
 class TicketController {
+  createPublicTicket = async (req: Request, res: Response): Promise<void> => {
+    const slug = getParsedParams<{ slug: string }>(req).slug;
+    const ticket = await ticketService.createPublicTicket(
+      slug,
+      getParsedBody<PublicCreateTicketDtoType>(req),
+      req.ip,
+    );
+    HttpResponse.created(res, ticket, "Support ticket created");
+  };
   // POST /tickets — SUPER_ADMIN only
   createTicket = async (req: Request, res: Response): Promise<void> => {
     const ticket = await ticketService.createTicket(

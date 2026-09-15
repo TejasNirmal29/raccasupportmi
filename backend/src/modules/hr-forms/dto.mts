@@ -135,9 +135,9 @@ export type UpdateHrFormLinkDtoType = z.infer<typeof UpdateHrFormLinkDto>;
 
 export const ApproveOnboardingDto = z.object({
   orgRoleId: z.string().cuid("Invalid org role ID"),
-  branchIds: z.array(z.string().min(1)).min(1).optional(),
-  primaryBranchId: z.string().min(1).optional(),
-  canViewAllBranches: z.boolean().optional().default(false),
+  branchIds: z.array(z.string().min(1)).min(1),
+  primaryBranchId: z.string().min(1),
+  canViewAllBranches: z.literal(false).optional().default(false),
   reviewNote: optionalString(2000),
 });
 export type ApproveOnboardingDtoType = z.infer<typeof ApproveOnboardingDto>;

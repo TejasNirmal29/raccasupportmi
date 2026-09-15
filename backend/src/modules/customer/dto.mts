@@ -195,6 +195,16 @@ export type CustomerListQueryDtoType = z.infer<typeof CustomerListQueryDto>;
 export const IdParamDto = z.object({ id: z.string().cuid("Invalid ID") });
 export type IdParamDtoType = z.infer<typeof IdParamDto>;
 
+// Public status-link slug — base64url tokens (12 chars) or hex-backfilled slugs
+export const PublicSlugParamDto = z.object({
+  slug: z
+    .string()
+    .min(8)
+    .max(64)
+    .regex(/^[A-Za-z0-9_-]+$/, "Invalid status link"),
+});
+export type PublicSlugParamDtoType = z.infer<typeof PublicSlugParamDto>;
+
 // ─── Search ──────────────────────────────────────────────────────────────────
 export const CustomerSearchQueryDto = z.object({
   q: z

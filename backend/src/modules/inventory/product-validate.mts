@@ -1,6 +1,10 @@
 import { AppError } from "@/middlewares/error.middleware.mts";
-import { ActorType, AuditAction } from "@prisma/client.ts";
+import { AppModule, ActorType, AuditAction } from "@prisma/client.ts";
 import type { JWTPayload } from "@/lib/jwt.mts";
+import {
+  hasModulePermission,
+  loadPermissionsForActor,
+} from "@/lib/module-permissions.mts";
 import AuditService from "@/utils/audit.service.mts";
 import inventoryRepository from "./repository.mts";
 import {
@@ -70,6 +74,13 @@ type QuoteLikeLine = {
 export async function ensureCatalogProductsForUnlinkedLines<
   T extends QuoteLikeLine,
 >(lines: T[], actor?: JWTPayload, ip?: string): Promise<T[]> {
+  const technicianCanCreateProducts =
+    actor?.role !== "TECHNICIAN" ||
+    hasModulePermission(
+      await loadPermissionsForActor(actor),
+      AppModule.INVENTORY,
+      "create",
+    );
   const nameCache = new Map<string, string>(); // lower(name) → productId
   const out: T[] = [];
 
@@ -89,9 +100,9 @@ export async function ensureCatalogProductsForUnlinkedLines<
     let productId = nameCache.get(cacheKey);
 
     if (!productId) {
-      // Technicians cannot create catalog items (same rule as inventory API).
-      // Link to an existing product by name when possible; otherwise leave unlinked.
-      if (actor?.role === "TECHNICIAN") {
+      // Product creation follows the technician's Inventory → Create grant.
+      // Without it, link an existing product by name and leave new names unlinked.
+      if (!technicianCanCreateProducts) {
         const existing =
           await inventoryRepository.findActiveByNameExact(name);
         if (!existing) {

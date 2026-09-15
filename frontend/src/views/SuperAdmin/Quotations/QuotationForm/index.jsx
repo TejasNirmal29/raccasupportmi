@@ -12,12 +12,16 @@ import {
   Steps,
   ConfigProvider,
   Switch,
+  InputNumber,
+  Segmented,
+  Tooltip,
 } from "antd";
 import {
   PlusOutlined,
   FileTextOutlined,
   EnvironmentOutlined,
   ShoppingOutlined,
+  CalculatorOutlined,
   ProfileOutlined,
   UserOutlined,
 } from "@ant-design/icons";
@@ -242,6 +246,7 @@ export default function QuotationForm() {
   const formShellRef = useRef(null);
   const savingRef = useRef(false);
   const hydratedIdRef = useRef(null);
+  const latestUpdatedAtRef = useRef(null);
   const appliedCustomerBillingRef = useRef(null);
 
   // Create flow must always start at step 0 (ignore ?step= deep links).
@@ -273,7 +278,6 @@ export default function QuotationForm() {
   const shippingSameAsBilling = Form.useWatch("shippingSameAsBilling", form);
   const watchedGstEnabled = Form.useWatch("gstEnabled", form);
   const watchedShowSkuHsn = Form.useWatch("showSkuHsn", form);
-  const watchedShowUom = Form.useWatch("showUom", form);
   const watchedShowDiscount = Form.useWatch("showDiscount", form);
   const lineItems = useMemo(() => watchedLineItems ?? [], [watchedLineItems]);
 
@@ -294,7 +298,7 @@ export default function QuotationForm() {
   const companyName = settings?.companyName?.trim() || "Racca Infotech";
   const gstEnabled = watchedGstEnabled !== false;
   const showSkuHsn = watchedShowSkuHsn === true;
-  const showUom = watchedShowUom !== false;
+  const showUom = true;
   const showDiscount = watchedShowDiscount === true;
   const defaultGstRate =
     gstEnabled && settings?.defaultGstRate != null
@@ -304,6 +308,8 @@ export default function QuotationForm() {
         : 0;
 
   const [selectedCustomer, setSelectedCustomer] = useState(null);
+  const [productsTotal, setProductsTotal] = useState(null);
+  const [pricingMode, setPricingMode] = useState("per-line");
   /**
    * Remount Form.List after hydrate + every reorder.
    * Ant Design Form.List move() leaves ProductSearchSelect labels stuck; rewriting
@@ -341,6 +347,65 @@ export default function QuotationForm() {
     [lineItems, isInterState, gstEnabled, showDiscount],
   );
 
+  const applyProductsTotal = ({ notifyUser = true } = {}) => {
+    const total = Number(productsTotal);
+    if (!Number.isFinite(total) || total < 0) {
+      notify("error", {
+        message: "Enter a valid products total",
+        description: "The total must be zero or greater.",
+      });
+      return;
+    }
+
+    const currentItems = form.getFieldValue("lineItems") ?? [];
+    const pricedIndexes = currentItems.reduce((indexes, item, index) => {
+      if (
+        (item?.description?.trim() || item?.productId) &&
+        Number(item?.quantity) > 0
+      ) {
+        indexes.push(index);
+      }
+      return indexes;
+    }, []);
+
+    if (pricedIndexes.length === 0) {
+      notify("warning", {
+        message: "Add products before applying a total",
+      });
+      return;
+    }
+
+    const totalQuantity = pricedIndexes.reduce(
+      (sum, index) => sum + Number(currentItems[index].quantity),
+      0,
+    );
+    if (!Number.isFinite(totalQuantity) || totalQuantity <= 0) return;
+
+    const rounded = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
+    let remaining = rounded(total);
+    const nextItems = [...currentItems];
+
+    pricedIndexes.forEach((index, position) => {
+      const quantity = Number(currentItems[index].quantity);
+      const lineAmount =
+        position === pricedIndexes.length - 1
+          ? remaining
+          : rounded((total * quantity) / totalQuantity);
+      const unitPrice = rounded(lineAmount / quantity);
+      nextItems[index] = { ...nextItems[index], unitPrice };
+      remaining = rounded(remaining - rounded(quantity * unitPrice));
+    });
+
+    form.setFieldsValue({ lineItems: nextItems });
+    if (notifyUser) {
+      notify("success", {
+        message: "Products total applied",
+        description:
+          "Unit prices were allocated by product quantity. You can still edit any line.",
+      });
+    }
+  };
+
   const applyFromProfileDefaults = () => {
     form.setFieldsValue(
       buildFromSignOffDefaults(user, { isTechnician }),
@@ -355,6 +420,7 @@ export default function QuotationForm() {
     if (!quotation) return;
     if (hydratedIdRef.current === quotation.id) return;
     hydratedIdRef.current = quotation.id;
+    latestUpdatedAtRef.current = quotation.updatedAt ?? null;
     setSelectedCustomer(quotation.customer ?? null);
     const mappedLines =
       quotation.lineItems?.length > 0
@@ -403,6 +469,13 @@ export default function QuotationForm() {
       quotation.terms?.trim() ||
       resolveTermsForCategory(termsCategory, settings);
 
+    setPricingMode(quotation.pricingMode === "TOTAL" ? "total" : "per-line");
+    setProductsTotal(
+      quotation.combinedProductTotal != null
+        ? Number(quotation.combinedProductTotal)
+        : null,
+    );
+
     form.setFieldsValue({
       customerId: quotation.customerId,
       status: quotation.status,
@@ -423,8 +496,13 @@ export default function QuotationForm() {
       fromEmail: quotation.fromEmail ?? "",
       gstEnabled: quotation.gstEnabled !== false,
       showSkuHsn: quotation.showSkuHsn === true,
-      showUom: quotation.showUom !== false,
+      showUom: true,
       showDiscount: quotation.showDiscount === true,
+      pricingMode: quotation.pricingMode === "TOTAL" ? "TOTAL" : "PER_LINE",
+      combinedProductTotal:
+        quotation.combinedProductTotal != null
+          ? Number(quotation.combinedProductTotal)
+          : null,
       branchId: quotation.branchId || undefined,
       ...quotationToAddressFormValues(quotation),
       lineItems: mappedLines,
@@ -444,7 +522,7 @@ export default function QuotationForm() {
     form.setFieldsValue({
       gstEnabled: settings.gstEnabled !== false,
       showSkuHsn: false,
-      showUom: settings.showUom !== false,
+      showUom: true,
       showDiscount: false,
     });
   }, [isEdit, settings, form]);
@@ -583,6 +661,21 @@ export default function QuotationForm() {
         form.setFieldsValue({ lineItems: withoutBlanks });
       }
 
+      if (
+        pricingMode === "total" &&
+        (step === 1 || finish || createEnquiry)
+      ) {
+        if (productsTotal == null) {
+          notify("error", {
+            message: "Enter the total products amount",
+            description: "One combined ex-GST total is required in One total mode.",
+          });
+          if (currentStep !== 1) setWizardStep(1);
+          return;
+        }
+        applyProductsTotal({ notifyUser: false });
+      }
+
       await form.validateFields(
         finish || createEnquiry
           ? getFieldsThroughStep(3)
@@ -617,6 +710,15 @@ export default function QuotationForm() {
         includeLineItems,
         ...columnOpts,
       });
+      payload.pricingMode = pricingMode === "total" ? "TOTAL" : "PER_LINE";
+      payload.showUom = true;
+      payload.combinedProductTotal =
+        pricingMode === "total" && productsTotal != null
+          ? Number(productsTotal)
+          : null;
+      if (isEdit && (latestUpdatedAtRef.current || quotation?.updatedAt)) {
+        payload.expectedUpdatedAt = latestUpdatedAtRef.current || quotation.updatedAt;
+      }
 
       if (!isEdit) {
         payload.lineItems =
@@ -660,6 +762,7 @@ export default function QuotationForm() {
       }
 
       const updatedRes = await updateQuotation({ id, ...payload }).unwrap();
+      latestUpdatedAtRef.current = updatedRes?.data?.updatedAt ?? latestUpdatedAtRef.current;
 
       if (createEnquiry) {
         if (navigateAfterComplete(updatedRes?.data)) return;
@@ -735,6 +838,7 @@ export default function QuotationForm() {
   }
 
   const isLastStep = currentStep === 3;
+  const gstLocked = isEdit && quotation?.status && quotation.status !== "DRAFT";
   const showPricingSidebar = currentStep === 1;
   const canCreateEnquiry = can(MODULE.PURCHASE_ENQUIRY, "create");
   const showCreateEnquiryAction =
@@ -924,33 +1028,129 @@ export default function QuotationForm() {
                     title="Products"
                     icon={<ShoppingOutlined style={{ color: Q.brand }} />}
                   >
-                    <Space wrap size={[12, 8]} style={{ marginBottom: 12 }}>
-                      <Text type="secondary">Show on quote / PDF</Text>
-                      <Form.Item name="showSkuHsn" valuePropName="checked" noStyle>
-                        <Switch
-                          checkedChildren="SKU / HSN"
-                          unCheckedChildren="SKU / HSN"
+                    <Row
+                      gutter={[12, 8]}
+                      align="middle"
+                      style={{
+                        margin: "0 0 12px",
+                        padding: "12px 14px",
+                        background: Q.bg,
+                        border: `1px solid ${Q.border}`,
+                        borderRadius: Q.radius,
+                      }}
+                    >
+                      <Col xs={24} md={9} lg={8}>
+                        <Text
+                          type="secondary"
+                          style={{ display: "block", marginBottom: 6, fontSize: 12 }}
+                        >
+                          Pricing method
+                        </Text>
+                        <Segmented
+                          block
+                          value={pricingMode}
+                          onChange={setPricingMode}
+                          options={[
+                            { label: "Each product", value: "per-line" },
+                            { label: "One total", value: "total" },
+                          ]}
                           disabled={!canSaveUnlocked}
                         />
-                      </Form.Item>
+                      </Col>
+                      {pricingMode === "total" ? (
+                        <Col xs={24} md={15} lg={16}>
+                          <Row gutter={[12, 0]} align="bottom">
+                            <Col xs={24} sm={14}>
+                              <Form.Item
+                                label="All products total (ex-GST)"
+                                extra="Allocated by quantity"
+                                style={{ marginBottom: 0 }}
+                              >
+                                <InputNumber
+                                  min={0}
+                                  step={100}
+                                  value={productsTotal}
+                                  onChange={setProductsTotal}
+                                  size="large"
+                                  style={{ width: "100%" }}
+                                  placeholder="Enter one total"
+                                  formatter={(value) =>
+                                    value != null && value !== ""
+                                      ? `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                                      : ""
+                                  }
+                                  parser={(value) => value?.replace(/,/g, "") ?? ""}
+                                />
+                              </Form.Item>
+                            </Col>
+                            <Col xs={24} sm={10}>
+                              <Button
+                                block
+                                type="primary"
+                                icon={<CalculatorOutlined />}
+                                onClick={() => applyProductsTotal()}
+                                disabled={!canSaveUnlocked || productsTotal == null}
+                                style={{ marginTop: 24 }}
+                              >
+                                Apply total
+                              </Button>
+                            </Col>
+                          </Row>
+                        </Col>
+                      ) : (
+                        <Col xs={24} md={15} lg={16}>
+                          <div
+                            style={{
+                              minHeight: 40,
+                              display: "flex",
+                              alignItems: "center",
+                              color: Q.muted,
+                              fontSize: 12,
+                            }}
+                          >
+                            Enter the price on each product row.
+                          </div>
+                        </Col>
+                      )}
+                    </Row>
+                    <Space wrap size={[12, 8]} style={{ marginBottom: 12 }}>
+                      <Text type="secondary">Show on quote / PDF</Text>
+                      <Tooltip title="Show SKU or HSN on the customer quotation">
+                        <Form.Item name="showSkuHsn" valuePropName="checked" noStyle>
+                          <Switch
+                            checkedChildren="SKU / HSN"
+                            unCheckedChildren="SKU / HSN"
+                            disabled={!canSaveUnlocked}
+                            aria-label="Show SKU or HSN"
+                          />
+                        </Form.Item>
+                      </Tooltip>
                       {/* showUom: from quotation / Quotation Settings (no per-quote toggle) */}
                       <Form.Item name="showUom" valuePropName="checked" hidden>
                         <Switch />
                       </Form.Item>
-                      <Form.Item name="showDiscount" valuePropName="checked" noStyle>
-                        <Switch
-                          checkedChildren="Disc."
-                          unCheckedChildren="Disc."
-                          disabled={!canSaveUnlocked}
-                        />
-                      </Form.Item>
-                      <Form.Item name="gstEnabled" valuePropName="checked" noStyle>
-                        <Switch
-                          checkedChildren="GST"
-                          unCheckedChildren="GST"
-                          disabled={!canSaveUnlocked}
-                        />
-                      </Form.Item>
+                      <Tooltip title="Show discount and apply discount values to totals">
+                        <Form.Item name="showDiscount" valuePropName="checked" noStyle>
+                          <Switch
+                            checkedChildren="Disc."
+                            unCheckedChildren="Disc."
+                            disabled={!canSaveUnlocked}
+                            aria-label="Show discount"
+                          />
+                        </Form.Item>
+                      </Tooltip>
+                      <Tooltip
+                        title={gstLocked ? "GST mode is locked after the quotation leaves draft" : "Apply GST to this quotation"}
+                      >
+                        <Form.Item name="gstEnabled" valuePropName="checked" noStyle>
+                          <Switch
+                            checkedChildren="GST"
+                            unCheckedChildren="GST"
+                            disabled={!canSaveUnlocked || gstLocked}
+                            aria-label="Enable GST"
+                          />
+                        </Form.Item>
+                      </Tooltip>
                     </Space>
                     <Form.List
                       key={`quote-lines-${lineListEpoch}`}
@@ -1036,6 +1236,7 @@ export default function QuotationForm() {
                               showSkuHsn={showSkuHsn}
                               showUom={showUom}
                               showDiscount={showDiscount}
+                              singleTotalPricing={pricingMode === "total"}
                               onRemove={() => removeLineWithUndo(name)}
                             />
                           ))}
@@ -1066,9 +1267,13 @@ export default function QuotationForm() {
                             <Col>
                               <Space direction="vertical" align="end" size={0}>
                                 <Text type="secondary">
-                                  {gstEnabled
-                                    ? "Quote subtotal (ex-GST)"
-                                    : "Quote subtotal"}
+                                  {pricingMode === "total"
+                                    ? gstEnabled
+                                      ? "All products total (ex-GST)"
+                                      : "All products total"
+                                    : gstEnabled
+                                      ? "Quote subtotal (ex-GST)"
+                                      : "Quote subtotal"}
                                 </Text>
                                 <Text strong style={{ fontSize: 16 }}>
                                   {formatQuotationCurrency(

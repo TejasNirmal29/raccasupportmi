@@ -5,9 +5,10 @@ import {
   InfoCircleOutlined,
   UserOutlined,
   FileProtectOutlined,
-  AppstoreOutlined,
-  EnvironmentOutlined,
-  TagsOutlined,
+    AppstoreOutlined,
+    EnvironmentOutlined,
+    TagsOutlined,
+    GlobalOutlined,
 } from "@ant-design/icons";
 import {
   Form,
@@ -116,6 +117,10 @@ export default function CreateCustomer() {
     formData.append("categoryId", values.categoryId);
     formData.append("customerTypeId", values.customerTypeId);
     formData.append("isActive", values.isActive !== false ? "true" : "false");
+    formData.append(
+      "portalEnabled",
+      values.portalEnabled ? "true" : "false",
+    );
 
     // Optional text fields
     if (values.address) formData.append("address", values.address);
@@ -163,6 +168,7 @@ export default function CreateCustomer() {
           size="large"
           initialValues={{
             isActive: true,
+            portalEnabled: false,
           }}
         >
           <Row gutter={[24, 24]}>
@@ -373,6 +379,17 @@ export default function CreateCustomer() {
                     <Switch
                       checkedChildren="Active"
                       unCheckedChildren="Disabled"
+                    />
+                  </Form.Item>
+                  <Form.Item
+                    name="portalEnabled"
+                    label="Customer portal"
+                    valuePropName="checked"
+                    extra="Enable to let the customer use their share link to view open support tickets and create requests."
+                  >
+                    <Switch
+                      checkedChildren={<GlobalOutlined />}
+                      unCheckedChildren="Off"
                     />
                   </Form.Item>
                 </Card>

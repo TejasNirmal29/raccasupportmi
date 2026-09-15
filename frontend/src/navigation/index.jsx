@@ -72,9 +72,21 @@ function PermissionDenied({ homePath }) {
 
 function QuotationPermissionGate({ permission, children }) {
   const perms = useQuotationPermissions();
+  const { permissionsLoading, permissionsReady } = useModulePermission();
   const user = useSelector((s) => s.auth?.user);
   const homePath =
     user?.role === "TECHNICIAN" ? "/technician/home" : "/super-admin/home";
+
+  // Wait for the first server validation of the permission matrix before
+  // deciding — persisted grants may be stale (e.g. a module granted after the
+  // user's previous login) and would otherwise produce a false denial.
+  if (permissionsLoading || !permissionsReady) {
+    return (
+      <div style={{ padding: 48, textAlign: "center" }}>
+        <Spin size="large" tip="Checking permissions…" />
+      </div>
+    );
+  }
 
   const allowed =
     permission === "view"
@@ -95,7 +107,7 @@ function QuotationPermissionGate({ permission, children }) {
 }
 
 function ModulePermissionGate({ module, action = "view", modulesAny, children }) {
-  const { can, isSystemAdmin, permissionsReady } =
+  const { can, isSystemAdmin, permissionsReady, permissionsLoading } =
     useModulePermission();
   const user = useSelector((s) => s.auth?.user);
   const homePath =
@@ -103,9 +115,10 @@ function ModulePermissionGate({ module, action = "view", modulesAny, children })
 
   if (!module && !modulesAny?.length) return children;
   if (isSystemAdmin) return children;
-  // Gate only until first permissions load. Background focus refreshes must
-  // not remount the route (that wiped Close/Partial modals after file pick).
-  if (!permissionsReady) {
+  // Gate until the first server validation completes. Background focus
+  // refreshes must not remount the route (that wiped Close/Partial modals
+  // after a native file pick), so only the initial load waits here.
+  if (!permissionsReady || permissionsLoading) {
     return (
       <div style={{ padding: 48, textAlign: "center" }}>
         <Spin size="large" tip="Checking permissions…" />

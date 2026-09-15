@@ -6,8 +6,18 @@ import {
   getInvoiceTableHeaders,
   isGstEnabledForQuote,
 } from "../../export-dataBuilders.mts";
-import { quoteColumnVisibility } from "../../quote-columns.mts";
-import { buildInvoiceSummaryRows } from "../../export-invoice-summary.mts";
+import {
+  buildInvoiceSummaryRows,
+  getInvoiceTableCellAlign,
+} from "../../export-invoice-summary.mts";
+import {
+  invoiceColumnKeys,
+  quoteColumnVisibility,
+  type QuoteColumnVisibility,
+} from "../../quote-columns.mts";
+import { productDescriptionWithWarranty } from "../../line-item-warranty.mts";
+import { lineSkuHsn, DEFAULT_LINE_UOM } from "../../line-item-codes.mts";
+import { QUOTATION_EXPORT_SECTIONS } from "../../export-sections.mts";
 import {
   formatInrAmountInWords,
   orgSetting,
@@ -17,9 +27,7 @@ import {
   hasFromSignOff,
   resolveBankAccounts,
 } from "../../from-signoff.mts";
-import { productDescriptionWithWarranty } from "../../line-item-warranty.mts";
-import { lineSkuHsn, DEFAULT_LINE_UOM } from "../../line-item-codes.mts";
-import { QUOTATION_EXPORT_SECTIONS } from "../../export-sections.mts";
+import type { IQuotation } from "../../interface.mts";
 import type { ExcelPreparedContext } from "../exportContext.mts";
 import {
   applyBorder,
@@ -34,6 +42,44 @@ import {
 const INR_FORMAT = "₹#,##0.##";
 const QTY_FORMAT = "#,##0.###";
 const PCT_FORMAT = "0.##";
+
+export function safeCellValue(value: string | number): string | number {
+  return typeof value === "string" && /^[\t\r\n]*[=+\-@]/.test(value)
+    ? `'${value}`
+    : value;
+}
+
+/** Description keeps any space from dropped optional columns (SKU/HSN, UOM, Disc, GST). */
+const DESCRIPTION_WIDTH = 42;
+const OPTIONAL_COL_WIDTHS: Record<string, number> = {
+  hsn: 12,
+  per: 8,
+  disc: 10,
+  gst: 10,
+};
+const BASE_COL_WIDTHS: Record<string, number> = {
+  sl: 8,
+  qty: 10,
+  rate: 14,
+  amount: 14,
+};
+
+function columnWidths(vis: QuoteColumnVisibility): number[] {
+  const cols = invoiceColumnKeys(vis);
+  const dropped = (Object.keys(OPTIONAL_COL_WIDTHS) as string[])
+    .filter((k) => !cols.includes(k))
+    .reduce((sum, k) => sum + (OPTIONAL_COL_WIDTHS[k] ?? 0), 0);
+  return cols.map((k) =>
+    k === "description" ? DESCRIPTION_WIDTH + dropped : BASE_COL_WIDTHS[k] ?? 14,
+  );
+}
+
+function cellNumberFormat(col: string): string | null {
+  if (col === "qty") return QTY_FORMAT;
+  if (col === "rate" || col === "amount") return INR_FORMAT;
+  if (col === "disc" || col === "gst") return PCT_FORMAT;
+  return null;
+}
 
 function excelColLetter(n: number): string {
   let s = "";
@@ -55,12 +101,12 @@ function writeKv(
   value: string | number,
 ): void {
   const labelCell = ws.getCell(row, labelCol);
-  labelCell.value = label;
+  labelCell.value = safeCellValue(label);
   labelCell.font = cellFont(true, 11, "FF595959");
   labelCell.alignment = { vertical: "middle" };
 
   const valueCell = ws.getCell(row, valueCol);
-  valueCell.value = value;
+  valueCell.value = safeCellValue(value);
   valueCell.font = cellFont(false, 11);
   valueCell.alignment = { vertical: "middle", wrapText: true };
 }
@@ -77,40 +123,52 @@ function sectionTitle(
     cell.font = cellFont(true, 11);
     cell.alignment = { vertical: "middle" };
   }
-  ws.getCell(row, 1).value = title;
+  ws.getCell(row, 1).value = safeCellValue(title);
   ws.getRow(row).height = 20;
 }
 
-/**
- * Native Excel workbook sheet — columns, filters, number formats.
- * Looks and behaves like a normal spreadsheet (not a PDF letter).
- */
-export function renderExcelSheet(wb: ExcelJS.Workbook, prepared: ExcelPreparedContext): void {
-  const ws = wb.addWorksheet("Quotation", {
-    views: [{ showGridLines: true, state: "frozen", ySplit: 1 }],
-    properties: { defaultRowHeight: 18, defaultColWidth: 14 },
-  });
+function renderTitle(
+  ws: ExcelJS.Worksheet,
+  wb: ExcelJS.Workbook,
+  prepared: ExcelPreparedContext,
+  colLast: number,
+): number {
+  ws.getCell(1, 1).value = safeCellValue(`Quotation ${prepared.quotation.quoteNo}`);
+  ws.getCell(1, 1).font = cellFont(true, 16);
+  ws.mergeCells(1, 1, 1, colLast);
 
-  const { quotation, organization, settings, letter, termLines, customerLines } =
-    prepared;
-  const gstEnabled = isGstEnabledForQuote(quotation, settings);
-  const colVis = quoteColumnVisibility(quotation, settings);
-  const headers = getInvoiceTableHeaders(colVis).map((h) =>
-    h === "Description of Goods" ? "Description" : h,
-  );
-  const colLast = headers.length;
-  const defaultUom = letter.defaultUom || DEFAULT_LINE_UOM;
-  let r = 1;
+  ws.getCell(2, 1).value = safeCellValue(prepared.organization.name);
+  ws.getCell(2, 1).font = cellFont(false, 12, "FF595959");
+  ws.mergeCells(2, 1, 2, colLast);
 
-  // Title
-  ws.getCell(r, 1).value = `Quotation ${quotation.quoteNo}`;
-  ws.getCell(r, 1).font = cellFont(true, 16);
-  ws.getCell(r, 3).value = organization.name;
-  ws.getCell(r, 3).font = cellFont(false, 12, "FF595959");
-  ws.getRow(r).height = 24;
-  r += 2;
+  ws.getRow(1).height = 24;
+  ws.getRow(2).height = 18;
 
-  // Quote details — label/value pairs (Excel style)
+  if (prepared.logo) {
+    const { buffer, extension, width, height } = prepared.logo;
+    const targetH = 44;
+    const targetW = Math.max(1, Math.round((width / Math.max(height, 1)) * targetH));
+    const imageId = wb.addImage({
+      buffer,
+      extension,
+    } as unknown as ExcelJS.Image);
+    ws.addImage(imageId, {
+      tl: { col: Math.max(colLast - 4, 0), row: 0 },
+      ext: { width: targetW, height: targetH },
+    });
+  }
+  return 3;
+}
+
+function renderMetaSection(
+  ws: ExcelJS.Worksheet,
+  quotation: IQuotation,
+  gstEnabled: boolean,
+  subject: string,
+  colLast: number,
+  start: number,
+): number {
+  let r = start;
   sectionTitle(ws, r, "Quote details", colLast);
   r += 1;
 
@@ -123,124 +181,157 @@ export function renderExcelSheet(wb: ExcelJS.Workbook, prepared: ExcelPreparedCo
     if (right) writeKv(ws, r, 3, 4, right.label, right.value);
     r += 1;
   }
-  if (letter.subject?.trim()) {
-    writeKv(ws, r, 1, 2, "Subject", letter.subject.trim());
+  if (subject) {
+    writeKv(ws, r, 1, 2, "Subject", subject);
     ws.mergeCells(r, 2, r, 4);
     r += 1;
   }
   applyRangeBorder(ws, detailsStart, r - 1, 1, 4);
-  r += 1;
+  return r + 1;
+}
 
-  // Seller
+function renderSellerSection(
+  ws: ExcelJS.Worksheet,
+  prepared: ExcelPreparedContext,
+  gstEnabled: boolean,
+  colLast: number,
+  start: number,
+): number {
+  let r = start;
   sectionTitle(ws, r, "Seller", colLast);
   r += 1;
   const sellerStart = r;
-  for (const line of buildQuotationSellerLines(organization, settings, gstEnabled)) {
-    ws.getCell(r, 1).value = line;
+  for (const line of buildQuotationSellerLines(
+    prepared.organization,
+    prepared.settings,
+    gstEnabled,
+  )) {
+    ws.getCell(r, 1).value = safeCellValue(line);
     ws.getCell(r, 1).font = cellFont(false, 11);
     ws.mergeCells(r, 1, r, 4);
     r += 1;
   }
   applyRangeBorder(ws, sellerStart, r - 1, 1, 4);
-  r += 1;
+  return r + 1;
+}
 
-  // Billing / Shipping as two columns of plain cells
+function renderAddressSection(
+  ws: ExcelJS.Worksheet,
+  prepared: ExcelPreparedContext,
+  colLast: number,
+  start: number,
+): number {
+  let r = start;
   sectionTitle(ws, r, "Addresses", colLast);
   r += 1;
-  const addrCards = buildAddressCards(quotation, customerLines, gstEnabled);
-  const bill = addrCards[0];
-  const ship = addrCards[1];
+
+  const cards = buildAddressCards(prepared.quotation, prepared.customerLines);
+  const bill = cards[0];
+  const ship = cards[1];
   const addrHeader = r;
-  ws.getCell(r, 1).value = bill?.title ?? "Billing Address";
+
+  ws.getCell(r, 1).value = safeCellValue(bill?.title ?? "Billing Address");
   ws.getCell(r, 1).font = cellFont(true, 11);
-  ws.getCell(r, 3).value = ship?.title ?? "Shipping Address";
+  ws.getCell(r, 3).value = safeCellValue(ship?.title ?? "Shipping Address");
   ws.getCell(r, 3).font = cellFont(true, 11);
   r += 1;
+
   const maxLines = Math.max(bill?.lines.length ?? 0, ship?.lines.length ?? 0, 1);
   for (let i = 0; i < maxLines; i++) {
-    ws.getCell(r, 1).value = bill?.lines[i] ?? "";
+    ws.getCell(r, 1).value = safeCellValue(bill?.lines[i] ?? "");
     ws.getCell(r, 1).font = cellFont(false, 11);
     ws.getCell(r, 1).alignment = { wrapText: true };
     ws.mergeCells(r, 1, r, 2);
-    ws.getCell(r, 3).value = ship?.lines[i] ?? "";
+    ws.getCell(r, 3).value = safeCellValue(ship?.lines[i] ?? "");
     ws.getCell(r, 3).font = cellFont(false, 11);
     ws.getCell(r, 3).alignment = { wrapText: true };
     ws.mergeCells(r, 3, r, 4);
     r += 1;
   }
   applyRangeBorder(ws, addrHeader, r - 1, 1, 4);
-  r += 1;
+  return r + 1;
+}
 
-  // Line items — real Excel table with numbers
+function renderLineItemsSection(
+  ws: ExcelJS.Worksheet,
+  quotation: IQuotation,
+  colVis: QuoteColumnVisibility,
+  colLast: number,
+  defaultUom: string,
+  start: number,
+): { next: number; headerRow: number; dataEnd: number } {
+  let r = start;
   sectionTitle(ws, r, "Line items", colLast);
   r += 1;
 
   const headerRow = r;
+  const headers = getInvoiceTableHeaders(colVis).map((h) =>
+    h === "Description of Goods" ? "Description" : h,
+  );
+  const aligns = getInvoiceTableCellAlign(colVis);
   headers.forEach((header, i) => {
     const cell = ws.getCell(r, i + 1);
-    cell.value = header;
+    cell.value = safeCellValue(header);
     cell.font = cellFont(true, 11, "FFFFFFFF");
     cell.fill = FILL_HEADER;
-    cell.alignment = {
-      horizontal: i === 1 ? "left" : "center",
-      vertical: "middle",
-    };
+    cell.alignment = { horizontal: aligns[i], vertical: "middle" };
   });
   applyBorder(ws.getRow(r), 1, colLast);
   ws.getRow(r).height = 22;
   r += 1;
 
+  const cols = invoiceColumnKeys(colVis);
   const dataStart = r;
   quotation.lineItems.forEach((item, index) => {
     const row = ws.getRow(r);
-    const values: (string | number)[] = [index + 1, productDescriptionWithWarranty(item)];
-    if (colVis.showSkuHsn) values.push(lineSkuHsn(item) || "");
-    values.push(item.quantity);
-    if (colVis.showUom) values.push(item.uom?.trim() || defaultUom);
-    values.push(item.unitPrice);
-    if (colVis.showDiscount) values.push(item.discountPercent || 0);
-    if (colVis.gstEnabled) values.push(Number(item.gstRate) || 0);
-    values.push(item.taxableAmount);
+    const byCol: Record<string, string | number> = {
+      sl: index + 1,
+      description: productDescriptionWithWarranty(item),
+      hsn: lineSkuHsn(item) || "",
+      qty: item.quantity,
+      per: item.uom?.trim() || defaultUom,
+      rate: item.unitPrice,
+      disc: item.discountPercent || 0,
+      gst: Number(item.gstRate) || 0,
+      amount: item.taxableAmount,
+    };
 
-    const amountIdx = values.length - 1;
-    const descIdx = 1;
-    const qtyIdx = colVis.showSkuHsn ? 3 : 2;
-    const uomIdx = colVis.showUom ? qtyIdx + 1 : -1;
-    const rateIdx = (uomIdx >= 0 ? uomIdx : qtyIdx) + 1;
-    const discIdx = colVis.showDiscount ? rateIdx + 1 : -1;
-    const gstIdx = colVis.gstEnabled ? amountIdx - 1 : -1;
-
-    values.forEach((val, i) => {
+    cols.forEach((col, i) => {
       const cell = row.getCell(i + 1);
-      cell.value = val;
+      cell.value = safeCellValue(byCol[col]);
       cell.font = cellFont(false, 11);
       cell.alignment = {
-        horizontal:
-          i === descIdx
-            ? "left"
-            : i === 0 || i === (colVis.showSkuHsn ? 2 : -1) || i === qtyIdx || i === uomIdx || i === gstIdx
-              ? "center"
-              : "right",
+        horizontal: aligns[i],
         vertical: "top",
-        wrapText: i === descIdx,
+        wrapText: col === "description",
       };
       if (index % 2 === 1) cell.fill = FILL_STRIPE;
-      if (i === qtyIdx) cell.numFmt = QTY_FORMAT;
-      if (i === rateIdx || i === amountIdx) cell.numFmt = INR_FORMAT;
-      if (i === discIdx || i === gstIdx) cell.numFmt = PCT_FORMAT;
+      const numFmt = cellNumberFormat(col);
+      if (numFmt) cell.numFmt = numFmt;
     });
     applyBorder(row, 1, colLast);
-    ws.getRow(r).height = Math.max(18, Math.ceil(String(values[1]).length / 40) * 15);
+
+    const descLen = String(byCol.description ?? "").length;
+    ws.getRow(r).height = Math.max(18, Math.ceil(descLen / 40) * 15);
     r += 1;
   });
-  const dataEnd = r - 1;
 
-  // Totals (below line items)
-  r += 1;
+  return { next: r, headerRow, dataEnd: r - 1 };
+}
+
+function renderSummarySection(
+  ws: ExcelJS.Worksheet,
+  quotation: IQuotation,
+  gstEnabled: boolean,
+  colLast: number,
+  start: number,
+): number {
+  let r = start + 1; // blank spacer row below the line items
   const labelCol = Math.max(colLast - 2, 1);
   const amountCol = colLast;
+
   for (const summary of buildInvoiceSummaryRows(quotation, gstEnabled)) {
-    ws.getCell(r, labelCol).value = summary.label;
+    ws.getCell(r, labelCol).value = safeCellValue(summary.label);
     ws.getCell(r, labelCol).font = cellFont(Boolean(summary.bold), summary.bold ? 12 : 11);
     ws.getCell(r, labelCol).alignment = { horizontal: "right", vertical: "middle" };
     ws.mergeCells(r, labelCol, r, amountCol - 1);
@@ -249,138 +340,164 @@ export function renderExcelSheet(wb: ExcelJS.Workbook, prepared: ExcelPreparedCo
     ws.getCell(r, amountCol).font = cellFont(Boolean(summary.bold), summary.bold ? 12 : 11);
     ws.getCell(r, amountCol).alignment = { horizontal: "right", vertical: "middle" };
     if (summary.bold) {
-      for (let c = labelCol; c <= amountCol; c++) {
-        ws.getCell(r, c).fill = FILL_TOTAL;
-      }
+      for (let c = labelCol; c <= amountCol; c++) ws.getCell(r, c).fill = FILL_TOTAL;
     }
     applyBorder(ws.getRow(r), labelCol, amountCol);
     r += 1;
   }
 
   r += 1;
-  ws.getCell(r, 1).value = QUOTATION_EXPORT_SECTIONS.amountInWords;
+  ws.getCell(r, 1).value = safeCellValue(QUOTATION_EXPORT_SECTIONS.amountInWords);
   ws.getCell(r, 1).font = cellFont(true, 11, "FF595959");
-  ws.getCell(r, 2).value = formatInrAmountInWords(quotation.grandTotal);
+  ws.getCell(r, 2).value = safeCellValue(formatInrAmountInWords(quotation.grandTotal));
   ws.getCell(r, 2).font = cellFont(false, 11);
   ws.mergeCells(r, 2, r, colLast);
-  r += 2;
+  return r + 2;
+}
 
-  // Terms
-  if (termLines.length > 0) {
-    sectionTitle(ws, r, QUOTATION_EXPORT_SECTIONS.terms, colLast);
-    r += 1;
-    for (const line of termLines) {
-      ws.getCell(r, 1).value = line;
-      ws.getCell(r, 1).font = cellFont(false, 10);
-      ws.getCell(r, 1).alignment = { wrapText: true };
-      ws.mergeCells(r, 1, r, colLast);
-      r += 1;
-    }
+function renderTermsSection(
+  ws: ExcelJS.Worksheet,
+  termLines: string[],
+  colLast: number,
+  start: number,
+): number {
+  if (termLines.length === 0) return start;
+  let r = start;
+  sectionTitle(ws, r, QUOTATION_EXPORT_SECTIONS.terms, colLast);
+  r += 1;
+  for (const line of termLines) {
+    ws.getCell(r, 1).value = safeCellValue(line);
+    ws.getCell(r, 1).font = cellFont(false, 10);
+    ws.getCell(r, 1).alignment = { wrapText: true };
+    ws.mergeCells(r, 1, r, colLast);
     r += 1;
   }
+  return r + 1;
+}
 
-  // Bank details (1–2 columns) + From sign-off
+function renderBankSection(
+  ws: ExcelJS.Worksheet,
+  settings: Record<string, unknown>,
+  colLast: number,
+  start: number,
+): number {
   const accounts = resolveBankAccounts(settings);
-  const leftBankRows = accounts[0] ? buildBankDetailRowsForAccount(accounts[0]) : [];
-  const rightBankRows = accounts[1] ? buildBankDetailRowsForAccount(accounts[1]) : [];
-  const twoBanks = rightBankRows.length > 0;
-  if (leftBankRows.length > 0 || rightBankRows.length > 0) {
-    sectionTitle(ws, r, QUOTATION_EXPORT_SECTIONS.bankDetails, colLast);
-    r += 1;
-    const bcStart = r;
-    ws.getCell(r, 1).value = QUOTATION_EXPORT_SECTIONS.bankDetails;
-    ws.getCell(r, 1).font = cellFont(true, 11);
-    if (twoBanks) {
-      ws.getCell(r, 3).value = QUOTATION_EXPORT_SECTIONS.bankDetails;
-      ws.getCell(r, 3).font = cellFont(true, 11);
-    }
-    r += 1;
-    const count = Math.max(leftBankRows.length, rightBankRows.length);
-    for (let i = 0; i < count; i++) {
-      const left = leftBankRows[i];
-      const right = rightBankRows[i];
-      if (left) writeKv(ws, r, 1, 2, left.label, left.value);
-      if (twoBanks && right) writeKv(ws, r, 3, 4, right.label, right.value);
-      r += 1;
-    }
-    applyRangeBorder(ws, bcStart, r - 1, 1, twoBanks ? 4 : 2);
-  }
+  const leftRows = accounts[0] ? buildBankDetailRowsForAccount(accounts[0]) : [];
+  const rightRows = accounts[1] ? buildBankDetailRowsForAccount(accounts[1]) : [];
+  const twoBanks = rightRows.length > 0;
+  if (leftRows.length === 0 && rightRows.length === 0) return start;
 
+  let r = start;
+  sectionTitle(ws, r, QUOTATION_EXPORT_SECTIONS.bankDetails, colLast);
+  r += 1;
+  const bcStart = r;
+  const count = Math.max(leftRows.length, rightRows.length);
+  for (let i = 0; i < count; i++) {
+    const left = leftRows[i];
+    const right = rightRows[i];
+    if (left) writeKv(ws, r, 1, 2, left.label, left.value);
+    if (twoBanks && right) writeKv(ws, r, 3, 4, right.label, right.value);
+    r += 1;
+  }
+  applyRangeBorder(ws, bcStart, r - 1, 1, twoBanks ? 4 : 2);
+  return r;
+}
+
+function renderPanRow(
+  ws: ExcelJS.Worksheet,
+  settings: Record<string, unknown>,
+  start: number,
+): number {
   const pan = orgSetting(settings, "pan");
-  if (pan) {
-    r += 1;
-    writeKv(ws, r, 1, 2, QUOTATION_EXPORT_SECTIONS.companyPan, pan);
-    r += 1;
-  }
+  if (!pan) return start;
+  writeKv(ws, start, 1, 2, QUOTATION_EXPORT_SECTIONS.companyPan, pan);
+  return start + 1;
+}
 
+function renderFromSignOff(
+  ws: ExcelJS.Worksheet,
+  quotation: IQuotation,
+  organizationName: string,
+  colLast: number,
+  start: number,
+): number {
   const from = {
     fromName: quotation.fromName ?? null,
     fromTitle: quotation.fromTitle ?? null,
     fromPhone: quotation.fromPhone ?? null,
     fromEmail: quotation.fromEmail ?? null,
   };
-  if (hasFromSignOff(from)) {
+  if (!hasFromSignOff(from)) return start;
+
+  let r = start + 1; // spacing row
+  const companyName = organizationName?.trim() || "Racca Infotech";
+  ws.getCell(r, 1).value = `From, ${companyName}`;
+  ws.getCell(r, 1).font = cellFont(true, 11);
+  ws.mergeCells(r, 1, r, 4);
+  r += 1;
+  if (from.fromName) {
+    ws.getCell(r, 1).value = from.fromName;
+    ws.getCell(r, 1).font = cellFont(false, 11);
+    ws.mergeCells(r, 1, r, 4);
     r += 1;
-    const companyName = organization.name?.trim() || "Racca Infotech";
-    ws.getCell(r, 1).value = `From, ${companyName}`;
+  }
+  if (from.fromTitle) {
+    ws.getCell(r, 1).value = from.fromTitle;
     ws.getCell(r, 1).font = cellFont(true, 11);
     ws.mergeCells(r, 1, r, 4);
     r += 1;
-    if (from.fromName) {
-      ws.getCell(r, 1).value = from.fromName;
-      ws.getCell(r, 1).font = cellFont(false, 11);
-      ws.mergeCells(r, 1, r, 4);
-      r += 1;
-    }
-    if (from.fromTitle) {
-      ws.getCell(r, 1).value = from.fromTitle;
-      ws.getCell(r, 1).font = cellFont(true, 11);
-      ws.mergeCells(r, 1, r, 4);
-      r += 1;
-    }
-    const contact = [from.fromPhone, from.fromEmail].filter(Boolean).join(" | ");
-    if (contact) {
-      ws.getCell(r, 1).value = contact;
-      ws.getCell(r, 1).font = cellFont(false, 10);
-      ws.mergeCells(r, 1, r, 4);
-      r += 1;
-    }
   }
+  const contact = [from.fromPhone, from.fromEmail].filter(Boolean).join(" | ");
+  if (contact) {
+    ws.getCell(r, 1).value = contact;
+    ws.getCell(r, 1).font = cellFont(false, 10);
+    ws.mergeCells(r, 1, r, 4);
+    r += 1;
+  }
+  return r;
+}
 
-  // Issue / valid dates also as Excel dates in hidden helper? Skip — meta already has formatted dates.
+/**
+ * Native Excel worksheet — columns, number formats, freeze, filters.
+ * Looks and behaves like a normal spreadsheet (not a PDF letter).
+ */
+export function renderExcelSheet(
+  wb: ExcelJS.Workbook,
+  prepared: ExcelPreparedContext,
+): void {
+  const ws = wb.addWorksheet("Quotation", {
+    properties: { defaultRowHeight: 18, defaultColWidth: 14 },
+  });
 
-  // Column widths — unused optional columns go to Description
-  let descW = 42;
-  const widths: number[] = [8, descW];
-  if (colVis.showSkuHsn) widths.push(12);
-  else descW += 12;
-  widths.push(10);
-  if (colVis.showUom) widths.push(8);
-  else descW += 8;
-  widths.push(14);
-  if (colVis.showDiscount) widths.push(10);
-  else descW += 10;
-  if (colVis.gstEnabled) widths.push(10);
-  else descW += 10;
-  widths.push(14);
-  widths[1] = descW;
-  widths.forEach((w, i) => {
+  const { quotation, settings, letter, termLines } = prepared;
+  const gstEnabled = isGstEnabledForQuote(quotation, settings);
+  const colVis = quoteColumnVisibility(quotation, settings);
+  const colLast = getInvoiceTableHeaders(colVis).length;
+  const defaultUom = letter.defaultUom || DEFAULT_LINE_UOM;
+
+  let r = renderTitle(ws, wb, prepared, colLast);
+  r = renderMetaSection(ws, quotation, gstEnabled, letter.subject, colLast, r);
+  r = renderSellerSection(ws, prepared, gstEnabled, colLast, r);
+  r = renderAddressSection(ws, prepared, colLast, r);
+  const items = renderLineItemsSection(ws, quotation, colVis, colLast, defaultUom, r);
+  r = renderSummarySection(ws, quotation, gstEnabled, colLast, items.next);
+  r = renderTermsSection(ws, termLines, colLast, r);
+  r = renderBankSection(ws, settings, colLast, r);
+  r = renderPanRow(ws, settings, r);
+  r = renderFromSignOff(ws, quotation, prepared.organization.name, colLast, r);
+
+  columnWidths(colVis).forEach((w, i) => {
     ws.getColumn(i + 1).width = w;
   });
 
   ws.autoFilter = {
-    from: { row: headerRow, column: 1 },
-    to: { row: Math.max(dataEnd, headerRow), column: colLast },
+    from: { row: items.headerRow, column: 1 },
+    to: { row: Math.max(items.dataEnd, items.headerRow), column: colLast },
   };
 
-  ws.views = [
-    {
-      state: "frozen",
-      ySplit: headerRow,
-      activeCell: "A1",
-      showGridLines: true,
-    },
-  ];
+  // Keep the quotation fully scrollable. The title, metadata, table, totals,
+  // terms, and bank details should all move together in Excel.
+  ws.views = [{ showGridLines: true, activeCell: "A1" }];
 
   ws.pageSetup = {
     paperSize: 9,
@@ -388,6 +505,7 @@ export function renderExcelSheet(wb: ExcelJS.Workbook, prepared: ExcelPreparedCo
     fitToPage: true,
     fitToWidth: 1,
     fitToHeight: 0,
+    margins: { left: 0.3, right: 0.3, top: 0.3, bottom: 0.3, header: 0.2, footer: 0.2 },
     printArea: `A1:${excelColLetter(colLast)}${Math.max(r, 1)}`,
     showGridLines: true,
   };

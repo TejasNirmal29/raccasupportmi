@@ -13,6 +13,7 @@ import authMiddleware, {
 } from "@/middlewares/authMiddleware.mts";
 import { validate } from "@/lib/validator.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
+import { formRateLimiter } from "@/middlewares/rate-limit.middleware.mts";
 import {
   productCategoryController,
   customerCategoryController,
@@ -40,6 +41,15 @@ import {
 // PRODUCT CATEGORY ROUTER  →  mounted at /api/product-categories
 // ══════════════════════════════════════════════════════════════════════════════
 export const productCategoryRouter = Router();
+
+// Public customer ticket form: product category names and IDs are required to
+// create a ticket, but expose no customer or internal catalog data.
+productCategoryRouter.get(
+  "/public-options",
+  formRateLimiter,
+  asyncHandler(productCategoryController.getOptions),
+);
+
 productCategoryRouter.use(authMiddleware);
 
 // ── Read (SUPER_ADMIN + TECHNICIAN) ──────────────────────────────────────────

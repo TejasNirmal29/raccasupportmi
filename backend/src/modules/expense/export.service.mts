@@ -196,7 +196,7 @@ class ExpenseExportService {
 
     ws.autoFilter = {
       from: { row: 1, column: 1 },
-      to: { row: 1, column: headers.length },
+      to: { row: 1 + rows.length, column: headers.length },
     };
 
     // Summary sheet with totals

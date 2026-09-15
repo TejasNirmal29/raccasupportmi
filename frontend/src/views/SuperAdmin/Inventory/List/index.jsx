@@ -72,13 +72,12 @@ export default function InventoryList() {
   const stockBase = inventoryStockPath(pathname);
   const catalogBase = productsCatalogPath(pathname);
   const notify = useNotifier();
-  const { can, isTechnician, isSuperAdmin } = useModulePermission();
+  const { can, isTechnician } = useModulePermission();
   const canCreate =
     catalogMode &&
-    can(MODULE.INVENTORY, "create") &&
-    isSuperAdmin &&
-    !isTechnician;
-  const canEditItem = can(MODULE.INVENTORY, "edit") && isSuperAdmin && !isTechnician;
+    can(MODULE.INVENTORY, "create");
+  const canEditItem = can(MODULE.INVENTORY, "edit");
+  const canConfigureInventory = canEditItem && !isTechnician;
   const {
     branchQueryParam,
     selectedBranch,
@@ -384,7 +383,7 @@ export default function InventoryList() {
             </Tooltip>
           )}
           {catalogMode &&
-          canEditItem &&
+          canConfigureInventory &&
           row.trackInventory === false ? (
             <Tooltip title="Add to Inventory">
               <Button
@@ -419,7 +418,7 @@ export default function InventoryList() {
               />
             </Tooltip>
           ) : null}
-          {canEditItem && !catalogMode ? (
+          {canConfigureInventory && !catalogMode ? (
             <Tooltip title="Inventory settings">
               <Button
                 type="text"

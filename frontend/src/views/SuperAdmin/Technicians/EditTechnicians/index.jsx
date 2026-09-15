@@ -47,7 +47,6 @@ export default function EditTechnician() {
   const { can, isSystemAdmin } = useModulePermission();
   const canManageBranches =
     isSystemAdmin || can(MODULE.TECHNICIANS, "edit");
-  const canViewAllWatched = Form.useWatch("canViewAllBranches", form);
 
   const { data: technician, isFetching } = useGetTechnicianQuery(id);
   const [updateTechnician, { isLoading: isUpdating }] =
@@ -91,7 +90,6 @@ export default function EditTechnician() {
         quotationCanEdit: technician.quotationCanEdit ?? false,
         quotationCanExport: technician.quotationCanExport ?? false,
         orgRoleId: technician.orgRoleId ?? undefined,
-        canViewAllBranches: technician.canViewAllBranches ?? false,
       });
     }
   }, [technician, form]);
@@ -125,34 +123,27 @@ export default function EditTechnician() {
         quotationCanEdit: values.quotationCanEdit ?? false,
         quotationCanExport: values.quotationCanExport ?? false,
         orgRoleId: values.orgRoleId || null,
-        canViewAllBranches: isSystemAdmin
-          ? Boolean(values.canViewAllBranches)
-          : undefined,
-        ...(canManageBranches && !values.canViewAllBranches
+        ...(canManageBranches
           ? {
               branchIds: values.branchIds ?? [],
               primaryBranchId:
                 values.primaryBranchId || values.branchIds?.[0],
             }
-          : canManageBranches && values.canViewAllBranches
-            ? {}
-            : {}),
+          : {}),
       };
 
       if (
         canManageBranches &&
-        !values.canViewAllBranches &&
         !(values.branchIds?.length)
       ) {
         notify("error", {
-          message: "Select at least one branch or enable company-wide access",
+          message: "Select at least one branch",
         });
         return;
       }
 
       if (
         canManageBranches &&
-        !values.canViewAllBranches &&
         values.branchIds?.length &&
         !values.primaryBranchId &&
         !values.branchIds[0]
@@ -312,38 +303,17 @@ export default function EditTechnician() {
             <Row gutter={16}>
               <Col xs={24} sm={12}>
                 <Form.Item
-                  name="canViewAllBranches"
-                  label="Can view all branches (company-wide)"
-                  valuePropName="checked"
-                  extra="Only system admins can grant company-wide access."
-                >
-                  <Switch disabled={!isSystemAdmin} />
-                </Form.Item>
-              </Col>
-            </Row>
-            <Row gutter={16}>
-              <Col xs={24} sm={12}>
-                <Form.Item
                   name="branchIds"
                   label="Assigned branches"
-                  rules={
-                    canViewAllWatched
-                      ? []
-                      : [
-                          {
-                            required: true,
-                            message: "Select at least one branch",
-                          },
-                        ]
-                  }
-                  extra="Branch-scoped records for this technician. Or enable company-wide above."
+                  rules={[{ required: true, message: "Select at least one branch" }]}
+                  extra="Branch-scoped records for this technician."
                 >
                   <Select
                     mode="multiple"
                     placeholder="Select branches"
                     options={branchOptions}
                     allowClear
-                    disabled={!canManageBranches || canViewAllWatched}
+                    disabled={!canManageBranches}
                   />
                 </Form.Item>
               </Col>
@@ -351,16 +321,7 @@ export default function EditTechnician() {
                 <Form.Item
                   name="primaryBranchId"
                   label="Primary branch"
-                  rules={
-                    canViewAllWatched
-                      ? []
-                      : [
-                          {
-                            required: true,
-                            message: "Primary branch is required",
-                          },
-                        ]
-                  }
+                  rules={[{ required: true, message: "Primary branch is required" }]}
                   extra="Default branch shown when this technician logs in."
                 >
                   <Select
@@ -371,7 +332,6 @@ export default function EditTechnician() {
                     )}
                     disabled={
                       !canManageBranches ||
-                      canViewAllWatched ||
                       !branchIds.length
                     }
                   />
@@ -384,8 +344,8 @@ export default function EditTechnician() {
             </Title>
             <Typography.Paragraph type="secondary" style={{ marginTop: 0 }}>
               Role group sets modules (e.g. Inventory via Logistics Field). Tickets
-              stay self-scoped; inventory/stock follows branch or company access
-              above. Fine-tune under Roles → Assign & override.
+              stay self-scoped; inventory and stock follow assigned branches.
+              Fine-tune under Roles → Assign & override.
             </Typography.Paragraph>
             <Row gutter={16}>
               <Col xs={24} sm={12}>

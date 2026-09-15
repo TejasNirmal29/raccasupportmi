@@ -294,6 +294,17 @@ jobs:
           target: "/opt/racca-staging"
           strip_components: 1
 
+      - name: Copy staging backup scripts to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          source: "infra/scripts/racca-run-backup.sh,infra/scripts/racca-backup-scheduler.sh"
+          target: "/opt/racca-staging"
+          strip_components: 1
+
       - name: Cleanup local deploy files
         if: always()
         run: rm -rf .deploy
@@ -354,7 +365,8 @@ jobs:
               exit 1
             fi
 
-            docker compose -f docker-compose.staging.yml down || true
+            # Reconcile only this Compose project.  Do not tear down the
+            # database or the working staging stack after migrations succeed.
             docker compose -f docker-compose.staging.yml up -d --no-build
 
             # Wait for backend
@@ -391,4 +403,3 @@ jobs:
             fi
 
             echo "✅ Staging deployed — https://iravya.tejasnirmal.dev"
-            docker image prune -f

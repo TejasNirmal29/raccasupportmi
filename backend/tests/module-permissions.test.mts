@@ -14,7 +14,9 @@ let evaluateCrossModuleGrantWarnings: typeof import("../src/lib/module-permissio
 let CROSS_MODULE_GRANTS: typeof import("../src/lib/module-permissions.mts").CROSS_MODULE_GRANTS;
 let normalizePermissionRow: typeof import("../src/lib/module-permissions.mts").normalizePermissionRow;
 let stripDeleteGrants: typeof import("../src/lib/module-permissions.mts").stripDeleteGrants;
+let clampForTechnician: typeof import("../src/lib/module-permissions.mts").clampForTechnician;
 let fullPermissionsMap: typeof import("../src/lib/module-permissions.mts").fullPermissionsMap;
+let hasQuotationPermission: typeof import("../src/modules/quotations/permissions.mts").hasQuotationPermission;
 
 before(async () => {
   const mod = await import("../src/lib/module-permissions.mts");
@@ -27,7 +29,11 @@ before(async () => {
   CROSS_MODULE_GRANTS = mod.CROSS_MODULE_GRANTS;
   normalizePermissionRow = mod.normalizePermissionRow;
   stripDeleteGrants = mod.stripDeleteGrants;
+  clampForTechnician = mod.clampForTechnician;
   fullPermissionsMap = mod.fullPermissionsMap;
+  ({ hasQuotationPermission } = await import(
+    "../src/modules/quotations/permissions.mts"
+  ));
 });
 
 describe("CHART_ROLE_GRANTS matrix (org chart)", () => {
@@ -194,6 +200,10 @@ describe("CHART_ROLE_GRANTS matrix (org chart)", () => {
 
   it("TECH_LOGISTICS / TECH_SERVICE can hold inventory", () => {
     assert.equal(
+      CHART_ROLE_GRANTS.TECH_LOGISTICS[AppModule.INVENTORY]?.canCreate,
+      true,
+    );
+    assert.equal(
       CHART_ROLE_GRANTS.TECH_LOGISTICS[AppModule.INVENTORY]?.canEdit,
       true,
     );
@@ -349,6 +359,37 @@ describe("permission helpers", () => {
     });
     assert.equal(g.canDelete, false);
     assert.equal(g.canView, true);
+  });
+
+  it("clampForTechnician removes approval authority", () => {
+    const clamped = clampForTechnician(fullPermissionsMap());
+
+    assert.equal(clamped[AppModule.QUOTATIONS].canApprove, false);
+    assert.equal(clamped[AppModule.PURCHASE_ORDERS].canApprove, false);
+    assert.equal(clamped[AppModule.DELIVERY_CHALLANS].canApprove, false);
+  });
+
+  it("never permits a technician to approve a quotation", () => {
+    const technicianWithHistoricalApproval = {
+      isSystemAdmin: false,
+      isTechnician: true,
+      quotationCanCreate: true,
+      quotationCanEdit: true,
+      quotationCanApprove: true,
+      quotationCanExport: true,
+      quotationCanDelete: false,
+      quotationViewOnly: false,
+      fromModuleGrants: true,
+    };
+
+    assert.equal(
+      hasQuotationPermission(technicianWithHistoricalApproval, "approve"),
+      false,
+    );
+    assert.equal(
+      hasQuotationPermission(technicianWithHistoricalApproval, "edit"),
+      true,
+    );
   });
 
   it("fullPermissionsMap grants all modules including delete", () => {

@@ -164,7 +164,7 @@ export async function exportCustomersToExcel(
 
   ws.autoFilter = {
     from: { row: 2, column: 1 },
-    to: { row: 2, column: XL_COLS.length },
+    to: { row: 2 + rows.length, column: XL_COLS.length },
   };
 
   return wb.xlsx.writeBuffer().then((ab) => Buffer.from(ab));

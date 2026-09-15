@@ -11,7 +11,6 @@ import {
   Space,
   DatePicker,
   Select,
-  Switch,
 } from "antd";
 import { useNavigate } from "react-router-dom";
 import AppLayout from "@layouts/index";
@@ -22,7 +21,6 @@ import { useListOrgRolesQuery } from "@redux/api/orgRoleApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import dayjs from "dayjs";
-import useModulePermission from "@hooks/useModulePermission";
 
 const { Title, Text } = Typography;
 
@@ -31,7 +29,6 @@ export default function CreateTechnician() {
   const notify = useNotifier();
   const [form] = Form.useForm();
   const [createTechnician, { isLoading }] = useCreateTechnicianMutation();
-  const { isSystemAdmin } = useModulePermission();
   const { data: branchOptionsRes } = useGetBranchOptionsQuery();
   const { data: rolesRes } = useListOrgRolesQuery({
     page: 1,
@@ -49,10 +46,8 @@ export default function CreateTechnician() {
     label: r.code ? `${r.name} (${r.code})` : r.name,
   }));
   const branchIds = Form.useWatch("branchIds", form) ?? [];
-  const canViewAllWatched = Form.useWatch("canViewAllBranches", form);
 
   useEffect(() => {
-    if (canViewAllWatched) return;
     const current = form.getFieldValue("branchIds");
     if (!current?.length && firstBranchId) {
       form.setFieldsValue({
@@ -60,15 +55,13 @@ export default function CreateTechnician() {
         primaryBranchId: firstBranchId,
       });
     }
-  }, [form, canViewAllWatched, firstBranchId]);
+  }, [form, firstBranchId]);
 
   const onFinish = async (values) => {
     try {
-      const viewAll = Boolean(values.canViewAllBranches) && isSystemAdmin;
       const {
         branchIds: _b,
         primaryBranchId: _p,
-        canViewAllBranches: _c,
         ...rest
       } = values;
       const payload = {
@@ -81,20 +74,15 @@ export default function CreateTechnician() {
         address: values.address?.trim() || undefined,
         joinDate: values.joinDate ? dayjs(values.joinDate) : undefined,
         dob: values.dob ? dayjs(values.dob) : undefined,
-        canViewAllBranches: viewAll,
         orgRoleId: values.orgRoleId || null,
-        ...(viewAll
-          ? {}
-          : {
-              branchIds: values.branchIds?.length
-                ? values.branchIds
-                : firstBranchId
-                  ? [firstBranchId]
-                  : undefined,
-              primaryBranchId: values.branchIds?.length
-                ? values.primaryBranchId || values.branchIds[0]
-                : firstBranchId || undefined,
-            }),
+        branchIds: values.branchIds?.length
+          ? values.branchIds
+          : firstBranchId
+            ? [firstBranchId]
+            : undefined,
+        primaryBranchId: values.branchIds?.length
+          ? values.primaryBranchId || values.branchIds[0]
+          : firstBranchId || undefined,
       };
 
       await createTechnician(payload).unwrap();
@@ -281,30 +269,9 @@ export default function CreateTechnician() {
             <Row gutter={16}>
               <Col xs={24} sm={12}>
                 <Form.Item
-                  name="canViewAllBranches"
-                  label="Can view all branches (company-wide)"
-                  valuePropName="checked"
-                  extra="Only system admins can grant company-wide access. Otherwise assign specific branches below."
-                >
-                  <Switch disabled={!isSystemAdmin} />
-                </Form.Item>
-              </Col>
-            </Row>
-            <Row gutter={16}>
-              <Col xs={24} sm={12}>
-                <Form.Item
                   name="branchIds"
                   label="Assigned branches"
-                  rules={
-                    canViewAllWatched
-                      ? []
-                      : [
-                          {
-                            required: true,
-                            message: "Select at least one branch",
-                          },
-                        ]
-                  }
+                  rules={[{ required: true, message: "Select at least one branch" }]}
                   extra="Technician sees branch-scoped data for these locations (tickets/inventory)."
                 >
                   <Select
@@ -312,7 +279,6 @@ export default function CreateTechnician() {
                     placeholder="Select branches"
                     options={branchOptions}
                     allowClear
-                    disabled={canViewAllWatched}
                   />
                 </Form.Item>
               </Col>
@@ -320,23 +286,14 @@ export default function CreateTechnician() {
                 <Form.Item
                   name="primaryBranchId"
                   label="Primary branch"
-                  rules={
-                    canViewAllWatched
-                      ? []
-                      : [
-                          {
-                            required: true,
-                            message: "Select a primary branch",
-                          },
-                        ]
-                  }
+                  rules={[{ required: true, message: "Select a primary branch" }]}
                 >
                   <Select
                     placeholder="Select primary branch"
                     options={branchOptions.filter((o) =>
                       branchIds.includes(o.value),
                     )}
-                    disabled={canViewAllWatched || !branchIds.length}
+                    disabled={!branchIds.length}
                   />
                 </Form.Item>
               </Col>

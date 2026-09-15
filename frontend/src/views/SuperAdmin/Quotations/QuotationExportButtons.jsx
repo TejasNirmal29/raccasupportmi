@@ -1,11 +1,15 @@
 import React from "react";
 import { Button, Space } from "antd";
-import { FilePdfOutlined } from "@ant-design/icons";
+import { FileExcelOutlined, FilePdfOutlined } from "@ant-design/icons";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import { downloadFile } from "@utils/exportUtils";
 import useQuotationPermissions from "@hooks/useQuotationPermissions";
-import { useLazyExportQuotationPdfQuery } from "@redux/api/quotationApi";
+import {
+  useLazyExportQuotationExcelQuery,
+  useLazyExportQuotationProductsExcelQuery,
+  useLazyExportQuotationPdfQuery,
+} from "@redux/api/quotationApi";
 import {
   buildQuotationExportFilename,
   validateExportBlob,
@@ -23,31 +27,44 @@ export default function QuotationExportButtons({
   const notify = useNotifier();
   const { canExport } = useQuotationPermissions();
   const [exportPdf, { isFetching: pdfLoading }] = useLazyExportQuotationPdfQuery();
+  const [exportExcel, { isFetching: excelLoading }] =
+    useLazyExportQuotationExcelQuery();
+  const [exportProductsExcel, { isFetching: productsExcelLoading }] =
+    useLazyExportQuotationProductsExcelQuery();
 
   if (!canExport) return null;
 
-  const handleExportPdf = async () => {
+  const handleExport = async (formatKey, ext) => {
     try {
-      const result = await exportPdf(quotationId);
+      const run =
+        formatKey === "pdf"
+          ? exportPdf
+          : formatKey === "products-excel"
+            ? exportProductsExcel
+            : exportExcel;
+      const result = await run(quotationId);
       if (result.error) throw result.error;
 
       const blob = await validateExportBlob(result.data);
-      const filename = buildQuotationExportFilename(
+      let filename = buildQuotationExportFilename(
         customerName,
         issueDate ?? new Date(),
-        "pdf",
+        ext,
       );
+      if (formatKey === "products-excel") {
+        filename = filename.replace(/\.xlsx$/i, "-products.xlsx");
+      }
 
       downloadFile(blob, filename);
       logRecentDownload({
         quotationId,
         quoteNo,
-        format: "pdf",
+        format: formatKey,
         filename,
       });
       notify("success", {
         message: "Download started",
-        description: `PDF saved for ${quoteNo ?? "quotation"}`,
+        description: `${ext.toUpperCase()} saved for ${quoteNo ?? "quotation"}`,
       });
     } catch (err) {
       notify("error", {
@@ -67,9 +84,27 @@ export default function QuotationExportButtons({
         block={block}
         icon={<FilePdfOutlined />}
         loading={pdfLoading}
-        onClick={handleExportPdf}
+        onClick={() => handleExport("pdf", "pdf")}
       >
         PDF
+      </Button>
+      <Button
+        size={size}
+        block={block}
+        icon={<FileExcelOutlined />}
+        loading={excelLoading}
+        onClick={() => handleExport("excel", "xlsx")}
+      >
+        Excel
+      </Button>
+      <Button
+        size={size}
+        block={block}
+        icon={<FileExcelOutlined />}
+        loading={productsExcelLoading}
+        onClick={() => handleExport("products-excel", "xlsx")}
+      >
+        Products Excel
       </Button>
     </Space>
   );

@@ -120,12 +120,6 @@ class TechnicianService {
     if (dto.orgRoleId) {
       await assertAssignableTechnicianRole(dto.orgRoleId);
     }
-    if (dto.canViewAllBranches && !actor.isSystemAdmin) {
-      throw new AppError(
-        "Only system administrators can grant company-wide branch access",
-        403,
-      );
-    }
     const passwordHash = await BcryptService.hashPassword(dto.password);
 
     const tech = await prisma.$transaction(async (tx) => {
@@ -152,7 +146,7 @@ class TechnicianService {
           quotationCanCreate: dto.quotationCanCreate ?? false,
           quotationCanEdit: dto.quotationCanEdit ?? false,
           quotationCanExport: dto.quotationCanExport ?? false,
-          canViewAllBranches: dto.canViewAllBranches ?? false,
+          canViewAllBranches: false,
           ...(dto.orgRoleId
             ? { orgRole: { connect: { id: dto.orgRoleId } } }
             : {}),
@@ -161,13 +155,7 @@ class TechnicianService {
     });
 
     let branchIds = dto.branchIds?.length ? [...dto.branchIds] : null;
-    if (dto.canViewAllBranches) {
-      // Company-wide: still need at least a primary membership for creates
-      if (!branchIds) {
-        const fallback = await resolveCreateBranchId(actor, null);
-        branchIds = [fallback];
-      }
-    } else if (!branchIds) {
+    if (!branchIds) {
       const fallback = await resolveCreateBranchId(actor, null);
       branchIds = [fallback];
     } else {
@@ -216,13 +204,6 @@ class TechnicianService {
       await assertAssignableTechnicianRole(dto.orgRoleId);
     }
 
-    if (dto.canViewAllBranches !== undefined && !actor.isSystemAdmin) {
-      throw new AppError(
-        "Only system administrators can change company-wide branch access",
-        403,
-      );
-    }
-
     if (dto.email || dto.phone) {
       const conflict = await technicianRepository.findByEmailOrPhone(
         dto.email ?? "",
@@ -255,9 +236,6 @@ class TechnicianService {
           ? { connect: { id: dto.orgRoleId } }
           : { disconnect: true },
       }),
-      ...(dto.canViewAllBranches !== undefined && {
-        canViewAllBranches: dto.canViewAllBranches,
-      }),
     };
 
     if (dto.password) {
@@ -270,8 +248,7 @@ class TechnicianService {
       dto.quotationCanCreate !== undefined ||
       dto.quotationCanEdit !== undefined ||
       dto.quotationCanExport !== undefined ||
-      dto.orgRoleId !== undefined ||
-      dto.canViewAllBranches !== undefined;
+      dto.orgRoleId !== undefined;
     if (privilegeChanged) {
       updateData.tokenVersion = { increment: 1 };
     }

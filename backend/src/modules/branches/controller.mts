@@ -24,6 +24,11 @@ function getParsedQuery<T>(req: Request): T {
 }
 
 class BranchController {
+  getPublicOptions = async (_req: Request, res: Response): Promise<void> => {
+    const data = await branchService.getPublicOptions();
+    HttpResponse.ok(res, data, "Public branch options fetched");
+  };
+
   getMe = async (req: Request, res: Response): Promise<void> => {
     const data = await branchService.getMe((req as AuthRequest).user);
     HttpResponse.ok(res, data, "Branch access fetched");

@@ -17,6 +17,7 @@ import {
   Badge,
   Divider,
   Tabs,
+  Alert,
 } from "antd";
 import {
   EditOutlined,
@@ -35,18 +36,23 @@ import {
   GlobalOutlined,
   TagsOutlined,
   UserSwitchOutlined,
+  LinkOutlined,
+  CopyOutlined,
+  ReloadOutlined,
 } from "@ant-design/icons";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import {
   useGetCustomerQuery,
   useDeleteCustomerMutation,
+  useRegenerateCustomerPublicSlugMutation,
 } from "@redux/api/customerApi";
 import { useSelector } from "react-redux";
 import Services from "@services/index";
 import CustomerQuotationsTab from "./CustomerQuotationsTab";
 import { customerContactPhone } from "../customerContact";
 import { customerBasePath } from "@helpers/portalPaths";
+import { getPublicAppOrigin } from "@helpers/publicOrigin";
 
 const { Title, Text } = Typography;
 const BRAND = "#701a40";
@@ -167,6 +173,95 @@ const SectionCard = ({ title, icon, children }) => (
     {children}
   </Card>
 );
+
+// ─── Share Status Link Card ───────────────────────────────────────────────────
+// Anyone with the link can view this customer's open tickets (no contact/GST
+// data). Regenerating revokes the old link immediately.
+const CustomerShareLinkCard = ({ customerId, customer }) => {
+  const [regenerate, { isLoading: isRegenerating }] =
+    useRegenerateCustomerPublicSlugMutation();
+
+  const slug = customer?.publicSlug;
+  const shareUrl = slug ? `${getPublicAppOrigin()}/c/${slug}` : null;
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      notification.success({ message: "Status link copied to clipboard" });
+    } catch (err) {
+      notification.error({ message: "Could not copy link" });
+    }
+  };
+
+  const handleRegenerate = async () => {
+    try {
+      await regenerate(customerId).unwrap();
+      notification.success({ message: "New status link generated" });
+    } catch (err) {
+      notification.error({
+        message: "Could not generate a new link",
+        description:
+          err?.messages?.[0] || err?.message || "Please try again later.",
+      });
+    }
+  };
+
+  return (
+    <SectionCard title="Share Status Link" icon={<LinkOutlined />}>
+      <Text type="secondary" style={{ display: "block", marginBottom: 8 }}>
+        Anyone with this link can view this customer&apos;s open support tickets.
+      </Text>
+      {customer?.portalEnabled && shareUrl ? (
+        <>
+          <Text
+            strong
+            copyable={{ text: shareUrl }}
+            style={{ wordBreak: "break-all" }}
+          >
+            {shareUrl}
+          </Text>
+          <Flex gap={8} style={{ marginTop: 12 }}>
+            <Button
+              size="small"
+              type="primary"
+              icon={<CopyOutlined />}
+              onClick={handleCopy}
+            >
+              Copy
+            </Button>
+            <Popconfirm
+              title="Generate a new status link?"
+              description="The old link will stop working immediately."
+              onConfirm={handleRegenerate}
+              okText="Regenerate"
+              okButtonProps={{ loading: isRegenerating }}
+            >
+              <Button size="small" icon={<ReloadOutlined />}>
+                New link
+              </Button>
+            </Popconfirm>
+          </Flex>
+        </>
+      ) : customer?.portalEnabled ? (
+        <Text type="secondary" italic>
+          No public link yet — saving the customer generates one.
+        </Text>
+      ) : (
+        <Text type="secondary" italic>
+          Customer portal is disabled, so no public status link is available.
+        </Text>
+      )}
+      {customer?.portalEnabled ? (
+        <Alert
+          type="info"
+          showIcon
+          style={{ marginTop: 12 }}
+          message="Regenerating revokes the old link, so you can safely share this with the customer."
+        />
+      ) : null}
+    </SectionCard>
+  );
+};
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 const CustomerView = () => {
@@ -515,6 +610,9 @@ const CustomerView = () => {
                     })}
                   />
                 </SectionCard>
+
+                {/* Share Status Link */}
+                <CustomerShareLinkCard customerId={id} customer={c} />
               </Flex>
             </Col>
           </Row>

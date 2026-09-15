@@ -43,6 +43,7 @@ export type CustomerMinAggregateOutputType = {
   updatedAt: Date | null
   portalAccessToken: string | null
   portalEnabled: boolean | null
+  publicSlug: string | null
   categoryId: string | null
   customerTypeId: string | null
   homeBranchId: string | null
@@ -67,6 +68,7 @@ export type CustomerMaxAggregateOutputType = {
   updatedAt: Date | null
   portalAccessToken: string | null
   portalEnabled: boolean | null
+  publicSlug: string | null
   categoryId: string | null
   customerTypeId: string | null
   homeBranchId: string | null
@@ -91,6 +93,7 @@ export type CustomerCountAggregateOutputType = {
   updatedAt: number
   portalAccessToken: number
   portalEnabled: number
+  publicSlug: number
   categoryId: number
   customerTypeId: number
   homeBranchId: number
@@ -117,6 +120,7 @@ export type CustomerMinAggregateInputType = {
   updatedAt?: true
   portalAccessToken?: true
   portalEnabled?: true
+  publicSlug?: true
   categoryId?: true
   customerTypeId?: true
   homeBranchId?: true
@@ -141,6 +145,7 @@ export type CustomerMaxAggregateInputType = {
   updatedAt?: true
   portalAccessToken?: true
   portalEnabled?: true
+  publicSlug?: true
   categoryId?: true
   customerTypeId?: true
   homeBranchId?: true
@@ -165,6 +170,7 @@ export type CustomerCountAggregateInputType = {
   updatedAt?: true
   portalAccessToken?: true
   portalEnabled?: true
+  publicSlug?: true
   categoryId?: true
   customerTypeId?: true
   homeBranchId?: true
@@ -262,6 +268,7 @@ export type CustomerGroupByOutputType = {
   updatedAt: Date
   portalAccessToken: string
   portalEnabled: boolean
+  publicSlug: string | null
   categoryId: string
   customerTypeId: string
   homeBranchId: string | null
@@ -307,6 +314,7 @@ export type CustomerWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Customer"> | Date | string
   portalAccessToken?: Prisma.StringFilter<"Customer"> | string
   portalEnabled?: Prisma.BoolFilter<"Customer"> | boolean
+  publicSlug?: Prisma.StringNullableFilter<"Customer"> | string | null
   categoryId?: Prisma.StringFilter<"Customer"> | string
   customerTypeId?: Prisma.StringFilter<"Customer"> | string
   homeBranchId?: Prisma.StringNullableFilter<"Customer"> | string | null
@@ -342,6 +350,7 @@ export type CustomerOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   portalAccessToken?: Prisma.SortOrder
   portalEnabled?: Prisma.SortOrder
+  publicSlug?: Prisma.SortOrderInput | Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   customerTypeId?: Prisma.SortOrder
   homeBranchId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -362,6 +371,7 @@ export type CustomerWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   customerId?: string
   portalAccessToken?: string
+  publicSlug?: string
   AND?: Prisma.CustomerWhereInput | Prisma.CustomerWhereInput[]
   OR?: Prisma.CustomerWhereInput[]
   NOT?: Prisma.CustomerWhereInput | Prisma.CustomerWhereInput[]
@@ -394,7 +404,7 @@ export type CustomerWhereUniqueInput = Prisma.AtLeast<{
   customerPurchaseOrders?: Prisma.CustomerPurchaseOrderListRelationFilter
   deliveryChallans?: Prisma.DeliveryChallanListRelationFilter
   convertedLeads?: Prisma.LeadListRelationFilter
-}, "id" | "customerId" | "portalAccessToken">
+}, "id" | "customerId" | "portalAccessToken" | "publicSlug">
 
 export type CustomerOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -415,6 +425,7 @@ export type CustomerOrderByWithAggregationInput = {
   updatedAt?: Prisma.SortOrder
   portalAccessToken?: Prisma.SortOrder
   portalEnabled?: Prisma.SortOrder
+  publicSlug?: Prisma.SortOrderInput | Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   customerTypeId?: Prisma.SortOrder
   homeBranchId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -445,6 +456,7 @@ export type CustomerScalarWhereWithAggregatesInput = {
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Customer"> | Date | string
   portalAccessToken?: Prisma.StringWithAggregatesFilter<"Customer"> | string
   portalEnabled?: Prisma.BoolWithAggregatesFilter<"Customer"> | boolean
+  publicSlug?: Prisma.StringNullableWithAggregatesFilter<"Customer"> | string | null
   categoryId?: Prisma.StringWithAggregatesFilter<"Customer"> | string
   customerTypeId?: Prisma.StringWithAggregatesFilter<"Customer"> | string
   homeBranchId?: Prisma.StringNullableWithAggregatesFilter<"Customer"> | string | null
@@ -469,6 +481,7 @@ export type CustomerCreateInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   category: Prisma.CustomerCategoryCreateNestedOneWithoutCustomersInput
   customerType: Prisma.CustomerTypeCreateNestedOneWithoutCustomersInput
   homeBranch?: Prisma.BranchCreateNestedOneWithoutCustomersInput
@@ -501,6 +514,7 @@ export type CustomerUncheckedCreateInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   categoryId: string
   customerTypeId: string
   homeBranchId?: string | null
@@ -533,6 +547,7 @@ export type CustomerUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.CustomerCategoryUpdateOneRequiredWithoutCustomersNestedInput
   customerType?: Prisma.CustomerTypeUpdateOneRequiredWithoutCustomersNestedInput
   homeBranch?: Prisma.BranchUpdateOneWithoutCustomersNestedInput
@@ -565,6 +580,7 @@ export type CustomerUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   customerTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   homeBranchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -597,6 +613,7 @@ export type CustomerCreateManyInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   categoryId: string
   customerTypeId: string
   homeBranchId?: string | null
@@ -621,6 +638,7 @@ export type CustomerUpdateManyMutationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type CustomerUncheckedUpdateManyInput = {
@@ -642,6 +660,7 @@ export type CustomerUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   customerTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   homeBranchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -676,6 +695,7 @@ export type CustomerCountOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   portalAccessToken?: Prisma.SortOrder
   portalEnabled?: Prisma.SortOrder
+  publicSlug?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   customerTypeId?: Prisma.SortOrder
   homeBranchId?: Prisma.SortOrder
@@ -700,6 +720,7 @@ export type CustomerMaxOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   portalAccessToken?: Prisma.SortOrder
   portalEnabled?: Prisma.SortOrder
+  publicSlug?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   customerTypeId?: Prisma.SortOrder
   homeBranchId?: Prisma.SortOrder
@@ -724,6 +745,7 @@ export type CustomerMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   portalAccessToken?: Prisma.SortOrder
   portalEnabled?: Prisma.SortOrder
+  publicSlug?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   customerTypeId?: Prisma.SortOrder
   homeBranchId?: Prisma.SortOrder
@@ -1024,6 +1046,7 @@ export type CustomerCreateWithoutHomeBranchInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   category: Prisma.CustomerCategoryCreateNestedOneWithoutCustomersInput
   customerType: Prisma.CustomerTypeCreateNestedOneWithoutCustomersInput
   productCategories?: Prisma.ProductCategoryCreateNestedManyWithoutCustomersInput
@@ -1055,6 +1078,7 @@ export type CustomerUncheckedCreateWithoutHomeBranchInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   categoryId: string
   customerTypeId: string
   productCategories?: Prisma.ProductCategoryUncheckedCreateNestedManyWithoutCustomersInput
@@ -1115,6 +1139,7 @@ export type CustomerScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Customer"> | Date | string
   portalAccessToken?: Prisma.StringFilter<"Customer"> | string
   portalEnabled?: Prisma.BoolFilter<"Customer"> | boolean
+  publicSlug?: Prisma.StringNullableFilter<"Customer"> | string | null
   categoryId?: Prisma.StringFilter<"Customer"> | string
   customerTypeId?: Prisma.StringFilter<"Customer"> | string
   homeBranchId?: Prisma.StringNullableFilter<"Customer"> | string | null
@@ -1139,6 +1164,7 @@ export type CustomerCreateWithoutCustomerTypeInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   category: Prisma.CustomerCategoryCreateNestedOneWithoutCustomersInput
   homeBranch?: Prisma.BranchCreateNestedOneWithoutCustomersInput
   productCategories?: Prisma.ProductCategoryCreateNestedManyWithoutCustomersInput
@@ -1170,6 +1196,7 @@ export type CustomerUncheckedCreateWithoutCustomerTypeInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   categoryId: string
   homeBranchId?: string | null
   productCategories?: Prisma.ProductCategoryUncheckedCreateNestedManyWithoutCustomersInput
@@ -1227,6 +1254,7 @@ export type CustomerCreateWithoutCategoryInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   customerType: Prisma.CustomerTypeCreateNestedOneWithoutCustomersInput
   homeBranch?: Prisma.BranchCreateNestedOneWithoutCustomersInput
   productCategories?: Prisma.ProductCategoryCreateNestedManyWithoutCustomersInput
@@ -1258,6 +1286,7 @@ export type CustomerUncheckedCreateWithoutCategoryInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   customerTypeId: string
   homeBranchId?: string | null
   productCategories?: Prisma.ProductCategoryUncheckedCreateNestedManyWithoutCustomersInput
@@ -1315,6 +1344,7 @@ export type CustomerCreateWithoutProductCategoriesInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   category: Prisma.CustomerCategoryCreateNestedOneWithoutCustomersInput
   customerType: Prisma.CustomerTypeCreateNestedOneWithoutCustomersInput
   homeBranch?: Prisma.BranchCreateNestedOneWithoutCustomersInput
@@ -1346,6 +1376,7 @@ export type CustomerUncheckedCreateWithoutProductCategoriesInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   categoryId: string
   customerTypeId: string
   homeBranchId?: string | null
@@ -1398,6 +1429,7 @@ export type CustomerCreateWithoutWarrantiesInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   category: Prisma.CustomerCategoryCreateNestedOneWithoutCustomersInput
   customerType: Prisma.CustomerTypeCreateNestedOneWithoutCustomersInput
   homeBranch?: Prisma.BranchCreateNestedOneWithoutCustomersInput
@@ -1429,6 +1461,7 @@ export type CustomerUncheckedCreateWithoutWarrantiesInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   categoryId: string
   customerTypeId: string
   homeBranchId?: string | null
@@ -1476,6 +1509,7 @@ export type CustomerUpdateWithoutWarrantiesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.CustomerCategoryUpdateOneRequiredWithoutCustomersNestedInput
   customerType?: Prisma.CustomerTypeUpdateOneRequiredWithoutCustomersNestedInput
   homeBranch?: Prisma.BranchUpdateOneWithoutCustomersNestedInput
@@ -1507,6 +1541,7 @@ export type CustomerUncheckedUpdateWithoutWarrantiesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   customerTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   homeBranchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1538,6 +1573,7 @@ export type CustomerCreateWithoutTicketsInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   category: Prisma.CustomerCategoryCreateNestedOneWithoutCustomersInput
   customerType: Prisma.CustomerTypeCreateNestedOneWithoutCustomersInput
   homeBranch?: Prisma.BranchCreateNestedOneWithoutCustomersInput
@@ -1569,6 +1605,7 @@ export type CustomerUncheckedCreateWithoutTicketsInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   categoryId: string
   customerTypeId: string
   homeBranchId?: string | null
@@ -1616,6 +1653,7 @@ export type CustomerUpdateWithoutTicketsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.CustomerCategoryUpdateOneRequiredWithoutCustomersNestedInput
   customerType?: Prisma.CustomerTypeUpdateOneRequiredWithoutCustomersNestedInput
   homeBranch?: Prisma.BranchUpdateOneWithoutCustomersNestedInput
@@ -1647,6 +1685,7 @@ export type CustomerUncheckedUpdateWithoutTicketsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   customerTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   homeBranchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1678,6 +1717,7 @@ export type CustomerCreateWithoutQuotationsInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   category: Prisma.CustomerCategoryCreateNestedOneWithoutCustomersInput
   customerType: Prisma.CustomerTypeCreateNestedOneWithoutCustomersInput
   homeBranch?: Prisma.BranchCreateNestedOneWithoutCustomersInput
@@ -1709,6 +1749,7 @@ export type CustomerUncheckedCreateWithoutQuotationsInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   categoryId: string
   customerTypeId: string
   homeBranchId?: string | null
@@ -1756,6 +1797,7 @@ export type CustomerUpdateWithoutQuotationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.CustomerCategoryUpdateOneRequiredWithoutCustomersNestedInput
   customerType?: Prisma.CustomerTypeUpdateOneRequiredWithoutCustomersNestedInput
   homeBranch?: Prisma.BranchUpdateOneWithoutCustomersNestedInput
@@ -1787,6 +1829,7 @@ export type CustomerUncheckedUpdateWithoutQuotationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   customerTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   homeBranchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1818,6 +1861,7 @@ export type CustomerCreateWithoutInventorySerialsInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   category: Prisma.CustomerCategoryCreateNestedOneWithoutCustomersInput
   customerType: Prisma.CustomerTypeCreateNestedOneWithoutCustomersInput
   homeBranch?: Prisma.BranchCreateNestedOneWithoutCustomersInput
@@ -1849,6 +1893,7 @@ export type CustomerUncheckedCreateWithoutInventorySerialsInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   categoryId: string
   customerTypeId: string
   homeBranchId?: string | null
@@ -1896,6 +1941,7 @@ export type CustomerUpdateWithoutInventorySerialsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.CustomerCategoryUpdateOneRequiredWithoutCustomersNestedInput
   customerType?: Prisma.CustomerTypeUpdateOneRequiredWithoutCustomersNestedInput
   homeBranch?: Prisma.BranchUpdateOneWithoutCustomersNestedInput
@@ -1927,6 +1973,7 @@ export type CustomerUncheckedUpdateWithoutInventorySerialsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   customerTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   homeBranchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1958,6 +2005,7 @@ export type CustomerCreateWithoutCustomerPurchaseOrdersInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   category: Prisma.CustomerCategoryCreateNestedOneWithoutCustomersInput
   customerType: Prisma.CustomerTypeCreateNestedOneWithoutCustomersInput
   homeBranch?: Prisma.BranchCreateNestedOneWithoutCustomersInput
@@ -1989,6 +2037,7 @@ export type CustomerUncheckedCreateWithoutCustomerPurchaseOrdersInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   categoryId: string
   customerTypeId: string
   homeBranchId?: string | null
@@ -2036,6 +2085,7 @@ export type CustomerUpdateWithoutCustomerPurchaseOrdersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.CustomerCategoryUpdateOneRequiredWithoutCustomersNestedInput
   customerType?: Prisma.CustomerTypeUpdateOneRequiredWithoutCustomersNestedInput
   homeBranch?: Prisma.BranchUpdateOneWithoutCustomersNestedInput
@@ -2067,6 +2117,7 @@ export type CustomerUncheckedUpdateWithoutCustomerPurchaseOrdersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   customerTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   homeBranchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2098,6 +2149,7 @@ export type CustomerCreateWithoutDeliveryChallansInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   category: Prisma.CustomerCategoryCreateNestedOneWithoutCustomersInput
   customerType: Prisma.CustomerTypeCreateNestedOneWithoutCustomersInput
   homeBranch?: Prisma.BranchCreateNestedOneWithoutCustomersInput
@@ -2129,6 +2181,7 @@ export type CustomerUncheckedCreateWithoutDeliveryChallansInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   categoryId: string
   customerTypeId: string
   homeBranchId?: string | null
@@ -2176,6 +2229,7 @@ export type CustomerUpdateWithoutDeliveryChallansInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.CustomerCategoryUpdateOneRequiredWithoutCustomersNestedInput
   customerType?: Prisma.CustomerTypeUpdateOneRequiredWithoutCustomersNestedInput
   homeBranch?: Prisma.BranchUpdateOneWithoutCustomersNestedInput
@@ -2207,6 +2261,7 @@ export type CustomerUncheckedUpdateWithoutDeliveryChallansInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   customerTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   homeBranchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2238,6 +2293,7 @@ export type CustomerCreateWithoutConvertedLeadsInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   category: Prisma.CustomerCategoryCreateNestedOneWithoutCustomersInput
   customerType: Prisma.CustomerTypeCreateNestedOneWithoutCustomersInput
   homeBranch?: Prisma.BranchCreateNestedOneWithoutCustomersInput
@@ -2269,6 +2325,7 @@ export type CustomerUncheckedCreateWithoutConvertedLeadsInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   categoryId: string
   customerTypeId: string
   homeBranchId?: string | null
@@ -2316,6 +2373,7 @@ export type CustomerUpdateWithoutConvertedLeadsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.CustomerCategoryUpdateOneRequiredWithoutCustomersNestedInput
   customerType?: Prisma.CustomerTypeUpdateOneRequiredWithoutCustomersNestedInput
   homeBranch?: Prisma.BranchUpdateOneWithoutCustomersNestedInput
@@ -2347,6 +2405,7 @@ export type CustomerUncheckedUpdateWithoutConvertedLeadsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   customerTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   homeBranchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2378,6 +2437,7 @@ export type CustomerCreateManyHomeBranchInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   categoryId: string
   customerTypeId: string
 }
@@ -2401,6 +2461,7 @@ export type CustomerUpdateWithoutHomeBranchInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.CustomerCategoryUpdateOneRequiredWithoutCustomersNestedInput
   customerType?: Prisma.CustomerTypeUpdateOneRequiredWithoutCustomersNestedInput
   productCategories?: Prisma.ProductCategoryUpdateManyWithoutCustomersNestedInput
@@ -2432,6 +2493,7 @@ export type CustomerUncheckedUpdateWithoutHomeBranchInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   customerTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   productCategories?: Prisma.ProductCategoryUncheckedUpdateManyWithoutCustomersNestedInput
@@ -2463,6 +2525,7 @@ export type CustomerUncheckedUpdateManyWithoutHomeBranchInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   customerTypeId?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -2486,6 +2549,7 @@ export type CustomerCreateManyCustomerTypeInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   categoryId: string
   homeBranchId?: string | null
 }
@@ -2509,6 +2573,7 @@ export type CustomerUpdateWithoutCustomerTypeInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.CustomerCategoryUpdateOneRequiredWithoutCustomersNestedInput
   homeBranch?: Prisma.BranchUpdateOneWithoutCustomersNestedInput
   productCategories?: Prisma.ProductCategoryUpdateManyWithoutCustomersNestedInput
@@ -2540,6 +2605,7 @@ export type CustomerUncheckedUpdateWithoutCustomerTypeInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   homeBranchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productCategories?: Prisma.ProductCategoryUncheckedUpdateManyWithoutCustomersNestedInput
@@ -2571,6 +2637,7 @@ export type CustomerUncheckedUpdateManyWithoutCustomerTypeInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   homeBranchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -2594,6 +2661,7 @@ export type CustomerCreateManyCategoryInput = {
   updatedAt?: Date | string
   portalAccessToken?: string
   portalEnabled?: boolean
+  publicSlug?: string | null
   customerTypeId: string
   homeBranchId?: string | null
 }
@@ -2617,6 +2685,7 @@ export type CustomerUpdateWithoutCategoryInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerType?: Prisma.CustomerTypeUpdateOneRequiredWithoutCustomersNestedInput
   homeBranch?: Prisma.BranchUpdateOneWithoutCustomersNestedInput
   productCategories?: Prisma.ProductCategoryUpdateManyWithoutCustomersNestedInput
@@ -2648,6 +2717,7 @@ export type CustomerUncheckedUpdateWithoutCategoryInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   homeBranchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productCategories?: Prisma.ProductCategoryUncheckedUpdateManyWithoutCustomersNestedInput
@@ -2679,6 +2749,7 @@ export type CustomerUncheckedUpdateManyWithoutCategoryInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   homeBranchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -2702,6 +2773,7 @@ export type CustomerUpdateWithoutProductCategoriesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.CustomerCategoryUpdateOneRequiredWithoutCustomersNestedInput
   customerType?: Prisma.CustomerTypeUpdateOneRequiredWithoutCustomersNestedInput
   homeBranch?: Prisma.BranchUpdateOneWithoutCustomersNestedInput
@@ -2733,6 +2805,7 @@ export type CustomerUncheckedUpdateWithoutProductCategoriesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   customerTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   homeBranchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2764,6 +2837,7 @@ export type CustomerUncheckedUpdateManyWithoutProductCategoriesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portalAccessToken?: Prisma.StringFieldUpdateOperationsInput | string
   portalEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   customerTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   homeBranchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2882,6 +2956,7 @@ export type CustomerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   updatedAt?: boolean
   portalAccessToken?: boolean
   portalEnabled?: boolean
+  publicSlug?: boolean
   categoryId?: boolean
   customerTypeId?: boolean
   homeBranchId?: boolean
@@ -2918,6 +2993,7 @@ export type CustomerSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   updatedAt?: boolean
   portalAccessToken?: boolean
   portalEnabled?: boolean
+  publicSlug?: boolean
   categoryId?: boolean
   customerTypeId?: boolean
   homeBranchId?: boolean
@@ -2945,6 +3021,7 @@ export type CustomerSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   updatedAt?: boolean
   portalAccessToken?: boolean
   portalEnabled?: boolean
+  publicSlug?: boolean
   categoryId?: boolean
   customerTypeId?: boolean
   homeBranchId?: boolean
@@ -2972,12 +3049,13 @@ export type CustomerSelectScalar = {
   updatedAt?: boolean
   portalAccessToken?: boolean
   portalEnabled?: boolean
+  publicSlug?: boolean
   categoryId?: boolean
   customerTypeId?: boolean
   homeBranchId?: boolean
 }
 
-export type CustomerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerId" | "companyName" | "pocName" | "pocPhone" | "secondaryPocPhone" | "pocEmail" | "secondaryPocEmail" | "city" | "address" | "gmapLink" | "gstNumber" | "gstImageUrl" | "isActive" | "createdAt" | "updatedAt" | "portalAccessToken" | "portalEnabled" | "categoryId" | "customerTypeId" | "homeBranchId", ExtArgs["result"]["customer"]>
+export type CustomerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerId" | "companyName" | "pocName" | "pocPhone" | "secondaryPocPhone" | "pocEmail" | "secondaryPocEmail" | "city" | "address" | "gmapLink" | "gstNumber" | "gstImageUrl" | "isActive" | "createdAt" | "updatedAt" | "portalAccessToken" | "portalEnabled" | "publicSlug" | "categoryId" | "customerTypeId" | "homeBranchId", ExtArgs["result"]["customer"]>
 export type CustomerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   category?: boolean | Prisma.CustomerCategoryDefaultArgs<ExtArgs>
   customerType?: boolean | Prisma.CustomerTypeDefaultArgs<ExtArgs>
@@ -3037,6 +3115,7 @@ export type $CustomerPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     updatedAt: Date
     portalAccessToken: string
     portalEnabled: boolean
+    publicSlug: string | null
     categoryId: string
     customerTypeId: string
     homeBranchId: string | null
@@ -3492,6 +3571,7 @@ export interface CustomerFieldRefs {
   readonly updatedAt: Prisma.FieldRef<"Customer", 'DateTime'>
   readonly portalAccessToken: Prisma.FieldRef<"Customer", 'String'>
   readonly portalEnabled: Prisma.FieldRef<"Customer", 'Boolean'>
+  readonly publicSlug: Prisma.FieldRef<"Customer", 'String'>
   readonly categoryId: Prisma.FieldRef<"Customer", 'String'>
   readonly customerTypeId: Prisma.FieldRef<"Customer", 'String'>
   readonly homeBranchId: Prisma.FieldRef<"Customer", 'String'>

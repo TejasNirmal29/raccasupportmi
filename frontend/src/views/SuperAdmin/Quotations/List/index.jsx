@@ -604,7 +604,8 @@ export default function QuotationList() {
         <Input
           allowClear
           prefix={<SearchOutlined />}
-          placeholder="Search by customer, quote no, or product"
+          placeholder="Search subject, customer, quote no, or product"
+          aria-label="Search quotations by subject, customer, quote number, or product"
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);

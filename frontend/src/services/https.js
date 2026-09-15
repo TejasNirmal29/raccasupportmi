@@ -69,7 +69,13 @@ let https = axios.create({
 
 function isPublicUnauthRequest(config) {
   const url = `${config?.url || ""}`;
-  return url.includes("/hr-forms/public") || url.includes("/leads/public");
+  return (
+    url.includes("/hr-forms/public") ||
+    url.includes("/leads/public") ||
+    url.includes("/customers/public") ||
+    url.includes("/productCategories/public-options") ||
+    url.includes("/branches/public-options")
+  );
 }
 
 // request header

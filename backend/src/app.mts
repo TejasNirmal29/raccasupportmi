@@ -25,17 +25,18 @@ import {
 } from "@/utils/attendance.scheduler.mts";
 import { getDbStatus, shutdownDb } from "@/lib/prisma.mts";
 import { cleanupUploadOnError } from "@/middlewares/upload.mts";
-import { log } from "console";
 
 function redactRequestUrl(url?: string) {
   if (!url) return url;
-  return String(url).replace(/([?&]token=)[^&]+/gi, "$1[Redacted]");
+  return String(url)
+    .replace(/([?&]token=)[^&]+/gi, "$1[Redacted]")
+    .replace(/(\/customers\/public\/)[^/]+(\/status)/i, "$1[Redacted]$2")
+    .replace(/(\/tickets\/public\/)[^/]+(\/tickets)/i, "$1[Redacted]$2");
 }
 
 const env = process.env.NODE_ENV ?? "development";
 const isRuntimeSecureEnv = env !== "development";
 const usePrettyLogging = env === "development";
-log(` process.env.NODE_ENV: ${env}`);
 
 if (isRuntimeSecureEnv && !process.env.CORS_ORIGIN) {
   throw new Error(
@@ -46,9 +47,6 @@ if (isRuntimeSecureEnv && !process.env.CORS_ORIGIN) {
 
 const app = express();
 const { PORT } = Appconfig;
-console.log(
-  `[server] Starting with CORS_ORIGIN: ${process.env.CORS_ORIGIN ?? "*"}`,
-);
 
 app.set("trust proxy", 1);
 app.use(helmet());
@@ -130,7 +128,6 @@ app.get(
 
 Object.entries(routes).forEach(([name, router]) => {
   app.use(`${Appconfig.PREFIX.V1}/${name}`, router);
-  log(`[server] Route registered: ${Appconfig.PREFIX.V1}/${name}`);
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -4,7 +4,6 @@
  */
 import { Request, Response, NextFunction } from "express";
 import { AppModule } from "@prisma/client.ts";
-import { prisma } from "@/lib/prisma.mts";
 import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 import {
@@ -62,52 +61,6 @@ function fromModuleGrant(
   };
 }
 
-async function loadLegacyFlags(
-  actor: Pick<JWTPayload, "id" | "role">,
-): Promise<QuotationUserPerms | null> {
-  if (actor.role === "SUPER_ADMIN") {
-    const user = await prisma.user.findFirst({
-      where: { id: actor.id, isActive: true },
-      select: {
-        isSystemAdmin: true,
-        quotationCanCreate: true,
-        quotationCanEdit: true,
-        quotationCanApprove: true,
-        quotationCanExport: true,
-        quotationCanDelete: true,
-        quotationViewOnly: true,
-      },
-    });
-    if (!user) return null;
-    return { ...user, isTechnician: false, fromModuleGrants: false };
-  }
-
-  if (actor.role === "TECHNICIAN") {
-    const tech = await prisma.technician.findFirst({
-      where: { id: actor.id, isActive: true },
-      select: {
-        quotationCanCreate: true,
-        quotationCanEdit: true,
-        quotationCanExport: true,
-      },
-    });
-    if (!tech) return null;
-    return {
-      isSystemAdmin: false,
-      isTechnician: true,
-      quotationCanCreate: tech.quotationCanCreate,
-      quotationCanEdit: tech.quotationCanEdit,
-      quotationCanApprove: false,
-      quotationCanExport: tech.quotationCanExport,
-      quotationCanDelete: false,
-      quotationViewOnly: false,
-      fromModuleGrants: false,
-    };
-  }
-
-  return null;
-}
-
 export async function loadQuotationPermsForActor(
   actor: Pick<JWTPayload, "id" | "role"> & { isSystemAdmin?: boolean },
 ): Promise<QuotationUserPerms | null> {
@@ -121,8 +74,9 @@ export async function loadQuotationPermsForActor(
   );
   if (fromGrants) return fromGrants;
 
-  // Temporary fallback: legacy boolean flags when module grants are empty
-  return loadLegacyFlags(actor);
+  // Legacy quotation flags are not an authorization fallback. A non-system
+  // actor must have an active role grant, just like every other module.
+  return null;
 }
 
 /** @deprecated Prefer loadQuotationPermsForActor */
@@ -141,6 +95,10 @@ export function hasQuotationPermission(
   permission: QuotationPermission,
 ): boolean {
   if (perms.isSystemAdmin) return true;
+
+  // Quotation approval is an administrative workflow action. Technician
+  // module grants may allow view/create/edit/export, never approval.
+  if (perms.isTechnician && permission === "approve") return false;
 
   if (perms.fromModuleGrants) {
     switch (permission) {

@@ -210,6 +210,22 @@ export const quotationApi = baseApi.injectEndpoints({
         responseType: "blob",
       }),
     }),
+
+    exportQuotationExcel: builder.query({
+      query: (id) => ({
+        url: `/quotations/${id}/export/excel`,
+        method: "GET",
+        responseType: "blob",
+      }),
+    }),
+
+    exportQuotationProductsExcel: builder.query({
+      query: (id) => ({
+        url: `/quotations/${id}/export/excel/products`,
+        method: "GET",
+        responseType: "blob",
+      }),
+    }),
   }),
 });
 
@@ -237,4 +253,6 @@ export const {
   useGetQuotationHistoryQuery,
   useGetQuotationAttachmentsQuery,
   useLazyExportQuotationPdfQuery,
+  useLazyExportQuotationExcelQuery,
+  useLazyExportQuotationProductsExcelQuery,
 } = quotationApi;

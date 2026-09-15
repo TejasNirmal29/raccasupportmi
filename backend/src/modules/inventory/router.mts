@@ -85,14 +85,12 @@ router.get(
 
 router.get(
   "/products/template",
-  requireRole("SUPER_ADMIN"),
   requireModulePermission(AppModule.INVENTORY, "create"),
   asyncHandler(controller.downloadProductTemplate),
 );
 
 router.post(
   "/products/upload",
-  requireRole("SUPER_ADMIN"),
   requireModulePermission(AppModule.INVENTORY, "create"),
   spreadsheetUploadMiddleware(),
   asyncHandler(controller.uploadProductsSheet),
@@ -107,7 +105,6 @@ router.get(
 
 router.post(
   "/",
-  requireRole("SUPER_ADMIN"),
   requireModulePermission(AppModule.INVENTORY, "create"),
   validate(CreateInventoryItemDto),
   asyncHandler(controller.create),
@@ -178,7 +175,6 @@ router.get(
 
 router.patch(
   "/:id",
-  requireRole("SUPER_ADMIN"),
   requireModulePermission(AppModule.INVENTORY, "edit"),
   validate(IdParamDto, "params"),
   validate(UpdateInventoryItemDto),

@@ -4,6 +4,10 @@ import { $Enums } from "@prisma/client.ts";
 
 const { TicketStatus, TicketPriority } = $Enums;
 const cuidField = (label: string) => z.string().cuid(`Invalid ${label} format`);
+// Public catalog records can include valid legacy primary-key formats. Their
+// existence and active state are verified by the ticket service before use.
+const publicCatalogIdField = (label: string) =>
+  z.string().trim().min(1, `Invalid ${label} format`).max(191, `Invalid ${label} format`);
 
 // ─── Create ───────────────────────────────────────────────────────────────────
 export const CreateTicketDto = z.object({
@@ -35,6 +39,19 @@ export const CreateTicketDto = z.object({
 
 export type CreateTicketDtoType = z.infer<typeof CreateTicketDto>;
 
+export const PublicCreateTicketDto = z.object({
+  branchId: publicCatalogIdField("branchId"),
+  productCategoryId: publicCatalogIdField("productCategoryId"),
+  issueBrief: z.string({ error: "Issue brief is required" }).min(5).max(100).trim(),
+  serviceLocation: z.string().max(200).trim().optional(),
+  description: z.string().min(15).max(500).trim(),
+  secondaryPhone: z
+    .string()
+    .regex(/^[6-9]\d{9}$/, "Must be a valid 10-digit Indian mobile number")
+    .optional(),
+});
+export type PublicCreateTicketDtoType = z.infer<typeof PublicCreateTicketDto>;
+
 // ─── Update (SUPER_ADMIN) ─────────────────────────────────────────────────────
 export const UpdateTicketDto = z
   .object({
@@ -49,6 +66,7 @@ export const UpdateTicketDto = z
       .nullable()
       .optional(),
     otherProduct: z.string().min(2).max(100).trim().nullable().optional(),
+    branchId: z.string().min(1, "Invalid branchId").optional(),
   })
   .superRefine((d, ctx) => {
     const hasField = Object.values(d).some((v) => v !== undefined);

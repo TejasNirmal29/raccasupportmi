@@ -20,6 +20,22 @@ const technicianInventoryRoutes = [
     moduleAction: "view",
   },
   {
+    path: "/technician/products/new",
+    component: lazy(() => import("@views/SuperAdmin/Inventory/CreateEdit")),
+    protected: true,
+    role: Constants.Role.TECHNICIAN,
+    module: "INVENTORY",
+    moduleAction: "create",
+  },
+  {
+    path: "/technician/products/:id/edit",
+    component: lazy(() => import("@views/SuperAdmin/Inventory/CreateEdit")),
+    protected: true,
+    role: Constants.Role.TECHNICIAN,
+    module: "INVENTORY",
+    moduleAction: "edit",
+  },
+  {
     path: "/technician/inventory",
     component: lazy(() => import("@views/SuperAdmin/Inventory/List")),
     protected: true,

@@ -115,40 +115,6 @@ async function assertUploadAccess(
   throw new AppError("Forbidden", 403);
 }
 
-function _findFileByNameRecursive(
-  rootDir: string,
-  fileName: string,
-): string | null {
-  if (!fs.existsSync(rootDir)) return null;
-
-  const stack: string[] = [rootDir];
-  while (stack.length > 0) {
-    const current = stack.pop();
-    if (!current) continue;
-
-    let entries: fs.Dirent[] = [];
-    try {
-      entries = fs.readdirSync(current, { withFileTypes: true });
-    } catch {
-      continue;
-    }
-
-    for (const entry of entries) {
-      const fullPath = path.join(current, entry.name);
-      if (entry.isDirectory()) {
-        stack.push(fullPath);
-        continue;
-      }
-
-      if (entry.isFile() && entry.name === fileName) {
-        return fullPath;
-      }
-    }
-  }
-
-  return null;
-}
-
 router.get("/:type/:filename", authMiddleware, async (req, res, next) => {
   try {
     const type = req.params.type as string;
@@ -178,12 +144,8 @@ router.get("/:type/:filename", authMiddleware, async (req, res, next) => {
       throw new AppError("Invalid file path", 400);
     }
 
-    if (!fs.existsSync(filePath)) {
-      const resolved = _findFileByNameRecursive(rootDir, fileName);
-      if (!resolved) {
-        throw new AppError("File not found", 404);
-      }
-      filePath = resolved;
+    if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+      throw new AppError("File not found", 404);
     }
 
     if (!filePath.startsWith(BASE_DIR + path.sep)) {

@@ -68,7 +68,7 @@ export default function InventoryDetail() {
   const catalogBase = productsCatalogPath(pathname);
   const notify = useNotifier();
   const [modal, contextHolder] = Modal.useModal();
-  const { can, isSystemAdmin, isSuperAdmin, isTechnician } = useModulePermission();
+  const { can, isSystemAdmin, isTechnician } = useModulePermission();
   const {
     branchQueryParam,
     createBranchId,
@@ -148,7 +148,8 @@ export default function InventoryDetail() {
     tracksInventory &&
     Boolean(createBranchId || branches.length) &&
     can(MODULE.INVENTORY, "edit");
-  const canEditItem = can(MODULE.INVENTORY, "edit") && isSuperAdmin && !isTechnician;
+  const canEditItem = can(MODULE.INVENTORY, "edit");
+  const canConfigureInventory = canEditItem && !isTechnician;
   const canDeleteItem = isSystemAdmin && !isTechnician;
 
   const addToInventory = async ({ requireSerialNumbers, reorderLevel }) => {
@@ -320,7 +321,7 @@ export default function InventoryDetail() {
         backPath={base}
         extra={
           <PageActionBar>
-            {catalogMode && canEditItem && item.trackInventory === false ? (
+            {catalogMode && canConfigureInventory && item.trackInventory === false ? (
               <Button
                 type="primary"
                 icon={<InboxOutlined />}
@@ -367,7 +368,7 @@ export default function InventoryDetail() {
                 Edit product
               </Button>
             ) : null}
-            {canEditItem && !catalogMode && tracksInventory ? (
+            {canConfigureInventory && !catalogMode && tracksInventory ? (
               <Button
                 icon={<SettingOutlined />}
                 onClick={() => navigate(`${stockBase}/${id}/edit`)}

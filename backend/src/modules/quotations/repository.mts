@@ -5,6 +5,7 @@ import type {
   QuotationFilters,
   PaginatedQuotations,
 } from "./interface.mts";
+import { buildQuotationSearchFilter } from "./quotation-search.mts";
 
 function dec(v: Prisma.Decimal | number | null | undefined): number {
   if (v == null) return 0;
@@ -126,41 +127,8 @@ class QuotationRepository {
         : {}),
     };
 
-    if (f.search?.trim()) {
-      const q = f.search.trim();
-      where.OR = [
-        { quoteNo: { contains: q, mode: "insensitive" } },
-        { referenceNo: { contains: q, mode: "insensitive" } },
-        {
-          customer: {
-            OR: [
-              { companyName: { contains: q, mode: "insensitive" } },
-              { customerId: { contains: q, mode: "insensitive" } },
-              { pocName: { contains: q, mode: "insensitive" } },
-            ],
-          },
-        },
-        {
-          lineItems: {
-            some: {
-              OR: [
-                { description: { contains: q, mode: "insensitive" } },
-                { sku: { contains: q, mode: "insensitive" } },
-                { hsnSac: { contains: q, mode: "insensitive" } },
-                {
-                  product: {
-                    OR: [
-                      { name: { contains: q, mode: "insensitive" } },
-                      { sku: { contains: q, mode: "insensitive" } },
-                    ],
-                  },
-                },
-              ],
-            },
-          },
-        },
-      ];
-    }
+    const searchFilter = buildQuotationSearchFilter(f.search);
+    if (searchFilter) where.OR = searchFilter;
 
     const [rows, total] = await Promise.all([
       prisma.quotation.findMany({

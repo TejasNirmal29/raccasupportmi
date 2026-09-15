@@ -167,7 +167,7 @@ export async function exportToExcel(warranties: IWarranty[]): Promise<Buffer> {
 
   ws.autoFilter = {
     from: { row: 2, column: 1 },
-    to: { row: 2, column: XL_COLS.length },
+    to: { row: 2 + rows.length, column: XL_COLS.length },
   };
 
   // Summary sheet

@@ -11,6 +11,7 @@ import type {
   CustomerOption,
   ICustomerSearchResult,
   CustomerFilters,
+  PublicCustomerStatus,
 } from "./interface.mts";
 import type {
   CreateCustomerInputType,
@@ -21,7 +22,13 @@ import type { JWTPayload } from "@/lib/jwt.mts";
 import { AuditAction, ActorType } from "@prisma/client.ts";
 import {
   resolveCreateBranchId,
+  assertUserCanAccessBranch,
+  canViewAllBranches,
 } from "@/lib/branch-scope.mts";
+import {
+  generatePublicSlug,
+  buildPublicStatusPayload,
+} from "./public-slug.mts";
 
 /** Only accept GST image paths written under the customers upload tree. */
 function sanitizeGstImageUrl(
@@ -92,6 +99,26 @@ class CustomerService {
     return `CUS-${String(counter.lastValue).padStart(4, "0")}`;
   }
 
+  private isSlugConflict(err: unknown): boolean {
+    if (!err || typeof err !== "object") return false;
+    const e = err as { code?: string; meta?: { target?: string[] } };
+    return (
+      e.code === "P2002" &&
+      (e.meta?.target?.includes("publicSlug") ?? false)
+    );
+  }
+
+  private async assertCanManagePublicSlug(
+    customer: ICustomer,
+    actor: JWTPayload,
+  ): Promise<void> {
+    if (await canViewAllBranches(actor)) return;
+    if (!customer.homeBranchId) {
+      throw new AppError("You do not have access to this customer", 403);
+    }
+    await assertUserCanAccessBranch(actor, customer.homeBranchId);
+  }
+
   // ─── List ─────────────────────────────────────────────────────────────────
   async getAllCustomers(
     query: CustomerListQueryDtoType,
@@ -136,25 +163,38 @@ class CustomerService {
 
     const homeBranchId = await resolveCreateBranchId(actor, null);
 
-    const customer = await customerRepository.create({
-      customerId,
-      companyName: dto.companyName,
-      pocName: dto.pocName,
-      pocPhone: dto.pocPhone ?? null,
-      secondaryPocPhone: dto.secondaryPocPhone ?? null,
-      pocEmail: dto.pocEmail,
-      secondaryPocEmail: dto.secondaryPocEmail ?? null,
-      city: dto.city,
-      address: dto.address,
-      gmapLink: dto.gmapLink,
-      gstNumber: dto.gstNumber,
-      gstImageUrl: sanitizeGstImageUrl(dto.gstImageUrl),
-      categoryId: dto.categoryId,
-      customerTypeId: dto.customerTypeId,
-      productCategoryIds,
-      homeBranchId,
-      isActive: dto.isActive ?? true,
-    });
+    // Generate a unique public slug (retry up to 4 times on astronomically
+    // unlikely collision; a 72-bit random token makes collision near-impossible).
+    let customer: ICustomer | undefined;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      try {
+        customer = await customerRepository.create({
+          customerId,
+          companyName: dto.companyName,
+          pocName: dto.pocName,
+          pocPhone: dto.pocPhone ?? null,
+          secondaryPocPhone: dto.secondaryPocPhone ?? null,
+          pocEmail: dto.pocEmail,
+          secondaryPocEmail: dto.secondaryPocEmail ?? null,
+          city: dto.city,
+          address: dto.address,
+          gmapLink: dto.gmapLink,
+          gstNumber: dto.gstNumber,
+          gstImageUrl: sanitizeGstImageUrl(dto.gstImageUrl),
+          categoryId: dto.categoryId,
+          customerTypeId: dto.customerTypeId,
+          productCategoryIds,
+          homeBranchId,
+          isActive: dto.isActive ?? true,
+        });
+        break;
+      } catch (err) {
+        if (!this.isSlugConflict(err)) throw err;
+      }
+    }
+    if (!customer) {
+      throw new AppError("Could not allocate a unique public link ID. Try again.", 500);
+    }
 
     void AuditService.log({
       action: AuditAction.CUSTOMER_CREATED,
@@ -324,6 +364,70 @@ class CustomerService {
         ...(gstNumber !== undefined && { gstNumber }),
       })
       .then((result) => result.data);
+  }
+
+  // ─── Public status link ─────────────────────────────────────────────────────
+
+  async getPublicSlug(
+    id: string,
+    actor: JWTPayload,
+  ): Promise<{ publicSlug: string | null }> {
+    const customer = await this.ensureExists(id);
+    await this.assertCanManagePublicSlug(customer, actor);
+    const raw = await prisma.customer.findUnique({
+      where: { id },
+      select: { publicSlug: true },
+    });
+    return { publicSlug: raw?.publicSlug ?? null };
+  }
+
+  async regeneratePublicSlug(
+    id: string,
+    actor: JWTPayload,
+    ip?: string,
+  ): Promise<{ publicSlug: string }> {
+    const existing = await this.ensureExists(id);
+    await this.assertCanManagePublicSlug(existing, actor);
+    let next = generatePublicSlug();
+    let assigned = false;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      try {
+        await customerRepository.rotatePublicSlug(id, next);
+        assigned = true;
+        break;
+      } catch (err) {
+        if (!this.isSlugConflict(err)) throw err;
+        next = generatePublicSlug();
+      }
+    }
+    if (!assigned) {
+      throw new AppError("Could not generate a unique public link. Try again.", 500);
+    }
+
+    void AuditService.log({
+      action: AuditAction.CUSTOMER_UPDATED,
+      entityType: "Customer",
+      entityId: id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
+      performedByUserId: actor.id,
+      detail: { companyName: existing.companyName, regeneratedPublicSlug: true },
+      ipAddress: ip,
+    }).catch((err) => console.error("[audit] CUSTOMER_UPDATED (publicSlug) failed:", err));
+
+    return { publicSlug: next };
+  }
+
+  async getPublicStatus(slug: string): Promise<PublicCustomerStatus> {
+    const [row, productCategories] = await Promise.all([
+      customerRepository.findByPublicSlug(slug),
+      prisma.productCategory.findMany({
+        select: { id: true, name: true },
+        orderBy: { sortOrder: "asc" },
+      }),
+    ]);
+    if (!row || !row.portalEnabled) throw new AppError("Not found", 404);
+    return buildPublicStatusPayload({ ...row, productCategories });
   }
 }
 

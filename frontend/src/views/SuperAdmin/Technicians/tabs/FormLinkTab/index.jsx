@@ -92,7 +92,7 @@ async function downloadWithAuth(url, fileName, authToken) {
 export default function FormLinkTab({ kind }) {
   const notify = useNotifier();
   const authToken = useSelector((s) => s.auth?.token);
-  const { can, isSystemAdmin } = useModulePermission();
+  const { can } = useModulePermission();
   const canEdit = can(MODULE.TECHNICIANS, "edit");
   const canCreate = can(MODULE.TECHNICIANS, "create");
   const isOnboarding = kind === "ONBOARDING";
@@ -110,7 +110,6 @@ export default function FormLinkTab({ kind }) {
   const [returnForm] = Form.useForm();
   const qrCanvasRef = useRef(null);
   const branchIds = Form.useWatch("branchIds", approveForm) ?? [];
-  const viewAll = Form.useWatch("canViewAllBranches", approveForm);
 
   const { data: linksRes, isFetching: linksLoading } = useGetHrFormLinksQuery();
   const links = linksRes?.data ?? [];
@@ -240,11 +239,8 @@ export default function FormLinkTab({ kind }) {
       const result = await approveOnboarding({
         id: approveRow.id,
         orgRoleId: values.orgRoleId,
-        branchIds: values.canViewAllBranches ? undefined : values.branchIds,
-        primaryBranchId: values.canViewAllBranches
-          ? undefined
-          : values.primaryBranchId,
-        canViewAllBranches: Boolean(values.canViewAllBranches) && isSystemAdmin,
+        branchIds: values.branchIds,
+        primaryBranchId: values.primaryBranchId,
       }).unwrap();
       setApproveRow(null);
       approveForm.resetFields();
@@ -666,40 +662,24 @@ export default function FormLinkTab({ kind }) {
             />
           </Form.Item>
           <Form.Item
-            name="canViewAllBranches"
-            label="Company-wide branch access"
-            valuePropName="checked"
-          >
-            <Switch disabled={!isSystemAdmin} />
-          </Form.Item>
-          <Form.Item
             name="branchIds"
             label="Assigned branches"
-            rules={
-              viewAll
-                ? []
-                : [{ required: true, message: "Select at least one branch" }]
-            }
+            rules={[{ required: true, message: "Select at least one branch" }]}
           >
             <Select
               mode="multiple"
               options={branchOptions}
-              disabled={viewAll}
               placeholder="Select branches"
             />
           </Form.Item>
           <Form.Item
             name="primaryBranchId"
             label="Primary branch"
-            rules={
-              viewAll
-                ? []
-                : [{ required: true, message: "Select a primary branch" }]
-            }
+            rules={[{ required: true, message: "Select a primary branch" }]}
           >
             <Select
               options={branchOptions.filter((o) => branchIds.includes(o.value))}
-              disabled={viewAll || !branchIds.length}
+              disabled={!branchIds.length}
               placeholder="Select primary branch"
             />
           </Form.Item>

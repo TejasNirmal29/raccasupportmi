@@ -20,9 +20,22 @@ import {
   CustomerListQueryDto,
   IdParamDto,
   CustomerSearchQueryDto,
+  PublicSlugParamDto,
 } from "./dto.mts";
+import { formRateLimiter } from "@/middlewares/rate-limit.middleware.mts";
 
 const router = Router();
+
+// ── Public status link (no auth — protected by the unguessable slug + rate limit)
+// Must be declared BEFORE `router.use(authMiddleware)` so it stays unauthenticated.
+router.get(
+  "/public/:slug/status",
+  formRateLimiter,
+  validate(PublicSlugParamDto, "params"),
+  asyncHandler(customerController.getPublicStatus),
+);
+
+
 router.use(authMiddleware);
 
 router.get(
@@ -127,6 +140,23 @@ router.delete(
   requireSystemAdmin,
   validate(IdParamDto, "params"),
   asyncHandler(customerController.deleteCustomer),
+);
+
+// ── Public status link (admin) ──────────────────────────────────────────────
+router.get(
+  "/:id/public-slug",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.CUSTOMERS, "view"),
+  validate(IdParamDto, "params"),
+  asyncHandler(customerController.getPublicSlug),
+);
+
+router.post(
+  "/:id/public-slug/regenerate",
+  requireRole("SUPER_ADMIN", "TECHNICIAN"),
+  requireModulePermission(AppModule.CUSTOMERS, "edit"),
+  validate(IdParamDto, "params"),
+  asyncHandler(customerController.regeneratePublicSlug),
 );
 
 export default router;

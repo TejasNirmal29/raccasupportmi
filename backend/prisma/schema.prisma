@@ -902,6 +902,11 @@ model Customer {
   portalAccessToken String  @unique @default(cuid()) // token-based portal auth; regenerate to revoke
   portalEnabled     Boolean @default(true) // master switch for portal access
 
+  // Public, shareable status-link token. Random + unguessable; anyone with it
+  // can view this customer's tickets + warranties (no contact/POC data).
+  // Regenerate to revoke a previously shared link. Null until backfilled/created.
+  publicSlug String? @unique
+
   category   CustomerCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   categoryId String
 
@@ -1093,8 +1098,8 @@ model Ticket {
   closedByActorId   String?
   closedByActorType ActorType?
 
-  branchId String
-  branch   Branch @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  branchId String?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: Restrict)
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -1506,6 +1511,9 @@ model Quotation {
   showSkuHsn      Boolean @default(false)
   showUom         Boolean @default(true)
   showDiscount    Boolean @default(false)
+  /// Pricing presentation snapshot. TOTAL stores the original ex-GST combined amount.
+  pricingMode            String  @default("PER_LINE")
+  combinedProductTotal   Decimal? @db.Decimal(12, 2)
   /// Company GST state code (e.g. "27") frozen with gstEnabled
   companyGstState String?
 

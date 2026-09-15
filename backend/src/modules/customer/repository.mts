@@ -6,6 +6,7 @@ import {
   isDigitQuery,
   isGstLikeQuery,
 } from "@/lib/search-shape.mts";
+import { generatePublicSlug } from "./public-slug.mts";
 import type {
   ICustomerRepository,
   ICustomer,
@@ -15,6 +16,7 @@ import type {
   CustomerFilters,
   PaginatedCustomers,
   ICustomerSearchResult,
+  PublicCustomerStatusRow,
 } from "./interface.mts";
 
 // ─── Shared select ────────────────────────────────────────────────────────────
@@ -34,6 +36,7 @@ const customerSelect = {
   gstImageUrl: true,
   isActive: true,
   portalEnabled: true,
+  publicSlug: true,
   categoryId: true,
   customerTypeId: true,
   homeBranchId: true,
@@ -243,6 +246,7 @@ class CustomerRepository implements ICustomerRepository {
         gmapLink: data.gmapLink,
         gstNumber: data.gstNumber,
         gstImageUrl: data.gstImageUrl,
+        publicSlug: data.publicSlug ?? generatePublicSlug(),
 
         isActive: data.isActive ?? true,
         category: { connect: { id: data.categoryId } },
@@ -307,6 +311,60 @@ class CustomerRepository implements ICustomerRepository {
 
   async hardDelete(id: string): Promise<void> {
     await prisma.customer.delete({ where: { id } });
+  }
+
+  // ─── Public status link ────────────────────────────────────────────────────
+  async findByPublicSlug(slug: string): Promise<PublicCustomerStatusRow | null> {
+    const raw = await prisma.customer.findFirst({
+      where: { publicSlug: slug, isActive: true },
+      select: {
+        id: true,
+        companyName: true,
+        portalEnabled: true,
+        _count: {
+          select: {
+            tickets: { where: { status: { not: "DONE" } } },
+          },
+        },
+        tickets: {
+          where: { status: { not: "DONE" } },
+          select: {
+            ticketNo: true,
+            status: true,
+            productCategory: { select: { name: true } },
+            createdAt: true,
+            closedAt: true,
+          },
+          orderBy: { createdAt: "desc" },
+          take: 50,
+        },
+      },
+    });
+
+    if (!raw) return null;
+
+    return {
+      id: raw.id,
+      companyName: raw.companyName,
+      portalEnabled: raw.portalEnabled,
+      ticketsCount: raw._count.tickets,
+      productCategories: [],
+      tickets: raw.tickets.map((t) => ({
+        ticketNo: t.ticketNo,
+        status: t.status,
+        productCategoryName: t.productCategory?.name ?? null,
+        createdAt: t.createdAt,
+        closedAt: t.closedAt,
+      })),
+    };
+  }
+
+  async rotatePublicSlug(id: string, slug: string): Promise<void> {
+    await prisma.customer.update({
+      where: { id },
+      data: { publicSlug: slug },
+      select: { id: true },
+    });
   }
 }
 

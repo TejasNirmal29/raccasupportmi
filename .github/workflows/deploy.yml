@@ -355,6 +355,22 @@ jobs:
             set -euo pipefail
             cd /opt/racca
 
+            # This workflow may operate only on the Racca Compose project and its
+            # explicitly named services. Never use a host-wide Docker command here.
+            compose() {
+              docker compose \
+                --project-name racca \
+                --project-directory /opt/racca \
+                -f /opt/racca/docker-compose.yml \
+                --env-file /opt/racca/.env.production "$@"
+            }
+            EXPECTED_SERVICES="racca_backend racca_backup racca_database racca_frontend racca_migrate racca_storage racca_uploads_init"
+            ACTUAL_SERVICES="$(compose --profile migrate config --services | sort | tr '\n' ' ' | sed 's/[[:space:]]*$//')"
+            if [ "${ACTUAL_SERVICES}" != "${EXPECTED_SERVICES}" ]; then
+              echo "❌ Refusing deployment: unexpected Compose service set: ${ACTUAL_SERVICES}"
+              exit 1
+            fi
+
             chmod 600 .env.production 2>/dev/null || true
 
             REGISTRY="ghcr.io"
@@ -370,41 +386,15 @@ jobs:
 
             # ── Pull new images ───────────────────────────────────────────
             echo "⬇️  Pulling images for version ${VERSION} ..."
-            docker compose --env-file .env.production pull
+            compose pull racca_backend racca_frontend racca_storage racca_backup
 
             test -f docker-compose.yml || { echo "❌ Missing docker-compose.yml"; exit 1; }
             test -f storage/nginx.conf || { echo "❌ Missing storage/nginx.conf"; exit 1; }
 
-            # ── Tear down old stack ──────────────────────────────────────
-            # Note: we do this before starting the new stack to free up ports and
-            echo "🛑 Tearing down old stack ..."
-             docker compose -f docker-compose.yml --env-file .env.production down || true
-
-            # ── Port sanity check ─────────────────────────────────────────
-            check_port_free() {
-              local port="$1"
-              if command -v ss >/dev/null 2>&1; then
-                PORT_IN_USE=$(ss -ltn 2>/dev/null | awk '{print $4}' | grep -c ":${port}$" || true)
-              elif command -v netstat >/dev/null 2>&1; then
-                PORT_IN_USE=$(netstat -ltn 2>/dev/null | awk '{print $4}' | grep -c ":${port}$" || true)
-              else
-                echo "⚠️  Skipping port ${port} check"
-                return 0
-              fi
-              if [ "${PORT_IN_USE}" -gt 0 ]; then
-                echo "❌ Port ${port} is already in use."
-                return 1
-              fi
-              return 0
-            }
-
-            check_port_free 3001
-            check_port_free 8001
-            check_port_free 5002
-
-            # ── Start DB + backup only (do not start API until migrate completes)
-            echo "🗄️  Starting database and backup services ..."
-            docker compose --env-file .env.production up -d --no-build racca_database racca_backup
+            # Keep the database and every unrelated Compose project running.
+            # Only start named Racca dependencies that are absent.
+            echo "🗄️  Ensuring Racca database and backup services are running ..."
+            compose up -d --no-build --no-recreate racca_database racca_backup
 
             # ── Wait for backup container to be ready ─────────────────────
             # racca_backup runs apk add before touching /tmp/deps-ready;
@@ -441,30 +431,20 @@ jobs:
 
             # ── Pre-deployment backup snapshot ────────────────────────────
             echo "💾 Creating pre-deployment backup snapshot ..."
-            docker compose --env-file .env.production exec -T racca_backup sh /run-backup.sh
+            compose exec -T racca_backup sh /run-backup.sh
             echo "✅ Backup snapshot created"
 
             # ── Database migrations (before API/frontend) ─────────────────
             echo "🔄 Running database migrations ..."
-            docker compose --env-file .env.production --profile migrate up racca_migrate --no-build
-
-            MIGRATE_ID=$(docker ps -a --filter "name=racca_migrate" --filter "status=exited" -q | head -1 || true)
-            if [ -n "${MIGRATE_ID}" ]; then
-              MIGRATE_EXIT=$(docker inspect -f '{{.State.ExitCode}}' "${MIGRATE_ID}" 2>/dev/null || echo "unknown")
-              if [ "${MIGRATE_EXIT}" != "0" ]; then
-                echo "❌ Migrations failed (exit: ${MIGRATE_EXIT})"
-                docker compose --env-file .env.production logs racca_migrate
-                exit 1
-              fi
-              echo "✅ Migrations completed successfully"
-            else
-              echo "❌ Could not find migrate container — refusing to continue"
+            if ! compose --profile migrate run --rm --no-deps racca_migrate; then
+              echo "❌ Migrations failed"
               exit 1
             fi
+            echo "✅ Migrations completed successfully"
 
-            # ── Start full application stack ──────────────────────────────
-            echo "🚀 Starting application stack ..."
-            docker compose --env-file .env.production up -d --no-build
+            # ── Update application services only ──────────────────────────
+            echo "🚀 Updating Racca backend only ..."
+            compose up -d --no-build --no-deps racca_backend
 
             # ── Health checks ─────────────────────────────────────────────
             poll_health() {
@@ -489,6 +469,8 @@ jobs:
 
             FRONTEND_HEALTHY=false
             if [ "${BACKEND_HEALTHY}" = "true" ]; then
+              echo "🚀 Updating Racca frontend and storage only ..."
+              compose up -d --no-build --no-deps racca_frontend racca_storage
               if poll_health "Frontend" "http://127.0.0.1:3001/health" 24 5; then
                 FRONTEND_HEALTHY=true
               fi
@@ -502,24 +484,16 @@ jobs:
               echo "❌ Health checks failed (backend=${BACKEND_HEALTHY} frontend=${FRONTEND_HEALTHY})"
               echo "   Rolling back to previous version ..."
               echo "---- docker compose ps ----"
-              docker compose --env-file .env.production ps || true
+              compose ps || true
               echo "---- backend logs (last 50) ----"
-              docker compose --env-file .env.production logs --tail 50 racca_backend 2>/dev/null || true
+              compose logs --tail 50 racca_backend 2>/dev/null || true
               echo "---- frontend logs (last 50) ----"
-              docker compose --env-file .env.production logs --tail 50 racca_frontend 2>/dev/null || true
+              compose logs --tail 50 racca_frontend 2>/dev/null || true
               echo "---- port listeners ----"
               ss -ltnp 2>/dev/null | grep -E ':(3001|5002|8001|5432)' || true
 
-              docker tag "${BACKEND_IMG}:rollback"  "${BACKEND_IMG}:latest"  2>/dev/null || true
-              docker tag "${FRONTEND_IMG}:rollback" "${FRONTEND_IMG}:latest" 2>/dev/null || true
-             docker compose -f docker-compose.yml --env-file .env.production down || true
-              docker compose --env-file .env.production up -d --no-build
-
-              if poll_health "Rollback backend" "http://127.0.0.1:8001/api/v1/health" 24 5; then
-                echo "✅ Rollback is serving traffic. Previous version restored."
-              else
-                echo "🚨 Rollback also failed — manual intervention required."
-              fi
+              echo "🚨 No automatic rollback was attempted: restoring containers can
+              affect running state. Manual approval is required before any rollback."
               exit 1
             fi
 
@@ -528,7 +502,6 @@ jobs:
             echo "✅ Racca CRM v${VERSION} deployed successfully!"
             echo "✅ Backend:  http://127.0.0.1:8001"
             echo "✅ Frontend: http://127.0.0.1:3001"
-            docker image prune -f
 
       - name: Notify success
         if: success()
@@ -537,7 +510,7 @@ jobs:
       - name: Notify failure
         if: failure()
         run: |
-          echo "::error title=Racca Deploy FAILED::v${{ needs.build.outputs.version }} failed — rollback attempted"
+          echo "::error title=Racca Deploy FAILED::v${{ needs.build.outputs.version }} failed — automatic rollback was not attempted"
           if [ -n "${ALERT_WEBHOOK_URL:-}" ]; then
             curl -s -X POST "${ALERT_WEBHOOK_URL}" \
               -H "Content-Type: application/json" \

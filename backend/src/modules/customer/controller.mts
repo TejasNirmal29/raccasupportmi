@@ -4,6 +4,7 @@ import customerService from "./service.mts";
 import * as customerExportService from "./export.service.mts";
 import HttpResponse from "@/utils/response.mts";
 import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
+import { AppError } from "@/middlewares/error.middleware.mts";
 import type {
   CreateCustomerDtoType,
   CreateCustomerInputType,
@@ -11,6 +12,7 @@ import type {
   CustomerListQueryDtoType,
   IdParamDtoType,
   CustomerSearchQueryDtoType,
+  PublicSlugParamDtoType,
 } from "./dto.mts";
 
 class CustomerController {
@@ -102,6 +104,31 @@ class CustomerController {
       req.ip,
     );
     HttpResponse.ok(res, null, "Customer deleted successfully");
+  };
+
+  getPublicSlug = async (req: Request, res: Response): Promise<void> => {
+    const result = await customerService.getPublicSlug(
+      this.id(req),
+      (req as AuthRequest).user,
+    );
+    HttpResponse.ok(res, result, "Public status link fetched");
+  };
+
+  regeneratePublicSlug = async (req: Request, res: Response): Promise<void> => {
+    const result = await customerService.regeneratePublicSlug(
+      this.id(req),
+      (req as AuthRequest).user,
+      req.ip,
+    );
+    HttpResponse.ok(res, result, "Public status link regenerated");
+  };
+
+  getPublicStatus = async (req: Request, res: Response): Promise<void> => {
+    const slug = (req.parsedParams as PublicSlugParamDtoType | undefined)?.slug;
+    if (!slug) throw new AppError("Invalid status link", 400);
+    const status = await customerService.getPublicStatus(slug);
+    res.setHeader("Cache-Control", "private, no-store");
+    HttpResponse.ok(res, status, "Customer status fetched");
   };
 
   exportCustomersExcel = async (req: Request, res: Response): Promise<void> => {

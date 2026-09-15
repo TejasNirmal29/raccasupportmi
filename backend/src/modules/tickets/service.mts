@@ -31,9 +31,11 @@ import type {
   CloseTicketDtoType,
   TicketListQueryDtoType,
   TicketAssigneeOptionsQueryDtoType,
+  PublicCreateTicketDtoType,
 } from "./dto.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 import {
+  canViewAllBranches,
   resolveBranchFilter,
   resolveCreateBranchId,
   assertUserCanAccessBranch,
@@ -228,7 +230,10 @@ class TicketService {
     if (!ticket) throw new AppError("Ticket not found", 404);
     assertTicketAccess(ticket, actor);
     if (!ticket.branchId) {
-      throw new AppError("Ticket has no branch assigned", 500);
+      if (actor.role === "SUPER_ADMIN" && (await canViewAllBranches(actor))) {
+        return ticket;
+      }
+      throw new AppError("Ticket is awaiting branch assignment", 403);
     }
     await assertUserCanAccessBranch(actor, ticket.branchId);
     return ticket;
@@ -515,6 +520,77 @@ class TicketService {
     return sanitizeTicketForRole(ticket as unknown as ITicket, actor);
   }
 
+  async createPublicTicket(
+    slug: string,
+    dto: PublicCreateTicketDtoType,
+    ip?: string,
+  ): Promise<{ ticketNo: string; status: string }> {
+    const customer = await prisma.customer.findFirst({
+      where: { publicSlug: slug, isActive: true, portalEnabled: true },
+      select: {
+        id: true,
+        companyName: true,
+      },
+    });
+    if (!customer) throw new AppError("Not found", 404);
+
+    const branch = await prisma.branch.findFirst({
+      where: { id: dto.branchId, isActive: true },
+      select: { id: true },
+    });
+    if (!branch) throw new AppError("Branch is not available", 422);
+
+    const category = await prisma.productCategory.findUnique({
+      where: { id: dto.productCategoryId },
+      select: { id: true },
+    });
+    if (!category) throw new AppError("Product category is not available", 422);
+
+    const ticket = await prisma.$transaction(async (tx) => {
+      const ticketNo = await generateTicketNo(tx);
+      const created = await tx.ticket.create({
+        data: {
+          ticketNo,
+          source: "CUSTOMER_PORTAL",
+          customerId: customer.id,
+          secondaryPhone: dto.secondaryPhone ?? null,
+          productCategoryId: category.id,
+          priority: "NORMAL",
+          issueBrief: dto.issueBrief,
+          description: dto.description,
+          serviceLocation: dto.serviceLocation ?? null,
+          branchId: branch.id,
+        },
+        select: { id: true, ticketNo: true, status: true },
+      });
+      await tx.ticketStatusHistory.create({
+        data: {
+          ticketId: created.id,
+          fromStatus: null,
+          toStatus: TicketStatus.PENDING,
+          actorId: customer.id,
+          actorName: customer.companyName,
+          actorType: "CUSTOMER",
+          note: "Ticket created from customer portal",
+        },
+      });
+      return created;
+    });
+
+    void AuditService.log({
+      action: AuditAction.TICKET_CREATED_BY_CUSTOMER,
+      entityType: "Ticket",
+      entityId: ticket.id,
+      actorName: customer.companyName,
+      actorType: ActorType.CUSTOMER,
+      ticketId: ticket.id,
+      detail: { ticketNo: ticket.ticketNo, customerId: customer.id, priority: "NORMAL" },
+      ipAddress: ip,
+    }).catch((err) => console.error("[audit] public ticket failed:", err));
+
+    return { ticketNo: ticket.ticketNo, status: ticket.status };
+  }
+
   // ─── Get all ─────────────────────────────────────────────────────────────────
   async getAllTickets(
     query: TicketListQueryDtoType,
@@ -574,11 +650,15 @@ class TicketService {
       "secondaryPhone",
       "serialNumber",
       "otherProduct",
+      "branchId",
     ];
     for (const key of trackable) {
       if (dto[key] !== undefined && dto[key] !== (ticket as any)[key]) {
         changes[key] = { from: (ticket as any)[key], to: dto[key] };
       }
+    }
+    if (dto.branchId !== undefined && dto.branchId !== ticket.branchId) {
+      await assertUserCanAccessBranch(actor, dto.branchId);
     }
     if (!Object.keys(changes).length) return ticket;
 
@@ -624,6 +704,7 @@ class TicketService {
           ...(dto.otherProduct !== undefined && {
             otherProduct: dto.otherProduct,
           }),
+          ...(dto.branchId !== undefined && { branchId: dto.branchId }),
           ...warrantyPatch,
         },
         include: ticketRepository.include,
@@ -721,6 +802,12 @@ class TicketService {
 
     if (newTechIds.length === 0 && newUserIds.length === 0) {
       throw new AppError("All provided people are already assigned", 422);
+    }
+    if (!ticket.branchId) {
+      throw new AppError(
+        "Assign a responsible branch before assigning people to this ticket",
+        422,
+      );
     }
 
     await assertTechniciansAssignableToBranch(newTechIds, ticket.branchId);

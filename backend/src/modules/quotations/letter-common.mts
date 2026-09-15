@@ -231,6 +231,8 @@ export function buildPreviewQuotation(settings: IQuotationSettings): IQuotation 
     showSkuHsn: settings.showSkuHsn === true,
     showUom: settings.showUom !== false,
     showDiscount: settings.showDiscount === true,
+    pricingMode: "PER_LINE",
+    combinedProductTotal: null,
     companyGstState: settings.companyGstState ?? settings.companyState ?? null,
   };
 }

@@ -296,17 +296,23 @@ function summaryRow(
   density: TableDensity,
   bold = false,
 ): number {
-  const lastIdx = cols.length - 1;
-  const amountCol = cols[lastIdx]!;
-  const descW = cols
-    .slice(1, lastIdx)
-    .reduce((sum, col) => sum + col.width, 0);
+  const { tableW, firstW, descW, amountW } = summaryLayout(cols);
   const x0 = contentLeft();
   const font = bold ? FONTS.bold : FONTS.regular;
   const fontSize = bold ? FONT_SIZES.grandTotal : density.bodySize;
-  const rowH = Math.max(density.rowMin, 16);
-  const tableW = cols.reduce((s, c) => s + c.width, 0);
   const pad = density.pad;
+  doc.font(font).fontSize(fontSize);
+  const labelH = doc.heightOfString(label, {
+    width: Math.max(descW - pad * 2, 8),
+    align: "right",
+    lineGap: density.lineGap,
+  });
+  const amountH = doc.heightOfString(amount, {
+    width: Math.max(amountW - pad * 2, 8),
+    align: "right",
+    lineGap: density.lineGap,
+  });
+  const rowH = Math.max(density.rowMin, Math.max(labelH, amountH) + pad * 2);
 
   if (bold) {
     doc.rect(x0, y, tableW, rowH).fillColor(COLORS.tableHeaderFill).fill();
@@ -316,8 +322,8 @@ function summaryRow(
 
   let x = x0;
   doc.font(font).fontSize(fontSize).fillColor(COLORS.text);
-  doc.rect(x, y, cols[0]!.width, rowH).strokeColor(COLORS.border).lineWidth(STROKE.table).stroke();
-  x += cols[0]!.width;
+  doc.rect(x, y, firstW, rowH).strokeColor(COLORS.border).lineWidth(STROKE.table).stroke();
+  x += firstW;
 
   doc.text(label, x + pad, y + pad, {
     width: descW - pad * 2,
@@ -327,12 +333,59 @@ function summaryRow(
   x += descW;
 
   doc.text(amount, x + pad, y + pad, {
-    width: amountCol.width - pad * 2,
+    width: amountW - pad * 2,
     align: "right",
   });
-  doc.rect(x, y, amountCol.width, rowH).strokeColor(COLORS.border).lineWidth(STROKE.table).stroke();
+  doc.rect(x, y, amountW, rowH).strokeColor(COLORS.border).lineWidth(STROKE.table).stroke();
 
   return y + rowH;
+}
+
+function summaryLayout(cols: TableCol[]): {
+  tableW: number;
+  firstW: number;
+  descW: number;
+  amountW: number;
+} {
+  const tableW = cols.reduce((sum, col) => sum + col.width, 0);
+  const firstW = cols[0]?.width ?? 0;
+  const lastW = cols[cols.length - 1]?.width ?? 0;
+  const hasDedicatedAmountColumn = cols.some(
+    (col) => col.key === "rate" || col.key === "amount",
+  );
+  const amountW = hasDedicatedAmountColumn
+    ? lastW
+    : Math.max(lastW, tableW * 0.24);
+  return {
+    tableW,
+    firstW,
+    amountW,
+    descW: Math.max(tableW - firstW - amountW, 8),
+  };
+}
+
+function summaryRowHeight(
+  doc: PDFDoc,
+  cols: TableCol[],
+  label: string,
+  amount: string,
+  density: TableDensity,
+  bold = false,
+): number {
+  const { descW, amountW } = summaryLayout(cols);
+  const fontSize = bold ? FONT_SIZES.grandTotal : density.bodySize;
+  doc.font(bold ? FONTS.bold : FONTS.regular).fontSize(fontSize);
+  const labelH = doc.heightOfString(label, {
+    width: Math.max(descW - density.pad * 2, 8),
+    align: "right",
+    lineGap: density.lineGap,
+  });
+  const amountH = doc.heightOfString(amount, {
+    width: Math.max(amountW - density.pad * 2, 8),
+    align: "right",
+    lineGap: density.lineGap,
+  });
+  return Math.max(density.rowMin, Math.max(labelH, amountH) + density.pad * 2);
 }
 
 export function measureInvoiceTableHeight(
@@ -357,9 +410,19 @@ export function measureInvoiceTableHeight(
     total += measureRowHeight(doc, rowCols, FONTS.regular, density.bodySize, density);
   });
 
-  total +=
-    buildInvoiceSummaryRows(quotation, vis.gstEnabled).length *
-    Math.max(density.rowMin, 16);
+  total += buildInvoiceSummaryRows(quotation, vis.gstEnabled).reduce(
+    (sum, summary) =>
+      sum +
+        summaryRowHeight(
+          doc,
+          cols,
+          summary.label,
+          formatQuotationCurrency(summary.amount),
+          density,
+          summary.bold,
+        ),
+    0,
+  );
   return total;
 }
 
@@ -378,7 +441,19 @@ export function drawInvoiceTable(
   const uom = resolveDefaultUom(quotation, defaultUom);
   const density = resolveTableDensity(quotation.lineItems.length);
   const summaries = buildInvoiceSummaryRows(quotation, vis.gstEnabled);
-  const summaryBlockH = summaries.length * Math.max(density.rowMin, 16);
+  const summaryBlockH = summaries.reduce(
+    (sum, summary) =>
+      sum +
+        summaryRowHeight(
+          doc,
+          cols,
+          summary.label,
+          formatQuotationCurrency(summary.amount),
+          density,
+          summary.bold,
+        ),
+    0,
+  );
 
   const drawHeader = () => {
     y = drawRow(doc, y, cols, density, {
@@ -428,7 +503,15 @@ export function drawInvoiceTable(
   }
 
   for (const summary of summaries) {
-    if (y + Math.max(density.rowMin, 16) > contentBottom(doc)) {
+    const rowH = summaryRowHeight(
+      doc,
+      cols,
+      summary.label,
+      formatQuotationCurrency(summary.amount),
+      density,
+      summary.bold,
+    );
+    if (y + rowH > contentBottom(doc)) {
       doc.addPage();
       y = redrawPageTop();
     }

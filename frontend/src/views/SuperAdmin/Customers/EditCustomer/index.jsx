@@ -438,6 +438,17 @@ export default function EditCustomer() {
                       unCheckedChildren="Disabled"
                     />
                   </Form.Item>
+                  <Form.Item
+                    name="portalEnabled"
+                    label="Customer portal"
+                    valuePropName="checked"
+                    extra="Enable to let the customer use their share link to view open support tickets and create requests."
+                  >
+                    <Switch
+                      checkedChildren={<GlobalOutlined />}
+                      unCheckedChildren="Off"
+                    />
+                  </Form.Item>
                 </Card>
 
                 {/* Compliance */}

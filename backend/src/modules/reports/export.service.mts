@@ -321,7 +321,7 @@ export async function exportLeaderboardToExcel(
 
   ws.autoFilter = {
     from: { row: 2, column: 1 },
-    to: { row: 2, column: LB_COLS.length },
+    to: { row: Math.max(2, 2 + data.length), column: LB_COLS.length },
   };
 
   addSummarySheet(wb, [
@@ -399,7 +399,7 @@ export async function exportSiteOverviewToExcel(
 
   ws.autoFilter = {
     from: { row: 2, column: 1 },
-    to: { row: 2, column: SO_COLS.length },
+    to: { row: Math.max(2, 2 + report.sites.length), column: SO_COLS.length },
   };
 
   const byCity = report.sites.reduce<

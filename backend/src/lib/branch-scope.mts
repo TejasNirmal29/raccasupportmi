@@ -30,13 +30,9 @@ export async function canViewAllBranches(actor: BranchActor): Promise<boolean> {
     });
     return Boolean(user?.canViewAllBranches || user?.isSystemAdmin);
   }
-  if (actor.role === "TECHNICIAN") {
-    const tech = await prisma.technician.findUnique({
-      where: { id: actor.id },
-      select: { canViewAllBranches: true },
-    });
-    return Boolean(tech?.canViewAllBranches);
-  }
+  // Technicians are always limited to explicit branch memberships.
+  // Historical canViewAllBranches values are intentionally ignored.
+  if (actor.role === "TECHNICIAN") return false;
   return false;
 }
 

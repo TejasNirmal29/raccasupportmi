@@ -46,6 +46,7 @@ import superAdminSettingsRoutes from "./SuperAdmin/settings";
 import technicianSettingsRoutes from "./Technician/settings";
 import formRoutes from "./forms";
 import leadsPublicRoutes from "./leadsPublic";
+import customerPublicRoutes from "./customerPublic";
 import superAdminLeadRoutes from "./SuperAdmin/leads";
 import technicianLeadRoutes from "./Technician/leads";
 
@@ -54,6 +55,7 @@ const routes = [
   ...authRoutes,
   ...formRoutes,
   ...leadsPublicRoutes,
+  ...customerPublicRoutes,
   ...superAdminHomeRoutes,
   ...technicianHomeRoutes,
   ...superAdminAdminRoutes,

@@ -467,6 +467,37 @@ class QuotationService {
     return { buffer, filename };
   }
 
+  async exportProductsExcel(
+    id: string,
+    actor: JWTPayload,
+    actorType: ActorType,
+    ip?: string,
+  ): Promise<{ buffer: Buffer; filename: string }> {
+    const context = await this.buildExportContext(id, actor);
+    const buffer = await quotationExportService.exportProductsToExcel(context);
+    const filename = buildExportFilename(
+      context.quotation.customer?.companyName ||
+        context.quotation.billingCompanyName,
+      context.quotation.issueDate,
+      "xlsx",
+    ).replace(/\.xlsx$/i, "-products.xlsx");
+    await AuditService.log({
+      action: AuditAction.QUOTATION_EXPORTED,
+      actorType,
+      ...auditPerformerFields(actor, actorType),
+      actorName: actor.name,
+      entityType: "Quotation",
+      entityId: id,
+      detail: {
+        quoteNo: context.quotation.quoteNo,
+        format: "xlsx_products",
+        filename,
+      },
+      ipAddress: ip,
+    });
+    return { buffer, filename };
+  }
+
   async previewPdf(): Promise<{ buffer: Buffer; filename: string }> {
     const settings = await quotationSettingsService.getOrCreate();
     const quotation = buildPreviewQuotation(settings);
@@ -591,6 +622,9 @@ class QuotationService {
           showSkuHsn,
           showUom,
           showDiscount,
+          pricingMode: dto.pricingMode ?? "PER_LINE",
+          combinedProductTotal:
+            dto.pricingMode === "TOTAL" ? dto.combinedProductTotal ?? null : null,
           companyGstState: gstEnabled ? companyGstState : null,
           ...addresses,
           referenceNo: dto.referenceNo ?? null,
@@ -743,18 +777,13 @@ class QuotationService {
       existing.status === QuotationStatus.DRAFT
         ? (dto.gstEnabled ?? existing.gstEnabled !== false)
         : existing.gstEnabled !== false;
-    const showSkuHsn =
-      existing.status === QuotationStatus.DRAFT
-        ? (dto.showSkuHsn ?? existing.showSkuHsn === true)
-        : existing.showSkuHsn === true;
-    const showUom =
-      existing.status === QuotationStatus.DRAFT
-        ? (dto.showUom ?? existing.showUom !== false)
-        : existing.showUom !== false;
-    const showDiscount =
-      existing.status === QuotationStatus.DRAFT
-        ? (dto.showDiscount ?? existing.showDiscount === true)
-        : existing.showDiscount === true;
+    // Presentation and discount settings remain editable for every status that
+    // passed the locked-status guard above, including EXPIRED quotations.
+    // GST mode is intentionally frozen after leaving DRAFT to protect issued
+    // tax documents from being silently reclassified.
+    const showSkuHsn = dto.showSkuHsn ?? existing.showSkuHsn === true;
+    const showUom = dto.showUom ?? existing.showUom !== false;
+    const showDiscount = dto.showDiscount ?? existing.showDiscount === true;
     if (gstEnabled && !companyGstState?.trim()) {
       throw new AppError(
         "Company GST state is not configured. Set it in Quotation Settings before updating GST quotations.",
@@ -882,6 +911,62 @@ class QuotationService {
         );
       }
 
+      const nextPricingMode = dto.pricingMode ?? existing.pricingMode ?? "PER_LINE";
+      const nextCombinedProductTotal =
+        nextPricingMode === "TOTAL"
+          ? (dto.combinedProductTotal ?? existing.combinedProductTotal)
+          : null;
+
+      const versioned = dto.expectedUpdatedAt
+        ? await tx.quotation.updateMany({
+            where: { id, updatedAt: dto.expectedUpdatedAt },
+            data: {
+              customerId,
+              ...(nextBranchId !== existing.branchId ? { branchId: nextBranchId } : {}),
+              status: nextStatus,
+              ...completionFields,
+              ...reopenDraftFields,
+              issueDate: dto.issueDate ?? existing.issueDate,
+              validUntil: dto.validUntil ?? existing.validUntil,
+              subtotal: totals.subtotal,
+              discountTotal: totals.discountTotal,
+              cgstAmount: totals.cgstAmount,
+              sgstAmount: totals.sgstAmount,
+              igstAmount: totals.igstAmount,
+              taxTotal: totals.taxTotal,
+              grandTotal: totals.grandTotal,
+              placeOfSupply,
+              isInterState: totals.isInterState,
+              pricingMode: nextPricingMode,
+              combinedProductTotal: nextCombinedProductTotal,
+              showSkuHsn,
+              showUom,
+              showDiscount,
+              ...(existing.status === QuotationStatus.DRAFT
+                ? { gstEnabled, companyGstState: gstEnabled ? companyGstState : null }
+                : !existing.companyGstState && companyGstState ? { companyGstState } : {}),
+              ...addresses,
+              referenceNo: dto.referenceNo !== undefined ? dto.referenceNo : existing.referenceNo,
+              currency: dto.currency !== undefined ? dto.currency : existing.currency,
+              salespersonUserId: dto.salespersonUserId !== undefined ? dto.salespersonUserId : existing.salespersonUserId,
+              terms: dto.terms !== undefined ? dto.terms : existing.terms,
+              termsCategory: dto.termsCategory !== undefined ? dto.termsCategory : existing.termsCategory,
+              notes: dto.notes !== undefined ? dto.notes : existing.notes,
+              fromName: fromSignOff.fromName,
+              fromTitle: fromSignOff.fromTitle,
+              fromPhone: fromSignOff.fromPhone,
+              fromEmail: fromSignOff.fromEmail,
+            },
+          })
+        : { count: 1 };
+
+      if (versioned.count !== 1) {
+        throw new AppError(
+          "Quotation was changed by another user. Reload it and try again.",
+          409,
+        );
+      }
+
       const updated = await tx.quotation.update({
         where: { id },
         data: {
@@ -901,14 +986,16 @@ class QuotationService {
           igstAmount: totals.igstAmount,
           taxTotal: totals.taxTotal,
           grandTotal: totals.grandTotal,
+          pricingMode: nextPricingMode,
+          combinedProductTotal: nextCombinedProductTotal,
           placeOfSupply,
           isInterState: totals.isInterState,
+          showSkuHsn,
+          showUom,
+          showDiscount,
           ...(existing.status === QuotationStatus.DRAFT
             ? {
                 gstEnabled,
-                showSkuHsn,
-                showUom,
-                showDiscount,
                 companyGstState: gstEnabled ? companyGstState : null,
               }
             : !existing.companyGstState && companyGstState
@@ -1146,9 +1233,14 @@ class QuotationService {
     actor: JWTPayload,
     actorType: ActorType,
     ip?: string,
-  ): Promise<{ updated: number; failed: number }> {
+  ): Promise<{
+    updated: number;
+    failed: number;
+    results: Array<{ id: string; ok: boolean; message?: string }>;
+  }> {
     let updated = 0;
     let failed = 0;
+    const results: Array<{ id: string; ok: boolean; message?: string }> = [];
     for (const id of dto.ids) {
       try {
         await this.update(
@@ -1159,11 +1251,17 @@ class QuotationService {
           ip,
         );
         updated += 1;
-      } catch {
+        results.push({ id, ok: true });
+      } catch (error) {
         failed += 1;
+        results.push({
+          id,
+          ok: false,
+          message: error instanceof AppError ? error.message : "Update failed",
+        });
       }
     }
-    return { updated, failed };
+    return { updated, failed, results };
   }
 
   async bulkDelete(

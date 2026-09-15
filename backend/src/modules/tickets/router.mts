@@ -19,13 +19,24 @@ import {
   TicketListQueryDto,
   IdParamDto,
   TicketAssigneeOptionsQueryDto,
+  PublicCreateTicketDto,
 } from "./dto.mts";
+import { PublicSlugParamDto } from "@/modules/customer/dto.mts";
+import { formRateLimiter } from "@/middlewares/rate-limit.middleware.mts";
 import {
   ticketProofUploadMiddleware,
   uploadRateLimiter,
 } from "@/middlewares/upload.mts";
 
 const router = Router();
+
+router.post(
+  "/public/:slug/tickets",
+  formRateLimiter,
+  validate(PublicSlugParamDto, "params"),
+  validate(PublicCreateTicketDto),
+  asyncHandler(ticketController.createPublicTicket),
+);
 router.use(authMiddleware);
 
 router.get(

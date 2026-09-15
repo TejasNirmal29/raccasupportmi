@@ -52,7 +52,7 @@ export const CreateTechnicianDto = z.object({
   quotationCanEdit: z.boolean().optional().default(false),
   quotationCanExport: z.boolean().optional().default(false),
   orgRoleId: z.string().cuid("Invalid org role ID").optional().nullable(),
-  canViewAllBranches: z.boolean().optional().default(false),
+  canViewAllBranches: z.literal(false).optional().default(false),
   branchIds: z.array(z.string().min(1)).min(1).optional(),
   primaryBranchId: z.string().min(1).optional(),
 });
@@ -75,7 +75,7 @@ export const UpdateTechnicianDto = z
     quotationCanEdit: z.boolean().optional(),
     quotationCanExport: z.boolean().optional(),
     orgRoleId: z.string().cuid("Invalid org role ID").optional().nullable(),
-    canViewAllBranches: z.boolean().optional(),
+    canViewAllBranches: z.literal(false).optional(),
     branchIds: z.array(z.string().min(1)).min(1).optional(),
     primaryBranchId: z.string().min(1).optional(),
   })

@@ -34,6 +34,43 @@ export const customerApi = baseApi.injectEndpoints({
       providesTags: (result, error, id) => [{ type: "Customers", id }],
     }),
 
+    // ── Public status link (shareable, unguessable) ──────────────────────────
+    getCustomerPublicSlug: builder.query({
+      query: (id) => ({ url: `/customers/${id}/public-slug`, method: "GET" }),
+      providesTags: (result, error, id) => [{ type: "Customers", id }],
+    }),
+
+    regenerateCustomerPublicSlug: builder.mutation({
+      query: (id) => ({
+        url: `/customers/${id}/public-slug/regenerate`,
+        method: "POST",
+      }),
+      invalidatesTags: (result, error, id) => [
+        { type: "Customers", id },
+      ],
+    }),
+
+    // Unauthenticated — protected by the unguessable slug + rate limiting.
+    getCustomerPublicStatus: builder.query({
+      query: (slug) => ({ url: `/customers/public/${slug}/status`, method: "GET" }),
+    }),
+
+    getPublicProductCategoryOptions: builder.query({
+      query: () => ({ url: "/productCategories/public-options", method: "GET" }),
+    }),
+
+    getPublicBranchOptions: builder.query({
+      query: () => ({ url: "/branches/public-options", method: "GET" }),
+    }),
+
+    createCustomerPublicTicket: builder.mutation({
+      query: ({ slug, ...body }) => ({
+        url: `/tickets/public/${slug}/tickets`,
+        method: "POST",
+        body,
+      }),
+    }),
+
     // ── Catalog options consumed by customer forms ────────────────────────────
     // CustomerCategory model
     getCustomerCategoryOptions: builder.query({
@@ -108,4 +145,11 @@ export const {
   useUpdateCustomerMutation,
   useDeleteCustomerMutation,
   useBulkCreateCustomersMutation,
+  useGetCustomerPublicSlugQuery,
+  useLazyGetCustomerPublicSlugQuery,
+  useRegenerateCustomerPublicSlugMutation,
+  useGetCustomerPublicStatusQuery,
+  useGetPublicProductCategoryOptionsQuery,
+  useGetPublicBranchOptionsQuery,
+  useCreateCustomerPublicTicketMutation,
 } = customerApi;

@@ -198,7 +198,7 @@ class TechnicianExportService {
 
     ws.autoFilter = {
       from: { row: 1, column: 1 },
-      to: { row: 1, column: COLUMNS.length },
+      to: { row: 1 + rows.length, column: COLUMNS.length },
     };
 
     // ── Summary sheet ───────────────────────────────────────────────────────────

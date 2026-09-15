@@ -62,6 +62,7 @@ export default function LineItemRow({
   showSkuHsn = false,
   showUom = true,
   showDiscount = false,
+  singleTotalPricing = false,
 }) {
   const form = Form.useFormInstance();
   const isTechnician =
@@ -271,23 +272,34 @@ export default function LineItemRow({
             <Input />
           </Form.Item>
         )}
-        <Col xs={12} sm={8} md={gstEnabled ? 4 : 5} lg={gstEnabled ? 4 : 5}>
+        {singleTotalPricing ? (
           <Form.Item
             {...restField}
             name={[name, "unitPrice"]}
-            label="Unit price"
-            rules={[{ required: true, message: "Enter unit price" }]}
+            hidden
+            rules={[{ required: true, message: "Apply the products total" }]}
           >
-            <InputNumber
-              min={0}
-              step={100}
-              size="large"
-              style={{ width: "100%" }}
-              formatter={(v) => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
-              parser={(v) => v?.replace(/,/g, "") ?? ""}
-            />
+            <InputNumber />
           </Form.Item>
-        </Col>
+        ) : (
+          <Col xs={12} sm={8} md={gstEnabled ? 4 : 5} lg={gstEnabled ? 4 : 5}>
+            <Form.Item
+              {...restField}
+              name={[name, "unitPrice"]}
+              label="Unit price"
+              rules={[{ required: true, message: "Enter unit price" }]}
+            >
+              <InputNumber
+                min={0}
+                step={100}
+                size="large"
+                style={{ width: "100%" }}
+                formatter={(v) => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                parser={(v) => v?.replace(/,/g, "") ?? ""}
+              />
+            </Form.Item>
+          </Col>
+        )}
         {showDiscount ? (
           <Col xs={12} sm={8} md={3} lg={3}>
             <Form.Item
@@ -366,25 +378,27 @@ export default function LineItemRow({
               minHeight: 56,
             }}
           >
-            <div style={{ textAlign: "right" }}>
-              <Text type="secondary" style={{ fontSize: 12, display: "block" }}>
-                Line total
-              </Text>
-              <div style={{ fontWeight: 600, fontSize: 15, color: Q.text }}>
-                {formatQuotationCurrency(
-                  gstEnabled ? preview.taxable : preview.lineTotal,
+            {!singleTotalPricing ? (
+              <div style={{ textAlign: "right" }}>
+                <Text type="secondary" style={{ fontSize: 12, display: "block" }}>
+                  Line total
+                </Text>
+                <div style={{ fontWeight: 600, fontSize: 15, color: Q.text }}>
+                  {formatQuotationCurrency(
+                    gstEnabled ? preview.taxable : preview.lineTotal,
+                  )}
+                </div>
+                {gstEnabled ? (
+                  <Text type="secondary" style={{ fontSize: 11, display: "block" }}>
+                    ex-GST · incl. GST est. {formatQuotationCurrency(preview.lineTotal)}
+                  </Text>
+                ) : (
+                  <Text type="secondary" style={{ fontSize: 11, display: "block" }}>
+                    Line amount
+                  </Text>
                 )}
               </div>
-              {gstEnabled ? (
-                <Text type="secondary" style={{ fontSize: 11, display: "block" }}>
-                  ex-GST · incl. GST est. {formatQuotationCurrency(preview.lineTotal)}
-                </Text>
-              ) : (
-                <Text type="secondary" style={{ fontSize: 11, display: "block" }}>
-                  Line amount
-                </Text>
-              )}
-            </div>
+            ) : null}
             <Space size={0}>
               <LineReorderButtons
                 canMoveUp={canMoveUp}

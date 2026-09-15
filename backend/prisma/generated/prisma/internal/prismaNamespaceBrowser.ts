@@ -372,6 +372,7 @@ export const CustomerScalarFieldEnum = {
   updatedAt: 'updatedAt',
   portalAccessToken: 'portalAccessToken',
   portalEnabled: 'portalEnabled',
+  publicSlug: 'publicSlug',
   categoryId: 'categoryId',
   customerTypeId: 'customerTypeId',
   homeBranchId: 'homeBranchId'
@@ -669,6 +670,8 @@ export const QuotationScalarFieldEnum = {
   showSkuHsn: 'showSkuHsn',
   showUom: 'showUom',
   showDiscount: 'showDiscount',
+  pricingMode: 'pricingMode',
+  combinedProductTotal: 'combinedProductTotal',
   companyGstState: 'companyGstState',
   billingCompanyName: 'billingCompanyName',
   billingContactName: 'billingContactName',
