@@ -64,7 +64,6 @@ function resolvePasswordResetConfig(): { secret: string; expiresIn: string } {
   const dedicated = process.env.PASSWORD_RESET_SECRET?.trim();
   const isProdLike =
     process.env.NODE_ENV === "production" ||
-    process.env.APP_ENV === "staging" ||
     process.env.APP_ENV === "production";
 
   if (!dedicated) {
@@ -99,7 +98,6 @@ function resolveMfaChallengeConfig(): { secret: string; expiresIn: string } {
   const dedicated = process.env.MFA_CHALLENGE_SECRET?.trim();
   const isProdLike =
     process.env.NODE_ENV === "production" ||
-    process.env.APP_ENV === "staging" ||
     process.env.APP_ENV === "production";
 
   if (!dedicated) {

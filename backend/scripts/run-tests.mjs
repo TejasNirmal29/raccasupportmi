@@ -24,7 +24,8 @@ if (files.length === 0) {
 
 const child = spawn(
   process.execPath,
-  ["--import", "tsx", "--test", ...files],
+  // Keep worker usage deterministic on CI and Windows developer machines.
+  ["--test-concurrency=1", "--import", "tsx", "--test", ...files],
   { cwd: backendRoot, env: process.env, shell: false },
 );
 

@@ -61,7 +61,7 @@ Run checks according to the files changed:
   2. `npm test`
   3. `npm run build`
 - Frontend code changed: from `frontend/`, run `npm run build` (or the explicitly
-  requested staging/production variant).
+  requested production variant).
 - Cross-stack feature: run both complete backend and frontend sequences.
 - Documentation/OpenCode configuration only: validate syntax, resolved OpenCode
   configuration, agent discovery, and the changed diff; app builds are not
@@ -142,7 +142,7 @@ Never expose or print secret values. OpenCode read permissions deny `.env` and
   migration file.
 - Use `npm run db:setup:dev` for the normal local migrate/generate/seed workflow.
 - Never use `db push`, destructive migration shortcuts, reset, or manual shared
-  staging/production migration as a substitute for versioned migrations.
+  production migration as a substitute for versioned migrations.
 - Container startup applies `prisma migrate deploy` before the backend starts.
 
 ## 8. Local Development
@@ -173,16 +173,6 @@ approval for the exact operation.
   `racca_backup`.
 - Production URL: `https://crm.raccainfotech.com`.
 
-### Staging
-
-- Trigger/source: `.github/workflows/deploy-staging.yml` on `staging`.
-- Host root: `/opt/racca-staging`; file:
-  `/opt/racca-staging/docker-compose.staging.yml`.
-- Owned containers only: `staging_uploads_init`, `staging_database`,
-  `staging_migrate`, `staging_storage`, `staging_backend`, `staging_frontend`,
-  and `staging_backup`.
-- Current configured URL: `https://iravya.tejasnirmal.dev`.
-
 Never inspect or modify another project's resources. Never run host-wide prune
 commands. Never run `docker compose down`, `docker stop`, `docker kill`,
 `docker rm`, container/volume/system/image prune, rollback, restart, or nginx
@@ -190,12 +180,8 @@ reload without exact approval. Pin approved Compose work to the correct project,
 file, directory, and named Racca services. Before deployment, validate the owned
 service set. On failed health checks, collect scoped evidence and stop.
 
-Known safety gap: the current staging workflow still uses `docker compose down`
-and host-wide `docker image prune -f`. Do not copy or manually execute those
-steps; remediation requires a separately reviewed infrastructure change.
-
-Key references: `infra/FIRST_DEPLOY.md`, `STAGING.md`,
-`EXPORT_INTEGRATION_GUIDE.md`, `infra/nginx/sites-available/racca.conf`, and
+Key references: `EXPORT_INTEGRATION_GUIDE.md`,
+`infra/nginx/sites-available/racca.conf`, and
 `infra/nginx/snippets/security-headers.conf`.
 
 ## 10. OpenCode Agent Routing

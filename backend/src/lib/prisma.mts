@@ -29,10 +29,10 @@ if (!databaseUrl) {
 }
 
 const env = process.env.NODE_ENV ?? "development";
-const isRuntimeSecureEnv = env === "staging" || env === "production";
+const isRuntimeSecureEnv = env === "production";
 const appEnv = process.env.APP_ENV?.trim().toLowerCase() ?? "";
 const isProdLike =
-  isRuntimeSecureEnv || appEnv === "staging" || appEnv === "production";
+  isRuntimeSecureEnv || appEnv === "production";
 
 function resolvePoolSsl(): false | { rejectUnauthorized: boolean; ca?: string } {
   if (process.env.DB_SSL !== "true") return false;

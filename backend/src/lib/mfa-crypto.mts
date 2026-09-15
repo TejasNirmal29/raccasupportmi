@@ -10,9 +10,9 @@ function resolveKey(): Buffer {
     return createHash("sha256").update(dedicated).digest();
   }
 
-  if (process.env.NODE_ENV === "production" || process.env.APP_ENV === "staging" || process.env.APP_ENV === "production") {
+  if (process.env.NODE_ENV === "production" || process.env.APP_ENV === "production") {
     throw new Error(
-      "MFA_ENCRYPTION_KEY must be set in production/staging (do not reuse JWT_SECRET)",
+      "MFA_ENCRYPTION_KEY must be set in production (do not reuse JWT_SECRET)",
     );
   }
 
