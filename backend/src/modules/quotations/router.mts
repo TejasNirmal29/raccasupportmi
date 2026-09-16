@@ -1,9 +1,11 @@
 import { Router } from "express";
+import { AppModule } from "@prisma/client.ts";
 import controller from "./controller.mts";
 import authMiddleware, {
   requireRole,
   requireSystemAdmin,
   requireQuotationPermission,
+  requireAnyModulePermission,
 } from "@/middlewares/authMiddleware.mts";
 import { validate } from "@/lib/validator.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
@@ -48,7 +50,12 @@ router.get(
 // Mutations / branding — admins only.
 router.get(
   "/settings",
-  requireQuotationPermission("view"),
+  // Delivery challan forms read company header settings for their PDF preview.
+  // That read must not grant quotation access to a DC-only technician.
+  requireAnyModulePermission([
+    [AppModule.QUOTATIONS, "view"],
+    [AppModule.DELIVERY_CHALLANS, "view"],
+  ]),
   asyncHandler(controller.getSettings),
 );
 

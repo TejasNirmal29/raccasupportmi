@@ -226,6 +226,21 @@ describe("CHART_ROLE_GRANTS matrix (org chart)", () => {
     assert.ok(TECH_ALLOWED_MODULES.has(AppModule.DELIVERY_CHALLANS));
   });
 
+  it("DC-only logistics techs do not need quotation access for DC flows", () => {
+    assert.equal(
+      CHART_ROLE_GRANTS.TECH_LOGISTICS[AppModule.QUOTATIONS],
+      undefined,
+    );
+    assert.equal(
+      CHART_ROLE_GRANTS.TECH_LOGISTICS[AppModule.DELIVERY_CHALLANS]?.canView,
+      true,
+    );
+    assert.equal(
+      CHART_ROLE_GRANTS.TECH_LOGISTICS[AppModule.DELIVERY_CHALLANS]?.canEdit,
+      true,
+    );
+  });
+
   it("TECH_SERVICE / TECH_SALES mirror department defaults", () => {
     assert.equal(
       CHART_ROLE_GRANTS.TECH_SERVICE[AppModule.WARRANTY]?.canEdit,
