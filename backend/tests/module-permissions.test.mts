@@ -7,6 +7,7 @@ process.env.DATABASE_URL ??=
 
 let CHART_ROLE_GRANTS: typeof import("../src/lib/module-permissions.mts").CHART_ROLE_GRANTS;
 let TECH_ALLOWED_MODULES: typeof import("../src/lib/module-permissions.mts").TECH_ALLOWED_MODULES;
+let TECH_APPROVAL_MODULES: typeof import("../src/lib/module-permissions.mts").TECH_APPROVAL_MODULES;
 let TECH_DEFAULT_MODULES: typeof import("../src/lib/module-permissions.mts").TECH_DEFAULT_MODULES;
 let MODULE_GROUPS: typeof import("../src/lib/module-permissions.mts").MODULE_GROUPS;
 let MODULE_ACTIONS_BY_MODULE: typeof import("../src/lib/module-permissions.mts").MODULE_ACTIONS_BY_MODULE;
@@ -22,6 +23,7 @@ before(async () => {
   const mod = await import("../src/lib/module-permissions.mts");
   CHART_ROLE_GRANTS = mod.CHART_ROLE_GRANTS;
   TECH_ALLOWED_MODULES = mod.TECH_ALLOWED_MODULES;
+  TECH_APPROVAL_MODULES = mod.TECH_APPROVAL_MODULES;
   TECH_DEFAULT_MODULES = mod.TECH_DEFAULT_MODULES;
   MODULE_GROUPS = mod.MODULE_GROUPS;
   MODULE_ACTIONS_BY_MODULE = mod.MODULE_ACTIONS_BY_MODULE;
@@ -376,12 +378,18 @@ describe("permission helpers", () => {
     assert.equal(g.canView, true);
   });
 
-  it("clampForTechnician removes approval authority", () => {
+  it("technician approval policy is explicit and limited to delivery challans", () => {
+    assert.deepEqual([...TECH_APPROVAL_MODULES], [
+      AppModule.DELIVERY_CHALLANS,
+    ]);
+  });
+
+  it("clampForTechnician keeps only technician-approved workflow authority", () => {
     const clamped = clampForTechnician(fullPermissionsMap());
 
     assert.equal(clamped[AppModule.QUOTATIONS].canApprove, false);
     assert.equal(clamped[AppModule.PURCHASE_ORDERS].canApprove, false);
-    assert.equal(clamped[AppModule.DELIVERY_CHALLANS].canApprove, false);
+    assert.equal(clamped[AppModule.DELIVERY_CHALLANS].canApprove, true);
   });
 
   it("never permits a technician to approve a quotation", () => {

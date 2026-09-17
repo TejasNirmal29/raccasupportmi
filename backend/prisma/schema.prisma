@@ -627,6 +627,7 @@ model Technician {
   createdQuotations Quotation[] @relation("QuotationCreatedByTech")
   createdPurchaseOrders PurchaseOrder[] @relation("PurchaseOrderCreatedByTech")
   createdEnquiries PurchaseEnquiry[] @relation("EnquiryCreatedByTech")
+  createdDeliveryChallans DeliveryChallan[] @relation("DeliveryChallanCreatedByTech")
   assignedLeads Lead[] @relation("LeadAssigneeTech")
   createdLeads Lead[] @relation("LeadCreatedByTech")
   technicianBranches TechnicianBranch[]
@@ -2250,7 +2251,9 @@ model DeliveryChallan {
   deletedAt DateTime?
 
   createdByUserId String?
-  createdByUser   User?   @relation("DeliveryChallanCreatedByUser", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  createdByUser   User?       @relation("DeliveryChallanCreatedByUser", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  createdByTechId String?
+  createdByTech   Technician? @relation("DeliveryChallanCreatedByTech", fields: [createdByTechId], references: [id], onDelete: SetNull)
 
   dispatchedAt DateTime?
   lineItems    DeliveryChallanLineItem[]
@@ -2261,6 +2264,8 @@ model DeliveryChallan {
   @@unique([branchId, dcNo])
   @@index([customerId])
   @@index([isDeleted])
+  @@index([createdByTechId])
+  @@index([createdByUserId])
   @@index([isDeleted, branchId, status, challanDate])
   @@index([branchId, status, challanDate])
   @@index([branchId, createdAt(sort: Desc)])

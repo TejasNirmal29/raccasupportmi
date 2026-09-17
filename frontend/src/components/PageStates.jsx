@@ -57,6 +57,7 @@ export function PageError({
   title = "Something went wrong",
   subTitle = "Please try again or go back home.",
   homePath = "/super-admin/home",
+  actionLabel = "Back to home",
 }) {
   const navigate = useNavigate();
   return (
@@ -67,7 +68,7 @@ export function PageError({
         subTitle={subTitle}
         extra={
           <Button type="primary" onClick={() => navigate(homePath)}>
-            Back to home
+            {actionLabel}
           </Button>
         }
       />

@@ -47,6 +47,12 @@ export const TECH_OPT_IN_MODULES: ReadonlySet<AppModule> = new Set([
 export const TECH_DEFAULT_MODULES: ReadonlySet<AppModule> = new Set(
   [...TECH_ALLOWED_MODULES].filter((m) => !TECH_OPT_IN_MODULES.has(m)),
 );
+
+/** Workflow approvals technicians may perform when explicitly granted by role/override. */
+export const TECH_APPROVAL_MODULES: ReadonlySet<AppModule> = new Set([
+  AppModule.DELIVERY_CHALLANS,
+]);
+
 export type ModuleGrant = {
   canView: boolean;
   canCreate: boolean;
@@ -164,9 +170,10 @@ function applyOverride(
 export function clampForTechnician(map: ModulePermissionsMap): ModulePermissionsMap {
   const out = emptyMap();
   for (const m of TECH_ALLOWED_MODULES) {
+    const grant = stripDeleteGrants(map[m] ?? EMPTY_GRANT);
     out[m] = {
-      ...stripDeleteGrants(map[m] ?? EMPTY_GRANT),
-      canApprove: false,
+      ...grant,
+      canApprove: TECH_APPROVAL_MODULES.has(m) ? grant.canApprove : false,
     };
   }
   return out;

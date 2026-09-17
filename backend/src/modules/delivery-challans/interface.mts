@@ -53,6 +53,7 @@ export interface IDeliveryChallan {
   isDeleted: boolean;
   deletedAt: Date | null;
   createdByUserId: string | null;
+  createdByTechId: string | null;
   dispatchedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;

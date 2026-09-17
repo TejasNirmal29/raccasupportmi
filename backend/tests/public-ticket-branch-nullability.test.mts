@@ -19,6 +19,12 @@ function ticketModelBlock(schema: string): string {
   return match[0];
 }
 
+function deliveryChallanModelBlock(schema: string): string {
+  const match = schema.match(/model DeliveryChallan \{[\s\S]*?\n\}/);
+  assert.ok(match, "DeliveryChallan model should exist in Prisma schema");
+  return match[0];
+}
+
 describe("public ticket branch nullability", () => {
   it("keeps Ticket.branchId nullable for unassigned customer portal tickets", () => {
     const schema = readBackendFile("prisma", "schema.prisma");
@@ -68,5 +74,61 @@ describe("public ticket branch nullability", () => {
 
     assert.doesNotMatch(uploadsRouter, /findFileByNameRecursive|readdirSync/);
     assert.match(uploadsRouter, /fs\.statSync\(filePath\)\.isFile\(\)/);
+  });
+});
+
+describe("delivery challan technician ownership", () => {
+  it("keeps technician creator tracking in the Prisma model", () => {
+    const schema = readBackendFile("prisma", "schema.prisma");
+    const dcModel = deliveryChallanModelBlock(schema);
+
+    assert.match(dcModel, /\bcreatedByTechId\s+String\?/);
+    assert.match(dcModel, /DeliveryChallanCreatedByTech/);
+    assert.match(dcModel, /@@index\(\[createdByTechId\]\)/);
+  });
+
+  it("keeps the technician creator migration checked in", () => {
+    const migration = readBackendFile(
+      "prisma",
+      "migrations",
+      "20260916120000_dc_created_by_tech",
+      "migration.sql",
+    );
+
+    assert.match(migration, /ADD COLUMN IF NOT EXISTS "createdByTechId" TEXT/);
+    assert.match(migration, /delivery_challans_createdByTechId_fkey/);
+    assert.match(migration, /delivery_challans_createdByTechId_idx/);
+  });
+});
+
+describe("delivery challan dispatch safety", () => {
+  it("claims a draft challan without changing inventory or warranty records", () => {
+    const service = readBackendFile(
+      "src",
+      "modules",
+      "delivery-challans",
+      "service.mts",
+    );
+    const dispatchMatch = service.match(
+      /async dispatch\([\s\S]*?void AuditService\.log/,
+    );
+    assert.ok(dispatchMatch, "delivery challan dispatch method should exist");
+    const dispatchBody = dispatchMatch[0];
+
+    const claimIndex = dispatchBody.indexOf(
+      "const claimed = await tx.deliveryChallan.updateMany",
+    );
+
+    assert.notEqual(claimIndex, -1, "dispatch must atomically claim draft DCs");
+    assert.match(
+      dispatchBody,
+      /where: \{ id, status: DeliveryChallanStatus\.DRAFT, isDeleted: false \}/,
+    );
+    assert.match(dispatchBody, /if \(claimed\.count !== 1\)/);
+    assert.doesNotMatch(
+      dispatchBody,
+      /markSerialsSold|decrementBranchStockIfEnough|createMovement|warranty\.(create|update)|upsertWarrantyForSerial/,
+      "delivery challan dispatch must not mutate inventory or warranty records",
+    );
   });
 });

@@ -98,9 +98,6 @@ export const deliveryChallanApi = baseApi.injectEndpoints({
       invalidatesTags: (result, error, id) => [
         { type: "DeliveryChallans", id },
         { type: "DeliveryChallans", id: "LIST" },
-        { type: "InventoryItems", id: "LIST" },
-        { type: "InventorySerials", id: "SEARCH" },
-        { type: "Warranty", id: "LIST" },
       ],
     }),
 
@@ -140,18 +137,6 @@ export const deliveryChallanApi = baseApi.injectEndpoints({
       ],
     }),
 
-    addDeliveryChallanInventorySerials: builder.mutation({
-      query: (body) => ({
-        url: "/delivery-challans/inventory-serials",
-        method: "POST",
-        body,
-      }),
-      invalidatesTags: [
-        { type: "InventorySerials", id: "SEARCH" },
-        { type: "InventoryItems", id: "LIST" },
-      ],
-    }),
-
     exportDeliveryChallanPdf: builder.query({
       query: (id) => ({
         url: `/delivery-challans/${id}/export/pdf`,
@@ -177,6 +162,5 @@ export const {
   useCancelDeliveryChallanMutation,
   useUploadDeliveryChallanSignatoryMutation,
   useRemoveDeliveryChallanSignatoryMutation,
-  useAddDeliveryChallanInventorySerialsMutation,
   useLazyExportDeliveryChallanPdfQuery,
 } = deliveryChallanApi;

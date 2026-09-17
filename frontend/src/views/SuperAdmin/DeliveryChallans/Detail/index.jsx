@@ -22,7 +22,7 @@ import PageShell from "@layouts/PageShell";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
-import { PageLoading, PageEmpty } from "@components/PageStates";
+import { PageLoading, PageEmpty, PageError } from "@components/PageStates";
 import PageActionBar from "@components/PageActionBar";
 import StatusTag from "@components/StatusTag";
 import {
@@ -53,7 +53,12 @@ export default function DeliveryChallanDetail() {
   const base = deliveryChallanBasePath(pathname);
   const notify = useNotifier();
   const { can } = useModulePermission();
-  const { data: response, isLoading, isError } = useGetDeliveryChallanByIdQuery(
+  const {
+    data: response,
+    isLoading,
+    isError,
+    error: loadError,
+  } = useGetDeliveryChallanByIdQuery(
     id,
     { skip: !id },
   );
@@ -80,9 +85,33 @@ export default function DeliveryChallanDetail() {
     );
   }
   if (isError || !dc) {
+    const message = Helpers.errorHandler(loadError);
+    if (loadError?.status === 403) {
+      return (
+        <AppLayout>
+          <PageError
+            status="403"
+            title="Access denied"
+            subTitle={message}
+            homePath={base}
+            actionLabel="Back to delivery challans"
+          />
+        </AppLayout>
+      );
+    }
+
     return (
       <AppLayout>
-        <PageEmpty title="Delivery challan not found" />
+        <PageEmpty
+          title="Delivery challan not found"
+          description={
+            loadError?.status === 404
+              ? "This delivery challan was deleted or does not exist."
+              : message
+          }
+          actionLabel="Back to delivery challans"
+          onAction={() => navigate(base)}
+        />
       </AppLayout>
     );
   }
@@ -91,7 +120,7 @@ export default function DeliveryChallanDetail() {
     Modal.confirm({
       title: "Dispatch this challan?",
       content:
-        "Inventory serials on this challan will be marked sold and stock will be reduced. This cannot be undone.",
+        "This will mark the challan as dispatched.",
       okText: "Dispatch",
       onOk: async () => {
         try {
@@ -292,9 +321,6 @@ export default function DeliveryChallanDetail() {
               </Descriptions.Item>
               <Descriptions.Item label="Customer" span={2}>
                 {dc.shippingCompanyName || dc.customer?.companyName}
-              </Descriptions.Item>
-              <Descriptions.Item label="Add warranty">
-                {dc.addWarranty ? "Yes" : "No"}
               </Descriptions.Item>
               <Descriptions.Item label="Total amount">
                 {dc.totalAmount != null

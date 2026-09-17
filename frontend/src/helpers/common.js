@@ -3,6 +3,11 @@ import dayjs from "dayjs";
 class CommonHelpers {
   static errorHandler = (err) => {
     try {
+      if (err?.messages?.length) {
+        const message = err.messages[0];
+        if (typeof message === "string") return message;
+      }
+
       const message = err.messages[0];
 
       if (typeof message === "object") {

@@ -11,18 +11,14 @@ import {
   Card,
   Typography,
   Select,
-  Radio,
-  Switch,
-  Modal,
 } from "antd";
 import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 import LineReorderButtons from "@components/LineReorderButtons";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import dayjs from "dayjs";
-import { useDebounce } from "use-debounce";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
-import { PageLoading, PageEmpty } from "@components/PageStates";
+import { PageLoading, PageEmpty, PageError } from "@components/PageStates";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import { useBranch } from "@contexts/BranchContext";
@@ -32,21 +28,16 @@ import UomSelect from "@components/UomSelect";
 import { customerContactPhone } from "@views/SuperAdmin/Customers/customerContact";
 import { useGetQuotationSettingsQuery } from "@redux/api/quotationApi";
 import {
-  useSearchInventorySerialsQuery,
-} from "@redux/api/inventoryApi";
-import {
   useGetDeliveryChallanByIdQuery,
   useGetNextDeliveryChallanNoQuery,
   useGetDeliveryChallanSettingsQuery,
   useCreateDeliveryChallanMutation,
   useUpdateDeliveryChallanMutation,
-  useAddDeliveryChallanInventorySerialsMutation,
 } from "@redux/api/deliveryChallanApi";
 import {
   applyProductToDcLine,
   patchLineItem,
 } from "@views/SuperAdmin/Inventory/productUtils";
-import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 import {
   DC_REMARK_OPTIONS,
   EMPTY_DC_LINE,
@@ -86,8 +77,6 @@ function LineProductField({ fieldName, disabled }) {
           if (!product) {
             patchLineItem(form, fieldName, {
               productId: null,
-              inventorySerialIds: [],
-              inventorySerialOptions: [],
             });
             return;
           }
@@ -100,333 +89,30 @@ function LineProductField({ fieldName, disabled }) {
 
 function LineSerialFields({ fieldName, disabled }) {
   const form = Form.useFormInstance();
-  const { can } = useModulePermission();
-  const canAddInventorySerials = can(MODULE.INVENTORY, "create");
-  const branchId = Form.useWatch("branchId");
-  const productId = Form.useWatch(["lineItems", fieldName, "productId"]);
-  const serialMode = Form.useWatch(["lineItems", fieldName, "serialMode"]);
-  const [search, setSearch] = useState("");
-  const [debounced] = useDebounce(search, 300);
-  const [addOpen, setAddOpen] = useState(false);
-  const [serialText, setSerialText] = useState("");
-  const notify = useNotifier();
-  const [addSerials, { isLoading: adding }] =
-    useAddDeliveryChallanInventorySerialsMutation();
-
-  // Clear selected serials when branch changes — stock is branch-scoped.
-  const prevBranchRef = useRef(branchId);
-  useEffect(() => {
-    if (prevBranchRef.current === branchId) return;
-    prevBranchRef.current = branchId;
-    setSearch("");
-    patchLineItem(form, fieldName, {
-      inventorySerialIds: [],
-      inventorySerialOptions: [],
-    });
-  }, [branchId, fieldName, form]);
-
-  const {
-    data: serialRes,
-    isFetching,
-    isError: serialSearchError,
-  } = useSearchInventorySerialsQuery(
-    {
-      search: debounced || undefined,
-      status: "IN_STOCK",
-      branchId: branchId || undefined,
-      productId: productId || undefined,
-      limit: 50,
-    },
-    { skip: !productId || !branchId || serialMode === "manual" },
-  );
-
-  const hits = serialRes?.data ?? [];
-  const savedRaw = Form.useWatch([
-    "lineItems",
-    fieldName,
-    "inventorySerialOptions",
-  ]);
-  const savedOptions = Array.isArray(savedRaw) ? savedRaw : [];
-  const optionsById = new Map(
-    [...savedOptions, ...hits].map((s) => [s.id, s]),
-  );
-
-  const registerSerials = async (numbers) => {
-    if (!branchId) {
-      notify("error", { message: "Select a branch first" });
-      return false;
-    }
-    if (!productId) {
-      notify("error", { message: "Select a product first" });
-      return false;
-    }
-    if (!numbers.length) {
-      notify("error", { message: "Enter at least one serial number" });
-      return false;
-    }
-    try {
-      const result = await addSerials({
-        productId,
-        branchId,
-        serialNumbers: numbers,
-      }).unwrap();
-      const created = result?.data?.serials ?? [];
-      const current = form.getFieldValue(["lineItems", fieldName]) ?? {};
-      const nextOptions = [
-        ...(current.inventorySerialOptions ?? []),
-        ...created,
-      ];
-      const nextIds = [
-        ...new Set([
-          ...(current.inventorySerialIds ?? []),
-          ...created.map((s) => s.id),
-        ]),
-      ];
-      patchLineItem(form, fieldName, {
-        inventorySerialOptions: nextOptions,
-        inventorySerialIds: nextIds,
-        serialMode: "inventory",
-        manualSerialText: "",
-      });
-      notify("success", {
-        message: "Serials registered to inventory",
-        description: "They are selected on this line for the chosen branch.",
-      });
-      return true;
-    } catch (err) {
-      notify("error", {
-        message: "Could not add serials",
-        description: Helpers.errorHandler(err),
-      });
-      return false;
-    }
-  };
-
-  const onAdd = async () => {
-    const numbers = parseSerialLines(serialText);
-    const ok = await registerSerials(numbers);
-    if (ok) {
-      setSerialText("");
-      setAddOpen(false);
-    }
-  };
-
   return (
-    <>
-      <style>{`
-        .dc-inventory-serial-select.ant-select-multiple .ant-select-selector {
-          min-height: 88px !important;
-          padding-block: 10px !important;
-          align-items: flex-start !important;
-        }
-        .dc-inventory-serial-select.ant-select-multiple .ant-select-selection-overflow {
-          gap: 6px;
-        }
-        .dc-inventory-serial-select .ant-select-selection-item {
-          font-size: 14px;
-          line-height: 24px;
-          height: 28px;
-          margin-block: 2px;
-        }
-        .dc-inventory-serial-select .ant-select-selection-placeholder {
-          font-size: 15px;
-          inset-inline-start: 12px !important;
-        }
-        .dc-inventory-serial-select .ant-select-selection-search-input {
-          font-size: 15px !important;
-        }
-      `}</style>
-      <Form.Item name={[fieldName, "serialMode"]} label="Serials">
-        <Radio.Group disabled={disabled} size="large">
-          <Radio.Button value="inventory">From inventory</Radio.Button>
-          <Radio.Button value="manual">On challan only</Radio.Button>
-        </Radio.Group>
-      </Form.Item>
-      {serialMode !== "manual" ? (
-        <Space direction="vertical" style={{ width: "100%" }} size={10}>
-          <Form.Item
-            name={[fieldName, "inventorySerialIds"]}
-            label="Inventory serials"
-            rules={[
-              {
-                validator: async (_, value) => {
-                  if (!branchId) {
-                    throw new Error("Select a branch first");
-                  }
-                  const line =
-                    form.getFieldValue(["lineItems", fieldName]) ?? {};
-                  const qty = Number(line.quantity) || 0;
-                  const ids = Array.isArray(value) ? value : [];
-                  const requires =
-                    line.requireSerialNumbers !== false && Boolean(productId);
-
-                  if (requires && ids.length === 0) {
-                    throw new Error("Select at least one inventory serial");
-                  }
-                  if (ids.length > 0 && qty > 0 && ids.length !== qty) {
-                    throw new Error(
-                      `Select ${qty} serial${qty === 1 ? "" : "s"} to match quantity`,
-                    );
-                  }
-                  if (new Set(ids).size !== ids.length) {
-                    throw new Error("Duplicate inventory serials are not allowed");
-                  }
-                },
-              },
-            ]}
-            extra={
-              !branchId
-                ? "Select a branch above first — serials are stocked per branch"
-                : serialSearchError
-                  ? "Could not load serials — check branch and permissions"
-                  : "Search and select in-stock serials for this product at the selected branch"
+    <Form.Item
+      name={[fieldName, "manualSerialText"]}
+      label="Serial numbers"
+      extra="Optional. One per line or comma-separated; shown on this challan only."
+      rules={[
+        {
+          validator: async (_, value) => {
+            const nums = parseSerialLines(value);
+            const lower = nums.map((n) => n.toLowerCase());
+            if (new Set(lower).size !== lower.length) {
+              throw new Error("Duplicate serial numbers are not allowed");
             }
-            validateStatus={serialSearchError ? "error" : undefined}
-            dependencies={[
-              ["lineItems", fieldName, "quantity"],
-              ["lineItems", fieldName, "productId"],
-              ["lineItems", fieldName, "requireSerialNumbers"],
-              "branchId",
-            ]}
-          >
-            <Select
-              mode="multiple"
-              size="large"
-              showSearch
-              allowClear
-              filterOption={false}
-              listHeight={480}
-              optionFilterProp="label"
-              maxTagCount="responsive"
-              popupMatchSelectWidth
-              dropdownStyle={{ minWidth: 420, padding: 8 }}
-              className="dc-inventory-serial-select"
-              style={{ width: "100%", minHeight: 88 }}
-              disabled={disabled || !productId || !branchId}
-              placeholder={
-                !branchId
-                  ? "Select a branch first"
-                  : productId
-                    ? "Type a serial number to search…"
-                    : "Select a product first"
-              }
-              loading={isFetching}
-              searchValue={search}
-              onSearch={setSearch}
-              notFoundContent={
-                isFetching
-                  ? "Searching…"
-                  : serialSearchError
-                    ? "Serial search failed"
-                    : debounced
-                      ? "No in-stock serials found for this product at this branch"
-                      : "Type a serial number to search"
-              }
-              options={[...optionsById.values()].map((s) => ({
-                value: s.id,
-                label: s.serialNumber,
-              }))}
-              optionRender={(option) => (
-                <div style={{ padding: "6px 0", fontSize: 15, lineHeight: 1.4 }}>
-                  {option.label}
-                </div>
-              )}
-              onChange={(ids) => {
-                patchLineItem(form, fieldName, {
-                  inventorySerialIds: ids,
-                  inventorySerialOptions: ids
-                    .map((id) => optionsById.get(id))
-                    .filter(Boolean),
-                });
-              }}
-            />
-          </Form.Item>
-          {canAddInventorySerials ? (
-            <Button
-              size="large"
-              disabled={disabled || !productId || !branchId}
-              onClick={() => setAddOpen(true)}
-            >
-              Add serials to inventory
-            </Button>
-          ) : null}
-        </Space>
-      ) : (
-        <Space direction="vertical" style={{ width: "100%" }} size={10}>
-          <Form.Item
-            name={[fieldName, "manualSerialText"]}
-            label="Serial numbers"
-            extra={
-              !branchId
-                ? "Select a branch above first"
-                : "One per line or comma-separated. Listed on this challan only — not added to inventory."
-            }
-            dependencies={[
-              ["lineItems", fieldName, "quantity"],
-              ["lineItems", fieldName, "productId"],
-              ["lineItems", fieldName, "requireSerialNumbers"],
-              "branchId",
-            ]}
-            rules={[
-              {
-                validator: async (_, value) => {
-                  if (!branchId) {
-                    throw new Error("Select a branch first");
-                  }
-                  const line =
-                    form.getFieldValue(["lineItems", fieldName]) ?? {};
-                  const qty = Number(line.quantity) || 0;
-                  const nums = parseSerialLines(value);
-                  const requires =
-                    line.requireSerialNumbers !== false && Boolean(productId);
-
-                  if (requires && nums.length === 0) {
-                    throw new Error("Enter at least one serial number");
-                  }
-                  if (nums.length > 0 && qty > 0 && nums.length !== qty) {
-                    throw new Error(
-                      `Enter ${qty} serial${qty === 1 ? "" : "s"} to match quantity`,
-                    );
-                  }
-                  const lower = nums.map((n) => n.toLowerCase());
-                  if (new Set(lower).size !== lower.length) {
-                    throw new Error("Duplicate serial numbers are not allowed");
-                  }
-                },
-              },
-            ]}
-          >
-            <TextArea
-              rows={6}
-              disabled={disabled || !branchId}
-              placeholder="Paste or type serial numbers…"
-              style={{ fontSize: 15, minHeight: 120 }}
-            />
-          </Form.Item>
-        </Space>
-      )}
-      <Modal
-        title="Add serials to inventory"
-        open={addOpen}
-        onCancel={() => setAddOpen(false)}
-        onOk={onAdd}
-        confirmLoading={adding}
-        okText="Add"
-        width={560}
-      >
-        <Text type="secondary" style={{ display: "block", marginBottom: 8 }}>
-          These serials will be created as in-stock for the selected branch,
-          then attached to this line.
-        </Text>
-        <TextArea
-          rows={8}
-          value={serialText}
-          onChange={(e) => setSerialText(e.target.value)}
-          placeholder="Paste serial numbers, one per line"
-          style={{ fontSize: 15 }}
-        />
-      </Modal>
-    </>
+          },
+        },
+      ]}
+    >
+      <TextArea
+        rows={5}
+        disabled={disabled}
+        placeholder="Paste or type serial numbers…"
+        style={{ fontSize: 15, minHeight: 110 }}
+      />
+    </Form.Item>
   );
 }
 
@@ -456,7 +142,11 @@ export default function DeliveryChallanCreateEdit() {
     { branchId: formBranchId },
     { skip: isEdit || !formBranchId || membershipError },
   );
-  const { data: existingRes, isLoading } = useGetDeliveryChallanByIdQuery(id, {
+  const {
+    data: existingRes,
+    isLoading,
+    error: loadError,
+  } = useGetDeliveryChallanByIdQuery(id, {
     skip: !isEdit,
   });
   const [createDc, { isLoading: creating }] = useCreateDeliveryChallanMutation();
@@ -490,7 +180,7 @@ export default function DeliveryChallanCreateEdit() {
       branchId: form.getFieldValue("branchId") || createBranchId || undefined,
       transportMode:
         form.getFieldValue("transportMode") || dcSettings.defaultTransportMode,
-      addWarranty: Boolean(dcSettings.defaultAddWarranty),
+      addWarranty: false,
       lineItems: [
         {
           ...EMPTY_DC_LINE,
@@ -502,23 +192,12 @@ export default function DeliveryChallanCreateEdit() {
     });
   }, [isEdit, dcSettings, form, createBranchId]);
 
-  // When branch changes on create, refresh suggested DC no and clear line serials.
   useEffect(() => {
     if (isEdit || !formBranchId) return;
     if (prevFormBranchRef.current === formBranchId) return;
     const isFirst = prevFormBranchRef.current == null;
     prevFormBranchRef.current = formBranchId;
     if (isFirst) return;
-
-    const lines = form.getFieldValue("lineItems") ?? [];
-    form.setFieldsValue({
-      lineItems: lines.map((line) => ({
-        ...line,
-        inventorySerialIds: [],
-        inventorySerialOptions: [],
-        manualSerialText: "",
-      })),
-    });
   }, [isEdit, formBranchId, form]);
 
   useEffect(() => {
@@ -539,7 +218,7 @@ export default function DeliveryChallanCreateEdit() {
         ? dayjs(existing.customerPoDate)
         : null,
       transportMode: existing.transportMode,
-      addWarranty: existing.addWarranty,
+      addWarranty: false,
       totalAmount: existing.totalAmount,
       notes: existing.notes,
       shippingCompanyName: existing.shippingCompanyName,
@@ -551,8 +230,6 @@ export default function DeliveryChallanCreateEdit() {
       shippingPincode: existing.shippingPincode,
       shippingGstNumber: existing.shippingGstNumber,
       lineItems: (existing.lineItems ?? []).map((line) => {
-        const inv = (line.serials ?? []).filter((s) => s.inventorySerialId);
-        const manual = (line.serials ?? []).filter((s) => !s.inventorySerialId);
         return {
           ...EMPTY_DC_LINE,
           productId: line.productId,
@@ -564,13 +241,9 @@ export default function DeliveryChallanCreateEdit() {
           unitPrice: line.unitPrice,
           remark: line.remark,
           remarkOther: line.remarkOther,
-          serialMode: inv.length ? "inventory" : "manual",
-          inventorySerialIds: inv.map((s) => s.inventorySerialId),
-          inventorySerialOptions: inv.map((s) => ({
-            id: s.inventorySerialId,
-            serialNumber: s.serialNumber,
-          })),
-          manualSerialText: manual.map((s) => s.serialNumber).join("\n"),
+          manualSerialText: (line.serials ?? [])
+            .map((s) => s.serialNumber)
+            .join("\n"),
         };
       }),
     });
@@ -608,7 +281,7 @@ export default function DeliveryChallanCreateEdit() {
     if (!values.branchId) {
       notify("error", {
         message: "Select a branch",
-        description: "Branch is required so serials and stock stay correct.",
+        description: "Branch is required for the challan number and access.",
       });
       return;
     }
@@ -624,7 +297,7 @@ export default function DeliveryChallanCreateEdit() {
         ? toDcDatePayload(values.customerPoDate)
         : null,
       transportMode: values.transportMode || null,
-      addWarranty: Boolean(values.addWarranty),
+      addWarranty: false,
       totalAmount:
         values.totalAmount === undefined || values.totalAmount === null
           ? null
@@ -669,9 +342,33 @@ export default function DeliveryChallanCreateEdit() {
     );
   }
   if (isEdit && !existing) {
+    const message = Helpers.errorHandler(loadError);
+    if (loadError?.status === 403) {
+      return (
+        <AppLayout>
+          <PageError
+            status="403"
+            title="Access denied"
+            subTitle={message}
+            homePath={base}
+            actionLabel="Back to delivery challans"
+          />
+        </AppLayout>
+      );
+    }
+
     return (
       <AppLayout>
-        <PageEmpty title="Delivery challan not found" />
+        <PageEmpty
+          title="Delivery challan not found"
+          description={
+            loadError?.status === 404
+              ? "This delivery challan was deleted or does not exist."
+              : message
+          }
+          actionLabel="Back to delivery challans"
+          onAction={() => navigate(base)}
+        />
       </AppLayout>
     );
   }
@@ -730,8 +427,8 @@ export default function DeliveryChallanCreateEdit() {
                       rules={[{ required: true, message: "Select a branch" }]}
                       extra={
                         isEdit
-                          ? "Branch is fixed after create (serials and stock are branch-scoped)"
-                          : "DC number and inventory serials use this branch"
+                          ? "Branch is fixed after create"
+                          : "DC number uses this branch"
                       }
                     >
                       <Select
@@ -984,14 +681,6 @@ export default function DeliveryChallanCreateEdit() {
                     </Space>
                   )}
                 </Form.List>
-                <Form.Item
-                  name="addWarranty"
-                  label="Add warranty on dispatch (Regular Sales + inventory serials)"
-                  valuePropName="checked"
-                  style={{ marginTop: 16 }}
-                >
-                  <Switch />
-                </Form.Item>
               </Card>
 
               <Space>

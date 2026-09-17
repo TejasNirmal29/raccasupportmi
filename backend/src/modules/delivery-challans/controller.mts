@@ -7,7 +7,6 @@ import HttpResponse from "@/utils/response.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
 import type {
-  AddDcInventorySerialsDtoType,
   CreateDeliveryChallanDtoType,
   DeliveryChallanListQueryDtoType,
   IdParamDtoType,
@@ -141,15 +140,6 @@ class DeliveryChallanController {
     res.setHeader("Content-Type", contentType);
     res.setHeader("Content-Disposition", "inline");
     res.sendFile(path.resolve(abs));
-  };
-
-  addInventorySerials = async (req: Request, res: Response): Promise<void> => {
-    const result = await deliveryChallanService.addInventorySerials(
-      req.body as AddDcInventorySerialsDtoType,
-      (req as AuthRequest).user,
-      req.ip,
-    );
-    HttpResponse.ok(res, result, "Serial numbers added to inventory");
   };
 
   exportPdf = async (req: Request, res: Response): Promise<void> => {

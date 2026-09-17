@@ -9,7 +9,6 @@ import authMiddleware, {
 import { validate } from "@/lib/validator.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
 import {
-  AddDcInventorySerialsDto,
   CreateDeliveryChallanDto,
   DeliveryChallanListQueryDto,
   IdParamDto,
@@ -88,14 +87,6 @@ router.delete(
   requireRole("SUPER_ADMIN"),
   requireModulePermission(AppModule.DELIVERY_CHALLANS, "edit"),
   asyncHandler(controller.removeSettingsSignatory),
-);
-
-router.post(
-  "/inventory-serials",
-  requireModulePermission(AppModule.DELIVERY_CHALLANS, "create"),
-  requireModulePermission(AppModule.INVENTORY, "create"),
-  validate(AddDcInventorySerialsDto),
-  asyncHandler(controller.addInventorySerials),
 );
 
 router.post(

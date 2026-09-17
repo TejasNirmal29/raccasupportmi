@@ -11,30 +11,42 @@ import { logout, patchUser } from "@redux/features/auth/slice";
  * parse error response
  */
 function parseError(messages) {
+  const status = messages?.status;
+  const responseStatus = messages?.response?.status;
+  const dataStatus = messages?.response?.data?.status;
+  const errorStatus = status || responseStatus || dataStatus;
+  const responseData = messages?.response?.data;
+
   if (!messages) {
     return Promise.reject({ messages: ["Something went wrong!"] });
   }
 
   if (typeof messages === "string") {
-    return Promise.reject({ messages: [messages] });
+    return Promise.reject({ status: errorStatus, messages: [messages] });
   }
 
   if (Array.isArray(messages)) {
-    return Promise.reject({ messages });
+    return Promise.reject({ status: errorStatus, messages });
   }
 
   if (typeof messages === "object") {
+    const source = responseData || messages;
     const normalized =
-      messages.messages ||
-      messages.message ||
-      messages.error ||
+      source.messages ||
+      source.message ||
+      source.error ||
       "Request failed";
     return Promise.reject({
+      status: errorStatus,
       messages: Array.isArray(normalized) ? normalized : [normalized],
+      data: source,
     });
   }
 
-  return Promise.reject({ messages: ["Something went wrong!"] });
+  return Promise.reject({
+    status: errorStatus,
+    messages: ["Something went wrong!"],
+  });
 }
 
 /**
@@ -112,7 +124,7 @@ https.interceptors.response.use(
       localStorage.removeItem("persist:root");
       localStorage.removeItem("raccasupportmi:branch");
       store.dispatch(logout());
-      return parseError(error?.response?.data || "Unauthorized");
+      return parseError({ status, response: error.response });
     }
 
     if (
@@ -123,11 +135,11 @@ https.interceptors.response.use(
     ) {
       store.dispatch(patchUser({ mfaEnrollmentRequired: true }));
       window.location.assign("/auth/mfa");
-      return parseError(error?.response?.data || "MFA enrollment required");
+      return parseError({ status, response: error.response });
     }
 
     if (error?.response) {
-      return parseError(error.response.data);
+      return parseError({ status, response: error.response });
     }
 
     return parseError(error?.message || "Network error");

@@ -1177,6 +1177,7 @@ export const DeliveryChallanScalarFieldEnum = {
   isDeleted: 'isDeleted',
   deletedAt: 'deletedAt',
   createdByUserId: 'createdByUserId',
+  createdByTechId: 'createdByTechId',
   dispatchedAt: 'dispatchedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

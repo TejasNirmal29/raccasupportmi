@@ -3,9 +3,6 @@ import {
   AuditAction,
   DeliveryChallanSignatoryMode,
   DeliveryChallanStatus,
-  InventoryMovementType,
-  Prisma,
-  WarrantyStatus,
 } from "@prisma/client.ts";
 import { prisma } from "@/lib/prisma.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
@@ -22,12 +19,9 @@ import {
   peekNextDeliveryChallanNo,
 } from "@/utils/generateEntityNo.mts";
 import { validateAndApplyProductSnapshots } from "../inventory/product-validate.mts";
-import inventoryRepository from "../inventory/repository.mts";
-import inventoryService from "../inventory/service.mts";
-import { computeWarrantyEnd } from "../inventory/warranty-status.mts";
 import quotationSettingsService from "../quotations/settings.service.mts";
 import { settingsToOrgRecord } from "../quotations/quotation-letter-common.mts";
-import type { IInventorySerial } from "../inventory/interface.mts";
+import { dualCreatorFields } from "@/utils/actor-creator.mts";
 import deliveryChallanRepository, {
   deliveryChallanInclude,
   mapDeliveryChallan,
@@ -37,7 +31,6 @@ import type {
   PaginatedDeliveryChallans,
 } from "./interface.mts";
 import {
-  AddDcInventorySerialsDtoType,
   CreateDeliveryChallanDtoType,
   DEFAULT_DC_ACKNOWLEDGMENT,
   DeliveryChallanListQueryDtoType,
@@ -114,104 +107,18 @@ function isDcNoOnlyUpdate(dto: UpdateDeliveryChallanDtoType): boolean {
   return keys.length === 1 && keys[0] === "dcNo" && Boolean(dto.dcNo?.trim());
 }
 
-async function prepareLines(lines: LineInput[], branchId: string) {
+async function prepareLines(lines: LineInput[]) {
   const snapshotted = await validateAndApplyProductSnapshots(
     lines,
     "enquiry",
   );
-  const productIds = [
-    ...new Set(
-      snapshotted
-        .map((l) => l.productId)
-        .filter((id): id is string => Boolean(id)),
-    ),
-  ];
-  const products = await inventoryRepository.findActiveByIds(productIds);
-  const productById = new Map(products.map((p) => [p.id, p]));
-
-  // Serials without inventorySerialId stay on the DC only (no stock create/link).
-  const allInventoryIds = snapshotted.flatMap((l) =>
-    (l.serials ?? [])
-      .map((s) => s.inventorySerialId)
-      .filter((id): id is string => Boolean(id)),
-  );
-  const uniqueInvIds = [...new Set(allInventoryIds)];
-  if (uniqueInvIds.length !== allInventoryIds.length) {
-    throw new AppError(
-      "The same inventory serial is used on more than one line",
-      400,
-    );
-  }
-  const inventorySerials =
-    uniqueInvIds.length > 0
-      ? await inventoryRepository.findSerialsByIds(uniqueInvIds)
-      : [];
-  if (inventorySerials.length !== uniqueInvIds.length) {
-    throw new AppError("One or more inventory serials were not found", 400);
-  }
-  const serialById = new Map(inventorySerials.map((s) => [s.id, s]));
 
   for (const line of snapshotted) {
     const serials = line.serials ?? [];
-    const product = line.productId ? productById.get(line.productId) : null;
-    const invSerials = serials.filter((s) => s.inventorySerialId);
-
-    if (invSerials.length && !line.productId) {
+    const serialNumbers = serials.map((s) => s.serialNumber.trim().toLowerCase());
+    if (new Set(serialNumbers).size !== serialNumbers.length) {
       throw new AppError(
-        "Inventory serials require a product on the line",
-        400,
-      );
-    }
-
-    for (const s of invSerials) {
-      const row = serialById.get(s.inventorySerialId!);
-      if (!row) throw new AppError("Inventory serial not found", 400);
-      if (row.productId !== line.productId) {
-        throw new AppError(
-          `Serial ${row.serialNumber} does not belong to this product`,
-          400,
-        );
-      }
-      if (!row.branchId || row.branchId !== branchId) {
-        throw new AppError(
-          `Serial ${row.serialNumber} belongs to another branch`,
-          403,
-        );
-      }
-      if (row.status !== "IN_STOCK") {
-        throw new AppError(`Serial ${row.serialNumber} is not in stock`, 422);
-      }
-      s.serialNumber = row.serialNumber;
-    }
-
-    if (product?.requireSerialNumbers) {
-      const qty = Number(line.quantity);
-      if (!serials.length) {
-        throw new AppError(
-          "Serial numbers are required for this product",
-          400,
-        );
-      }
-      if (Number.isFinite(qty) && Math.abs(serials.length - qty) > 0.001) {
-        throw new AppError(
-          `Serial count (${serials.length}) must match quantity (${qty})`,
-          400,
-        );
-      }
-    } else if (serials.length > 0) {
-      const qty = Number(line.quantity);
-      if (Number.isFinite(qty) && Math.abs(serials.length - qty) > 0.001) {
-        throw new AppError(
-          `Serial count (${serials.length}) must match quantity (${qty})`,
-          400,
-        );
-      }
-    }
-
-    // Inventory-tracked products must use stock-linked serials (not paper-only).
-    if (product?.trackInventory && serials.some((s) => !s.inventorySerialId)) {
-      throw new AppError(
-        "Inventory-tracked products require selecting serials from stock (paper-only serials are not allowed)",
+        "Duplicate serial numbers on the same line are not allowed",
         400,
       );
     }
@@ -234,83 +141,11 @@ function lineCreates(lines: LineInput[]) {
     productId: line.productId ?? null,
     serials: {
       create: (line.serials ?? []).map((s) => ({
-        inventorySerialId: s.inventorySerialId ?? null,
+        inventorySerialId: null,
         serialNumber: s.serialNumber.trim(),
       })),
     },
   }));
-}
-
-async function upsertWarrantyForSerial(
-  tx: Prisma.TransactionClient,
-  serial: IInventorySerial,
-  productCategoryId: string,
-  actor: JWTPayload,
-  customerId: string,
-  soldAt: Date,
-  warrantyMonthsInput?: number | null,
-) {
-  const warrantyMonths =
-    warrantyMonthsInput && warrantyMonthsInput > 0
-      ? Math.floor(warrantyMonthsInput)
-      : 12;
-  const startDate = soldAt;
-  const expiresAt = computeWarrantyEnd(startDate, warrantyMonths);
-  const periodYears = Math.floor(warrantyMonths / 12);
-  const periodMonths = warrantyMonths % 12;
-
-  const existing = await tx.warranty.findUnique({
-    where: {
-      customerId_serialNumber: {
-        customerId,
-        serialNumber: serial.serialNumber,
-      },
-    },
-  });
-
-  if (existing) {
-    return tx.warranty.update({
-      where: { id: existing.id },
-      data: {
-        productCategoryId,
-        startDate,
-        periodYears,
-        periodMonths,
-        expiresAt,
-        status: WarrantyStatus.ACTIVE,
-        inventorySerialId: serial.id,
-        productId: serial.productId,
-      },
-    });
-  }
-
-  const counter = await tx.idCounter.upsert({
-    where: { prefix: "WTY" },
-    update: { lastValue: { increment: 1 } },
-    create: { prefix: "WTY", lastValue: 1 },
-    select: { lastValue: true },
-  });
-  const warrantyNo = `WTY-${String(counter.lastValue).padStart(5, "0")}`;
-
-  return tx.warranty.create({
-    data: {
-      warrantyNo,
-      customerId,
-      productCategoryId,
-      serialNumber: serial.serialNumber,
-      startDate,
-      periodYears,
-      periodMonths,
-      expiresAt,
-      createdByUserId: actor.role === "SUPER_ADMIN" ? actor.id : null,
-      createdByTechId: actor.role === "TECHNICIAN" ? actor.id : null,
-      createdByActorName: actor.name,
-      createdByActorType:
-        actor.role === "TECHNICIAN" ? ActorType.TECHNICIAN : ActorType.USER,
-      inventorySerialId: serial.id,
-      productId: serial.productId,
-    },
-  });
 }
 
 class DeliveryChallanService {
@@ -366,7 +201,7 @@ class DeliveryChallanService {
     await assertActorCanAccessCustomer(actor, dto.customerId);
     await assertUniqueDcNo(dto.dcNo, branchId);
 
-    const lines = await prepareLines(dto.lineItems, branchId);
+    const lines = await prepareLines(dto.lineItems);
     const dcSettings = await this.getOrCreateSettings();
     const signatoryName = dcSettings.defaultSignatoryName ?? null;
     const signatoryMode = dcSettings.defaultSignatoryImagePath
@@ -389,7 +224,7 @@ class DeliveryChallanService {
           notes: dto.notes ?? null,
           signatoryMode,
           signatoryName,
-          createdByUserId: actor.role === "SUPER_ADMIN" ? actor.id : null,
+          ...dualCreatorFields(actor),
           ...shippingFromDto(dto, "create"),
           lineItems: { create: lineCreates(lines) },
         },
@@ -462,7 +297,7 @@ class DeliveryChallanService {
     }
 
     const lines = dto.lineItems
-      ? await prepareLines(dto.lineItems, branchId)
+      ? await prepareLines(dto.lineItems)
       : null;
 
     const updated = await prisma.$transaction(async (tx) => {
@@ -623,19 +458,6 @@ class DeliveryChallanService {
     return abs;
   }
 
-  async addInventorySerials(
-    dto: AddDcInventorySerialsDtoType,
-    actor: JWTPayload,
-    ip?: string,
-  ) {
-    return inventoryService.addSerials(
-      dto.productId,
-      { serialNumbers: dto.serialNumbers, branchId: dto.branchId },
-      actor,
-      ip,
-    );
-  }
-
   async dispatch(id: string, actor: JWTPayload): Promise<IDeliveryChallan> {
     const existing = await this.ensureExists(id, actor);
     if (existing.status !== DeliveryChallanStatus.DRAFT) {
@@ -643,165 +465,25 @@ class DeliveryChallanService {
     }
 
     const full = await this.ensureExists(id, actor);
-    const lines = full.lineItems ?? [];
     const soldAt = new Date();
 
     try {
       await prisma.$transaction(async (tx) => {
-        const productIds = [
-          ...new Set(
-            lines
-              .map((l) => l.productId)
-              .filter((pid): pid is string => Boolean(pid)),
-          ),
-        ];
-        const products = await inventoryRepository.findActiveByIds(productIds);
-        const productById = new Map(products.map((p) => [p.id, p]));
-
-        for (const line of lines) {
-          const invIds = (line.serials ?? [])
-            .map((s) => s.inventorySerialId)
-            .filter((sid): sid is string => Boolean(sid));
-
-          if (invIds.length > 0 && line.productId) {
-            const serials = await inventoryRepository.findSerialsByIds(invIds);
-            for (const serial of serials) {
-              if (serial.status !== "IN_STOCK") {
-                throw new AppError(
-                  `Serial ${serial.serialNumber} is not in stock`,
-                  422,
-                );
-              }
-              if (serial.branchId !== full.branchId) {
-                throw new AppError(
-                  `Serial ${serial.serialNumber} belongs to another branch`,
-                  403,
-                );
-              }
-            }
-
-            const updatedSerials = await inventoryRepository.markSerialsSold(
-              invIds,
-              { customerId: full.customerId, soldAt },
-              tx,
-            );
-            await inventoryRepository.decrementBranchStockIfEnough(
-              line.productId,
-              full.branchId,
-              invIds.length,
-              tx,
-            );
-            const stockAfter = await inventoryRepository.getBranchStock(
-              line.productId,
-              full.branchId,
-              tx,
-            );
-            await inventoryRepository.createMovement(
-              {
-                productId: line.productId,
-                branchId: full.branchId,
-                type: InventoryMovementType.SALE,
-                quantity: invIds.length,
-                balanceAfter: Number(stockAfter?.quantity ?? 0),
-                reason: `Delivery challan ${full.dcNo}`,
-                referenceType: "DeliveryChallan",
-                referenceId: full.id,
-                createdByUserId:
-                  actor.role === "SUPER_ADMIN" ? actor.id : null,
-              },
-              tx,
-            );
-
-            const product = productById.get(line.productId);
-            const shouldWarranty =
-              full.addWarranty &&
-              line.remark === "REGULAR_SALES" &&
-              Boolean(product?.productCategoryId);
-            if (shouldWarranty && product?.productCategoryId) {
-              for (const serial of updatedSerials) {
-                await upsertWarrantyForSerial(
-                  tx,
-                  serial,
-                  product.productCategoryId,
-                  actor,
-                  full.customerId,
-                  soldAt,
-                  product.defaultWarrantyMonths,
-                );
-              }
-            }
-            continue;
-          }
-
-          const product = line.productId
-            ? productById.get(line.productId)
-            : null;
-          const paperOnly =
-            invIds.length === 0 &&
-            (line.serials ?? []).some((s) => s.serialNumber?.trim());
-          if (paperOnly) {
-            if (product?.trackInventory) {
-              throw new AppError(
-                "Cannot dispatch inventory-tracked lines with paper-only serials",
-                422,
-              );
-            }
-            continue;
-          }
-          if (
-            product &&
-            product.trackInventory &&
-            !product.requireSerialNumbers &&
-            invIds.length === 0
-          ) {
-            const qty = Number(line.quantity);
-            await inventoryRepository.decrementBranchStockIfEnough(
-              product.id,
-              full.branchId,
-              qty,
-              tx,
-            );
-            const stockAfter = await inventoryRepository.getBranchStock(
-              product.id,
-              full.branchId,
-              tx,
-            );
-            await inventoryRepository.createMovement(
-              {
-                productId: product.id,
-                branchId: full.branchId,
-                type: InventoryMovementType.SALE,
-                quantity: qty,
-                balanceAfter: Number(stockAfter?.quantity ?? 0),
-                reason: `Delivery challan ${full.dcNo}`,
-                referenceType: "DeliveryChallan",
-                referenceId: full.id,
-                createdByUserId:
-                  actor.role === "SUPER_ADMIN" ? actor.id : null,
-              },
-              tx,
-            );
-          }
-        }
-
-        await tx.deliveryChallan.update({
-          where: { id },
+        const claimed = await tx.deliveryChallan.updateMany({
+          where: { id, status: DeliveryChallanStatus.DRAFT, isDeleted: false },
           data: {
             status: DeliveryChallanStatus.DISPATCHED,
             dispatchedAt: soldAt,
           },
         });
+        if (claimed.count !== 1) {
+          throw new AppError(
+            "Only draft delivery challans can be dispatched",
+            422,
+          );
+        }
       });
     } catch (err) {
-      if (err instanceof Error && err.message === "SERIAL_NOT_AVAILABLE") {
-        throw new AppError(
-          "One or more serials are not in stock or are unavailable",
-          422,
-        );
-      }
-      if (err instanceof Error && err.message === "INSUFFICIENT_STOCK") {
-        throw new AppError("Insufficient stock in this branch", 400);
-      }
       throw err;
     }
 

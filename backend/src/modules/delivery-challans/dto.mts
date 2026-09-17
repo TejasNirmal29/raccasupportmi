@@ -154,18 +154,6 @@ export type NextDcNoQueryDtoType = z.infer<typeof NextDcNoQueryDto>;
 export const IdParamDto = z.object({ id: z.string().cuid("Invalid ID") });
 export type IdParamDtoType = z.infer<typeof IdParamDto>;
 
-export const AddDcInventorySerialsDto = z.object({
-  productId: z.string().cuid("Invalid product ID"),
-  branchId: z.string().min(1, "branchId is required"),
-  serialNumbers: z
-    .array(z.string().trim().min(1).max(100))
-    .min(1)
-    .max(100),
-});
-export type AddDcInventorySerialsDtoType = z.infer<
-  typeof AddDcInventorySerialsDto
->;
-
 export const DEFAULT_DC_ACKNOWLEDGMENT =
   "Received the above mentioned goods in good order & condition.";
 

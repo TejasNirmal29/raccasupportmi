@@ -70,31 +70,16 @@ export const EMPTY_DC_LINE = {
   unitPrice: undefined,
   remark: "REGULAR_SALES",
   remarkOther: undefined,
-  serialMode: "inventory",
-  inventorySerialIds: [],
-  inventorySerialOptions: [],
   manualSerialText: "",
-  requireSerialNumbers: true,
-  trackInventory: false,
 };
 
 export function mapDcLineItemsPayload(items = []) {
   return items.map((item, index) => {
-    const serialMode = item.serialMode === "manual" ? "manual" : "inventory";
-    const serials =
-      serialMode === "manual"
-        ? parseSerialLines(item.manualSerialText).map((serialNumber) => ({
-            serialNumber,
-          }))
-        : (item.inventorySerialIds ?? []).map((id) => {
-            const hit = (item.inventorySerialOptions ?? []).find(
-              (s) => s.id === id,
-            );
-            return {
-              inventorySerialId: id,
-              serialNumber: hit?.serialNumber || id,
-            };
-          });
+    const serials = parseSerialLines(item.manualSerialText).map(
+      (serialNumber) => ({
+        serialNumber,
+      }),
+    );
 
     // Unified "SKU / HSN" form field maps to both columns for PDF/export.
     const code = item.sku?.trim() || item.hsnSac?.trim() || null;

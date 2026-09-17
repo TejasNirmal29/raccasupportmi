@@ -9,7 +9,6 @@ import {
   Select,
   Space,
   Spin,
-  Switch,
   Typography,
   Upload,
 } from "antd";
@@ -55,7 +54,6 @@ export default function DeliveryChallanSettings({ embedded = false }) {
     if (!settings) return;
     form.setFieldsValue({
       defaultRemark: settings.defaultRemark || "REGULAR_SALES",
-      defaultAddWarranty: Boolean(settings.defaultAddWarranty),
       defaultUom: settings.defaultUom || "No.",
       defaultTransportMode: settings.defaultTransportMode,
       acknowledgmentText:
@@ -68,7 +66,6 @@ export default function DeliveryChallanSettings({ embedded = false }) {
     try {
       await saveSettings({
         defaultRemark: values.defaultRemark,
-        defaultAddWarranty: Boolean(values.defaultAddWarranty),
         defaultUom: values.defaultUom || "No.",
         defaultTransportMode: values.defaultTransportMode || null,
         acknowledgmentText: values.acknowledgmentText || null,
@@ -134,13 +131,6 @@ export default function DeliveryChallanSettings({ embedded = false }) {
             </Form.Item>
             <Form.Item name="defaultTransportMode" label="Default courier / transport">
               <Input placeholder="e.g. Bluedart" />
-            </Form.Item>
-            <Form.Item
-              name="defaultAddWarranty"
-              label="Add warranty on dispatch by default"
-              valuePropName="checked"
-            >
-              <Switch />
             </Form.Item>
           </Card>
 
@@ -265,7 +255,7 @@ export default function DeliveryChallanSettings({ embedded = false }) {
     <AppLayout>
       <PageShell
         title="Delivery Challan settings"
-        subtitle="Letterhead, remarks, warranty, and authorised signatory defaults"
+        subtitle="Letterhead, remarks, and authorised signatory defaults"
         roleTag="Setup"
         backPath="/super-admin/delivery-challans"
       >

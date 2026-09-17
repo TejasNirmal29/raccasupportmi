@@ -78,23 +78,45 @@ export function normalizeModulePermissions(raw) {
     return Object.fromEntries(
       raw
         .filter((row) => row?.module)
-        .map((row) => [
-          row.module,
-          {
-            canView: Boolean(row.canView),
-            canCreate: Boolean(row.canCreate),
-            canEdit: Boolean(row.canEdit),
-            canApprove: Boolean(row.canApprove),
-            canDelete: Boolean(row.canDelete),
-          },
-        ]),
+        .map((row) => {
+          const canCreate = Boolean(row.canCreate);
+          const canEdit = Boolean(row.canEdit);
+          const canApprove = Boolean(row.canApprove);
+          return [
+            row.module,
+            {
+              canView: Boolean(row.canView || canCreate || canEdit || canApprove),
+              canCreate,
+              canEdit,
+              canApprove,
+              canDelete: Boolean(row.canDelete),
+            },
+          ];
+        }),
     );
   }
   if (typeof raw === "object") {
     // Resolved payload may nest under .grants or .modulePermissions
     if (raw.modulePermissions) return normalizeModulePermissions(raw.modulePermissions);
     if (raw.grants) return normalizeModulePermissions(raw.grants);
-    return raw;
+    return Object.fromEntries(
+      Object.entries(raw).map(([module, row]) => {
+        const canCreate = Boolean(row?.canCreate);
+        const canEdit = Boolean(row?.canEdit);
+        const canApprove = Boolean(row?.canApprove);
+        return [
+          module,
+          {
+            ...row,
+            canView: Boolean(row?.canView || canCreate || canEdit || canApprove),
+            canCreate,
+            canEdit,
+            canApprove,
+            canDelete: Boolean(row?.canDelete),
+          },
+        ];
+      }),
+    );
   }
   return {};
 }
