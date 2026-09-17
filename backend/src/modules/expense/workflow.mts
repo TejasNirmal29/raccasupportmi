@@ -174,7 +174,7 @@ export async function resolveAssigneePerson(
   }
   const tech = await prisma.technician.findFirst({
     where: { id, isActive: true },
-    select: { id: true, fullName: true },
+    select: { id: true, fullName: true, email: true },
   });
   if (!tech) {
     throw new AppError(
@@ -182,7 +182,22 @@ export async function resolveAssigneePerson(
       400,
     );
   }
-  return { kind, id: tech.id, name: tech.fullName };
+  const email = tech.email?.trim();
+  if (email) {
+    const admin = await prisma.user.findFirst({
+      where: {
+        isActive: true,
+        role: "SUPER_ADMIN",
+        email: { equals: email, mode: "insensitive" },
+      },
+      select: { id: true, name: true },
+    });
+    if (admin) {
+      return { kind: "USER", id: admin.id, name: admin.name };
+    }
+  }
+
+  return { kind: "TECHNICIAN", id: tech.id, name: tech.fullName };
 }
 
 export async function recordStatusHistory(input: {

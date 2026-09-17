@@ -15,6 +15,7 @@ import type {
   ApprovalAdminOption,
   ExpenseAssigneeOption,
 } from "./interface.mts";
+import { excludeTechniciansWithAdminIdentity } from "./assignee-identity.mts";
 
 const expenseSelect = {
   id: true,
@@ -777,7 +778,8 @@ class ExpenseRepository implements IExpenseRepository {
       orgRoleCode: u.orgRole?.code ?? null,
     }));
 
-    const techOpts: ExpenseAssigneeOption[] = techs.map((t) => ({
+    const canonicalTechs = excludeTechniciansWithAdminIdentity(admins, techs);
+    const techOpts: ExpenseAssigneeOption[] = canonicalTechs.map((t) => ({
       id: t.id,
       name: t.fullName,
       email: t.email,
