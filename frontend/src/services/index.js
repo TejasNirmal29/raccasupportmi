@@ -31,8 +31,9 @@ class Services {
   static mfaRegenerateBackup = (payload) =>
     https.post("/auth/mfa/backup-codes/regenerate", payload);
 
-  static downloadFile = ({ type, filename }) =>
-    https.get(`/uploads/${type}/${filename}`, {
+  static downloadFile = ({ type, filename, storedPath }) =>
+    https.get(`/uploads/${type}/${encodeURIComponent(filename)}`, {
+      params: storedPath ? { path: storedPath } : undefined,
       responseType: "blob",
     });
 }

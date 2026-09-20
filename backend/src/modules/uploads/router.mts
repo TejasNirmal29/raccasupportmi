@@ -6,7 +6,10 @@ import authMiddleware, {
   type AuthRequest,
 } from "@/middlewares/authMiddleware.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
-import { BASE_DIR } from "@/middlewares/upload.mts";
+import {
+  BASE_DIR,
+  resolveSafeUploadAbsolutePath,
+} from "@/middlewares/upload.mts";
 import { prisma } from "@/lib/prisma.mts";
 import mime from "mime-types";
 import type { JWTPayload } from "@/lib/jwt.mts";
@@ -27,9 +30,70 @@ function fileNameMatchesStored(stored: string, fileName: string): boolean {
   return base === fileName || stored.endsWith(`/${fileName}`) || stored === fileName;
 }
 
+function normalizeStoredPath(stored: string): string {
+  return stored.replace(/\\/g, "/").replace(/^\/+/, "");
+}
+
+function storedPathMatchesRequested(
+  stored: string,
+  fileName: string,
+  requestedPath?: string,
+): boolean {
+  if (!fileNameMatchesStored(stored, fileName)) return false;
+  if (!requestedPath) return true;
+  return normalizeStoredPath(stored) === normalizeStoredPath(requestedPath);
+}
+
+function getTimestampShard(fileName: string): string | null {
+  const match = /^(?:receipt|expense-doc)-(\d{13})-\d+\.[a-z0-9]+$/i.exec(
+    fileName,
+  );
+  if (!match) return null;
+
+  const date = new Date(Number(match[1]));
+  if (Number.isNaN(date.getTime())) return null;
+
+  return path.join(
+    `${date.getUTCFullYear()}`,
+    `${date.getUTCMonth() + 1}`.padStart(2, "0"),
+    `${date.getUTCDate()}`.padStart(2, "0"),
+    `${date.getUTCHours()}`.padStart(2, "0"),
+  );
+}
+
+function resolveUploadFilePath(
+  rootDir: string,
+  fileName: string,
+  requestedPath?: string,
+): string {
+  const candidates = requestedPath
+    ? [resolveSafeUploadAbsolutePath(requestedPath)]
+    : [
+        path.join(rootDir, fileName),
+        ...(getTimestampShard(fileName)
+          ? [path.join(rootDir, getTimestampShard(fileName)!, fileName)]
+          : []),
+      ];
+
+  for (const candidate of candidates) {
+    if (
+      candidate &&
+      candidate.startsWith(rootDir + path.sep) &&
+      path.basename(candidate) === fileName &&
+      fs.existsSync(candidate) &&
+      fs.statSync(candidate).isFile()
+    ) {
+      return candidate;
+    }
+  }
+
+  throw new AppError("File not found", 404);
+}
+
 async function assertUploadAccess(
   type: string,
   fileName: string,
+  requestedPath: string | undefined,
   actor: JWTPayload | undefined,
 ): Promise<void> {
   if (!actor?.role) throw new AppError("Forbidden", 403);
@@ -56,7 +120,14 @@ async function assertUploadAccess(
       select: { id: true, receiptUrl: true },
     });
     // Also match basename when stored as relative path
-    if (owned) return;
+    if (
+      owned &&
+      (!requestedPath ||
+        owned.receiptUrl.some((stored) =>
+          storedPathMatchesRequested(stored, fileName, requestedPath),
+        ))
+    )
+      return;
     const attachment = await prisma.expenseAttachment.findFirst({
       where: {
         fileName,
@@ -64,7 +135,7 @@ async function assertUploadAccess(
       },
       select: { id: true },
     });
-    if (attachment) return;
+    if (attachment && !requestedPath) return;
     const candidates = await prisma.expenseReport.findMany({
       where: { submittedByTechId: actor.id },
       select: {
@@ -76,11 +147,13 @@ async function assertUploadAccess(
     });
     const match = candidates.some(
       (e) =>
-        (e.receiptUrl ?? []).some((u) => fileNameMatchesStored(u, fileName)) ||
+        (e.receiptUrl ?? []).some((u) =>
+          storedPathMatchesRequested(u, fileName, requestedPath),
+        ) ||
         (e.attachments ?? []).some(
           (a) =>
-            fileNameMatchesStored(a.filePath, fileName) ||
-            a.fileName === fileName,
+            storedPathMatchesRequested(a.filePath, fileName, requestedPath) ||
+            (!requestedPath && a.fileName === fileName),
         ),
     );
     if (!match) {
@@ -104,7 +177,9 @@ async function assertUploadAccess(
       take: 300,
     });
     const match = assigned.some((t) =>
-      (t.proofPhotoUrls ?? []).some((u) => fileNameMatchesStored(u, fileName)),
+      (t.proofPhotoUrls ?? []).some((u) =>
+        storedPathMatchesRequested(u, fileName, requestedPath),
+      ),
     );
     if (!match) {
       throw new AppError("Forbidden: ticket proof is not yours", 403);
@@ -132,21 +207,22 @@ router.get("/:type/:filename", authMiddleware, async (req, res, next) => {
       throw new AppError("Invalid filename", 400);
     }
 
-    await assertUploadAccess(type, fileName, (req as AuthRequest).user);
+    const requestedPath =
+      typeof req.query.path === "string" ? req.query.path : undefined;
+
+    await assertUploadAccess(
+      type,
+      fileName,
+      requestedPath,
+      (req as AuthRequest).user,
+    );
 
     const rootDir = path.join(BASE_DIR, relativeDir);
     if (!rootDir.startsWith(BASE_DIR + path.sep)) {
       throw new AppError("Invalid file path", 400);
     }
 
-    let filePath = path.join(rootDir, fileName);
-    if (!filePath.startsWith(BASE_DIR + path.sep)) {
-      throw new AppError("Invalid file path", 400);
-    }
-
-    if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
-      throw new AppError("File not found", 404);
-    }
+    const filePath = resolveUploadFilePath(rootDir, fileName, requestedPath);
 
     if (!filePath.startsWith(BASE_DIR + path.sep)) {
       throw new AppError("Invalid file path", 400);

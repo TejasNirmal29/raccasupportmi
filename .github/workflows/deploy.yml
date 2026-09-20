@@ -263,53 +263,42 @@ jobs:
           SA_L1_PASSWORD: ${{ secrets.SA_L1_PASSWORD }}
           SA_L2_PASSWORD: ${{ secrets.SA_L2_PASSWORD }}
 
-      # ── SCP 1: .env.production ────────────────────────────────────────────
-      - name: Copy .env.production to server
-        uses: appleboy/scp-action@v0.1.7
+      # Copy all deployment files in one SSH session.
+      - name: Copy deployment files to server
+        id: copy-deployment-files
+        continue-on-error: true
+        uses: appleboy/scp-action@917f8b81dfc1ccd331fef9e2d61bdc6c8be94634 # v0.1.7
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
-          source: ".deploy/.env.production"
+          source: ".deploy/.env.production,infra/docker-compose.yml,infra/storage/nginx.conf,infra/scripts/racca-run-backup.sh,infra/scripts/racca-backup-scheduler.sh,infra/scripts/racca-restore-backup.sh"
           target: "/opt/racca"
           strip_components: 1
+          overwrite: true
+          timeout: 60s
+          command_timeout: 10m
 
-      # ── SCP 2: docker-compose.yml ─────────────────────────────────────────
-      - name: Copy docker-compose.yml to server
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: 22
-          source: "infra/docker-compose.yml"
-          target: "/opt/racca"
-          strip_components: 1
+      # Retry once after a brief pause if the hosted runner loses SSH access.
+      - name: Wait before retrying deployment file copy
+        if: steps.copy-deployment-files.outcome == 'failure'
+        run: sleep 30
 
-      # ── SCP 3: storage/nginx.conf ─────────────────────────────────────────
-      - name: Copy storage/nginx.conf to server
-        uses: appleboy/scp-action@v0.1.7
+      - name: Retry deployment file copy
+        if: steps.copy-deployment-files.outcome == 'failure'
+        uses: appleboy/scp-action@917f8b81dfc1ccd331fef9e2d61bdc6c8be94634 # v0.1.7
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
-          source: "infra/storage/nginx.conf"
+          source: ".deploy/.env.production,infra/docker-compose.yml,infra/storage/nginx.conf,infra/scripts/racca-run-backup.sh,infra/scripts/racca-backup-scheduler.sh,infra/scripts/racca-restore-backup.sh"
           target: "/opt/racca"
           strip_components: 1
-
-      # ── SCP 4: backup scripts ─────────────────────────────────────────────
-      - name: Copy scripts to server
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: 22
-          source: "infra/scripts/racca-run-backup.sh,infra/scripts/racca-backup-scheduler.sh,infra/scripts/racca-restore-backup.sh"
-          target: "/opt/racca"
-          strip_components: 1
+          overwrite: true
+          timeout: 60s
+          command_timeout: 10m
 
       - name: Cleanup local deploy files
         if: always()

@@ -116,6 +116,7 @@ export default function LeadCaptureForm() {
     <FormShell
       title={meta?.campaign?.name || "Get in touch"}
       subtitle="Tell us how to reach you — it only takes a minute."
+      brandingDataUrl={meta?.brandingDataUrl}
       loading={isFetching}
       error={errorMessage}
     >

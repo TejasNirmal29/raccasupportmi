@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Card, Flex, Result, Spin, Typography } from "antd";
 import Logo from "@components/Logo";
 
@@ -7,7 +7,21 @@ const { Title, Text } = Typography;
 const BRAND = "#1E88E5";
 const DARK = "#1a1c2d";
 
-export default function FormShell({ title, subtitle, loading, error, children }) {
+export default function FormShell({
+  title,
+  subtitle,
+  brandingDataUrl,
+  loading,
+  error,
+  children,
+}) {
+  const [brandingFailed, setBrandingFailed] = useState(false);
+  const brandingSrc = useMemo(() => {
+    if (!brandingDataUrl || brandingFailed) return null;
+    return brandingDataUrl;
+  }, [brandingDataUrl, brandingFailed]);
+
+  useEffect(() => setBrandingFailed(false), [brandingDataUrl]);
   useEffect(() => {
     let meta = document.querySelector('meta[name="robots"]');
     const created = !meta;
@@ -49,7 +63,25 @@ export default function FormShell({ title, subtitle, loading, error, children })
         styles={{ body: { padding: "28px 28px 24px" } }}
       >
         <Flex vertical align="center" style={{ marginBottom: 20 }}>
-          <Logo size="large" />
+          {brandingSrc ? (
+            <img
+              src={brandingSrc}
+              alt="Company header"
+              onError={() => setBrandingFailed(true)}
+              style={{
+                display: "block",
+                width: "calc(100% + 56px)",
+                height: "auto",
+                maxWidth: "calc(100% + 56px)",
+                maxHeight: "clamp(140px, 32vw, 260px)",
+                margin: "-28px -28px 0",
+                objectFit: "contain",
+                objectPosition: "center",
+              }}
+            />
+          ) : (
+            <Logo size="large" />
+          )}
           <Title level={4} style={{ margin: "16px 0 0" }}>
             {title}
           </Title>

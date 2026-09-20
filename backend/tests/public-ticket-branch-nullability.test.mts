@@ -73,7 +73,8 @@ describe("public ticket branch nullability", () => {
     const uploadsRouter = readBackendFile("src", "modules", "uploads", "router.mts");
 
     assert.doesNotMatch(uploadsRouter, /findFileByNameRecursive|readdirSync/);
-    assert.match(uploadsRouter, /fs\.statSync\(filePath\)\.isFile\(\)/);
+    assert.match(uploadsRouter, /getTimestampShard/);
+    assert.match(uploadsRouter, /fs\.statSync\(candidate\)\.isFile\(\)/);
   });
 });
 

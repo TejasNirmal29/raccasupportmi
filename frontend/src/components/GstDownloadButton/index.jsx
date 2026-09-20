@@ -37,6 +37,7 @@ const GstDownloadButton = ({ storedPath, type = "gst", notify }) => {
       const blob = await Services.downloadFile({
         type,
         filename,
+        storedPath,
       });
 
       const blobUrl = URL.createObjectURL(blob);

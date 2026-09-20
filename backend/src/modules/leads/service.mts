@@ -6,8 +6,11 @@ import {
   Prisma,
   Role,
 } from "@prisma/client.ts";
+import fs from "node:fs/promises";
+import mime from "mime-types";
 import { prisma } from "@/lib/prisma.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
+import { resolveBrandingAbsolutePath } from "@/modules/quotations/branding-upload.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 import {
   assertUserCanAccessBranch,
@@ -115,11 +118,37 @@ class LeadService {
       select: { id: true, slug: true, name: true },
     });
     if (!campaign) throw new AppError("Campaign not found or inactive", 404);
+    const settings = await prisma.quotationSettings.findUnique({
+      where: { id: "default" },
+      select: {
+        letterheadPath: true,
+        headerBannerPath: true,
+      },
+    });
+    const storedPath = settings?.letterheadPath || settings?.headerBannerPath;
+    const absoluteBrandingPath = resolveBrandingAbsolutePath(storedPath);
+    let brandingDataUrl: string | null = null;
+    if (absoluteBrandingPath) {
+      try {
+        const [stat, buffer] = await Promise.all([
+          fs.stat(absoluteBrandingPath),
+          fs.readFile(absoluteBrandingPath),
+        ]);
+        if (stat.isFile() && stat.size <= 2 * 1024 * 1024) {
+          const contentType = mime.lookup(absoluteBrandingPath) || "image/png";
+          brandingDataUrl = `data:${contentType};base64,${buffer.toString("base64")}`;
+        }
+      } catch {
+        brandingDataUrl = null;
+      }
+    }
+
     return {
       campaign,
       platform,
       platformSlug: slugFromPlatform(platform),
       platformLabel: PLATFORM_LABELS[platform],
+      brandingDataUrl,
     };
   }
 
