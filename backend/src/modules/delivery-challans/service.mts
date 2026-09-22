@@ -5,6 +5,7 @@ import {
   DeliveryChallanSignatoryMode,
   DeliveryChallanStatus,
   InventoryMovementType,
+  Prisma,
 } from "@prisma/client.ts";
 import {
   hasModulePermission,
