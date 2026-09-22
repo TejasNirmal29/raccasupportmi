@@ -34,6 +34,15 @@ export const reportsApi = baseApi.injectEndpoints({
       providesTags: ["Attendance"],
     }),
 
+    // GET /reports/attendance/team-options — branch-scoped Super Admin + Technician picker
+    getAttendanceTeamOptions: builder.query({
+      query: (params = {}) => ({
+        url: "/reports/attendance/team-options",
+        params,
+      }),
+      providesTags: ["Attendance"],
+    }),
+
     // PATCH /reports/attendance/:id — correct clock times (edit permission)
     updateAttendance: builder.mutation({
       query: ({ id, ...body }) => ({
@@ -61,6 +70,7 @@ export const {
   useGetCustomerReportQuery,
   useGetMyReportQuery,
   useGetAttendanceQuery,
+  useGetAttendanceTeamOptionsQuery,
   useUpdateAttendanceMutation,
   useGetPerformanceCockpitQuery,
 } = reportsApi;

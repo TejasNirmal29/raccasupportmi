@@ -9,7 +9,10 @@ import type {
   OverviewQueryDtoType,
   CustomerReportQueryDtoType,
 } from "./dto.mts";
-import type { AttendanceListQueryDtoType } from "./attendance.dto.mts";
+import type {
+  AttendanceListQueryDtoType,
+  AttendanceTeamOptionsQueryDtoType,
+} from "./attendance.dto.mts";
 import type { UpdateAttendanceDtoType } from "./attendance.dto.mts";
 import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
 import attendanceReportService from "./attendance.service.mts";
@@ -30,6 +33,18 @@ function parsedParams<T>(req: Request): T {
 }
 
 class ReportsController {
+  getAttendanceTeamOptions = async (
+    req: Request,
+    res: Response,
+  ): Promise<void> => {
+    const query = parsedQuery<AttendanceTeamOptionsQueryDtoType>(req);
+    const result = await attendanceReportService.teamOptions(
+      query,
+      (req as AuthRequest).user,
+    );
+    HttpResponse.ok(res, result, "Attendance team options fetched successfully");
+  };
+
   getAttendance = async (req: Request, res: Response): Promise<void> => {
     const query = parsedQuery<AttendanceListQueryDtoType>(req);
     const result = await attendanceReportService.list(

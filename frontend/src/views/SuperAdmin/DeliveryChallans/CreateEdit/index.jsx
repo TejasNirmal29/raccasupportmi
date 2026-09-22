@@ -11,6 +11,7 @@ import {
   Card,
   Typography,
   Select,
+  Radio,
 } from "antd";
 import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 import LineReorderButtons from "@components/LineReorderButtons";
@@ -22,6 +23,7 @@ import { PageLoading, PageEmpty, PageError } from "@components/PageStates";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import { useBranch } from "@contexts/BranchContext";
+import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 import CustomerSearchSelect from "@components/CustomerSearchSelect";
 import ProductSearchSelect from "@components/ProductSearchSelect";
 import UomSelect from "@components/UomSelect";
@@ -34,6 +36,7 @@ import {
   useCreateDeliveryChallanMutation,
   useUpdateDeliveryChallanMutation,
 } from "@redux/api/deliveryChallanApi";
+import { useLazySearchInventorySerialsQuery } from "@redux/api/inventoryApi";
 import {
   applyProductToDcLine,
   patchLineItem,
@@ -80,39 +83,150 @@ function LineProductField({ fieldName, disabled }) {
             });
             return;
           }
-          patchLineItem(form, fieldName, applyProductToDcLine(product));
+          patchLineItem(form, fieldName, {
+            ...applyProductToDcLine(product),
+            // Linked serials are valid only for the product they were selected from.
+            ...(product.id !== productId ? { inventorySerials: [] } : {}),
+          });
         }}
       />
     </Form.Item>
   );
 }
 
-function LineSerialFields({ fieldName, disabled }) {
+function LineSerialFields({ fieldName, disabled, canUseInventorySerials }) {
   const form = Form.useFormInstance();
+  const [searchSerials, { isFetching }] = useLazySearchInventorySerialsQuery();
+  const [serialOptions, setSerialOptions] = useState([]);
+  const branchId = Form.useWatch("branchId", form);
+  const line = Form.useWatch(["lineItems", fieldName], form) || {};
+  const serialMode = line.serialMode || "manual";
+  const productId = line.productId;
+
+  const handleInventorySearch = async (search = "") => {
+    if (!productId || !branchId) return [];
+    const res = await searchSerials({
+      search,
+      productId,
+      branchId,
+      status: "IN_STOCK",
+      limit: 50,
+    }).unwrap();
+    const list = Array.isArray(res?.data) ? res.data : [];
+    const options = list.map((serial) => ({
+      value: serial.id,
+      label: serial.serialNumber,
+    }));
+    setSerialOptions(options);
+    return options;
+  };
+
   return (
-    <Form.Item
-      name={[fieldName, "manualSerialText"]}
-      label="Serial numbers"
-      extra="Optional. One per line or comma-separated; shown on this challan only."
-      rules={[
-        {
-          validator: async (_, value) => {
-            const nums = parseSerialLines(value);
-            const lower = nums.map((n) => n.toLowerCase());
-            if (new Set(lower).size !== lower.length) {
-              throw new Error("Duplicate serial numbers are not allowed");
+    <>
+      <Form.Item
+        name={[fieldName, "serialMode"]}
+        label="Serial number source"
+        extra={
+          canUseInventorySerials
+            ? "Use inventory serials when stock should reduce on dispatch. Use without inventory for display-only challan serials."
+            : "Inventory serials require Inventory Create permission. Without inventory serials are display-only."
+        }
+      >
+        <Radio.Group
+          disabled={disabled}
+          optionType="button"
+          buttonStyle="solid"
+          onChange={() => {
+            patchLineItem(form, fieldName, {
+              inventorySerials: [],
+              manualSerialText: "",
+            });
+          }}
+          options={[
+            {
+              value: "inventory",
+              label: "From inventory",
+              disabled: !canUseInventorySerials,
+            },
+            { value: "manual", label: "Without inventory" },
+          ]}
+        />
+      </Form.Item>
+      {serialMode === "inventory" ? (
+        <Form.Item
+          name={[fieldName, "inventorySerials"]}
+          label="Inventory serial numbers"
+          extra={
+            productId
+              ? "Selected serials are linked to this DC and removed from inventory when the DC is dispatched."
+              : "Select a product first to choose inventory serial numbers."
+          }
+          rules={[
+            {
+              validator: async (_, value = []) => {
+                const ids = value.map((s) => s.value || s.id);
+                if (new Set(ids).size !== ids.length) {
+                  throw new Error("Duplicate serial numbers are not allowed");
+                }
+                const qty = Number(
+                  form.getFieldValue(["lineItems", fieldName, "quantity"]),
+                );
+                if (ids.length > 0 && Number.isFinite(qty) && ids.length !== qty) {
+                  throw new Error(
+                    `Serial count (${ids.length}) must match quantity (${qty})`,
+                  );
+                }
+              },
+            },
+          ]}
+        >
+          <Select
+            mode="multiple"
+            labelInValue
+            showSearch
+            disabled={
+              disabled || !canUseInventorySerials || !productId || !branchId
             }
-          },
-        },
-      ]}
-    >
-      <TextArea
-        rows={5}
-        disabled={disabled}
-        placeholder="Paste or type serial numbers…"
-        style={{ fontSize: 15, minHeight: 110 }}
-      />
-    </Form.Item>
+            loading={isFetching}
+            placeholder="Search and select in-stock serial numbers"
+            filterOption={false}
+            options={serialOptions}
+            onSearch={handleInventorySearch}
+            onFocus={() => handleInventorySearch("")}
+            notFoundContent={
+              productId && branchId
+                ? "No in-stock serials found"
+                : "Select branch and product first"
+            }
+            style={{ width: "100%" }}
+          />
+        </Form.Item>
+      ) : (
+        <Form.Item
+          name={[fieldName, "manualSerialText"]}
+          label="Serial numbers"
+          extra="Without inventory. One per line or comma-separated; shown on this challan only."
+          rules={[
+            {
+              validator: async (_, value) => {
+                const nums = parseSerialLines(value);
+                const lower = nums.map((n) => n.toLowerCase());
+                if (new Set(lower).size !== lower.length) {
+                  throw new Error("Duplicate serial numbers are not allowed");
+                }
+              },
+            },
+          ]}
+        >
+          <TextArea
+            rows={5}
+            disabled={disabled}
+            placeholder="Paste or type serial numbers…"
+            style={{ fontSize: 15, minHeight: 110 }}
+          />
+        </Form.Item>
+      )}
+    </>
   );
 }
 
@@ -123,6 +237,8 @@ export default function DeliveryChallanCreateEdit() {
   const { pathname } = useLocation();
   const base = deliveryChallanBasePath(pathname);
   const notify = useNotifier();
+  const { can } = useModulePermission();
+  const canUseInventorySerials = can(MODULE.INVENTORY, "create");
   const [form] = Form.useForm();
   const {
     branches,
@@ -242,8 +358,18 @@ export default function DeliveryChallanCreateEdit() {
           remark: line.remark,
           remarkOther: line.remarkOther,
           manualSerialText: (line.serials ?? [])
+            .filter((s) => !s.inventorySerialId)
             .map((s) => s.serialNumber)
             .join("\n"),
+          inventorySerials: (line.serials ?? [])
+            .filter((s) => s.inventorySerialId)
+            .map((s) => ({
+              value: s.inventorySerialId,
+              label: s.serialNumber,
+            })),
+          serialMode: (line.serials ?? []).some((s) => s.inventorySerialId)
+            ? "inventory"
+            : "manual",
         };
       }),
     });
@@ -660,6 +786,7 @@ export default function DeliveryChallanCreateEdit() {
                           <LineSerialFields
                             fieldName={field.name}
                             disabled={formLocked}
+                            canUseInventorySerials={canUseInventorySerials}
                           />
                         </Card>
                       ))}

@@ -113,6 +113,7 @@ export interface CustomerFilters {
   pocEmail?: string;
   gstNumber?: string;
   homeBranchId?: string | null;
+  homeBranchIds?: string[];
 }
 
 export interface PaginatedCustomers {

@@ -22,6 +22,7 @@ import { useListDeliveryChallansQuery } from "@redux/api/deliveryChallanApi";
 import { useBranch } from "@contexts/BranchContext";
 import {
   DC_STATUS_COLORS,
+  DC_STATUS_LABELS,
   DC_STATUS_OPTIONS,
   formatDcDate,
   formatDcBranchLabel,
@@ -115,7 +116,13 @@ export default function DeliveryChallanList() {
       dataIndex: "status",
       key: "status",
       width: 120,
-      render: (s) => <StatusTag status={s} colors={DC_STATUS_COLORS} />,
+      render: (s) => (
+        <StatusTag
+          status={s}
+          label={DC_STATUS_LABELS[s] || s}
+          colors={DC_STATUS_COLORS}
+        />
+      ),
     },
     {
       title: "Actions",

@@ -14,11 +14,21 @@ export const AttendanceListQueryDto = z.object({
     .optional(),
   search: z.string().trim().optional(),
   technicianId: z.string().cuid().optional(),
-  /** open = still clocked in; closed = clocked out */
-  status: z.enum(["open", "closed"]).optional(),
+  memberType: z.enum(["TECHNICIAN", "SUPER_ADMIN"]).optional(),
+  memberId: z.string().cuid().optional(),
+  /** open = still clocked in; closed = clocked out; leave = approved leave day */
+  status: z.enum(["open", "closed", "leave"]).optional(),
 });
 
 export type AttendanceListQueryDtoType = z.infer<typeof AttendanceListQueryDto>;
+
+export const AttendanceTeamOptionsQueryDto = z.object({
+  branchId: z.string().trim().optional(),
+});
+
+export type AttendanceTeamOptionsQueryDtoType = z.infer<
+  typeof AttendanceTeamOptionsQueryDto
+>;
 
 export const AttendanceIdParamDto = z.object({
   id: z.string().cuid("Invalid attendance id"),

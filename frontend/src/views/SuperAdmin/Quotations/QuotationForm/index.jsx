@@ -47,6 +47,7 @@ import {
   useCreateQuotationMutation,
   useUpdateQuotationMutation,
   useGetQuotationSettingsQuery,
+  useLazyExportQuotationPdfQuery,
 } from "@redux/api/quotationApi";
 import {
   quotationToAddressFormValues,
@@ -62,6 +63,7 @@ import {
   isQuotationEditable,
   hasPendingQuotationApproval,
   formatQuotationStatusLabel,
+  validateExportBlob,
 } from "../quotationUtils";
 import { getGstStateName } from "../gstStateCodes";
 import { QuotationModuleShell, Q } from "../design";
@@ -320,6 +322,8 @@ export default function QuotationForm() {
   const pendingLineItemsRef = useRef(null);
   const [createQuotation, { isLoading: creating }] = useCreateQuotationMutation();
   const [updateQuotation, { isLoading: updating }] = useUpdateQuotationMutation();
+  const [exportPreviewPdf, { isFetching: previewingPdf }] =
+    useLazyExportQuotationPdfQuery();
   const saving = creating || updating;
 
   useEffect(() => {
@@ -410,6 +414,40 @@ export default function QuotationForm() {
     form.setFieldsValue(
       buildFromSignOffDefaults(user, { isTechnician }),
     );
+  };
+
+  const createPdfPreviewWindow = () => {
+    const previewWindow = window.open("about:blank", "_blank");
+    if (previewWindow) {
+      previewWindow.opener = null;
+      previewWindow.document.title = "Quotation preview";
+      const message = previewWindow.document.createElement("p");
+      message.textContent = "Preparing quotation PDF...";
+      message.style.fontFamily = "sans-serif";
+      message.style.padding = "24px";
+      previewWindow.document.body.appendChild(message);
+    }
+    return previewWindow;
+  };
+
+  const openPdfPreview = async (quotationId, previewWindow) => {
+    const result = await exportPreviewPdf(quotationId);
+    if (result.error) throw result.error;
+    const blob = await validateExportBlob(result.data);
+    const url = window.URL.createObjectURL(blob);
+
+    if (previewWindow) {
+      previewWindow.location.href = url;
+    } else {
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+    setTimeout(() => window.URL.revokeObjectURL(url), 60_000);
+  };
+
+  const closePdfPreviewWindow = (previewWindow) => {
+    if (previewWindow && !previewWindow.closed) {
+      previewWindow.close();
+    }
   };
 
   useEffect(() => {
@@ -633,8 +671,10 @@ export default function QuotationForm() {
     finish = false,
     stay = false,
     createEnquiry = false,
+    preview = false,
   } = {}) => {
     if (!canSaveUnlocked || savingRef.current || saving) return;
+    const previewWindow = preview ? createPdfPreviewWindow() : null;
     savingRef.current = true;
     try {
       const step = finish || createEnquiry ? 3 : currentStep;
@@ -671,6 +711,7 @@ export default function QuotationForm() {
             description: "One combined ex-GST total is required in One total mode.",
           });
           if (currentStep !== 1) setWizardStep(1);
+          closePdfPreviewWindow(previewWindow);
           return;
         }
         applyProductsTotal({ notifyUser: false });
@@ -696,6 +737,7 @@ export default function QuotationForm() {
               : "Complete description, quantity, and price.",
           });
           if (currentStep !== 1) setWizardStep(1);
+          closePdfPreviewWindow(previewWindow);
           return;
         }
       }
@@ -750,6 +792,12 @@ export default function QuotationForm() {
           navigate(`${base}/${createdId}`);
           return;
         }
+        if (preview) {
+          await openPdfPreview(createdId, previewWindow);
+          notify("success", { message: "PDF preview opened" });
+          navigate(`${base}/${createdId}/edit?step=1`, { replace: true });
+          return;
+        }
         notify("success", { message: "Draft saved" });
         navigate(`${base}/${createdId}/edit?step=${step + 1}`, {
           replace: true,
@@ -776,12 +824,19 @@ export default function QuotationForm() {
         return;
       }
 
+      if (preview) {
+        await openPdfPreview(id, previewWindow);
+        notify("success", { message: "PDF preview opened" });
+        return;
+      }
+
       notify("success", { message: "Quotation updated" });
       if (!stay) {
         setWizardStep(Math.min(step + 1, 3));
       }
     } catch (err) {
       if (err?.errorFields) {
+        closePdfPreviewWindow(previewWindow);
         const first = err.errorFields[0]?.name?.[0];
         if (
           (finish || createEnquiry) &&
@@ -810,6 +865,7 @@ export default function QuotationForm() {
         message: "Save failed",
         description: Helpers.errorHandler(err),
       });
+      closePdfPreviewWindow(previewWindow);
     } finally {
       savingRef.current = false;
     }
@@ -846,6 +902,7 @@ export default function QuotationForm() {
     canSaveUnlocked &&
     canCreateEnquiry &&
     (!isEdit || quotation?.status === "DRAFT");
+  const showPreviewAction = currentStep === 1 && canSaveUnlocked;
 
   return (
     <AppLayout>
@@ -1362,16 +1419,20 @@ export default function QuotationForm() {
                   : undefined
               }
               onTertiary={
-                showCreateEnquiryAction
+                showPreviewAction
+                  ? () => saveCurrentStep({ preview: true })
+                  : showCreateEnquiryAction
                   ? () => saveCurrentStep({ createEnquiry: true })
                   : undefined
               }
               tertiaryLabel={
-                showCreateEnquiryAction
+                showPreviewAction
+                  ? "Preview"
+                  : showCreateEnquiryAction
                   ? "Create Purchase Enquiry"
                   : undefined
               }
-              loading={saving}
+              loading={saving || previewingPdf}
               disabled={!canSaveUnlocked}
             />
           </Form>

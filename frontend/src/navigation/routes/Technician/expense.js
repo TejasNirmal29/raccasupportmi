@@ -8,7 +8,7 @@ const technicianExpenseRoutes = [
     protected: true,
     role: Constants.Role.TECHNICIAN,
     module: "EXPENSES",
-    moduleAction: "view",
+    moduleAction: "edit",
   },
   {
     path: "/technician/expenses/create",

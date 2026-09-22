@@ -59,6 +59,7 @@ router.get(
 
 router.post(
   "/campaigns",
+  requireRole("SUPER_ADMIN"),
   requireModulePermission(AppModule.LEADS, "create"),
   validate(CreateCampaignDto),
   asyncHandler(controller.createCampaign),
@@ -66,6 +67,7 @@ router.post(
 
 router.patch(
   "/campaigns/:id",
+  requireRole("SUPER_ADMIN"),
   requireModulePermission(AppModule.LEADS, "edit"),
   validate(IdParamDto, "params"),
   validate(UpdateCampaignDto),

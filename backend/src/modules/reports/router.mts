@@ -17,6 +17,7 @@ import {
 import {
   AttendanceIdParamDto,
   AttendanceListQueryDto,
+  AttendanceTeamOptionsQueryDto,
   UpdateAttendanceDto,
 } from "./attendance.dto.mts";
 import { spreadsheetUploadMiddleware } from "@/middlewares/upload.mts";
@@ -25,6 +26,14 @@ const router = Router();
 router.use(authMiddleware);
 
 const adminOnly = requireRole("SUPER_ADMIN");
+
+router.get(
+  "/attendance/team-options",
+  adminOnly,
+  requireModulePermission(AppModule.ATTENDANCE, "view"),
+  validate(AttendanceTeamOptionsQueryDto, "query"),
+  asyncHandler(reportsController.getAttendanceTeamOptions),
+);
 
 router.get(
   "/attendance",

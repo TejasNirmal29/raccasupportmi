@@ -21,6 +21,7 @@ import type {
   VisitClockInDtoType,
 } from "./dto.mts";
 import type { Prisma } from "@prisma/client.ts";
+import { LeaveStatus } from "@prisma/client.ts";
 
 const segmentSelect = {
   id: true,
@@ -84,7 +85,7 @@ function mapSegment(
   };
 }
 
-type DayStatus = "NOT_STARTED" | "ON_SHIFT" | "ENDED";
+type DayStatus = "NOT_STARTED" | "ON_SHIFT" | "ENDED" | "ON_LEAVE";
 
 function dayStatus(
   segments: ReturnType<typeof mapSegment>[],
@@ -92,6 +93,32 @@ function dayStatus(
   if (segments.length === 0) return "NOT_STARTED";
   if (segments.some((s) => s.isOpen)) return "ON_SHIFT";
   return "ENDED";
+}
+
+const leaveSelect = {
+  id: true,
+  leaveType: true,
+  reason: true,
+  startDate: true,
+  endDate: true,
+  days: true,
+  reviewNotes: true,
+} satisfies Prisma.LeaveRequestSelect;
+
+type ApprovedLeave = Prisma.LeaveRequestGetPayload<{
+  select: typeof leaveSelect;
+}>;
+
+function mapLeave(row: ApprovedLeave) {
+  return {
+    id: row.id,
+    leaveType: row.leaveType,
+    reason: row.reason,
+    startDate: ymdFromDateOnly(row.startDate),
+    endDate: ymdFromDateOnly(row.endDate),
+    days: Number(row.days),
+    reviewNotes: row.reviewNotes,
+  };
 }
 
 class AttendanceService {
@@ -102,6 +129,15 @@ class AttendanceService {
   }
 
   private actorWhere(actor: JWTPayload): Prisma.ClockLogWhereInput {
+    if (actor.role === "TECHNICIAN") {
+      return { technicianId: actor.id };
+    }
+    return { userId: actor.id };
+  }
+
+  private actorLeaveWhere(
+    actor: JWTPayload,
+  ): Prisma.LeaveRequestWhereInput {
     if (actor.role === "TECHNICIAN") {
       return { technicianId: actor.id };
     }
@@ -128,11 +164,25 @@ class AttendanceService {
     return branchId;
   }
 
+  private async findApprovedLeaveForDate(actor: JWTPayload, date: Date) {
+    return prisma.leaveRequest.findFirst({
+      where: {
+        ...this.actorLeaveWhere(actor),
+        status: LeaveStatus.APPROVED,
+        startDate: { lte: date },
+        endDate: { gte: date },
+      },
+      select: leaveSelect,
+      orderBy: { startDate: "desc" },
+    });
+  }
+
   async getToday(actor: JWTPayload) {
     this.assertCanClock(actor);
     const where = this.actorWhere(actor);
     const today = istTodayUtcMidnight();
     const asOf = new Date();
+    const approvedLeave = await this.findApprovedLeaveForDate(actor, today);
     const rows = await prisma.clockLog.findMany({
       where: { ...where, date: today },
       select: segmentSelect,
@@ -167,7 +217,7 @@ class AttendanceService {
         select: { id: true },
       });
 
-      status = todaySegments.length > 0 ? dayStatus(todaySegments) : hasClosedToday ? "ENDED" : "NOT_STARTED";
+      status = todaySegments.length > 0 ? dayStatus(todaySegments) : hasClosedToday ? "ENDED" : approvedLeave ? "ON_LEAVE" : "NOT_STARTED";
     }
     const openSegmentsMapped = openSegments.map((row) =>
       mapSegment(row, asOf),
@@ -188,6 +238,7 @@ class AttendanceService {
       canMorningClockIn: status === "NOT_STARTED",
       canVisitClockIn: status === "ON_SHIFT",
       canEveningClockOut: status === "ON_SHIFT",
+      leave: approvedLeave ? mapLeave(approvedLeave) : null,
       segments,
     };
   }
@@ -199,21 +250,41 @@ class AttendanceService {
     const limit = query.limit;
     const skip = (page - 1) * limit;
 
-    const grouped = await prisma.clockLog.groupBy({
-      by: ["date"],
-      where,
-      _count: { _all: true },
-      orderBy: { date: "desc" },
-      skip,
-      take: limit,
-    });
+    const [clockGroups, approvedLeaves] = await Promise.all([
+      prisma.clockLog.groupBy({
+        by: ["date"],
+        where,
+        _count: { _all: true },
+        orderBy: { date: "desc" },
+      }),
+      prisma.leaveRequest.findMany({
+        where: {
+          ...this.actorLeaveWhere(actor),
+          status: LeaveStatus.APPROVED,
+        },
+        select: leaveSelect,
+        orderBy: { startDate: "desc" },
+      }),
+    ]);
 
-    const totalGroups = await prisma.clockLog.groupBy({
-      by: ["date"],
-      where,
-    });
+    const leavesByDate = new Map<string, ReturnType<typeof mapLeave>>();
+    for (const leave of approvedLeaves) {
+      let ymd = ymdFromDateOnly(leave.startDate);
+      const end = ymdFromDateOnly(leave.endDate);
+      while (ymd <= end) {
+        leavesByDate.set(ymd, mapLeave(leave));
+        ymd = addCalendarDaysYmd(ymd, 1);
+      }
+    }
 
-    const dates = grouped.map((g) => g.date);
+    const dateKeys = new Set<string>();
+    for (const group of clockGroups) dateKeys.add(ymdFromDateOnly(group.date));
+    for (const ymd of leavesByDate.keys()) dateKeys.add(ymd);
+    const pagedDateKeys = [...dateKeys]
+      .sort((a, b) => b.localeCompare(a))
+      .slice(skip, skip + limit);
+
+    const dates = pagedDateKeys.map((ymd) => new Date(`${ymd}T00:00:00.000Z`));
     const rows =
       dates.length === 0
         ? []
@@ -225,24 +296,19 @@ class AttendanceService {
 
     const byDate = new Map<string, ReturnType<typeof mapSegment>[]>();
     for (const row of rows) {
-      const key =
-        row.date instanceof Date
-          ? row.date.toISOString().slice(0, 10)
-          : String(row.date).slice(0, 10);
+      const key = ymdFromDateOnly(row.date);
       const list = byDate.get(key) ?? [];
       list.push(mapSegment(row));
       byDate.set(key, list);
     }
 
-    const data = grouped.map((g) => {
-      const dateKey =
-        g.date instanceof Date
-          ? g.date.toISOString().slice(0, 10)
-          : String(g.date).slice(0, 10);
+    const data = pagedDateKeys.map((dateKey) => {
       const segments = byDate.get(dateKey) ?? [];
+      const leave = leavesByDate.get(dateKey) ?? null;
       return {
         date: dateKey,
-        status: dayStatus(segments),
+        status: segments.length > 0 ? dayStatus(segments) : "ON_LEAVE",
+        leave,
         segments,
       };
     });
@@ -250,10 +316,10 @@ class AttendanceService {
     return {
       data,
       meta: {
-        total: totalGroups.length,
+        total: dateKeys.size,
         page,
         limit,
-        totalPages: Math.max(1, Math.ceil(totalGroups.length / limit)),
+        totalPages: Math.max(1, Math.ceil(dateKeys.size / limit)),
       },
     };
   }
@@ -287,6 +353,22 @@ class AttendanceService {
       if (existingToday) {
         throw new AppError(
           "Attendance for today already started. Use visit clock-in or evening clock-out.",
+          400,
+        );
+      }
+
+      const leaveToday = await tx.leaveRequest.findFirst({
+        where: {
+          ...this.actorLeaveWhere(actor),
+          status: LeaveStatus.APPROVED,
+          startDate: { lte: today },
+          endDate: { gte: today },
+        },
+        select: { id: true, leaveType: true },
+      });
+      if (leaveToday) {
+        throw new AppError(
+          `Attendance cannot be started because approved ${leaveToday.leaveType.toLowerCase()} leave exists for today.`,
           400,
         );
       }

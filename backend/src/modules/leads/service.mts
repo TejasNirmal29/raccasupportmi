@@ -335,6 +335,11 @@ class LeadService {
     actor: JWTPayload,
   ): Promise<ILead> {
     const existing = await this.getById(id, actor);
+    if (actor.role === "TECHNICIAN") {
+      if (dto.assigneeType !== "TECHNICIAN" || dto.assigneeId !== actor.id) {
+        throw new AppError("Technicians may only assign leads to themselves", 403);
+      }
+    }
     let fields: { assigneeUserId: string | null; assigneeTechId: string | null };
     if (!dto.assigneeType || !dto.assigneeId) {
       fields = { assigneeUserId: null, assigneeTechId: null };

@@ -48,6 +48,7 @@ const STATUS_META = {
   NOT_STARTED: { label: "Not started", color: "default" },
   ON_SHIFT: { label: "On shift", color: "success" },
   ENDED: { label: "Day ended", color: "blue" },
+  ON_LEAVE: { label: "On leave", color: "gold" },
 };
 
 function formatTime(value) {
@@ -130,6 +131,12 @@ function SegmentTimeline({ segments }) {
       })}
     />
   );
+}
+
+function leaveDescription(leave) {
+  if (!leave) return "";
+  const type = String(leave.leaveType || "Approved").toLowerCase();
+  return `${type} leave${leave.reason ? ` · ${leave.reason}` : ""}`;
 }
 
 /** Live GPS status inside clock modals — capture before submit. */
@@ -412,10 +419,21 @@ export default function MyAttendanceClock({
             <Tag color={(STATUS_META[day.status] || {}).color}>
               {(STATUS_META[day.status] || {}).label || day.status}
             </Tag>
-            <Text type="secondary">{day.segments?.length || 0} stops</Text>
+            <Text type="secondary">
+              {day.leave
+                ? leaveDescription(day.leave)
+                : `${day.segments?.length || 0} stops`}
+            </Text>
           </Space>
         ),
-        children: <SegmentTimeline segments={day.segments} />,
+        children: day.leave && !day.segments?.length ? (
+          <Empty
+            image={Empty.PRESENTED_IMAGE_SIMPLE}
+            description={leaveDescription(day.leave)}
+          />
+        ) : (
+          <SegmentTimeline segments={day.segments} />
+        ),
       })),
     [historyDays],
   );
@@ -486,9 +504,15 @@ export default function MyAttendanceClock({
             </Space>
 
             <Text type="secondary">
-              <EnvironmentOutlined /> Location is captured when you open
-              clock-in. Clocking into a new visit auto clock-outs the previous
-              place.
+              {today?.leave ? (
+                leaveDescription(today.leave)
+              ) : (
+                <>
+                  <EnvironmentOutlined /> Location is captured when you open
+                  clock-in. Clocking into a new visit auto clock-outs the
+                  previous place.
+                </>
+              )}
             </Text>
 
             <SegmentTimeline segments={today?.segments || []} />

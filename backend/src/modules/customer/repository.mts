@@ -115,6 +115,8 @@ function buildWhere(filters: CustomerFilters): Prisma.CustomerWhereInput {
     ...(filters.gstNumber && {
       gstNumber: { contains: filters.gstNumber, mode: "insensitive" },
     }),
+    ...(filters.homeBranchId && { homeBranchId: filters.homeBranchId }),
+    ...(filters.homeBranchIds && { homeBranchId: { in: filters.homeBranchIds } }),
     ...(filters.search && {
       OR: customerSearchOr(filters.search),
     }),
@@ -202,10 +204,11 @@ class CustomerRepository implements ICustomerRepository {
     };
   }
 
-  async findOptions(): Promise<CustomerOption[]> {
+  async findOptions(filters: Pick<CustomerFilters, "homeBranchIds"> = {}): Promise<CustomerOption[]> {
     return prisma.customer.findMany({
       where: {
         isActive: true,
+        ...(filters.homeBranchIds ? { homeBranchId: { in: filters.homeBranchIds } } : {}),
       },
       select: {
         id: true,

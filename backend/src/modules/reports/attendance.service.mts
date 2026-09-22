@@ -19,11 +19,13 @@ import { BRAND, XL, buildCsv, fmtDate } from "@/utils/exportTheme.mts";
 import ExcelJS from "exceljs";
 import type {
   AttendanceListQueryDtoType,
+  AttendanceTeamOptionsQueryDtoType,
   BulkAttendanceCreateResult,
   BulkAttendanceRowError,
   UpdateAttendanceDtoType,
 } from "./attendance.dto.mts";
 import { ATTENDANCE_SHEET_ALIASES } from "./attendance.dto.mts";
+import { LeaveStatus } from "@prisma/client.ts";
 import type { Prisma } from "@prisma/client.ts";
 
 function mapAttendanceRow(row: {
@@ -118,6 +120,25 @@ const attendanceInclude = {
   branch: { select: { id: true, name: true, code: true } },
 } satisfies Prisma.ClockLogInclude;
 
+const leaveInclude = {
+  technician: {
+    select: {
+      id: true,
+      techId: true,
+      fullName: true,
+      city: true,
+    },
+  },
+  user: {
+    select: {
+      id: true,
+      name: true,
+      email: true,
+    },
+  },
+  branch: { select: { id: true, name: true, code: true } },
+} satisfies Prisma.LeaveRequestInclude;
+
 function dayActorKey(k: {
   date: Date | string;
   technicianId: string | null;
@@ -132,6 +153,50 @@ function dayActorKey(k: {
   return `unknown|${date}`;
 }
 
+type LeaveReportRow = Prisma.LeaveRequestGetPayload<{
+  include: typeof leaveInclude;
+}>;
+
+function mapLeaveDay(row: LeaveReportRow, date: string) {
+  const actorKey = row.technicianId ? `t:${row.technicianId}` : `u:${row.userId}`;
+  return {
+    id: `leave:${row.id}:${date}`,
+    date,
+    actorKey,
+    technicianId: row.technicianId,
+    userId: row.userId,
+    technician: row.technician,
+    user: row.user ?? null,
+    branch: row.branch,
+    branchId: row.branchId,
+    morningIn: null,
+    morningInLocation: null,
+    morningPlaceName: null,
+    eveningOut: null,
+    eveningOutLocation: null,
+    eveningPlaceName: null,
+    visitsCount: 0,
+    segmentCount: 0,
+    totalHours: 0,
+    isOpen: false,
+    isLeave: true,
+    leave: {
+      id: row.id,
+      leaveType: row.leaveType,
+      startDate:
+        row.startDate instanceof Date
+          ? row.startDate.toISOString().slice(0, 10)
+          : String(row.startDate).slice(0, 10),
+      endDate:
+        row.endDate instanceof Date
+          ? row.endDate.toISOString().slice(0, 10)
+          : String(row.endDate).slice(0, 10),
+      days: Number(row.days),
+    },
+    segments: [],
+  };
+}
+
 function dayStart(ymd: string): Date {
   return new Date(`${ymd}T00:00:00.000Z`);
 }
@@ -142,6 +207,17 @@ function dayEnd(ymd: string): Date {
 
 function toDateOnly(ymd: string): Date {
   return new Date(`${ymd}T00:00:00.000Z`);
+}
+
+function ymdFromDateOnly(date: Date | string): string {
+  if (typeof date === "string") return date.slice(0, 10);
+  return date.toISOString().slice(0, 10);
+}
+
+function addCalendarDaysYmd(ymd: string, days: number): string {
+  const base = toDateOnly(ymd);
+  base.setUTCDate(base.getUTCDate() + days);
+  return base.toISOString().slice(0, 10);
 }
 
 /** Combine YYYY-MM-DD + HH:mm using India Standard Time (+05:30). */
@@ -179,6 +255,30 @@ function ymdFromCell(raw: string): string | null {
 }
 
 class AttendanceReportService {
+  private memberFilter(
+    query: AttendanceListQueryDtoType,
+  ): Pick<Prisma.ClockLogWhereInput, "technicianId" | "userId"> {
+    if (query.memberType === "TECHNICIAN" && query.memberId) {
+      return { technicianId: query.memberId };
+    }
+    if (query.memberType === "SUPER_ADMIN" && query.memberId) {
+      return { userId: query.memberId };
+    }
+    return query.technicianId ? { technicianId: query.technicianId } : {};
+  }
+
+  private leaveMemberFilter(
+    query: AttendanceListQueryDtoType,
+  ): Pick<Prisma.LeaveRequestWhereInput, "technicianId" | "userId"> {
+    if (query.memberType === "TECHNICIAN" && query.memberId) {
+      return { technicianId: query.memberId };
+    }
+    if (query.memberType === "SUPER_ADMIN" && query.memberId) {
+      return { userId: query.memberId };
+    }
+    return query.technicianId ? { technicianId: query.technicianId } : {};
+  }
+
   private async buildListWhere(
     query: AttendanceListQueryDtoType,
     actor: JWTPayload,
@@ -186,7 +286,7 @@ class AttendanceReportService {
     const branchFilter = await resolveBranchFilter(actor, query.branchId);
     return {
       ...("branchId" in branchFilter ? { branchId: branchFilter.branchId } : {}),
-      ...(query.technicianId ? { technicianId: query.technicianId } : {}),
+      ...this.memberFilter(query),
       ...(query.status === "open"
         ? { isOpen: true }
         : query.status === "closed"
@@ -245,8 +345,162 @@ class AttendanceReportService {
     };
   }
 
+  private async buildLeaveWhere(
+    query: AttendanceListQueryDtoType,
+    actor: JWTPayload,
+  ): Promise<Prisma.LeaveRequestWhereInput> {
+    const branchFilter = await resolveBranchFilter(actor, query.branchId);
+    return {
+      status: LeaveStatus.APPROVED,
+      ...("branchId" in branchFilter ? { branchId: branchFilter.branchId } : {}),
+      ...this.leaveMemberFilter(query),
+      ...(query.dateFrom || query.dateTo
+        ? {
+            ...(query.dateTo
+              ? { startDate: { lte: toDateOnly(query.dateTo) } }
+              : {}),
+            ...(query.dateFrom
+              ? { endDate: { gte: toDateOnly(query.dateFrom) } }
+              : {}),
+          }
+        : {}),
+      ...(query.search?.trim()
+        ? {
+            OR: [
+              {
+                technician: {
+                  OR: [
+                    {
+                      fullName: {
+                        contains: query.search.trim(),
+                        mode: "insensitive" as const,
+                      },
+                    },
+                    {
+                      techId: {
+                        contains: query.search.trim(),
+                        mode: "insensitive" as const,
+                      },
+                    },
+                  ],
+                },
+              },
+              {
+                user: {
+                  OR: [
+                    {
+                      name: {
+                        contains: query.search.trim(),
+                        mode: "insensitive" as const,
+                      },
+                    },
+                    {
+                      email: {
+                        contains: query.search.trim(),
+                        mode: "insensitive" as const,
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+          }
+        : {}),
+    };
+  }
+
+  async teamOptions(query: AttendanceTeamOptionsQueryDtoType, actor: JWTPayload) {
+    const branchFilter = await resolveBranchFilter(actor, query.branchId);
+    const branchWhere =
+      "branchId" in branchFilter
+        ? typeof branchFilter.branchId === "string"
+          ? { some: { branchId: branchFilter.branchId } }
+          : { some: { branchId: { in: branchFilter.branchId.in } } }
+        : undefined;
+
+    const [users, technicians] = await Promise.all([
+      prisma.user.findMany({
+        where: {
+          role: "SUPER_ADMIN",
+          isActive: true,
+          ...(branchWhere ? { userBranches: branchWhere } : {}),
+        },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          designation: true,
+        },
+        orderBy: [{ name: "asc" }],
+      }),
+      prisma.technician.findMany({
+        where: {
+          isActive: true,
+          ...(branchWhere ? { technicianBranches: branchWhere } : {}),
+        },
+        select: {
+          id: true,
+          techId: true,
+          fullName: true,
+          city: true,
+        },
+        orderBy: [{ fullName: "asc" }],
+      }),
+    ]);
+
+    return [
+      ...users.map((user) => ({
+        id: user.id,
+        memberType: "SUPER_ADMIN" as const,
+        name: user.name,
+        code: "ADMIN",
+        subLabel: user.designation || user.email || "Super Admin",
+      })),
+      ...technicians.map((technician) => ({
+        id: technician.id,
+        memberType: "TECHNICIAN" as const,
+        name: technician.fullName,
+        code: technician.techId,
+        subLabel: technician.city || "Technician",
+      })),
+    ].sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  private leaveDayKeys(rows: LeaveReportRow[], query: AttendanceListQueryDtoType) {
+    const from = query.dateFrom;
+    const to = query.dateTo;
+    const keys: Array<{
+      date: string;
+      technicianId: string | null;
+      userId: string | null;
+      leaveId: string;
+    }> = [];
+    for (const row of rows) {
+      let ymd =
+        row.startDate instanceof Date
+          ? row.startDate.toISOString().slice(0, 10)
+          : String(row.startDate).slice(0, 10);
+      const end =
+        row.endDate instanceof Date
+          ? row.endDate.toISOString().slice(0, 10)
+          : String(row.endDate).slice(0, 10);
+      while (ymd <= end) {
+        if ((!from || ymd >= from) && (!to || ymd <= to)) {
+          keys.push({
+            date: ymd,
+            technicianId: row.technicianId,
+            userId: row.userId,
+            leaveId: row.id,
+          });
+        }
+        ymd = addCalendarDaysYmd(ymd, 1);
+      }
+    }
+    return keys;
+  }
+
   private flattenExportRow(
-    row: ReturnType<typeof mapAttendanceRow>,
+    row: ReturnType<typeof mapAttendanceRow> | ReturnType<typeof mapLeaveDay>,
   ): Record<string, string | number | null> {
     const fmtTime = (d: Date | string | null | undefined) => {
       if (!d) return "";
@@ -270,25 +524,50 @@ class AttendanceReportService {
           }`
         : "";
 
+    if ("isLeave" in row && row.isLeave) {
+      return {
+        Date: String(row.date).slice(0, 10),
+        "Tech ID": row.technician?.techId ?? (row.user ? "ADMIN" : ""),
+        Technician: row.technician?.fullName ?? row.user?.name ?? "",
+        City: row.technician?.city ?? "",
+        Branch: row.branch?.name ?? "",
+        "Branch Code": row.branch?.code ?? "",
+        Kind: "Leave",
+        Place: row.leave.leaveType,
+        Sequence: "",
+        "Clock In": "",
+        "Clock Out": "",
+        Hours: 0,
+        Status: "On leave",
+        "In Location": "",
+        "Out Location": "",
+        "Clock In (ISO)": "",
+        "Clock Out (ISO)": "",
+      };
+    }
+
+    const clockRow = row as ReturnType<typeof mapAttendanceRow>;
     return {
-      Date: String(row.date).slice(0, 10),
-      "Tech ID": row.technician?.techId ?? (row.user ? "ADMIN" : ""),
-      Technician: row.technician?.fullName ?? row.user?.name ?? "",
-      City: row.technician?.city ?? "",
-      Branch: row.branch?.name ?? "",
-      "Branch Code": row.branch?.code ?? "",
-      Kind: row.kind === "VISIT" ? "Visit" : "Morning",
-      Place: row.placeName ?? "",
-      Sequence: row.sequence,
-      "Clock In": fmtTime(row.clockIn),
-      "Clock Out": fmtTime(row.clockOut),
-      Hours: row.hoursWorked ?? "",
-      Status: row.isOpen ? "Open" : "Closed",
-      "In Location": loc(row.clockInLocation),
-      "Out Location": loc(row.clockOutLocation),
-      "Clock In (ISO)": row.clockIn ? new Date(row.clockIn).toISOString() : "",
-      "Clock Out (ISO)": row.clockOut
-        ? new Date(row.clockOut).toISOString()
+      Date: String(clockRow.date).slice(0, 10),
+      "Tech ID": clockRow.technician?.techId ?? (clockRow.user ? "ADMIN" : ""),
+      Technician: clockRow.technician?.fullName ?? clockRow.user?.name ?? "",
+      City: clockRow.technician?.city ?? "",
+      Branch: clockRow.branch?.name ?? "",
+      "Branch Code": clockRow.branch?.code ?? "",
+      Kind: clockRow.kind === "VISIT" ? "Visit" : "Morning",
+      Place: clockRow.placeName ?? "",
+      Sequence: clockRow.sequence,
+      "Clock In": fmtTime(clockRow.clockIn),
+      "Clock Out": fmtTime(clockRow.clockOut),
+      Hours: clockRow.hoursWorked ?? "",
+      Status: clockRow.isOpen ? "Open" : "Closed",
+      "In Location": loc(clockRow.clockInLocation),
+      "Out Location": loc(clockRow.clockOutLocation),
+      "Clock In (ISO)": clockRow.clockIn
+        ? new Date(clockRow.clockIn).toISOString()
+        : "",
+      "Clock Out (ISO)": clockRow.clockOut
+        ? new Date(clockRow.clockOut).toISOString()
         : "",
     };
   }
@@ -305,25 +584,63 @@ class AttendanceReportService {
       actor,
     );
 
-    const allDayKeys = await prisma.clockLog.groupBy({
-      by: ["date", "technicianId", "userId"],
-      where: baseWhere,
-      _count: { _all: true },
-      orderBy: [{ date: "desc" }, { technicianId: "asc" }, { userId: "asc" }],
-    });
+    const leaveWhere = await this.buildLeaveWhere(
+      { ...restQuery, status: undefined },
+      actor,
+    );
 
-    const openDayKeys = await prisma.clockLog.groupBy({
-      by: ["date", "technicianId", "userId"],
-      where: { ...baseWhere, isOpen: true },
-      orderBy: [{ date: "desc" }, { technicianId: "asc" }, { userId: "asc" }],
-    });
+    const [allDayKeys, openDayKeys, leaveRows] = await Promise.all([
+      prisma.clockLog.groupBy({
+        by: ["date", "technicianId", "userId"],
+        where: baseWhere,
+        _count: { _all: true },
+        orderBy: [{ date: "desc" }, { technicianId: "asc" }, { userId: "asc" }],
+      }),
+      prisma.clockLog.groupBy({
+        by: ["date", "technicianId", "userId"],
+        where: { ...baseWhere, isOpen: true },
+        orderBy: [{ date: "desc" }, { technicianId: "asc" }, { userId: "asc" }],
+      }),
+      prisma.leaveRequest.findMany({
+        where: leaveWhere,
+        include: leaveInclude,
+        orderBy: [{ startDate: "desc" }, { technicianId: "asc" }, { userId: "asc" }],
+      }),
+    ]);
     const openKeySet = new Set(openDayKeys.map((k) => dayActorKey(k)));
+    const clockKeySet = new Set(allDayKeys.map((k) => dayActorKey(k)));
+    const leaveKeys = this.leaveDayKeys(leaveRows, query);
+    const leaveByDay = new Map<string, ReturnType<typeof mapLeaveDay>>();
+    const leaveOnlyKeys: typeof allDayKeys = [];
 
-    let filteredKeys = allDayKeys;
+    for (const leaveKey of leaveKeys) {
+      const key = dayActorKey(leaveKey);
+      const leave = leaveRows.find((row) => row.id === leaveKey.leaveId);
+      if (!leave) continue;
+      leaveByDay.set(key, mapLeaveDay(leave, leaveKey.date));
+      if (!clockKeySet.has(key)) {
+        leaveOnlyKeys.push({
+          date: toDateOnly(leaveKey.date),
+          technicianId: leaveKey.technicianId,
+          userId: leaveKey.userId,
+          _count: { _all: 0 },
+        });
+      }
+    }
+
+    let filteredKeys = [...allDayKeys, ...leaveOnlyKeys].sort((a, b) => {
+      const dateCompare = ymdFromDateOnly(b.date).localeCompare(
+        ymdFromDateOnly(a.date),
+      );
+      if (dateCompare !== 0) return dateCompare;
+      return dayActorKey(a).localeCompare(dayActorKey(b));
+    });
     if (query.status === "open") {
       filteredKeys = allDayKeys.filter((k) => openKeySet.has(dayActorKey(k)));
     } else if (query.status === "closed") {
       filteredKeys = allDayKeys.filter((k) => !openKeySet.has(dayActorKey(k)));
+    } else if (query.status === "leave") {
+      filteredKeys = leaveOnlyKeys;
     }
 
     const totalDays = filteredKeys.length;
@@ -373,6 +690,8 @@ class AttendanceReportService {
     const data = pageKeys.map((k) => {
       const key = dayActorKey(k);
       const segs = byDay.get(key) ?? [];
+      const leaveDay = leaveByDay.get(key) ?? null;
+      if (segs.length === 0 && leaveDay) return leaveDay;
       const morning = segs.find((s) => s.kind === "MORNING") ?? segs[0] ?? null;
       const last = segs[segs.length - 1] ?? null;
       const isOpen = segs.some((s) => s.isOpen);
@@ -404,6 +723,8 @@ class AttendanceReportService {
         segmentCount: segs.length,
         totalHours,
         isOpen,
+        isLeave: false,
+        leave: leaveDay?.leave ?? null,
         segments: segs.map((s) =>
           s.isOpen
             ? {
@@ -432,7 +753,7 @@ class AttendanceReportService {
     );
 
     const uniqueActors = new Set(
-      allDayKeys.map((k) =>
+      [...allDayKeys, ...leaveOnlyKeys].map((k) =>
         k.technicianId ? `t:${k.technicianId}` : `u:${k.userId}`,
       ),
     );
@@ -449,14 +770,25 @@ class AttendanceReportService {
         total: totalDays,
         open: openDayKeys.length,
         closed: Math.max(0, allDayKeys.length - openDayKeys.length),
+        leave: leaveOnlyKeys.length,
         totalHours,
+        uniqueTeamMembers: uniqueActors.size,
         uniqueTechnicians: uniqueActors.size,
       },
     };
   }
 
   async listForExport(query: AttendanceListQueryDtoType, actor: JWTPayload) {
-    const where = await this.buildListWhere(query, actor);
+    const { status: _ignoredStatus, ...restQuery } = query;
+    const clockQuery =
+      query.status === "leave"
+        ? { ...restQuery, status: undefined }
+        : query;
+    const where = await this.buildListWhere(clockQuery, actor);
+    const leaveWhere = await this.buildLeaveWhere(
+      { ...restQuery, status: undefined },
+      actor,
+    );
     const total = await prisma.clockLog.count({ where });
     if (total > 5000) {
       throw new AppError(
@@ -464,18 +796,63 @@ class AttendanceReportService {
         400,
       );
     }
-    const rows = await prisma.clockLog.findMany({
-      where,
-      include: attendanceInclude,
-      orderBy: [
-        { date: "desc" },
-        { technicianId: "asc" },
-        { sequence: "asc" },
-        { clockIn: "desc" },
-      ],
-      take: 5000,
-    });
-    return rows.map(mapAttendanceRow);
+    const [rows, leaveRows] = await Promise.all([
+      query.status === "leave"
+        ? Promise.resolve([])
+        : prisma.clockLog.findMany({
+            where,
+            include: attendanceInclude,
+            orderBy: [
+              { date: "desc" },
+              { technicianId: "asc" },
+              { sequence: "asc" },
+              { clockIn: "desc" },
+            ],
+            take: 5000,
+          }),
+      query.status === "open" || query.status === "closed"
+        ? Promise.resolve([])
+        : prisma.leaveRequest.findMany({
+            where: leaveWhere,
+            include: leaveInclude,
+            orderBy: [
+              { startDate: "desc" },
+              { technicianId: "asc" },
+              { userId: "asc" },
+            ],
+          }),
+    ]);
+
+    const clockRows = rows.map(mapAttendanceRow);
+    const clockKeySet = new Set(
+      clockRows.map((row) =>
+        dayActorKey({
+          date: row.date,
+          technicianId: row.technician?.id ?? null,
+          userId: row.user?.id ?? null,
+        }),
+      ),
+    );
+    const leaveOnlyRows = this.leaveDayKeys(leaveRows, query)
+      .map((leaveKey) => {
+        const leave = leaveRows.find((row) => row.id === leaveKey.leaveId);
+        if (!leave) return null;
+        const key = dayActorKey(leaveKey);
+        if (clockKeySet.has(key)) return null;
+        return mapLeaveDay(leave, leaveKey.date);
+      })
+      .filter((row): row is ReturnType<typeof mapLeaveDay> => Boolean(row));
+
+    if (clockRows.length + leaveOnlyRows.length > 5000) {
+      throw new AppError(
+        "Too many rows to export (max 5000). Narrow the date range or filters.",
+        400,
+      );
+    }
+
+    return [...clockRows, ...leaveOnlyRows].sort((a, b) =>
+      String(b.date).localeCompare(String(a.date)),
+    );
   }
 
   async exportToExcel(

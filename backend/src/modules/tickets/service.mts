@@ -295,7 +295,7 @@ class TicketService {
     // Collect all technician IDs to assign
     const techsToAssign = new Set<string>();
     if (technicianId) techsToAssign.add(technicianId);
-    if (dto.technicianIds && dto.technicianIds.length > 0) {
+    if (!isTech && dto.technicianIds && dto.technicianIds.length > 0) {
       dto.technicianIds.forEach((id) => techsToAssign.add(id));
     }
 
@@ -326,9 +326,7 @@ class TicketService {
       dto.branchId ?? customer.homeBranchId,
     );
 
-    const extraTechIds = isTech
-      ? Array.from(techsToAssign).filter((id) => id !== actor.id)
-      : Array.from(techsToAssign);
+    const extraTechIds = isTech ? [] : Array.from(techsToAssign);
     await assertTechniciansAssignableToBranch(extraTechIds, branchId);
     await assertUsersAssignableToBranch(Array.from(usersToAssign), branchId);
 

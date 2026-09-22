@@ -12,6 +12,10 @@ export const DC_STATUS_OPTIONS = [
   { value: "CANCELLED", label: "Cancelled" },
 ];
 
+export const DC_STATUS_LABELS = Object.fromEntries(
+  DC_STATUS_OPTIONS.map(({ value, label }) => [value, label]),
+);
+
 export const DC_REMARK_OPTIONS = [
   { value: "REGULAR_SALES", label: "Regular Sales" },
   { value: "DEMO", label: "Demo" },
@@ -70,16 +74,22 @@ export const EMPTY_DC_LINE = {
   unitPrice: undefined,
   remark: "REGULAR_SALES",
   remarkOther: undefined,
+  serialMode: "manual",
+  inventorySerials: [],
   manualSerialText: "",
 };
 
 export function mapDcLineItemsPayload(items = []) {
   return items.map((item, index) => {
-    const serials = parseSerialLines(item.manualSerialText).map(
-      (serialNumber) => ({
-        serialNumber,
-      }),
-    );
+    const serials =
+      item.serialMode === "inventory"
+        ? (item.inventorySerials || []).map((serial) => ({
+            inventorySerialId: serial.value || serial.id || serial.inventorySerialId,
+            serialNumber: serial.label || serial.serialNumber,
+          }))
+        : parseSerialLines(item.manualSerialText).map((serialNumber) => ({
+            serialNumber,
+          }));
 
     // Unified "SKU / HSN" form field maps to both columns for PDF/export.
     const code = item.sku?.trim() || item.hsnSac?.trim() || null;

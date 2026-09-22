@@ -43,7 +43,7 @@ import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import GstDownloadButton from "@components/GstDownloadButton";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
-import { customerBasePath } from "@helpers/portalPaths";
+import { customerBasePath, portalHomePath } from "@helpers/portalPaths";
 
 const { Text } = Typography;
 const PRIMARY_COLOR = "#701a40";
@@ -55,6 +55,7 @@ export default function CustomerList({ embedded = false }) {
   const notify = useNotifier();
   const { can, isSystemAdmin } = useModulePermission();
   const canCreate = can(MODULE.CUSTOMERS, "create");
+  const canEdit = can(MODULE.CUSTOMERS, "edit");
   const [bulkOpen, setBulkOpen] = useState(false);
 
   const [filters, setFilters] = useState({
@@ -306,7 +307,7 @@ export default function CustomerList({ embedded = false }) {
         width: 70,
         render: (_, row) => (
           <Space size={2}>
-            <Tooltip title="Edit">
+            {canEdit && <Tooltip title="Edit">
               <Button
                 type="text"
                 size="small"
@@ -316,7 +317,7 @@ export default function CustomerList({ embedded = false }) {
                   navigate(`${base}/edit/${row.id}`);
                 }}
               />
-            </Tooltip>
+            </Tooltip>}
             {isSystemAdmin && (
               <Popconfirm
                 title="Delete customer?"
@@ -343,7 +344,7 @@ export default function CustomerList({ embedded = false }) {
         ),
       },
     ],
-    [navigate, handleDelete, isDeleting, isSystemAdmin, notify],
+    [navigate, handleDelete, isDeleting, isSystemAdmin, notify, canEdit, base],
   );
 
   const body = (
@@ -353,7 +354,7 @@ export default function CustomerList({ embedded = false }) {
         embedded={embedded}
         title="Customer Directory"
         subtitle="Manage client relationships and system access"
-        backPath="/super-admin/home"
+        backPath={portalHomePath(pathname)}
         extra={
           <PageActionBar>
             <ExportButton

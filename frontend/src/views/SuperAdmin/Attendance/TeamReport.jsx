@@ -47,9 +47,9 @@ import { useBranch } from "@contexts/BranchContext";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 import {
   useGetAttendanceQuery,
+  useGetAttendanceTeamOptionsQuery,
   useUpdateAttendanceMutation,
 } from "@redux/api/reportApi";
-import { useGetTechnicianOptionsQuery } from "@redux/api/technicianApi";
 import AttendanceExportButton from "./ExportButton";
 
 const { Text } = Typography;
@@ -157,35 +157,41 @@ export default function TeamAttendanceReport() {
   const [preset, setPreset] = useState("this_month");
   const [range, setRange] = useState(() => rangeFromPreset("this_month"));
   const [status, setStatus] = useState(undefined);
-  const [technicianId, setTechnicianId] = useState(undefined);
+  const [teamMember, setTeamMember] = useState(undefined);
   const [editRow, setEditRow] = useState(null);
   const [viewDay, setViewDay] = useState(null);
   const [bulkOpen, setBulkOpen] = useState(false);
   const [form] = Form.useForm();
 
-  const { data: techOptionsRes } = useGetTechnicianOptionsQuery(
+  const { data: teamOptionsRes } = useGetAttendanceTeamOptionsQuery(
     { branchId: branchQueryParam },
     { skip: !hydrated || branchQueryParam === undefined || membershipError },
   );
 
-  const techOptions = useMemo(() => {
-    const list = Array.isArray(techOptionsRes)
-      ? techOptionsRes
-      : Array.isArray(techOptionsRes?.data)
-        ? techOptionsRes.data
-        : Array.isArray(techOptionsRes?.data?.data)
-          ? techOptionsRes.data.data
+  const teamOptions = useMemo(() => {
+    const list = Array.isArray(teamOptionsRes)
+      ? teamOptionsRes
+      : Array.isArray(teamOptionsRes?.data)
+        ? teamOptionsRes.data
+        : Array.isArray(teamOptionsRes?.data?.data)
+          ? teamOptionsRes.data.data
           : [];
-    return list.map((t) => ({
-      value: t.id,
-      label: `${t.fullName || t.name || "Technician"}${t.techId ? ` (${t.techId})` : ""}`,
+    return list.map((member) => ({
+      value: `${member.memberType}:${member.id}`,
+      label: `${member.name || "Team member"}${
+        member.code ? ` (${member.code})` : ""
+      }`,
     }));
-  }, [techOptionsRes]);
+  }, [teamOptionsRes]);
+
+  const [memberType, memberId] = teamMember
+    ? String(teamMember).split(":")
+    : [];
 
   const hasFilters = Boolean(
     search ||
       status ||
-      technicianId ||
+      teamMember ||
       preset !== "this_month",
   );
 
@@ -198,7 +204,8 @@ export default function TeamAttendanceReport() {
       dateFrom: range?.[0]?.format("YYYY-MM-DD"),
       dateTo: range?.[1]?.format("YYYY-MM-DD"),
       status,
-      technicianId,
+      memberType,
+      memberId,
     }),
     [
       branchQueryParam,
@@ -207,7 +214,8 @@ export default function TeamAttendanceReport() {
       limit,
       range,
       status,
-      technicianId,
+      memberType,
+      memberId,
     ],
   );
 
@@ -231,7 +239,7 @@ export default function TeamAttendanceReport() {
     setPreset("this_month");
     setRange(rangeFromPreset("this_month"));
     setStatus(undefined);
-    setTechnicianId(undefined);
+    setTeamMember(undefined);
     setPage(1);
   };
 
@@ -369,13 +377,25 @@ export default function TeamAttendanceReport() {
       width: 150,
       render: (_, row) => (
         <div>
-          <Text>{row.morningIn ? dayjs(row.morningIn).format("HH:mm") : "—"}</Text>
+          <Text>
+            {row.isLeave
+              ? "Leave"
+              : row.morningIn
+                ? dayjs(row.morningIn).format("HH:mm")
+                : "—"}
+          </Text>
           {row.morningPlaceName ? (
             <Text style={{ display: "block", fontSize: 12 }}>
               {row.morningPlaceName}
             </Text>
+          ) : row.leave?.leaveType ? (
+            <Text style={{ display: "block", fontSize: 12 }}>
+              {String(row.leave.leaveType).toLowerCase()} leave
+            </Text>
           ) : null}
-          <div style={{ marginTop: 2 }}>{mapLink(row.morningInLocation)}</div>
+          {row.isLeave ? null : (
+            <div style={{ marginTop: 2 }}>{mapLink(row.morningInLocation)}</div>
+          )}
         </div>
       ),
     },
@@ -386,14 +406,20 @@ export default function TeamAttendanceReport() {
       render: (_, row) => (
         <div>
           <Text>
-            {row.eveningOut ? dayjs(row.eveningOut).format("HH:mm") : "—"}
+            {row.isLeave
+              ? "—"
+              : row.eveningOut
+                ? dayjs(row.eveningOut).format("HH:mm")
+                : "—"}
           </Text>
           {row.eveningPlaceName ? (
             <Text style={{ display: "block", fontSize: 12 }}>
               {row.eveningPlaceName}
             </Text>
           ) : null}
-          <div style={{ marginTop: 2 }}>{mapLink(row.eveningOutLocation)}</div>
+          {row.isLeave ? null : (
+            <div style={{ marginTop: 2 }}>{mapLink(row.eveningOutLocation)}</div>
+          )}
         </div>
       ),
     },
@@ -401,22 +427,25 @@ export default function TeamAttendanceReport() {
       title: "Visits",
       key: "visits",
       width: 90,
-      render: (_, row) => row.visitsCount ?? 0,
+      render: (_, row) => (row.isLeave ? "—" : row.visitsCount ?? 0),
     },
     {
       title: "Hours",
       dataIndex: "totalHours",
       key: "totalHours",
       width: 90,
-      render: (v) => (v != null ? Number(v).toFixed(2) : "—"),
+      render: (v, row) =>
+        row.isLeave ? "0.00" : v != null ? Number(v).toFixed(2) : "—",
     },
     {
       title: "Status",
       dataIndex: "isOpen",
       key: "isOpen",
       width: 110,
-      render: (open) =>
-        open ? (
+      render: (open, row) =>
+        row.isLeave ? (
+          <Tag color="gold">On leave</Tag>
+        ) : open ? (
           <Tag color="processing">On shift</Tag>
         ) : (
           <Tag color="success">Day ended</Tag>
@@ -454,7 +483,8 @@ export default function TeamAttendanceReport() {
               dateFrom: range?.[0]?.format("YYYY-MM-DD"),
               dateTo: range?.[1]?.format("YYYY-MM-DD"),
               status,
-              technicianId,
+              memberType,
+              memberId,
             }}
           />
           <Button
@@ -518,6 +548,7 @@ export default function TeamAttendanceReport() {
               options={[
                 { value: "open", label: "On shift" },
                 { value: "closed", label: "Day ended" },
+                { value: "leave", label: "On leave" },
               ]}
               onChange={(v) => {
                 setStatus(v);
@@ -528,12 +559,12 @@ export default function TeamAttendanceReport() {
               allowClear
               showSearch
               optionFilterProp="label"
-              placeholder="Technician"
+              placeholder="Team member"
               style={{ minWidth: 200 }}
-              value={technicianId}
-              options={techOptions}
+              value={teamMember}
+              options={teamOptions}
               onChange={(v) => {
-                setTechnicianId(v);
+                setTeamMember(v);
                 setPage(1);
               }}
             />
@@ -582,12 +613,12 @@ export default function TeamAttendanceReport() {
             <Col xs={12} sm={8} md={6}>
               <SummaryCard
                 icon={<TeamOutlined />}
-                label="Technicians"
-                value={summary.uniqueTechnicians ?? 0}
+                label="Team members"
+                value={summary.uniqueTeamMembers ?? summary.uniqueTechnicians ?? 0}
                 sub={
-                  summary.totalHours != null
-                    ? `${Number(summary.totalHours).toFixed(2)} hrs logged`
-                    : undefined
+                  `${summary.leave ?? 0} leave days · ${Number(
+                    summary.totalHours ?? 0,
+                  ).toFixed(2)} hrs`
                 }
                 color="#7c3aed"
               />
@@ -597,7 +628,7 @@ export default function TeamAttendanceReport() {
           {emptyUnfiltered ? (
             <PageEmpty
               title="No attendance in this period"
-              description="Try another date range, or wait for technicians to clock in."
+              description="Try another date range, or wait for team members to clock in."
             />
           ) : emptyFiltered ? (
             <PageEmpty
@@ -646,36 +677,52 @@ export default function TeamAttendanceReport() {
         {viewDay ? (
           <Space direction="vertical" size={12} style={{ width: "100%" }}>
             <Space wrap>
-              <Tag color={viewDay.isOpen ? "processing" : "success"}>
-                {viewDay.isOpen ? "On shift" : "Day ended"}
+              <Tag
+                color={
+                  viewDay.isLeave
+                    ? "gold"
+                    : viewDay.isOpen
+                      ? "processing"
+                      : "success"
+                }
+              >
+                {viewDay.isLeave
+                  ? "On leave"
+                  : viewDay.isOpen
+                    ? "On shift"
+                    : "Day ended"}
               </Tag>
               <Text type="secondary">
-                Morning{" "}
-                {viewDay.morningIn
-                  ? dayjs(viewDay.morningIn).format("HH:mm")
-                  : "—"}
-                {viewDay.morningPlaceName
-                  ? ` (${viewDay.morningPlaceName})`
-                  : ""}
-                {" · "}
-                Evening{" "}
-                {viewDay.eveningOut
-                  ? dayjs(viewDay.eveningOut).format("HH:mm")
-                  : "—"}
-                {viewDay.eveningPlaceName
-                  ? ` (${viewDay.eveningPlaceName})`
-                  : ""}
-                {" · "}
-                {viewDay.visitsCount ?? 0} visit
-                {(viewDay.visitsCount ?? 0) === 1 ? "" : "s"}
-                {" · "}
-                {viewDay.totalHours != null
-                  ? `${Number(viewDay.totalHours).toFixed(2)}h`
-                  : "—"}
+                {viewDay.isLeave
+                  ? `${String(viewDay.leave?.leaveType || "Approved").toLowerCase()} leave`
+                  : `Morning ${
+                      viewDay.morningIn
+                        ? dayjs(viewDay.morningIn).format("HH:mm")
+                        : "—"
+                    }${
+                      viewDay.morningPlaceName
+                        ? ` (${viewDay.morningPlaceName})`
+                        : ""
+                    } · Evening ${
+                      viewDay.eveningOut
+                        ? dayjs(viewDay.eveningOut).format("HH:mm")
+                        : "—"
+                    }${
+                      viewDay.eveningPlaceName
+                        ? ` (${viewDay.eveningPlaceName})`
+                        : ""
+                    } · ${viewDay.visitsCount ?? 0} visit${
+                      (viewDay.visitsCount ?? 0) === 1 ? "" : "s"
+                    } · ${
+                      viewDay.totalHours != null
+                        ? `${Number(viewDay.totalHours).toFixed(2)}h`
+                        : "—"
+                    }`}
               </Text>
             </Space>
-            <Timeline
-              items={(viewDay.segments || []).map((seg) => {
+            {viewDay.isLeave ? null : (
+              <Timeline
+                items={(viewDay.segments || []).map((seg) => {
                 const kindLabel =
                   seg.kind === "VISIT"
                     ? seg.placeName
@@ -740,8 +787,9 @@ export default function TeamAttendanceReport() {
                     </div>
                   ),
                 };
-              })}
-            />
+                })}
+              />
+            )}
           </Space>
         ) : null}
       </Modal>

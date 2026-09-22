@@ -1,9 +1,16 @@
 import {
+  AppModule,
   ActorType,
   AuditAction,
   DeliveryChallanSignatoryMode,
   DeliveryChallanStatus,
+  InventoryMovementType,
 } from "@prisma/client.ts";
+import {
+  hasModulePermission,
+  loadPermissionsForActor,
+  TECH_ALLOWED_MODULES,
+} from "@/lib/module-permissions.mts";
 import { prisma } from "@/lib/prisma.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
@@ -47,6 +54,41 @@ import {
 } from "./pdf/generateDeliveryChallanPDF.mts";
 
 type LineInput = CreateDeliveryChallanDtoType["lineItems"][number];
+
+function hasInventoryLinkedSerials(lines: LineInput[]) {
+  return lines.some((line) =>
+    (line.serials ?? []).some((serial) => Boolean(serial.inventorySerialId)),
+  );
+}
+
+async function assertCanUseInventorySerials(actor: JWTPayload) {
+  if (
+    actor.role === "TECHNICIAN" &&
+    !TECH_ALLOWED_MODULES.has(AppModule.INVENTORY)
+  ) {
+    throw new AppError("Forbidden: technicians cannot access Inventory", 403);
+  }
+  const permissions = await loadPermissionsForActor(actor);
+  if (!hasModulePermission(permissions, AppModule.INVENTORY, "create")) {
+    throw new AppError(
+      "Forbidden: inventory serials require create permission on Inventory",
+      403,
+    );
+  }
+}
+
+async function lockDeliveryChallanForMutation(
+  tx: Prisma.TransactionClient,
+  id: string,
+) {
+  await tx.$queryRaw`SELECT id FROM "delivery_challans" WHERE id = ${id} FOR UPDATE`;
+  const row = await tx.deliveryChallan.findFirst({
+    where: { id, isDeleted: false },
+    include: deliveryChallanInclude,
+  });
+  if (!row) throw new AppError("Delivery challan not found", 404);
+  return row;
+}
 
 function auditActorFields(actor: JWTPayload) {
   const isTech = actor.role === "TECHNICIAN";
@@ -107,14 +149,68 @@ function isDcNoOnlyUpdate(dto: UpdateDeliveryChallanDtoType): boolean {
   return keys.length === 1 && keys[0] === "dcNo" && Boolean(dto.dcNo?.trim());
 }
 
-async function prepareLines(lines: LineInput[]) {
+async function prepareLines(lines: LineInput[], branchId: string) {
   const snapshotted = await validateAndApplyProductSnapshots(
     lines,
     "enquiry",
   );
+  const inventorySerialIds = snapshotted.flatMap((line) =>
+    (line.serials ?? [])
+      .map((serial) => serial.inventorySerialId)
+      .filter((id): id is string => Boolean(id)),
+  );
+
+  if (new Set(inventorySerialIds).size !== inventorySerialIds.length) {
+    throw new AppError(
+      "Duplicate inventory serial numbers are not allowed on the challan",
+      400,
+    );
+  }
+
+  const inventorySerialRows = inventorySerialIds.length
+    ? await prisma.inventoryItemSerial.findMany({
+        where: { id: { in: inventorySerialIds }, deletedAt: null },
+        select: {
+          id: true,
+          productId: true,
+          branchId: true,
+          serialNumber: true,
+          status: true,
+        },
+      })
+    : [];
+  const inventorySerialById = new Map(
+    inventorySerialRows.map((serial) => [serial.id, serial]),
+  );
 
   for (const line of snapshotted) {
     const serials = line.serials ?? [];
+    for (const serial of serials) {
+      if (!serial.inventorySerialId) continue;
+      const inventorySerial = inventorySerialById.get(serial.inventorySerialId);
+      if (!inventorySerial) {
+        throw new AppError("One or more inventory serials were not found", 400);
+      }
+      if (line.productId && inventorySerial.productId !== line.productId) {
+        throw new AppError(
+          `Serial ${inventorySerial.serialNumber} does not belong to the selected product`,
+          400,
+        );
+      }
+      if (inventorySerial.branchId !== branchId) {
+        throw new AppError(
+          `Serial ${inventorySerial.serialNumber} belongs to another branch`,
+          403,
+        );
+      }
+      if (inventorySerial.status !== "IN_STOCK") {
+        throw new AppError(
+          `Serial ${inventorySerial.serialNumber} is not in stock`,
+          422,
+        );
+      }
+      serial.serialNumber = inventorySerial.serialNumber;
+    }
     const serialNumbers = serials.map((s) => s.serialNumber.trim().toLowerCase());
     if (new Set(serialNumbers).size !== serialNumbers.length) {
       throw new AppError(
@@ -141,7 +237,7 @@ function lineCreates(lines: LineInput[]) {
     productId: line.productId ?? null,
     serials: {
       create: (line.serials ?? []).map((s) => ({
-        inventorySerialId: null,
+        inventorySerialId: s.inventorySerialId ?? null,
         serialNumber: s.serialNumber.trim(),
       })),
     },
@@ -201,7 +297,10 @@ class DeliveryChallanService {
     await assertActorCanAccessCustomer(actor, dto.customerId);
     await assertUniqueDcNo(dto.dcNo, branchId);
 
-    const lines = await prepareLines(dto.lineItems);
+    if (hasInventoryLinkedSerials(dto.lineItems)) {
+      await assertCanUseInventorySerials(actor);
+    }
+    const lines = await prepareLines(dto.lineItems, branchId);
     const dcSettings = await this.getOrCreateSettings();
     const signatoryName = dcSettings.defaultSignatoryName ?? null;
     const signatoryMode = dcSettings.defaultSignatoryImagePath
@@ -297,10 +396,17 @@ class DeliveryChallanService {
     }
 
     const lines = dto.lineItems
-      ? await prepareLines(dto.lineItems)
+      ? await prepareLines(dto.lineItems, branchId)
       : null;
+    if (lines && hasInventoryLinkedSerials(lines)) {
+      await assertCanUseInventorySerials(actor);
+    }
 
     const updated = await prisma.$transaction(async (tx) => {
+      const locked = await lockDeliveryChallanForMutation(tx, id);
+      if (locked.status !== DeliveryChallanStatus.DRAFT) {
+        throw new AppError("Only draft delivery challans can be edited", 422);
+      }
       if (dto.dcNo) {
         await bumpDeliveryChallanCounterIfNeeded(tx, branchId, dto.dcNo);
       }
@@ -364,14 +470,20 @@ class DeliveryChallanService {
     // Free the unique dcNo so a new challan can reuse the original number.
     const freedDcNo = `d.${id}`.slice(0, 40);
 
-    const updated = await prisma.deliveryChallan.update({
-      where: { id },
-      data: {
-        isDeleted: true,
-        deletedAt: new Date(),
-        dcNo: freedDcNo,
-      },
-      include: deliveryChallanInclude,
+    const updated = await prisma.$transaction(async (tx) => {
+      const locked = await lockDeliveryChallanForMutation(tx, id);
+      if (locked.status === DeliveryChallanStatus.DISPATCHED) {
+        throw new AppError("Dispatched delivery challans cannot be deleted", 422);
+      }
+      return tx.deliveryChallan.update({
+        where: { id },
+        data: {
+          isDeleted: true,
+          deletedAt: new Date(),
+          dcNo: freedDcNo,
+        },
+        include: deliveryChallanInclude,
+      });
     });
 
     void AuditService.log({
@@ -391,10 +503,16 @@ class DeliveryChallanService {
       throw new AppError("Only draft delivery challans can be cancelled", 422);
     }
 
-    const updated = await prisma.deliveryChallan.update({
-      where: { id },
-      data: { status: DeliveryChallanStatus.CANCELLED },
-      include: deliveryChallanInclude,
+    const updated = await prisma.$transaction(async (tx) => {
+      const locked = await lockDeliveryChallanForMutation(tx, id);
+      if (locked.status !== DeliveryChallanStatus.DRAFT) {
+        throw new AppError("Only draft delivery challans can be cancelled", 422);
+      }
+      return tx.deliveryChallan.update({
+        where: { id },
+        data: { status: DeliveryChallanStatus.CANCELLED },
+        include: deliveryChallanInclude,
+      });
     });
 
     void AuditService.log({
@@ -459,16 +577,124 @@ class DeliveryChallanService {
   }
 
   async dispatch(id: string, actor: JWTPayload): Promise<IDeliveryChallan> {
-    const existing = await this.ensureExists(id, actor);
-    if (existing.status !== DeliveryChallanStatus.DRAFT) {
-      throw new AppError("Only draft delivery challans can be dispatched", 422);
-    }
-
-    const full = await this.ensureExists(id, actor);
+    await this.ensureExists(id, actor);
     const soldAt = new Date();
+    const dispatched = await prisma.$transaction(async (tx) => {
+      // The lock serializes dispatch against every draft mutation so the
+      // serials, customer, and stock movement always describe the same DC.
+      const full = await lockDeliveryChallanForMutation(tx, id);
+      if (full.status !== DeliveryChallanStatus.DRAFT) {
+        throw new AppError("Only draft delivery challans can be dispatched", 422);
+      }
+        const linkedSerials = (full.lineItems ?? []).flatMap((line) =>
+          (line.serials ?? [])
+            .filter((serial) => serial.inventorySerialId)
+            .map((serial) => serial.inventorySerialId!),
+        );
+        const uniqueLinkedSerialIds = [...new Set(linkedSerials)];
+        if (uniqueLinkedSerialIds.length !== linkedSerials.length) {
+          throw new AppError(
+            "Duplicate inventory serial numbers are linked to this challan",
+            400,
+          );
+        }
 
-    try {
-      await prisma.$transaction(async (tx) => {
+        if (uniqueLinkedSerialIds.length) {
+          await assertCanUseInventorySerials(actor);
+          const serialRows = await tx.inventoryItemSerial.findMany({
+            where: {
+              id: { in: uniqueLinkedSerialIds },
+              branchId: full.branchId,
+              deletedAt: null,
+            },
+            select: {
+              id: true,
+              productId: true,
+              branchId: true,
+              serialNumber: true,
+              status: true,
+            },
+          });
+          if (serialRows.length !== uniqueLinkedSerialIds.length) {
+            throw new AppError("One or more inventory serials were not found", 400);
+          }
+          for (const serial of serialRows) {
+            if (serial.branchId !== full.branchId) {
+              throw new AppError(
+                `Serial ${serial.serialNumber} belongs to another branch`,
+                403,
+              );
+            }
+            if (serial.status !== "IN_STOCK") {
+              throw new AppError(
+                `Serial ${serial.serialNumber} is not in stock`,
+                422,
+              );
+            }
+          }
+
+          const claimed = await tx.inventoryItemSerial.updateMany({
+            where: {
+              id: { in: uniqueLinkedSerialIds },
+              branchId: full.branchId,
+              status: "IN_STOCK",
+              deletedAt: null,
+            },
+            data: {
+              status: "SOLD",
+              customerId: full.customerId,
+              soldAt,
+            },
+          });
+          if (claimed.count !== uniqueLinkedSerialIds.length) {
+            throw new AppError("One or more inventory serials are no longer in stock", 422);
+          }
+
+          const quantityByProduct = new Map<string, number>();
+          for (const serial of serialRows) {
+            quantityByProduct.set(
+              serial.productId,
+              (quantityByProduct.get(serial.productId) ?? 0) + 1,
+            );
+          }
+
+          for (const [productId, quantity] of quantityByProduct) {
+            const stock = await tx.inventoryBranchStock.updateMany({
+              where: {
+                productId,
+                branchId: full.branchId,
+                quantity: { gte: quantity },
+              },
+              data: { quantity: { decrement: quantity } },
+            });
+            if (stock.count !== 1) {
+              throw new AppError("Insufficient inventory stock for this challan", 422);
+            }
+            const stockAfter = await tx.inventoryBranchStock.findUnique({
+              where: {
+                productId_branchId: {
+                  productId,
+                  branchId: full.branchId,
+                },
+              },
+              select: { quantity: true },
+            });
+            await tx.inventoryMovement.create({
+              data: {
+                productId,
+                branchId: full.branchId,
+                type: InventoryMovementType.SUBTRACT,
+                quantity,
+                balanceAfter: stockAfter?.quantity ?? 0,
+                reason: `Delivery Challan ${full.dcNo}`,
+                referenceType: "DeliveryChallan",
+                referenceId: full.id,
+                createdByUserId: actor.role === "TECHNICIAN" ? null : actor.id,
+              },
+            });
+          }
+        }
+
         const claimed = await tx.deliveryChallan.updateMany({
           where: { id, status: DeliveryChallanStatus.DRAFT, isDeleted: false },
           data: {
@@ -482,17 +708,15 @@ class DeliveryChallanService {
             422,
           );
         }
-      });
-    } catch (err) {
-      throw err;
-    }
+      return full;
+    });
 
     void AuditService.log({
       action: AuditAction.DELIVERY_CHALLAN_DISPATCHED,
       entityType: "DeliveryChallan",
       entityId: id,
       ...auditActorFields(actor),
-      detail: { dcNo: full.dcNo, addWarranty: full.addWarranty },
+      detail: { dcNo: dispatched.dcNo, addWarranty: dispatched.addWarranty },
     }).catch((err) => console.error("[audit] DC dispatch failed:", err));
 
     return this.ensureExists(id, actor);

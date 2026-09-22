@@ -34,6 +34,7 @@ import {
 } from "@redux/api/deliveryChallanApi";
 import {
   DC_STATUS_COLORS,
+  DC_STATUS_LABELS,
   DC_REMARK_LABEL,
   formatDcDate,
   formatDcDisplay,
@@ -52,7 +53,7 @@ export default function DeliveryChallanDetail() {
   const { pathname } = useLocation();
   const base = deliveryChallanBasePath(pathname);
   const notify = useNotifier();
-  const { can } = useModulePermission();
+  const { can, isSystemAdmin } = useModulePermission();
   const {
     data: response,
     isLoading,
@@ -75,7 +76,7 @@ export default function DeliveryChallanDetail() {
   const dc = response?.data;
   const canEdit = can(MODULE.DELIVERY_CHALLANS, "edit");
   const canApprove = can(MODULE.DELIVERY_CHALLANS, "approve");
-  const canDelete = can(MODULE.DELIVERY_CHALLANS, "delete");
+  const canDelete = Boolean(isSystemAdmin);
 
   if (isLoading) {
     return (
@@ -139,7 +140,7 @@ export default function DeliveryChallanDetail() {
 
   const handleCancel = () => {
     Modal.confirm({
-      title: "Cancel this draft?",
+      title: "Cancel this challan?",
       okText: "Cancel challan",
       okButtonProps: { danger: true },
       onOk: async () => {
@@ -302,7 +303,11 @@ export default function DeliveryChallanDetail() {
           <Card>
             <Descriptions column={{ xs: 1, sm: 2, md: 3 }} size="small">
               <Descriptions.Item label="Status">
-                <StatusTag status={dc.status} colors={DC_STATUS_COLORS} />
+                <StatusTag
+                  status={dc.status}
+                  label={DC_STATUS_LABELS[dc.status] || dc.status}
+                  colors={DC_STATUS_COLORS}
+                />
               </Descriptions.Item>
               <Descriptions.Item label="Date">
                 {formatDcDate(dc.challanDate)}

@@ -103,7 +103,7 @@ describe("delivery challan technician ownership", () => {
 });
 
 describe("delivery challan dispatch safety", () => {
-  it("claims a draft challan without changing inventory or warranty records", () => {
+  it("locks the DC and atomically claims inventory serials exactly once", () => {
     const service = readBackendFile(
       "src",
       "modules",
@@ -116,20 +116,34 @@ describe("delivery challan dispatch safety", () => {
     assert.ok(dispatchMatch, "delivery challan dispatch method should exist");
     const dispatchBody = dispatchMatch[0];
 
-    const claimIndex = dispatchBody.indexOf(
-      "const claimed = await tx.deliveryChallan.updateMany",
+    assert.match(
+      service,
+      /lockDeliveryChallanForMutation[\s\S]*FOR UPDATE/,
+      "draft mutations must lock the delivery challan row",
     );
-
-    assert.notEqual(claimIndex, -1, "dispatch must atomically claim draft DCs");
+    assert.match(
+      dispatchBody,
+      /const full = await lockDeliveryChallanForMutation\(tx, id\)/,
+      "dispatch must load its lines under the DC lock",
+    );
     assert.match(
       dispatchBody,
       /where: \{ id, status: DeliveryChallanStatus\.DRAFT, isDeleted: false \}/,
     );
-    assert.match(dispatchBody, /if \(claimed\.count !== 1\)/);
-    assert.doesNotMatch(
+    assert.match(
       dispatchBody,
-      /markSerialsSold|decrementBranchStockIfEnough|createMovement|warranty\.(create|update)|upsertWarrantyForSerial/,
-      "delivery challan dispatch must not mutate inventory or warranty records",
+      /await assertCanUseInventorySerials\(actor\)/,
+      "inventory-linked dispatch must require Inventory Create",
+    );
+    assert.match(
+      dispatchBody,
+      /branchId: full\.branchId,[\s\S]*status: "IN_STOCK"/,
+      "serial claims must be branch-scoped and conditional on in-stock status",
+    );
+    assert.match(
+      dispatchBody,
+      /type: InventoryMovementType\.SUBTRACT/,
+      "dispatch must record the stock subtraction",
     );
   });
 });

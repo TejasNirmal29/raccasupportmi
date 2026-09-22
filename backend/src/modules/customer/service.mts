@@ -24,6 +24,7 @@ import {
   resolveCreateBranchId,
   assertUserCanAccessBranch,
   canViewAllBranches,
+  getActorBranchIds,
 } from "@/lib/branch-scope.mts";
 import {
   generatePublicSlug,
@@ -119,11 +120,16 @@ class CustomerService {
     await assertUserCanAccessBranch(actor, customer.homeBranchId);
   }
 
+  private async scopedBranchIds(actor: JWTPayload): Promise<string[] | undefined> {
+    return (await canViewAllBranches(actor)) ? undefined : getActorBranchIds(actor);
+  }
+
   // ─── List ─────────────────────────────────────────────────────────────────
   async getAllCustomers(
     query: CustomerListQueryDtoType,
-    _actor: JWTPayload,
+    actor: JWTPayload,
   ): Promise<PaginatedCustomers> {
+    const homeBranchIds = await this.scopedBranchIds(actor);
     return customerRepository.findAll({
       page: query.page,
       limit: query.limit,
@@ -135,15 +141,19 @@ class CustomerService {
       pocPhone: query.pocPhone,
       pocEmail: query.pocEmail,
       gstNumber: query.gstNumber,
+      ...(homeBranchIds ? { homeBranchIds } : {}),
     });
   }
 
-  async getCustomerOptions(_actor: JWTPayload): Promise<CustomerOption[]> {
-    return customerRepository.findOptions();
+  async getCustomerOptions(actor: JWTPayload): Promise<CustomerOption[]> {
+    const homeBranchIds = await this.scopedBranchIds(actor);
+    return customerRepository.findOptions(homeBranchIds ? { homeBranchIds } : {});
   }
 
-  async getCustomerById(id: string, _actor?: JWTPayload): Promise<ICustomer> {
-    return this.ensureExists(id);
+  async getCustomerById(id: string, actor?: JWTPayload): Promise<ICustomer> {
+    const customer = await this.ensureExists(id);
+    if (actor) await this.assertCanManagePublicSlug(customer, actor);
+    return customer;
   }
 
   // ─── Create ──────────────────────────────────────────────────────────────
@@ -222,6 +232,7 @@ class CustomerService {
     ip?: string,
   ): Promise<ICustomer> {
     const existing = await this.ensureExists(id);
+    await this.assertCanManagePublicSlug(existing, actor);
 
     if (dto.categoryId) await this.ensureCategoryExists(dto.categoryId);
 
@@ -338,8 +349,9 @@ class CustomerService {
   // ─── Export all customers ────────────────────────────────────────────────────
   async exportAllCustomers(
     filters: Omit<CustomerFilters, "page" | "limit"> | undefined,
-    _actor: JWTPayload,
+    actor: JWTPayload,
   ): Promise<ICustomer[]> {
+    const homeBranchIds = await this.scopedBranchIds(actor);
     const {
       search,
       city,
@@ -362,6 +374,7 @@ class CustomerService {
         ...(pocPhone !== undefined && { pocPhone }),
         ...(pocEmail !== undefined && { pocEmail }),
         ...(gstNumber !== undefined && { gstNumber }),
+        ...(homeBranchIds ? { homeBranchIds } : {}),
       })
       .then((result) => result.data);
   }
