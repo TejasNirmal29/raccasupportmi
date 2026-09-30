@@ -128,7 +128,27 @@ describe("quotation Excel export", () => {
     assert.equal(buffer.slice(0, 2).toString("latin1"), "PK");
   });
 
-  it("renders a real spreadsheet: title, headers, line item, totals, amount in words", async () => {
+  it("includes selected purchase price and internal note columns", async () => {
+    const settings = buildSettings();
+    const quotation = buildPreviewQuotation(settings);
+    quotation.lineItems[0]!.purchasePrice = 7500;
+    quotation.lineItems[0]!.internalNote = "Internal margin note";
+    const context = buildExportContext(quotation, settings);
+    context.excelColumns = {
+      showPurchasePrice: true,
+      showInternalNote: true,
+      lineItemColumns: ["sl", "description", "purchasePrice", "internalNote"],
+    };
+
+    const buffer = await generateQuotationExcel(context);
+    const ws = (await parseWorkbook(buffer)).worksheets[0]!;
+    assert.equal(cellText(ws.getCell(2, 3).value), "Purchase Price");
+    assert.equal(cellText(ws.getCell(2, 4).value), "Internal Notes");
+    assert.equal(ws.getCell(3, 3).value, 7500);
+    assert.equal(ws.getCell(3, 4).value, "Internal margin note");
+  });
+
+  it("renders a real spreadsheet with selected line-item columns", async () => {
     const settings = buildSettings();
     const quotation = buildPreviewQuotation(settings);
     const context = buildExportContext(quotation, settings);

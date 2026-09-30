@@ -80,7 +80,6 @@ class QuotationController {
       (req as AuthRequest).user,
       actorType(req),
       req.ip,
-      req.parsedQuery as QuotationExcelExportQueryDtoType,
     );
     HttpResponse.ok(res, data, "Quotation settings updated");
   };
@@ -205,6 +204,7 @@ class QuotationController {
       (req as AuthRequest).user,
       actorType(req),
       req.ip,
+      req.parsedQuery as QuotationExcelExportQueryDtoType,
     );
     sendDownload(
       res,

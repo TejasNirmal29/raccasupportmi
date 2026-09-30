@@ -60,6 +60,9 @@ export function quoteColumnVisibility(
     singleTotalPricing: quotation?.pricingMode === "TOTAL",
     showPurchasePrice: pickFlag(undefined, settings, "showPurchasePrice"),
     showInternalNote: pickFlag(undefined, settings, "showInternalNote"),
+    lineItemColumns: Array.isArray((settings as Record<string, unknown>)?.lineItemColumns)
+      ? ((settings as Record<string, unknown>).lineItemColumns as string[])
+      : undefined,
   };
 }
 

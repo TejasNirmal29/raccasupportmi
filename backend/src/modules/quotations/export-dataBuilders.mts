@@ -212,7 +212,8 @@ export function buildInvoiceTableRowValues(
         : "—",
     gst: gstRate > 0 ? `${formatTableNumber(gstRate)}%` : "—",
     amount: formatQuotationCurrency(item.taxableAmount),
-    purchasePrice: formatQuotationCurrency(item.purchasePrice),
+    purchasePrice:
+      item.purchasePrice == null ? "—" : formatQuotationCurrency(item.purchasePrice),
     internalNote: item.internalNote?.trim() || "—",
   };
   return invoiceColumnKeys(vis).map((k) => byKey[k] ?? "");
