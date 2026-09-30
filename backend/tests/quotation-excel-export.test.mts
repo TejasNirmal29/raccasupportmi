@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { describe, it, before } from "node:test";
 import ExcelJS from "exceljs";
 import type { IQuotationSettings } from "../src/modules/quotations/settings.service.mts";
-import { QUOTATION_EXPORT_SECTIONS } from "../src/modules/quotations/export-sections.mts";
 
 const TEST_TERMS =
   "Terms of Sale\n\nPricing is valid until the expiry date shown on this quote unless otherwise stated.";
@@ -144,7 +143,7 @@ describe("quotation Excel export", () => {
     assert.equal(ws.views[0]?.ySplit, undefined);
 
     // Title cell
-    assert.equal(cellText(ws.getCell(1, 1).value), "Quotation QUO-PREVIEW");
+    assert.equal(cellText(ws.getCell(1, 1).value), "Line items");
 
     // Table header row (labels verified against PDF counterparts)
     const headerCells: string[] = [];
@@ -186,39 +185,7 @@ describe("quotation Excel export", () => {
     assert.equal(Number(ws.getCell(descriptionRow, 8).value), 18, "GST is 18");
     assert.equal(Number(ws.getCell(descriptionRow, 9).value), 10000, "amount is 10000");
 
-    // Totals — Grand Total row ties the workbook to the quote values
-    let grandTotal = 0;
-    let foundGrandTotal = false;
-    ws.eachRow((row, rowNumber) => {
-      let labelFound = false;
-      row.eachCell((cell) => {
-        if (cellText(cell.value) === "Grand Total") {
-          labelFound = true;
-          foundGrandTotal = true;
-        }
-      });
-      if (labelFound) {
-        const amount = row.getCell(9).value;
-        if (typeof amount === "number") grandTotal = Number(amount);
-      }
-    });
-    assert.ok(foundGrandTotal, "must find a Grand Total row");
-    assert.equal(grandTotal, 11800);
-
-    // Amount in words
-    let foundWords = false;
-    ws.eachRow((row, rowNumber) => {
-      if (cellText(row.getCell(1).value) === QUOTATION_EXPORT_SECTIONS.amountInWords) {
-        assert.ok(
-          cellText(row.getCell(2).value).includes("Eleven Thousand Eight Hundred Rupees Only"),
-          "amount-in-words must match grand total",
-        );
-        foundWords = true;
-      }
-    });
-    assert.ok(foundWords, "must contain the amount-in-words row");
-
-    // No freeze panes: the complete quotation must scroll as one worksheet.
+    // No freeze panes: line items remain directly filterable.
     const view = ws.views?.[0];
     assert.notEqual(view?.state, "frozen");
     assert.equal(view?.ySplit, undefined);

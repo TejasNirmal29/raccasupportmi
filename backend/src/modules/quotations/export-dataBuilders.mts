@@ -173,6 +173,8 @@ const HEADER_BY_KEY: Record<string, string> = {
   disc: "Disc. %",
   gst: "GST %",
   amount: "Amount",
+  purchasePrice: "Purchase Price",
+  internalNote: "Internal Notes",
 };
 
 /** Same columns as the PDF invoice table (short headers avoid wrap on A4). */
@@ -210,6 +212,8 @@ export function buildInvoiceTableRowValues(
         : "—",
     gst: gstRate > 0 ? `${formatTableNumber(gstRate)}%` : "—",
     amount: formatQuotationCurrency(item.taxableAmount),
+    purchasePrice: formatQuotationCurrency(item.purchasePrice),
+    internalNote: item.internalNote?.trim() || "—",
   };
   return invoiceColumnKeys(vis).map((k) => byKey[k] ?? "");
 }

@@ -78,6 +78,7 @@ export function toPdfContext(
       gstState: settings.companyGstState,
       settings: settingsToOrgRecord(settings),
     },
+    excelColumns: ctx.excelColumns,
   };
 }
 

@@ -9,6 +9,7 @@ import type {
   QuotationListQueryDtoType,
   QuotationStatsQueryDtoType,
   IdParamDtoType,
+  QuotationExcelExportQueryDtoType,
   AttachmentIdParamDtoType,
   BulkStatusDtoType,
   BulkDeleteDtoType,
@@ -79,6 +80,7 @@ class QuotationController {
       (req as AuthRequest).user,
       actorType(req),
       req.ip,
+      req.parsedQuery as QuotationExcelExportQueryDtoType,
     );
     HttpResponse.ok(res, data, "Quotation settings updated");
   };

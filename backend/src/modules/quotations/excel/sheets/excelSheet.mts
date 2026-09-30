@@ -56,6 +56,8 @@ const OPTIONAL_COL_WIDTHS: Record<string, number> = {
   per: 8,
   disc: 10,
   gst: 10,
+  purchasePrice: 14,
+  internalNote: 32,
 };
 const BASE_COL_WIDTHS: Record<string, number> = {
   sl: 8,
@@ -77,6 +79,7 @@ function columnWidths(vis: QuoteColumnVisibility): number[] {
 function cellNumberFormat(col: string): string | null {
   if (col === "qty") return QTY_FORMAT;
   if (col === "rate" || col === "amount") return INR_FORMAT;
+  if (col === "purchasePrice") return INR_FORMAT;
   if (col === "disc" || col === "gst") return PCT_FORMAT;
   return null;
 }
@@ -294,6 +297,8 @@ function renderLineItemsSection(
       disc: item.discountPercent || 0,
       gst: Number(item.gstRate) || 0,
       amount: item.taxableAmount,
+      purchasePrice: item.purchasePrice ?? "",
+      internalNote: item.internalNote?.trim() || "",
     };
 
     cols.forEach((col, i) => {
@@ -469,22 +474,25 @@ export function renderExcelSheet(
     properties: { defaultRowHeight: 18, defaultColWidth: 14 },
   });
 
-  const { quotation, settings, letter, termLines } = prepared;
-  const gstEnabled = isGstEnabledForQuote(quotation, settings);
-  const colVis = quoteColumnVisibility(quotation, settings);
+  const { quotation } = prepared;
+  const settings = prepared.settings;
+  const colVis = quoteColumnVisibility(quotation, {
+    ...settings,
+    showPurchasePrice: prepared.context.excelColumns?.showPurchasePrice === true,
+    showInternalNote: prepared.context.excelColumns?.showInternalNote === true,
+    lineItemColumns: prepared.context.excelColumns?.lineItemColumns,
+  });
   const colLast = getInvoiceTableHeaders(colVis).length;
-  const defaultUom = letter.defaultUom || DEFAULT_LINE_UOM;
+  const defaultUom = prepared.letter.defaultUom || DEFAULT_LINE_UOM;
 
-  let r = renderTitle(ws, wb, prepared, colLast);
-  r = renderMetaSection(ws, quotation, gstEnabled, letter.subject, colLast, r);
-  r = renderSellerSection(ws, prepared, gstEnabled, colLast, r);
-  r = renderAddressSection(ws, prepared, colLast, r);
-  const items = renderLineItemsSection(ws, quotation, colVis, colLast, defaultUom, r);
-  r = renderSummarySection(ws, quotation, gstEnabled, colLast, items.next);
-  r = renderTermsSection(ws, termLines, colLast, r);
-  r = renderBankSection(ws, settings, colLast, r);
-  r = renderPanRow(ws, settings, r);
-  r = renderFromSignOff(ws, quotation, prepared.organization.name, colLast, r);
+  const items = renderLineItemsSection(
+    ws,
+    quotation,
+    colVis,
+    colLast,
+    defaultUom,
+    1,
+  );
 
   columnWidths(colVis).forEach((w, i) => {
     ws.getColumn(i + 1).width = w;
@@ -506,7 +514,7 @@ export function renderExcelSheet(
     fitToWidth: 1,
     fitToHeight: 0,
     margins: { left: 0.3, right: 0.3, top: 0.3, bottom: 0.3, header: 0.2, footer: 0.2 },
-    printArea: `A1:${excelColLetter(colLast)}${Math.max(r, 1)}`,
+    printArea: `A1:${excelColLetter(colLast)}${Math.max(items.dataEnd, 1)}`,
     showGridLines: true,
   };
 }

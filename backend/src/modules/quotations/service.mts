@@ -54,6 +54,7 @@ import type {
   ApprovalNotesDtoType,
   RescheduleFollowUpDtoType,
   SendEmailDtoType,
+  QuotationExcelExportQueryDtoType,
 } from "./dto.mts";
 import { resolveCompletionFollowUpFields } from "./follow-up-schedule.mts";
 import { parseQuotationDate } from "./quotation-date.mts";
@@ -441,8 +442,23 @@ class QuotationService {
     actor: JWTPayload,
     actorType: ActorType,
     ip?: string,
+    options: QuotationExcelExportQueryDtoType = { columns: "" },
   ): Promise<{ buffer: Buffer; filename: string }> {
     const context = await this.buildExportContext(id, actor);
+    const allowedColumns = new Set([
+      "sl", "description", "hsn", "qty", "per", "rate", "disc", "gst",
+      "amount", "purchasePrice", "internalNote",
+    ]);
+    const selected = options.columns
+      .split(",")
+      .map((value) => value.trim())
+      .filter((value) => allowedColumns.has(value));
+    const lineItemColumns = selected.length ? selected : undefined;
+    context.excelColumns = {
+      showPurchasePrice: selected.includes("purchasePrice"),
+      showInternalNote: selected.includes("internalNote"),
+      lineItemColumns,
+    };
     const buffer = await quotationExportService.exportToExcel(context);
     const filename = buildExportFilename(
       context.quotation.customer?.companyName ||

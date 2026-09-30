@@ -329,6 +329,11 @@ export interface QuotationPdfOrganization {
 export interface QuotationPdfContext {
   quotation: IQuotation;
   organization: QuotationPdfOrganization;
+  excelColumns?: {
+    showPurchasePrice: boolean;
+    showInternalNote: boolean;
+    lineItemColumns?: string[];
+  };
 }
 
 /** CRMMI-compatible alias used by the Excel/PDF export modules. */

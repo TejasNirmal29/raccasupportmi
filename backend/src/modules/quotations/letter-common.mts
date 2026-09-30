@@ -15,6 +15,11 @@ export interface QuotationExportContext {
   quotation: IQuotation;
   settings: IQuotationSettings;
   letter: QuotationLetterContent;
+  excelColumns?: {
+    showPurchasePrice: boolean;
+    showInternalNote: boolean;
+    lineItemColumns?: string[];
+  };
 }
 
 const ONES = [

@@ -259,6 +259,13 @@ export type UpdateQuotationDtoType = z.infer<typeof UpdateQuotationDto>;
 export type QuotationListQueryDtoType = z.infer<typeof QuotationListQueryDto>;
 export type QuotationStatsQueryDtoType = z.infer<typeof QuotationStatsQueryDto>;
 export type IdParamDtoType = z.infer<typeof IdParamDto>;
+
+export const QuotationExcelExportQueryDto = z.object({
+  columns: z.string().trim().optional().default(""),
+});
+export type QuotationExcelExportQueryDtoType = z.infer<
+  typeof QuotationExcelExportQueryDto
+>;
 export type AttachmentIdParamDtoType = z.infer<typeof AttachmentIdParamDto>;
 export type BrandingSlotParamDtoType = z.infer<typeof BrandingSlotParamDto>;
 export type BulkStatusDtoType = z.infer<typeof BulkStatusDto>;

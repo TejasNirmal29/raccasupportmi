@@ -1,5 +1,5 @@
-import React from "react";
-import { Button, Space } from "antd";
+import React, { useState } from "react";
+import { Button, Checkbox, Modal, Space, Typography } from "antd";
 import { FileExcelOutlined, FilePdfOutlined } from "@ant-design/icons";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
@@ -7,7 +7,6 @@ import { downloadFile } from "@utils/exportUtils";
 import useQuotationPermissions from "@hooks/useQuotationPermissions";
 import {
   useLazyExportQuotationExcelQuery,
-  useLazyExportQuotationProductsExcelQuery,
   useLazyExportQuotationPdfQuery,
 } from "@redux/api/quotationApi";
 import {
@@ -15,6 +14,24 @@ import {
   validateExportBlob,
 } from "./quotationUtils";
 import { logRecentDownload } from "./design";
+
+const EXCEL_LINE_ITEM_COLUMNS = [
+  ["sl", "Sr. No."],
+  ["description", "Description"],
+  ["hsn", "SKU / HSN"],
+  ["qty", "Quantity"],
+  ["per", "UOM"],
+  ["rate", "Rate"],
+  ["disc", "Discount %"],
+  ["gst", "GST %"],
+  ["amount", "Amount"],
+  ["purchasePrice", "Purchase price (PP)"],
+  ["internalNote", "Internal notes"],
+];
+
+const DEFAULT_EXCEL_LINE_ITEM_COLUMNS = EXCEL_LINE_ITEM_COLUMNS
+  .map(([key]) => key)
+  .filter((key) => !["purchasePrice", "internalNote"].includes(key));
 
 export default function QuotationExportButtons({
   quotationId,
@@ -26,11 +43,13 @@ export default function QuotationExportButtons({
 }) {
   const notify = useNotifier();
   const { canExport } = useQuotationPermissions();
+  const [excelColumns, setExcelColumns] = useState(
+    DEFAULT_EXCEL_LINE_ITEM_COLUMNS,
+  );
+  const [excelModalOpen, setExcelModalOpen] = useState(false);
   const [exportPdf, { isFetching: pdfLoading }] = useLazyExportQuotationPdfQuery();
   const [exportExcel, { isFetching: excelLoading }] =
     useLazyExportQuotationExcelQuery();
-  const [exportProductsExcel, { isFetching: productsExcelLoading }] =
-    useLazyExportQuotationProductsExcelQuery();
 
   if (!canExport) return null;
 
@@ -39,10 +58,12 @@ export default function QuotationExportButtons({
       const run =
         formatKey === "pdf"
           ? exportPdf
-          : formatKey === "products-excel"
-            ? exportProductsExcel
-            : exportExcel;
-      const result = await run(quotationId);
+          : exportExcel;
+      const result = await run(
+        formatKey === "excel"
+          ? { id: quotationId, columns: excelColumns }
+          : quotationId,
+      );
       if (result.error) throw result.error;
 
       const blob = await validateExportBlob(result.data);
@@ -93,19 +114,44 @@ export default function QuotationExportButtons({
         block={block}
         icon={<FileExcelOutlined />}
         loading={excelLoading}
-        onClick={() => handleExport("excel", "xlsx")}
+        onClick={() => setExcelModalOpen(true)}
       >
         Excel
       </Button>
-      <Button
-        size={size}
-        block={block}
-        icon={<FileExcelOutlined />}
-        loading={productsExcelLoading}
-        onClick={() => handleExport("products-excel", "xlsx")}
+      <Modal
+        title="Download quotation Excel"
+        open={excelModalOpen}
+        onCancel={() => setExcelModalOpen(false)}
+        okText="Download Excel"
+        confirmLoading={excelLoading}
+        okButtonProps={{ disabled: excelColumns.length === 0 }}
+        onOk={async () => {
+          await handleExport("excel", "xlsx");
+          setExcelModalOpen(false);
+        }}
       >
-        Products Excel
-      </Button>
+        <Typography.Paragraph type="secondary">
+          Select the optional columns to include in this workbook. Sensitive
+          columns are disabled by default.
+        </Typography.Paragraph>
+        <Space direction="vertical">
+          {EXCEL_LINE_ITEM_COLUMNS.map(([key, label]) => (
+            <Checkbox
+              key={key}
+              checked={excelColumns.includes(key)}
+              onChange={(event) =>
+                setExcelColumns((current) =>
+                  event.target.checked
+                    ? [...current, key]
+                    : current.filter((selectedKey) => selectedKey !== key),
+                )
+              }
+            >
+              {label}
+            </Checkbox>
+          ))}
+        </Space>
+      </Modal>
     </Space>
   );
 }

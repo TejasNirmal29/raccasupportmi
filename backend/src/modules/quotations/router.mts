@@ -15,6 +15,7 @@ import {
   QuotationListQueryDto,
   QuotationStatsQueryDto,
   IdParamDto,
+  QuotationExcelExportQueryDto,
   AttachmentIdParamDto,
   BrandingSlotParamDto,
   BulkStatusDto,
@@ -138,6 +139,7 @@ router.get(
   "/:id/export/excel",
   requireQuotationPermission("export"),
   validate(IdParamDto, "params"),
+  validate(QuotationExcelExportQueryDto, "query"),
   asyncHandler(controller.exportExcel),
 );
 

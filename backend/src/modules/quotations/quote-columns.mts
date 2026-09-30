@@ -4,6 +4,9 @@ export type QuoteColumnVisibility = {
   showDiscount: boolean;
   gstEnabled: boolean;
   singleTotalPricing: boolean;
+  showPurchasePrice: boolean;
+  showInternalNote: boolean;
+  lineItemColumns?: readonly string[];
 };
 
 export const FULL_QUOTE_COLUMNS: QuoteColumnVisibility = {
@@ -12,6 +15,8 @@ export const FULL_QUOTE_COLUMNS: QuoteColumnVisibility = {
   showDiscount: false,
   gstEnabled: true,
   singleTotalPricing: false,
+  showPurchasePrice: false,
+  showInternalNote: false,
 };
 
 type FlagSource = {
@@ -20,6 +25,8 @@ type FlagSource = {
   showDiscount?: boolean | null;
   gstEnabled?: boolean | null;
   pricingMode?: string | null;
+  showPurchasePrice?: boolean | null;
+  showInternalNote?: boolean | null;
 };
 
 function readFlag(source: unknown, key: string): boolean | undefined {
@@ -51,12 +58,30 @@ export function quoteColumnVisibility(
     showDiscount: pickFlag(quotation?.showDiscount, settings, "showDiscount"),
     gstEnabled: pickFlag(quotation?.gstEnabled, settings, "gstEnabled"),
     singleTotalPricing: quotation?.pricingMode === "TOTAL",
+    showPurchasePrice: pickFlag(undefined, settings, "showPurchasePrice"),
+    showInternalNote: pickFlag(undefined, settings, "showInternalNote"),
   };
 }
 
 export function invoiceColumnKeys(
   vis: QuoteColumnVisibility,
 ): readonly string[] {
+  if (vis.lineItemColumns) {
+    const allowed = new Set([
+      "sl",
+      "description",
+      "hsn",
+      "qty",
+      "per",
+      "rate",
+      "disc",
+      "gst",
+      "amount",
+      "purchasePrice",
+      "internalNote",
+    ]);
+    return vis.lineItemColumns.filter((key) => allowed.has(key));
+  }
   const keys = ["sl", "description"];
   if (vis.showSkuHsn) keys.push("hsn");
   keys.push("qty");
@@ -65,6 +90,8 @@ export function invoiceColumnKeys(
   if (vis.showDiscount) keys.push("disc");
   if (vis.gstEnabled) keys.push("gst");
   if (!vis.singleTotalPricing) keys.push("amount");
+  if (vis.showPurchasePrice) keys.push("purchasePrice");
+  if (vis.showInternalNote) keys.push("internalNote");
   return keys;
 }
 

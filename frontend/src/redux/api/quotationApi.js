@@ -212,9 +212,10 @@ export const quotationApi = baseApi.injectEndpoints({
     }),
 
     exportQuotationExcel: builder.query({
-      query: (id) => ({
+      query: ({ id, columns = [] }) => ({
         url: `/quotations/${id}/export/excel`,
         method: "GET",
+        params: columns.length ? { columns: columns.join(",") } : undefined,
         responseType: "blob",
       }),
     }),
