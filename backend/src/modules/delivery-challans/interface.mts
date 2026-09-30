@@ -55,6 +55,18 @@ export interface IDeliveryChallan {
   createdByUserId: string | null;
   createdByTechId: string | null;
   dispatchedAt: Date | null;
+  dispatchDate: Date | null;
+  courierCompany: string | null;
+  courierOtherName: string | null;
+  selfCompanyName: string | null;
+  selfPersonName: string | null;
+  docketNumber: string | null;
+  trackingLink: string | null;
+  podDueDate: Date | null;
+  podStatus: "PENDING" | "RECEIVED" | null;
+  podReceivedAt: Date | null;
+  podFilePath: string | null;
+  podFileName: string | null;
   createdAt: Date;
   updatedAt: Date;
   customer?: {
@@ -89,7 +101,8 @@ export interface DeliveryChallanFilters {
   page?: number;
   limit?: number;
   search?: string;
-  status?: DeliveryChallanStatus;
+  status?: DeliveryChallanStatus | "CLOSED";
   customerId?: string;
   branchId?: string | { in: string[] };
+  podReminder?: boolean;
 }

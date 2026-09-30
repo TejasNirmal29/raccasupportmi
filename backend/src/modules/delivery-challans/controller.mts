@@ -13,6 +13,7 @@ import type {
   NextDcNoQueryDtoType,
   UpdateDeliveryChallanDtoType,
   UpdateDeliveryChallanSettingsDtoType,
+  DispatchDeliveryChallanDtoType,
 } from "./dto.mts";
 
 function getParsedParams<T>(req: Request): T {
@@ -64,6 +65,33 @@ class DeliveryChallanController {
     HttpResponse.ok(res, row, "Delivery challan fetched");
   };
 
+  receivePod = async (req: Request, res: Response): Promise<void> => {
+    const podUpload = (req as Request & { podUpload?: { path: string; name: string } }).podUpload;
+    if (!podUpload) throw new AppError("Select the signed POD file", 400);
+    const row = await deliveryChallanService.receivePod(
+      getParsedParams<IdParamDtoType>(req).id,
+      podUpload.path,
+      podUpload.name,
+      (req as AuthRequest).user,
+    );
+    HttpResponse.ok(res, row, "Signed POD uploaded and delivery closed");
+  };
+
+  downloadPod = async (req: Request, res: Response): Promise<void> => {
+    const { absolutePath, fileName } = await deliveryChallanService.getPodFile(
+      getParsedParams<IdParamDtoType>(req).id,
+      (req as AuthRequest).user,
+    );
+    if (!fs.existsSync(absolutePath)) throw new AppError("Signed POD file not found", 404);
+    const contentType = mime.lookup(absolutePath) || "application/octet-stream";
+    const safeName = fileName.replace(/[\r\n"\\]/g, "_");
+    res.setHeader("Content-Type", contentType);
+    res.setHeader("Content-Disposition", `attachment; filename="${safeName}"`);
+    res.setHeader("Cache-Control", "private, no-store");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.sendFile(path.resolve(absolutePath));
+  };
+
   create = async (req: Request, res: Response): Promise<void> => {
     const row = await deliveryChallanService.create(
       req.body as CreateDeliveryChallanDtoType,
@@ -93,6 +121,7 @@ class DeliveryChallanController {
     const row = await deliveryChallanService.dispatch(
       getParsedParams<IdParamDtoType>(req).id,
       (req as AuthRequest).user,
+      req.body as DispatchDeliveryChallanDtoType,
     );
     HttpResponse.ok(res, row, "Delivery challan dispatched");
   };

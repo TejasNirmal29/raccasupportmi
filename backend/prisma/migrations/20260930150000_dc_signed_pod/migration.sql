@@ -1,0 +1,5 @@
+ALTER TYPE "AuditAction" ADD VALUE 'DELIVERY_CHALLAN_POD_RECEIVED';
+
+ALTER TABLE "delivery_challans"
+ADD COLUMN "podFilePath" TEXT,
+ADD COLUMN "podFileName" TEXT;

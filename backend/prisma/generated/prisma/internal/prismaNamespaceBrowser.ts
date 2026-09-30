@@ -1179,6 +1179,18 @@ export const DeliveryChallanScalarFieldEnum = {
   createdByUserId: 'createdByUserId',
   createdByTechId: 'createdByTechId',
   dispatchedAt: 'dispatchedAt',
+  dispatchDate: 'dispatchDate',
+  courierCompany: 'courierCompany',
+  courierOtherName: 'courierOtherName',
+  selfCompanyName: 'selfCompanyName',
+  selfPersonName: 'selfPersonName',
+  docketNumber: 'docketNumber',
+  trackingLink: 'trackingLink',
+  podDueDate: 'podDueDate',
+  podStatus: 'podStatus',
+  podReceivedAt: 'podReceivedAt',
+  podFilePath: 'podFilePath',
+  podFileName: 'podFileName',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

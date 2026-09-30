@@ -138,13 +138,60 @@ export const DeliveryChallanListQueryDto = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(25),
   search: z.string().trim().optional(),
-  status: z.enum(["DRAFT", "DISPATCHED", "CANCELLED"]).optional(),
+  status: z.enum(["DRAFT", "DISPATCHED", "CLOSED", "CANCELLED"]).optional(),
   customerId: z.string().cuid("Invalid customer ID").optional(),
   branchId: z.string().min(1).optional(),
+  podReminder: z.enum(["true", "false"]).transform((value) => value === "true").optional(),
 });
 export type DeliveryChallanListQueryDtoType = z.infer<
   typeof DeliveryChallanListQueryDto
 >;
+
+export const DISPATCH_COURIERS = [
+  "SELF",
+  "BLUEDART", "MARK_EXPRESS", "SHREE_MARUTI", "ANJALI_COURIERS",
+  "TIRUPATHI", "KALAYATAN_CARGO", "DTDC", "INDIA_POST", "DHL_EXPRESS",
+  "FEDEX", "UPS", "DELHIVERY", "GATI", "SAFEXPRESS", "TCI_EXPRESS",
+  "PROFESSIONAL_COURIERS", "TRACKON", "XPRESSBEES", "EKART", "SHADOWFAX",
+  "VRL_LOGISTICS", "ALLCARGO", "OTHERS",
+] as const;
+export const DispatchDeliveryChallanDto = z.object({
+  dispatchDate: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => {
+    const parsed = new Date(`${value}T00:00:00.000Z`);
+    return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+  }, "Enter a valid dispatch date"),
+  courierCompany: z.enum(DISPATCH_COURIERS),
+  courierOtherName: optionalText(160),
+  selfPersonName: optionalText(120),
+  docketNumber: z.string().trim().max(120).optional(),
+  trackingLink: z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? null : value),
+    z.string().trim().max(500).url("Enter a valid tracking URL").refine(
+      (value) => {
+        try {
+          return new URL(value).protocol === "https:";
+        } catch {
+          return false;
+        }
+      },
+      "Tracking URL must use HTTPS",
+    ).nullable().optional(),
+  ),
+}).superRefine((v, ctx) => {
+  if (v.courierCompany === "SELF") {
+    if (!v.selfPersonName) {
+      ctx.addIssue({ code: "custom", path: ["selfPersonName"], message: "Enter the person carrying the delivery" });
+    }
+    return;
+  }
+  if (!v.docketNumber) {
+    ctx.addIssue({ code: "custom", path: ["docketNumber"], message: "Enter the docket number" });
+  }
+  if (v.courierCompany === "OTHERS" && !v.courierOtherName) {
+    ctx.addIssue({ code: "custom", path: ["courierOtherName"], message: "Enter the courier company name" });
+  }
+});
+export type DispatchDeliveryChallanDtoType = z.infer<typeof DispatchDeliveryChallanDto>;
 
 export const NextDcNoQueryDto = z.object({
   branchId: z.string().min(1).optional(),

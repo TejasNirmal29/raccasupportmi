@@ -251,6 +251,7 @@ enum AuditAction {
   DELIVERY_CHALLAN_DELETED
   DELIVERY_CHALLAN_DISPATCHED
   DELIVERY_CHALLAN_CANCELLED
+  DELIVERY_CHALLAN_POD_RECEIVED
   DELIVERY_CHALLAN_SETTINGS_UPDATED
 }
 
@@ -364,6 +365,11 @@ enum DeliveryChallanRemark {
 enum DeliveryChallanSignatoryMode {
   EMPTY
   IMAGE
+}
+
+enum DeliveryChallanPodStatus {
+  PENDING
+  RECEIVED
 }
 
 enum LeaveStatus {
@@ -2256,6 +2262,18 @@ model DeliveryChallan {
   createdByTech   Technician? @relation("DeliveryChallanCreatedByTech", fields: [createdByTechId], references: [id], onDelete: SetNull)
 
   dispatchedAt DateTime?
+  dispatchDate DateTime? @db.Date
+  courierCompany String?
+  courierOtherName String?
+  selfCompanyName String?
+  selfPersonName String?
+  docketNumber String?
+  trackingLink String?
+  podDueDate DateTime? @db.Date
+  podStatus DeliveryChallanPodStatus?
+  podReceivedAt DateTime?
+  podFilePath String?
+  podFileName String?
   lineItems    DeliveryChallanLineItem[]
 
   createdAt DateTime @default(now())
@@ -2269,6 +2287,7 @@ model DeliveryChallan {
   @@index([isDeleted, branchId, status, challanDate])
   @@index([branchId, status, challanDate])
   @@index([branchId, createdAt(sort: Desc)])
+  @@index([podStatus, podDueDate])
   @@map("delivery_challans")
 }
 

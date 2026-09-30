@@ -15,11 +15,13 @@ import {
   NextDcNoQueryDto,
   UpdateDeliveryChallanDto,
   UpdateDeliveryChallanSettingsDto,
+  DispatchDeliveryChallanDto,
 } from "./dto.mts";
 import {
   settingsImageUploadMiddleware,
   signatoryUploadMiddleware,
 } from "./signatory-upload.mts";
+import { podUploadMiddleware } from "./pod-upload.mts";
 
 const router = Router();
 router.use(authMiddleware);
@@ -100,7 +102,23 @@ router.post(
   "/:id/dispatch",
   requireModulePermission(AppModule.DELIVERY_CHALLANS, "approve"),
   validate(IdParamDto, "params"),
+  validate(DispatchDeliveryChallanDto),
   asyncHandler(controller.dispatch),
+);
+
+router.post(
+  "/:id/pod",
+  requireModulePermission(AppModule.DELIVERY_CHALLANS, "edit"),
+  validate(IdParamDto, "params"),
+  podUploadMiddleware(),
+  asyncHandler(controller.receivePod),
+);
+
+router.get(
+  "/:id/pod-file",
+  requireModulePermission(AppModule.DELIVERY_CHALLANS, "view"),
+  validate(IdParamDto, "params"),
+  asyncHandler(controller.downloadPod),
 );
 
 router.post(

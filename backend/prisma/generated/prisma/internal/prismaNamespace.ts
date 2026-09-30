@@ -5696,6 +5696,18 @@ export const DeliveryChallanScalarFieldEnum = {
   createdByUserId: 'createdByUserId',
   createdByTechId: 'createdByTechId',
   dispatchedAt: 'dispatchedAt',
+  dispatchDate: 'dispatchDate',
+  courierCompany: 'courierCompany',
+  courierOtherName: 'courierOtherName',
+  selfCompanyName: 'selfCompanyName',
+  selfPersonName: 'selfPersonName',
+  docketNumber: 'docketNumber',
+  trackingLink: 'trackingLink',
+  podDueDate: 'podDueDate',
+  podStatus: 'podStatus',
+  podReceivedAt: 'podReceivedAt',
+  podFilePath: 'podFilePath',
+  podFileName: 'podFileName',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -6439,6 +6451,20 @@ export type EnumDeliveryChallanSignatoryModeFieldRefInput<$PrismaModel> = FieldR
  * Reference to a field of type 'DeliveryChallanSignatoryMode[]'
  */
 export type ListEnumDeliveryChallanSignatoryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DeliveryChallanSignatoryMode[]'>
+    
+
+
+/**
+ * Reference to a field of type 'DeliveryChallanPodStatus'
+ */
+export type EnumDeliveryChallanPodStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DeliveryChallanPodStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'DeliveryChallanPodStatus[]'
+ */
+export type ListEnumDeliveryChallanPodStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DeliveryChallanPodStatus[]'>
     
 
 

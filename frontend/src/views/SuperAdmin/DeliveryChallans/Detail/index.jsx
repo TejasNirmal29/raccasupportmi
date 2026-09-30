@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   Descriptions,
   Button,
@@ -8,6 +8,13 @@ import {
   Typography,
   Modal,
   Input,
+  Form,
+  Select,
+  DatePicker,
+  Upload,
+  Tag,
+  Alert,
+  Flex,
 } from "antd";
 import {
   EditOutlined,
@@ -15,6 +22,9 @@ import {
   SendOutlined,
   StopOutlined,
   NumberOutlined,
+  UploadOutlined,
+  DownloadOutlined,
+  GlobalOutlined,
 } from "@ant-design/icons";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import AppLayout from "@layouts/index";
@@ -31,6 +41,8 @@ import {
   useDispatchDeliveryChallanMutation,
   useCancelDeliveryChallanMutation,
   useUpdateDeliveryChallanMutation,
+  useUploadDeliveryChallanPodMutation,
+  useLazyDownloadDeliveryChallanPodQuery,
 } from "@redux/api/deliveryChallanApi";
 import {
   DC_STATUS_COLORS,
@@ -40,12 +52,42 @@ import {
   formatDcDisplay,
   isDcEditable,
   isDcNoEditable,
+  buildCourierTrackingLink,
+  getDcDisplayStatus,
+  getDcStatusHint,
 } from "../deliveryChallanUtils";
 import { deliveryChallanBasePath } from "../deliveryChallanPaths";
 import DeliveryChallanExportButtons from "../DeliveryChallanExportButtons";
+import { downloadFile } from "@utils/exportUtils";
 
 const { Text, Paragraph } = Typography;
 const BRAND = "#701a40";
+const courierOptions = [
+  ["SELF", "Self / Own Company"],
+  ["BLUEDART", "Blue Dart"],
+  ["MARK_EXPRESS", "Mark Express Pvt. Ltd."],
+  ["SHREE_MARUTI", "Shree Maruti"],
+  ["ANJALI_COURIERS", "Anjali Couriers Pvt. Ltd."],
+  ["TIRUPATHI", "Tirupathi"],
+  ["KALAYATAN_CARGO", "Kalayatan Cargo"],
+  ["DTDC", "DTDC"],
+  ["INDIA_POST", "India Post"],
+  ["DHL_EXPRESS", "DHL Express"],
+  ["FEDEX", "FedEx"],
+  ["UPS", "UPS"],
+  ["DELHIVERY", "Delhivery"],
+  ["GATI", "Gati"],
+  ["SAFEXPRESS", "Safexpress"],
+  ["TCI_EXPRESS", "TCI Express"],
+  ["PROFESSIONAL_COURIERS", "The Professional Couriers"],
+  ["TRACKON", "Trackon"],
+  ["XPRESSBEES", "XpressBees"],
+  ["EKART", "Ekart Logistics"],
+  ["SHADOWFAX", "Shadowfax"],
+  ["VRL_LOGISTICS", "VRL Logistics"],
+  ["ALLCARGO", "Allcargo Logistics"],
+  ["OTHERS", "Others"],
+];
 
 export default function DeliveryChallanDetail() {
   const { id } = useParams();
@@ -72,7 +114,11 @@ export default function DeliveryChallanDetail() {
     useUpdateDeliveryChallanMutation();
   const [dcNoModalOpen, setDcNoModalOpen] = useState(false);
   const [dcNoDraft, setDcNoDraft] = useState("");
-
+  const [dispatchModalOpen, setDispatchModalOpen] = useState(false);
+  const [dispatchForm] = Form.useForm();
+  const trackingLinkAutoRef = useRef(true);
+  const [uploadPod, { isLoading: uploadingPod }] = useUploadDeliveryChallanPodMutation();
+  const [downloadPod, { isFetching: downloadingPod }] = useLazyDownloadDeliveryChallanPodQuery();
   const dc = response?.data;
   const canEdit = can(MODULE.DELIVERY_CHALLANS, "edit");
   const canApprove = can(MODULE.DELIVERY_CHALLANS, "approve");
@@ -117,25 +163,39 @@ export default function DeliveryChallanDetail() {
     );
   }
 
-  const handleDispatch = () => {
-    Modal.confirm({
-      title: "Dispatch this challan?",
-      content:
-        "This will mark the challan as dispatched.",
-      okText: "Dispatch",
-      onOk: async () => {
+  const handleDispatch = async (values) => {
         try {
-          await dispatchDc(id).unwrap();
+          await dispatchDc({ id, ...values, dispatchDate: values.dispatchDate.format("YYYY-MM-DD") }).unwrap();
+          setDispatchModalOpen(false);
+          dispatchForm.resetFields();
+          trackingLinkAutoRef.current = true;
           notify("success", { message: "Delivery challan dispatched" });
         } catch (err) {
           notify("error", {
             message: "Dispatch failed",
             description: Helpers.errorHandler(err),
           });
-          throw err;
         }
-      },
-    });
+  };
+
+  const handlePodUpload = async (file) => {
+    try {
+      await uploadPod({ id, file }).unwrap();
+      notify("success", { message: "Signed POD uploaded; delivery closed" });
+    } catch (err) {
+      notify("error", { message: "POD upload failed", description: Helpers.errorHandler(err) });
+    }
+  };
+
+  const handlePodDownload = async () => {
+    try {
+      const result = await downloadPod(id);
+      if (result.error) throw result.error;
+      if (!(result.data instanceof Blob) || result.data.size === 0) throw new Error("The POD file is empty");
+      downloadFile(result.data, dc.podFileName || `signed-pod-${dc.dcNo}`);
+    } catch (err) {
+      notify("error", { message: "POD download failed", description: Helpers.errorHandler(err) });
+    }
   };
 
   const handleCancel = () => {
@@ -272,7 +332,11 @@ export default function DeliveryChallanDetail() {
                 icon={<SendOutlined />}
                 loading={dispatching}
                 style={{ background: BRAND }}
-                onClick={handleDispatch}
+                onClick={() => {
+                  trackingLinkAutoRef.current = true;
+                  dispatchForm.resetFields();
+                  setDispatchModalOpen(true);
+                }}
               >
                 Dispatch
               </Button>
@@ -303,11 +367,16 @@ export default function DeliveryChallanDetail() {
           <Card>
             <Descriptions column={{ xs: 1, sm: 2, md: 3 }} size="small">
               <Descriptions.Item label="Status">
-                <StatusTag
-                  status={dc.status}
-                  label={DC_STATUS_LABELS[dc.status] || dc.status}
-                  colors={DC_STATUS_COLORS}
-                />
+                <Space direction="vertical" size={3} align="start">
+                  <StatusTag
+                    status={getDcDisplayStatus(dc) || dc.status}
+                    label={DC_STATUS_LABELS[getDcDisplayStatus(dc)] || getDcDisplayStatus(dc) || dc.status}
+                    colors={DC_STATUS_COLORS}
+                  />
+                  <Text type="secondary" style={{ fontSize: 12 }}>
+                    {getDcStatusHint(dc)}
+                  </Text>
+                </Space>
               </Descriptions.Item>
               <Descriptions.Item label="Date">
                 {formatDcDate(dc.challanDate)}
@@ -324,6 +393,17 @@ export default function DeliveryChallanDetail() {
               <Descriptions.Item label="Courier">
                 {dc.transportMode || "—"}
               </Descriptions.Item>
+              {dc.dispatchDate && <Descriptions.Item label="Dispatch date">{formatDcDate(dc.dispatchDate)}</Descriptions.Item>}
+              {dc.courierCompany === "SELF" ? (
+                <>
+                  {dc.selfPersonName && <Descriptions.Item label="Carried by">{dc.selfPersonName}</Descriptions.Item>}
+                </>
+              ) : (
+                <>
+                  {dc.courierCompany && <Descriptions.Item label="Courier company">{courierOptions.find(([value]) => value === dc.courierCompany)?.[1] || dc.courierOtherName || dc.courierCompany}</Descriptions.Item>}
+                  {dc.docketNumber && <Descriptions.Item label="Docket number">{dc.docketNumber}</Descriptions.Item>}
+                </>
+              )}
               <Descriptions.Item label="Customer" span={2}>
                 {dc.shippingCompanyName || dc.customer?.companyName}
               </Descriptions.Item>
@@ -340,6 +420,97 @@ export default function DeliveryChallanDetail() {
               </Paragraph>
             ) : null}
           </Card>
+          {dc.courierCompany && dc.courierCompany !== "SELF" && (
+            <Card size="small" title="Shipment tracking">
+              <Flex justify="space-between" align="center" wrap gap="middle">
+                <Space direction="vertical" size={2}>
+                  <Text strong>
+                    {courierOptions.find(([value]) => value === dc.courierCompany)?.[1] || dc.courierOtherName || dc.courierCompany}
+                  </Text>
+                  {dc.docketNumber && (
+                    <Text type="secondary">Docket / AWB: {dc.docketNumber}</Text>
+                  )}
+                </Space>
+                {dc.trackingLink ? (
+                  <Button
+                    type="primary"
+                    icon={<GlobalOutlined />}
+                    href={dc.trackingLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Track shipment
+                  </Button>
+                ) : (
+                  <Text type="secondary">No tracking link is available for this dispatch.</Text>
+                )}
+              </Flex>
+            </Card>
+          )}
+          {dc.status === "DISPATCHED" && (
+            <Card
+              title="Proof of delivery"
+              extra={(
+                <Tag color={dc.podFileName && dc.podStatus === "RECEIVED" ? "success" : "warning"}>
+                  {dc.podFileName && dc.podStatus === "RECEIVED"
+                    ? "Delivery closed"
+                    : dc.podStatus === "RECEIVED"
+                      ? "POD received · file missing"
+                      : "POD pending"}
+                </Tag>
+              )}
+            >
+              <Space direction="vertical" size="middle" style={{ width: "100%" }}>
+                <Text type="secondary">
+                  {dc.podStatus === "RECEIVED"
+                    ? dc.podFileName
+                      ? `Signed proof received${dc.podReceivedAt ? ` on ${formatDcDate(dc.podReceivedAt)}` : ""}. The delivery is closed.`
+                      : "This delivery was marked received earlier, but has no signed file attached. Upload the signed copy to complete the record."
+                    : `Upload the signed invoice or challan copy to close this delivery${dc.podDueDate ? `. POD requested by ${formatDcDate(dc.podDueDate)}` : ""}.`}
+                </Text>
+                <Space wrap>
+                  {dc.podFileName && (
+                    <Button
+                      icon={<DownloadOutlined />}
+                      loading={downloadingPod}
+                      onClick={handlePodDownload}
+                    >
+                      Download signed POD
+                    </Button>
+                  )}
+                  {canEdit && (!dc.podFileName || dc.podStatus !== "RECEIVED") && (
+                    <Upload
+                      accept=".pdf,.jpg,.jpeg,.png,.webp"
+                      showUploadList={false}
+                      disabled={uploadingPod}
+                      beforeUpload={(file) => {
+                        if (file.size > 10 * 1024 * 1024) {
+                          notify("error", {
+                            message: "File is too large",
+                            description: "Choose a PDF or image up to 10 MB.",
+                          });
+                          return Upload.LIST_IGNORE;
+                        }
+                        void handlePodUpload(file);
+                        return Upload.LIST_IGNORE;
+                      }}
+                    >
+                      <Button
+                        type="primary"
+                        icon={<UploadOutlined />}
+                        loading={uploadingPod}
+                      >
+                        Upload signed POD and close delivery
+                      </Button>
+                    </Upload>
+                  )}
+                </Space>
+                {canEdit && (!dc.podFileName || dc.podStatus !== "RECEIVED") && (
+                  <Text type="secondary">Accepted formats: PDF, JPG, PNG, or WEBP. Maximum size: 10 MB.</Text>
+                )}
+              </Space>
+            </Card>
+          )}
           <Card title="Line items">
             <Table
               rowKey="id"
@@ -350,6 +521,124 @@ export default function DeliveryChallanDetail() {
           </Card>
         </Space>
       </PageShell>
+      <Modal
+        title="Dispatch delivery challan"
+        open={dispatchModalOpen}
+        onCancel={() => setDispatchModalOpen(false)}
+        footer={null}
+        destroyOnClose
+        width={560}
+      >
+        <Form
+          form={dispatchForm}
+          layout="vertical"
+          onFinish={handleDispatch}
+          onValuesChange={(changedValues, allValues) => {
+            if (
+              Object.prototype.hasOwnProperty.call(changedValues, "courierCompany") &&
+              changedValues.courierCompany !== "OTHERS"
+            ) {
+              dispatchForm.setFieldsValue({ courierOtherName: undefined });
+            }
+            if (changedValues.courierCompany === "SELF") {
+              trackingLinkAutoRef.current = true;
+              dispatchForm.setFieldsValue({ docketNumber: undefined, trackingLink: "" });
+              return;
+            }
+            if (Object.prototype.hasOwnProperty.call(changedValues, "trackingLink")) {
+              trackingLinkAutoRef.current = false;
+              return;
+            }
+            if (
+              trackingLinkAutoRef.current &&
+              (Object.prototype.hasOwnProperty.call(changedValues, "courierCompany") ||
+                Object.prototype.hasOwnProperty.call(changedValues, "docketNumber"))
+            ) {
+              dispatchForm.setFieldsValue({
+                trackingLink: buildCourierTrackingLink(allValues.courierCompany, allValues.docketNumber) || "",
+              });
+            }
+          }}
+          initialValues={{ dispatchDate: null, trackingLink: "" }}
+        >
+          <Alert
+            type="info"
+            showIcon
+            message="Dispatch deducts linked inventory and starts the 3-day POD reminder."
+            style={{ marginBottom: 16 }}
+          />
+          <Form.Item
+            name="dispatchDate"
+            label="Dispatch date"
+            rules={[{ required: true, message: "Select the dispatch date" }]}
+          >
+            <DatePicker format="DD-MMM-YYYY" style={{ width: "100%" }} />
+          </Form.Item>
+          <Form.Item
+            name="courierCompany"
+            label="Delivery method"
+            rules={[{ required: true, message: "Select how this delivery is being sent" }]}
+          >
+            <Select
+              showSearch
+              optionFilterProp="label"
+              placeholder="Choose a courier or self-delivery"
+              options={courierOptions.map(([value, label]) => ({ value, label }))}
+            />
+          </Form.Item>
+          <Form.Item noStyle shouldUpdate={(previous, current) => previous.courierCompany !== current.courierCompany}>
+            {({ getFieldValue }) => {
+              const courier = getFieldValue("courierCompany");
+              if (!courier) return null;
+              if (courier === "SELF") {
+                return (
+                  <Form.Item
+                    name="selfPersonName"
+                    label="Person carrying the delivery"
+                    rules={[{ required: true, message: "Enter the person's name" }]}
+                  >
+                    <Input placeholder="Full name" autoComplete="name" />
+                  </Form.Item>
+                );
+              }
+              return (
+                <>
+                  {courier === "OTHERS" && (
+                    <Form.Item
+                      name="courierOtherName"
+                      label="Courier company name"
+                      rules={[{ required: true, message: "Enter the courier company name" }]}
+                    >
+                      <Input placeholder="Enter courier company" />
+                    </Form.Item>
+                  )}
+                  <Form.Item
+                    name="docketNumber"
+                    label="Docket / AWB number"
+                    rules={[{ required: true, message: "Enter the docket or AWB number" }]}
+                  >
+                    <Input placeholder="Enter the shipment reference number" />
+                  </Form.Item>
+                  <Form.Item
+                    name="trackingLink"
+                    label="Tracking link (optional)"
+                    rules={[{ type: "url", warningOnly: true, message: "Enter a valid tracking URL" }]}
+                    extra="Suggested automatically when available. You can edit the link or leave it blank."
+                  >
+                    <Input placeholder="https://…" inputMode="url" />
+                  </Form.Item>
+                </>
+              );
+            }}
+          </Form.Item>
+          <Space style={{ width: "100%", justifyContent: "flex-end" }}>
+            <Button onClick={() => setDispatchModalOpen(false)}>Cancel</Button>
+            <Button type="primary" htmlType="submit" loading={dispatching}>
+              Confirm dispatch
+            </Button>
+          </Space>
+        </Form>
+      </Modal>
       <Modal
         title="Correct DC number"
         open={dcNoModalOpen}

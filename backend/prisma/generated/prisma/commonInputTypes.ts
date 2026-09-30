@@ -1007,6 +1007,13 @@ export type EnumDeliveryChallanSignatoryModeFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumDeliveryChallanSignatoryModeFilter<$PrismaModel> | $Enums.DeliveryChallanSignatoryMode
 }
 
+export type EnumDeliveryChallanPodStatusNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.DeliveryChallanPodStatus | Prisma.EnumDeliveryChallanPodStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.DeliveryChallanPodStatus[] | Prisma.ListEnumDeliveryChallanPodStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.DeliveryChallanPodStatus[] | Prisma.ListEnumDeliveryChallanPodStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumDeliveryChallanPodStatusNullableFilter<$PrismaModel> | $Enums.DeliveryChallanPodStatus | null
+}
+
 export type EnumDeliveryChallanStatusWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.DeliveryChallanStatus | Prisma.EnumDeliveryChallanStatusFieldRefInput<$PrismaModel>
   in?: $Enums.DeliveryChallanStatus[] | Prisma.ListEnumDeliveryChallanStatusFieldRefInput<$PrismaModel>
@@ -1025,6 +1032,16 @@ export type EnumDeliveryChallanSignatoryModeWithAggregatesFilter<$PrismaModel = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumDeliveryChallanSignatoryModeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumDeliveryChallanSignatoryModeFilter<$PrismaModel>
+}
+
+export type EnumDeliveryChallanPodStatusNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DeliveryChallanPodStatus | Prisma.EnumDeliveryChallanPodStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.DeliveryChallanPodStatus[] | Prisma.ListEnumDeliveryChallanPodStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.DeliveryChallanPodStatus[] | Prisma.ListEnumDeliveryChallanPodStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumDeliveryChallanPodStatusNullableWithAggregatesFilter<$PrismaModel> | $Enums.DeliveryChallanPodStatus | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDeliveryChallanPodStatusNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDeliveryChallanPodStatusNullableFilter<$PrismaModel>
 }
 
 export type EnumDeliveryChallanRemarkFilter<$PrismaModel = never> = {
@@ -2080,6 +2097,13 @@ export type NestedEnumDeliveryChallanSignatoryModeFilter<$PrismaModel = never> =
   not?: Prisma.NestedEnumDeliveryChallanSignatoryModeFilter<$PrismaModel> | $Enums.DeliveryChallanSignatoryMode
 }
 
+export type NestedEnumDeliveryChallanPodStatusNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.DeliveryChallanPodStatus | Prisma.EnumDeliveryChallanPodStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.DeliveryChallanPodStatus[] | Prisma.ListEnumDeliveryChallanPodStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.DeliveryChallanPodStatus[] | Prisma.ListEnumDeliveryChallanPodStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumDeliveryChallanPodStatusNullableFilter<$PrismaModel> | $Enums.DeliveryChallanPodStatus | null
+}
+
 export type NestedEnumDeliveryChallanStatusWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.DeliveryChallanStatus | Prisma.EnumDeliveryChallanStatusFieldRefInput<$PrismaModel>
   in?: $Enums.DeliveryChallanStatus[] | Prisma.ListEnumDeliveryChallanStatusFieldRefInput<$PrismaModel>
@@ -2098,6 +2122,16 @@ export type NestedEnumDeliveryChallanSignatoryModeWithAggregatesFilter<$PrismaMo
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumDeliveryChallanSignatoryModeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumDeliveryChallanSignatoryModeFilter<$PrismaModel>
+}
+
+export type NestedEnumDeliveryChallanPodStatusNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DeliveryChallanPodStatus | Prisma.EnumDeliveryChallanPodStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.DeliveryChallanPodStatus[] | Prisma.ListEnumDeliveryChallanPodStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.DeliveryChallanPodStatus[] | Prisma.ListEnumDeliveryChallanPodStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumDeliveryChallanPodStatusNullableWithAggregatesFilter<$PrismaModel> | $Enums.DeliveryChallanPodStatus | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDeliveryChallanPodStatusNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDeliveryChallanPodStatusNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumDeliveryChallanRemarkFilter<$PrismaModel = never> = {

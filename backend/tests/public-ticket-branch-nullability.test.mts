@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { DeliveryChallanListQueryDto, DispatchDeliveryChallanDto } from "../src/modules/delivery-challans/dto.mts";
 
 const backendRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -111,7 +112,7 @@ describe("delivery challan dispatch safety", () => {
       "service.mts",
     );
     const dispatchMatch = service.match(
-      /async dispatch\([\s\S]*?void AuditService\.log/,
+      /async dispatch\([\s\S]*?async receivePod/,
     );
     assert.ok(dispatchMatch, "delivery challan dispatch method should exist");
     const dispatchBody = dispatchMatch[0];
@@ -145,5 +146,49 @@ describe("delivery challan dispatch safety", () => {
       /type: InventoryMovementType\.SUBTRACT/,
       "dispatch must record the stock subtraction",
     );
+    assert.match(
+      dispatchBody,
+      /await tx\.auditLog\.create\(/,
+      "dispatch audit entry must commit atomically with inventory and dispatch",
+    );
+    assert.match(
+      dispatchBody,
+      /new Date\(`\$\{dto\.dispatchDate\}T00:00:00\.000Z`\)/,
+      "date-only dispatch values must not shift with server timezone",
+    );
+    assert.match(
+      dispatchBody,
+      /podDueDate\.setUTCDate\(podDueDate\.getUTCDate\(\) \+ 3\)/,
+      "POD reminder deadline must be three calendar days after dispatch",
+    );
+  });
+});
+
+describe("delivery challan dispatch query contracts", () => {
+  it("parses POD reminder query booleans without treating false as true", () => {
+    assert.equal(
+      DeliveryChallanListQueryDto.parse({ podReminder: "false" }).podReminder,
+      false,
+    );
+    assert.equal(
+      DeliveryChallanListQueryDto.parse({ podReminder: "true" }).podReminder,
+      true,
+    );
+  });
+
+  it("accepts valid date-only dispatch values and rejects impossible calendar dates", () => {
+    const valid = DispatchDeliveryChallanDto.safeParse({
+      dispatchDate: "2026-09-23",
+      courierCompany: "SELF",
+      selfPersonName: "Delivery owner",
+    });
+    const invalid = DispatchDeliveryChallanDto.safeParse({
+      dispatchDate: "2026-02-30",
+      courierCompany: "SELF",
+      selfPersonName: "Delivery owner",
+    });
+
+    assert.equal(valid.success, true);
+    assert.equal(invalid.success, false);
   });
 });

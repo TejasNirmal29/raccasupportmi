@@ -44,6 +44,7 @@ import {
   DeliveryChallanListQueryDtoType,
   UpdateDeliveryChallanDtoType,
   UpdateDeliveryChallanSettingsDtoType,
+  DispatchDeliveryChallanDtoType,
 } from "./dto.mts";
 import {
   deleteStoredSignatory,
@@ -53,6 +54,8 @@ import {
   generateDeliveryChallanPdf,
   deliveryChallanPdfFilename,
 } from "./pdf/generateDeliveryChallanPDF.mts";
+import { buildCourierTrackingLink } from "./tracking-link.mts";
+import { deleteStoredPod, resolvePodAbsolutePath } from "./pod-upload.mts";
 
 type LineInput = CreateDeliveryChallanDtoType["lineItems"][number];
 
@@ -283,6 +286,7 @@ class DeliveryChallanService {
       status: query.status,
       customerId: query.customerId,
       branchId,
+      podReminder: query.podReminder,
     });
   }
 
@@ -577,13 +581,16 @@ class DeliveryChallanService {
     return abs;
   }
 
-  async dispatch(id: string, actor: JWTPayload): Promise<IDeliveryChallan> {
+  async dispatch(id: string, actor: JWTPayload, dto: DispatchDeliveryChallanDtoType): Promise<IDeliveryChallan> {
     await this.ensureExists(id, actor);
     const soldAt = new Date();
-    const dispatched = await prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx) => {
       // The lock serializes dispatch against every draft mutation so the
       // serials, customer, and stock movement always describe the same DC.
       const full = await lockDeliveryChallanForMutation(tx, id);
+      // Treat a retried dispatch as success without repeating stock movement.
+      // The first committed dispatch remains authoritative for its logistics data.
+      if (full.status === DeliveryChallanStatus.DISPATCHED) return full;
       if (full.status !== DeliveryChallanStatus.DRAFT) {
         throw new AppError("Only draft delivery challans can be dispatched", 422);
       }
@@ -696,11 +703,30 @@ class DeliveryChallanService {
           }
         }
 
+        // Dispatch dates are date-only values. Normalize in UTC so the
+        // container's timezone cannot shift the stored calendar day.
+        const dispatchDate = new Date(`${dto.dispatchDate}T00:00:00.000Z`);
+        const podDueDate = new Date(dispatchDate);
+        podDueDate.setUTCDate(podDueDate.getUTCDate() + 3);
         const claimed = await tx.deliveryChallan.updateMany({
           where: { id, status: DeliveryChallanStatus.DRAFT, isDeleted: false },
           data: {
             status: DeliveryChallanStatus.DISPATCHED,
             dispatchedAt: soldAt,
+            dispatchDate,
+            courierCompany: dto.courierCompany,
+            courierOtherName: dto.courierOtherName ?? null,
+            selfCompanyName: null,
+            selfPersonName: dto.courierCompany === "SELF" ? dto.selfPersonName ?? null : null,
+            docketNumber: dto.courierCompany === "SELF" ? null : dto.docketNumber ?? null,
+            trackingLink: dto.courierCompany === "SELF"
+              ? null
+              : dto.trackingLink === undefined
+              ? buildCourierTrackingLink(dto.courierCompany, dto.docketNumber ?? "")
+              : dto.trackingLink,
+            podDueDate,
+            podStatus: "PENDING",
+            podReceivedAt: null,
           },
         });
         if (claimed.count !== 1) {
@@ -709,18 +735,105 @@ class DeliveryChallanService {
             422,
           );
         }
+      const auditActor = auditActorFields(actor);
+      await tx.auditLog.create({
+        data: {
+          action: AuditAction.DELIVERY_CHALLAN_DISPATCHED,
+          entityType: "DeliveryChallan",
+          entityId: id,
+          actorName: auditActor.actorName,
+          actorType: auditActor.actorType,
+          performedByUserId: actor.role === "TECHNICIAN" ? null : actor.id,
+          performedByTechId: actor.role === "TECHNICIAN" ? actor.id : null,
+          detail: { dcNo: full.dcNo, addWarranty: full.addWarranty },
+        },
+      });
       return full;
     });
 
-    void AuditService.log({
-      action: AuditAction.DELIVERY_CHALLAN_DISPATCHED,
-      entityType: "DeliveryChallan",
-      entityId: id,
-      ...auditActorFields(actor),
-      detail: { dcNo: dispatched.dcNo, addWarranty: dispatched.addWarranty },
-    }).catch((err) => console.error("[audit] DC dispatch failed:", err));
-
     return this.ensureExists(id, actor);
+  }
+
+  async receivePod(
+    id: string,
+    storedPath: string,
+    fileName: string,
+    actor: JWTPayload,
+  ): Promise<IDeliveryChallan> {
+    let persisted = false;
+    try {
+      const existing = await this.ensureExists(id, actor);
+      if (existing.status !== DeliveryChallanStatus.DISPATCHED) {
+        throw new AppError("A signed POD can only close a dispatched delivery", 422);
+      }
+      if (existing.podFileName) {
+        // A client may retry after the server committed but the response was lost.
+        // Keep the original signed document authoritative and make the retry safe.
+        await deleteStoredPod(storedPath);
+        return existing;
+      }
+
+      const receivedAt = new Date();
+      const claimed = await prisma.$transaction(async (tx) => {
+        const updated = await tx.deliveryChallan.updateMany({
+          where: {
+            id,
+            branchId: existing.branchId,
+            status: DeliveryChallanStatus.DISPATCHED,
+            podFileName: null,
+            isDeleted: false,
+          },
+          data: {
+            podStatus: "RECEIVED",
+            podReceivedAt: receivedAt,
+            podFilePath: storedPath,
+            podFileName: fileName,
+          },
+        });
+        if (updated.count !== 1) return false;
+
+        const auditActor = auditActorFields(actor);
+        await tx.auditLog.create({
+          data: {
+            action: AuditAction.DELIVERY_CHALLAN_POD_RECEIVED,
+            entityType: "DeliveryChallan",
+            entityId: id,
+            actorName: auditActor.actorName,
+            actorType: auditActor.actorType,
+            performedByUserId: actor.role === "TECHNICIAN" ? null : actor.id,
+            performedByTechId: actor.role === "TECHNICIAN" ? actor.id : null,
+            detail: { dcNo: existing.dcNo, fileName, receivedAt: receivedAt.toISOString() },
+          },
+        });
+        return true;
+      });
+
+      if (!claimed) {
+        const current = await this.ensureExists(id, actor);
+        if (current.status === DeliveryChallanStatus.DISPATCHED && current.podFileName) {
+          await deleteStoredPod(storedPath);
+          return current;
+        }
+        throw new AppError("Delivery was already closed or changed; refresh and try again", 409);
+      }
+      persisted = true;
+      return await this.ensureExists(id, actor);
+    } catch (error) {
+      if (!persisted) await deleteStoredPod(storedPath);
+      throw error;
+    }
+  }
+
+  async getPodFile(id: string, actor: JWTPayload) {
+    const row = await prisma.deliveryChallan.findFirst({
+      where: { id, isDeleted: false },
+      select: { branchId: true, podFilePath: true, podFileName: true },
+    });
+    if (!row) throw new AppError("Delivery challan not found", 404);
+    await assertUserCanAccessBranch(actor, row.branchId);
+    const absolutePath = resolvePodAbsolutePath(row.podFilePath);
+    if (!absolutePath || !row.podFileName) throw new AppError("Signed POD file not found", 404);
+    return { absolutePath, fileName: row.podFileName };
   }
 
   async exportPdf(

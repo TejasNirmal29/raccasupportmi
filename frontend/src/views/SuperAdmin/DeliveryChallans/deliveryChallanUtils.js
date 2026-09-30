@@ -1,20 +1,46 @@
 import dayjs from "dayjs";
 
+
 export const DC_STATUS_COLORS = {
   DRAFT: "default",
   DISPATCHED: "success",
+  CLOSED: "purple",
   CANCELLED: "error",
 };
 
 export const DC_STATUS_OPTIONS = [
   { value: "DRAFT", label: "Draft" },
   { value: "DISPATCHED", label: "Dispatched" },
+  { value: "CLOSED", label: "Closed" },
   { value: "CANCELLED", label: "Cancelled" },
 ];
 
 export const DC_STATUS_LABELS = Object.fromEntries(
   DC_STATUS_OPTIONS.map(({ value, label }) => [value, label]),
 );
+
+export function getDcDisplayStatus(dc) {
+  return dc?.status === "DISPATCHED" && dc?.podStatus === "RECEIVED"
+    ? "CLOSED"
+    : dc?.status;
+}
+
+export function getDcStatusHint(dc) {
+  const status = getDcDisplayStatus(dc);
+  if (status === "DRAFT") return "Ready to dispatch";
+  if (status === "DISPATCHED") {
+    return dc?.podDueDate
+      ? `Signed POD due ${formatDcDate(dc.podDueDate)}`
+      : "Waiting for signed POD";
+  }
+  if (status === "CLOSED") {
+    return dc?.podReceivedAt
+      ? `Signed POD received ${formatDcDate(dc.podReceivedAt)}`
+      : "Signed POD received";
+  }
+  if (status === "CANCELLED") return "No further action required";
+  return "";
+}
 
 export const DC_REMARK_OPTIONS = [
   { value: "REGULAR_SALES", label: "Regular Sales" },
@@ -112,4 +138,41 @@ export function mapDcLineItemsPayload(items = []) {
       serials,
     };
   });
+}
+const COURIER_TRACKING_PAGES = {
+  BLUEDART: "https://www.bluedart.com/web/guest/trackdartresult?trackFor=1&trackNo=",
+  MARK_EXPRESS: "https://markexpress.co.in/",
+  SHREE_MARUTI: "https://www.shreemaruti.com/track-your-shipment/?tracking_id=",
+  ANJALI_COURIERS: "https://www.anjalicourier.com/",
+  TIRUPATHI: "https://www.shreetirupaticourier.net/CustLogin.aspx",
+  KALAYATAN_CARGO: "https://kalayatancargo.com/",
+  DTDC: "https://www.dtdc.com/track-your-shipment/?awb=",
+  INDIA_POST: "https://www.indiapost.gov.in/_layouts/15/dop.portal.tracking/trackconsignment.aspx",
+  DHL_EXPRESS: "https://www.dhl.com/in-en/home/tracking.html?tracking-id=",
+  FEDEX: "https://www.fedex.com/fedextrack/?trknbr=",
+  UPS: "https://www.ups.com/track?tracknum=",
+  DELHIVERY: "https://www.delhivery.com/tracking",
+  GATI: "https://www.gati.com/gems_order_track2.jsp?dktNo=",
+  SAFEXPRESS: "https://www.safexpress.com/",
+  TCI_EXPRESS: "https://www.tciexpress.in/trackingdocket.aspx",
+  PROFESSIONAL_COURIERS: "https://www.tpcindia.com/default.aspx",
+  TRACKON: "https://trackon.in/courier-tracking",
+  XPRESSBEES: "https://www.xpressbees.com/track?isawb=Yes&trackid=",
+  EKART: "https://www.ekartlogistics.in/track-order",
+  SHADOWFAX: "https://www.shadowfax.in/track",
+  VRL_LOGISTICS: "https://vrlgroup.in/Tracking/TrackShipment",
+  ALLCARGO: "https://www.allcargologistics.com/track-shipment",
+};
+
+const COURIERS_WITH_DOCKET_URL = new Set([
+  "BLUEDART", "SHREE_MARUTI", "DTDC", "DHL_EXPRESS", "FEDEX", "UPS",
+  "GATI", "XPRESSBEES",
+]);
+
+export function buildCourierTrackingLink(courier, docketNumber = "") {
+  if (courier === "SELF") return "";
+  const page = COURIER_TRACKING_PAGES[courier];
+  if (!page) return "";
+  if (!COURIERS_WITH_DOCKET_URL.has(courier) || !docketNumber.trim()) return page;
+  return `${page}${encodeURIComponent(docketNumber.trim())}`;
 }

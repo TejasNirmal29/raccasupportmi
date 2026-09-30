@@ -7,6 +7,7 @@ import {
   EditOutlined,
   ClearOutlined,
   SettingOutlined,
+  GlobalOutlined,
 } from "@ant-design/icons";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useDebounce } from "use-debounce";
@@ -27,6 +28,8 @@ import {
   formatDcDate,
   formatDcBranchLabel,
   isDcEditable,
+  getDcDisplayStatus,
+  getDcStatusHint,
 } from "./deliveryChallanUtils";
 import { deliveryChallanBasePath, deliveryChallanHomePath } from "./deliveryChallanPaths";
 import DeliveryChallanExportButtons from "./DeliveryChallanExportButtons";
@@ -51,6 +54,7 @@ export default function DeliveryChallanList() {
   const [status, setStatus] = useState(undefined);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
+  const [podReminder, setPodReminder] = useState(false);
 
   const params = useMemo(
     () => ({
@@ -59,8 +63,9 @@ export default function DeliveryChallanList() {
       search: debouncedSearch || undefined,
       status,
       branchId: branchQueryParam,
+      podReminder: podReminder || undefined,
     }),
-    [page, limit, debouncedSearch, status, branchQueryParam],
+    [page, limit, debouncedSearch, status, branchQueryParam, podReminder],
   );
 
   const { data: response, isFetching } = useListDeliveryChallansQuery(params, {
@@ -69,12 +74,13 @@ export default function DeliveryChallanList() {
 
   const rows = response?.data?.data ?? [];
   const meta = response?.data?.meta;
-  const hasFilters = Boolean(search || status);
+  const hasFilters = Boolean(search || status || podReminder);
 
   const handleReset = () => {
     setSearch("");
     setStatus(undefined);
     setPage(1);
+    setPodReminder(false);
   };
 
   const columns = [
@@ -115,20 +121,28 @@ export default function DeliveryChallanList() {
       title: "Status",
       dataIndex: "status",
       key: "status",
-      width: 120,
-      render: (s) => (
-        <StatusTag
-          status={s}
-          label={DC_STATUS_LABELS[s] || s}
-          colors={DC_STATUS_COLORS}
-        />
-      ),
+      width: 180,
+      render: (s, row) => {
+        const displayStatus = getDcDisplayStatus(row) || s;
+        return (
+          <Space direction="vertical" size={3} align="start">
+            <StatusTag
+              status={displayStatus}
+              label={DC_STATUS_LABELS[displayStatus] || displayStatus}
+              colors={DC_STATUS_COLORS}
+            />
+            <Text type="secondary" style={{ fontSize: 12, lineHeight: 1.25 }}>
+              {getDcStatusHint(row)}
+            </Text>
+          </Space>
+        );
+      },
     },
     {
       title: "Actions",
       key: "actions",
       fixed: "right",
-      width: 220,
+      width: 280,
       onCell: () => ({ onClick: (e) => e.stopPropagation() }),
       render: (_, row) => (
         <Space size="small">
@@ -140,6 +154,20 @@ export default function DeliveryChallanList() {
             size="small"
             showLabel={false}
           />
+          {row.trackingLink && (
+            <Tooltip title="Open shipment tracking">
+              <Button
+                size="small"
+                icon={<GlobalOutlined />}
+                href={row.trackingLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Track shipment for ${row.dcNo}`}
+              >
+                Track
+              </Button>
+            </Tooltip>
+          )}
           <Tooltip title="View">
             <Button
               size="small"
@@ -214,17 +242,25 @@ export default function DeliveryChallanList() {
               placeholder="Search DC no, customer, product, serial…"
               prefix={<SearchOutlined />}
               allowClear
-              style={{ width: 360 }}
+              style={{ width: "min(360px, 100%)", flex: "1 1 260px", maxWidth: 360 }}
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
                 setPage(1);
               }}
             />
+            <Button
+              type={podReminder ? "primary" : "default"}
+              aria-pressed={podReminder}
+              onClick={() => { setPodReminder((value) => !value); setPage(1); }}
+            >
+              {podReminder ? "Showing POD reminders" : "Collect POD reminders"}
+            </Button>
             <Select
               allowClear
               placeholder="Status"
-              style={{ width: 160 }}
+              aria-label="Filter by status"
+              style={{ width: "min(180px, 100%)", flex: "0 1 180px" }}
               options={DC_STATUS_OPTIONS}
               value={status}
               onChange={(v) => {

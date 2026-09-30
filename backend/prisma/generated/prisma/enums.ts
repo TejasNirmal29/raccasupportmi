@@ -245,6 +245,7 @@ export const AuditAction = {
   DELIVERY_CHALLAN_DELETED: 'DELIVERY_CHALLAN_DELETED',
   DELIVERY_CHALLAN_DISPATCHED: 'DELIVERY_CHALLAN_DISPATCHED',
   DELIVERY_CHALLAN_CANCELLED: 'DELIVERY_CHALLAN_CANCELLED',
+  DELIVERY_CHALLAN_POD_RECEIVED: 'DELIVERY_CHALLAN_POD_RECEIVED',
   DELIVERY_CHALLAN_SETTINGS_UPDATED: 'DELIVERY_CHALLAN_SETTINGS_UPDATED'
 } as const
 
@@ -400,6 +401,14 @@ export const DeliveryChallanSignatoryMode = {
 } as const
 
 export type DeliveryChallanSignatoryMode = (typeof DeliveryChallanSignatoryMode)[keyof typeof DeliveryChallanSignatoryMode]
+
+
+export const DeliveryChallanPodStatus = {
+  PENDING: 'PENDING',
+  RECEIVED: 'RECEIVED'
+} as const
+
+export type DeliveryChallanPodStatus = (typeof DeliveryChallanPodStatus)[keyof typeof DeliveryChallanPodStatus]
 
 
 export const LeaveStatus = {

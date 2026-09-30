@@ -91,14 +91,26 @@ export const deliveryChallanApi = baseApi.injectEndpoints({
     }),
 
     dispatchDeliveryChallan: builder.mutation({
-      query: (id) => ({
+      query: ({ id, ...body }) => ({
         url: `/delivery-challans/${id}/dispatch`,
         method: "POST",
+        body,
       }),
-      invalidatesTags: (result, error, id) => [
+      invalidatesTags: (result, error, { id }) => [
         { type: "DeliveryChallans", id },
         { type: "DeliveryChallans", id: "LIST" },
       ],
+    }),
+    uploadDeliveryChallanPod: builder.mutation({
+      query: ({ id, file }) => {
+        const formData = new FormData();
+        formData.append("file", file);
+        return { url: `/delivery-challans/${id}/pod`, method: "POST", body: formData };
+      },
+      invalidatesTags: (result, error, { id }) => [{ type: "DeliveryChallans", id }, { type: "DeliveryChallans", id: "LIST" }],
+    }),
+    downloadDeliveryChallanPod: builder.query({
+      query: (id) => ({ url: `/delivery-challans/${id}/pod-file`, method: "GET", responseType: "blob" }),
     }),
 
     cancelDeliveryChallan: builder.mutation({
@@ -159,6 +171,8 @@ export const {
   useUpdateDeliveryChallanMutation,
   useDeleteDeliveryChallanMutation,
   useDispatchDeliveryChallanMutation,
+  useUploadDeliveryChallanPodMutation,
+  useLazyDownloadDeliveryChallanPodQuery,
   useCancelDeliveryChallanMutation,
   useUploadDeliveryChallanSignatoryMutation,
   useRemoveDeliveryChallanSignatoryMutation,

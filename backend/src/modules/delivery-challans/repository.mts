@@ -48,8 +48,11 @@ const deliveryChallanListInclude = {
 } satisfies Prisma.DeliveryChallanInclude;
 
 export function mapDeliveryChallan(row: any): IDeliveryChallan {
+  const { podFilePath: _podFilePath, selfCompanyName: _selfCompanyName, ...publicRow } = row;
   return {
-    ...row,
+    ...publicRow,
+    podFilePath: null,
+    selfCompanyName: null,
     totalAmount: dec(row.totalAmount),
     lineItems: (row.lineItems ?? []).map((li: any) => ({
       ...li,
@@ -76,40 +79,38 @@ class DeliveryChallanRepository {
     const { skip, take, page, limit } = paginate(f.page, f.limit);
     const q = f.search?.trim();
 
-    const where: Prisma.DeliveryChallanWhereInput = {
-      isDeleted: false,
-      ...(f.status && { status: f.status }),
-      ...(f.customerId && { customerId: f.customerId }),
-      ...(f.branchId !== undefined && { branchId: f.branchId }),
-      ...(q && {
+    const andFilters: Prisma.DeliveryChallanWhereInput[] = [];
+    if (f.status === "CLOSED") {
+      andFilters.push({ status: "DISPATCHED", podStatus: "RECEIVED" });
+    } else if (f.status === "DISPATCHED") {
+      andFilters.push({ status: "DISPATCHED", OR: [{ podStatus: "PENDING" }, { podStatus: null }] });
+    } else if (f.status) {
+      andFilters.push({ status: f.status });
+    }
+    if (f.podReminder) {
+      andFilters.push({ status: "DISPATCHED", podStatus: "PENDING", podDueDate: { lte: new Date() } });
+    }
+    if (q) {
+      andFilters.push({
         OR: [
           { dcNo: { contains: q, mode: "insensitive" } },
           { customerPoNumber: { contains: q, mode: "insensitive" } },
           { transportMode: { contains: q, mode: "insensitive" } },
-          {
-            customer: {
-              companyName: { contains: q, mode: "insensitive" },
-            },
-          },
-          {
-            lineItems: {
-              some: {
-                OR: [
-                  { description: { contains: q, mode: "insensitive" } },
-                  { sku: { contains: q, mode: "insensitive" } },
-                  {
-                    serials: {
-                      some: {
-                        serialNumber: { contains: q, mode: "insensitive" },
-                      },
-                    },
-                  },
-                ],
-              },
-            },
-          },
+          { customer: { companyName: { contains: q, mode: "insensitive" } } },
+          { lineItems: { some: { OR: [
+            { description: { contains: q, mode: "insensitive" } },
+            { sku: { contains: q, mode: "insensitive" } },
+            { serials: { some: { serialNumber: { contains: q, mode: "insensitive" } } } },
+          ] } } },
         ],
-      }),
+      });
+    }
+
+    const where: Prisma.DeliveryChallanWhereInput = {
+      isDeleted: false,
+      ...(f.customerId && { customerId: f.customerId }),
+      ...(f.branchId !== undefined && { branchId: f.branchId }),
+      ...(andFilters.length ? { AND: andFilters } : {}),
     };
 
     const [rows, total] = await Promise.all([
