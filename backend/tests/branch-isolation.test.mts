@@ -100,22 +100,3 @@ describe("inventory registerSale findSerialsByItemId args", () => {
     assert.equal(correct[2], buggySecond);
   });
 });
-
-describe("customer home-branch access shape", () => {
-  it("denies scoped actor for foreign home branch", () => {
-    assert.equal(
-      actorHasBranchAccess(false, ["b_home"], "b_other"),
-      false,
-    );
-  });
-
-  it("allows view-all for any home branch", () => {
-    assert.equal(actorHasBranchAccess(true, [], "b_other"), true);
-  });
-
-  it("null home branch is inaccessible to scoped actors", () => {
-    const canAccessNullHome = (viewAll: boolean) => viewAll;
-    assert.equal(canAccessNullHome(false), false);
-    assert.equal(canAccessNullHome(true), true);
-  });
-});

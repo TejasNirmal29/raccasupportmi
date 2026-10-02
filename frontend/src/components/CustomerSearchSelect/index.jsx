@@ -135,7 +135,7 @@ export default function CustomerSearchSelect({
   onChange,
   onSelect,
   initialCustomer = null,
-  placeholder = "Type company, phone, GST, or customer ID…",
+  placeholder = "Search all branches by company, phone, email, GST, or customer ID…",
   size = "large",
   disabled = false,
   style,
@@ -254,7 +254,7 @@ export default function CustomerSearchSelect({
               loading={isFetching}
               query={searchTerm}
               minChars={2}
-              hint="Type a company name, phone, or GST to find any customer"
+              hint="Search active customers across every branch by company, phone, email, GST, or customer ID."
               emptyLabel={`No customers match “${searchTerm.trim()}”`}
               onCreate={allowCreate && !disabled ? openCreate : undefined}
               createLabel={

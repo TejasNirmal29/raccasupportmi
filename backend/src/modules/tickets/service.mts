@@ -245,7 +245,7 @@ class TicketService {
     actor: JWTPayload,
     ip?: string,
   ): Promise<ITicket> {
-    // ── 1. Validate customer (branch-scoped) ──────────────────────────────────
+    // ── 1. Validate customer (shared across branches) ─────────────────────────
     const customerRow = await assertActorCanAccessCustomer(
       actor,
       dto.customerId,

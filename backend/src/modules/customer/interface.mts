@@ -112,8 +112,6 @@ export interface CustomerFilters {
   pocPhone?: string;
   pocEmail?: string;
   gstNumber?: string;
-  homeBranchId?: string | null;
-  homeBranchIds?: string[];
 }
 
 export interface PaginatedCustomers {

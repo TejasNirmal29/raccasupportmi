@@ -393,7 +393,7 @@ export default function CustomerList({ embedded = false }) {
             }
           >
             <Input
-              placeholder="Search by company or POC..."
+              placeholder="Search all branches by company or POC..."
               prefix={<SearchOutlined />}
               style={{ width: 260 }}
               value={filters.search}

@@ -55,25 +55,17 @@ class CustomerController {
   };
 
   getAllCustomers = async (req: Request, res: Response): Promise<void> => {
-    const result = await customerService.getAllCustomers(
-      this.query(req),
-      (req as AuthRequest).user,
-    );
+    const result = await customerService.getAllCustomers(this.query(req));
     HttpResponse.ok(res, result, "Customers fetched successfully");
   };
 
   getCustomerOptions = async (req: Request, res: Response): Promise<void> => {
-    const options = await customerService.getCustomerOptions(
-      (req as AuthRequest).user,
-    );
+    const options = await customerService.getCustomerOptions();
     HttpResponse.ok(res, options, "Customer options fetched successfully");
   };
 
   getCustomerById = async (req: Request, res: Response): Promise<void> => {
-    const customer = await customerService.getCustomerById(
-      this.id(req),
-      (req as AuthRequest).user,
-    );
+    const customer = await customerService.getCustomerById(this.id(req));
     HttpResponse.ok(res, customer, "Customer fetched successfully");
   };
 
@@ -132,10 +124,7 @@ class CustomerController {
   };
 
   exportCustomersExcel = async (req: Request, res: Response): Promise<void> => {
-    const customers = await customerService.exportAllCustomers(
-      req.query as any,
-      (req as AuthRequest).user,
-    );
+    const customers = await customerService.exportAllCustomers(req.query as any);
     const buffer =
       await customerExportService.exportCustomersToExcel(customers); // ← await
 
@@ -153,10 +142,7 @@ class CustomerController {
   };
 
   exportCustomersCsv = async (req: Request, res: Response): Promise<void> => {
-    const customers = await customerService.exportAllCustomers(
-      req.query as any,
-      (req as AuthRequest).user,
-    );
+    const customers = await customerService.exportAllCustomers(req.query as any);
     const csv = customerExportService.exportCustomersToCsv(customers);
 
     const timestamp = new Date().toISOString().split("T")[0];
@@ -170,10 +156,7 @@ class CustomerController {
   };
 
   exportCustomersPdf = async (req: Request, res: Response): Promise<void> => {
-    const customers = await customerService.exportAllCustomers(
-      req.query as any,
-      (req as AuthRequest).user,
-    );
+    const customers = await customerService.exportAllCustomers(req.query as any);
     const buffer = await customerExportService.exportCustomersToPdf(customers); // ← await
 
     const timestamp = new Date().toISOString().split("T")[0];

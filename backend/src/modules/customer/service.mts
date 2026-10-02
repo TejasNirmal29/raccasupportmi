@@ -20,12 +20,7 @@ import type {
 } from "./dto.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 import { AuditAction, ActorType } from "@prisma/client.ts";
-import {
-  resolveCreateBranchId,
-  assertUserCanAccessBranch,
-  canViewAllBranches,
-  getActorBranchIds,
-} from "@/lib/branch-scope.mts";
+import { resolveCreateBranchId } from "@/lib/branch-scope.mts";
 import {
   generatePublicSlug,
   buildPublicStatusPayload,
@@ -63,6 +58,8 @@ class CustomerService {
     return customerRepository.searchCustomersLite(q, limit);
   }
 
+  // Customer master data is shared across branches; business records retain
+  // their own branch scope when they are created or queried.
   // ─── Helpers ──────────────────────────────────────────────────────────────
   private async ensureExists(id: string): Promise<ICustomer> {
     const customer = await customerRepository.findById(id);
@@ -109,27 +106,10 @@ class CustomerService {
     );
   }
 
-  private async assertCanManagePublicSlug(
-    customer: ICustomer,
-    actor: JWTPayload,
-  ): Promise<void> {
-    if (await canViewAllBranches(actor)) return;
-    if (!customer.homeBranchId) {
-      throw new AppError("You do not have access to this customer", 403);
-    }
-    await assertUserCanAccessBranch(actor, customer.homeBranchId);
-  }
-
-  private async scopedBranchIds(actor: JWTPayload): Promise<string[] | undefined> {
-    return (await canViewAllBranches(actor)) ? undefined : getActorBranchIds(actor);
-  }
-
   // ─── List ─────────────────────────────────────────────────────────────────
   async getAllCustomers(
     query: CustomerListQueryDtoType,
-    actor: JWTPayload,
   ): Promise<PaginatedCustomers> {
-    const homeBranchIds = await this.scopedBranchIds(actor);
     return customerRepository.findAll({
       page: query.page,
       limit: query.limit,
@@ -141,19 +121,15 @@ class CustomerService {
       pocPhone: query.pocPhone,
       pocEmail: query.pocEmail,
       gstNumber: query.gstNumber,
-      ...(homeBranchIds ? { homeBranchIds } : {}),
     });
   }
 
-  async getCustomerOptions(actor: JWTPayload): Promise<CustomerOption[]> {
-    const homeBranchIds = await this.scopedBranchIds(actor);
-    return customerRepository.findOptions(homeBranchIds ? { homeBranchIds } : {});
+  async getCustomerOptions(): Promise<CustomerOption[]> {
+    return customerRepository.findOptions();
   }
 
-  async getCustomerById(id: string, actor?: JWTPayload): Promise<ICustomer> {
-    const customer = await this.ensureExists(id);
-    if (actor) await this.assertCanManagePublicSlug(customer, actor);
-    return customer;
+  async getCustomerById(id: string): Promise<ICustomer> {
+    return this.ensureExists(id);
   }
 
   // ─── Create ──────────────────────────────────────────────────────────────
@@ -232,7 +208,6 @@ class CustomerService {
     ip?: string,
   ): Promise<ICustomer> {
     const existing = await this.ensureExists(id);
-    await this.assertCanManagePublicSlug(existing, actor);
 
     if (dto.categoryId) await this.ensureCategoryExists(dto.categoryId);
 
@@ -349,9 +324,7 @@ class CustomerService {
   // ─── Export all customers ────────────────────────────────────────────────────
   async exportAllCustomers(
     filters: Omit<CustomerFilters, "page" | "limit"> | undefined,
-    actor: JWTPayload,
   ): Promise<ICustomer[]> {
-    const homeBranchIds = await this.scopedBranchIds(actor);
     const {
       search,
       city,
@@ -374,7 +347,6 @@ class CustomerService {
         ...(pocPhone !== undefined && { pocPhone }),
         ...(pocEmail !== undefined && { pocEmail }),
         ...(gstNumber !== undefined && { gstNumber }),
-        ...(homeBranchIds ? { homeBranchIds } : {}),
       })
       .then((result) => result.data);
   }
@@ -385,8 +357,7 @@ class CustomerService {
     id: string,
     actor: JWTPayload,
   ): Promise<{ publicSlug: string | null }> {
-    const customer = await this.ensureExists(id);
-    await this.assertCanManagePublicSlug(customer, actor);
+    await this.ensureExists(id);
     const raw = await prisma.customer.findUnique({
       where: { id },
       select: { publicSlug: true },
@@ -400,7 +371,6 @@ class CustomerService {
     ip?: string,
   ): Promise<{ publicSlug: string }> {
     const existing = await this.ensureExists(id);
-    await this.assertCanManagePublicSlug(existing, actor);
     let next = generatePublicSlug();
     let assigned = false;
     for (let attempt = 0; attempt < 4; attempt++) {
