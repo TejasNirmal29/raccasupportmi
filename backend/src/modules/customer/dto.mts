@@ -10,6 +10,15 @@ const nameField = (label: string) =>
     .max(100)
     .trim();
 
+const optionalNameField = z.preprocess(
+  (v) => {
+    if (v === undefined) return undefined;
+    if (v == null || String(v).trim() === "") return null;
+    return String(v).trim();
+  },
+  z.string().min(2).max(100).nullable().optional(),
+);
+
 const phoneField = z
   .string()
   .regex(/^[6-9]\d{9}$/, "Must be a valid 10-digit Indian mobile number");
@@ -67,6 +76,23 @@ function refineDistinctPocContacts(
   }
 }
 
+function refineSecondaryPocName(
+  d: {
+    secondaryPocName?: string | null;
+    secondaryPocPhone?: string | null;
+    secondaryPocEmail?: string | null;
+  },
+  ctx: z.RefinementCtx,
+) {
+  if ((d.secondaryPocPhone || d.secondaryPocEmail) && !d.secondaryPocName) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["secondaryPocName"],
+      message: "Enter the secondary contact name when adding a number or email",
+    });
+  }
+}
+
 const gstNumberField = z
   .string()
   .regex(
@@ -99,6 +125,7 @@ export const CreateCustomerDto = z
     companyName: nameField("Company name"),
     pocName: nameField("POC name"),
     pocPhone: optionalPhoneField,
+    secondaryPocName: optionalNameField,
     secondaryPocPhone: optionalPhoneField,
     pocEmail: z.email("Invalid email").toLowerCase().trim(),
     secondaryPocEmail: optionalEmailField,
@@ -124,7 +151,10 @@ export const CreateCustomerDto = z
       .nullable(),
     isActive: booleanField.optional().default(true),
   })
-  .superRefine(refineDistinctPocContacts);
+  .superRefine((data, ctx) => {
+    refineDistinctPocContacts(data, ctx);
+    refineSecondaryPocName(data, ctx);
+  });
 
 export type CreateCustomerDtoType = z.infer<typeof CreateCustomerDto>;
 export type CreateCustomerInputType = CreateCustomerDtoType;
@@ -135,6 +165,7 @@ export const UpdateCustomerDto = z
     companyName: nameField("Company name").optional(),
     pocName: nameField("POC name").optional(),
     pocPhone: optionalPhoneField,
+    secondaryPocName: optionalNameField,
     secondaryPocPhone: optionalPhoneField,
     pocEmail: z.email("Invalid email").toLowerCase().trim().optional(),
     secondaryPocEmail: optionalEmailField,

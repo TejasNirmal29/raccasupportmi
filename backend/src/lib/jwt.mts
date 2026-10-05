@@ -27,6 +27,10 @@ export interface JWTPayload {
   isSystemAdmin: boolean;
   superAdminLevel: SuperAdminLevel | null;
   tokenVersion: number;
+  /** Random server-backed session identifier; absent only on older tokens. */
+  sid?: string;
+  /** Added by jsonwebtoken when the access token is signed. */
+  exp?: number;
 }
 
 export interface PasswordResetTokenPayload {

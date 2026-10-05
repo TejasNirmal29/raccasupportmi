@@ -9,6 +9,9 @@ import {
 } from "@/lib/branch-scope.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import { istTodayUtcMidnight } from "@/utils/istDate.mts";
+import type { Role } from "@prisma/client.ts";
+
+type AuthActor = { id: string; role: Role };
 
 const authUserSelect = {
   id: true,
@@ -68,6 +71,67 @@ const technicianAuthSelect = {
 };
 
 class AuthRepository {
+  async createSession(
+    sessionId: string,
+    actor: AuthActor,
+    expiresAt: Date,
+  ): Promise<void> {
+    const actorWhere =
+      actor.role === "SUPER_ADMIN"
+        ? { userId: actor.id }
+        : { technicianId: actor.id };
+
+    // Prune only this account's expired sessions; active/recent records remain
+    // available for individual revocation until their tokens expire.
+    await prisma.authSession.deleteMany({
+      where: { ...actorWhere, expiresAt: { lte: new Date() } },
+    });
+    await prisma.authSession.create({
+      data: {
+        id: sessionId,
+        expiresAt,
+        ...(actor.role === "SUPER_ADMIN"
+          ? { user: { connect: { id: actor.id } } }
+          : { technician: { connect: { id: actor.id } } }),
+      },
+    });
+  }
+
+  async revokeSession(sessionId: string, actor: AuthActor): Promise<void> {
+    const actorWhere =
+      actor.role === "SUPER_ADMIN"
+        ? { userId: actor.id }
+        : { technicianId: actor.id };
+    await prisma.authSession.updateMany({
+      where: { id: sessionId, ...actorWhere, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+  }
+
+  async revokeAllSessions(actor: AuthActor): Promise<void> {
+    const actorWhere =
+      actor.role === "SUPER_ADMIN"
+        ? { userId: actor.id }
+        : { technicianId: actor.id };
+    await prisma.$transaction(async (tx) => {
+      await tx.authSession.updateMany({
+        where: { ...actorWhere, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      if (actor.role === "SUPER_ADMIN") {
+        await tx.user.update({
+          where: { id: actor.id },
+          data: { tokenVersion: { increment: 1 } },
+        });
+      } else {
+        await tx.technician.update({
+          where: { id: actor.id },
+          data: { tokenVersion: { increment: 1 } },
+        });
+      }
+    });
+  }
+
   // ── User ────────────────────────────────────────────────────────────────────
 
   async findUserByIdentity(

@@ -50,7 +50,6 @@ import {
 import { useSelector } from "react-redux";
 import Services from "@services/index";
 import CustomerQuotationsTab from "./CustomerQuotationsTab";
-import { customerContactPhone } from "../customerContact";
 import { customerBasePath } from "@helpers/portalPaths";
 import { getPublicAppOrigin } from "@helpers/publicOrigin";
 
@@ -403,25 +402,46 @@ const CustomerView = () => {
                 >
                   <Row gutter={40}>
                     <Col xs={24} sm={12}>
+                      <Text strong>Primary contact</Text>
                       <InfoRow
                         icon={<IdcardOutlined />}
-                        label="POC Name"
+                        label="Contact person"
                         value={c.pocName}
                       />
                       <InfoRow
                         icon={<PhoneOutlined />}
-                        label="Contact number"
-                        value={customerContactPhone(c)}
+                        label="Phone number"
+                        value={c.pocPhone}
                         isCopyable
                       />
-                    </Col>
-                    <Col xs={24} sm={12}>
                       <InfoRow
                         icon={<MailOutlined />}
                         label="Email address"
                         value={c.pocEmail}
                         isCopyable
                       />
+                    </Col>
+                    <Col xs={24} sm={12}>
+                      <Text strong>Secondary contact</Text>
+                      <InfoRow
+                        icon={<IdcardOutlined />}
+                        label="Contact person"
+                        value={c.secondaryPocName}
+                      />
+                      <InfoRow
+                        icon={<PhoneOutlined />}
+                        label="Phone number"
+                        value={c.secondaryPocPhone}
+                        isCopyable
+                      />
+                      <InfoRow
+                        icon={<MailOutlined />}
+                        label="Email address"
+                        value={c.secondaryPocEmail}
+                        isCopyable
+                      />
+                    </Col>
+                    <Col xs={24}>
                       <InfoRow
                         icon={<GlobalOutlined />}
                         label="Portal Access"

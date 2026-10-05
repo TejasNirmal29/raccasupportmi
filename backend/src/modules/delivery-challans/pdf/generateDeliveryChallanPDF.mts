@@ -201,7 +201,9 @@ function customerBlockText(dc: IDeliveryChallan): string {
   const phone =
     (hasShip ? trimOrNull(dc.shippingPhone) : null) ||
     trimOrNull(c?.pocPhone) ||
-    trimOrNull(c?.secondaryPocPhone) ||
+    (!trimOrNull(c?.secondaryPocName)
+      ? trimOrNull(c?.secondaryPocPhone)
+      : null) ||
     "";
   const gst =
     (hasShip ? trimOrNull(dc.shippingGstNumber) : null) ||

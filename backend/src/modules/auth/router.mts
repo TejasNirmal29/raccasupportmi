@@ -135,11 +135,18 @@ router.post(
   asyncHandler(authController.changePassword),
 );
 
-// POST /auth/logout  (protected — rotates tokenVersion)
+// POST /auth/logout (protected — revokes the current device session)
 router.post(
   "/logout",
   authMiddleware,
   asyncHandler(authController.logout),
+);
+
+// POST /auth/logout-all (protected — revokes all sessions for the actor)
+router.post(
+  "/logout-all",
+  authMiddleware,
+  asyncHandler(authController.logoutAll),
 );
 
 // GET /auth/admin/permissions — module grants for current admin

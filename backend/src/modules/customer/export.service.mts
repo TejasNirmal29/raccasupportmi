@@ -1,7 +1,6 @@
 // src/modules/customer/export.service.mts
 import ExcelJS from "exceljs";
 import type { ICustomer } from "./interface.mts";
-import { customerContactPhone } from "./contact.mts";
 import {
   BRAND,
   XL,
@@ -23,6 +22,9 @@ const XL_COLS = [
   { header: "POC Name", key: "pocName", width: 18 },
   { header: "POC Phone", key: "pocPhone", width: 16 },
   { header: "POC Email", key: "pocEmail", width: 28 },
+  { header: "Secondary POC Name", key: "secondaryPocName", width: 22 },
+  { header: "Secondary POC Phone", key: "secondaryPocPhone", width: 18 },
+  { header: "Secondary POC Email", key: "secondaryPocEmail", width: 28 },
   { header: "City", key: "city", width: 14 },
   { header: "Address", key: "address", width: 30 },
   { header: "Google Maps", key: "gmapLink", width: 22 },
@@ -44,6 +46,8 @@ const PDF_COLS = [
   { label: "Company", key: "companyName", width: 140, align: "left" },
   { label: "POC", key: "pocName", width: 100, align: "left" },
   { label: "Phone", key: "pocPhone", width: 90, align: "left" },
+  { label: "Secondary POC", key: "secondaryPocName", width: 95, align: "left" },
+  { label: "Secondary Phone", key: "secondaryPocPhone", width: 90, align: "left" },
   { label: "City", key: "city", width: 80, align: "left" },
   { label: "Category", key: "category", width: 90, align: "left" },
   { label: "Type", key: "customerType", width: 80, align: "left" },
@@ -60,6 +64,9 @@ function toCsvRow(row: Row): Record<string, unknown> {
     "POC Name": row.pocName,
     "POC Phone": row.pocPhone,
     "POC Email": row.pocEmail,
+    "Secondary POC Name": row.secondaryPocName,
+    "Secondary POC Phone": row.secondaryPocPhone,
+    "Secondary POC Email": row.secondaryPocEmail,
     City: row.city,
     Address: row.address,
     "Google Maps": row.gmapLink,
@@ -81,8 +88,11 @@ function flatten(c: ICustomer): Row {
     customerId: c.customerId,
     companyName: c.companyName,
     pocName: c.pocName,
-    pocPhone: customerContactPhone(c) ?? "—",
+    pocPhone: c.pocPhone ?? "—",
     pocEmail: c.pocEmail,
+    secondaryPocName: c.secondaryPocName ?? "—",
+    secondaryPocPhone: c.secondaryPocPhone ?? "—",
+    secondaryPocEmail: c.secondaryPocEmail ?? "—",
     city: c.city,
     address: c.address ?? "—",
     gmapLink: c.gmapLink ?? "—",

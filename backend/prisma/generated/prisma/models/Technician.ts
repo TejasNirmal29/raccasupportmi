@@ -398,6 +398,7 @@ export type TechnicianWhereInput = {
   createdTickets?: Prisma.TicketListRelationFilter
   createdWarranties?: Prisma.WarrantyListRelationFilter
   clockLogs?: Prisma.ClockLogListRelationFilter
+  authSessions?: Prisma.AuthSessionListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
   notifications?: Prisma.TechNotificationListRelationFilter
   submittedExpenses?: Prisma.ExpenseReportListRelationFilter
@@ -454,6 +455,7 @@ export type TechnicianOrderByWithRelationInput = {
   createdTickets?: Prisma.TicketOrderByRelationAggregateInput
   createdWarranties?: Prisma.WarrantyOrderByRelationAggregateInput
   clockLogs?: Prisma.ClockLogOrderByRelationAggregateInput
+  authSessions?: Prisma.AuthSessionOrderByRelationAggregateInput
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
   notifications?: Prisma.TechNotificationOrderByRelationAggregateInput
   submittedExpenses?: Prisma.ExpenseReportOrderByRelationAggregateInput
@@ -513,6 +515,7 @@ export type TechnicianWhereUniqueInput = Prisma.AtLeast<{
   createdTickets?: Prisma.TicketListRelationFilter
   createdWarranties?: Prisma.WarrantyListRelationFilter
   clockLogs?: Prisma.ClockLogListRelationFilter
+  authSessions?: Prisma.AuthSessionListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
   notifications?: Prisma.TechNotificationListRelationFilter
   submittedExpenses?: Prisma.ExpenseReportListRelationFilter
@@ -636,6 +639,7 @@ export type TechnicianCreateInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
@@ -691,6 +695,7 @@ export type TechnicianUncheckedCreateInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
@@ -746,6 +751,7 @@ export type TechnicianUpdateInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
@@ -801,6 +807,7 @@ export type TechnicianUncheckedUpdateInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
@@ -1074,6 +1081,22 @@ export type TechnicianUpdateOneWithoutClockLogsNestedInput = {
   delete?: Prisma.TechnicianWhereInput | boolean
   connect?: Prisma.TechnicianWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.TechnicianUpdateToOneWithWhereWithoutClockLogsInput, Prisma.TechnicianUpdateWithoutClockLogsInput>, Prisma.TechnicianUncheckedUpdateWithoutClockLogsInput>
+}
+
+export type TechnicianCreateNestedOneWithoutAuthSessionsInput = {
+  create?: Prisma.XOR<Prisma.TechnicianCreateWithoutAuthSessionsInput, Prisma.TechnicianUncheckedCreateWithoutAuthSessionsInput>
+  connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutAuthSessionsInput
+  connect?: Prisma.TechnicianWhereUniqueInput
+}
+
+export type TechnicianUpdateOneWithoutAuthSessionsNestedInput = {
+  create?: Prisma.XOR<Prisma.TechnicianCreateWithoutAuthSessionsInput, Prisma.TechnicianUncheckedCreateWithoutAuthSessionsInput>
+  connectOrCreate?: Prisma.TechnicianCreateOrConnectWithoutAuthSessionsInput
+  upsert?: Prisma.TechnicianUpsertWithoutAuthSessionsInput
+  disconnect?: Prisma.TechnicianWhereInput | boolean
+  delete?: Prisma.TechnicianWhereInput | boolean
+  connect?: Prisma.TechnicianWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TechnicianUpdateToOneWithWhereWithoutAuthSessionsInput, Prisma.TechnicianUpdateWithoutAuthSessionsInput>, Prisma.TechnicianUncheckedUpdateWithoutAuthSessionsInput>
 }
 
 export type TechnicianCreateNestedOneWithoutCreatedWarrantiesInput = {
@@ -1501,6 +1524,7 @@ export type TechnicianCreateWithoutHrFormSubmissionsInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
@@ -1555,6 +1579,7 @@ export type TechnicianUncheckedCreateWithoutHrFormSubmissionsInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
@@ -1625,6 +1650,7 @@ export type TechnicianUpdateWithoutHrFormSubmissionsInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
@@ -1679,6 +1705,7 @@ export type TechnicianUncheckedUpdateWithoutHrFormSubmissionsInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
@@ -1733,6 +1760,7 @@ export type TechnicianCreateWithoutTechnicianBranchesInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
@@ -1787,6 +1815,7 @@ export type TechnicianUncheckedCreateWithoutTechnicianBranchesInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
@@ -1857,6 +1886,7 @@ export type TechnicianUpdateWithoutTechnicianBranchesInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
@@ -1911,6 +1941,7 @@ export type TechnicianUncheckedUpdateWithoutTechnicianBranchesInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
@@ -1964,6 +1995,7 @@ export type TechnicianCreateWithoutClockLogsInput = {
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTechnicianInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
@@ -2018,6 +2050,7 @@ export type TechnicianUncheckedCreateWithoutClockLogsInput = {
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTechnicianInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
@@ -2088,6 +2121,7 @@ export type TechnicianUpdateWithoutClockLogsInput = {
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTechnicianNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
@@ -2142,6 +2176,243 @@ export type TechnicianUncheckedUpdateWithoutClockLogsInput = {
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTechnicianNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
+  notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedUpdateManyWithoutToTechNestedInput
+  createdQuotations?: Prisma.QuotationUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUncheckedUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  technicianBranches?: Prisma.TechnicianBranchUncheckedUpdateManyWithoutTechnicianNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutTechnicianNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedUpdateManyWithoutTechnicianNestedInput
+}
+
+export type TechnicianCreateWithoutAuthSessionsInput = {
+  id?: string
+  techId: string
+  fullName: string
+  role?: $Enums.Role
+  phone: string
+  email: string
+  city: string
+  panNumber?: string | null
+  address?: string | null
+  passwordHash: string
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  canViewAllBranches?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  joinDate?: Date | string
+  exitDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutTechniciansInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutTechnicianInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTechnicianInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
+  createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
+  clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
+  notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventCreateNestedManyWithoutToTechInput
+  createdQuotations?: Prisma.QuotationCreateNestedManyWithoutCreatedByTechInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryCreateNestedManyWithoutCreatedByTechInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadCreateNestedManyWithoutCreatedByTechInput
+  technicianBranches?: Prisma.TechnicianBranchCreateNestedManyWithoutTechnicianInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutTechnicianInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionCreateNestedManyWithoutTechnicianInput
+}
+
+export type TechnicianUncheckedCreateWithoutAuthSessionsInput = {
+  id?: string
+  techId: string
+  fullName: string
+  role?: $Enums.Role
+  phone: string
+  email: string
+  city: string
+  panNumber?: string | null
+  address?: string | null
+  passwordHash: string
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  canViewAllBranches?: boolean
+  mfaEnabled?: boolean
+  totpSecretEncrypted?: string | null
+  mfaPendingSecretEncrypted?: string | null
+  mfaBackupCodesJson?: string | null
+  mfaEnabledAt?: Date | string | null
+  joinDate?: Date | string
+  exitDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quotationCanCreate?: boolean
+  quotationCanEdit?: boolean
+  quotationCanExport?: boolean
+  orgRoleId?: string | null
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutTechnicianInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTechnicianInput
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
+  clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
+  notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
+  assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
+  expenseComments?: Prisma.ExpenseCommentUncheckedCreateNestedManyWithoutTechnicianInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUncheckedCreateNestedManyWithoutChangedByTechInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutUploadedByTechInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutActorTechInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutFromTechInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUncheckedCreateNestedManyWithoutToTechInput
+  createdQuotations?: Prisma.QuotationUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUncheckedCreateNestedManyWithoutCreatedByTechInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCreatedByTechInput
+  assignedLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutAssigneeTechInput
+  createdLeads?: Prisma.LeadUncheckedCreateNestedManyWithoutCreatedByTechInput
+  technicianBranches?: Prisma.TechnicianBranchUncheckedCreateNestedManyWithoutTechnicianInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutTechnicianInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUncheckedCreateNestedManyWithoutTechnicianInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUncheckedCreateNestedManyWithoutTechnicianInput
+}
+
+export type TechnicianCreateOrConnectWithoutAuthSessionsInput = {
+  where: Prisma.TechnicianWhereUniqueInput
+  create: Prisma.XOR<Prisma.TechnicianCreateWithoutAuthSessionsInput, Prisma.TechnicianUncheckedCreateWithoutAuthSessionsInput>
+}
+
+export type TechnicianUpsertWithoutAuthSessionsInput = {
+  update: Prisma.XOR<Prisma.TechnicianUpdateWithoutAuthSessionsInput, Prisma.TechnicianUncheckedUpdateWithoutAuthSessionsInput>
+  create: Prisma.XOR<Prisma.TechnicianCreateWithoutAuthSessionsInput, Prisma.TechnicianUncheckedCreateWithoutAuthSessionsInput>
+  where?: Prisma.TechnicianWhereInput
+}
+
+export type TechnicianUpdateToOneWithWhereWithoutAuthSessionsInput = {
+  where?: Prisma.TechnicianWhereInput
+  data: Prisma.XOR<Prisma.TechnicianUpdateWithoutAuthSessionsInput, Prisma.TechnicianUncheckedUpdateWithoutAuthSessionsInput>
+}
+
+export type TechnicianUpdateWithoutAuthSessionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  techId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutTechniciansNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutTechnicianNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTechnicianNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
+  createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
+  clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
+  notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
+  submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
+  assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
+  expenseComments?: Prisma.ExpenseCommentUpdateManyWithoutTechnicianNestedInput
+  expenseStatusChanges?: Prisma.ExpenseStatusHistoryUpdateManyWithoutChangedByTechNestedInput
+  expenseAttachments?: Prisma.ExpenseAttachmentUpdateManyWithoutUploadedByTechNestedInput
+  expenseAssignmentEventsActor?: Prisma.ExpenseAssignmentEventUpdateManyWithoutActorTechNestedInput
+  expenseAssignmentEventsFrom?: Prisma.ExpenseAssignmentEventUpdateManyWithoutFromTechNestedInput
+  expenseAssignmentEventsTo?: Prisma.ExpenseAssignmentEventUpdateManyWithoutToTechNestedInput
+  createdQuotations?: Prisma.QuotationUpdateManyWithoutCreatedByTechNestedInput
+  createdPurchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByTechNestedInput
+  createdEnquiries?: Prisma.PurchaseEnquiryUpdateManyWithoutCreatedByTechNestedInput
+  createdDeliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCreatedByTechNestedInput
+  assignedLeads?: Prisma.LeadUpdateManyWithoutAssigneeTechNestedInput
+  createdLeads?: Prisma.LeadUpdateManyWithoutCreatedByTechNestedInput
+  technicianBranches?: Prisma.TechnicianBranchUpdateManyWithoutTechnicianNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutTechnicianNestedInput
+  permissionOverrides?: Prisma.ActorPermissionOverrideUpdateManyWithoutTechnicianNestedInput
+  hrFormSubmissions?: Prisma.HrFormSubmissionUpdateManyWithoutTechnicianNestedInput
+}
+
+export type TechnicianUncheckedUpdateWithoutAuthSessionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  techId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  canViewAllBranches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPendingSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodesJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  joinDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationCanCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanEdit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quotationCanExport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutTechnicianNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTechnicianNestedInput
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
+  clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
@@ -2196,6 +2467,7 @@ export type TechnicianCreateWithoutCreatedWarrantiesInput = {
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTechnicianInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
@@ -2250,6 +2522,7 @@ export type TechnicianUncheckedCreateWithoutCreatedWarrantiesInput = {
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTechnicianInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
@@ -2320,6 +2593,7 @@ export type TechnicianUpdateWithoutCreatedWarrantiesInput = {
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTechnicianNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
@@ -2374,6 +2648,7 @@ export type TechnicianUncheckedUpdateWithoutCreatedWarrantiesInput = {
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTechnicianNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
@@ -2428,6 +2703,7 @@ export type TechnicianCreateWithoutAssignedTicketsInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
@@ -2482,6 +2758,7 @@ export type TechnicianUncheckedCreateWithoutAssignedTicketsInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
@@ -2541,6 +2818,7 @@ export type TechnicianCreateWithoutCreatedTicketsInput = {
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTechnicianInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
@@ -2595,6 +2873,7 @@ export type TechnicianUncheckedCreateWithoutCreatedTicketsInput = {
   ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutTechnicianInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
@@ -2665,6 +2944,7 @@ export type TechnicianUpdateWithoutAssignedTicketsInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
@@ -2719,6 +2999,7 @@ export type TechnicianUncheckedUpdateWithoutAssignedTicketsInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
@@ -2784,6 +3065,7 @@ export type TechnicianUpdateWithoutCreatedTicketsInput = {
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTechnicianNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
@@ -2838,6 +3120,7 @@ export type TechnicianUncheckedUpdateWithoutCreatedTicketsInput = {
   ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutTechnicianNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
@@ -2892,6 +3175,7 @@ export type TechnicianCreateWithoutTicketAssignmentsInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
@@ -2946,6 +3230,7 @@ export type TechnicianUncheckedCreateWithoutTicketAssignmentsInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
@@ -3016,6 +3301,7 @@ export type TechnicianUpdateWithoutTicketAssignmentsInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
@@ -3070,6 +3356,7 @@ export type TechnicianUncheckedUpdateWithoutTicketAssignmentsInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
@@ -3125,6 +3412,7 @@ export type TechnicianCreateWithoutAuditLogsInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
   assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
@@ -3179,6 +3467,7 @@ export type TechnicianUncheckedCreateWithoutAuditLogsInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
   assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
@@ -3249,6 +3538,7 @@ export type TechnicianUpdateWithoutAuditLogsInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
   assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
@@ -3303,6 +3593,7 @@ export type TechnicianUncheckedUpdateWithoutAuditLogsInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
   assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
@@ -3357,6 +3648,7 @@ export type TechnicianCreateWithoutNotificationsInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
   assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
@@ -3411,6 +3703,7 @@ export type TechnicianUncheckedCreateWithoutNotificationsInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
   assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
@@ -3481,6 +3774,7 @@ export type TechnicianUpdateWithoutNotificationsInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
   assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
@@ -3535,6 +3829,7 @@ export type TechnicianUncheckedUpdateWithoutNotificationsInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
   assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
@@ -3589,6 +3884,7 @@ export type TechnicianCreateWithoutAssignedExpensesInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
@@ -3643,6 +3939,7 @@ export type TechnicianUncheckedCreateWithoutAssignedExpensesInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
@@ -3702,6 +3999,7 @@ export type TechnicianCreateWithoutSubmittedExpensesInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   assignedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutAssigneeTechInput
@@ -3756,6 +4054,7 @@ export type TechnicianUncheckedCreateWithoutSubmittedExpensesInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   assignedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutAssigneeTechInput
@@ -3826,6 +4125,7 @@ export type TechnicianUpdateWithoutAssignedExpensesInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
@@ -3880,6 +4180,7 @@ export type TechnicianUncheckedUpdateWithoutAssignedExpensesInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
@@ -3945,6 +4246,7 @@ export type TechnicianUpdateWithoutSubmittedExpensesInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   assignedExpenses?: Prisma.ExpenseReportUpdateManyWithoutAssigneeTechNestedInput
@@ -3999,6 +4301,7 @@ export type TechnicianUncheckedUpdateWithoutSubmittedExpensesInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   assignedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutAssigneeTechNestedInput
@@ -4053,6 +4356,7 @@ export type TechnicianCreateWithoutExpenseAssignmentEventsActorInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
@@ -4107,6 +4411,7 @@ export type TechnicianUncheckedCreateWithoutExpenseAssignmentEventsActorInput = 
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
@@ -4166,6 +4471,7 @@ export type TechnicianCreateWithoutExpenseAssignmentEventsFromInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
@@ -4220,6 +4526,7 @@ export type TechnicianUncheckedCreateWithoutExpenseAssignmentEventsFromInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
@@ -4279,6 +4586,7 @@ export type TechnicianCreateWithoutExpenseAssignmentEventsToInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
@@ -4333,6 +4641,7 @@ export type TechnicianUncheckedCreateWithoutExpenseAssignmentEventsToInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
@@ -4403,6 +4712,7 @@ export type TechnicianUpdateWithoutExpenseAssignmentEventsActorInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
@@ -4457,6 +4767,7 @@ export type TechnicianUncheckedUpdateWithoutExpenseAssignmentEventsActorInput = 
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
@@ -4522,6 +4833,7 @@ export type TechnicianUpdateWithoutExpenseAssignmentEventsFromInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
@@ -4576,6 +4888,7 @@ export type TechnicianUncheckedUpdateWithoutExpenseAssignmentEventsFromInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
@@ -4641,6 +4954,7 @@ export type TechnicianUpdateWithoutExpenseAssignmentEventsToInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
@@ -4695,6 +5009,7 @@ export type TechnicianUncheckedUpdateWithoutExpenseAssignmentEventsToInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
@@ -4749,6 +5064,7 @@ export type TechnicianCreateWithoutExpenseStatusChangesInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
@@ -4803,6 +5119,7 @@ export type TechnicianUncheckedCreateWithoutExpenseStatusChangesInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
@@ -4873,6 +5190,7 @@ export type TechnicianUpdateWithoutExpenseStatusChangesInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
@@ -4927,6 +5245,7 @@ export type TechnicianUncheckedUpdateWithoutExpenseStatusChangesInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
@@ -4981,6 +5300,7 @@ export type TechnicianCreateWithoutExpenseCommentsInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
@@ -5035,6 +5355,7 @@ export type TechnicianUncheckedCreateWithoutExpenseCommentsInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
@@ -5105,6 +5426,7 @@ export type TechnicianUpdateWithoutExpenseCommentsInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
@@ -5159,6 +5481,7 @@ export type TechnicianUncheckedUpdateWithoutExpenseCommentsInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
@@ -5213,6 +5536,7 @@ export type TechnicianCreateWithoutExpenseAttachmentsInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
@@ -5267,6 +5591,7 @@ export type TechnicianUncheckedCreateWithoutExpenseAttachmentsInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
@@ -5337,6 +5662,7 @@ export type TechnicianUpdateWithoutExpenseAttachmentsInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
@@ -5391,6 +5717,7 @@ export type TechnicianUncheckedUpdateWithoutExpenseAttachmentsInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
@@ -5445,6 +5772,7 @@ export type TechnicianCreateWithoutCreatedQuotationsInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
@@ -5499,6 +5827,7 @@ export type TechnicianUncheckedCreateWithoutCreatedQuotationsInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
@@ -5569,6 +5898,7 @@ export type TechnicianUpdateWithoutCreatedQuotationsInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
@@ -5623,6 +5953,7 @@ export type TechnicianUncheckedUpdateWithoutCreatedQuotationsInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
@@ -5677,6 +6008,7 @@ export type TechnicianCreateWithoutCreatedPurchaseOrdersInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
@@ -5731,6 +6063,7 @@ export type TechnicianUncheckedCreateWithoutCreatedPurchaseOrdersInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
@@ -5801,6 +6134,7 @@ export type TechnicianUpdateWithoutCreatedPurchaseOrdersInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
@@ -5855,6 +6189,7 @@ export type TechnicianUncheckedUpdateWithoutCreatedPurchaseOrdersInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
@@ -5908,6 +6243,7 @@ export type TechnicianCreateWithoutOrgRoleInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
@@ -5962,6 +6298,7 @@ export type TechnicianUncheckedCreateWithoutOrgRoleInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
@@ -6076,6 +6413,7 @@ export type TechnicianCreateWithoutPermissionOverridesInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
@@ -6130,6 +6468,7 @@ export type TechnicianUncheckedCreateWithoutPermissionOverridesInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
@@ -6200,6 +6539,7 @@ export type TechnicianUpdateWithoutPermissionOverridesInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
@@ -6254,6 +6594,7 @@ export type TechnicianUncheckedUpdateWithoutPermissionOverridesInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
@@ -6308,6 +6649,7 @@ export type TechnicianCreateWithoutCreatedEnquiriesInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
@@ -6362,6 +6704,7 @@ export type TechnicianUncheckedCreateWithoutCreatedEnquiriesInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
@@ -6432,6 +6775,7 @@ export type TechnicianUpdateWithoutCreatedEnquiriesInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
@@ -6486,6 +6830,7 @@ export type TechnicianUncheckedUpdateWithoutCreatedEnquiriesInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
@@ -6540,6 +6885,7 @@ export type TechnicianCreateWithoutCreatedDeliveryChallansInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
@@ -6594,6 +6940,7 @@ export type TechnicianUncheckedCreateWithoutCreatedDeliveryChallansInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
@@ -6664,6 +7011,7 @@ export type TechnicianUpdateWithoutCreatedDeliveryChallansInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
@@ -6718,6 +7066,7 @@ export type TechnicianUncheckedUpdateWithoutCreatedDeliveryChallansInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
@@ -6772,6 +7121,7 @@ export type TechnicianCreateWithoutLeaveRequestsInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
@@ -6826,6 +7176,7 @@ export type TechnicianUncheckedCreateWithoutLeaveRequestsInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
@@ -6896,6 +7247,7 @@ export type TechnicianUpdateWithoutLeaveRequestsInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
@@ -6950,6 +7302,7 @@ export type TechnicianUncheckedUpdateWithoutLeaveRequestsInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
@@ -7004,6 +7357,7 @@ export type TechnicianCreateWithoutAssignedLeadsInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
@@ -7058,6 +7412,7 @@ export type TechnicianUncheckedCreateWithoutAssignedLeadsInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
@@ -7117,6 +7472,7 @@ export type TechnicianCreateWithoutCreatedLeadsInput = {
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportCreateNestedManyWithoutSubmittedByTechInput
@@ -7171,6 +7527,7 @@ export type TechnicianUncheckedCreateWithoutCreatedLeadsInput = {
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByTechInput
   createdWarranties?: Prisma.WarrantyUncheckedCreateNestedManyWithoutCreatedByTechInput
   clockLogs?: Prisma.ClockLogUncheckedCreateNestedManyWithoutTechnicianInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutTechnicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByTechInput
   notifications?: Prisma.TechNotificationUncheckedCreateNestedManyWithoutRecipientInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedCreateNestedManyWithoutSubmittedByTechInput
@@ -7241,6 +7598,7 @@ export type TechnicianUpdateWithoutAssignedLeadsInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
@@ -7295,6 +7653,7 @@ export type TechnicianUncheckedUpdateWithoutAssignedLeadsInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
@@ -7360,6 +7719,7 @@ export type TechnicianUpdateWithoutCreatedLeadsInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
@@ -7414,6 +7774,7 @@ export type TechnicianUncheckedUpdateWithoutCreatedLeadsInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
@@ -7496,6 +7857,7 @@ export type TechnicianUpdateWithoutOrgRoleInput = {
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUpdateManyWithoutSubmittedByTechNestedInput
@@ -7550,6 +7912,7 @@ export type TechnicianUncheckedUpdateWithoutOrgRoleInput = {
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByTechNestedInput
   createdWarranties?: Prisma.WarrantyUncheckedUpdateManyWithoutCreatedByTechNestedInput
   clockLogs?: Prisma.ClockLogUncheckedUpdateManyWithoutTechnicianNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutTechnicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByTechNestedInput
   notifications?: Prisma.TechNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   submittedExpenses?: Prisma.ExpenseReportUncheckedUpdateManyWithoutSubmittedByTechNestedInput
@@ -7612,6 +7975,7 @@ export type TechnicianCountOutputType = {
   createdTickets: number
   createdWarranties: number
   clockLogs: number
+  authSessions: number
   auditLogs: number
   notifications: number
   submittedExpenses: number
@@ -7640,6 +8004,7 @@ export type TechnicianCountOutputTypeSelect<ExtArgs extends runtime.Types.Extens
   createdTickets?: boolean | TechnicianCountOutputTypeCountCreatedTicketsArgs
   createdWarranties?: boolean | TechnicianCountOutputTypeCountCreatedWarrantiesArgs
   clockLogs?: boolean | TechnicianCountOutputTypeCountClockLogsArgs
+  authSessions?: boolean | TechnicianCountOutputTypeCountAuthSessionsArgs
   auditLogs?: boolean | TechnicianCountOutputTypeCountAuditLogsArgs
   notifications?: boolean | TechnicianCountOutputTypeCountNotificationsArgs
   submittedExpenses?: boolean | TechnicianCountOutputTypeCountSubmittedExpensesArgs
@@ -7705,6 +8070,13 @@ export type TechnicianCountOutputTypeCountCreatedWarrantiesArgs<ExtArgs extends 
  */
 export type TechnicianCountOutputTypeCountClockLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ClockLogWhereInput
+}
+
+/**
+ * TechnicianCountOutputType without action
+ */
+export type TechnicianCountOutputTypeCountAuthSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AuthSessionWhereInput
 }
 
 /**
@@ -7882,6 +8254,7 @@ export type TechnicianSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   createdTickets?: boolean | Prisma.Technician$createdTicketsArgs<ExtArgs>
   createdWarranties?: boolean | Prisma.Technician$createdWarrantiesArgs<ExtArgs>
   clockLogs?: boolean | Prisma.Technician$clockLogsArgs<ExtArgs>
+  authSessions?: boolean | Prisma.Technician$authSessionsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.Technician$auditLogsArgs<ExtArgs>
   notifications?: boolean | Prisma.Technician$notificationsArgs<ExtArgs>
   submittedExpenses?: boolean | Prisma.Technician$submittedExpensesArgs<ExtArgs>
@@ -8005,6 +8378,7 @@ export type TechnicianInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   createdTickets?: boolean | Prisma.Technician$createdTicketsArgs<ExtArgs>
   createdWarranties?: boolean | Prisma.Technician$createdWarrantiesArgs<ExtArgs>
   clockLogs?: boolean | Prisma.Technician$clockLogsArgs<ExtArgs>
+  authSessions?: boolean | Prisma.Technician$authSessionsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.Technician$auditLogsArgs<ExtArgs>
   notifications?: boolean | Prisma.Technician$notificationsArgs<ExtArgs>
   submittedExpenses?: boolean | Prisma.Technician$submittedExpensesArgs<ExtArgs>
@@ -8043,6 +8417,7 @@ export type $TechnicianPayload<ExtArgs extends runtime.Types.Extensions.Internal
     createdTickets: Prisma.$TicketPayload<ExtArgs>[]
     createdWarranties: Prisma.$WarrantyPayload<ExtArgs>[]
     clockLogs: Prisma.$ClockLogPayload<ExtArgs>[]
+    authSessions: Prisma.$AuthSessionPayload<ExtArgs>[]
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
     notifications: Prisma.$TechNotificationPayload<ExtArgs>[]
     submittedExpenses: Prisma.$ExpenseReportPayload<ExtArgs>[]
@@ -8495,6 +8870,7 @@ export interface Prisma__TechnicianClient<T, Null = never, ExtArgs extends runti
   createdTickets<T extends Prisma.Technician$createdTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$createdTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdWarranties<T extends Prisma.Technician$createdWarrantiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$createdWarrantiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WarrantyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   clockLogs<T extends Prisma.Technician$clockLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$clockLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClockLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  authSessions<T extends Prisma.Technician$authSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$authSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.Technician$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifications<T extends Prisma.Technician$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TechNotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   submittedExpenses<T extends Prisma.Technician$submittedExpensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Technician$submittedExpensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -9108,6 +9484,30 @@ export type Technician$clockLogsArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.ClockLogScalarFieldEnum | Prisma.ClockLogScalarFieldEnum[]
+}
+
+/**
+ * Technician.authSessions
+ */
+export type Technician$authSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AuthSession
+   */
+  select?: Prisma.AuthSessionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AuthSession
+   */
+  omit?: Prisma.AuthSessionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuthSessionInclude<ExtArgs> | null
+  where?: Prisma.AuthSessionWhereInput
+  orderBy?: Prisma.AuthSessionOrderByWithRelationInput | Prisma.AuthSessionOrderByWithRelationInput[]
+  cursor?: Prisma.AuthSessionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AuthSessionScalarFieldEnum | Prisma.AuthSessionScalarFieldEnum[]
 }
 
 /**

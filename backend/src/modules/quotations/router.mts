@@ -15,6 +15,8 @@ import {
   QuotationListQueryDto,
   QuotationStatsQueryDto,
   IdParamDto,
+  ProductSourcingNotesParamsDto,
+  ProductSourcingNotesQueryDto,
   QuotationExcelExportQueryDto,
   AttachmentIdParamDto,
   BrandingSlotParamDto,
@@ -45,6 +47,14 @@ router.get(
   requireQuotationPermission("view"),
   validate(QuotationStatsQueryDto, "query"),
   asyncHandler(controller.getStats),
+);
+
+router.get(
+  "/products/:productId/sourcing-notes",
+  requireQuotationPermission("edit"),
+  validate(ProductSourcingNotesParamsDto, "params"),
+  validate(ProductSourcingNotesQueryDto, "query"),
+  asyncHandler(controller.getProductSourcingNotes),
 );
 
 // Settings read — admins and technicians with quotation access (form defaults / export).

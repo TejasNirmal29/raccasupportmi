@@ -145,6 +145,11 @@ class AuthController {
     HttpResponse.ok(res, null, result.message);
   };
 
+  logoutAll = async (req: Request, res: Response) => {
+    const result = await authService.logoutAll((req as AuthRequest).user);
+    HttpResponse.ok(res, null, result.message);
+  };
+
   getAdminPermissions = async (req: Request, res: Response) => {
     const data = await authService.getAdminPermissions(
       (req as AuthRequest).user,

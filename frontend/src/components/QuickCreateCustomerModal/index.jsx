@@ -87,6 +87,9 @@ export default function QuickCreateCustomerModal({
       formData.append("companyName", values.companyName.trim());
       formData.append("pocName", values.pocName.trim());
       formData.append("pocEmail", values.pocEmail.toLowerCase().trim());
+      if (values.pocPhone?.trim()) {
+        formData.append("pocPhone", values.pocPhone.trim());
+      }
       formData.append("city", values.city.trim());
       formData.append("categoryId", values.categoryId);
       formData.append("customerTypeId", values.customerTypeId);
@@ -97,8 +100,17 @@ export default function QuickCreateCustomerModal({
       if (values.gstNumber?.trim()) {
         formData.append("gstNumber", values.gstNumber.trim().toUpperCase());
       }
+      if (values.secondaryPocName?.trim()) {
+        formData.append("secondaryPocName", values.secondaryPocName.trim());
+      }
       if (values.secondaryPocPhone?.trim()) {
         formData.append("secondaryPocPhone", values.secondaryPocPhone.trim());
+      }
+      if (values.secondaryPocEmail?.trim()) {
+        formData.append(
+          "secondaryPocEmail",
+          values.secondaryPocEmail.toLowerCase().trim(),
+        );
       }
       if (allowsProductCategory && values.productCategoryIds?.length) {
         values.productCategoryIds.forEach((id) =>
@@ -189,8 +201,8 @@ export default function QuickCreateCustomerModal({
           </Col>
           <Col xs={24} md={12}>
             <Form.Item
-              name="secondaryPocPhone"
-              label="Phone"
+              name="pocPhone"
+              label="Primary phone (optional)"
               getValueFromEvent={(e) => normalizeMobile(e?.target?.value)}
               rules={[
                 {
@@ -208,6 +220,66 @@ export default function QuickCreateCustomerModal({
               ]}
             >
               <Input addonBefore="+91" placeholder="Optional" />
+            </Form.Item>
+          </Col>
+          <Col span={24}>
+            <Text strong>Secondary contact (optional)</Text>
+          </Col>
+          <Col xs={24} md={12}>
+            <Form.Item
+              name="secondaryPocName"
+              label="Contact person name"
+              dependencies={["secondaryPocPhone", "secondaryPocEmail"]}
+              rules={[
+                ({ getFieldValue }) => ({
+                  validator(_, value) {
+                    if (
+                      (getFieldValue("secondaryPocPhone") ||
+                        getFieldValue("secondaryPocEmail")) &&
+                      !String(value ?? "").trim()
+                    ) {
+                      return Promise.reject(
+                        new Error("Enter the secondary contact name"),
+                      );
+                    }
+                    return Promise.resolve();
+                  },
+                }),
+              ]}
+            >
+              <Input placeholder="e.g. Rahul Sharma" />
+            </Form.Item>
+          </Col>
+          <Col xs={24} md={12}>
+            <Form.Item
+              name="secondaryPocPhone"
+              label="Secondary phone"
+              getValueFromEvent={(e) => normalizeMobile(e?.target?.value)}
+              rules={[
+                {
+                  validator(_, value) {
+                    const text = String(value ?? "").trim();
+                    if (!text) return Promise.resolve();
+                    if (!INDIAN_MOBILE.test(text)) {
+                      return Promise.reject(
+                        new Error("Enter a valid 10-digit Indian mobile"),
+                      );
+                    }
+                    return Promise.resolve();
+                  },
+                },
+              ]}
+            >
+              <Input addonBefore="+91" placeholder="Optional" />
+            </Form.Item>
+          </Col>
+          <Col xs={24} md={12}>
+            <Form.Item
+              name="secondaryPocEmail"
+              label="Secondary email"
+              rules={[{ type: "email", message: "Invalid email" }]}
+            >
+              <Input placeholder="Optional" />
             </Form.Item>
           </Col>
           <Col xs={24} md={12}>

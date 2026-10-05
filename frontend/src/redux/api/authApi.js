@@ -7,7 +7,17 @@ export const authApi = baseApi.injectEndpoints({
       query: () => ({ url: "/auth/me/permissions", method: "GET" }),
       providesTags: [{ type: "User", id: "PERMISSIONS" }],
     }),
+    logoutCurrentSession: builder.mutation({
+      query: () => ({ url: "/auth/logout", method: "POST" }),
+    }),
+    logoutAllSessions: builder.mutation({
+      query: () => ({ url: "/auth/logout-all", method: "POST" }),
+    }),
   }),
 });
 
-export const { useLazyGetMyPermissionsQuery } = authApi;
+export const {
+  useLazyGetMyPermissionsQuery,
+  useLogoutCurrentSessionMutation,
+  useLogoutAllSessionsMutation,
+} = authApi;

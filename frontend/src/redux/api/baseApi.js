@@ -47,6 +47,7 @@ export const baseApi = createApi({
     "Notifications",
     "AuditLogs",
     "Quotations",
+    "ProductSourcingNotes",
     "QuotationSettings",
     "Warranty",
     "InventoryItems",

@@ -23,6 +23,7 @@ import Logo from "@components/Logo";
 import useModulePermission from "@hooks/useModulePermission";
 import BranchSwitcher from "@components/BranchSwitcher";
 import NotificationBell from "@views/Notifications";
+import useSessionLogout from "@hooks/useSessionLogout";
 
 const { Header } = Layout;
 const { Text, Title } = Typography;
@@ -37,6 +38,7 @@ const AppHeader = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { confirmLogout } = useSessionLogout();
 
   const isMobile = !screens.md;
   const { can, isSystemAdmin } = useModulePermission();
@@ -53,8 +55,8 @@ const AppHeader = () => {
   const displayName = user?.name || "User";
 
   const handleLogout = useCallback(() => {
-    navigate("/auth/logout");
-  }, [navigate]);
+    confirmLogout(false);
+  }, [confirmLogout]);
 
   const isSuperAdmin = role === "superadmin";
   const showBranchSwitcher = isBranchScopedPath(location.pathname);
@@ -75,6 +77,10 @@ const AppHeader = () => {
   ];
 
   const userDropdown = {
+    onClick: ({ key }) => {
+      if (key === "logout-current") confirmLogout(false);
+      if (key === "logout-all") confirmLogout(true);
+    },
     items: [
       {
         key: "settings",
@@ -89,9 +95,12 @@ const AppHeader = () => {
       {
         key: "logout",
         icon: <LogoutOutlined />,
-        label: "Logout",
+        label: "Log out",
         danger: true,
-        onClick: handleLogout,
+        children: [
+          { key: "logout-current", label: "This device only" },
+          { key: "logout-all", label: "All devices", danger: true },
+        ],
       },
     ],
   };

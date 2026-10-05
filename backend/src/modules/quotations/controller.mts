@@ -9,6 +9,8 @@ import type {
   QuotationListQueryDtoType,
   QuotationStatsQueryDtoType,
   IdParamDtoType,
+  ProductSourcingNotesParamsDtoType,
+  ProductSourcingNotesQueryDtoType,
   QuotationExcelExportQueryDtoType,
   AttachmentIdParamDtoType,
   BulkStatusDtoType,
@@ -67,6 +69,21 @@ class QuotationController {
       (req as AuthRequest).user,
     );
     HttpResponse.ok(res, data, "Quotation fetched");
+  };
+
+  getProductSourcingNotes = async (
+    req: Request,
+    res: Response,
+  ): Promise<void> => {
+    const { productId } = req.parsedParams as ProductSourcingNotesParamsDtoType;
+    const query = req.parsedQuery as ProductSourcingNotesQueryDtoType;
+    const data = await quotationService.getProductSourcingNotes(
+      productId,
+      query,
+      (req as AuthRequest).user,
+    );
+    res.setHeader("Cache-Control", "private, no-store");
+    HttpResponse.ok(res, data, "Product sourcing notes fetched");
   };
 
   getSettings = async (_req: Request, res: Response): Promise<void> => {

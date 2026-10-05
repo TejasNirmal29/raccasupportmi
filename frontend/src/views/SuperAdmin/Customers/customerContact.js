@@ -1,8 +1,11 @@
-/** Primary display phone — prefers secondary (new UI) then legacy pocPhone. */
+/** Prefer the primary contact; fall back for records entered by older forms. */
 export function customerContactPhone(customer) {
   if (!customer) return "";
+  if (!String(customer.pocPhone ?? "").trim() && customer.secondaryPocName) {
+    return "";
+  }
   return (
-    String(customer.secondaryPocPhone ?? "").trim() ||
-    String(customer.pocPhone ?? "").trim()
+    String(customer.pocPhone ?? "").trim() ||
+    String(customer.secondaryPocPhone ?? "").trim()
   );
 }

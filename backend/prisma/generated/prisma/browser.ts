@@ -83,6 +83,11 @@ export type CustomerType = Prisma.CustomerTypeModel
  */
 export type CustomerCategory = Prisma.CustomerCategoryModel
 /**
+ * Model AuthSession
+ * 
+ */
+export type AuthSession = Prisma.AuthSessionModel
+/**
  * Model Customer
  * 
  */

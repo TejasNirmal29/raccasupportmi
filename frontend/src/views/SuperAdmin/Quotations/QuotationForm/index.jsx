@@ -1294,6 +1294,8 @@ export default function QuotationForm() {
                               showUom={showUom}
                               showDiscount={showDiscount}
                               singleTotalPricing={pricingMode === "total"}
+                              canViewSourcingNotes={perms.canEdit}
+                              excludeQuotationId={quotation?.id}
                               onRemove={() => removeLineWithUndo(name)}
                             />
                           ))}

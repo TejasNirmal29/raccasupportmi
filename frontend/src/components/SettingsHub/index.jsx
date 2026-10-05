@@ -190,6 +190,15 @@ export const SUPER_ADMIN_SETTINGS_GROUPS = [
         icon: <SafetyCertificateOutlined />,
         panel: "mfa",
       },
+      {
+        key: "sessions",
+        title: "Device sessions",
+        desc: "Sign out from this device or every device",
+        path: "/auth/sessions",
+        color: "#be123c",
+        icon: <LockOutlined />,
+        panel: "sessions",
+      },
     ],
   },
 ];
@@ -227,6 +236,15 @@ export const TECHNICIAN_SETTINGS_GROUPS = [
         icon: <SafetyCertificateOutlined />,
         panel: "mfa",
       },
+      {
+        key: "sessions",
+        title: "Device sessions",
+        desc: "Sign out from this device or every device",
+        path: "/auth/sessions",
+        color: "#be123c",
+        icon: <LockOutlined />,
+        panel: "sessions",
+      },
     ],
   },
 ];
@@ -252,6 +270,7 @@ const PANEL_COMPONENTS = {
   "tech-profile": lazy(() => import("@views/Technician/ProfileUpdate")),
   password: lazy(() => import("@views/Auth/ChangePassword")),
   mfa: lazy(() => import("@views/Auth/MfaSettings")),
+  sessions: lazy(() => import("@views/Auth/SessionSettings")),
 };
 
 function PanelFallback() {

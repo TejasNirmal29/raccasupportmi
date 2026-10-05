@@ -15,6 +15,7 @@ export type QuotationCustomerAddressSource = {
   companyName: string;
   pocName: string;
   pocPhone?: string | null;
+  secondaryPocName?: string | null;
   secondaryPocPhone?: string | null;
   address?: string | null;
   city?: string | null;

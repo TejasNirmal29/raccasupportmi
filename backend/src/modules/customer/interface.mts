@@ -6,6 +6,7 @@ export interface ICustomer {
   companyName: string;
   pocName: string;
   pocPhone: string | null;
+  secondaryPocName?: string | null;
   secondaryPocPhone?: string | null;
   pocEmail: string;
   secondaryPocEmail?: string | null;
@@ -61,6 +62,7 @@ export interface CreateCustomerData {
   companyName: string;
   pocName: string;
   pocPhone: string | null;
+  secondaryPocName?: string | null;
   secondaryPocPhone?: string | null;
   pocEmail: string;
   secondaryPocEmail?: string | null;
@@ -82,6 +84,7 @@ export interface UpdateCustomerData {
   companyName?: string;
   pocName?: string;
   pocPhone?: string | null;
+  secondaryPocName?: string | null;
   secondaryPocPhone?: string | null;
   pocEmail?: string;
   secondaryPocEmail?: string | null;
@@ -125,6 +128,7 @@ export interface ICustomerSearchResult {
   companyName: string;
   pocName: string;
   pocPhone: string | null;
+  secondaryPocName?: string | null;
   secondaryPocPhone?: string | null;
   pocEmail: string;
   secondaryPocEmail?: string | null;

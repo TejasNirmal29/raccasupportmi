@@ -31,6 +31,7 @@ import {
   TABLE_ROW_MIN_HEIGHT,
 } from "../constants/index.mts";
 import { contentBottom, contentLeft, ensureSpace } from "../utils/pagination.mts";
+import { wrapTextToWidth } from "../utils/wrapText.mts";
 import type { PDFDoc, RedrawPageTop, TableCol } from "../types.mts";
 
 type TableDensity = {
@@ -77,39 +78,6 @@ export type InvoiceTableOptions = {
   preserveDescription?: boolean;
 };
 
-function wrapToWidth(doc: PDFDoc, text: string, width: number): string[] {
-  const words = text.replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
-  if (words.length === 0) return [];
-  const lines: string[] = [];
-  let current = "";
-  const fits = (s: string) => doc.widthOfString(s) <= width;
-  for (const word of words) {
-    const next = current ? `${current} ${word}` : word;
-    if (fits(next)) {
-      current = next;
-      continue;
-    }
-    if (current) lines.push(current);
-    if (fits(word)) {
-      current = word;
-      continue;
-    }
-    let chunk = "";
-    for (const ch of word) {
-      const tryChunk = chunk + ch;
-      if (chunk && !fits(tryChunk)) {
-        lines.push(chunk);
-        chunk = ch;
-      } else {
-        chunk = tryChunk;
-      }
-    }
-    current = chunk;
-  }
-  if (current) lines.push(current);
-  return lines;
-}
-
 /** Title on its own wrapped lines; specs fill the rest of Description of Goods. */
 function descriptionForColumn(
   doc: PDFDoc,
@@ -126,18 +94,18 @@ function descriptionForColumn(
       .split(/\r?\n/)
       .map((p) => p.trim())
       .filter(Boolean);
-    const lines = paras.flatMap((p) => wrapToWidth(doc, p, width));
+    const lines = paras.flatMap((p) => wrapTextToWidth(doc, p, width));
     return lines.join("\n") || "—";
   }
 
   const title = lineItemTitle(item.description);
   const details = lineItemDetailLines(item.description);
   const warranty = formatWarrantyLabel(item.warrantyMonths, item.warrantyNotes);
-  const lines = wrapToWidth(doc, title || "—", width);
+  const lines = wrapTextToWidth(doc, title || "—", width);
   const packed = [...details];
   if (warranty) packed.push(`Warranty: ${warranty}`);
   if (packed.length) {
-    lines.push(...wrapToWidth(doc, packed.join(" · "), width));
+    lines.push(...wrapTextToWidth(doc, packed.join(" · "), width));
   }
   return lines.join("\n") || "—";
 }

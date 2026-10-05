@@ -65,6 +65,23 @@ const optionalMobileRules = [
   }),
 ];
 
+const secondaryContactNameRule = ({ getFieldValue }) => ({
+  validator(_, value) {
+    const name = String(value ?? "").trim();
+    const hasSecondaryDetails = Boolean(
+      getFieldValue("secondaryPocPhone") ||
+        getFieldValue("secondaryPocEmail"),
+    );
+    if (hasSecondaryDetails && !name) {
+      return Promise.reject(new Error("Enter the secondary contact name"));
+    }
+    if (name && name.length < 2) {
+      return Promise.reject(new Error("Name must be at least 2 characters"));
+    }
+    return Promise.resolve();
+  },
+});
+
 export default function CreateCustomer() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -109,8 +126,17 @@ export default function CreateCustomer() {
     // Required text fields
     formData.append("companyName", values.companyName);
     formData.append("pocName", values.pocName);
+    if (values.pocPhone?.trim()) {
+      formData.append("pocPhone", values.pocPhone.trim());
+    }
+    if (values.secondaryPocName?.trim()) {
+      formData.append("secondaryPocName", values.secondaryPocName.trim());
+    }
     if (values.secondaryPocPhone?.trim()) {
       formData.append("secondaryPocPhone", values.secondaryPocPhone.trim());
+    }
+    if (values.secondaryPocEmail?.trim()) {
+      formData.append("secondaryPocEmail", values.secondaryPocEmail.toLowerCase().trim());
     }
     formData.append("pocEmail", values.pocEmail.toLowerCase().trim());
     formData.append("city", values.city);
@@ -249,17 +275,17 @@ export default function CreateCustomer() {
                         <Input placeholder="e.g. John Doe" />
                       </Form.Item>
                     </Col>
-                    <Col span={12}>
+                    <Col xs={24} sm={12}>
                       <Form.Item
-                        name="secondaryPocPhone"
-                        label="Contact number (optional)"
+                        name="pocPhone"
+                        label="Phone number (optional)"
                         rules={optionalMobileRules}
                         getValueFromEvent={(e) => normalizeMobile(e?.target?.value)}
                       >
                         <Input addonBefore="+91" placeholder="Optional" />
                       </Form.Item>
                     </Col>
-                    <Col span={12}>
+                    <Col xs={24} sm={12}>
                       <Form.Item
                         name="pocEmail"
                         label="Email address"
@@ -269,6 +295,48 @@ export default function CreateCustomer() {
                         ]}
                       >
                         <Input placeholder="poc@company.com" />
+                      </Form.Item>
+                    </Col>
+                  </Row>
+                </Card>
+
+                <Card
+                  title={
+                    <Space>
+                      <UserOutlined /> Secondary Contact (optional)
+                    </Space>
+                  }
+                  bordered={false}
+                  style={{ borderRadius: 12 }}
+                >
+                  <Row gutter={16}>
+                    <Col xs={24} sm={12}>
+                      <Form.Item
+                        name="secondaryPocName"
+                        label="Contact person name"
+                        dependencies={["secondaryPocPhone", "secondaryPocEmail"]}
+                        rules={[secondaryContactNameRule]}
+                      >
+                        <Input placeholder="e.g. Priya Shah" />
+                      </Form.Item>
+                    </Col>
+                    <Col xs={24} sm={12}>
+                      <Form.Item
+                        name="secondaryPocPhone"
+                        label="Phone number"
+                        rules={optionalMobileRules}
+                        getValueFromEvent={(e) => normalizeMobile(e?.target?.value)}
+                      >
+                        <Input addonBefore="+91" placeholder="Optional" />
+                      </Form.Item>
+                    </Col>
+                    <Col xs={24} sm={12}>
+                      <Form.Item
+                        name="secondaryPocEmail"
+                        label="Email address"
+                        rules={[{ type: "email", message: "Invalid email" }]}
+                      >
+                        <Input placeholder="Optional" />
                       </Form.Item>
                     </Col>
                   </Row>

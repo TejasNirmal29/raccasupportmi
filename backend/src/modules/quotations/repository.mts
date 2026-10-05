@@ -6,6 +6,12 @@ import type {
   PaginatedQuotations,
 } from "./interface.mts";
 import { buildQuotationSearchFilter } from "./quotation-search.mts";
+import {
+  buildProductSourcingNoteWhere,
+  mapProductSourcingNoteRows,
+  type ProductSourcingNoteReference,
+  type ProductSourcingNoteScope,
+} from "./sourcing-notes.mts";
 
 function dec(v: Prisma.Decimal | number | null | undefined): number {
   if (v == null) return 0;
@@ -21,6 +27,7 @@ const quotationInclude = {
       companyName: true,
       pocName: true,
       pocPhone: true,
+      secondaryPocName: true,
       secondaryPocPhone: true,
       pocEmail: true,
       city: true,
@@ -156,6 +163,29 @@ class QuotationRepository {
       include: withRelations ? quotationInclude : undefined,
     });
     return row ? mapQuotation(row) : null;
+  }
+
+  async findProductSourcingNotes(
+    scope: ProductSourcingNoteScope,
+  ): Promise<ProductSourcingNoteReference[]> {
+    const rows = await prisma.quotationLineItem.findMany({
+      where: buildProductSourcingNoteWhere(scope),
+      select: {
+        internalNote: true,
+        purchasePrice: true,
+        updatedAt: true,
+        quotation: {
+          select: {
+            quoteNo: true,
+            issueDate: true,
+          },
+        },
+      },
+      orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+      take: 50,
+    });
+
+    return mapProductSourcingNoteRows(rows, 10);
   }
 
   async softDelete(id: string): Promise<void> {

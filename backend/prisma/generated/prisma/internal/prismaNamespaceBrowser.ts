@@ -64,6 +64,7 @@ export const ModelName = {
   AttendanceSettings: 'AttendanceSettings',
   CustomerType: 'CustomerType',
   CustomerCategory: 'CustomerCategory',
+  AuthSession: 'AuthSession',
   Customer: 'Customer',
   ProductCategory: 'ProductCategory',
   Warranty: 'Warranty',
@@ -353,12 +354,25 @@ export const CustomerCategoryScalarFieldEnum = {
 export type CustomerCategoryScalarFieldEnum = (typeof CustomerCategoryScalarFieldEnum)[keyof typeof CustomerCategoryScalarFieldEnum]
 
 
+export const AuthSessionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  technicianId: 'technicianId',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt'
+} as const
+
+export type AuthSessionScalarFieldEnum = (typeof AuthSessionScalarFieldEnum)[keyof typeof AuthSessionScalarFieldEnum]
+
+
 export const CustomerScalarFieldEnum = {
   id: 'id',
   customerId: 'customerId',
   companyName: 'companyName',
   pocName: 'pocName',
   pocPhone: 'pocPhone',
+  secondaryPocName: 'secondaryPocName',
   secondaryPocPhone: 'secondaryPocPhone',
   pocEmail: 'pocEmail',
   secondaryPocEmail: 'secondaryPocEmail',

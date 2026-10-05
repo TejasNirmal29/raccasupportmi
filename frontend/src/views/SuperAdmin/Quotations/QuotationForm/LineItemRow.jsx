@@ -9,6 +9,10 @@ import {
   Col,
   Typography,
   Space,
+  Collapse,
+  Spin,
+  Alert,
+  message,
 } from "antd";
 import {
   DeleteOutlined,
@@ -30,6 +34,7 @@ import {
 } from "@views/SuperAdmin/Inventory/productUtils";
 import { Q } from "../design/tokens";
 import { cloneSnapshot, quoteLineLabel, showUndo } from "@utils/undoToast";
+import { useGetProductSourcingNotesQuery } from "@redux/api/quotationApi";
 
 const { Text } = Typography;
 const LINE_UNDO_KEY = "quotation-line-undo";
@@ -63,16 +68,67 @@ export default function LineItemRow({
   showUom = true,
   showDiscount = false,
   singleTotalPricing = false,
+  canViewSourcingNotes = false,
+  excludeQuotationId,
 }) {
   const form = Form.useFormInstance();
   const isTechnician =
     useSelector((s) => s.auth?.user?.role) === "TECHNICIAN";
   const productId = Form.useWatch(["lineItems", name, "productId"]);
   const productLabel = Form.useWatch(["lineItems", name, "productLabel"]);
+  const branchId = Form.useWatch("branchId");
+  const internalNote = Form.useWatch(["lineItems", name, "internalNote"]);
   const qty = Form.useWatch(["lineItems", name, "quantity"]);
   const unitPrice = Form.useWatch(["lineItems", name, "unitPrice"]);
   const discountPercent = Form.useWatch(["lineItems", name, "discountPercent"]);
   const gstRate = Form.useWatch(["lineItems", name, "gstRate"]);
+  const {
+    data: sourcingNotesResponse,
+    isFetching: isLoadingSourcingNotes,
+    isError: sourcingNotesFailed,
+    refetch: refetchSourcingNotes,
+  } = useGetProductSourcingNotesQuery(
+    {
+      productId,
+      ...(branchId ? { branchId } : {}),
+      ...(excludeQuotationId ? { excludeQuotationId } : {}),
+    },
+    { skip: !canViewSourcingNotes || !productId },
+  );
+  const sourcingNotes = sourcingNotesResponse?.data ?? [];
+
+  const appendSourcingNote = (reference) => {
+    const noteText = reference.note?.trim();
+    if (!noteText) return;
+
+    const date = new Date(reference.issueDate);
+    const issueDate = Number.isNaN(date.getTime())
+      ? "date unavailable"
+      : date.toLocaleDateString(undefined, {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        });
+    const sourceText = `Reference from ${reference.quoteNo} (${issueDate}):\n${noteText}`;
+    const currentNote = String(internalNote ?? "").trim();
+
+    if (currentNote.includes(noteText)) {
+      message.info("This reference is already in the current note.");
+      return;
+    }
+
+    const nextNote = currentNote
+      ? `${currentNote}\n\n${sourceText}`
+      : sourceText;
+    if (nextNote.length > 2000) {
+      message.warning(
+        "The current note has no room for this reference. Shorten it first.",
+      );
+      return;
+    }
+
+    form.setFieldValue(["lineItems", name, "internalNote"], nextNote);
+  };
 
   const preview = useMemo(
     () =>
@@ -438,6 +494,73 @@ export default function LineItemRow({
           </Form.Item>
         </Col>
       </Row>
+      {canViewSourcingNotes && productId ? (
+        <Collapse
+          size="small"
+          defaultActiveKey={["product-note-history"]}
+          style={{ marginBottom: 10 }}
+          items={[
+            {
+              key: "product-note-history",
+              label: `Previous internal notes${sourcingNotes.length ? ` (${sourcingNotes.length})` : ""}`,
+              children: isLoadingSourcingNotes ? (
+                <Spin size="small" tip="Loading saved notes…" />
+              ) : sourcingNotesFailed ? (
+                <Alert
+                  type="warning"
+                  showIcon
+                  message="Could not load previous notes"
+                  action={
+                    <Button size="small" type="link" onClick={refetchSourcingNotes}>
+                      Retry
+                    </Button>
+                  }
+                />
+              ) : sourcingNotes.length ? (
+                <Space direction="vertical" size={10} style={{ width: "100%" }}>
+                  {sourcingNotes.map((reference, index) => (
+                    <Card
+                      key={`${reference.quoteNo}-${reference.updatedAt}-${index}`}
+                      size="small"
+                      styles={{ body: { padding: 10 } }}
+                    >
+                      <Space
+                        align="start"
+                        direction="vertical"
+                        size={6}
+                        style={{ width: "100%" }}
+                      >
+                        <Space wrap size={8}>
+                          <Text strong>{reference.quoteNo}</Text>
+                          <Text type="secondary">
+                            {new Date(reference.issueDate).toLocaleDateString()}
+                          </Text>
+                          {reference.purchasePrice != null ? (
+                            <Text type="secondary">
+                              Purchase price: {formatQuotationCurrency(reference.purchasePrice)}
+                            </Text>
+                          ) : null}
+                        </Space>
+                        <Text style={{ whiteSpace: "pre-wrap" }}>{reference.note}</Text>
+                        <Button
+                          size="small"
+                          onClick={() => appendSourcingNote(reference)}
+                        >
+                          Append reference to current note
+                        </Button>
+                      </Space>
+                    </Card>
+                  ))}
+                </Space>
+              ) : (
+                <Text type="secondary">
+                  No previous internal notes are available for this product in your accessible quotation history.
+                </Text>
+              ),
+            },
+          ]}
+        />
+      ) : null}
     </Card>
   );
 }

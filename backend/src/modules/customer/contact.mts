@@ -1,11 +1,13 @@
-/** Primary display phone — prefers secondary (new UI) then legacy pocPhone. */
+/** Prefer the primary contact; fall back for records entered by older forms. */
 export function customerContactPhone(customer: {
+  secondaryPocName?: string | null;
   secondaryPocPhone?: string | null;
   pocPhone?: string | null;
 } | null | undefined): string | null {
   if (!customer) return null;
-  const secondary = customer.secondaryPocPhone?.trim();
-  if (secondary) return secondary;
   const primary = customer.pocPhone?.trim();
-  return primary || null;
+  if (primary) return primary;
+  if (customer.secondaryPocName?.trim()) return null;
+  const legacyOrSecondary = customer.secondaryPocPhone?.trim();
+  return legacyOrSecondary || null;
 }

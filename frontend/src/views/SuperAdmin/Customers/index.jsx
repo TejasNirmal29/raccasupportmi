@@ -185,6 +185,16 @@ export default function CustomerList({ embedded = false }) {
                 </Text>
               </Flex>
             )}
+            {row.secondaryPocName && (
+              <Text
+                type="secondary"
+                ellipsis={{ tooltip: row.secondaryPocName }}
+                style={{ fontSize: 11, maxWidth: 160 }}
+              >
+                Secondary: {row.secondaryPocName}
+                {row.secondaryPocPhone ? ` · ${row.secondaryPocPhone}` : ""}
+              </Text>
+            )}
           </Flex>
         ),
       },

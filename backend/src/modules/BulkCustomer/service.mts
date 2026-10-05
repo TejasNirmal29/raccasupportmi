@@ -38,7 +38,7 @@ class BulkCustomerService {
         lines: [
           "TABS: 1_Fill_Customers = your data · 2_Categories / 3_CustomerTypes = allowed names · 4_Read_Me = help.",
           "REQUIRED: Company Name · Contact Person · Phone · Email · City · Category · Customer Type.",
-          "OPTIONAL: Address · GST Number.",
+          "OPTIONAL: Secondary Contact Name · Secondary Phone · Secondary Email · Address · GST Number.",
           "Category & Customer Type: use the dropdown (values come from tabs 2 & 3). Do not invent new names.",
           "Phone: exactly 10 digits starting with 6/7/8/9 (example 9876543210). No +91 or spaces.",
           "Replace the grey sample row, add more rows below, save .xlsx, then upload from Customers → Bulk upload.",
@@ -88,6 +88,30 @@ class BulkCustomerService {
           width: 26,
           sample: "rahul@acme.example",
           help: "Valid email for the contact person",
+        },
+        {
+          key: "secondaryPocName",
+          header: "Secondary Contact Person",
+          required: false,
+          width: 22,
+          sample: "Priya Sharma",
+          help: "Optional second point of contact",
+        },
+        {
+          key: "secondaryPocPhone",
+          header: "Secondary Phone",
+          required: false,
+          width: 16,
+          sample: "9876543211",
+          help: "Optional 10-digit Indian mobile number",
+        },
+        {
+          key: "secondaryPocEmail",
+          header: "Secondary Email",
+          required: false,
+          width: 26,
+          sample: "priya@acme.example",
+          help: "Optional email for the secondary contact",
         },
         {
           key: "city",
@@ -192,6 +216,9 @@ class BulkCustomerService {
         pocName: raw.pocName,
         pocPhone: raw.pocPhone,
         pocEmail: raw.pocEmail,
+        secondaryPocName: raw.secondaryPocName,
+        secondaryPocPhone: raw.secondaryPocPhone,
+        secondaryPocEmail: raw.secondaryPocEmail,
         city: raw.city,
         category: raw.category,
         customerType: raw.customerType,
@@ -247,6 +274,15 @@ class BulkCustomerService {
           pocName: parsed.data.pocName,
           pocPhone: parsed.data.pocPhone,
           pocEmail: parsed.data.pocEmail,
+          ...(parsed.data.secondaryPocName
+            ? { secondaryPocName: parsed.data.secondaryPocName }
+            : {}),
+          ...(parsed.data.secondaryPocPhone
+            ? { secondaryPocPhone: parsed.data.secondaryPocPhone }
+            : {}),
+          ...(parsed.data.secondaryPocEmail
+            ? { secondaryPocEmail: parsed.data.secondaryPocEmail }
+            : {}),
           city: parsed.data.city,
           categoryId: catId!,
           customerTypeId: typeInfo!.id,

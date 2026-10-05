@@ -24,6 +24,20 @@ export const quotationApi = baseApi.injectEndpoints({
       providesTags: (result, error, id) => [{ type: "Quotations", id }],
     }),
 
+    getProductSourcingNotes: builder.query({
+      query: ({ productId, branchId, excludeQuotationId }) => ({
+        url: `/quotations/products/${productId}/sourcing-notes`,
+        method: "GET",
+        params: {
+          ...(branchId ? { branchId } : {}),
+          ...(excludeQuotationId ? { excludeQuotationId } : {}),
+        },
+      }),
+      providesTags: (result, error, { productId }) => [
+        { type: "ProductSourcingNotes", id: productId },
+      ],
+    }),
+
     getQuotationSettings: builder.query({
       query: () => ({ url: "/quotations/settings", method: "GET" }),
       providesTags: [{ type: "QuotationSettings", id: "DEFAULT" }],
@@ -60,6 +74,7 @@ export const quotationApi = baseApi.injectEndpoints({
       invalidatesTags: (result) => [
         { type: "Quotations", id: "LIST" },
         { type: "Quotations", id: "STATS" },
+        { type: "ProductSourcingNotes" },
         ...(result?.data?.id
           ? [{ type: "Quotations", id: result.data.id }]
           : []),
@@ -71,6 +86,7 @@ export const quotationApi = baseApi.injectEndpoints({
       invalidatesTags: (r, e, { id }) => [
         { type: "Quotations", id: "LIST" },
         { type: "Quotations", id: "STATS" },
+        { type: "ProductSourcingNotes" },
         { type: "Quotations", id },
         { type: "PurchaseEnquiries", id: "LIST" },
       ],
@@ -234,6 +250,7 @@ export const {
   useListQuotationsQuery,
   useGetQuotationStatsQuery,
   useGetQuotationByIdQuery,
+  useGetProductSourcingNotesQuery,
   useGetQuotationSettingsQuery,
   useUpdateQuotationSettingsMutation,
   useUploadQuotationBrandingMutation,

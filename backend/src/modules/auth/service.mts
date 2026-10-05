@@ -45,6 +45,7 @@ import {
 } from "@/lib/module-permissions.mts";
 import mfaService from "./mfa.service.mts";
 import { serializeBackupHashes } from "@/lib/totp.mts";
+import { createAuthSessionId } from "./session.mts";
 
 /** Human-readable password-reset TTL matching PASSWORD_RESET_EXPIRATION (default 15m). */
 function passwordResetExpiryCopy(): string {
@@ -81,6 +82,21 @@ function getResetBaseUrl(): string {
 }
 
 class AuthService {
+  private async issueSessionToken(payload: JWTPayload): Promise<string> {
+    const sid = createAuthSessionId();
+    const token = JWTService.sign({ ...payload, sid });
+    const verified = JWTService.verify(token);
+    if (typeof verified.exp !== "number") {
+      throw new Error("Access token is missing its expiration time");
+    }
+    await authRepository.createSession(
+      sid,
+      payload,
+      new Date(verified.exp * 1000),
+    );
+    return token;
+  }
+
   // ── Technician clock-in (public endpoint, accepts credentials) ──────────────
   //
   // This endpoint is for the clock-in terminal / kiosk flow — it validates
@@ -135,10 +151,8 @@ class AuthService {
     const openLog = await authRepository.findOpenClockLog(tech.id);
     const clockedIn = !!openLog;
 
-    const tokenVersion = await authRepository.incrementTechnicianTokenVersion(
-      tech.id,
-    );
-    const token = JWTService.sign({
+    const tokenVersion = tech.tokenVersion;
+    const token = await this.issueSessionToken({
       id: tech.id,
       role: tech.role,
       name: tech.fullName,
@@ -252,10 +266,8 @@ class AuthService {
     user: IAuthUserWithPassword,
     ip?: string,
   ): Promise<LoginResult> {
-    const tokenVersion = await authRepository.incrementUserTokenVersion(
-      user.id,
-    );
-    const token = JWTService.sign({
+    const tokenVersion = user.tokenVersion;
+    const token = await this.issueSessionToken({
       id: user.id,
       role: user.role,
       superAdminLevel: user.superAdminLevel ?? null,
@@ -379,10 +391,8 @@ class AuthService {
     const openLog = await authRepository.findOpenClockLog(tech.id);
     const clockedIn = !!openLog;
 
-    const tokenVersion = await authRepository.incrementTechnicianTokenVersion(
-      tech.id,
-    );
-    const token = JWTService.sign({
+    const tokenVersion = tech.tokenVersion;
+    const token = await this.issueSessionToken({
       id: tech.id,
       role: tech.role,
       name: tech.fullName,
@@ -608,14 +618,17 @@ class AuthService {
     return { message: SAFE_MSG };
   }
 
-  /** Invalidate the current session by rotating tokenVersion. */
+  /** Revoke only the session attached to the authenticated bearer token. */
   async logout(actor: JWTPayload): Promise<{ message: string }> {
-    if (actor.role === "SUPER_ADMIN") {
-      await authRepository.incrementUserTokenVersion(actor.id);
-    } else if (actor.role === "TECHNICIAN") {
-      await authRepository.incrementTechnicianTokenVersion(actor.id);
-    }
-    return { message: "Logged out successfully" };
+    if (!actor.sid) throw new AppError("Session could not be identified", 409);
+    await authRepository.revokeSession(actor.sid, actor);
+    return { message: "This device has been logged out" };
+  }
+
+  /** Revoke all sessions and rotate tokenVersion to invalidate legacy tokens. */
+  async logoutAll(actor: JWTPayload): Promise<{ message: string }> {
+    await authRepository.revokeAllSessions(actor);
+    return { message: "All devices have been logged out" };
   }
 
   async resetPassword(dto: ResetPasswordDtoType): Promise<ResetPasswordResult> {

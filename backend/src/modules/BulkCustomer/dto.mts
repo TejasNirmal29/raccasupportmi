@@ -14,6 +14,63 @@ const phoneField = z
   .regex(/^[6-9]\d{9}$/, "Must be a valid 10-digit Indian mobile number");
 
 const emailField = z.string().email("Invalid email").toLowerCase().trim();
+const optionalNameField = z.preprocess(
+  (value) =>
+    value == null || String(value).trim() === ""
+      ? undefined
+      : String(value).trim(),
+  z.string().min(2).max(100).optional(),
+);
+const optionalPhoneField = z.preprocess(
+  (value) =>
+    value == null || String(value).trim() === ""
+      ? undefined
+      : String(value).trim(),
+  phoneField.optional(),
+);
+const optionalEmailField = z.preprocess(
+  (value) =>
+    value == null || String(value).trim() === ""
+      ? undefined
+      : String(value).trim().toLowerCase(),
+  z.string().email("Invalid email").optional(),
+);
+
+function refineSecondaryPoc(
+  row: {
+    pocPhone: string;
+    pocEmail: string;
+    secondaryPocName?: string;
+    secondaryPocPhone?: string;
+    secondaryPocEmail?: string;
+  },
+  ctx: z.RefinementCtx,
+) {
+  if (row.secondaryPocPhone && row.secondaryPocPhone === row.pocPhone) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["secondaryPocPhone"],
+      message: "Secondary contact number must differ from primary",
+    });
+  }
+  if (
+    row.secondaryPocEmail &&
+    row.secondaryPocEmail.toLowerCase() === row.pocEmail.toLowerCase()
+  ) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["secondaryPocEmail"],
+      message: "Secondary contact email must differ from primary",
+    });
+  }
+  if ((row.secondaryPocPhone || row.secondaryPocEmail) && !row.secondaryPocName) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["secondaryPocName"],
+      message: "Enter a secondary contact name when adding a number or email",
+    });
+  }
+}
 
 const gstNumberField = z
   .string()
@@ -39,6 +96,9 @@ export const BulkCustomerRowSchema = z.object({
   pocName: nameField("POC name"),
   pocPhone: phoneField,
   pocEmail: emailField,
+  secondaryPocName: optionalNameField,
+  secondaryPocPhone: optionalPhoneField,
+  secondaryPocEmail: optionalEmailField,
   city: nameField("City"),
   address: z.string().min(2).max(300).trim().optional(),
   gmapLink: gmapLinkField.optional(),
@@ -48,7 +108,7 @@ export const BulkCustomerRowSchema = z.object({
   productCategoryIds: z
     .array(z.string().cuid("Invalid product category ID"))
     .optional(),
-});
+}).superRefine(refineSecondaryPoc);
 
 export type BulkCustomerRowType = z.infer<typeof BulkCustomerRowSchema>;
 
@@ -58,12 +118,15 @@ export const BulkCustomerSheetRowSchema = z.object({
   pocName: nameField("POC name"),
   pocPhone: phoneField,
   pocEmail: emailField,
+  secondaryPocName: optionalNameField,
+  secondaryPocPhone: optionalPhoneField,
+  secondaryPocEmail: optionalEmailField,
   city: nameField("City"),
   category: nameField("Category"),
   customerType: nameField("Customer type"),
   address: z.string().min(2).max(300).trim().optional(),
   gstNumber: gstNumberField.optional(),
-});
+}).superRefine(refineSecondaryPoc);
 
 export type BulkCustomerSheetRowType = z.infer<typeof BulkCustomerSheetRowSchema>;
 
@@ -86,6 +149,17 @@ export const CUSTOMER_SHEET_ALIASES: Record<string, string> = {
   contactperson: "pocName",
   contactpersonname: "pocName",
   pointofcontact: "pocName",
+  secondarypocname: "secondaryPocName",
+  secondarycontactname: "secondaryPocName",
+  secondarycontactperson: "secondaryPocName",
+  secondarycontactpersonname: "secondaryPocName",
+  secondarypocphone: "secondaryPocPhone",
+  secondaryphone: "secondaryPocPhone",
+  secondarycontactphone: "secondaryPocPhone",
+  secondarymobilenumber: "secondaryPocPhone",
+  secondarypocemail: "secondaryPocEmail",
+  secondaryemail: "secondaryPocEmail",
+  secondarycontactemail: "secondaryPocEmail",
   pocphone: "pocPhone",
   phone: "pocPhone",
   mobile: "pocPhone",

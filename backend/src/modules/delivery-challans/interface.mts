@@ -75,6 +75,7 @@ export interface IDeliveryChallan {
     companyName: string;
     pocName: string;
     pocPhone: string | null;
+    secondaryPocName?: string | null;
     secondaryPocPhone?: string | null;
     pocEmail?: string | null;
     city: string;

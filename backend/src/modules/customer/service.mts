@@ -159,6 +159,7 @@ class CustomerService {
           companyName: dto.companyName,
           pocName: dto.pocName,
           pocPhone: dto.pocPhone ?? null,
+          secondaryPocName: dto.secondaryPocName ?? null,
           secondaryPocPhone: dto.secondaryPocPhone ?? null,
           pocEmail: dto.pocEmail,
           secondaryPocEmail: dto.secondaryPocEmail ?? null,
@@ -209,6 +210,58 @@ class CustomerService {
   ): Promise<ICustomer> {
     const existing = await this.ensureExists(id);
 
+    const nextSecondaryName =
+      dto.secondaryPocName !== undefined
+        ? dto.secondaryPocName
+        : existing.secondaryPocName;
+    const nextSecondaryPhone =
+      dto.secondaryPocPhone !== undefined
+        ? dto.secondaryPocPhone
+        : existing.secondaryPocPhone;
+    const nextSecondaryEmail =
+      dto.secondaryPocEmail !== undefined
+        ? dto.secondaryPocEmail
+        : existing.secondaryPocEmail;
+    const nextPrimaryPhone =
+      dto.pocPhone !== undefined ? dto.pocPhone : existing.pocPhone;
+    const nextPrimaryEmail =
+      dto.pocEmail !== undefined ? dto.pocEmail : existing.pocEmail;
+    if (
+      (dto.pocPhone !== undefined || dto.secondaryPocPhone !== undefined) &&
+      nextPrimaryPhone &&
+      nextSecondaryPhone &&
+      nextPrimaryPhone === nextSecondaryPhone
+    ) {
+      throw new AppError("Secondary contact number must differ from primary", 400);
+    }
+    if (
+      (dto.pocEmail !== undefined || dto.secondaryPocEmail !== undefined) &&
+      nextPrimaryEmail &&
+      nextSecondaryEmail &&
+      nextPrimaryEmail.toLowerCase() === nextSecondaryEmail.toLowerCase()
+    ) {
+      throw new AppError("Secondary contact email must differ from primary", 400);
+    }
+    const normalizeContact = (value?: string | null) =>
+      value?.trim().toLowerCase() || null;
+    const secondaryContactChanged =
+      normalizeContact(nextSecondaryName) !==
+        normalizeContact(existing.secondaryPocName) ||
+      normalizeContact(nextSecondaryPhone) !==
+        normalizeContact(existing.secondaryPocPhone) ||
+      normalizeContact(nextSecondaryEmail) !==
+        normalizeContact(existing.secondaryPocEmail);
+    if (
+      secondaryContactChanged &&
+      (nextSecondaryPhone || nextSecondaryEmail) &&
+      !nextSecondaryName
+    ) {
+      throw new AppError(
+        "Enter the secondary contact name when adding a number or email",
+        400,
+      );
+    }
+
     if (dto.categoryId) await this.ensureCategoryExists(dto.categoryId);
 
     // ← DELETE the gst uniqueness check block entirely (lines ~98–107)
@@ -248,7 +301,8 @@ class CustomerService {
     const updated = await customerRepository.update(id, {
       companyName: dto.companyName,
       pocName: dto.pocName,
-      pocPhone: dto.pocPhone ?? null,
+      pocPhone: dto.pocPhone,
+      secondaryPocName: dto.secondaryPocName,
       secondaryPocPhone: dto.secondaryPocPhone,
       pocEmail: dto.pocEmail,
       secondaryPocEmail: dto.secondaryPocEmail,
@@ -266,6 +320,21 @@ class CustomerService {
 
     if (gstFileWillChange) deleteGstFile(existing.gstImageUrl!);
 
+    const contactFields = new Set([
+      "pocName",
+      "pocPhone",
+      "pocEmail",
+      "secondaryPocName",
+      "secondaryPocPhone",
+      "secondaryPocEmail",
+    ]);
+    const contactFieldsChanged = Object.keys(dto).filter((field) =>
+      contactFields.has(field),
+    );
+    const nonContactChanges = Object.fromEntries(
+      Object.entries(dto).filter(([field]) => !contactFields.has(field)),
+    );
+
     void AuditService.log({
       action: AuditAction.CUSTOMER_UPDATED,
       entityType: "Customer",
@@ -273,7 +342,10 @@ class CustomerService {
       actorName: actor.name,
       actorType: ActorType.USER,
       performedByUserId: actor.id,
-      detail: { changes: dto },
+      detail: {
+        changes: nonContactChanges,
+        ...(contactFieldsChanged.length > 0 && { contactFieldsChanged }),
+      },
       ipAddress: ip,
     }).catch((err) => console.error("[audit] CUSTOMER_UPDATED failed:", err));
 

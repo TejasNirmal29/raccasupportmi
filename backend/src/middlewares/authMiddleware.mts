@@ -12,6 +12,11 @@ import {
   type ModuleAction,
 } from "@/lib/module-permissions.mts";
 import { isMfaRequiredGlobally } from "@/modules/auth/mfa.service.mts";
+import {
+  type AuthSessionSnapshot,
+  isAuthSessionActive,
+  legacyAuthSessionId,
+} from "@/modules/auth/session.mts";
 
 // ─── Augment Express Request ──────────────────────────────────────────────────
 declare global {
@@ -31,6 +36,7 @@ function isMfaEnrollmentAllowedPath(req: Request): boolean {
   return (
     /\/auth\/mfa\/(status|setup\/start|setup\/confirm)\/?$/.test(url) ||
     /\/auth\/logout\/?$/.test(url) ||
+    /\/auth\/logout-all\/?$/.test(url) ||
     /\/auth\/technician\/clock-out\/?$/.test(url)
   );
 }
@@ -87,7 +93,10 @@ const authMiddleware = async (
   if (
     !decoded.id ||
     !decoded.role ||
-    typeof decoded.tokenVersion !== "number"
+    typeof decoded.tokenVersion !== "number" ||
+    typeof decoded.exp !== "number" ||
+    (decoded.sid !== undefined &&
+      (typeof decoded.sid !== "string" || decoded.sid.length < 16))
   ) {
     res
       .status(401)
@@ -162,6 +171,71 @@ const authMiddleware = async (
     return;
   }
 
+  // Every authenticated token maps to one database session. Older access
+  // tokens did not carry a session ID, so register them under a stable hash of
+  // the signed bearer token after the account/version checks above.
+  const sessionId = decoded.sid ?? legacyAuthSessionId(token);
+  let session: AuthSessionSnapshot | null = null;
+  try {
+    session = await prisma.authSession.findUnique({
+      where: { id: sessionId },
+      select: {
+        userId: true,
+        technicianId: true,
+        expiresAt: true,
+        revokedAt: true,
+      },
+    });
+
+    if (!session && !decoded.sid) {
+      try {
+        session = await prisma.authSession.create({
+          data: {
+            id: sessionId,
+            expiresAt: new Date(decoded.exp * 1000),
+            ...(decoded.role === "SUPER_ADMIN"
+              ? { user: { connect: { id: decoded.id } } }
+              : { technician: { connect: { id: decoded.id } } }),
+          },
+          select: {
+            userId: true,
+            technicianId: true,
+            expiresAt: true,
+            revokedAt: true,
+          },
+        });
+      } catch (err) {
+        // Another simultaneous request may have registered the same legacy
+        // token first. Accept only that unique-key race; propagate other DB errors.
+        const code =
+          err && typeof err === "object" && "code" in err
+            ? (err as { code?: string }).code
+            : undefined;
+        if (code !== "P2002") throw err;
+        session = await prisma.authSession.findUnique({
+          where: { id: sessionId },
+          select: {
+            userId: true,
+            technicianId: true,
+            expiresAt: true,
+            revokedAt: true,
+          },
+        });
+      }
+    }
+  } catch (err) {
+    next(err);
+    return;
+  }
+
+  if (!session || !isAuthSessionActive(session, decoded)) {
+    res.status(401).json({
+      success: false,
+      message: "Unauthorized: Session expired or revoked. Please log in again",
+    });
+    return;
+  }
+
   // ── 5b. MFA required: unenrolled sessions may only enroll / logout / clock-out
   if (isMfaRequiredGlobally() && !mfaEnrolled && !isMfaEnrollmentAllowedPath(req)) {
     res.status(403).json({
@@ -175,6 +249,7 @@ const authMiddleware = async (
   // ── 6. Attach payload; always prefer DB privilege flags over JWT claims ───
   const user: JWTPayload = {
     ...decoded,
+    sid: sessionId,
     isSystemAdmin:
       decoded.role === "SUPER_ADMIN"
         ? Boolean(dbIsSystemAdmin)

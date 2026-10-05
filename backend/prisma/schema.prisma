@@ -561,6 +561,7 @@ model User {
   hrFormReviews         HrFormSubmission[] @relation("HrFormReviewedBy")
   hrFormAttachments     HrFormAttachment[] @relation("HrFormAttachmentUploadedBy")
   clockLogs             ClockLog[]
+  authSessions          AuthSession[]
   assignedLeads         Lead[] @relation("LeadAssigneeUser")
   createdLeads          Lead[] @relation("LeadCreatedByUser")
 
@@ -618,6 +619,7 @@ model Technician {
   createdTickets    Ticket[]           @relation("TicketCreatedByTech") // tickets this tech raised
   createdWarranties Warranty[]         @relation("WarrantyCreatedByTech")
   clockLogs         ClockLog[]
+  authSessions      AuthSession[]
   auditLogs         AuditLog[]         @relation("AuditPerformedByTech")
   notifications     TechNotification[] @relation("TechNotificationRecipient")
 
@@ -880,6 +882,24 @@ model CustomerCategory {
   @@map("customer_categories")
 }
 
+// Individual sign-in sessions allow one device to be revoked without ending
+// every session. tokenVersion remains the account-wide emergency revocation.
+model AuthSession {
+  id           String      @id
+  userId       String?
+  technicianId String?
+  createdAt    DateTime    @default(now())
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  user         User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  technician   Technician? @relation(fields: [technicianId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([technicianId, expiresAt])
+  @@index([expiresAt])
+  @@map("auth_sessions")
+}
+
 // ─── Customer ─────────────────────────────────────────────────────────────────
 // Represents a client/company that raises support tickets
 // isActive = soft deactivation — blocks portal access but DOES NOT delete the record
@@ -894,6 +914,7 @@ model Customer {
   companyName String
   pocName            String // Point of Contact name
   pocPhone           String?
+  secondaryPocName   String?
   secondaryPocPhone  String?
   pocEmail           String
   secondaryPocEmail  String?

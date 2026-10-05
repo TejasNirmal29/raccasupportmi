@@ -47,6 +47,7 @@ import type {
   UpdateQuotationDtoType,
   QuotationListQueryDtoType,
   QuotationStatsQueryDtoType,
+  ProductSourcingNotesQueryDtoType,
   BulkStatusDtoType,
   BulkDeleteDtoType,
   CloseQuotationDtoType,
@@ -56,6 +57,7 @@ import type {
   SendEmailDtoType,
   QuotationExcelExportQueryDtoType,
 } from "./dto.mts";
+import type { ProductSourcingNoteReference } from "./sourcing-notes.mts";
 import { resolveCompletionFollowUpFields } from "./follow-up-schedule.mts";
 import { parseQuotationDate } from "./quotation-date.mts";
 import { startOfUtcDay, shouldAutoReviveExpired, pickExpiredReviveStatus } from "./quotation-validity.mts";
@@ -150,6 +152,7 @@ function resolveAddresses(
     companyName: string;
     pocName: string;
     pocPhone: string | null;
+    secondaryPocName?: string | null;
     secondaryPocPhone?: string | null;
     address: string | null;
     city: string;
@@ -242,6 +245,7 @@ class QuotationService {
         companyName: true,
         pocName: true,
         pocPhone: true,
+        secondaryPocName: true,
         secondaryPocPhone: true,
         address: true,
         city: true,
@@ -317,6 +321,27 @@ class QuotationService {
   async getById(id: string, actor: JWTPayload): Promise<IQuotation> {
     const q = await this.ensureQuotationAccess(id, actor);
     return maybeStripInternalLineFields(q, actor);
+  }
+
+  async getProductSourcingNotes(
+    productId: string,
+    query: ProductSourcingNotesQueryDtoType,
+    actor: JWTPayload,
+  ): Promise<ProductSourcingNoteReference[]> {
+    const branchFilter = await resolveBranchFilter(actor, query.branchId);
+    const scopedBranchId =
+      "branchId" in branchFilter ? branchFilter.branchId : undefined;
+
+    return quotationRepository.findProductSourcingNotes({
+      productId,
+      ...(scopedBranchId ? { branchId: scopedBranchId } : {}),
+      ...(actor.role === "TECHNICIAN"
+        ? { createdByTechId: actor.id }
+        : {}),
+      ...(query.excludeQuotationId
+        ? { excludeQuotationId: query.excludeQuotationId }
+        : {}),
+    });
   }
 
   async getStats(query: QuotationStatsQueryDtoType, actor: JWTPayload) {

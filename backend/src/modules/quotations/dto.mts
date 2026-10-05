@@ -192,6 +192,17 @@ export const QuotationStatsQueryDto = z.object({
   branchId: z.string().trim().optional(),
 });
 
+export const ProductSourcingNotesParamsDto = z.object({
+  productId: z.string().cuid("Invalid product ID"),
+});
+
+export const ProductSourcingNotesQueryDto = z.object({
+  // The migration-seeded Main branch uses the stable non-CUID ID
+  // `branch_main_default`; branch access/existence is validated by the service.
+  branchId: z.string().trim().min(1, "Invalid branch ID").optional(),
+  excludeQuotationId: z.string().cuid("Invalid quotation ID").optional(),
+});
+
 export const IdParamDto = z.object({ id: z.string().cuid("Invalid ID") });
 
 export const AttachmentIdParamDto = z.object({
@@ -259,6 +270,12 @@ export type UpdateQuotationDtoType = z.infer<typeof UpdateQuotationDto>;
 export type QuotationListQueryDtoType = z.infer<typeof QuotationListQueryDto>;
 export type QuotationStatsQueryDtoType = z.infer<typeof QuotationStatsQueryDto>;
 export type IdParamDtoType = z.infer<typeof IdParamDto>;
+export type ProductSourcingNotesParamsDtoType = z.infer<
+  typeof ProductSourcingNotesParamsDto
+>;
+export type ProductSourcingNotesQueryDtoType = z.infer<
+  typeof ProductSourcingNotesQueryDto
+>;
 
 export const QuotationExcelExportQueryDto = z.object({
   columns: z.string().trim().optional().default(""),

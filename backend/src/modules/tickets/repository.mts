@@ -21,6 +21,7 @@ export const ticketInclude = {
       companyName: true,
       pocName: true,
       pocPhone: true,
+      secondaryPocName: true,
       secondaryPocPhone: true,
       pocEmail: true,
       gmapLink: true,

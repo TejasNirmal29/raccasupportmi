@@ -17,6 +17,7 @@ const customerSelect = {
   companyName: true,
   pocName: true,
   pocPhone: true,
+  secondaryPocName: true,
   secondaryPocPhone: true,
   pocEmail: true,
   city: true,

@@ -70,6 +70,23 @@ const optionalMobileRules = [
   }),
 ];
 
+const secondaryContactNameRule = ({ getFieldValue }) => ({
+  validator(_, value) {
+    const name = String(value ?? "").trim();
+    const hasSecondaryDetails = Boolean(
+      getFieldValue("secondaryPocPhone") ||
+        getFieldValue("secondaryPocEmail"),
+    );
+    if (hasSecondaryDetails && !name) {
+      return Promise.reject(new Error("Enter the secondary contact name"));
+    }
+    if (name && name.length < 2) {
+      return Promise.reject(new Error("Name must be at least 2 characters"));
+    }
+    return Promise.resolve();
+  },
+});
+
 export default function EditCustomer() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -114,9 +131,11 @@ export default function EditCustomer() {
     form.setFieldsValue({
       companyName: customerData.companyName,
       pocName: customerData.pocName,
-      secondaryPocPhone:
-        customerData.secondaryPocPhone || customerData.pocPhone || undefined,
+      pocPhone: customerData.pocPhone || undefined,
       pocEmail: customerData.pocEmail,
+      secondaryPocName: customerData.secondaryPocName || undefined,
+      secondaryPocPhone: customerData.secondaryPocPhone || undefined,
+      secondaryPocEmail: customerData.secondaryPocEmail || undefined,
       city: customerData.city,
       address: customerData.address,
       gmapLink: customerData.gmapLink,
@@ -179,7 +198,10 @@ export default function EditCustomer() {
     const textFields = [
       "companyName",
       "pocName",
+      "pocPhone",
+      "secondaryPocName",
       "secondaryPocPhone",
+      "secondaryPocEmail",
       "pocEmail",
       "city",
       "address",
@@ -188,17 +210,17 @@ export default function EditCustomer() {
       "customerTypeId",
       "gmapLink",
     ];
+    const clearableContactFields = new Set([
+      "pocPhone",
+      "secondaryPocName",
+      "secondaryPocPhone",
+      "secondaryPocEmail",
+    ]);
     textFields.forEach((field) => {
       if (values[field] !== undefined && values[field] !== null) {
         const value = String(values[field]).trim();
-        if (value) {
+        if (value || clearableContactFields.has(field)) {
           formData.append(field, value);
-          if (field === "secondaryPocPhone") {
-            formData.append("pocPhone", "");
-          }
-        } else if (field === "secondaryPocPhone") {
-          formData.append(field, "");
-          formData.append("pocPhone", "");
         }
       }
     });
@@ -310,11 +332,7 @@ export default function EditCustomer() {
 
                 {/* Contact Person */}
                 <Card
-                  title={
-                    <Space>
-                      <UserOutlined /> Contact Person
-                    </Space>
-                  }
+                  title={<Space><UserOutlined /> Primary Contact</Space>}
                   bordered={false}
                   style={{ borderRadius: 12 }}
                 >
@@ -328,23 +346,61 @@ export default function EditCustomer() {
                         <Input />
                       </Form.Item>
                     </Col>
-                    <Col span={12}>
+                    <Col xs={24} sm={12}>
                       <Form.Item
-                        name="secondaryPocPhone"
-                        label="Contact number (optional)"
+                        name="pocPhone"
+                        label="Phone number (optional)"
                         rules={optionalMobileRules}
                         getValueFromEvent={(e) => normalizeMobile(e?.target?.value)}
                       >
                         <Input addonBefore="+91" placeholder="Optional" />
                       </Form.Item>
                     </Col>
-                    <Col span={12}>
+                    <Col xs={24} sm={12}>
                       <Form.Item
                         name="pocEmail"
                         label="Email address"
                         rules={[{ required: true, type: "email" }]}
                       >
                         <Input />
+                      </Form.Item>
+                    </Col>
+                  </Row>
+                </Card>
+
+                <Card
+                  title={<Space><UserOutlined /> Secondary Contact (optional)</Space>}
+                  bordered={false}
+                  style={{ borderRadius: 12 }}
+                >
+                  <Row gutter={16}>
+                    <Col xs={24} sm={12}>
+                      <Form.Item
+                        name="secondaryPocName"
+                        label="Contact person name"
+                        dependencies={["secondaryPocPhone", "secondaryPocEmail"]}
+                        rules={[secondaryContactNameRule]}
+                      >
+                        <Input placeholder="e.g. Priya Shah" />
+                      </Form.Item>
+                    </Col>
+                    <Col xs={24} sm={12}>
+                      <Form.Item
+                        name="secondaryPocPhone"
+                        label="Phone number"
+                        rules={optionalMobileRules}
+                        getValueFromEvent={(e) => normalizeMobile(e?.target?.value)}
+                      >
+                        <Input addonBefore="+91" placeholder="Optional" />
+                      </Form.Item>
+                    </Col>
+                    <Col xs={24} sm={12}>
+                      <Form.Item
+                        name="secondaryPocEmail"
+                        label="Email address"
+                        rules={[{ type: "email" }]}
+                      >
+                        <Input placeholder="Optional" />
                       </Form.Item>
                     </Col>
                   </Row>
