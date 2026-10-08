@@ -359,6 +359,7 @@ enum DeliveryChallanRemark {
   DEMO
   RETURN
   REPLACEMENT
+  STOCK_TRANSFER
   OTHERS
 }
 

@@ -389,6 +389,7 @@ export const DeliveryChallanRemark = {
   DEMO: 'DEMO',
   RETURN: 'RETURN',
   REPLACEMENT: 'REPLACEMENT',
+  STOCK_TRANSFER: 'STOCK_TRANSFER',
   OTHERS: 'OTHERS'
 } as const
 

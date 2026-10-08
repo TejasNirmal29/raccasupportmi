@@ -58,6 +58,7 @@ const REMARK_LABEL: Record<string, string> = {
   DEMO: "Demo",
   RETURN: "Return",
   REPLACEMENT: "Replacement",
+  STOCK_TRANSFER: "Stock Transfer",
   OTHERS: "Others",
 };
 

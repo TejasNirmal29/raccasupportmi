@@ -47,6 +47,7 @@ export const DC_REMARK_OPTIONS = [
   { value: "DEMO", label: "Demo" },
   { value: "RETURN", label: "Return" },
   { value: "REPLACEMENT", label: "Replacement" },
+  { value: "STOCK_TRANSFER", label: "Stock Transfer" },
   { value: "OTHERS", label: "Others" },
 ];
 

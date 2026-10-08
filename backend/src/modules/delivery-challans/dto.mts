@@ -17,6 +17,7 @@ const REMARKS = [
   "DEMO",
   "RETURN",
   "REPLACEMENT",
+  "STOCK_TRANSFER",
   "OTHERS",
 ] as const;
 
