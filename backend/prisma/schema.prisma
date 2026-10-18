@@ -290,6 +290,7 @@ enum AppModule {
   QUOTATIONS
   PURCHASE_ENQUIRY
   PURCHASE_ORDERS
+  IRAVYA_PROCUREMENT
   CUSTOMER_POS
   DELIVERY_CHALLANS
   INVENTORY
@@ -2481,4 +2482,32 @@ model Lead {
   @@index([createdByUserId])
   @@index([createdByTechId])
   @@map("leads")
+}
+
+model IravyaProcurementRequest {
+  id                String   @id @default(cuid())
+  bidmiRequestId    String   @unique @map("bidmi_request_id")
+  requestCode       String   @map("request_code")
+  customerName      String   @map("customer_name")
+  title             String
+  industry          String
+  status            String   @default("SENT_TO_RIPL")
+  selectedTier      String?  @map("selected_tier")
+  payload           Json
+  offers            Json?
+  lastCallbackError String?  @map("last_callback_error")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@index([status, updatedAt])
+  @@index([requestCode])
+  @@map("iravya_procurement_requests")
+}
+
+model IravyaProcurementWebhookEvent {
+  idempotencyKey String   @id @map("idempotency_key")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("iravya_procurement_webhook_events")
 }

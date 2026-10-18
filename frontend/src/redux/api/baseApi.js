@@ -55,6 +55,7 @@ export const baseApi = createApi({
     "Vendors",
     "PurchaseOrders",
     "PurchaseEnquiries",
+    "IravyaProcurement",
     "CustomerPos",
     "DeliveryChallans",
     "DeliveryChallanSettings",

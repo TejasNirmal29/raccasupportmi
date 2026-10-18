@@ -440,7 +440,9 @@ export const ModelName = {
   DeliveryChallanSettings: 'DeliveryChallanSettings',
   LeaveRequest: 'LeaveRequest',
   LeadCampaign: 'LeadCampaign',
-  Lead: 'Lead'
+  Lead: 'Lead',
+  IravyaProcurementRequest: 'IravyaProcurementRequest',
+  IravyaProcurementWebhookEvent: 'IravyaProcurementWebhookEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -456,7 +458,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "idCounter" | "user" | "technician" | "hrFormLink" | "hrFormSubmission" | "hrFormAttachment" | "branch" | "userBranch" | "technicianBranch" | "clockLog" | "attendanceSettings" | "customerType" | "customerCategory" | "authSession" | "customer" | "productCategory" | "warranty" | "ticket" | "ticketAssignment" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification" | "techNotification" | "expenseReport" | "expenseAssignmentEvent" | "expenseStatusHistory" | "expenseComment" | "expenseAttachment" | "quotation" | "quotationLineItem" | "quotationSettings" | "quotationStatusHistory" | "quotationComment" | "quotationAttachment" | "quotationApproval" | "product" | "inventoryBranchStock" | "inventoryMovement" | "inventoryItemSerial" | "vendor" | "purchaseOrder" | "purchaseOrderLineItem" | "department" | "orgRole" | "orgRolePermission" | "actorPermissionOverride" | "purchaseEnquiry" | "purchaseEnquiryLineItem" | "customerPurchaseOrder" | "deliveryChallan" | "deliveryChallanLineItem" | "deliveryChallanLineSerial" | "deliveryChallanSettings" | "leaveRequest" | "leadCampaign" | "lead"
+    modelProps: "idCounter" | "user" | "technician" | "hrFormLink" | "hrFormSubmission" | "hrFormAttachment" | "branch" | "userBranch" | "technicianBranch" | "clockLog" | "attendanceSettings" | "customerType" | "customerCategory" | "authSession" | "customer" | "productCategory" | "warranty" | "ticket" | "ticketAssignment" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification" | "techNotification" | "expenseReport" | "expenseAssignmentEvent" | "expenseStatusHistory" | "expenseComment" | "expenseAttachment" | "quotation" | "quotationLineItem" | "quotationSettings" | "quotationStatusHistory" | "quotationComment" | "quotationAttachment" | "quotationApproval" | "product" | "inventoryBranchStock" | "inventoryMovement" | "inventoryItemSerial" | "vendor" | "purchaseOrder" | "purchaseOrderLineItem" | "department" | "orgRole" | "orgRolePermission" | "actorPermissionOverride" | "purchaseEnquiry" | "purchaseEnquiryLineItem" | "customerPurchaseOrder" | "deliveryChallan" | "deliveryChallanLineItem" | "deliveryChallanLineSerial" | "deliveryChallanSettings" | "leaveRequest" | "leadCampaign" | "lead" | "iravyaProcurementRequest" | "iravyaProcurementWebhookEvent"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4678,6 +4680,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    IravyaProcurementRequest: {
+      payload: Prisma.$IravyaProcurementRequestPayload<ExtArgs>
+      fields: Prisma.IravyaProcurementRequestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.IravyaProcurementRequestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IravyaProcurementRequestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.IravyaProcurementRequestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IravyaProcurementRequestPayload>
+        }
+        findFirst: {
+          args: Prisma.IravyaProcurementRequestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IravyaProcurementRequestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.IravyaProcurementRequestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IravyaProcurementRequestPayload>
+        }
+        findMany: {
+          args: Prisma.IravyaProcurementRequestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IravyaProcurementRequestPayload>[]
+        }
+        create: {
+          args: Prisma.IravyaProcurementRequestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IravyaProcurementRequestPayload>
+        }
+        createMany: {
+          args: Prisma.IravyaProcurementRequestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.IravyaProcurementRequestCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IravyaProcurementRequestPayload>[]
+        }
+        delete: {
+          args: Prisma.IravyaProcurementRequestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IravyaProcurementRequestPayload>
+        }
+        update: {
+          args: Prisma.IravyaProcurementRequestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IravyaProcurementRequestPayload>
+        }
+        deleteMany: {
+          args: Prisma.IravyaProcurementRequestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.IravyaProcurementRequestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.IravyaProcurementRequestUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IravyaProcurementRequestPayload>[]
+        }
+        upsert: {
+          args: Prisma.IravyaProcurementRequestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IravyaProcurementRequestPayload>
+        }
+        aggregate: {
+          args: Prisma.IravyaProcurementRequestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateIravyaProcurementRequest>
+        }
+        groupBy: {
+          args: Prisma.IravyaProcurementRequestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.IravyaProcurementRequestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.IravyaProcurementRequestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.IravyaProcurementRequestCountAggregateOutputType> | number
+        }
+      }
+    }
+    IravyaProcurementWebhookEvent: {
+      payload: Prisma.$IravyaProcurementWebhookEventPayload<ExtArgs>
+      fields: Prisma.IravyaProcurementWebhookEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.IravyaProcurementWebhookEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IravyaProcurementWebhookEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.IravyaProcurementWebhookEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IravyaProcurementWebhookEventPayload>
+        }
+        findFirst: {
+          args: Prisma.IravyaProcurementWebhookEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IravyaProcurementWebhookEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.IravyaProcurementWebhookEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IravyaProcurementWebhookEventPayload>
+        }
+        findMany: {
+          args: Prisma.IravyaProcurementWebhookEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IravyaProcurementWebhookEventPayload>[]
+        }
+        create: {
+          args: Prisma.IravyaProcurementWebhookEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IravyaProcurementWebhookEventPayload>
+        }
+        createMany: {
+          args: Prisma.IravyaProcurementWebhookEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.IravyaProcurementWebhookEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IravyaProcurementWebhookEventPayload>[]
+        }
+        delete: {
+          args: Prisma.IravyaProcurementWebhookEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IravyaProcurementWebhookEventPayload>
+        }
+        update: {
+          args: Prisma.IravyaProcurementWebhookEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IravyaProcurementWebhookEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.IravyaProcurementWebhookEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.IravyaProcurementWebhookEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.IravyaProcurementWebhookEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IravyaProcurementWebhookEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.IravyaProcurementWebhookEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IravyaProcurementWebhookEventPayload>
+        }
+        aggregate: {
+          args: Prisma.IravyaProcurementWebhookEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateIravyaProcurementWebhookEvent>
+        }
+        groupBy: {
+          args: Prisma.IravyaProcurementWebhookEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.IravyaProcurementWebhookEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.IravyaProcurementWebhookEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.IravyaProcurementWebhookEventCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -5914,6 +6064,33 @@ export const LeadScalarFieldEnum = {
 export type LeadScalarFieldEnum = (typeof LeadScalarFieldEnum)[keyof typeof LeadScalarFieldEnum]
 
 
+export const IravyaProcurementRequestScalarFieldEnum = {
+  id: 'id',
+  bidmiRequestId: 'bidmiRequestId',
+  requestCode: 'requestCode',
+  customerName: 'customerName',
+  title: 'title',
+  industry: 'industry',
+  status: 'status',
+  selectedTier: 'selectedTier',
+  payload: 'payload',
+  offers: 'offers',
+  lastCallbackError: 'lastCallbackError',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type IravyaProcurementRequestScalarFieldEnum = (typeof IravyaProcurementRequestScalarFieldEnum)[keyof typeof IravyaProcurementRequestScalarFieldEnum]
+
+
+export const IravyaProcurementWebhookEventScalarFieldEnum = {
+  idempotencyKey: 'idempotencyKey',
+  createdAt: 'createdAt'
+} as const
+
+export type IravyaProcurementWebhookEventScalarFieldEnum = (typeof IravyaProcurementWebhookEventScalarFieldEnum)[keyof typeof IravyaProcurementWebhookEventScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -5928,6 +6105,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -6777,6 +6961,8 @@ export type GlobalOmitConfig = {
   leaveRequest?: Prisma.LeaveRequestOmit
   leadCampaign?: Prisma.LeadCampaignOmit
   lead?: Prisma.LeadOmit
+  iravyaProcurementRequest?: Prisma.IravyaProcurementRequestOmit
+  iravyaProcurementWebhookEvent?: Prisma.IravyaProcurementWebhookEventOmit
 }
 
 /* Types for Logging */

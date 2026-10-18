@@ -1,7 +1,7 @@
 // src/lib/module-permissions.mts
 //
 // Unified RBAC: OrgRole (group) + ActorPermissionOverride (per person).
-// Technicians are self-scoped and only receive TECH_ALLOWED_MODULES.
+// Technicians only receive TECH_ALLOWED_MODULES. Iravya Procurement is an explicit opt-in to the shared RIPL queue.
 
 import { AppModule, OrgRoleAudience } from "@prisma/client.ts";
 import { prisma } from "@/lib/prisma.mts";
@@ -18,6 +18,7 @@ export const TECH_ALLOWED_MODULES: ReadonlySet<AppModule> = new Set([
   AppModule.QUOTATIONS,
   AppModule.PURCHASE_ENQUIRY,
   AppModule.PURCHASE_ORDERS,
+  AppModule.IRAVYA_PROCUREMENT,
   AppModule.CUSTOMER_POS,
   AppModule.EXPENSES,
   AppModule.REMINDERS,
@@ -34,6 +35,7 @@ export const TECH_ALLOWED_MODULES: ReadonlySet<AppModule> = new Set([
 /** Field modules granted only when the org role explicitly includes them. */
 export const TECH_OPT_IN_MODULES: ReadonlySet<AppModule> = new Set([
   AppModule.INVENTORY,
+  AppModule.IRAVYA_PROCUREMENT,
   AppModule.VENDORS,
   AppModule.PURCHASE_ENQUIRY,
   AppModule.PURCHASE_ORDERS,
@@ -69,7 +71,7 @@ export type ResolvedPermissions = {
   orgRoleCode: string | null;
   orgRoleName: string | null;
   audience: OrgRoleAudience | null;
-  /** Technicians always true — data APIs must filter to self. */
+  /** Technician data is normally self-scoped; Iravya Procurement is an explicitly granted shared RIPL queue. */
   selfScoped: boolean;
   overridesApplied: number;
 };
@@ -214,6 +216,7 @@ export const MODULE_ACTIONS_BY_MODULE: Record<AppModule, ModuleAction[]> = {
   [AppModule.QUOTATIONS]: ["view", "create", "edit", "approve"],
   [AppModule.PURCHASE_ENQUIRY]: ["view", "create", "edit"],
   [AppModule.PURCHASE_ORDERS]: ["view", "create", "edit", "approve"],
+  [AppModule.IRAVYA_PROCUREMENT]: ["view", "edit"],
   [AppModule.CUSTOMER_POS]: ["view", "create", "edit"],
   [AppModule.DELIVERY_CHALLANS]: ["view", "create", "edit", "approve"],
   [AppModule.INVENTORY]: ["view", "create", "edit"],
@@ -406,8 +409,8 @@ export const MODULE_GROUPS: {
   {
     key: "procurement",
     label: "Procurement",
-    modules: [AppModule.PURCHASE_ENQUIRY, AppModule.PURCHASE_ORDERS],
-    hint: "Vendor enquiry and vendor POs. Field roles can grant self-scoped access.",
+    modules: [AppModule.PURCHASE_ENQUIRY, AppModule.PURCHASE_ORDERS, AppModule.IRAVYA_PROCUREMENT],
+    hint: "Vendor enquiry, vendor POs, and the shared Iravya Procurement queue. Grant only to staff who handle RIPL requests.",
     audiences: [OrgRoleAudience.ADMIN, OrgRoleAudience.TECHNICIAN],
   },
   {
@@ -819,6 +822,7 @@ export const MODULE_LABELS: Record<AppModule, string> = {
   [AppModule.QUOTATIONS]: "Quotes",
   [AppModule.PURCHASE_ENQUIRY]: "Purchase Enquiry",
   [AppModule.PURCHASE_ORDERS]: "Purchase Orders",
+  [AppModule.IRAVYA_PROCUREMENT]: "Iravya Procurement",
   [AppModule.CUSTOMER_POS]: "Customer POs",
   [AppModule.DELIVERY_CHALLANS]: "Delivery Challans",
   [AppModule.INVENTORY]: "Inventory",

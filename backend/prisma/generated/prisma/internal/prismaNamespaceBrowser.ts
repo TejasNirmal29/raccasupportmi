@@ -107,7 +107,9 @@ export const ModelName = {
   DeliveryChallanSettings: 'DeliveryChallanSettings',
   LeaveRequest: 'LeaveRequest',
   LeadCampaign: 'LeadCampaign',
-  Lead: 'Lead'
+  Lead: 'Lead',
+  IravyaProcurementRequest: 'IravyaProcurementRequest',
+  IravyaProcurementWebhookEvent: 'IravyaProcurementWebhookEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1323,6 +1325,33 @@ export const LeadScalarFieldEnum = {
 export type LeadScalarFieldEnum = (typeof LeadScalarFieldEnum)[keyof typeof LeadScalarFieldEnum]
 
 
+export const IravyaProcurementRequestScalarFieldEnum = {
+  id: 'id',
+  bidmiRequestId: 'bidmiRequestId',
+  requestCode: 'requestCode',
+  customerName: 'customerName',
+  title: 'title',
+  industry: 'industry',
+  status: 'status',
+  selectedTier: 'selectedTier',
+  payload: 'payload',
+  offers: 'offers',
+  lastCallbackError: 'lastCallbackError',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type IravyaProcurementRequestScalarFieldEnum = (typeof IravyaProcurementRequestScalarFieldEnum)[keyof typeof IravyaProcurementRequestScalarFieldEnum]
+
+
+export const IravyaProcurementWebhookEventScalarFieldEnum = {
+  idempotencyKey: 'idempotencyKey',
+  createdAt: 'createdAt'
+} as const
+
+export type IravyaProcurementWebhookEventScalarFieldEnum = (typeof IravyaProcurementWebhookEventScalarFieldEnum)[keyof typeof IravyaProcurementWebhookEventScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1337,6 +1366,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
