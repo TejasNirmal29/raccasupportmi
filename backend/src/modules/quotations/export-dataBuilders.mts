@@ -17,6 +17,7 @@ import { productDescriptionForPdf } from "./line-item-warranty.mts";
 import { DEFAULT_LINE_UOM, lineSkuHsn } from "./line-item-codes.mts";
 import type { AddressCardData } from "./pdf/types.mts";
 import { isGstEnabled } from "./gst-enabled.mts";
+import { resolveQuotationSellerContact } from "./seller-contact.mts";
 import {
   invoiceColumnKeys,
   normalizeColumnVis,
@@ -40,16 +41,19 @@ function formatPlaceOfSupply(
 export function buildLetterheadFallbackLines(
   organization: QuotationPdfContext["organization"],
   settings: Record<string, unknown>,
+  includeCompanyAddress = true,
 ): string[] {
   const lines: string[] = [];
   if (organization.name?.trim()) lines.push(organization.name.trim());
 
-  const address = orgSetting(settings, "address");
-  const city = orgSetting(settings, "city");
-  const pincode = orgSetting(settings, "pincode");
-  const locality = [city, pincode].filter(Boolean).join(" ");
-  const addressLine = [address, locality].filter(Boolean).join(", ");
-  if (addressLine) lines.push(addressLine);
+  if (includeCompanyAddress) {
+    const address = orgSetting(settings, "address");
+    const city = orgSetting(settings, "city");
+    const pincode = orgSetting(settings, "pincode");
+    const locality = [city, pincode].filter(Boolean).join(" ");
+    const addressLine = [address, locality].filter(Boolean).join(", ");
+    if (addressLine) lines.push(addressLine);
+  }
 
   const gstin = orgSetting(settings, "gstin");
   if (gstin) lines.push(`GST: ${gstin}`);
@@ -90,6 +94,7 @@ export function buildQuotationSellerLines(
   organization: QuotationPdfContext["organization"],
   settings: Record<string, unknown>,
   gstEnabled = isGstEnabled(settings),
+  signOff?: { email?: string | null; phone?: string | null },
 ): string[] {
   const lines: string[] = [];
   if (organization.name?.trim()) lines.push(organization.name.trim());
@@ -105,21 +110,15 @@ export function buildQuotationSellerLines(
   if (gstEnabled) {
     const stateCode = organization.gstState?.trim() || "";
     const stateName = resolveGstStateName(stateCode, settings);
-    if (stateName || stateCode) {
-      lines.push(
-        `State Name: ${stateName || stateCode}, Code: ${stateCode || stateName}`,
-      );
-    }
+    if (stateName) lines.push(`State Name: ${stateName}`);
   }
 
   const gstin = orgSetting(settings, "gstin");
   if (gstin) lines.push(`GSTIN/UIN: ${gstin}`);
 
-  const email = orgSetting(settings, "email");
-  if (email) lines.push(`E-Mail: ${email}`);
-
-  const phone = orgSetting(settings, "phone");
-  if (phone) lines.push(`Phone: ${phone}`);
+  const contact = resolveQuotationSellerContact(settings, signOff);
+  if (contact.email) lines.push(`E-Mail: ${contact.email}`);
+  if (contact.phone) lines.push(`Phone: ${contact.phone}`);
 
   return lines;
 }
@@ -144,9 +143,7 @@ export function buildQuoteMetaCells(
     });
     cells.push({
       label: "Tax Type",
-      value: quotation.isInterState
-        ? "IGST (inter-state)"
-        : "CGST + SGST (intra-state)",
+      value: "As per the government",
     });
   }
 

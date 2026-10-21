@@ -5,6 +5,9 @@ export interface IBranch {
   name: string;
   code: string;
   city: string | null;
+  state: string | null;
+  pincode: string | null;
+  gstin: string | null;
   address: string | null;
   phone: string | null;
   isActive: boolean;

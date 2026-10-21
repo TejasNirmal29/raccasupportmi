@@ -220,9 +220,10 @@ export const quotationApi = baseApi.injectEndpoints({
     }),
 
     exportQuotationPdf: builder.query({
-      query: (id) => ({
+      query: ({ id, documentType = "PROFORMA_INVOICE" }) => ({
         url: `/quotations/${id}/export/pdf`,
         method: "GET",
+        params: { documentType },
         responseType: "blob",
       }),
     }),

@@ -12,6 +12,7 @@ import type {
   ProductSourcingNotesParamsDtoType,
   ProductSourcingNotesQueryDtoType,
   QuotationExcelExportQueryDtoType,
+  QuotationPdfExportQueryDtoType,
   AttachmentIdParamDtoType,
   BulkStatusDtoType,
   BulkDeleteDtoType,
@@ -127,8 +128,9 @@ class QuotationController {
     HttpResponse.ok(res, data, "Branding asset removed");
   };
 
-  previewPdf = async (_req: Request, res: Response): Promise<void> => {
-    const { buffer, filename } = await quotationService.previewPdf();
+  previewPdf = async (req: Request, res: Response): Promise<void> => {
+    const query = req.parsedQuery as QuotationPdfExportQueryDtoType;
+    const { buffer, filename } = await quotationService.previewPdf(query.documentType);
     sendDownload(res, buffer, filename, "application/pdf");
   };
 
@@ -211,6 +213,7 @@ class QuotationController {
       (req as AuthRequest).user,
       actorType(req),
       req.ip,
+      (req.parsedQuery as QuotationPdfExportQueryDtoType).documentType,
     );
     sendDownload(res, buffer, filename, "application/pdf");
   };

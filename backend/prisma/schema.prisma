@@ -290,7 +290,6 @@ enum AppModule {
   QUOTATIONS
   PURCHASE_ENQUIRY
   PURCHASE_ORDERS
-  IRAVYA_PROCUREMENT
   CUSTOMER_POS
   DELIVERY_CHALLANS
   INVENTORY
@@ -731,6 +730,9 @@ model Branch {
   name      String
   code      String   @unique
   city      String?
+  state     String?
+  pincode   String?
+  gstin     String?
   address   String?
   phone     String?
   isActive  Boolean  @default(true)
@@ -1546,6 +1548,8 @@ model Quotation {
   combinedProductTotal   Decimal? @db.Decimal(12, 2)
   /// Company GST state code (e.g. "27") frozen with gstEnabled
   companyGstState String?
+  /// Supplier GSTIN used when this quotation's tax split was calculated
+  companyGstin String?
 
   billingCompanyName String?
   billingContactName String?
@@ -1975,6 +1979,16 @@ model PurchaseOrder {
   grandTotal    Decimal @default(0) @db.Decimal(12, 2)
   placeOfSupply String?
   isInterState  Boolean @default(false)
+  gstEnabled    Boolean @default(true)
+  showSkuHsn    Boolean @default(false)
+  showDiscount  Boolean @default(false)
+
+  sellerCompanyName String?
+  sellerAddress     String?
+  sellerCity        String?
+  sellerState       String?
+  sellerPincode     String?
+  sellerGstin       String?
 
   billingCompanyName String?
   billingContactName String?
@@ -2482,32 +2496,4 @@ model Lead {
   @@index([createdByUserId])
   @@index([createdByTechId])
   @@map("leads")
-}
-
-model IravyaProcurementRequest {
-  id                String   @id @default(cuid())
-  bidmiRequestId    String   @unique @map("bidmi_request_id")
-  requestCode       String   @map("request_code")
-  customerName      String   @map("customer_name")
-  title             String
-  industry          String
-  status            String   @default("SENT_TO_RIPL")
-  selectedTier      String?  @map("selected_tier")
-  payload           Json
-  offers            Json?
-  lastCallbackError String?  @map("last_callback_error")
-  createdAt         DateTime @default(now()) @map("created_at")
-  updatedAt         DateTime @updatedAt @map("updated_at")
-
-  @@index([status, updatedAt])
-  @@index([requestCode])
-  @@map("iravya_procurement_requests")
-}
-
-model IravyaProcurementWebhookEvent {
-  idempotencyKey String   @id @map("idempotency_key")
-  createdAt      DateTime @default(now()) @map("created_at")
-
-  @@index([createdAt])
-  @@map("iravya_procurement_webhook_events")
 }

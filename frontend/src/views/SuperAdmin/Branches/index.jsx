@@ -86,6 +86,9 @@ export default function BranchesAdmin({ embedded = false }) {
       name: branch.name,
       code: branch.code,
       city: branch.city,
+      state: branch.state,
+      pincode: branch.pincode,
+      gstin: branch.gstin,
       address: branch.address,
       phone: branch.phone,
       isActive: branch.isActive !== false,
@@ -100,6 +103,9 @@ export default function BranchesAdmin({ embedded = false }) {
         name: values.name?.trim(),
         code: values.code?.trim().toUpperCase(),
         city: values.city?.trim() || undefined,
+        state: values.state?.trim() || null,
+        pincode: values.pincode?.trim() || null,
+        gstin: values.gstin?.trim().toUpperCase() || null,
         address: values.address?.trim() || undefined,
         phone: values.phone?.trim() || undefined,
         isActive: values.isActive !== false,
@@ -325,6 +331,20 @@ export default function BranchesAdmin({ embedded = false }) {
           </Form.Item>
           <Form.Item name="city" label="City">
             <Input />
+          </Form.Item>
+          <Form.Item name="state" label="State">
+            <Input />
+          </Form.Item>
+          <Form.Item name="pincode" label="Pincode">
+            <Input maxLength={12} inputMode="numeric" />
+          </Form.Item>
+          <Form.Item
+            name="gstin"
+            label="Branch GSTIN"
+            extra="Used to determine the correct GST type for quotations from this branch."
+            rules={[{ pattern: /^\d{2}[A-Za-z]{5}\d{4}[A-Za-z][A-Za-z0-9]Z[A-Za-z0-9]$/, message: "Enter a valid 15-character GSTIN" }]}
+          >
+            <Input maxLength={15} style={{ textTransform: "uppercase" }} placeholder="e.g. 27AAHCR6518E1ZB" />
           </Form.Item>
           <Form.Item name="address" label="Address">
             <Input.TextArea rows={2} />

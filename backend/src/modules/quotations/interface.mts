@@ -124,6 +124,11 @@ export interface IQuotation {
     id: string;
     name: string;
     code: string | null;
+    address: string | null;
+    city: string | null;
+    state: string | null;
+    pincode: string | null;
+    gstin?: string | null;
   } | null;
 
   customer: {
@@ -185,6 +190,8 @@ export interface IQuotation {
   combinedProductTotal: number | null;
 
   companyGstState: string | null;
+
+  companyGstin: string | null;
 
   billingCompanyName: string | null;
 

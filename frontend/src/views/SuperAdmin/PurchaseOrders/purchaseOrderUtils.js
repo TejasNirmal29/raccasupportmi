@@ -49,17 +49,71 @@ export function toPoDatePayload(value) {
   return value?.format ? value.format("YYYY-MM-DD") : value;
 }
 
-export function computeLineTaxable(qty, unitPrice, discountPercent) {
-  const q = Number(qty) || 0;
-  const u = Number(unitPrice) || 0;
-  const d = Number(discountPercent) || 0;
-  return Math.round(q * u * (1 - d / 100) * 100) / 100;
+function roundPoMoney(value) {
+  return Math.round((Number(value) || 0) * 100) / 100;
 }
 
-export function computeLineTotal(qty, unitPrice, discountPercent, gstRate) {
-  const taxable = computeLineTaxable(qty, unitPrice, discountPercent);
-  const tax = Math.round(taxable * ((Number(gstRate) || 0) / 100) * 100) / 100;
-  return Math.round((taxable + tax) * 100) / 100;
+export function computeLineTaxable(
+  qty,
+  unitPrice,
+  discountPercent,
+  discountEnabled = true,
+) {
+  const q = Number(qty) || 0;
+  const u = Number(unitPrice) || 0;
+  const d = discountEnabled ? Number(discountPercent) || 0 : 0;
+  const subtotal = roundPoMoney(q * u);
+  const discount = roundPoMoney(subtotal * (Math.min(100, Math.max(0, d)) / 100));
+  return roundPoMoney(subtotal - discount);
+}
+
+export function computeLineTotal(
+  qty,
+  unitPrice,
+  discountPercent,
+  gstRate,
+  gstEnabled = true,
+  discountEnabled = true,
+) {
+  const taxable = computeLineTaxable(
+    qty,
+    unitPrice,
+    discountPercent,
+    discountEnabled,
+  );
+  const tax = gstEnabled
+    ? roundPoMoney(taxable * ((Number(gstRate) || 0) / 100))
+    : 0;
+  return roundPoMoney(taxable + tax);
+}
+
+export function computePoDraftTotals(
+  lineItems,
+  { gstEnabled = true, showDiscount = false } = {},
+) {
+  return (lineItems ?? []).reduce(
+    (totals, item) => {
+      const quantity = Number(item?.quantity) || 0;
+      const unitPrice = Number(item?.unitPrice) || 0;
+      const lineSubtotal = Math.round(quantity * unitPrice * 100) / 100;
+      const discountPercent = showDiscount
+        ? Math.min(100, Math.max(0, Number(item?.discountPercent) || 0))
+        : 0;
+      const discount = Math.round(lineSubtotal * (discountPercent / 100) * 100) / 100;
+      const taxableAmount = Math.round((lineSubtotal - discount) * 100) / 100;
+      const tax = gstEnabled
+        ? Math.round(taxableAmount * ((Number(item?.gstRate) || 0) / 100) * 100) / 100
+        : 0;
+
+      totals.subtotal = Math.round((totals.subtotal + lineSubtotal) * 100) / 100;
+      totals.discountTotal = Math.round((totals.discountTotal + discount) * 100) / 100;
+      totals.taxableAmount = Math.round((totals.taxableAmount + taxableAmount) * 100) / 100;
+      totals.taxTotal = Math.round((totals.taxTotal + tax) * 100) / 100;
+      totals.grandTotal = Math.round((totals.grandTotal + taxableAmount + tax) * 100) / 100;
+      return totals;
+    },
+    { subtotal: 0, discountTotal: 0, taxableAmount: 0, taxTotal: 0, grandTotal: 0 },
+  );
 }
 
 export const PO_LINE_LIMITS = {

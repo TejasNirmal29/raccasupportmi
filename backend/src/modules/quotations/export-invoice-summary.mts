@@ -106,6 +106,26 @@ export function buildInvoiceSummaryRows(
   return rows;
 }
 
+/** PDF summary: show the pre-tax amount, one consolidated GST row, and grand total. */
+export function buildPdfSummaryRows(
+  quotation: QuotationPdfContext["quotation"],
+  gstEnabled = true,
+): InvoiceSummaryRow[] {
+  if (!gstEnabled) return buildInvoiceSummaryRows(quotation, false);
+
+  const rows: InvoiceSummaryRow[] = [
+    { label: "Subtotal", amount: quotation.subtotal },
+  ];
+  if (quotation.discountTotal > 0) {
+    rows.push({ label: "Discount", amount: quotation.discountTotal });
+  }
+  if (Number(quotation.taxTotal) > 0) {
+    rows.push({ label: "GST", amount: quotation.taxTotal });
+  }
+  rows.push({ label: "Grand Total", amount: quotation.grandTotal, bold: true });
+  return rows;
+}
+
 export const INVOICE_TABLE_CELL_ALIGN_GST = [
   "center",
   "left",

@@ -9,6 +9,9 @@ const branchSelect = {
   name: true,
   code: true,
   city: true,
+  state: true,
+  pincode: true,
+  gstin: true,
   address: true,
   phone: true,
   isActive: true,
@@ -118,6 +121,9 @@ class BranchRepository {
       name: string;
       code: string;
       city?: string | null;
+      state?: string | null;
+      pincode?: string | null;
+      gstin?: string | null;
       address?: string | null;
       phone?: string | null;
       isDefault: boolean;
@@ -135,6 +141,9 @@ class BranchRepository {
           name: data.name,
           code: data.code,
           city: data.city ?? null,
+          state: data.state ?? null,
+          pincode: data.pincode ?? null,
+          gstin: data.gstin ?? null,
           address: data.address ?? null,
           phone: data.phone ?? null,
           isDefault: data.isDefault,
@@ -151,6 +160,9 @@ class BranchRepository {
       name: string;
       code: string;
       city: string | null;
+      state: string | null;
+      pincode: string | null;
+      gstin: string | null;
       address: string | null;
       phone: string | null;
       isDefault: boolean;
@@ -170,6 +182,9 @@ class BranchRepository {
           ...(data.name !== undefined && { name: data.name }),
           ...(data.code !== undefined && { code: data.code }),
           ...(data.city !== undefined && { city: data.city }),
+          ...(data.state !== undefined && { state: data.state }),
+          ...(data.pincode !== undefined && { pincode: data.pincode }),
+          ...(data.gstin !== undefined && { gstin: data.gstin }),
           ...(data.address !== undefined && { address: data.address }),
           ...(data.phone !== undefined && { phone: data.phone }),
           ...(data.isDefault !== undefined && { isDefault: data.isDefault }),

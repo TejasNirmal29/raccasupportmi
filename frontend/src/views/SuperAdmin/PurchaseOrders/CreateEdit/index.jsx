@@ -13,6 +13,8 @@ import {
   Divider,
   Select,
   Alert,
+  Switch,
+  Tooltip,
 } from "antd";
 import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 import LineReorderButtons from "@components/LineReorderButtons";
@@ -36,8 +38,8 @@ import UomSelect from "@components/UomSelect";
 import { uomFieldRules, DEFAULT_UOM } from "@constants/uom";
 import { getGstStateName } from "../../Quotations/gstStateCodes";
 import {
-  computeLineTaxable,
   computeLineTotal,
+  computePoDraftTotals,
   createEmptyPoLineItem,
   PO_LINE_LIMITS,
   mapPoLineItemsPayload,
@@ -113,6 +115,8 @@ export default function PurchaseOrderCreateEdit() {
   const lineItems = Form.useWatch("lineItems", form) ?? [];
   const branchId = Form.useWatch("branchId", form);
   const billingGstNumber = Form.useWatch("billingGstNumber", form);
+  const gstEnabled = Form.useWatch("gstEnabled", form) !== false;
+  const showDiscount = Form.useWatch("showDiscount", form) === true;
   const appliedBranchRef = useRef(null);
   const { data: settingsRes } = useGetQuotationSettingsQuery();
   const settings = settingsRes?.data;
@@ -132,6 +136,9 @@ export default function PurchaseOrderCreateEdit() {
       branchId: po.branchId,
       issueDate: po.issueDate ? dayjs(po.issueDate) : undefined,
       validUntil: po.validUntil ? dayjs(po.validUntil) : undefined,
+      gstEnabled: po.gstEnabled !== false,
+      showSkuHsn: po.showSkuHsn === true,
+      showDiscount: po.showDiscount === true,
       terms: po.terms,
       notes: po.notes,
       billingCompanyName: po.billingCompanyName,
@@ -141,7 +148,7 @@ export default function PurchaseOrderCreateEdit() {
       billingCity: po.billingCity,
       billingState: po.billingState,
       billingPincode: po.billingPincode,
-      billingGstNumber: po.billingGstNumber,
+      billingGstNumber: po.sellerGstin ?? po.billingGstNumber,
       lineItems: po.lineItems?.length
         ? po.lineItems.map((li) => ({
             productId: li.productId ?? null,
@@ -179,7 +186,7 @@ export default function PurchaseOrderCreateEdit() {
       return;
     }
 
-    const gstin = settings?.companyGstin?.trim() || "";
+    const gstin = branch.gstin?.trim() || settings?.companyGstin?.trim() || "";
     const companyName =
       settings?.companyName?.trim() || branch.name || undefined;
     const alreadyFilled = appliedBranchRef.current === branchId;
@@ -191,7 +198,8 @@ export default function PurchaseOrderCreateEdit() {
         }
         if (gstin && !form.getFieldValue("billingGstNumber")) {
           patch.billingGstNumber = gstin;
-          patch.billingState = getGstStateName(gstin.slice(0, 2)) || undefined;
+          patch.billingState =
+            branch.state || getGstStateName(gstin.slice(0, 2)) || undefined;
         }
         if (Object.keys(patch).length) form.setFieldsValue(patch);
       }
@@ -204,8 +212,9 @@ export default function PurchaseOrderCreateEdit() {
       billingPhone: branch.phone || undefined,
       billingAddress: branch.address || undefined,
       billingCity: branch.city || undefined,
-      billingState: getGstStateName(gstin.slice(0, 2)) || undefined,
-      billingPincode: undefined,
+      billingState:
+        branch.state || getGstStateName(gstin.slice(0, 2)) || undefined,
+      billingPincode: branch.pincode || undefined,
       billingGstNumber: gstin || undefined,
     });
   }, [branchId, branches, form, isEdit, po, settings]);
@@ -256,25 +265,7 @@ export default function PurchaseOrderCreateEdit() {
     }
   };
 
-  const totals = (lineItems ?? []).reduce(
-    (acc, item) => {
-      const taxable = computeLineTaxable(
-        item?.quantity,
-        item?.unitPrice,
-        item?.discountPercent,
-      );
-      const total = computeLineTotal(
-        item?.quantity,
-        item?.unitPrice,
-        item?.discountPercent,
-        item?.gstRate,
-      );
-      acc.subtotal += taxable;
-      acc.grandTotal += total;
-      return acc;
-    },
-    { subtotal: 0, grandTotal: 0 },
-  );
+  const totals = computePoDraftTotals(lineItems, { gstEnabled, showDiscount });
 
   const onFinish = async (values) => {
     const lineItemsPayload = mapPoLineItemsPayload(values.lineItems);
@@ -290,6 +281,9 @@ export default function PurchaseOrderCreateEdit() {
       const payload = {
         vendorId: values.vendorId,
         branchId: values.branchId || createBranchId || undefined,
+        gstEnabled: values.gstEnabled !== false,
+        showSkuHsn: values.showSkuHsn === true,
+        showDiscount: values.showDiscount === true,
         issueDate: toPoDatePayload(values.issueDate),
         validUntil: toPoDatePayload(values.validUntil),
         terms: values.terms?.trim() || null,
@@ -415,6 +409,9 @@ export default function PurchaseOrderCreateEdit() {
             issueDate: dayjs(),
             validUntil: dayjs().add(15, "day"),
             branchId: isEdit ? undefined : createBranchId || undefined,
+            gstEnabled: true,
+            showSkuHsn: false,
+            showDiscount: false,
             lineItems: [createEmptyPoLineItem()],
           }}
         >
@@ -552,6 +549,36 @@ export default function PurchaseOrderCreateEdit() {
           </Card>
 
           <Card title="Line Items" style={{ borderRadius: 12, marginBottom: 16 }}>
+            <Space wrap size={[16, 8]} style={{ marginBottom: 16 }}>
+              <Text type="secondary">PO PDF options</Text>
+              <Tooltip title="Show or hide the SKU / HSN column in the PO PDF. The field remains available for inventory receiving.">
+                <Form.Item name="showSkuHsn" valuePropName="checked" noStyle>
+                  <Switch
+                    checkedChildren="SKU / HSN"
+                    unCheckedChildren="SKU / HSN"
+                    aria-label="Show SKU or HSN on purchase order PDF"
+                  />
+                </Form.Item>
+              </Tooltip>
+              <Tooltip title="Apply discount percentages to PO totals and show the discount column in the PDF.">
+                <Form.Item name="showDiscount" valuePropName="checked" noStyle>
+                  <Switch
+                    checkedChildren="Discount"
+                    unCheckedChildren="Discount"
+                    aria-label="Apply discounts to purchase order"
+                  />
+                </Form.Item>
+              </Tooltip>
+              <Tooltip title="Apply GST to PO totals and show GST details in the PDF.">
+                <Form.Item name="gstEnabled" valuePropName="checked" noStyle>
+                  <Switch
+                    checkedChildren="GST"
+                    unCheckedChildren="GST"
+                    aria-label="Enable GST on purchase order"
+                  />
+                </Form.Item>
+              </Tooltip>
+            </Space>
             <Form.List
               key={`po-lines-${lineListEpoch}`}
               name="lineItems"
@@ -717,24 +744,28 @@ export default function PurchaseOrderCreateEdit() {
                             <InputNumber min={0} style={{ width: "100%" }} />
                           </Form.Item>
                         </Col>
-                        <Col xs={12} sm={8} md={3}>
-                          <Form.Item
-                            name={[field.name, "discountPercent"]}
-                            label={index === 0 ? "Disc %" : undefined}
-                            style={{ marginBottom: 0 }}
-                          >
-                            <InputNumber min={0} max={100} style={{ width: "100%" }} />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={12} sm={8} md={3}>
-                          <Form.Item
-                            name={[field.name, "gstRate"]}
-                            label={index === 0 ? "GST %" : undefined}
-                            style={{ marginBottom: 0 }}
-                          >
-                            <InputNumber min={0} max={100} style={{ width: "100%" }} />
-                          </Form.Item>
-                        </Col>
+                        {showDiscount && (
+                          <Col xs={12} sm={8} md={3}>
+                            <Form.Item
+                              name={[field.name, "discountPercent"]}
+                              label={index === 0 ? "Disc %" : undefined}
+                              style={{ marginBottom: 0 }}
+                            >
+                              <InputNumber min={0} max={100} style={{ width: "100%" }} />
+                            </Form.Item>
+                          </Col>
+                        )}
+                        {gstEnabled && (
+                          <Col xs={12} sm={8} md={3}>
+                            <Form.Item
+                              name={[field.name, "gstRate"]}
+                              label={index === 0 ? "GST %" : undefined}
+                              style={{ marginBottom: 0 }}
+                            >
+                              <InputNumber min={0} max={100} style={{ width: "100%" }} />
+                            </Form.Item>
+                          </Col>
+                        )}
                         <Col xs={24} sm={24} md={2}>
                           <div
                             style={{
@@ -753,6 +784,8 @@ export default function PurchaseOrderCreateEdit() {
                                     lineItems?.[index]?.unitPrice,
                                     lineItems?.[index]?.discountPercent,
                                     lineItems?.[index]?.gstRate,
+                                    gstEnabled,
+                                    showDiscount,
                                   ),
                                 )}
                               </Text>
@@ -781,9 +814,27 @@ export default function PurchaseOrderCreateEdit() {
               <Col xs={24} md={8}>
                 <Space direction="vertical" style={{ width: "100%" }} size={4}>
                   <Row justify="space-between">
-                    <Text type="secondary">Taxable amount</Text>
+                    <Text type="secondary">Subtotal</Text>
                     <Text>{formatPoCurrency(totals.subtotal)}</Text>
                   </Row>
+                  {showDiscount && totals.discountTotal > 0 && (
+                    <Row justify="space-between">
+                      <Text type="secondary">Discount</Text>
+                      <Text>- {formatPoCurrency(totals.discountTotal)}</Text>
+                    </Row>
+                  )}
+                  {gstEnabled && (
+                    <Row justify="space-between">
+                      <Text type="secondary">Taxable amount</Text>
+                      <Text>{formatPoCurrency(totals.taxableAmount)}</Text>
+                    </Row>
+                  )}
+                  {gstEnabled && totals.taxTotal > 0 && (
+                    <Row justify="space-between">
+                      <Text type="secondary">GST</Text>
+                      <Text>{formatPoCurrency(totals.taxTotal)}</Text>
+                    </Row>
+                  )}
                   <Row justify="space-between">
                     <Title level={5} style={{ margin: 0 }}>
                       Grand Total

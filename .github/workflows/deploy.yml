@@ -152,13 +152,6 @@ jobs:
           check COMPANY_GST_STATE "$COMPANY_GST_STATE"
           check DB_PASSWORD "$DB_PASSWORD"
           check FRONTEND_BASE_URL "$FRONTEND_BASE_URL"
-          check IRAVYA_PROCUREMENT_SHARED_SECRET "$IRAVYA_PROCUREMENT_SHARED_SECRET"
-          check BIDMI_API_BASE_URL "$BIDMI_API_BASE_URL"
-          if ! [[ "$IRAVYA_PROCUREMENT_SHARED_SECRET" =~ ^[a-fA-F0-9]{64}$ ]]; then
-            echo "  ❌ IRAVYA_PROCUREMENT_SHARED_SECRET must be 64 hexadecimal characters"
-            FAIL=1
-          fi
-          case "$BIDMI_API_BASE_URL" in https://*) ;; *) echo "  ❌ BIDMI_API_BASE_URL must use HTTPS"; FAIL=1 ;; esac
           [ "$FAIL" -eq 0 ] || exit 1
         env:
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
@@ -167,8 +160,6 @@ jobs:
           COMPANY_GST_STATE: ${{ secrets.COMPANY_GST_STATE }}
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           FRONTEND_BASE_URL: ${{ secrets.FRONTEND_BASE_URL }}
-          IRAVYA_PROCUREMENT_SHARED_SECRET: ${{ secrets.IRAVYA_PROCUREMENT_SHARED_SECRET }}
-          BIDMI_API_BASE_URL: ${{ secrets.BIDMI_API_BASE_URL }}
 
       # ── Write .env.production on the runner ───────────────────────────────
       - name: Write .env.production
@@ -203,9 +194,6 @@ jobs:
           FRONTEND_BASE_URL="$FRONTEND_BASE_URL"
           FRONTEND_RESET_PASSWORD_URL="$FRONTEND_RESET_PASSWORD_URL"
           VITE_BASE_URL="$VITE_BASE_URL"
-
-          IRAVYA_PROCUREMENT_SHARED_SECRET="$IRAVYA_PROCUREMENT_SHARED_SECRET"
-          BIDMI_API_BASE_URL="$BIDMI_API_BASE_URL"
 
           DATA_ROOT=/mnt/racca-data/racca-supportmi
           UPLOAD_BASE_DIR=/app/data/uploads
@@ -256,8 +244,6 @@ jobs:
           FRONTEND_BASE_URL: ${{ secrets.FRONTEND_BASE_URL }}
           FRONTEND_RESET_PASSWORD_URL: ${{ secrets.FRONTEND_RESET_PASSWORD_URL }}
           VITE_BASE_URL: ${{ secrets.VITE_BASE_URL }}
-          IRAVYA_PROCUREMENT_SHARED_SECRET: ${{ secrets.IRAVYA_PROCUREMENT_SHARED_SECRET }}
-          BIDMI_API_BASE_URL: ${{ secrets.BIDMI_API_BASE_URL }}
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
           SMTP_SECURE: ${{ secrets.SMTP_SECURE }}

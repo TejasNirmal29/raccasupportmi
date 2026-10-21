@@ -56,6 +56,16 @@ export function normalizeStateLabel(value?: string | null): string {
     .trim();
 }
 
+export function stateLabelMatches(value?: string | null, stateName?: string | null): boolean {
+  const normalizedValue = normalizeStateLabel(value);
+  const normalizedName = normalizeStateLabel(stateName);
+  return Boolean(
+    normalizedValue &&
+      normalizedName &&
+      (normalizedValue === normalizedName || normalizedValue.endsWith(` ${normalizedName}`)),
+  );
+}
+
 export function extractGstStateCode(gstNumber?: string | null): string | null {
   if (!gstNumber || gstNumber.length < 2) return null;
   const code = gstNumber.trim().slice(0, 2).toUpperCase();
@@ -64,10 +74,8 @@ export function extractGstStateCode(gstNumber?: string | null): string | null {
 
 /**
  * Resolve interstate supply.
- * Priority:
- * 1) Customer / billing GSTIN first 2 digits vs company GST state code
- * 2) Place of supply as 2-digit code vs company code
- * 3) Place of supply as state name vs company state name
+ * Place of supply is authoritative for GST classification. The recipient GSTIN
+ * is only a fallback when place of supply is unavailable.
  *
  * companyGstState is always a 2-digit GST code (e.g. "27").
  */
@@ -79,22 +87,17 @@ export function resolveIsInterState(
   const companyState = companyGstState?.trim() || null;
   if (!companyState) return false;
 
-  const customerState = extractGstStateCode(customerGstNumber);
-  if (customerState) {
-    return companyState !== customerState;
-  }
-
   const place = placeOfSupply?.trim();
-  if (!place) return false;
-
-  if (/^\d{2}$/.test(place)) {
-    return companyState !== place;
+  if (place) {
+    if (/^\d{2}$/.test(place)) return companyState !== place;
+    const companyName = resolveCompanyStateFromGstCode(companyState);
+    if (companyName) {
+      return !stateLabelMatches(place, companyName);
+    }
   }
 
-  const companyName = resolveCompanyStateFromGstCode(companyState);
-  if (!companyName) return false;
-
-  return normalizeStateLabel(companyName) !== normalizeStateLabel(place);
+  const customerState = extractGstStateCode(customerGstNumber);
+  return customerState ? companyState !== customerState : false;
 }
 
 /**

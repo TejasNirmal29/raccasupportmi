@@ -21,10 +21,20 @@ const optionalText = (max: number) =>
     .nullable()
     .transform((v) => (v === "" ? null : v));
 
+const gstinField = optionalText(15)
+  .transform((value) => value?.toUpperCase() ?? null)
+  .refine(
+    (value) => value == null || /^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z0-9]Z[A-Z0-9]$/.test(value),
+    { message: "Enter a valid 15-character GSTIN" },
+  );
+
 export const CreateBranchDto = z.object({
   name: nameField,
   code: codeField,
   city: optionalText(100),
+  state: optionalText(100),
+  pincode: optionalText(12),
+  gstin: gstinField,
   address: optionalText(500),
   phone: optionalText(30),
   isDefault: z.boolean().optional().default(false),
@@ -36,6 +46,9 @@ export const UpdateBranchDto = z
     name: nameField.optional(),
     code: codeField.optional(),
     city: optionalText(100),
+    state: optionalText(100),
+    pincode: optionalText(12),
+    gstin: gstinField,
     address: optionalText(500),
     phone: optionalText(30),
     isDefault: z.boolean().optional(),

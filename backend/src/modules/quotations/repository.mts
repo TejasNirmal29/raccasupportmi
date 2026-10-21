@@ -36,7 +36,16 @@ const quotationInclude = {
     },
   },
   branch: {
-    select: { id: true, name: true, code: true },
+    select: {
+      id: true,
+      name: true,
+      code: true,
+      address: true,
+      city: true,
+      state: true,
+      pincode: true,
+      gstin: true,
+    },
   },
   lineItems: {
     orderBy: { sortOrder: "asc" as const },

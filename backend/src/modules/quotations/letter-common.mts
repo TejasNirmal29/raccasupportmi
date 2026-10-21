@@ -239,5 +239,6 @@ export function buildPreviewQuotation(settings: IQuotationSettings): IQuotation 
     pricingMode: "PER_LINE",
     combinedProductTotal: null,
     companyGstState: settings.companyGstState ?? settings.companyState ?? null,
+    companyGstin: settings.companyGstin ?? null,
   };
 }

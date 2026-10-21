@@ -599,11 +599,7 @@ export default function QuotationView() {
                   gstEnabled ? (
                     <Space>
                       <span>Tax</span>
-                      <Tag color={quotation.isInterState ? "blue" : "green"}>
-                        {quotation.isInterState
-                          ? "IGST · Inter-state"
-                          : "CGST + SGST · Intra-state"}
-                      </Tag>
+                      <Tag color="blue">As per the government</Tag>
                     </Space>
                   ) : (
                     "Totals"

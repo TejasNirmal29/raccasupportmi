@@ -23,6 +23,7 @@ import quotationRepository, {
 } from "./repository.mts";
 import { computeQuotationTotals, extractGstStateCode } from "./gst.mts";
 import { resolveCompanyStateFromGstCode } from "./gst-state-codes.mts";
+import { resolveQuotationGstRegistration } from "./gst-registration.mts";
 import { customerContactPhone } from "../customer/contact.mts";
 import { DEFAULT_LINE_UOM } from "./line-item-codes.mts";
 import quotationSettingsService from "./settings.service.mts";
@@ -36,6 +37,7 @@ import quotationWorkflowService from "./workflow.service.mts";
 import { createDraftEnquiryFromQuotationInTx } from "../purchase-enquiries/from-quotation.mts";
 import { ensureValidateQuoteProductSnapshots } from "../inventory/product-validate.mts";
 import quotationEmailService from "./email.service.mts";
+import type { QuotationPdfDocumentType } from "./pdf/document-type.mts";
 import {
   buildExportContext,
   buildExportFilename,
@@ -436,14 +438,19 @@ class QuotationService {
     actor: JWTPayload,
     actorType: ActorType,
     ip?: string,
+    documentType: QuotationPdfDocumentType = "PROFORMA_INVOICE",
   ): Promise<{ buffer: Buffer; filename: string }> {
     const context = await this.buildExportContext(id, actor);
-    const buffer = await quotationExportService.exportToPdf(context);
-    const filename = buildExportFilename(
+    const buffer = await quotationExportService.exportToPdf(context, documentType);
+    const filenameBase = buildExportFilename(
       context.quotation.customer?.companyName ||
         context.quotation.billingCompanyName,
       context.quotation.issueDate,
       "pdf",
+    );
+    const filename = filenameBase.replace(
+      /\.pdf$/i,
+      ` - ${documentType === "QUOTATION" ? "Quotation" : "Proforma Invoice"}.pdf`,
     );
     await AuditService.log({
       action: AuditAction.QUOTATION_EXPORTED,
@@ -455,6 +462,7 @@ class QuotationService {
       detail: {
         quoteNo: context.quotation.quoteNo,
         format: "pdf",
+        documentType,
         filename,
       },
       ipAddress: ip,
@@ -539,14 +547,16 @@ class QuotationService {
     return { buffer, filename };
   }
 
-  async previewPdf(): Promise<{ buffer: Buffer; filename: string }> {
+  async previewPdf(
+    documentType: QuotationPdfDocumentType = "PROFORMA_INVOICE",
+  ): Promise<{ buffer: Buffer; filename: string }> {
     const settings = await quotationSettingsService.getOrCreate();
     const quotation = buildPreviewQuotation(settings);
     const context = buildExportContext(quotation, settings);
-    const buffer = await quotationExportService.exportToPdf(context);
+    const buffer = await quotationExportService.exportToPdf(context, documentType);
     return {
       buffer,
-      filename: "Quotation Preview.pdf",
+      filename: `${documentType === "QUOTATION" ? "Quotation" : "Proforma Invoice"} Preview.pdf`,
     };
   }
 
@@ -585,11 +595,36 @@ class QuotationService {
     const customer = await this.ensureCustomer(dto.customerId, actor);
     const addresses = resolveAddresses(dto, customer);
     const placeOfSupply =
-      dto.placeOfSupply ?? addresses.billingState ?? null;
-
-    const companyGstState =
-      await quotationSettingsService.resolveCompanyGstState();
+      dto.placeOfSupply ??
+      (dto.shippingSameAsBilling === false
+        ? dto.shippingState ?? addresses.billingState
+        : addresses.billingState) ??
+      null;
+    const customerRow = await prisma.customer.findUnique({
+      where: { id: customer.id },
+      select: { homeBranchId: true },
+    });
+    const branchId = await resolveCreateBranchId(
+      actor,
+      dto.branchId ?? customerRow?.homeBranchId,
+    );
     const settings = await quotationSettingsService.getOrCreate();
+    const registrationSettings = {
+      ...settings,
+      companyGstState:
+        settings.companyGstState?.trim() ||
+        (await quotationSettingsService.resolveCompanyGstState()),
+    };
+    const gstEnabled = dto.gstEnabled ?? settings.gstEnabled !== false;
+    const branch = branchId
+      ? await prisma.branch.findUnique({
+          where: { id: branchId },
+          select: { gstin: true, state: true },
+        })
+      : null;
+    const { companyGstin, companyGstState } = gstEnabled
+      ? resolveQuotationGstRegistration(branch, registrationSettings)
+      : { companyGstin: null, companyGstState: null };
     const profileContact = await this.loadActorContact(actor, actorType);
     const fromSignOff = resolveFromSignOff({
       actor,
@@ -598,7 +633,6 @@ class QuotationService {
       profileContact,
     });
 
-    const gstEnabled = dto.gstEnabled ?? settings.gstEnabled !== false;
     const showSkuHsn = dto.showSkuHsn ?? false;
     const showUom = dto.showUom ?? settings.showUom !== false;
     const showDiscount = dto.showDiscount ?? false;
@@ -632,15 +666,6 @@ class QuotationService {
     const createStatus = QuotationStatus.DRAFT;
     await assertQuotationStatusTransition(null, createStatus, actor);
 
-    const customerRow = await prisma.customer.findUnique({
-      where: { id: customer.id },
-      select: { homeBranchId: true },
-    });
-    const branchId = await resolveCreateBranchId(
-      actor,
-      dto.branchId ?? customerRow?.homeBranchId,
-    );
-
     const created = await prisma.$transaction(async (tx) => {
       const quoteNo = await generateQuoteNo(tx);
       return tx.quotation.create({
@@ -667,6 +692,7 @@ class QuotationService {
           combinedProductTotal:
             dto.pricingMode === "TOTAL" ? dto.combinedProductTotal ?? null : null,
           companyGstState: gstEnabled ? companyGstState : null,
+          companyGstin: gstEnabled ? companyGstin : null,
           ...addresses,
           referenceNo: dto.referenceNo ?? null,
           currency: dto.currency ?? settings.defaultCurrency ?? "INR",
@@ -683,9 +709,9 @@ class QuotationService {
           createdByTechId: actor.role === "TECHNICIAN" ? actor.id : null,
           createdByActorName: actor.name,
           lineItems: {
-            create: totals.lineItems.map((li) =>
+            create: totals.lineItems.map((li, index) =>
               quotationLineCreateData(
-                li,
+                { ...li, gstRate: Number(lineItems[index]?.gstRate) || 0 },
                 settings.defaultUom ?? DEFAULT_LINE_UOM,
               ),
             ),
@@ -789,7 +815,18 @@ class QuotationService {
     const placeOfSupply =
       dto.placeOfSupply !== undefined
         ? dto.placeOfSupply
-        : (existing.placeOfSupply ?? addresses.billingState);
+        : dto.shippingState !== undefined || dto.shippingSameAsBilling !== undefined
+          ? (dto.shippingSameAsBilling ?? existing.shippingSameAsBilling)
+            ? addresses.billingState
+            : addresses.shippingState ?? addresses.billingState
+          : existing.placeOfSupply ?? addresses.billingState;
+    const nextBranchId =
+      dto.branchId !== undefined && dto.branchId.trim()
+        ? dto.branchId.trim()
+        : existing.branchId;
+    if (nextBranchId !== existing.branchId) {
+      await assertUserCanAccessBranch(actor, nextBranchId);
+    }
 
     const lineSource = dto.lineItems
       ? await ensureValidateQuoteProductSnapshots(dto.lineItems, actor, ip)
@@ -810,18 +847,46 @@ class QuotationService {
           productId: li.productId,
         }));
 
-    const companyGstState =
-      existing.companyGstState?.trim() ||
-      (await quotationSettingsService.resolveCompanyGstState());
     const settings = await quotationSettingsService.getOrCreate();
-    const gstEnabled =
-      existing.status === QuotationStatus.DRAFT
-        ? (dto.gstEnabled ?? existing.gstEnabled !== false)
-        : existing.gstEnabled !== false;
+    const registrationSettings = {
+      ...settings,
+      companyGstState:
+        settings.companyGstState?.trim() ||
+        (await quotationSettingsService.resolveCompanyGstState()),
+    };
+    const gstEnabled = dto.gstEnabled ?? existing.gstEnabled !== false;
+    const gstModeChanged =
+      dto.gstEnabled !== undefined &&
+      dto.gstEnabled !== (existing.gstEnabled !== false);
+    const refreshGstRegistration =
+      existing.status === QuotationStatus.DRAFT ||
+      (gstModeChanged && gstEnabled) ||
+      (gstEnabled && nextBranchId !== existing.branchId);
+    const persistGstSnapshot =
+      existing.status === QuotationStatus.DRAFT ||
+      gstModeChanged ||
+      (gstEnabled && nextBranchId !== existing.branchId);
+    const branch = refreshGstRegistration && gstEnabled && nextBranchId
+      ? await prisma.branch.findUnique({
+          where: { id: nextBranchId },
+          select: { gstin: true, state: true },
+        })
+      : null;
+    const registration = !gstEnabled
+      ? { companyGstin: null, companyGstState: null }
+      : refreshGstRegistration
+        ? resolveQuotationGstRegistration(branch, registrationSettings)
+        : {
+          companyGstin: existing.companyGstin ?? settings.companyGstin ?? null,
+          companyGstState:
+            existing.companyGstState?.trim() ||
+            (await quotationSettingsService.resolveCompanyGstState()),
+        };
+    const { companyGstin, companyGstState } = registration;
     // Presentation and discount settings remain editable for every status that
     // passed the locked-status guard above, including EXPIRED quotations.
-    // GST mode is intentionally frozen after leaving DRAFT to protect issued
-    // tax documents from being silently reclassified.
+    // An explicit GST-mode change is allowed for editable statuses and is
+    // recalculated below; closed/rejected/converted quotations remain locked.
     const showSkuHsn = dto.showSkuHsn ?? existing.showSkuHsn === true;
     const showUom = dto.showUom ?? existing.showUom !== false;
     const showDiscount = dto.showDiscount ?? existing.showDiscount === true;
@@ -916,14 +981,6 @@ class QuotationService {
       );
     }
 
-    const nextBranchId =
-      dto.branchId !== undefined && dto.branchId.trim()
-        ? dto.branchId.trim()
-        : existing.branchId;
-    if (nextBranchId !== existing.branchId) {
-      await assertUserCanAccessBranch(actor, nextBranchId);
-    }
-
     const completionFields = await resolveCompletionFollowUpFields(
       existing,
       nextStatus,
@@ -983,8 +1040,12 @@ class QuotationService {
               showSkuHsn,
               showUom,
               showDiscount,
-              ...(existing.status === QuotationStatus.DRAFT
-                ? { gstEnabled, companyGstState: gstEnabled ? companyGstState : null }
+              ...(persistGstSnapshot
+                ? {
+                    gstEnabled,
+                    companyGstState: gstEnabled ? companyGstState : null,
+                    companyGstin: gstEnabled ? companyGstin : null,
+                  }
                 : !existing.companyGstState && companyGstState ? { companyGstState } : {}),
               ...addresses,
               referenceNo: dto.referenceNo !== undefined ? dto.referenceNo : existing.referenceNo,
@@ -1034,10 +1095,11 @@ class QuotationService {
           showSkuHsn,
           showUom,
           showDiscount,
-          ...(existing.status === QuotationStatus.DRAFT
+          ...(persistGstSnapshot
             ? {
                 gstEnabled,
                 companyGstState: gstEnabled ? companyGstState : null,
+                companyGstin: gstEnabled ? companyGstin : null,
               }
             : !existing.companyGstState && companyGstState
               ? { companyGstState }
@@ -1063,9 +1125,9 @@ class QuotationService {
           ...(dto.lineItems
             ? {
                 lineItems: {
-                  create: totals.lineItems.map((li) =>
+                  create: totals.lineItems.map((li, index) =>
                     quotationLineCreateData(
-                      li,
+                      { ...li, gstRate: Number(lineSource[index]?.gstRate) || 0 },
                       li.uom ??
                         existing.lineItems[li.sortOrder]?.uom ??
                         DEFAULT_LINE_UOM,
@@ -1116,6 +1178,14 @@ class QuotationService {
       entityId: id,
       detail: {
         quoteNo: existing.quoteNo,
+          ...(gstModeChanged
+            ? {
+                gstModeChanged: {
+                  from: existing.gstEnabled !== false,
+                  to: dto.gstEnabled,
+                },
+              }
+            : {}),
         ...(nextBranchId !== existing.branchId
           ? {
               branchTransferred: true,

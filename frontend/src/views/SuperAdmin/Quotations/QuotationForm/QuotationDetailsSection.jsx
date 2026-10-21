@@ -136,7 +136,6 @@ export default function QuotationDetailsSection({
             name="branchId"
             label="Branch"
             rules={[{ required: true, message: "Select a branch" }]}
-            extra="You can move this quote to another branch anytime while it is editable"
           >
             <Select
               size="large"

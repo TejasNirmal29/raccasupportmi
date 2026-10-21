@@ -25,7 +25,6 @@ import leaveRouter from "@/modules/leave/router.mts";
 import hrFormRouter from "@/modules/hr-forms/router.mts";
 import attendanceRouter from "@/modules/attendance/router.mts";
 import leadRouter from "@/modules/leads/router.mts";
-import iravyaProcurementRouter from "@/modules/iravya-procurement/router.mts";
 import {
   productCategoryRouter,
   customerCategoryRouter,
@@ -58,7 +57,6 @@ const routes: Record<string, Router> = {
   attendance: attendanceRouter,
   "hr-forms": hrFormRouter,
   leads: leadRouter,
-  "iravya-procurement": iravyaProcurementRouter,
   productCategories: productCategoryRouter,
   customerCategories: customerCategoryRouter,
   customerTypes: customerTypeRouter,

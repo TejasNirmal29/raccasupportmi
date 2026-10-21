@@ -45,9 +45,7 @@ export default function PricingSummary({
         <Flex justify="space-between" align="center" gap={8} wrap="wrap">
           <span>Pricing summary</span>
           {gstEnabled ? (
-            <Tag color={isInterState ? "blue" : "green"}>
-              {isInterState ? "IGST (inter-state)" : "CGST + SGST (intra-state)"}
-            </Tag>
+            <Tag color="blue">As per the government</Tag>
           ) : (
             <Tag>Non-GST</Tag>
           )}
@@ -93,8 +91,8 @@ export default function PricingSummary({
               </Title>
             </Flex>
             <Text type="secondary" style={{ fontSize: 12 }}>
-              Same state as company → CGST+SGST; different state → IGST. Place of
-              supply is the bill-to state. Final amounts lock on save.
+              Tax type is calculated automatically under applicable GST rules
+              using the place of supply. Final amounts lock on save.
             </Text>
           </>
         ) : (

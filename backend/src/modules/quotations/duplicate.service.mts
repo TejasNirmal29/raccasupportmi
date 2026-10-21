@@ -15,6 +15,7 @@ import type { IQuotation } from "./interface.mts";
 import workflowService from "./workflow.service.mts";
 import { computeQuotationTotals } from "./gst.mts";
 import quotationSettingsService from "./settings.service.mts";
+import { resolveQuotationGstRegistration } from "./gst-registration.mts";
 
 class QuotationDuplicateService {
   async duplicate(
@@ -37,9 +38,14 @@ class QuotationDuplicateService {
     await assertUserCanAccessBranch(actor, source.branchId);
 
     const settings = await quotationSettingsService.getOrCreate();
-    const companyGstState =
-      await quotationSettingsService.resolveCompanyGstState();
     const gstEnabled = source.gstEnabled !== false;
+    const branch = await prisma.branch.findUnique({
+      where: { id: source.branchId },
+      select: { gstin: true, state: true },
+    });
+    const { companyGstState, companyGstin } = gstEnabled
+      ? resolveQuotationGstRegistration(branch, settings)
+      : { companyGstState: null, companyGstin: null };
     const showSkuHsn = source.showSkuHsn === true;
     const showUom = source.showUom !== false;
     const showDiscount = source.showDiscount === true;
@@ -105,6 +111,7 @@ class QuotationDuplicateService {
           showUom,
           showDiscount,
           companyGstState: gstEnabled ? companyGstState : null,
+          companyGstin: gstEnabled ? companyGstin : null,
           billingCompanyName: source.billingCompanyName,
           billingContactName: source.billingContactName,
           billingPhone: source.billingPhone,

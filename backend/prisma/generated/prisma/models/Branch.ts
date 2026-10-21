@@ -29,6 +29,9 @@ export type BranchMinAggregateOutputType = {
   name: string | null
   code: string | null
   city: string | null
+  state: string | null
+  pincode: string | null
+  gstin: string | null
   address: string | null
   phone: string | null
   isActive: boolean | null
@@ -42,6 +45,9 @@ export type BranchMaxAggregateOutputType = {
   name: string | null
   code: string | null
   city: string | null
+  state: string | null
+  pincode: string | null
+  gstin: string | null
   address: string | null
   phone: string | null
   isActive: boolean | null
@@ -55,6 +61,9 @@ export type BranchCountAggregateOutputType = {
   name: number
   code: number
   city: number
+  state: number
+  pincode: number
+  gstin: number
   address: number
   phone: number
   isActive: number
@@ -70,6 +79,9 @@ export type BranchMinAggregateInputType = {
   name?: true
   code?: true
   city?: true
+  state?: true
+  pincode?: true
+  gstin?: true
   address?: true
   phone?: true
   isActive?: true
@@ -83,6 +95,9 @@ export type BranchMaxAggregateInputType = {
   name?: true
   code?: true
   city?: true
+  state?: true
+  pincode?: true
+  gstin?: true
   address?: true
   phone?: true
   isActive?: true
@@ -96,6 +111,9 @@ export type BranchCountAggregateInputType = {
   name?: true
   code?: true
   city?: true
+  state?: true
+  pincode?: true
+  gstin?: true
   address?: true
   phone?: true
   isActive?: true
@@ -182,6 +200,9 @@ export type BranchGroupByOutputType = {
   name: string
   code: string
   city: string | null
+  state: string | null
+  pincode: string | null
+  gstin: string | null
   address: string | null
   phone: string | null
   isActive: boolean
@@ -216,6 +237,9 @@ export type BranchWhereInput = {
   name?: Prisma.StringFilter<"Branch"> | string
   code?: Prisma.StringFilter<"Branch"> | string
   city?: Prisma.StringNullableFilter<"Branch"> | string | null
+  state?: Prisma.StringNullableFilter<"Branch"> | string | null
+  pincode?: Prisma.StringNullableFilter<"Branch"> | string | null
+  gstin?: Prisma.StringNullableFilter<"Branch"> | string | null
   address?: Prisma.StringNullableFilter<"Branch"> | string | null
   phone?: Prisma.StringNullableFilter<"Branch"> | string | null
   isActive?: Prisma.BoolFilter<"Branch"> | boolean
@@ -246,6 +270,9 @@ export type BranchOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   code?: Prisma.SortOrder
   city?: Prisma.SortOrderInput | Prisma.SortOrder
+  state?: Prisma.SortOrderInput | Prisma.SortOrder
+  pincode?: Prisma.SortOrderInput | Prisma.SortOrder
+  gstin?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
@@ -279,6 +306,9 @@ export type BranchWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.BranchWhereInput | Prisma.BranchWhereInput[]
   name?: Prisma.StringFilter<"Branch"> | string
   city?: Prisma.StringNullableFilter<"Branch"> | string | null
+  state?: Prisma.StringNullableFilter<"Branch"> | string | null
+  pincode?: Prisma.StringNullableFilter<"Branch"> | string | null
+  gstin?: Prisma.StringNullableFilter<"Branch"> | string | null
   address?: Prisma.StringNullableFilter<"Branch"> | string | null
   phone?: Prisma.StringNullableFilter<"Branch"> | string | null
   isActive?: Prisma.BoolFilter<"Branch"> | boolean
@@ -309,6 +339,9 @@ export type BranchOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   code?: Prisma.SortOrder
   city?: Prisma.SortOrderInput | Prisma.SortOrder
+  state?: Prisma.SortOrderInput | Prisma.SortOrder
+  pincode?: Prisma.SortOrderInput | Prisma.SortOrder
+  gstin?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
@@ -328,6 +361,9 @@ export type BranchScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"Branch"> | string
   code?: Prisma.StringWithAggregatesFilter<"Branch"> | string
   city?: Prisma.StringNullableWithAggregatesFilter<"Branch"> | string | null
+  state?: Prisma.StringNullableWithAggregatesFilter<"Branch"> | string | null
+  pincode?: Prisma.StringNullableWithAggregatesFilter<"Branch"> | string | null
+  gstin?: Prisma.StringNullableWithAggregatesFilter<"Branch"> | string | null
   address?: Prisma.StringNullableWithAggregatesFilter<"Branch"> | string | null
   phone?: Prisma.StringNullableWithAggregatesFilter<"Branch"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"Branch"> | boolean
@@ -341,6 +377,9 @@ export type BranchCreateInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -371,6 +410,9 @@ export type BranchUncheckedCreateInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -401,6 +443,9 @@ export type BranchUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -431,6 +476,9 @@ export type BranchUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -461,6 +509,9 @@ export type BranchCreateManyInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -474,6 +525,9 @@ export type BranchUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -487,6 +541,9 @@ export type BranchUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -500,6 +557,9 @@ export type BranchCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   code?: Prisma.SortOrder
   city?: Prisma.SortOrder
+  state?: Prisma.SortOrder
+  pincode?: Prisma.SortOrder
+  gstin?: Prisma.SortOrder
   address?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
@@ -513,6 +573,9 @@ export type BranchMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   code?: Prisma.SortOrder
   city?: Prisma.SortOrder
+  state?: Prisma.SortOrder
+  pincode?: Prisma.SortOrder
+  gstin?: Prisma.SortOrder
   address?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
@@ -526,6 +589,9 @@ export type BranchMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   code?: Prisma.SortOrder
   city?: Prisma.SortOrder
+  state?: Prisma.SortOrder
+  pincode?: Prisma.SortOrder
+  gstin?: Prisma.SortOrder
   address?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
@@ -799,6 +865,9 @@ export type BranchCreateWithoutUserBranchesInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -828,6 +897,9 @@ export type BranchUncheckedCreateWithoutUserBranchesInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -873,6 +945,9 @@ export type BranchUpdateWithoutUserBranchesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -902,6 +977,9 @@ export type BranchUncheckedUpdateWithoutUserBranchesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -931,6 +1009,9 @@ export type BranchCreateWithoutTechnicianBranchesInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -960,6 +1041,9 @@ export type BranchUncheckedCreateWithoutTechnicianBranchesInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -1005,6 +1089,9 @@ export type BranchUpdateWithoutTechnicianBranchesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1034,6 +1121,9 @@ export type BranchUncheckedUpdateWithoutTechnicianBranchesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1063,6 +1153,9 @@ export type BranchCreateWithoutClockLogsInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -1092,6 +1185,9 @@ export type BranchUncheckedCreateWithoutClockLogsInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -1137,6 +1233,9 @@ export type BranchUpdateWithoutClockLogsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1166,6 +1265,9 @@ export type BranchUncheckedUpdateWithoutClockLogsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1195,6 +1297,9 @@ export type BranchCreateWithoutCustomersInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -1224,6 +1329,9 @@ export type BranchUncheckedCreateWithoutCustomersInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -1269,6 +1377,9 @@ export type BranchUpdateWithoutCustomersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1298,6 +1409,9 @@ export type BranchUncheckedUpdateWithoutCustomersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1327,6 +1441,9 @@ export type BranchCreateWithoutTicketsInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -1356,6 +1473,9 @@ export type BranchUncheckedCreateWithoutTicketsInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -1401,6 +1521,9 @@ export type BranchUpdateWithoutTicketsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1430,6 +1553,9 @@ export type BranchUncheckedUpdateWithoutTicketsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1459,6 +1585,9 @@ export type BranchCreateWithoutExpenseReportsInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -1488,6 +1617,9 @@ export type BranchUncheckedCreateWithoutExpenseReportsInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -1533,6 +1665,9 @@ export type BranchUpdateWithoutExpenseReportsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1562,6 +1697,9 @@ export type BranchUncheckedUpdateWithoutExpenseReportsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1591,6 +1729,9 @@ export type BranchCreateWithoutQuotationsInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -1620,6 +1761,9 @@ export type BranchUncheckedCreateWithoutQuotationsInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -1665,6 +1809,9 @@ export type BranchUpdateWithoutQuotationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1694,6 +1841,9 @@ export type BranchUncheckedUpdateWithoutQuotationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1723,6 +1873,9 @@ export type BranchCreateWithoutInventoryBranchStocksInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -1752,6 +1905,9 @@ export type BranchUncheckedCreateWithoutInventoryBranchStocksInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -1797,6 +1953,9 @@ export type BranchUpdateWithoutInventoryBranchStocksInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1826,6 +1985,9 @@ export type BranchUncheckedUpdateWithoutInventoryBranchStocksInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1855,6 +2017,9 @@ export type BranchCreateWithoutInventoryMovementsInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -1884,6 +2049,9 @@ export type BranchUncheckedCreateWithoutInventoryMovementsInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -1929,6 +2097,9 @@ export type BranchUpdateWithoutInventoryMovementsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1958,6 +2129,9 @@ export type BranchUncheckedUpdateWithoutInventoryMovementsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1987,6 +2161,9 @@ export type BranchCreateWithoutInventoryItemSerialsInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -2016,6 +2193,9 @@ export type BranchUncheckedCreateWithoutInventoryItemSerialsInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -2061,6 +2241,9 @@ export type BranchUpdateWithoutInventoryItemSerialsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2090,6 +2273,9 @@ export type BranchUncheckedUpdateWithoutInventoryItemSerialsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2119,6 +2305,9 @@ export type BranchCreateWithoutPurchaseOrdersInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -2148,6 +2337,9 @@ export type BranchUncheckedCreateWithoutPurchaseOrdersInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -2193,6 +2385,9 @@ export type BranchUpdateWithoutPurchaseOrdersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2222,6 +2417,9 @@ export type BranchUncheckedUpdateWithoutPurchaseOrdersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2251,6 +2449,9 @@ export type BranchCreateWithoutPurchaseEnquiriesInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -2280,6 +2481,9 @@ export type BranchUncheckedCreateWithoutPurchaseEnquiriesInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -2325,6 +2529,9 @@ export type BranchUpdateWithoutPurchaseEnquiriesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2354,6 +2561,9 @@ export type BranchUncheckedUpdateWithoutPurchaseEnquiriesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2383,6 +2593,9 @@ export type BranchCreateWithoutCustomerPurchaseOrdersInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -2412,6 +2625,9 @@ export type BranchUncheckedCreateWithoutCustomerPurchaseOrdersInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -2457,6 +2673,9 @@ export type BranchUpdateWithoutCustomerPurchaseOrdersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2486,6 +2705,9 @@ export type BranchUncheckedUpdateWithoutCustomerPurchaseOrdersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2515,6 +2737,9 @@ export type BranchCreateWithoutDeliveryChallansInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -2544,6 +2769,9 @@ export type BranchUncheckedCreateWithoutDeliveryChallansInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -2589,6 +2817,9 @@ export type BranchUpdateWithoutDeliveryChallansInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2618,6 +2849,9 @@ export type BranchUncheckedUpdateWithoutDeliveryChallansInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2647,6 +2881,9 @@ export type BranchCreateWithoutLeaveRequestsInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -2676,6 +2913,9 @@ export type BranchUncheckedCreateWithoutLeaveRequestsInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -2721,6 +2961,9 @@ export type BranchUpdateWithoutLeaveRequestsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2750,6 +2993,9 @@ export type BranchUncheckedUpdateWithoutLeaveRequestsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2779,6 +3025,9 @@ export type BranchCreateWithoutLeadCampaignsInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -2808,6 +3057,9 @@ export type BranchUncheckedCreateWithoutLeadCampaignsInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -2853,6 +3105,9 @@ export type BranchUpdateWithoutLeadCampaignsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2882,6 +3137,9 @@ export type BranchUncheckedUpdateWithoutLeadCampaignsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2911,6 +3169,9 @@ export type BranchCreateWithoutLeadsInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -2940,6 +3201,9 @@ export type BranchUncheckedCreateWithoutLeadsInput = {
   name: string
   code: string
   city?: string | null
+  state?: string | null
+  pincode?: string | null
+  gstin?: string | null
   address?: string | null
   phone?: string | null
   isActive?: boolean
@@ -2985,6 +3249,9 @@ export type BranchUpdateWithoutLeadsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3014,6 +3281,9 @@ export type BranchUncheckedUpdateWithoutLeadsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3218,6 +3488,9 @@ export type BranchSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   name?: boolean
   code?: boolean
   city?: boolean
+  state?: boolean
+  pincode?: boolean
+  gstin?: boolean
   address?: boolean
   phone?: boolean
   isActive?: boolean
@@ -3249,6 +3522,9 @@ export type BranchSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   name?: boolean
   code?: boolean
   city?: boolean
+  state?: boolean
+  pincode?: boolean
+  gstin?: boolean
   address?: boolean
   phone?: boolean
   isActive?: boolean
@@ -3262,6 +3538,9 @@ export type BranchSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   name?: boolean
   code?: boolean
   city?: boolean
+  state?: boolean
+  pincode?: boolean
+  gstin?: boolean
   address?: boolean
   phone?: boolean
   isActive?: boolean
@@ -3275,6 +3554,9 @@ export type BranchSelectScalar = {
   name?: boolean
   code?: boolean
   city?: boolean
+  state?: boolean
+  pincode?: boolean
+  gstin?: boolean
   address?: boolean
   phone?: boolean
   isActive?: boolean
@@ -3283,7 +3565,7 @@ export type BranchSelectScalar = {
   updatedAt?: boolean
 }
 
-export type BranchOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "code" | "city" | "address" | "phone" | "isActive" | "isDefault" | "createdAt" | "updatedAt", ExtArgs["result"]["branch"]>
+export type BranchOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "code" | "city" | "state" | "pincode" | "gstin" | "address" | "phone" | "isActive" | "isDefault" | "createdAt" | "updatedAt", ExtArgs["result"]["branch"]>
 export type BranchInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   userBranches?: boolean | Prisma.Branch$userBranchesArgs<ExtArgs>
   technicianBranches?: boolean | Prisma.Branch$technicianBranchesArgs<ExtArgs>
@@ -3333,6 +3615,9 @@ export type $BranchPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     name: string
     code: string
     city: string | null
+    state: string | null
+    pincode: string | null
+    gstin: string | null
     address: string | null
     phone: string | null
     isActive: boolean
@@ -3783,6 +4068,9 @@ export interface BranchFieldRefs {
   readonly name: Prisma.FieldRef<"Branch", 'String'>
   readonly code: Prisma.FieldRef<"Branch", 'String'>
   readonly city: Prisma.FieldRef<"Branch", 'String'>
+  readonly state: Prisma.FieldRef<"Branch", 'String'>
+  readonly pincode: Prisma.FieldRef<"Branch", 'String'>
+  readonly gstin: Prisma.FieldRef<"Branch", 'String'>
   readonly address: Prisma.FieldRef<"Branch", 'String'>
   readonly phone: Prisma.FieldRef<"Branch", 'String'>
   readonly isActive: Prisma.FieldRef<"Branch", 'Boolean'>

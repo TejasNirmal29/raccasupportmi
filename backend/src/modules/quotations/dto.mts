@@ -3,6 +3,11 @@ import { QuotationCloseReason, QuotationStatus } from "@prisma/client.ts";
 import { parseQuotationDate } from "./quotation-date.mts";
 import { startOfUtcDay } from "./quotation-validity.mts";
 
+export const QuotationPdfExportQueryDto = z.object({
+  documentType: z.enum(["PROFORMA_INVOICE", "QUOTATION"]).optional(),
+});
+export type QuotationPdfExportQueryDtoType = z.infer<typeof QuotationPdfExportQueryDto>;
+
 const quotationDateField = z
   .union([z.string(), z.date(), z.number()])
   .transform((value, ctx) => {

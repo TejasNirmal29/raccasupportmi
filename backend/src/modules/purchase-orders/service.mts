@@ -25,10 +25,15 @@ import {
 } from "@/utils/actor-creator.mts";
 import { generatePurchaseOrderNo } from "@/utils/generateEntityNo.mts";
 import {
-  computeQuotationTotals,
   extractGstStateCode,
   type QuotationTotals,
 } from "../quotations/gst.mts";
+import { resolveQuotationGstRegistration } from "../quotations/gst-registration.mts";
+import {
+  computePurchaseOrderTotals,
+  type PurchaseOrderLineInput,
+} from "./totals.mts";
+import { shouldRefreshPurchaseOrderSellerSnapshot } from "./snapshot-policy.mts";
 import quotationSettingsService from "../quotations/settings.service.mts";
 import purchaseOrderRepository, {
   mapPurchaseOrder,
@@ -60,51 +65,6 @@ import { settingsToOrgRecord } from "../quotations/quotation-letter-common.mts";
 import { resolveCompanyStateFromGstCode } from "../quotations/gst-state-codes.mts";
 import inventoryRepository from "../inventory/repository.mts";
 import { validateAndApplyProductSnapshots } from "../inventory/product-validate.mts";
-
-interface PoLineInput {
-  sortOrder?: number;
-  lineType?: "PRODUCT" | "CONFIG";
-  description: string;
-  sku?: string | null;
-  uom?: string | null;
-  hsnSac?: string | null;
-  quantity: number;
-  unitPrice: number;
-  discountPercent?: number;
-  gstRate?: number;
-  productId?: string | null;
-}
-
-function computePoTotals(
-  lineItems: PoLineInput[],
-  options: {
-    companyGstState?: string | null;
-    vendorGstNumber?: string | null;
-    placeOfSupply?: string | null;
-  },
-): QuotationTotals {
-  return computeQuotationTotals(
-    lineItems.map((item) => ({
-      sortOrder: item.sortOrder,
-      lineType: item.lineType ?? "PRODUCT",
-      description: item.description,
-      sku: item.sku ?? null,
-      uom: item.uom ?? null,
-      hsnSac: item.hsnSac ?? null,
-      quantity: item.quantity,
-      unitPrice: item.unitPrice,
-      discountPercent: item.discountPercent ?? 0,
-      gstRate: item.gstRate ?? 0,
-      productId: item.productId ?? null,
-    })),
-    {
-      companyGstState: options.companyGstState,
-      customerGstNumber: options.vendorGstNumber,
-      placeOfSupply: options.placeOfSupply,
-      gstEnabled: true,
-    },
-  );
-}
 
 type AddressInput = Partial<{
   billingCompanyName: string | null;
@@ -152,34 +112,168 @@ function resolveCompanyAddress(
   };
 }
 
-async function deliveryAddressFromBranch(
+type PurchaseOrderCompanyProfile = {
+  sellerCompanyName: string | null;
+  sellerAddress: string | null;
+  sellerCity: string | null;
+  sellerState: string | null;
+  sellerPincode: string | null;
+  sellerGstin: string | null;
+  companyGstState: string | null;
+  branchPhone: string | null;
+};
+
+function companyProfileSnapshot(
+  profile: PurchaseOrderCompanyProfile,
+): Pick<
+  IPurchaseOrder,
+  | "sellerCompanyName"
+  | "sellerAddress"
+  | "sellerCity"
+  | "sellerState"
+  | "sellerPincode"
+  | "sellerGstin"
+> {
+  return {
+    sellerCompanyName: profile.sellerCompanyName,
+    sellerAddress: profile.sellerAddress,
+    sellerCity: profile.sellerCity,
+    sellerState: profile.sellerState,
+    sellerPincode: profile.sellerPincode,
+    sellerGstin: profile.sellerGstin,
+  };
+}
+
+async function resolvePurchaseOrderCompanyProfile(
   branchId: string,
-  dto: AddressInput,
-) {
+  gstEnabled: boolean,
+  gstinOverride?: string | null,
+): Promise<PurchaseOrderCompanyProfile> {
   const [branch, settings] = await Promise.all([
     prisma.branch.findUnique({
       where: { id: branchId },
-      select: { name: true, city: true, address: true, phone: true },
+      select: {
+        name: true,
+        city: true,
+        state: true,
+        pincode: true,
+        address: true,
+        phone: true,
+        gstin: true,
+      },
     }),
     quotationSettingsService.getOrCreate(),
   ]);
-  const gstin = dto.billingGstNumber ?? settings.companyGstin ?? null;
-  const gstState = gstin
-    ? resolveCompanyStateFromGstCode(gstin.slice(0, 2))
+
+  if (!branch) throw new AppError("Selected branch was not found", 404);
+
+  const configuredGstState =
+    settings.companyGstState?.trim() ||
+    (await quotationSettingsService.resolveCompanyGstState());
+  const effectiveSettings = {
+    ...settings,
+    companyGstState: configuredGstState,
+  };
+  const requestedGstin = gstinOverride?.trim() || branch.gstin?.trim() || null;
+  const registration = gstEnabled
+    ? resolveQuotationGstRegistration(
+        { gstin: requestedGstin, state: branch.state },
+        effectiveSettings,
+      )
     : null;
+  const sellerGstin =
+    registration?.companyGstin ??
+    requestedGstin?.toUpperCase() ??
+    settings.companyGstin?.trim().toUpperCase() ??
+    null;
+  const sellerGstState =
+    registration?.companyGstState ??
+    extractGstStateCode(sellerGstin) ??
+    configuredGstState ??
+    null;
+  const sellerState =
+    branch.state?.trim() ||
+    (sellerGstState ? resolveCompanyStateFromGstCode(sellerGstState) : null) ||
+    settings.companyState ||
+    null;
+
+  const profile: PurchaseOrderCompanyProfile = {
+    sellerCompanyName: settings.companyName?.trim() || branch.name,
+    sellerAddress: branch.address,
+    sellerCity: branch.city,
+    sellerState,
+    sellerPincode: branch.pincode,
+    sellerGstin,
+    companyGstState: registration?.companyGstState ?? sellerGstState,
+    branchPhone: branch.phone,
+  };
+  return profile;
+}
+
+async function resolvePurchaseOrderCompanyProfileFromSnapshot(
+  po: IPurchaseOrder,
+  gstEnabled: boolean,
+): Promise<PurchaseOrderCompanyProfile> {
+  const settings = await quotationSettingsService.getOrCreate();
+  const configuredGstState =
+    settings.companyGstState?.trim() ||
+    (await quotationSettingsService.resolveCompanyGstState());
+  const effectiveSettings = { ...settings, companyGstState: configuredGstState };
+  const sellerGstin =
+    po.sellerGstin?.trim().toUpperCase() ||
+    po.branch?.gstin?.trim().toUpperCase() ||
+    settings.companyGstin?.trim().toUpperCase() ||
+    null;
+  const sellerState =
+    po.sellerState?.trim() ||
+    po.branch?.state?.trim() ||
+    settings.companyState ||
+    null;
+  const registration = gstEnabled
+    ? resolveQuotationGstRegistration(
+        { gstin: sellerGstin, state: sellerState },
+        effectiveSettings,
+      )
+    : null;
+  const sellerGstState =
+    registration?.companyGstState ??
+    extractGstStateCode(sellerGstin) ??
+    configuredGstState ??
+    null;
+
+  return {
+    sellerCompanyName:
+      po.sellerCompanyName?.trim() || settings.companyName || po.branch?.name || null,
+    sellerAddress: po.sellerAddress ?? po.branch?.address ?? settings.companyAddress,
+    sellerCity: po.sellerCity ?? po.branch?.city ?? settings.companyCity,
+    sellerState:
+      sellerState ||
+      (sellerGstState ? resolveCompanyStateFromGstCode(sellerGstState) : null),
+    sellerPincode:
+      po.sellerPincode ?? po.branch?.pincode ?? settings.companyPincode,
+    sellerGstin,
+    companyGstState: registration?.companyGstState ?? sellerGstState,
+    branchPhone: po.billingPhone ?? settings.companyPhone,
+  };
+}
+
+function deliveryAddressFromCompanyProfile(
+  profile: PurchaseOrderCompanyProfile,
+  dto: AddressInput,
+) {
   return resolveCompanyAddress(
     {
       billingCompanyName:
-        dto.billingCompanyName ?? settings.companyName ?? branch?.name ?? null,
+        dto.billingCompanyName ?? profile.sellerCompanyName,
       billingContactName: dto.billingContactName ?? null,
-      billingPhone: dto.billingPhone ?? branch?.phone ?? settings.companyPhone ?? null,
-      billingAddress: dto.billingAddress ?? branch?.address ?? null,
-      billingCity: dto.billingCity ?? branch?.city ?? null,
-      billingState: dto.billingState ?? gstState ?? settings.companyState ?? null,
-      billingPincode: dto.billingPincode ?? null,
-      billingGstNumber: gstin,
+      billingPhone: dto.billingPhone ?? profile.branchPhone,
+      billingAddress: dto.billingAddress ?? profile.sellerAddress,
+      billingCity: dto.billingCity ?? profile.sellerCity,
+      billingState: dto.billingState ?? profile.sellerState,
+      billingPincode: dto.billingPincode ?? profile.sellerPincode,
+      billingGstNumber: profile.sellerGstin,
     },
-    settings.companyName ?? branch?.name ?? null,
+    profile.sellerCompanyName,
   );
 }
 
@@ -253,9 +347,16 @@ class PurchaseOrderService {
     const vendor = await this.resolveVendor(dto.vendorId);
     const branchId = await resolveCreateBranchId(actor, dto.branchId);
 
-    const companyGstState = await quotationSettingsService.resolveCompanyGstState();
     const settings = await quotationSettingsService.getOrCreate();
 
+    const gstEnabled = dto.gstEnabled !== false;
+    const showDiscount = dto.showDiscount === true;
+    const showSkuHsn = dto.showSkuHsn === true;
+    const companyProfile = await resolvePurchaseOrderCompanyProfile(
+      branchId,
+      gstEnabled,
+      dto.billingGstNumber,
+    );
     const placeOfSupply =
       dto.placeOfSupply ?? extractGstStateCode(vendor.gstNumber) ?? undefined;
 
@@ -264,13 +365,15 @@ class PurchaseOrderService {
       "po",
     );
 
-    const totals = computePoTotals(lineItems, {
-      companyGstState,
+    const totals = computePurchaseOrderTotals(lineItems as PurchaseOrderLineInput[], {
+      companyGstState: companyProfile.companyGstState,
       vendorGstNumber: vendor.gstNumber,
       placeOfSupply,
+      gstEnabled,
+      showDiscount,
     });
 
-    const addresses = await deliveryAddressFromBranch(branchId, dto);
+    const addresses = deliveryAddressFromCompanyProfile(companyProfile, dto);
 
     const po = await prisma.$transaction(async (tx) => {
       const poNo = await generatePurchaseOrderNo(tx);
@@ -284,6 +387,10 @@ class PurchaseOrderService {
           validUntil: dto.validUntil,
           placeOfSupply: dto.placeOfSupply ?? totals.placeOfSupply,
           isInterState: totals.isInterState,
+          gstEnabled,
+          showSkuHsn,
+          showDiscount,
+          ...companyProfileSnapshot(companyProfile),
           terms: dto.terms ?? settings.defaultTerms ?? null,
           notes: dto.notes ?? null,
           ...addresses,
@@ -339,44 +446,65 @@ class PurchaseOrderService {
       throw new AppError("Valid until must be on or after issue date", 400);
     }
 
-    const companyGstState = await quotationSettingsService.resolveCompanyGstState();
+    const branchId = dto.branchId ?? existing.branchId;
+    const branchChanged = branchId !== existing.branchId;
     const placeOfSupply =
       dto.placeOfSupply !== undefined ? dto.placeOfSupply : existing.placeOfSupply;
+    const gstEnabled = dto.gstEnabled ?? existing.gstEnabled;
+    const showDiscount = dto.showDiscount ?? existing.showDiscount;
+    const requestedGstin = dto.billingGstNumber?.trim().toUpperCase() || null;
+    const registrationChanged =
+      dto.billingGstNumber !== undefined &&
+      requestedGstin !== (existing.sellerGstin?.trim().toUpperCase() || null);
+    const companySnapshotChanged = shouldRefreshPurchaseOrderSellerSnapshot(
+      existing,
+      { branchChanged, registrationChanged, gstEnabled },
+    );
+    const companyProfile = companySnapshotChanged
+      ? await resolvePurchaseOrderCompanyProfile(
+          branchId,
+          gstEnabled,
+          dto.billingGstNumber,
+        )
+      : await resolvePurchaseOrderCompanyProfileFromSnapshot(existing, gstEnabled);
 
     let totalsUpdate: QuotationTotals | null = null;
-    if (dto.lineItems?.length) {
+    if (
+      dto.lineItems?.length ||
+      dto.vendorId ||
+      branchChanged ||
+      registrationChanged ||
+      dto.placeOfSupply !== undefined ||
+      dto.gstEnabled !== undefined ||
+      dto.showDiscount !== undefined
+    ) {
       const lineItems = await validateAndApplyProductSnapshots(
-        dto.lineItems,
+        dto.lineItems ?? existing.lineItems.map((line) => ({
+          sortOrder: line.sortOrder,
+          lineType: line.lineType,
+          productId: line.productId,
+          description: line.description,
+          sku: line.sku,
+          uom: line.uom,
+          hsnSac: line.hsnSac,
+          quantity: line.quantity,
+          unitPrice: line.unitPrice,
+          discountPercent: line.discountPercent,
+          gstRate: line.gstRate,
+        })),
         "po",
       );
-      totalsUpdate = computePoTotals(lineItems, {
-        companyGstState,
+      totalsUpdate = computePurchaseOrderTotals(lineItems as PurchaseOrderLineInput[], {
+        companyGstState: companyProfile.companyGstState,
         vendorGstNumber: vendor.gstNumber,
         placeOfSupply,
+        gstEnabled,
+        showDiscount,
       });
-    } else if (dto.vendorId || dto.placeOfSupply !== undefined) {
-      totalsUpdate = computePoTotals(
-        existing.lineItems.map((l) => ({
-          sortOrder: l.sortOrder,
-          lineType: l.lineType,
-          productId: l.productId,
-          description: l.description,
-          sku: l.sku,
-          uom: l.uom,
-          hsnSac: l.hsnSac,
-          quantity: l.quantity,
-          unitPrice: l.unitPrice,
-          discountPercent: l.discountPercent,
-          gstRate: l.gstRate,
-        })),
-        { companyGstState, vendorGstNumber: vendor.gstNumber, placeOfSupply },
-      );
     }
 
-    const branchId = dto.branchId ?? existing.branchId;
-    const branchChanged = Boolean(dto.branchId && dto.branchId !== existing.branchId);
     const addresses = branchChanged
-      ? await deliveryAddressFromBranch(branchId, dto)
+      ? deliveryAddressFromCompanyProfile(companyProfile, dto)
       : resolveCompanyAddress(
           {
             billingCompanyName: dto.billingCompanyName ?? existing.billingCompanyName,
@@ -386,7 +514,7 @@ class PurchaseOrderService {
             billingCity: dto.billingCity ?? existing.billingCity,
             billingState: dto.billingState ?? existing.billingState,
             billingPincode: dto.billingPincode ?? existing.billingPincode,
-            billingGstNumber: dto.billingGstNumber ?? existing.billingGstNumber,
+            billingGstNumber: companyProfile.sellerGstin,
           },
           existing.billingCompanyName,
         );
@@ -403,6 +531,10 @@ class PurchaseOrderService {
         data: {
           ...(dto.vendorId && { vendorId: dto.vendorId }),
           ...(dto.branchId && { branchId: dto.branchId }),
+          ...(dto.gstEnabled !== undefined && { gstEnabled }),
+          ...(dto.showSkuHsn !== undefined && { showSkuHsn: dto.showSkuHsn }),
+          ...(dto.showDiscount !== undefined && { showDiscount }),
+          ...(companySnapshotChanged && companyProfileSnapshot(companyProfile)),
           ...(dto.status && { status: dto.status }),
           ...(dto.issueDate && { issueDate: dto.issueDate }),
           ...(dto.validUntil && { validUntil: dto.validUntil }),
@@ -634,11 +766,18 @@ class PurchaseOrderService {
     const validUntil = new Date(issueDate);
     validUntil.setDate(validUntil.getDate() + 30);
 
-    const companyGstState = await quotationSettingsService.resolveCompanyGstState();
     const settings = await quotationSettingsService.getOrCreate();
     const vendorPlaceOfSupply = extractGstStateCode(vendor.gstNumber) ?? null;
+    const gstEnabled = quotation.gstEnabled !== false;
+    const showDiscount = quotation.showDiscount === true;
+    const showSkuHsn = quotation.showSkuHsn === true;
+    const companyProfile = await resolvePurchaseOrderCompanyProfile(
+      branchId,
+      gstEnabled,
+      branchId === quotation.branchId ? quotation.companyGstin : undefined,
+    );
 
-    const totals = computePoTotals(
+    const totals = computePurchaseOrderTotals(
       productLines.map((l) => ({
         sortOrder: l.sortOrder,
         lineType: "PRODUCT" as const,
@@ -652,10 +791,16 @@ class PurchaseOrderService {
         discountPercent: Number(l.discountPercent),
         gstRate: Number(l.gstRate),
       })),
-      { companyGstState, vendorGstNumber: vendor.gstNumber, placeOfSupply: vendorPlaceOfSupply },
+      {
+        companyGstState: companyProfile.companyGstState,
+        vendorGstNumber: vendor.gstNumber,
+        placeOfSupply: vendorPlaceOfSupply,
+        gstEnabled,
+        showDiscount,
+      },
     );
 
-    const companyAddress = await deliveryAddressFromBranch(branchId, {});
+    const companyAddress = deliveryAddressFromCompanyProfile(companyProfile, {});
 
     const po = await prisma.$transaction(async (tx) => {
       const existingPo = await tx.purchaseOrder.findFirst({
@@ -682,6 +827,10 @@ class PurchaseOrderService {
           validUntil,
           placeOfSupply: vendorPlaceOfSupply ?? totals.placeOfSupply,
           isInterState: totals.isInterState,
+          gstEnabled,
+          showSkuHsn,
+          showDiscount,
+          ...companyProfileSnapshot(companyProfile),
           terms: settings.defaultTerms ?? null,
           notes: quotation.customer?.companyName
             ? `Converted from quotation ${quotation.quoteNo} (${quotation.customer.companyName})`
@@ -754,7 +903,18 @@ class PurchaseOrderService {
     actor: JWTPayload,
   ): Promise<PurchaseOrderExportContext> {
     const po = await this.getById(id, actor);
-    const settings = await quotationSettingsService.getOrCreate();
+    const [settings, actorContact] = await Promise.all([
+      quotationSettingsService.getOrCreate(),
+      actor.role === "TECHNICIAN"
+        ? prisma.technician.findUnique({
+            where: { id: actor.id },
+            select: { phone: true, email: true },
+          })
+        : prisma.user.findUnique({
+            where: { id: actor.id },
+            select: { phone: true, email: true },
+          }),
+    ]);
     const vendor = po.vendor;
     if (!vendor) throw new AppError("Vendor not found on purchase order", 404);
 
@@ -767,6 +927,15 @@ class PurchaseOrderService {
         validUntil: po.validUntil,
         placeOfSupply: po.placeOfSupply,
         isInterState: po.isInterState,
+        gstEnabled: po.gstEnabled,
+        showSkuHsn: po.showSkuHsn,
+        showDiscount: po.showDiscount,
+        sellerCompanyName: po.sellerCompanyName,
+        sellerAddress: po.sellerAddress,
+        sellerCity: po.sellerCity,
+        sellerState: po.sellerState,
+        sellerPincode: po.sellerPincode,
+        sellerGstin: po.sellerGstin,
         terms: po.terms,
         notes: po.notes,
         subtotal: Number(po.subtotal),
@@ -805,7 +974,18 @@ class PurchaseOrderService {
           address: vendor.address ?? null,
           contactName: vendor.contactName ?? null,
         },
-        branch: po.branch ?? null,
+        branch: po.branch
+          ? {
+              id: po.branch.id,
+              name: po.branch.name,
+              code: po.branch.code,
+              address: po.branch.address ?? null,
+              city: po.branch.city ?? null,
+              state: po.branch.state ?? null,
+              pincode: po.branch.pincode ?? null,
+              gstin: po.branch.gstin ?? null,
+            }
+          : null,
         sourceQuotation: po.sourceQuotation
           ? {
               id: po.sourceQuotation.id,
@@ -843,8 +1023,8 @@ class PurchaseOrderService {
       fromSignOff: {
         fromName: settings.signatoryName?.trim() || null,
         fromTitle: settings.signatoryTitle?.trim() || null,
-        fromPhone: settings.companyPhone?.trim() || null,
-        fromEmail: settings.companyEmail?.trim() || null,
+        fromPhone: actorContact?.phone?.trim() || settings.companyPhone?.trim() || null,
+        fromEmail: actorContact?.email?.trim() || settings.companyEmail?.trim() || null,
       },
     };
   }

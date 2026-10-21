@@ -253,7 +253,7 @@ export function previewQuoteTotals(
 
 /**
  * Estimate inter-state for UI preview (mirrors backend resolveIsInterState).
- * Prefer billing GSTIN state code; else compare billing state name to company GST code name.
+ * Prefer place-of-supply state; use billing GSTIN only when place is missing.
  */
 export function estimateIsInterState(
   billingState,
@@ -264,30 +264,32 @@ export function estimateIsInterState(
   const companyCode = String(companyGstStateCode ?? "").trim();
   if (!companyCode) return false;
 
-  const gstin = String(billingGstNumber ?? "").trim();
-  if (gstin.length >= 2 && /^\d{2}/.test(gstin)) {
-    return companyCode !== gstin.slice(0, 2);
-  }
-
   const place = String(billingState ?? "").trim();
-  if (!place) return false;
-  if (/^\d{2}$/.test(place)) {
-    return companyCode !== place;
+  if (place) {
+    if (/^\d{2}$/.test(place)) return companyCode !== place;
+    const companyName = getStateName ? getStateName(companyCode) : null;
+    if (companyName) {
+      const norm = (v) =>
+        String(v)
+          .trim()
+          .toLowerCase()
+          .replace(/&/g, " and ")
+          .replace(/[^a-z0-9]+/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      const normalizedPlace = norm(place);
+      const normalizedCompany = norm(companyName);
+      return !(
+        normalizedPlace === normalizedCompany ||
+        normalizedPlace.endsWith(` ${normalizedCompany}`)
+      );
+    }
   }
 
-  const companyName = getStateName ? getStateName(companyCode) : null;
-  if (!companyName) return false;
-
-  const norm = (v) =>
-    String(v)
-      .trim()
-      .toLowerCase()
-      .replace(/&/g, " and ")
-      .replace(/[^a-z0-9]+/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-
-  return norm(place) !== norm(companyName);
+  const gstin = String(billingGstNumber ?? "").trim();
+  return gstin.length >= 2 && /^\d{2}/.test(gstin)
+    ? companyCode !== gstin.slice(0, 2)
+    : false;
 }
 
 export const LINE_ITEM_LIMITS = {

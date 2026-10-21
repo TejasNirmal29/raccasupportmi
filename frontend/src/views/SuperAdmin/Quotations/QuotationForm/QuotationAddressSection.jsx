@@ -162,7 +162,6 @@ function AddressFields({ prefix, disabled = false, requireCore = true }) {
 
 export default function QuotationAddressSection({
   form,
-  isInterState = false,
   gstEnabled = true,
 }) {
   const shippingSameAsBilling =
@@ -280,12 +279,12 @@ export default function QuotationAddressSection({
                 Place of supply:{" "}
                 <Text strong>{placeOfSupply || "—"}</Text>
               </Text>
-              <Tag color={isInterState ? "blue" : "green"} style={{ margin: 0 }}>
-                Tax: {isInterState ? "IGST" : "CGST + SGST"}
+              <Tag color="blue" style={{ margin: 0 }}>
+                Tax Type: As per the government
               </Tag>
               <Text type="secondary" style={{ fontSize: 12 }}>
-                Destination-based: company GST state vs billing GSTIN / bill-to
-                state.
+                Automatically calculated from the supplier registration and
+                place of supply.
               </Text>
             </Flex>
           </div>

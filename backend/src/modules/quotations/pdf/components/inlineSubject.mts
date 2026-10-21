@@ -12,14 +12,20 @@ function measureLabelWidth(doc: PDFDoc): number {
   return doc.widthOfString(QUOTATION_EXPORT_SECTIONS.subjectLabel) + LABEL_VALUE_GAP;
 }
 
-export function measureInlineSubjectHeight(doc: PDFDoc, pageW: number, subject: string): number {
+export function measureInlineSubjectHeight(
+  doc: PDFDoc,
+  pageW: number,
+  subject: string,
+  compact = false,
+): number {
+  const subjectSize = compact ? 8 : SUBJECT_SIZE;
   const labelWidth = measureLabelWidth(doc);
-  doc.font(FONTS.bold).fontSize(SUBJECT_SIZE);
+  doc.font(FONTS.bold).fontSize(subjectSize);
   const textH = doc.heightOfString(subject, {
     width: pageW - labelWidth,
     lineGap: 1.5,
   });
-  return textH + SUBJECT_PAD_Y * 2;
+  return textH + (compact ? 2 : SUBJECT_PAD_Y * 2);
 }
 
 export function paintInlineSubject(
@@ -27,20 +33,23 @@ export function paintInlineSubject(
   y: number,
   pageW: number,
   subject: string,
+  compact = false,
 ): number {
   const x0 = contentLeft();
   const labelWidth = measureLabelWidth(doc);
   const valueW = pageW - labelWidth;
-  const textY = y + SUBJECT_PAD_Y;
+  const padY = compact ? 1 : SUBJECT_PAD_Y;
+  const subjectSize = compact ? 8 : SUBJECT_SIZE;
+  const textY = y + padY;
 
-  doc.font(FONTS.bold).fontSize(SUBJECT_SIZE).fillColor(COLORS.text);
+  doc.font(FONTS.bold).fontSize(subjectSize).fillColor(COLORS.text);
   doc.text(QUOTATION_EXPORT_SECTIONS.subjectLabel, x0, textY + 1, {
     width: labelWidth,
     lineBreak: false,
   });
-  doc.font(FONTS.bold).fontSize(SUBJECT_SIZE).fillColor(COLORS.text);
+  doc.font(FONTS.bold).fontSize(subjectSize).fillColor(COLORS.text);
   doc.text(subject, x0 + labelWidth, textY, { width: valueW, lineGap: 1.5 });
 
   const textH = doc.heightOfString(subject, { width: valueW, lineGap: 1.5 });
-  return y + textH + SUBJECT_PAD_Y * 2;
+  return y + textH + padY * 2;
 }

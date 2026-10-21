@@ -64,7 +64,13 @@ export function paintSellerMetaBlock(
     measureMetaGridHeight(doc, colW, metaCells),
   );
 
-  doc.rect(x0, y, pageW, blockH).strokeColor(COLORS.border).lineWidth(STROKE.box).stroke();
+  // Align the header's top and bottom rules across the full address and
+  // metadata width.
+  doc.moveTo(x0, y).lineTo(x0 + pageW, y);
+  doc.moveTo(x0, y).lineTo(x0, y + blockH);
+  doc.moveTo(x0, y + blockH).lineTo(x0 + pageW, y + blockH);
+  doc.moveTo(x0 + pageW, y).lineTo(x0 + pageW, y + blockH);
+  doc.strokeColor(COLORS.border).lineWidth(STROKE.box).stroke();
   doc.moveTo(x0 + leftW, y)
     .lineTo(x0 + leftW, y + blockH)
     .strokeColor(COLORS.border)
@@ -85,6 +91,7 @@ export function paintSellerMetaBlock(
   }
 
   let metaY = y + PAD;
+  const lastMetaRow = Math.floor((metaCells.length - 1) / 2);
   for (let i = 0; i < metaCells.length; i += 2) {
     const left = metaCells[i];
     const right = metaCells[i + 1];
@@ -96,7 +103,23 @@ export function paintSellerMetaBlock(
       const cell = metaCells[i + c];
       if (!cell) continue;
       const cx = x0 + leftW + c * colW;
-      doc.rect(cx, metaY, colW, rowH).strokeColor(COLORS.border).lineWidth(STROKE.table).stroke();
+      const isFirstMetaRow = i === 0;
+      const isLastMetaRow = i / 2 === lastMetaRow;
+      if (isFirstMetaRow || isLastMetaRow) {
+        // Leave the grid's top and bottom edges open while retaining its sides
+        // and the separators between metadata rows.
+        if (!isFirstMetaRow) {
+          doc.moveTo(cx, metaY).lineTo(cx + colW, metaY);
+        }
+        if (!isLastMetaRow) {
+          doc.moveTo(cx, metaY + rowH).lineTo(cx + colW, metaY + rowH);
+        }
+        doc.moveTo(cx, metaY).lineTo(cx, metaY + rowH);
+        doc.moveTo(cx + colW, metaY).lineTo(cx + colW, metaY + rowH);
+        doc.strokeColor(COLORS.border).lineWidth(STROKE.table).stroke();
+      } else {
+        doc.rect(cx, metaY, colW, rowH).strokeColor(COLORS.border).lineWidth(STROKE.table).stroke();
+      }
       doc.font(FONTS.bold).fontSize(FONT_SIZES.label).fillColor(COLORS.muted);
       doc.text(cell.label, cx + PAD, metaY + 2, { width: colW - PAD * 2 });
       doc.font(FONTS.regular).fontSize(FONT_SIZES.body).fillColor(COLORS.text);
@@ -104,6 +127,12 @@ export function paintSellerMetaBlock(
     }
     metaY += rowH;
   }
+
+  // Join the metadata columns' center divider to the full-width header rules.
+  const metaCenterX = x0 + leftW + colW;
+  doc.moveTo(metaCenterX, y).lineTo(metaCenterX, y + PAD);
+  doc.moveTo(metaCenterX, metaY).lineTo(metaCenterX, y + blockH);
+  doc.strokeColor(COLORS.border).lineWidth(STROKE.table).stroke();
 
   doc.fillColor(COLORS.text);
   return y + blockH;

@@ -26,6 +26,13 @@ import {
 import { contentBottom } from "./utils/pagination.mts";
 import { createLayoutState, renderBlock } from "./utils/sectionRenderer.mts";
 import type { PDFDoc, PdfContext } from "./types.mts";
+import { FONTS, FONT_SIZES, COLORS } from "./constants/index.mts";
+import {
+  quotationPdfDocumentTitle,
+  quotationPdfShowsAddressCards,
+  quotationPdfShowsBankDetails,
+  quotationPdfUsesCustomerAddress,
+} from "./document-type.mts";
 
 const COMPACT_BLOCK_GAP = 3;
 
@@ -53,18 +60,28 @@ function estimateBodyHeight(
   from: FromSignOff,
 ): number {
   const { pageW, quotation, organization, settings, customerLines, letter } = ctx;
+  const documentType = ctx.documentType;
+  const compact = documentType === "QUOTATION";
   const gstEnabled = isGstEnabledForQuote(quotation, settings);
   const colVis = quoteColumnVisibility(quotation, settings);
-  const sellerLines = buildQuotationSellerLines(organization, settings, gstEnabled);
-  const metaCells = buildQuoteMetaCells(quotation, { gstEnabled });
   const addressCards = buildAddressCards(quotation, customerLines, gstEnabled);
+  const sellerLines = quotationPdfUsesCustomerAddress(documentType)
+    ? (addressCards[0]?.lines ?? customerLines)
+    : buildQuotationSellerLines(organization, settings, gstEnabled, {
+        email: quotation.fromEmail,
+        phone: quotation.fromPhone,
+      });
+  const metaCells = buildQuoteMetaCells(quotation, { gstEnabled });
   const subject = letter.subject?.trim().replace(/\s+/g, " ");
+  const tableOptions = { compact };
 
   let total = measureSellerMetaHeight(doc, pageW, sellerLines, metaCells) + blockGap;
-  total += measureAddressCardsHeight(doc, pageW, addressCards) + blockGap;
+  if (quotationPdfShowsAddressCards(documentType)) {
+    total += measureAddressCardsHeight(doc, pageW, addressCards) + blockGap;
+  }
 
   if (subject) {
-    total += measureInlineSubjectHeight(doc, pageW, subject) + blockGap;
+    total += measureInlineSubjectHeight(doc, pageW, subject, compact) + blockGap;
   }
 
   total +=
@@ -74,11 +91,12 @@ function estimateBodyHeight(
       quotation,
       letter.defaultUom,
       colVis,
+      tableOptions,
     ) + blockGap;
-  total += measureAmountInWordsHeight(doc, pageW, quotation.grandTotal) + blockGap;
+  total += measureAmountInWordsHeight(doc, pageW, quotation.grandTotal, compact) + blockGap;
 
   if (termLines.length > 0) {
-    total += measureCompactTermsHeight(doc, pageW, termLines) + blockGap;
+    total += measureCompactTermsHeight(doc, pageW, termLines, { compact }) + blockGap;
   }
 
   if (hasFooter) {
@@ -97,20 +115,24 @@ function estimateBodyHeight(
 }
 
 function resolveBlockGap(doc: PDFDoc, ctx: PdfContext, startY: number): number {
-  const { settings, quotation, organization } = ctx;
+  const { settings, quotation, organization, documentType } = ctx;
   const termsText =
     quotation.terms?.trim() || orgSetting(settings, "quotationDefaultTerms") || "";
   const termLines = formatTermsDisplayLines(termsText);
   const accounts = resolveBankAccounts(settings);
-  const leftBankRows = accounts[0] ? buildBankDetailRowsForAccount(accounts[0]) : [];
-  const rightBankRows = accounts[1] ? buildBankDetailRowsForAccount(accounts[1]) : [];
-  const pan = orgSetting(settings, "pan");
+  const leftBankRows = quotationPdfShowsBankDetails(documentType) && accounts[0]
+    ? buildBankDetailRowsForAccount(accounts[0])
+    : [];
+  const rightBankRows = quotationPdfShowsBankDetails(documentType) && accounts[1]
+    ? buildBankDetailRowsForAccount(accounts[1])
+    : [];
+  const pan = quotationPdfShowsBankDetails(documentType) ? orgSetting(settings, "pan") : "";
   const from = quotationFromSignOff(quotation);
   const companyName = organization.name?.trim() || "Racca Infotech";
   const hasFooter =
     leftBankRows.length > 0 || rightBankRows.length > 0 || Boolean(pan) || Boolean(from.fromName);
 
-  const normalGap = SPACING.blockGap;
+  const normalGap = documentType === "QUOTATION" ? 1 : SPACING.blockGap;
   const available = contentBottom(doc) - startY;
   const normalHeight = estimateBodyHeight(
     doc,
@@ -141,16 +163,29 @@ export function renderQuotationBody(ctx: PdfContext): void {
     settings,
   } = ctx;
 
-  const startY = redrawPageTop();
+  let startY = redrawPageTop();
+  const compact = ctx.documentType === "QUOTATION";
+  doc.font(FONTS.bold).fontSize(compact ? 11 : FONT_SIZES.documentTitle).fillColor(COLORS.text);
+  const documentTitle = quotationPdfDocumentTitle(ctx.documentType);
+  const titleHeight = doc.heightOfString(documentTitle, { width: pageW, align: "center" });
+  doc.text(documentTitle, 0, startY, { width: doc.page.width, align: "center" });
+  startY += titleHeight + (compact ? 2 : SPACING.blockGap);
   const gstEnabled = isGstEnabledForQuote(quotation, settings);
   const colVis = quoteColumnVisibility(quotation, settings);
-  const blockGap =
-    quotation.lineItems.length >= 10
+  const blockGap = compact
+    ? 1
+    : quotation.lineItems.length >= 10
       ? COMPACT_BLOCK_GAP
       : resolveBlockGap(doc, ctx, startY);
   let state = createLayoutState(doc, startY, pageW, redrawPageTop);
 
-  const sellerLines = buildQuotationSellerLines(organization, settings, gstEnabled);
+  const addressCards = buildAddressCards(quotation, customerLines, gstEnabled);
+  const sellerLines = quotationPdfUsesCustomerAddress(ctx.documentType)
+    ? (addressCards[0]?.lines ?? customerLines)
+    : buildQuotationSellerLines(organization, settings, gstEnabled, {
+        email: quotation.fromEmail,
+        phone: quotation.fromPhone,
+      });
   const metaCells = buildQuoteMetaCells(quotation, { gstEnabled });
   state = renderBlock(
     state,
@@ -159,20 +194,21 @@ export function renderQuotationBody(ctx: PdfContext): void {
     blockGap,
   );
 
-  const addressCards = buildAddressCards(quotation, customerLines, gstEnabled);
-  state = renderBlock(
-    state,
-    (d) => measureAddressCardsHeight(d, pageW, addressCards),
-    (d, y) => paintAddressCards(d, y, pageW, addressCards),
-    blockGap,
-  );
+  if (quotationPdfShowsAddressCards(ctx.documentType)) {
+    state = renderBlock(
+      state,
+      (d) => measureAddressCardsHeight(d, pageW, addressCards),
+      (d, y) => paintAddressCards(d, y, pageW, addressCards),
+      blockGap,
+    );
+  }
 
   const subject = letter.subject?.trim().replace(/\s+/g, " ");
   if (subject) {
     state = renderBlock(
       state,
-      (d) => measureInlineSubjectHeight(d, pageW, subject),
-      (d, y) => paintInlineSubject(d, y, pageW, subject),
+      (d) => measureInlineSubjectHeight(d, pageW, subject, compact),
+      (d, y) => paintInlineSubject(d, y, pageW, subject, compact),
       blockGap,
     );
   }
@@ -187,14 +223,15 @@ export function renderQuotationBody(ctx: PdfContext): void {
       redrawPageTop,
       letter.defaultUom,
       colVis,
+      { compact },
     );
     state = { ...state, y: y + blockGap };
   }
 
   state = renderBlock(
     state,
-    (d) => measureAmountInWordsHeight(d, pageW, quotation.grandTotal),
-    (d, y) => paintAmountInWords(d, y, pageW, quotation.grandTotal),
+    (d) => measureAmountInWordsHeight(d, pageW, quotation.grandTotal, compact),
+    (d, y) => paintAmountInWords(d, y, pageW, quotation.grandTotal, compact),
     blockGap,
   );
 
@@ -202,9 +239,13 @@ export function renderQuotationBody(ctx: PdfContext): void {
     quotation.terms?.trim() || orgSetting(settings, "quotationDefaultTerms") || "";
   const termLines = formatTermsDisplayLines(termsText);
   const accounts = resolveBankAccounts(settings);
-  const leftBankRows = accounts[0] ? buildBankDetailRowsForAccount(accounts[0]) : [];
-  const rightBankRows = accounts[1] ? buildBankDetailRowsForAccount(accounts[1]) : [];
-  const pan = orgSetting(settings, "pan");
+  const leftBankRows = quotationPdfShowsBankDetails(ctx.documentType) && accounts[0]
+    ? buildBankDetailRowsForAccount(accounts[0])
+    : [];
+  const rightBankRows = quotationPdfShowsBankDetails(ctx.documentType) && accounts[1]
+    ? buildBankDetailRowsForAccount(accounts[1])
+    : [];
+  const pan = quotationPdfShowsBankDetails(ctx.documentType) ? orgSetting(settings, "pan") : "";
   const from = quotationFromSignOff(quotation);
   const companyName = organization.name?.trim() || "Racca Infotech";
   const hasFooter =
@@ -215,7 +256,7 @@ export function renderQuotationBody(ctx: PdfContext): void {
 
   const termsHeight =
     termLines.length > 0
-      ? measureCompactTermsHeight(doc, pageW, termLines)
+      ? measureCompactTermsHeight(doc, pageW, termLines, { compact })
       : 0;
   const footerHeight = hasFooter
     ? measureQuoteFooterHeight(
@@ -247,7 +288,7 @@ export function renderQuotationBody(ctx: PdfContext): void {
     state = renderBlock(
       state,
       () => termsHeight,
-      (d, y) => paintCompactTerms(d, y, pageW, termLines),
+      (d, y) => paintCompactTerms(d, y, pageW, termLines, { compact }),
       hasFooter ? blockGap : 0,
     );
   }

@@ -13,6 +13,7 @@ let buildPreviewQuotation: typeof import("../src/modules/quotations/letter-commo
 let buildExportContext: typeof import("../src/modules/quotations/letter-common.mts").buildExportContext;
 let generateQuotationExcel: typeof import("../src/modules/quotations/export-excel.mts").generateQuotationExcel;
 let safeCellValue: typeof import("../src/modules/quotations/excel/sheets/excelSheet.mts").safeCellValue;
+let buildQuoteMetaCells: typeof import("../src/modules/quotations/export-dataBuilders.mts").buildQuoteMetaCells;
 
 function buildSettings(overrides: Partial<IQuotationSettings> = {}): IQuotationSettings {
   return {
@@ -91,6 +92,8 @@ before(async () => {
   const letter = await import("../src/modules/quotations/letter-common.mts");
   buildPreviewQuotation = letter.buildPreviewQuotation;
   buildExportContext = letter.buildExportContext;
+  const exportData = await import("../src/modules/quotations/export-dataBuilders.mts");
+  buildQuoteMetaCells = exportData.buildQuoteMetaCells;
   const excel = await import("../src/modules/quotations/export-excel.mts");
   generateQuotationExcel = excel.generateQuotationExcel;
   const sheet = await import("../src/modules/quotations/excel/sheets/excelSheet.mts");
@@ -98,6 +101,15 @@ before(async () => {
 });
 
 describe("quotation Excel export", () => {
+  it("uses government-based tax type wording when GST is enabled", () => {
+    const quotation = buildPreviewQuotation(buildSettings());
+    const cells = buildQuoteMetaCells(quotation, { gstEnabled: true });
+    assert.equal(cells.find((cell) => cell.label === "Tax Type")?.value, "As per the government");
+
+    const nonGstCells = buildQuoteMetaCells(quotation, { gstEnabled: false });
+    assert.equal(nonGstCells.some((cell) => cell.label === "Tax Type"), false);
+  });
+
   it("escapes formula-like text, including control-whitespace prefixes", () => {
     for (const value of ["=1+1", "+1", "-1", "@SUM(A1:A2)", "\t=1+1", "\r+1", "\n@SUM(A1:A2)"]) {
       assert.equal(safeCellValue(value), `'${value}`);

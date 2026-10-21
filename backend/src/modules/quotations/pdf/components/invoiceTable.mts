@@ -4,7 +4,7 @@ import {
 } from "../../export-dataBuilders.mts";
 import { formatQuotationCurrency } from "../../export-currency.mts";
 import {
-  buildInvoiceSummaryRows,
+  buildPdfSummaryRows,
   getInvoiceTableCellAlign,
 } from "../../export-invoice-summary.mts";
 import { QUOTATION_EXPORT_SECTIONS } from "../../export-sections.mts";
@@ -32,50 +32,16 @@ import {
 } from "../constants/index.mts";
 import { contentBottom, contentLeft, ensureSpace } from "../utils/pagination.mts";
 import { wrapTextToWidth } from "../utils/wrapText.mts";
+import { resolveTableDensity, type TableDensity } from "../table-density.mts";
 import type { PDFDoc, RedrawPageTop, TableCol } from "../types.mts";
-
-type TableDensity = {
-  bodySize: number;
-  headerSize: number;
-  pad: number;
-  rowMin: number;
-  lineGap: number;
-};
-
-/** Denser table for large quotes so more items fit cleanly per page. */
-function resolveTableDensity(itemCount: number): TableDensity {
-  if (itemCount >= 15) {
-    return {
-      bodySize: 8,
-      headerSize: 8,
-      pad: 3,
-      rowMin: 14,
-      lineGap: 0.5,
-    };
-  }
-  if (itemCount >= 8) {
-    return {
-      bodySize: 8.5,
-      headerSize: 8.5,
-      pad: 3.5,
-      rowMin: 15,
-      lineGap: 0.75,
-    };
-  }
-  return {
-    bodySize: FONT_SIZES.body,
-    headerSize: FONT_SIZES.tableHeader,
-    pad: SPACING.tableCellPadding,
-    rowMin: TABLE_ROW_MIN_HEIGHT,
-    lineGap: 1,
-  };
-}
 
 export type InvoiceTableOptions = {
   /** Override the HSN/SKU column header (PO has no SKU). */
   hsnHeader?: string;
   /** Use the stored description as-is (PO lines are free text, not quote title + specs). */
   preserveDescription?: boolean;
+  /** Dense but legible line-item table for the one-page quotation layout. */
+  compact?: boolean;
 };
 
 /** Title on its own wrapped lines; specs fill the rest of Description of Goods. */
@@ -367,7 +333,13 @@ export function measureInvoiceTableHeight(
   const vis = normalizeColumnVis(visOrGst);
   const cols = buildCols(pageW, vis, options);
   const uom = resolveDefaultUom(quotation, defaultUom);
-  const density = resolveTableDensity(quotation.lineItems.length);
+  const density = resolveTableDensity(quotation.lineItems.length, options?.compact === true, {
+    bodySize: FONT_SIZES.body,
+    headerSize: FONT_SIZES.tableHeader,
+    pad: SPACING.tableCellPadding,
+    rowMin: TABLE_ROW_MIN_HEIGHT,
+    lineGap: 1,
+  });
   let total = density.rowMin;
 
   quotation.lineItems.forEach((item, index) => {
@@ -378,7 +350,8 @@ export function measureInvoiceTableHeight(
     total += measureRowHeight(doc, rowCols, FONTS.regular, density.bodySize, density);
   });
 
-  total += buildInvoiceSummaryRows(quotation, vis.gstEnabled).reduce(
+  const summaries = buildPdfSummaryRows(quotation, vis.gstEnabled);
+  total += summaries.reduce(
     (sum, summary) =>
       sum +
         summaryRowHeight(
@@ -407,8 +380,14 @@ export function drawInvoiceTable(
   const vis = normalizeColumnVis(visOrGst);
   const cols = buildCols(pageW, vis, options);
   const uom = resolveDefaultUom(quotation, defaultUom);
-  const density = resolveTableDensity(quotation.lineItems.length);
-  const summaries = buildInvoiceSummaryRows(quotation, vis.gstEnabled);
+  const density = resolveTableDensity(quotation.lineItems.length, options?.compact === true, {
+    bodySize: FONT_SIZES.body,
+    headerSize: FONT_SIZES.tableHeader,
+    pad: SPACING.tableCellPadding,
+    rowMin: TABLE_ROW_MIN_HEIGHT,
+    lineGap: 1,
+  });
+  const summaries = buildPdfSummaryRows(quotation, vis.gstEnabled);
   const summaryBlockH = summaries.reduce(
     (sum, summary) =>
       sum +
@@ -501,10 +480,11 @@ export function measureAmountInWordsHeight(
   doc: PDFDoc,
   pageW: number,
   grandTotal: number,
+  compact = false,
 ): number {
   const words = formatInrAmountInWords(grandTotal);
-  doc.font(FONTS.regular).fontSize(FONT_SIZES.body);
-  return doc.heightOfString(words, { width: pageW, lineGap: 1 }) + 18;
+  doc.font(FONTS.regular).fontSize(compact ? 7 : FONT_SIZES.body);
+  return doc.heightOfString(words, { width: pageW, lineGap: compact ? 0.5 : 1 }) + (compact ? 12 : 18);
 }
 
 export function paintAmountInWords(
@@ -512,13 +492,16 @@ export function paintAmountInWords(
   y: number,
   pageW: number,
   grandTotal: number,
+  compact = false,
 ): number {
   const x0 = contentLeft();
   const words = formatInrAmountInWords(grandTotal);
-  doc.font(FONTS.bold).fontSize(FONT_SIZES.small).fillColor(COLORS.text);
+  doc.font(FONTS.bold).fontSize(compact ? 7 : FONT_SIZES.small).fillColor(COLORS.text);
   doc.text(QUOTATION_EXPORT_SECTIONS.amountInWords, x0, y, { width: pageW });
-  y += 11;
-  doc.font(FONTS.regular).fontSize(FONT_SIZES.body).fillColor(COLORS.text);
-  doc.text(words, x0, y, { width: pageW, lineGap: 1 });
-  return y + doc.heightOfString(words, { width: pageW, lineGap: 1 });
+  y += compact ? 8 : 11;
+  const lineGap = compact ? 0.5 : 1;
+  const fontSize = compact ? 7 : FONT_SIZES.body;
+  doc.font(FONTS.regular).fontSize(fontSize).fillColor(COLORS.text);
+  doc.text(words, x0, y, { width: pageW, lineGap });
+  return y + doc.heightOfString(words, { width: pageW, lineGap });
 }

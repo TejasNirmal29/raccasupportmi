@@ -107,9 +107,7 @@ export const ModelName = {
   DeliveryChallanSettings: 'DeliveryChallanSettings',
   LeaveRequest: 'LeaveRequest',
   LeadCampaign: 'LeadCampaign',
-  Lead: 'Lead',
-  IravyaProcurementRequest: 'IravyaProcurementRequest',
-  IravyaProcurementWebhookEvent: 'IravyaProcurementWebhookEvent'
+  Lead: 'Lead'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -267,6 +265,9 @@ export const BranchScalarFieldEnum = {
   name: 'name',
   code: 'code',
   city: 'city',
+  state: 'state',
+  pincode: 'pincode',
+  gstin: 'gstin',
   address: 'address',
   phone: 'phone',
   isActive: 'isActive',
@@ -689,6 +690,7 @@ export const QuotationScalarFieldEnum = {
   pricingMode: 'pricingMode',
   combinedProductTotal: 'combinedProductTotal',
   companyGstState: 'companyGstState',
+  companyGstin: 'companyGstin',
   billingCompanyName: 'billingCompanyName',
   billingContactName: 'billingContactName',
   billingPhone: 'billingPhone',
@@ -988,6 +990,15 @@ export const PurchaseOrderScalarFieldEnum = {
   grandTotal: 'grandTotal',
   placeOfSupply: 'placeOfSupply',
   isInterState: 'isInterState',
+  gstEnabled: 'gstEnabled',
+  showSkuHsn: 'showSkuHsn',
+  showDiscount: 'showDiscount',
+  sellerCompanyName: 'sellerCompanyName',
+  sellerAddress: 'sellerAddress',
+  sellerCity: 'sellerCity',
+  sellerState: 'sellerState',
+  sellerPincode: 'sellerPincode',
+  sellerGstin: 'sellerGstin',
   billingCompanyName: 'billingCompanyName',
   billingContactName: 'billingContactName',
   billingPhone: 'billingPhone',
@@ -1325,33 +1336,6 @@ export const LeadScalarFieldEnum = {
 export type LeadScalarFieldEnum = (typeof LeadScalarFieldEnum)[keyof typeof LeadScalarFieldEnum]
 
 
-export const IravyaProcurementRequestScalarFieldEnum = {
-  id: 'id',
-  bidmiRequestId: 'bidmiRequestId',
-  requestCode: 'requestCode',
-  customerName: 'customerName',
-  title: 'title',
-  industry: 'industry',
-  status: 'status',
-  selectedTier: 'selectedTier',
-  payload: 'payload',
-  offers: 'offers',
-  lastCallbackError: 'lastCallbackError',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-} as const
-
-export type IravyaProcurementRequestScalarFieldEnum = (typeof IravyaProcurementRequestScalarFieldEnum)[keyof typeof IravyaProcurementRequestScalarFieldEnum]
-
-
-export const IravyaProcurementWebhookEventScalarFieldEnum = {
-  idempotencyKey: 'idempotencyKey',
-  createdAt: 'createdAt'
-} as const
-
-export type IravyaProcurementWebhookEventScalarFieldEnum = (typeof IravyaProcurementWebhookEventScalarFieldEnum)[keyof typeof IravyaProcurementWebhookEventScalarFieldEnum]
-
-
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1366,13 +1350,6 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
-
-
-export const JsonNullValueInput = {
-  JsonNull: JsonNull
-} as const
-
-export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {

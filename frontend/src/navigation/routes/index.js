@@ -49,7 +49,6 @@ import leadsPublicRoutes from "./leadsPublic";
 import customerPublicRoutes from "./customerPublic";
 import superAdminLeadRoutes from "./SuperAdmin/leads";
 import technicianLeadRoutes from "./Technician/leads";
-import iravyaProcurementRoutes from "./SuperAdmin/iravyaProcurement";
 
 const routes = [
   ...pagesRoutes,
@@ -66,7 +65,6 @@ const routes = [
   ...superAdminCustomerRoutes,
   ...superAdminLeadRoutes,
   ...technicianLeadRoutes,
-  ...iravyaProcurementRoutes,
   ...superAdminTicketsRoutes,
   ...technicianTicketsRoutes,
   ...technicianPerformanceRoutes,

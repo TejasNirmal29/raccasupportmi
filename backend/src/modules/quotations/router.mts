@@ -18,6 +18,7 @@ import {
   ProductSourcingNotesParamsDto,
   ProductSourcingNotesQueryDto,
   QuotationExcelExportQueryDto,
+  QuotationPdfExportQueryDto,
   AttachmentIdParamDto,
   BrandingSlotParamDto,
   BulkStatusDto,
@@ -98,6 +99,7 @@ router.delete(
 router.get(
   "/preview/pdf",
   requireQuotationPermission("export"),
+  validate(QuotationPdfExportQueryDto, "query"),
   asyncHandler(controller.previewPdf),
 );
 
@@ -142,6 +144,7 @@ router.get(
   "/:id/export/pdf",
   requireQuotationPermission("export"),
   validate(IdParamDto, "params"),
+  validate(QuotationPdfExportQueryDto, "query"),
   asyncHandler(controller.exportPdf),
 );
 

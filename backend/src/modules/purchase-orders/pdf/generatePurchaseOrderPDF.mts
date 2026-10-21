@@ -56,6 +56,7 @@ import {
 } from "../../quotations/pdf/constants/index.mts";
 import type { PDFDoc, AddressCardData } from "../../quotations/pdf/types.mts";
 import type { PurchaseOrderExportContext } from "./types.mts";
+import { extractGstStateCode } from "../../quotations/gst.mts";
 
 export { purchaseOrderPdfFilename };
 
@@ -178,6 +179,7 @@ function buildTableInput(po: PurchaseOrderExportContext["po"]) {
     cgstAmount: Number(po.cgstAmount),
     sgstAmount: Number(po.sgstAmount),
     igstAmount: Number(po.igstAmount),
+    taxTotal: Number(po.taxTotal),
     discountTotal: Number(po.discountTotal),
     subtotal: Number(po.subtotal),
     grandTotal: Number(po.grandTotal),
@@ -212,11 +214,41 @@ export async function generatePurchaseOrderPdf(
         : buildLetterheadFallbackLines(organization, settings),
   };
 
-  const sellerLines = buildQuotationSellerLines(organization, settings);
+  const branch = po.branch;
+  const configuredSellerGstin =
+    typeof settings.gstin === "string" ? settings.gstin : "";
+  const configuredSellerState =
+    typeof settings.stateName === "string" ? settings.stateName : "";
+  const sellerGstin =
+    po.sellerGstin ?? branch?.gstin ?? configuredSellerGstin;
+  const sellerState =
+    po.sellerState ?? branch?.state ?? configuredSellerState;
+  const sellerSettings = branch
+    ? {
+        ...settings,
+        address: po.sellerAddress ?? branch.address ?? "",
+        city: po.sellerCity ?? branch.city ?? "",
+        pincode: po.sellerPincode ?? branch.pincode ?? "",
+        addressState: sellerState,
+        stateName: sellerState,
+        gstin: sellerGstin,
+      }
+    : settings;
+  const sellerOrganization = {
+    ...organization,
+    name: po.sellerCompanyName ?? organization.name,
+    gstState: extractGstStateCode(sellerGstin) ?? organization.gstState,
+  };
+  const from = context.fromSignOff;
+  const sellerLines = buildQuotationSellerLines(
+    sellerOrganization,
+    sellerSettings,
+    po.gstEnabled,
+    { email: from.fromEmail, phone: from.fromPhone },
+  );
   const metaCells = buildPoMetaCells(po);
   const addressCards = buildPoAddressCards(po);
 
-  const from = context.fromSignOff;
   const hasFrom = Boolean(
     from.fromName || from.fromTitle || from.fromPhone || from.fromEmail,
   );
@@ -295,10 +327,27 @@ export async function generatePurchaseOrderPdf(
       hsnHeader: "SKU / HSN",
       preserveDescription: true,
     };
+  const tableVisibility = {
+    showSkuHsn: po.showSkuHsn,
+    showUom: true,
+    showDiscount: po.showDiscount,
+    gstEnabled: po.gstEnabled,
+    singleTotalPricing: false,
+    showPurchasePrice: false,
+    showInternalNote: false,
+  };
 
     state = renderBlock(
       state,
-      (d) => measureInvoiceTableHeight(d, pageW, tableInput, undefined, true, poTableOpts),
+      (d) =>
+        measureInvoiceTableHeight(
+          d,
+          pageW,
+          tableInput,
+          undefined,
+          tableVisibility,
+          poTableOpts,
+        ),
       (d, y) =>
         drawInvoiceTable(
           d,
@@ -307,7 +356,7 @@ export async function generatePurchaseOrderPdf(
           tableInput,
           redrawPageTop,
           undefined,
-          true,
+          tableVisibility,
           poTableOpts,
         ),
       blockGap,

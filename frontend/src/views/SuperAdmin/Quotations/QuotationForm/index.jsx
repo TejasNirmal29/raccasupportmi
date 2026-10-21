@@ -145,7 +145,7 @@ function stripBlankLineItems(items) {
   return (items ?? []).filter((item) => !isBlankLineItem(item));
 }
 
-function mapLineItemsPayload(values, { gstEnabled = true, showDiscount = false, defaultUom } = {}) {
+function mapLineItemsPayload(values, { showDiscount = false, defaultUom } = {}) {
   return (values.lineItems ?? [])
     .filter(isFilledLineItem)
     .map((item, index) => {
@@ -166,7 +166,9 @@ function mapLineItemsPayload(values, { gstEnabled = true, showDiscount = false, 
           return Number.isFinite(n) ? n : null;
         })(),
         discountPercent: showDiscount ? item.discountPercent ?? 0 : 0,
-        gstRate: gstEnabled ? Number(item.gstRate) || 0 : 0,
+        // Keep the configured item rate while GST is off so the quote can
+        // safely be switched back on later without losing its tax rates.
+        gstRate: Number(item.gstRate) || 0,
         warrantyMonths:
           item.warrantyMonths != null ? Number(item.warrantyMonths) : null,
         warrantyNotes: null,
@@ -184,7 +186,10 @@ function buildQuotationPayload(
     status: isEdit ? values.status : "DRAFT",
     issueDate: toQuotationDatePayload(values.issueDate),
     validUntil: toQuotationDatePayload(values.validUntil),
-    placeOfSupply: values.billingState?.trim() || null,
+    placeOfSupply:
+      (values.shippingSameAsBilling === false
+        ? values.shippingState?.trim() || values.billingState?.trim()
+        : values.billingState?.trim()) || null,
     gstEnabled,
     showSkuHsn: values.showSkuHsn === true,
     showUom: values.showUom !== false,
@@ -218,7 +223,6 @@ function buildQuotationPayload(
 
   if (includeLineItems) {
     payload.lineItems = mapLineItemsPayload(values, {
-      gstEnabled,
       showDiscount,
       defaultUom,
     });
@@ -278,7 +282,9 @@ export default function QuotationForm() {
   const billingState = Form.useWatch("billingState", form);
   const billingGstNumber = Form.useWatch("billingGstNumber", form);
   const shippingSameAsBilling = Form.useWatch("shippingSameAsBilling", form);
+  const shippingState = Form.useWatch("shippingState", form);
   const watchedGstEnabled = Form.useWatch("gstEnabled", form);
+  const watchedBranchId = Form.useWatch("branchId", form);
   const watchedShowSkuHsn = Form.useWatch("showSkuHsn", form);
   const watchedShowDiscount = Form.useWatch("showDiscount", form);
   const lineItems = useMemo(() => watchedLineItems ?? [], [watchedLineItems]);
@@ -302,6 +308,10 @@ export default function QuotationForm() {
   const showSkuHsn = watchedShowSkuHsn === true;
   const showUom = true;
   const showDiscount = watchedShowDiscount === true;
+  const placeOfSupply =
+    shippingSameAsBilling === false
+      ? shippingState || billingState
+      : billingState;
   const defaultGstRate =
     gstEnabled && settings?.defaultGstRate != null
       ? Number(settings.defaultGstRate)
@@ -332,18 +342,23 @@ export default function QuotationForm() {
     pendingLineItemsRef.current = null;
   }, [lineListEpoch, form]);
 
+  const selectedBranchGstState =
+    (branches ?? []).find((branch) => branch.id === watchedBranchId)?.gstin?.slice(0, 2);
+  const supplierGstState =
+    isEdit && quotation?.status !== "DRAFT"
+      ? quotation?.companyGstState
+      : selectedBranchGstState || settings?.companyGstState;
   const isInterState = useMemo(
     () =>
       gstEnabled
         ? estimateIsInterState(
-            billingState,
-            (isEdit && quotation?.companyGstState) ||
-              settings?.companyGstState,
+            placeOfSupply,
+            supplierGstState,
             getGstStateName,
             billingGstNumber,
           )
         : false,
-    [gstEnabled, billingState, billingGstNumber, settings?.companyGstState, quotation?.companyGstState, isEdit],
+    [gstEnabled, placeOfSupply, billingGstNumber, supplierGstState],
   );
 
   const pricingTotals = useMemo(
@@ -431,7 +446,10 @@ export default function QuotationForm() {
   };
 
   const openPdfPreview = async (quotationId, previewWindow) => {
-    const result = await exportPreviewPdf(quotationId);
+    const result = await exportPreviewPdf({
+      id: quotationId,
+      documentType: "PROFORMA_INVOICE",
+    });
     if (result.error) throw result.error;
     const blob = await validateExportBlob(result.data);
     const url = window.URL.createObjectURL(blob);
@@ -894,7 +912,9 @@ export default function QuotationForm() {
   }
 
   const isLastStep = currentStep === 3;
-  const gstLocked = isEdit && quotation?.status && quotation.status !== "DRAFT";
+  const gstModeChanged = Boolean(
+    isEdit && quotation && !loadingQuotation && gstEnabled !== (quotation.gstEnabled !== false),
+  );
   const showPricingSidebar = currentStep === 1;
   const canCreateEnquiry = can(MODULE.PURCHASE_ENQUIRY, "create");
   const showCreateEnquiryAction =
@@ -1196,19 +1216,25 @@ export default function QuotationForm() {
                           />
                         </Form.Item>
                       </Tooltip>
-                      <Tooltip
-                        title={gstLocked ? "GST mode is locked after the quotation leaves draft" : "Apply GST to this quotation"}
-                      >
+                      <Tooltip title="Apply GST to this quotation. Changing the setting recalculates its tax and total.">
                         <Form.Item name="gstEnabled" valuePropName="checked" noStyle>
                           <Switch
                             checkedChildren="GST"
                             unCheckedChildren="GST"
-                            disabled={!canSaveUnlocked || gstLocked}
+                            disabled={!canSaveUnlocked}
                             aria-label="Enable GST"
                           />
                         </Form.Item>
                       </Tooltip>
                     </Space>
+                    {gstModeChanged ? (
+                      <Alert
+                        type="warning"
+                        showIcon
+                        style={{ marginBottom: 12 }}
+                        message="Changing GST recalculates this quotation's tax and total. Review and resend the revised quotation if it was already shared."
+                      />
+                    ) : null}
                     <Form.List
                       key={`quote-lines-${lineListEpoch}`}
                       name="lineItems"

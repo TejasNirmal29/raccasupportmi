@@ -26,6 +26,15 @@ export interface PurchaseOrderExportContext {
     validUntil: Date;
     placeOfSupply: string | null;
     isInterState: boolean;
+    gstEnabled: boolean;
+    showSkuHsn: boolean;
+    showDiscount: boolean;
+    sellerCompanyName: string | null;
+    sellerAddress: string | null;
+    sellerCity: string | null;
+    sellerState: string | null;
+    sellerPincode: string | null;
+    sellerGstin: string | null;
     terms: string | null;
     notes: string | null;
     subtotal: number;
@@ -64,7 +73,16 @@ export interface PurchaseOrderExportContext {
       address?: string | null;
       contactName?: string | null;
     };
-    branch: { id: string; name: string; code: string } | null;
+    branch: {
+      id: string;
+      name: string;
+      code: string;
+      address: string | null;
+      city: string | null;
+      state: string | null;
+      pincode: string | null;
+      gstin: string | null;
+    } | null;
     sourceQuotation: { id: string; quoteNo: string } | null;
     lineItems: PurchaseOrderPdfLineItem[];
   };

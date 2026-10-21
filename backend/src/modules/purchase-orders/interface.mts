@@ -42,6 +42,15 @@ export interface IPurchaseOrder {
   grandTotal: number;
   placeOfSupply: string | null;
   isInterState: boolean;
+  gstEnabled: boolean;
+  showSkuHsn: boolean;
+  showDiscount: boolean;
+  sellerCompanyName: string | null;
+  sellerAddress: string | null;
+  sellerCity: string | null;
+  sellerState: string | null;
+  sellerPincode: string | null;
+  sellerGstin: string | null;
   billingCompanyName: string | null;
   billingContactName: string | null;
   billingPhone: string | null;
@@ -85,7 +94,16 @@ export interface IPurchaseOrder {
     state?: string | null;
     pincode?: string | null;
   } | null;
-  branch?: { id: string; name: string; code: string } | null;
+  branch?: {
+    id: string;
+    name: string;
+    code: string;
+    address?: string | null;
+    city?: string | null;
+    state?: string | null;
+    pincode?: string | null;
+    gstin?: string | null;
+  } | null;
   sourceQuotation?: { id: string; quoteNo: string; status: string } | null;
 }
 

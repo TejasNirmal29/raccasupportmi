@@ -19,6 +19,10 @@ describe("GST helpers", () => {
       normalizeStateLabel("Dadra & Nagar Haveli"),
       normalizeStateLabel("Dadra and Nagar Haveli"),
     );
+    assert.equal(
+      resolveIsInterState("27", null, "Nashik, Maharashtra"),
+      false,
+    );
   });
 
   it("detects interstate vs intrastate", () => {
@@ -49,16 +53,16 @@ describe("GST helpers", () => {
     assert.equal(half.igst, 0);
   });
 
-  it("prefers billing GSTIN over place-of-supply name", () => {
-    // Karnataka GSTIN (29) wins even when place name says Maharashtra
+  it("uses place of supply before recipient GSTIN when determining tax type", () => {
+    // Place of supply in Maharashtra controls even if recipient GSTIN is Karnataka.
     assert.equal(
       resolveIsInterState("27", "29AAAAA0000A1Z5", "Maharashtra"),
-      true,
+      false,
     );
-    // Maharashtra GSTIN (27) keeps intra even if place name is wrong
+    // Karnataka place of supply controls even if recipient GSTIN is Maharashtra.
     assert.equal(
       resolveIsInterState("27", "27AAAAA0000A1Z5", "Karnataka"),
-      false,
+      true,
     );
   });
 

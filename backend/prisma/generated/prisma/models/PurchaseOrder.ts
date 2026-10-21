@@ -64,6 +64,15 @@ export type PurchaseOrderMinAggregateOutputType = {
   grandTotal: runtime.Decimal | null
   placeOfSupply: string | null
   isInterState: boolean | null
+  gstEnabled: boolean | null
+  showSkuHsn: boolean | null
+  showDiscount: boolean | null
+  sellerCompanyName: string | null
+  sellerAddress: string | null
+  sellerCity: string | null
+  sellerState: string | null
+  sellerPincode: string | null
+  sellerGstin: string | null
   billingCompanyName: string | null
   billingContactName: string | null
   billingPhone: string | null
@@ -112,6 +121,15 @@ export type PurchaseOrderMaxAggregateOutputType = {
   grandTotal: runtime.Decimal | null
   placeOfSupply: string | null
   isInterState: boolean | null
+  gstEnabled: boolean | null
+  showSkuHsn: boolean | null
+  showDiscount: boolean | null
+  sellerCompanyName: string | null
+  sellerAddress: string | null
+  sellerCity: string | null
+  sellerState: string | null
+  sellerPincode: string | null
+  sellerGstin: string | null
   billingCompanyName: string | null
   billingContactName: string | null
   billingPhone: string | null
@@ -160,6 +178,15 @@ export type PurchaseOrderCountAggregateOutputType = {
   grandTotal: number
   placeOfSupply: number
   isInterState: number
+  gstEnabled: number
+  showSkuHsn: number
+  showDiscount: number
+  sellerCompanyName: number
+  sellerAddress: number
+  sellerCity: number
+  sellerState: number
+  sellerPincode: number
+  sellerGstin: number
   billingCompanyName: number
   billingContactName: number
   billingPhone: number
@@ -230,6 +257,15 @@ export type PurchaseOrderMinAggregateInputType = {
   grandTotal?: true
   placeOfSupply?: true
   isInterState?: true
+  gstEnabled?: true
+  showSkuHsn?: true
+  showDiscount?: true
+  sellerCompanyName?: true
+  sellerAddress?: true
+  sellerCity?: true
+  sellerState?: true
+  sellerPincode?: true
+  sellerGstin?: true
   billingCompanyName?: true
   billingContactName?: true
   billingPhone?: true
@@ -278,6 +314,15 @@ export type PurchaseOrderMaxAggregateInputType = {
   grandTotal?: true
   placeOfSupply?: true
   isInterState?: true
+  gstEnabled?: true
+  showSkuHsn?: true
+  showDiscount?: true
+  sellerCompanyName?: true
+  sellerAddress?: true
+  sellerCity?: true
+  sellerState?: true
+  sellerPincode?: true
+  sellerGstin?: true
   billingCompanyName?: true
   billingContactName?: true
   billingPhone?: true
@@ -326,6 +371,15 @@ export type PurchaseOrderCountAggregateInputType = {
   grandTotal?: true
   placeOfSupply?: true
   isInterState?: true
+  gstEnabled?: true
+  showSkuHsn?: true
+  showDiscount?: true
+  sellerCompanyName?: true
+  sellerAddress?: true
+  sellerCity?: true
+  sellerState?: true
+  sellerPincode?: true
+  sellerGstin?: true
   billingCompanyName?: true
   billingContactName?: true
   billingPhone?: true
@@ -461,6 +515,15 @@ export type PurchaseOrderGroupByOutputType = {
   grandTotal: runtime.Decimal
   placeOfSupply: string | null
   isInterState: boolean
+  gstEnabled: boolean
+  showSkuHsn: boolean
+  showDiscount: boolean
+  sellerCompanyName: string | null
+  sellerAddress: string | null
+  sellerCity: string | null
+  sellerState: string | null
+  sellerPincode: string | null
+  sellerGstin: string | null
   billingCompanyName: string | null
   billingContactName: string | null
   billingPhone: string | null
@@ -532,6 +595,15 @@ export type PurchaseOrderWhereInput = {
   grandTotal?: Prisma.DecimalFilter<"PurchaseOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   isInterState?: Prisma.BoolFilter<"PurchaseOrder"> | boolean
+  gstEnabled?: Prisma.BoolFilter<"PurchaseOrder"> | boolean
+  showSkuHsn?: Prisma.BoolFilter<"PurchaseOrder"> | boolean
+  showDiscount?: Prisma.BoolFilter<"PurchaseOrder"> | boolean
+  sellerCompanyName?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  sellerAddress?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  sellerCity?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  sellerState?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  sellerPincode?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  sellerGstin?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   billingCompanyName?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   billingContactName?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   billingPhone?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
@@ -588,6 +660,15 @@ export type PurchaseOrderOrderByWithRelationInput = {
   grandTotal?: Prisma.SortOrder
   placeOfSupply?: Prisma.SortOrderInput | Prisma.SortOrder
   isInterState?: Prisma.SortOrder
+  gstEnabled?: Prisma.SortOrder
+  showSkuHsn?: Prisma.SortOrder
+  showDiscount?: Prisma.SortOrder
+  sellerCompanyName?: Prisma.SortOrderInput | Prisma.SortOrder
+  sellerAddress?: Prisma.SortOrderInput | Prisma.SortOrder
+  sellerCity?: Prisma.SortOrderInput | Prisma.SortOrder
+  sellerState?: Prisma.SortOrderInput | Prisma.SortOrder
+  sellerPincode?: Prisma.SortOrderInput | Prisma.SortOrder
+  sellerGstin?: Prisma.SortOrderInput | Prisma.SortOrder
   billingCompanyName?: Prisma.SortOrderInput | Prisma.SortOrder
   billingContactName?: Prisma.SortOrderInput | Prisma.SortOrder
   billingPhone?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -647,6 +728,15 @@ export type PurchaseOrderWhereUniqueInput = Prisma.AtLeast<{
   grandTotal?: Prisma.DecimalFilter<"PurchaseOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   isInterState?: Prisma.BoolFilter<"PurchaseOrder"> | boolean
+  gstEnabled?: Prisma.BoolFilter<"PurchaseOrder"> | boolean
+  showSkuHsn?: Prisma.BoolFilter<"PurchaseOrder"> | boolean
+  showDiscount?: Prisma.BoolFilter<"PurchaseOrder"> | boolean
+  sellerCompanyName?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  sellerAddress?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  sellerCity?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  sellerState?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  sellerPincode?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  sellerGstin?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   billingCompanyName?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   billingContactName?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   billingPhone?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
@@ -703,6 +793,15 @@ export type PurchaseOrderOrderByWithAggregationInput = {
   grandTotal?: Prisma.SortOrder
   placeOfSupply?: Prisma.SortOrderInput | Prisma.SortOrder
   isInterState?: Prisma.SortOrder
+  gstEnabled?: Prisma.SortOrder
+  showSkuHsn?: Prisma.SortOrder
+  showDiscount?: Prisma.SortOrder
+  sellerCompanyName?: Prisma.SortOrderInput | Prisma.SortOrder
+  sellerAddress?: Prisma.SortOrderInput | Prisma.SortOrder
+  sellerCity?: Prisma.SortOrderInput | Prisma.SortOrder
+  sellerState?: Prisma.SortOrderInput | Prisma.SortOrder
+  sellerPincode?: Prisma.SortOrderInput | Prisma.SortOrder
+  sellerGstin?: Prisma.SortOrderInput | Prisma.SortOrder
   billingCompanyName?: Prisma.SortOrderInput | Prisma.SortOrder
   billingContactName?: Prisma.SortOrderInput | Prisma.SortOrder
   billingPhone?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -759,6 +858,15 @@ export type PurchaseOrderScalarWhereWithAggregatesInput = {
   grandTotal?: Prisma.DecimalWithAggregatesFilter<"PurchaseOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.StringNullableWithAggregatesFilter<"PurchaseOrder"> | string | null
   isInterState?: Prisma.BoolWithAggregatesFilter<"PurchaseOrder"> | boolean
+  gstEnabled?: Prisma.BoolWithAggregatesFilter<"PurchaseOrder"> | boolean
+  showSkuHsn?: Prisma.BoolWithAggregatesFilter<"PurchaseOrder"> | boolean
+  showDiscount?: Prisma.BoolWithAggregatesFilter<"PurchaseOrder"> | boolean
+  sellerCompanyName?: Prisma.StringNullableWithAggregatesFilter<"PurchaseOrder"> | string | null
+  sellerAddress?: Prisma.StringNullableWithAggregatesFilter<"PurchaseOrder"> | string | null
+  sellerCity?: Prisma.StringNullableWithAggregatesFilter<"PurchaseOrder"> | string | null
+  sellerState?: Prisma.StringNullableWithAggregatesFilter<"PurchaseOrder"> | string | null
+  sellerPincode?: Prisma.StringNullableWithAggregatesFilter<"PurchaseOrder"> | string | null
+  sellerGstin?: Prisma.StringNullableWithAggregatesFilter<"PurchaseOrder"> | string | null
   billingCompanyName?: Prisma.StringNullableWithAggregatesFilter<"PurchaseOrder"> | string | null
   billingContactName?: Prisma.StringNullableWithAggregatesFilter<"PurchaseOrder"> | string | null
   billingPhone?: Prisma.StringNullableWithAggregatesFilter<"PurchaseOrder"> | string | null
@@ -804,6 +912,15 @@ export type PurchaseOrderCreateInput = {
   grandTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: string | null
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: string | null
+  sellerAddress?: string | null
+  sellerCity?: string | null
+  sellerState?: string | null
+  sellerPincode?: string | null
+  sellerGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -857,6 +974,15 @@ export type PurchaseOrderUncheckedCreateInput = {
   grandTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: string | null
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: string | null
+  sellerAddress?: string | null
+  sellerCity?: string | null
+  sellerState?: string | null
+  sellerPincode?: string | null
+  sellerGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -904,6 +1030,15 @@ export type PurchaseOrderUpdateInput = {
   grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sellerCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -957,6 +1092,15 @@ export type PurchaseOrderUncheckedUpdateInput = {
   grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sellerCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1007,6 +1151,15 @@ export type PurchaseOrderCreateManyInput = {
   grandTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: string | null
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: string | null
+  sellerAddress?: string | null
+  sellerCity?: string | null
+  sellerState?: string | null
+  sellerPincode?: string | null
+  sellerGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -1052,6 +1205,15 @@ export type PurchaseOrderUpdateManyMutationInput = {
   grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sellerCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1097,6 +1259,15 @@ export type PurchaseOrderUncheckedUpdateManyInput = {
   grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sellerCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1155,6 +1326,15 @@ export type PurchaseOrderCountOrderByAggregateInput = {
   grandTotal?: Prisma.SortOrder
   placeOfSupply?: Prisma.SortOrder
   isInterState?: Prisma.SortOrder
+  gstEnabled?: Prisma.SortOrder
+  showSkuHsn?: Prisma.SortOrder
+  showDiscount?: Prisma.SortOrder
+  sellerCompanyName?: Prisma.SortOrder
+  sellerAddress?: Prisma.SortOrder
+  sellerCity?: Prisma.SortOrder
+  sellerState?: Prisma.SortOrder
+  sellerPincode?: Prisma.SortOrder
+  sellerGstin?: Prisma.SortOrder
   billingCompanyName?: Prisma.SortOrder
   billingContactName?: Prisma.SortOrder
   billingPhone?: Prisma.SortOrder
@@ -1213,6 +1393,15 @@ export type PurchaseOrderMaxOrderByAggregateInput = {
   grandTotal?: Prisma.SortOrder
   placeOfSupply?: Prisma.SortOrder
   isInterState?: Prisma.SortOrder
+  gstEnabled?: Prisma.SortOrder
+  showSkuHsn?: Prisma.SortOrder
+  showDiscount?: Prisma.SortOrder
+  sellerCompanyName?: Prisma.SortOrder
+  sellerAddress?: Prisma.SortOrder
+  sellerCity?: Prisma.SortOrder
+  sellerState?: Prisma.SortOrder
+  sellerPincode?: Prisma.SortOrder
+  sellerGstin?: Prisma.SortOrder
   billingCompanyName?: Prisma.SortOrder
   billingContactName?: Prisma.SortOrder
   billingPhone?: Prisma.SortOrder
@@ -1261,6 +1450,15 @@ export type PurchaseOrderMinOrderByAggregateInput = {
   grandTotal?: Prisma.SortOrder
   placeOfSupply?: Prisma.SortOrder
   isInterState?: Prisma.SortOrder
+  gstEnabled?: Prisma.SortOrder
+  showSkuHsn?: Prisma.SortOrder
+  showDiscount?: Prisma.SortOrder
+  sellerCompanyName?: Prisma.SortOrder
+  sellerAddress?: Prisma.SortOrder
+  sellerCity?: Prisma.SortOrder
+  sellerState?: Prisma.SortOrder
+  sellerPincode?: Prisma.SortOrder
+  sellerGstin?: Prisma.SortOrder
   billingCompanyName?: Prisma.SortOrder
   billingContactName?: Prisma.SortOrder
   billingPhone?: Prisma.SortOrder
@@ -1612,6 +1810,15 @@ export type PurchaseOrderCreateWithoutCreatedByUserInput = {
   grandTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: string | null
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: string | null
+  sellerAddress?: string | null
+  sellerCity?: string | null
+  sellerState?: string | null
+  sellerPincode?: string | null
+  sellerGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -1664,6 +1871,15 @@ export type PurchaseOrderUncheckedCreateWithoutCreatedByUserInput = {
   grandTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: string | null
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: string | null
+  sellerAddress?: string | null
+  sellerCity?: string | null
+  sellerState?: string | null
+  sellerPincode?: string | null
+  sellerGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -1720,6 +1936,15 @@ export type PurchaseOrderCreateWithoutApprovedByUserInput = {
   grandTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: string | null
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: string | null
+  sellerAddress?: string | null
+  sellerCity?: string | null
+  sellerState?: string | null
+  sellerPincode?: string | null
+  sellerGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -1772,6 +1997,15 @@ export type PurchaseOrderUncheckedCreateWithoutApprovedByUserInput = {
   grandTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: string | null
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: string | null
+  sellerAddress?: string | null
+  sellerCity?: string | null
+  sellerState?: string | null
+  sellerPincode?: string | null
+  sellerGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -1850,6 +2084,15 @@ export type PurchaseOrderScalarWhereInput = {
   grandTotal?: Prisma.DecimalFilter<"PurchaseOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   isInterState?: Prisma.BoolFilter<"PurchaseOrder"> | boolean
+  gstEnabled?: Prisma.BoolFilter<"PurchaseOrder"> | boolean
+  showSkuHsn?: Prisma.BoolFilter<"PurchaseOrder"> | boolean
+  showDiscount?: Prisma.BoolFilter<"PurchaseOrder"> | boolean
+  sellerCompanyName?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  sellerAddress?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  sellerCity?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  sellerState?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  sellerPincode?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  sellerGstin?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   billingCompanyName?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   billingContactName?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   billingPhone?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
@@ -1911,6 +2154,15 @@ export type PurchaseOrderCreateWithoutCreatedByTechInput = {
   grandTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: string | null
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: string | null
+  sellerAddress?: string | null
+  sellerCity?: string | null
+  sellerState?: string | null
+  sellerPincode?: string | null
+  sellerGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -1963,6 +2215,15 @@ export type PurchaseOrderUncheckedCreateWithoutCreatedByTechInput = {
   grandTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: string | null
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: string | null
+  sellerAddress?: string | null
+  sellerCity?: string | null
+  sellerState?: string | null
+  sellerPincode?: string | null
+  sellerGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -2035,6 +2296,15 @@ export type PurchaseOrderCreateWithoutBranchInput = {
   grandTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: string | null
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: string | null
+  sellerAddress?: string | null
+  sellerCity?: string | null
+  sellerState?: string | null
+  sellerPincode?: string | null
+  sellerGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -2086,6 +2356,15 @@ export type PurchaseOrderUncheckedCreateWithoutBranchInput = {
   grandTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: string | null
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: string | null
+  sellerAddress?: string | null
+  sellerCity?: string | null
+  sellerState?: string | null
+  sellerPincode?: string | null
+  sellerGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -2159,6 +2438,15 @@ export type PurchaseOrderCreateWithoutSourceQuotationInput = {
   grandTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: string | null
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: string | null
+  sellerAddress?: string | null
+  sellerCity?: string | null
+  sellerState?: string | null
+  sellerPincode?: string | null
+  sellerGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -2210,6 +2498,15 @@ export type PurchaseOrderUncheckedCreateWithoutSourceQuotationInput = {
   grandTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: string | null
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: string | null
+  sellerAddress?: string | null
+  sellerCity?: string | null
+  sellerState?: string | null
+  sellerPincode?: string | null
+  sellerGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -2283,6 +2580,15 @@ export type PurchaseOrderCreateWithoutVendorInput = {
   grandTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: string | null
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: string | null
+  sellerAddress?: string | null
+  sellerCity?: string | null
+  sellerState?: string | null
+  sellerPincode?: string | null
+  sellerGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -2334,6 +2640,15 @@ export type PurchaseOrderUncheckedCreateWithoutVendorInput = {
   grandTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: string | null
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: string | null
+  sellerAddress?: string | null
+  sellerCity?: string | null
+  sellerState?: string | null
+  sellerPincode?: string | null
+  sellerGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -2407,6 +2722,15 @@ export type PurchaseOrderCreateWithoutLineItemsInput = {
   grandTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: string | null
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: string | null
+  sellerAddress?: string | null
+  sellerCity?: string | null
+  sellerState?: string | null
+  sellerPincode?: string | null
+  sellerGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -2459,6 +2783,15 @@ export type PurchaseOrderUncheckedCreateWithoutLineItemsInput = {
   grandTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: string | null
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: string | null
+  sellerAddress?: string | null
+  sellerCity?: string | null
+  sellerState?: string | null
+  sellerPincode?: string | null
+  sellerGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -2521,6 +2854,15 @@ export type PurchaseOrderUpdateWithoutLineItemsInput = {
   grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sellerCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2573,6 +2915,15 @@ export type PurchaseOrderUncheckedUpdateWithoutLineItemsInput = {
   grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sellerCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2619,6 +2970,15 @@ export type PurchaseOrderCreateWithoutConvertedFromEnquiryInput = {
   grandTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: string | null
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: string | null
+  sellerAddress?: string | null
+  sellerCity?: string | null
+  sellerState?: string | null
+  sellerPincode?: string | null
+  sellerGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -2671,6 +3031,15 @@ export type PurchaseOrderUncheckedCreateWithoutConvertedFromEnquiryInput = {
   grandTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: string | null
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: string | null
+  sellerAddress?: string | null
+  sellerCity?: string | null
+  sellerState?: string | null
+  sellerPincode?: string | null
+  sellerGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -2733,6 +3102,15 @@ export type PurchaseOrderUpdateWithoutConvertedFromEnquiryInput = {
   grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sellerCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2785,6 +3163,15 @@ export type PurchaseOrderUncheckedUpdateWithoutConvertedFromEnquiryInput = {
   grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sellerCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2834,6 +3221,15 @@ export type PurchaseOrderCreateManyCreatedByUserInput = {
   grandTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: string | null
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: string | null
+  sellerAddress?: string | null
+  sellerCity?: string | null
+  sellerState?: string | null
+  sellerPincode?: string | null
+  sellerGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -2881,6 +3277,15 @@ export type PurchaseOrderCreateManyApprovedByUserInput = {
   grandTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: string | null
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: string | null
+  sellerAddress?: string | null
+  sellerCity?: string | null
+  sellerState?: string | null
+  sellerPincode?: string | null
+  sellerGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -2925,6 +3330,15 @@ export type PurchaseOrderUpdateWithoutCreatedByUserInput = {
   grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sellerCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2977,6 +3391,15 @@ export type PurchaseOrderUncheckedUpdateWithoutCreatedByUserInput = {
   grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sellerCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3026,6 +3449,15 @@ export type PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserInput = {
   grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sellerCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3070,6 +3502,15 @@ export type PurchaseOrderUpdateWithoutApprovedByUserInput = {
   grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sellerCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3122,6 +3563,15 @@ export type PurchaseOrderUncheckedUpdateWithoutApprovedByUserInput = {
   grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sellerCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3171,6 +3621,15 @@ export type PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserInput = {
   grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sellerCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3218,6 +3677,15 @@ export type PurchaseOrderCreateManyCreatedByTechInput = {
   grandTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: string | null
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: string | null
+  sellerAddress?: string | null
+  sellerCity?: string | null
+  sellerState?: string | null
+  sellerPincode?: string | null
+  sellerGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -3262,6 +3730,15 @@ export type PurchaseOrderUpdateWithoutCreatedByTechInput = {
   grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sellerCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3314,6 +3791,15 @@ export type PurchaseOrderUncheckedUpdateWithoutCreatedByTechInput = {
   grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sellerCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3363,6 +3849,15 @@ export type PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechInput = {
   grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sellerCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3409,6 +3904,15 @@ export type PurchaseOrderCreateManyBranchInput = {
   grandTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: string | null
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: string | null
+  sellerAddress?: string | null
+  sellerCity?: string | null
+  sellerState?: string | null
+  sellerPincode?: string | null
+  sellerGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -3454,6 +3958,15 @@ export type PurchaseOrderUpdateWithoutBranchInput = {
   grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sellerCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3505,6 +4018,15 @@ export type PurchaseOrderUncheckedUpdateWithoutBranchInput = {
   grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sellerCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3554,6 +4076,15 @@ export type PurchaseOrderUncheckedUpdateManyWithoutBranchInput = {
   grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sellerCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3601,6 +4132,15 @@ export type PurchaseOrderCreateManySourceQuotationInput = {
   grandTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: string | null
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: string | null
+  sellerAddress?: string | null
+  sellerCity?: string | null
+  sellerState?: string | null
+  sellerPincode?: string | null
+  sellerGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -3646,6 +4186,15 @@ export type PurchaseOrderUpdateWithoutSourceQuotationInput = {
   grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sellerCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3697,6 +4246,15 @@ export type PurchaseOrderUncheckedUpdateWithoutSourceQuotationInput = {
   grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sellerCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3746,6 +4304,15 @@ export type PurchaseOrderUncheckedUpdateManyWithoutSourceQuotationInput = {
   grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sellerCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3793,6 +4360,15 @@ export type PurchaseOrderCreateManyVendorInput = {
   grandTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: string | null
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: string | null
+  sellerAddress?: string | null
+  sellerCity?: string | null
+  sellerState?: string | null
+  sellerPincode?: string | null
+  sellerGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -3838,6 +4414,15 @@ export type PurchaseOrderUpdateWithoutVendorInput = {
   grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sellerCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3889,6 +4474,15 @@ export type PurchaseOrderUncheckedUpdateWithoutVendorInput = {
   grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sellerCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3938,6 +4532,15 @@ export type PurchaseOrderUncheckedUpdateManyWithoutVendorInput = {
   grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sellerCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4017,6 +4620,15 @@ export type PurchaseOrderSelect<ExtArgs extends runtime.Types.Extensions.Interna
   grandTotal?: boolean
   placeOfSupply?: boolean
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: boolean
+  sellerAddress?: boolean
+  sellerCity?: boolean
+  sellerState?: boolean
+  sellerPincode?: boolean
+  sellerGstin?: boolean
   billingCompanyName?: boolean
   billingContactName?: boolean
   billingPhone?: boolean
@@ -4074,6 +4686,15 @@ export type PurchaseOrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   grandTotal?: boolean
   placeOfSupply?: boolean
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: boolean
+  sellerAddress?: boolean
+  sellerCity?: boolean
+  sellerState?: boolean
+  sellerPincode?: boolean
+  sellerGstin?: boolean
   billingCompanyName?: boolean
   billingContactName?: boolean
   billingPhone?: boolean
@@ -4128,6 +4749,15 @@ export type PurchaseOrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   grandTotal?: boolean
   placeOfSupply?: boolean
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: boolean
+  sellerAddress?: boolean
+  sellerCity?: boolean
+  sellerState?: boolean
+  sellerPincode?: boolean
+  sellerGstin?: boolean
   billingCompanyName?: boolean
   billingContactName?: boolean
   billingPhone?: boolean
@@ -4182,6 +4812,15 @@ export type PurchaseOrderSelectScalar = {
   grandTotal?: boolean
   placeOfSupply?: boolean
   isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showDiscount?: boolean
+  sellerCompanyName?: boolean
+  sellerAddress?: boolean
+  sellerCity?: boolean
+  sellerState?: boolean
+  sellerPincode?: boolean
+  sellerGstin?: boolean
   billingCompanyName?: boolean
   billingContactName?: boolean
   billingPhone?: boolean
@@ -4212,7 +4851,7 @@ export type PurchaseOrderSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PurchaseOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "poNo" | "branchId" | "vendorId" | "sourceQuotationId" | "status" | "issueDate" | "validUntil" | "subtotal" | "discountTotal" | "cgstAmount" | "sgstAmount" | "igstAmount" | "taxTotal" | "grandTotal" | "placeOfSupply" | "isInterState" | "billingCompanyName" | "billingContactName" | "billingPhone" | "billingAddress" | "billingCity" | "billingState" | "billingPincode" | "billingGstNumber" | "shippingSameAsBilling" | "shippingCompanyName" | "shippingContactName" | "shippingPhone" | "shippingAddress" | "shippingCity" | "shippingState" | "shippingPincode" | "shippingGstNumber" | "terms" | "notes" | "isDeleted" | "deletedAt" | "createdByUserId" | "createdByTechId" | "approvedByUserId" | "approvedAt" | "receivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["purchaseOrder"]>
+export type PurchaseOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "poNo" | "branchId" | "vendorId" | "sourceQuotationId" | "status" | "issueDate" | "validUntil" | "subtotal" | "discountTotal" | "cgstAmount" | "sgstAmount" | "igstAmount" | "taxTotal" | "grandTotal" | "placeOfSupply" | "isInterState" | "gstEnabled" | "showSkuHsn" | "showDiscount" | "sellerCompanyName" | "sellerAddress" | "sellerCity" | "sellerState" | "sellerPincode" | "sellerGstin" | "billingCompanyName" | "billingContactName" | "billingPhone" | "billingAddress" | "billingCity" | "billingState" | "billingPincode" | "billingGstNumber" | "shippingSameAsBilling" | "shippingCompanyName" | "shippingContactName" | "shippingPhone" | "shippingAddress" | "shippingCity" | "shippingState" | "shippingPincode" | "shippingGstNumber" | "terms" | "notes" | "isDeleted" | "deletedAt" | "createdByUserId" | "createdByTechId" | "approvedByUserId" | "approvedAt" | "receivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["purchaseOrder"]>
 export type PurchaseOrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   vendor?: boolean | Prisma.VendorDefaultArgs<ExtArgs>
@@ -4271,6 +4910,15 @@ export type $PurchaseOrderPayload<ExtArgs extends runtime.Types.Extensions.Inter
     grandTotal: runtime.Decimal
     placeOfSupply: string | null
     isInterState: boolean
+    gstEnabled: boolean
+    showSkuHsn: boolean
+    showDiscount: boolean
+    sellerCompanyName: string | null
+    sellerAddress: string | null
+    sellerCity: string | null
+    sellerState: string | null
+    sellerPincode: string | null
+    sellerGstin: string | null
     billingCompanyName: string | null
     billingContactName: string | null
     billingPhone: string | null
@@ -4747,6 +5395,15 @@ export interface PurchaseOrderFieldRefs {
   readonly grandTotal: Prisma.FieldRef<"PurchaseOrder", 'Decimal'>
   readonly placeOfSupply: Prisma.FieldRef<"PurchaseOrder", 'String'>
   readonly isInterState: Prisma.FieldRef<"PurchaseOrder", 'Boolean'>
+  readonly gstEnabled: Prisma.FieldRef<"PurchaseOrder", 'Boolean'>
+  readonly showSkuHsn: Prisma.FieldRef<"PurchaseOrder", 'Boolean'>
+  readonly showDiscount: Prisma.FieldRef<"PurchaseOrder", 'Boolean'>
+  readonly sellerCompanyName: Prisma.FieldRef<"PurchaseOrder", 'String'>
+  readonly sellerAddress: Prisma.FieldRef<"PurchaseOrder", 'String'>
+  readonly sellerCity: Prisma.FieldRef<"PurchaseOrder", 'String'>
+  readonly sellerState: Prisma.FieldRef<"PurchaseOrder", 'String'>
+  readonly sellerPincode: Prisma.FieldRef<"PurchaseOrder", 'String'>
+  readonly sellerGstin: Prisma.FieldRef<"PurchaseOrder", 'String'>
   readonly billingCompanyName: Prisma.FieldRef<"PurchaseOrder", 'String'>
   readonly billingContactName: Prisma.FieldRef<"PurchaseOrder", 'String'>
   readonly billingPhone: Prisma.FieldRef<"PurchaseOrder", 'String'>

@@ -196,8 +196,6 @@ describe("CHART_ROLE_GRANTS matrix (org chart)", () => {
     assert.ok(!TECH_DEFAULT_MODULES.has(AppModule.PURCHASE_ENQUIRY));
     assert.ok(!TECH_DEFAULT_MODULES.has(AppModule.PURCHASE_ORDERS));
     assert.ok(!TECH_DEFAULT_MODULES.has(AppModule.CUSTOMER_POS));
-    assert.ok(TECH_ALLOWED_MODULES.has(AppModule.IRAVYA_PROCUREMENT));
-    assert.ok(!TECH_DEFAULT_MODULES.has(AppModule.IRAVYA_PROCUREMENT));
     assert.ok(TECH_DEFAULT_MODULES.has(AppModule.CUSTOMERS));
     assert.ok(TECH_DEFAULT_MODULES.has(AppModule.LEADS));
   });

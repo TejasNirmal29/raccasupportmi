@@ -71,6 +71,7 @@ export type QuotationMinAggregateOutputType = {
   pricingMode: string | null
   combinedProductTotal: runtime.Decimal | null
   companyGstState: string | null
+  companyGstin: string | null
   billingCompanyName: string | null
   billingContactName: string | null
   billingPhone: string | null
@@ -140,6 +141,7 @@ export type QuotationMaxAggregateOutputType = {
   pricingMode: string | null
   combinedProductTotal: runtime.Decimal | null
   companyGstState: string | null
+  companyGstin: string | null
   billingCompanyName: string | null
   billingContactName: string | null
   billingPhone: string | null
@@ -209,6 +211,7 @@ export type QuotationCountAggregateOutputType = {
   pricingMode: number
   combinedProductTotal: number
   companyGstState: number
+  companyGstin: number
   billingCompanyName: number
   billingContactName: number
   billingPhone: number
@@ -302,6 +305,7 @@ export type QuotationMinAggregateInputType = {
   pricingMode?: true
   combinedProductTotal?: true
   companyGstState?: true
+  companyGstin?: true
   billingCompanyName?: true
   billingContactName?: true
   billingPhone?: true
@@ -371,6 +375,7 @@ export type QuotationMaxAggregateInputType = {
   pricingMode?: true
   combinedProductTotal?: true
   companyGstState?: true
+  companyGstin?: true
   billingCompanyName?: true
   billingContactName?: true
   billingPhone?: true
@@ -440,6 +445,7 @@ export type QuotationCountAggregateInputType = {
   pricingMode?: true
   combinedProductTotal?: true
   companyGstState?: true
+  companyGstin?: true
   billingCompanyName?: true
   billingContactName?: true
   billingPhone?: true
@@ -596,6 +602,7 @@ export type QuotationGroupByOutputType = {
   pricingMode: string
   combinedProductTotal: runtime.Decimal | null
   companyGstState: string | null
+  companyGstin: string | null
   billingCompanyName: string | null
   billingContactName: string | null
   billingPhone: string | null
@@ -688,6 +695,7 @@ export type QuotationWhereInput = {
   pricingMode?: Prisma.StringFilter<"Quotation"> | string
   combinedProductTotal?: Prisma.DecimalNullableFilter<"Quotation"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.StringNullableFilter<"Quotation"> | string | null
+  companyGstin?: Prisma.StringNullableFilter<"Quotation"> | string | null
   billingCompanyName?: Prisma.StringNullableFilter<"Quotation"> | string | null
   billingContactName?: Prisma.StringNullableFilter<"Quotation"> | string | null
   billingPhone?: Prisma.StringNullableFilter<"Quotation"> | string | null
@@ -771,6 +779,7 @@ export type QuotationOrderByWithRelationInput = {
   pricingMode?: Prisma.SortOrder
   combinedProductTotal?: Prisma.SortOrderInput | Prisma.SortOrder
   companyGstState?: Prisma.SortOrderInput | Prisma.SortOrder
+  companyGstin?: Prisma.SortOrderInput | Prisma.SortOrder
   billingCompanyName?: Prisma.SortOrderInput | Prisma.SortOrder
   billingContactName?: Prisma.SortOrderInput | Prisma.SortOrder
   billingPhone?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -857,6 +866,7 @@ export type QuotationWhereUniqueInput = Prisma.AtLeast<{
   pricingMode?: Prisma.StringFilter<"Quotation"> | string
   combinedProductTotal?: Prisma.DecimalNullableFilter<"Quotation"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.StringNullableFilter<"Quotation"> | string | null
+  companyGstin?: Prisma.StringNullableFilter<"Quotation"> | string | null
   billingCompanyName?: Prisma.StringNullableFilter<"Quotation"> | string | null
   billingContactName?: Prisma.StringNullableFilter<"Quotation"> | string | null
   billingPhone?: Prisma.StringNullableFilter<"Quotation"> | string | null
@@ -940,6 +950,7 @@ export type QuotationOrderByWithAggregationInput = {
   pricingMode?: Prisma.SortOrder
   combinedProductTotal?: Prisma.SortOrderInput | Prisma.SortOrder
   companyGstState?: Prisma.SortOrderInput | Prisma.SortOrder
+  companyGstin?: Prisma.SortOrderInput | Prisma.SortOrder
   billingCompanyName?: Prisma.SortOrderInput | Prisma.SortOrder
   billingContactName?: Prisma.SortOrderInput | Prisma.SortOrder
   billingPhone?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -1017,6 +1028,7 @@ export type QuotationScalarWhereWithAggregatesInput = {
   pricingMode?: Prisma.StringWithAggregatesFilter<"Quotation"> | string
   combinedProductTotal?: Prisma.DecimalNullableWithAggregatesFilter<"Quotation"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.StringNullableWithAggregatesFilter<"Quotation"> | string | null
+  companyGstin?: Prisma.StringNullableWithAggregatesFilter<"Quotation"> | string | null
   billingCompanyName?: Prisma.StringNullableWithAggregatesFilter<"Quotation"> | string | null
   billingContactName?: Prisma.StringNullableWithAggregatesFilter<"Quotation"> | string | null
   billingPhone?: Prisma.StringNullableWithAggregatesFilter<"Quotation"> | string | null
@@ -1085,6 +1097,7 @@ export type QuotationCreateInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -1163,6 +1176,7 @@ export type QuotationUncheckedCreateInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -1239,6 +1253,7 @@ export type QuotationUpdateInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1317,6 +1332,7 @@ export type QuotationUncheckedUpdateInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1394,6 +1410,7 @@ export type QuotationCreateManyInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -1462,6 +1479,7 @@ export type QuotationUpdateManyMutationInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1526,6 +1544,7 @@ export type QuotationUncheckedUpdateManyInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1605,6 +1624,7 @@ export type QuotationCountOrderByAggregateInput = {
   pricingMode?: Prisma.SortOrder
   combinedProductTotal?: Prisma.SortOrder
   companyGstState?: Prisma.SortOrder
+  companyGstin?: Prisma.SortOrder
   billingCompanyName?: Prisma.SortOrder
   billingContactName?: Prisma.SortOrder
   billingPhone?: Prisma.SortOrder
@@ -1685,6 +1705,7 @@ export type QuotationMaxOrderByAggregateInput = {
   pricingMode?: Prisma.SortOrder
   combinedProductTotal?: Prisma.SortOrder
   companyGstState?: Prisma.SortOrder
+  companyGstin?: Prisma.SortOrder
   billingCompanyName?: Prisma.SortOrder
   billingContactName?: Prisma.SortOrder
   billingPhone?: Prisma.SortOrder
@@ -1754,6 +1775,7 @@ export type QuotationMinOrderByAggregateInput = {
   pricingMode?: Prisma.SortOrder
   combinedProductTotal?: Prisma.SortOrder
   companyGstState?: Prisma.SortOrder
+  companyGstin?: Prisma.SortOrder
   billingCompanyName?: Prisma.SortOrder
   billingContactName?: Prisma.SortOrder
   billingPhone?: Prisma.SortOrder
@@ -2221,6 +2243,7 @@ export type QuotationCreateWithoutCreatedByUserInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -2298,6 +2321,7 @@ export type QuotationUncheckedCreateWithoutCreatedByUserInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -2383,6 +2407,7 @@ export type QuotationCreateWithoutSalespersonUserInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -2460,6 +2485,7 @@ export type QuotationUncheckedCreateWithoutSalespersonUserInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -2545,6 +2571,7 @@ export type QuotationCreateWithoutApprovedByUserInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -2622,6 +2649,7 @@ export type QuotationUncheckedCreateWithoutApprovedByUserInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -2727,6 +2755,7 @@ export type QuotationScalarWhereInput = {
   pricingMode?: Prisma.StringFilter<"Quotation"> | string
   combinedProductTotal?: Prisma.DecimalNullableFilter<"Quotation"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.StringNullableFilter<"Quotation"> | string | null
+  companyGstin?: Prisma.StringNullableFilter<"Quotation"> | string | null
   billingCompanyName?: Prisma.StringNullableFilter<"Quotation"> | string | null
   billingContactName?: Prisma.StringNullableFilter<"Quotation"> | string | null
   billingPhone?: Prisma.StringNullableFilter<"Quotation"> | string | null
@@ -2827,6 +2856,7 @@ export type QuotationCreateWithoutCreatedByTechInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -2904,6 +2934,7 @@ export type QuotationUncheckedCreateWithoutCreatedByTechInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -3005,6 +3036,7 @@ export type QuotationCreateWithoutBranchInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -3082,6 +3114,7 @@ export type QuotationUncheckedCreateWithoutBranchInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -3183,6 +3216,7 @@ export type QuotationCreateWithoutCustomerInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -3259,6 +3293,7 @@ export type QuotationUncheckedCreateWithoutCustomerInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -3361,6 +3396,7 @@ export type QuotationCreateWithoutLineItemsInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -3438,6 +3474,7 @@ export type QuotationUncheckedCreateWithoutLineItemsInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -3529,6 +3566,7 @@ export type QuotationUpdateWithoutLineItemsInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3606,6 +3644,7 @@ export type QuotationUncheckedUpdateWithoutLineItemsInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3681,6 +3720,7 @@ export type QuotationCreateWithoutStatusHistoryInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -3758,6 +3798,7 @@ export type QuotationUncheckedCreateWithoutStatusHistoryInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -3849,6 +3890,7 @@ export type QuotationUpdateWithoutStatusHistoryInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3926,6 +3968,7 @@ export type QuotationUncheckedUpdateWithoutStatusHistoryInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4001,6 +4044,7 @@ export type QuotationCreateWithoutCommentsInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -4078,6 +4122,7 @@ export type QuotationUncheckedCreateWithoutCommentsInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -4169,6 +4214,7 @@ export type QuotationUpdateWithoutCommentsInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4246,6 +4292,7 @@ export type QuotationUncheckedUpdateWithoutCommentsInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4321,6 +4368,7 @@ export type QuotationCreateWithoutAttachmentsInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -4398,6 +4446,7 @@ export type QuotationUncheckedCreateWithoutAttachmentsInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -4489,6 +4538,7 @@ export type QuotationUpdateWithoutAttachmentsInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4566,6 +4616,7 @@ export type QuotationUncheckedUpdateWithoutAttachmentsInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4641,6 +4692,7 @@ export type QuotationCreateWithoutApprovalsInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -4718,6 +4770,7 @@ export type QuotationUncheckedCreateWithoutApprovalsInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -4809,6 +4862,7 @@ export type QuotationUpdateWithoutApprovalsInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4886,6 +4940,7 @@ export type QuotationUncheckedUpdateWithoutApprovalsInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4961,6 +5016,7 @@ export type QuotationCreateWithoutPurchaseOrdersInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -5038,6 +5094,7 @@ export type QuotationUncheckedCreateWithoutPurchaseOrdersInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -5129,6 +5186,7 @@ export type QuotationUpdateWithoutPurchaseOrdersInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5206,6 +5264,7 @@ export type QuotationUncheckedUpdateWithoutPurchaseOrdersInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5281,6 +5340,7 @@ export type QuotationCreateWithoutPurchaseEnquiryInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -5358,6 +5418,7 @@ export type QuotationUncheckedCreateWithoutPurchaseEnquiryInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -5449,6 +5510,7 @@ export type QuotationUpdateWithoutPurchaseEnquiryInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5526,6 +5588,7 @@ export type QuotationUncheckedUpdateWithoutPurchaseEnquiryInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5601,6 +5664,7 @@ export type QuotationCreateWithoutCustomerPurchaseOrdersInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -5678,6 +5742,7 @@ export type QuotationUncheckedCreateWithoutCustomerPurchaseOrdersInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -5769,6 +5834,7 @@ export type QuotationUpdateWithoutCustomerPurchaseOrdersInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5846,6 +5912,7 @@ export type QuotationUncheckedUpdateWithoutCustomerPurchaseOrdersInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5922,6 +5989,7 @@ export type QuotationCreateManyCreatedByUserInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -5990,6 +6058,7 @@ export type QuotationCreateManySalespersonUserInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -6058,6 +6127,7 @@ export type QuotationCreateManyApprovedByUserInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -6125,6 +6195,7 @@ export type QuotationUpdateWithoutCreatedByUserInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6202,6 +6273,7 @@ export type QuotationUncheckedUpdateWithoutCreatedByUserInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6278,6 +6350,7 @@ export type QuotationUncheckedUpdateManyWithoutCreatedByUserInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6345,6 +6418,7 @@ export type QuotationUpdateWithoutSalespersonUserInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6422,6 +6496,7 @@ export type QuotationUncheckedUpdateWithoutSalespersonUserInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6498,6 +6573,7 @@ export type QuotationUncheckedUpdateManyWithoutSalespersonUserInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6565,6 +6641,7 @@ export type QuotationUpdateWithoutApprovedByUserInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6642,6 +6719,7 @@ export type QuotationUncheckedUpdateWithoutApprovedByUserInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6718,6 +6796,7 @@ export type QuotationUncheckedUpdateManyWithoutApprovedByUserInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6786,6 +6865,7 @@ export type QuotationCreateManyCreatedByTechInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -6853,6 +6933,7 @@ export type QuotationUpdateWithoutCreatedByTechInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6930,6 +7011,7 @@ export type QuotationUncheckedUpdateWithoutCreatedByTechInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7006,6 +7088,7 @@ export type QuotationUncheckedUpdateManyWithoutCreatedByTechInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7074,6 +7157,7 @@ export type QuotationCreateManyBranchInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -7141,6 +7225,7 @@ export type QuotationUpdateWithoutBranchInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7218,6 +7303,7 @@ export type QuotationUncheckedUpdateWithoutBranchInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7294,6 +7380,7 @@ export type QuotationUncheckedUpdateManyWithoutBranchInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7361,6 +7448,7 @@ export type QuotationCreateManyCustomerInput = {
   pricingMode?: string
   combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: string | null
+  companyGstin?: string | null
   billingCompanyName?: string | null
   billingContactName?: string | null
   billingPhone?: string | null
@@ -7429,6 +7517,7 @@ export type QuotationUpdateWithoutCustomerInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7505,6 +7594,7 @@ export type QuotationUncheckedUpdateWithoutCustomerInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7581,6 +7671,7 @@ export type QuotationUncheckedUpdateManyWithoutCustomerInput = {
   pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
   combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7735,6 +7826,7 @@ export type QuotationSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   pricingMode?: boolean
   combinedProductTotal?: boolean
   companyGstState?: boolean
+  companyGstin?: boolean
   billingCompanyName?: boolean
   billingContactName?: boolean
   billingPhone?: boolean
@@ -7819,6 +7911,7 @@ export type QuotationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   pricingMode?: boolean
   combinedProductTotal?: boolean
   companyGstState?: boolean
+  companyGstin?: boolean
   billingCompanyName?: boolean
   billingContactName?: boolean
   billingPhone?: boolean
@@ -7894,6 +7987,7 @@ export type QuotationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   pricingMode?: boolean
   combinedProductTotal?: boolean
   companyGstState?: boolean
+  companyGstin?: boolean
   billingCompanyName?: boolean
   billingContactName?: boolean
   billingPhone?: boolean
@@ -7969,6 +8063,7 @@ export type QuotationSelectScalar = {
   pricingMode?: boolean
   combinedProductTotal?: boolean
   companyGstState?: boolean
+  companyGstin?: boolean
   billingCompanyName?: boolean
   billingContactName?: boolean
   billingPhone?: boolean
@@ -8015,7 +8110,7 @@ export type QuotationSelectScalar = {
   updatedAt?: boolean
 }
 
-export type QuotationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "quoteNo" | "customerId" | "status" | "issueDate" | "validUntil" | "subtotal" | "discountTotal" | "cgstAmount" | "sgstAmount" | "igstAmount" | "taxTotal" | "grandTotal" | "placeOfSupply" | "isInterState" | "gstEnabled" | "showSkuHsn" | "showUom" | "showDiscount" | "pricingMode" | "combinedProductTotal" | "companyGstState" | "billingCompanyName" | "billingContactName" | "billingPhone" | "billingAddress" | "billingCity" | "billingState" | "billingPincode" | "billingGstNumber" | "shippingSameAsBilling" | "shippingCompanyName" | "shippingContactName" | "shippingPhone" | "shippingAddress" | "shippingCity" | "shippingState" | "shippingPincode" | "shippingGstNumber" | "terms" | "termsCategory" | "notes" | "fromName" | "fromTitle" | "fromPhone" | "fromEmail" | "referenceNo" | "currency" | "salespersonUserId" | "approvedAt" | "approvedByUserId" | "sentAt" | "emailSentTo" | "completedAt" | "nextFollowUpAt" | "closeReason" | "closeReasonNote" | "closedAt" | "isDeleted" | "deletedAt" | "createdByUserId" | "createdByTechId" | "createdByActorName" | "branchId" | "createdAt" | "updatedAt", ExtArgs["result"]["quotation"]>
+export type QuotationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "quoteNo" | "customerId" | "status" | "issueDate" | "validUntil" | "subtotal" | "discountTotal" | "cgstAmount" | "sgstAmount" | "igstAmount" | "taxTotal" | "grandTotal" | "placeOfSupply" | "isInterState" | "gstEnabled" | "showSkuHsn" | "showUom" | "showDiscount" | "pricingMode" | "combinedProductTotal" | "companyGstState" | "companyGstin" | "billingCompanyName" | "billingContactName" | "billingPhone" | "billingAddress" | "billingCity" | "billingState" | "billingPincode" | "billingGstNumber" | "shippingSameAsBilling" | "shippingCompanyName" | "shippingContactName" | "shippingPhone" | "shippingAddress" | "shippingCity" | "shippingState" | "shippingPincode" | "shippingGstNumber" | "terms" | "termsCategory" | "notes" | "fromName" | "fromTitle" | "fromPhone" | "fromEmail" | "referenceNo" | "currency" | "salespersonUserId" | "approvedAt" | "approvedByUserId" | "sentAt" | "emailSentTo" | "completedAt" | "nextFollowUpAt" | "closeReason" | "closeReasonNote" | "closedAt" | "isDeleted" | "deletedAt" | "createdByUserId" | "createdByTechId" | "createdByActorName" | "branchId" | "createdAt" | "updatedAt", ExtArgs["result"]["quotation"]>
 export type QuotationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   salespersonUser?: boolean | Prisma.Quotation$salespersonUserArgs<ExtArgs>
@@ -8100,6 +8195,10 @@ export type $QuotationPayload<ExtArgs extends runtime.Types.Extensions.InternalA
      * Company GST state code (e.g. "27") frozen with gstEnabled
      */
     companyGstState: string | null
+    /**
+     * Supplier GSTIN used when this quotation's tax split was calculated
+     */
+    companyGstin: string | null
     billingCompanyName: string | null
     billingContactName: string | null
     billingPhone: string | null
@@ -8615,6 +8714,7 @@ export interface QuotationFieldRefs {
   readonly pricingMode: Prisma.FieldRef<"Quotation", 'String'>
   readonly combinedProductTotal: Prisma.FieldRef<"Quotation", 'Decimal'>
   readonly companyGstState: Prisma.FieldRef<"Quotation", 'String'>
+  readonly companyGstin: Prisma.FieldRef<"Quotation", 'String'>
   readonly billingCompanyName: Prisma.FieldRef<"Quotation", 'String'>
   readonly billingContactName: Prisma.FieldRef<"Quotation", 'String'>
   readonly billingPhone: Prisma.FieldRef<"Quotation", 'String'>

@@ -46,6 +46,9 @@ export const CreatePurchaseOrderDto = z
   .object({
     vendorId: z.string().cuid("Invalid vendor ID"),
     branchId: z.string().min(1).optional(),
+    gstEnabled: z.boolean().optional(),
+    showSkuHsn: z.boolean().optional(),
+    showDiscount: z.boolean().optional(),
     issueDate: z.coerce.date(),
     validUntil: z.coerce.date(),
     placeOfSupply: optionalText(100),
@@ -64,6 +67,9 @@ export const UpdatePurchaseOrderDto = z
   .object({
     vendorId: z.string().cuid("Invalid vendor ID").optional(),
     branchId: z.string().min(1).optional(),
+    gstEnabled: z.boolean().optional(),
+    showSkuHsn: z.boolean().optional(),
+    showDiscount: z.boolean().optional(),
     issueDate: z.coerce.date().optional(),
     validUntil: z.coerce.date().optional(),
     placeOfSupply: optionalText(100),

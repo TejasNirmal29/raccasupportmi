@@ -10,6 +10,7 @@ import type { QuotationExportContext } from "./letter-common.mts";
 import { amountInWordsInr } from "./letter-common.mts";
 import { GST_STATE_CODES, resolveCompanyStateFromGstCode } from "./gst-state-codes.mts";
 import { DEFAULT_LINE_UOM } from "./line-item-codes.mts";
+import { applyQuotationBranchAddress } from "./branch-pdf-address.mts";
 
 export const DEFAULT_TERMS = DEFAULT_QUOTATION_TERMS;
 
@@ -42,6 +43,7 @@ export function settingsToOrgRecord(
     address: settings.companyAddress ?? "",
     city: settings.companyCity ?? "",
     pincode: settings.companyPincode ?? "",
+    addressState: settings.companyState ?? "",
     stateName,
     gstin: settings.companyGstin ?? "",
     email: settings.companyEmail ?? "",
@@ -70,13 +72,18 @@ export function toPdfContext(
   ctx: QuotationExportContext,
 ): QuotationPdfContext {
   const { quotation, settings } = ctx;
+  const organizationSettings = applyQuotationBranchAddress(
+    settingsToOrgRecord(settings),
+    quotation.branch,
+  );
+  organizationSettings.gstin = quotation.companyGstin ?? settings.companyGstin ?? "";
   return {
     quotation,
     organization: {
       name: settings.companyName?.trim() || "Racca Infotech",
       logoUrl: settings.logoPath,
-      gstState: settings.companyGstState,
-      settings: settingsToOrgRecord(settings),
+      gstState: quotation.companyGstState ?? settings.companyGstState,
+      settings: organizationSettings,
     },
     excelColumns: ctx.excelColumns,
   };

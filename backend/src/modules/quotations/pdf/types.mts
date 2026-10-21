@@ -1,6 +1,7 @@
 import type PDFDocument from "pdfkit";
 import type { QuotationPdfContext } from "../interface.mts";
 import type { resolveLetterContent } from "../quotation-letter-common.mts";
+import type { QuotationPdfDocumentType } from "./document-type.mts";
 
 export type PDFDoc = InstanceType<typeof PDFDocument>;
 export type ColAlign = "left" | "right" | "center";
@@ -27,4 +28,5 @@ export type PdfContext = {
   letter: LetterContent;
   redrawPageTop: RedrawPageTop;
   customerLines: string[];
+  documentType: QuotationPdfDocumentType;
 };

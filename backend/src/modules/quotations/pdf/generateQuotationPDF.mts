@@ -20,6 +20,7 @@ import { renderQuotationBody } from "./renderQuotationBody.mts";
 import { registerQuotationPdfFonts } from "./utils/pdfFonts.mts";
 import { setFooterImageReserve } from "./utils/pageInsets.mts";
 import type { RedrawPageTop } from "./types.mts";
+import type { QuotationPdfDocumentType } from "./document-type.mts";
 
 async function loadEmbedImage(path: string | null): Promise<Buffer | string | null> {
   if (!path) return null;
@@ -28,6 +29,7 @@ async function loadEmbedImage(path: string | null): Promise<Buffer | string | nu
 
 export async function generateQuotationPdf(
   context: QuotationPdfContext,
+  documentType: QuotationPdfDocumentType = "PROFORMA_INVOICE",
 ): Promise<Buffer> {
   const { quotation, organization } = context;
   const settings = organization.settings ?? {};
@@ -43,7 +45,13 @@ export async function generateQuotationPdf(
     headerBanner,
     logo,
     textLines:
-      headerBanner || logo ? [] : buildLetterheadFallbackLines(organization, settings),
+      headerBanner || logo
+        ? []
+        : buildLetterheadFallbackLines(
+            organization,
+            settings,
+            documentType !== "QUOTATION",
+          ),
   };
 
   const customerLines = buildCustomerAddressLines(quotation.customer);
@@ -59,7 +67,7 @@ export async function generateQuotationPdf(
       size: "A4",
       bufferPages: true,
       info: {
-        Title: pdfTitle,
+        Title: `${documentType === "QUOTATION" ? "Quotation" : "Proforma Invoice"} - ${pdfTitle}`,
         Author: organization.name,
         Subject: letter.subject,
       },
@@ -89,6 +97,7 @@ export async function generateQuotationPdf(
       letter,
       redrawPageTop,
       customerLines,
+      documentType,
     });
 
     const range = doc.bufferedPageRange();

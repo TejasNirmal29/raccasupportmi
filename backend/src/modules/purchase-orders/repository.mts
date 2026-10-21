@@ -36,7 +36,17 @@ const poVendorListSelect = {
   name: true,
   code: true,
 } satisfies Prisma.VendorSelect;
-const poBranchSelect = { id: true, name: true, code: true } satisfies Prisma.BranchSelect;
+const poBranchSelect = {
+  id: true,
+  name: true,
+  code: true,
+  address: true,
+  city: true,
+  state: true,
+  pincode: true,
+  gstin: true,
+} satisfies Prisma.BranchSelect;
+const poBranchListSelect = { id: true, name: true, code: true } satisfies Prisma.BranchSelect;
 
 /** Full graph for detail, mutations, and PDF. */
 export const purchaseOrderInclude = {
@@ -54,7 +64,7 @@ export const purchaseOrderInclude = {
 /** Slim include for list endpoints. */
 const purchaseOrderListInclude = {
   vendor: { select: poVendorListSelect },
-  branch: { select: poBranchSelect },
+  branch: { select: poBranchListSelect },
   sourceQuotation: { select: { id: true, quoteNo: true } },
 } satisfies Prisma.PurchaseOrderInclude;
 

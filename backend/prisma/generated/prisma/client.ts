@@ -327,13 +327,3 @@ export type LeadCampaign = Prisma.LeadCampaignModel
  * 
  */
 export type Lead = Prisma.LeadModel
-/**
- * Model IravyaProcurementRequest
- * 
- */
-export type IravyaProcurementRequest = Prisma.IravyaProcurementRequestModel
-/**
- * Model IravyaProcurementWebhookEvent
- * 
- */
-export type IravyaProcurementWebhookEvent = Prisma.IravyaProcurementWebhookEventModel

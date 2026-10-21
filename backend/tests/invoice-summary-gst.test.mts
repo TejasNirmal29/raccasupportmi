@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { buildInvoiceSummaryRows } from "../src/modules/quotations/export-invoice-summary.mts";
+import {
+  buildPdfSummaryRows,
+  buildInvoiceSummaryRows,
+} from "../src/modules/quotations/export-invoice-summary.mts";
 
 function quote(partial: Record<string, unknown>) {
   return {
@@ -18,6 +21,26 @@ function quote(partial: Record<string, unknown>) {
 }
 
 describe("invoice summary GST rows", () => {
+  it("uses concise subtotal, GST, and grand-total rows in PDFs", () => {
+    const rows = buildPdfSummaryRows(
+      quote({
+        cgstAmount: 60,
+        sgstAmount: 60,
+        taxTotal: 120,
+        grandTotal: 1120,
+      }),
+    );
+    assert.deepEqual(rows.map((row) => row.label), ["Subtotal", "GST", "Grand Total"]);
+    assert.equal(rows[1]?.amount, 120);
+  });
+
+  it("omits a zero GST row from the PDF summary", () => {
+    const rows = buildPdfSummaryRows(quote({
+      lineItems: [{ gstRate: 12 }],
+    }));
+    assert.deepEqual(rows.map((row) => row.label), ["Subtotal", "Grand Total"]);
+  });
+
   it("shows CGST @ 9% and SGST @ 9% for intra-state 18%", () => {
     const rows = buildInvoiceSummaryRows(
       quote({

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Button, Checkbox, Modal, Space, Typography } from "antd";
+import { Button, Checkbox, Dropdown, Modal, Space, Typography } from "antd";
 import { FileExcelOutlined, FilePdfOutlined } from "@ant-design/icons";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
@@ -53,7 +53,7 @@ export default function QuotationExportButtons({
 
   if (!canExport) return null;
 
-  const handleExport = async (formatKey, ext) => {
+  const handleExport = async (formatKey, ext, documentType) => {
     try {
       const run =
         formatKey === "pdf"
@@ -62,7 +62,7 @@ export default function QuotationExportButtons({
       const result = await run(
         formatKey === "excel"
           ? { id: quotationId, columns: excelColumns }
-          : quotationId,
+          : { id: quotationId, documentType },
       );
       if (result.error) throw result.error;
 
@@ -72,6 +72,12 @@ export default function QuotationExportButtons({
         issueDate ?? new Date(),
         ext,
       );
+      if (formatKey === "pdf") {
+        filename = filename.replace(
+          /\.pdf$/i,
+          ` - ${documentType === "QUOTATION" ? "Quotation" : "Proforma Invoice"}.pdf`,
+        );
+      }
       if (formatKey === "products-excel") {
         filename = filename.replace(/\.xlsx$/i, "-products.xlsx");
       }
@@ -85,7 +91,7 @@ export default function QuotationExportButtons({
       });
       notify("success", {
         message: "Download started",
-        description: `${ext.toUpperCase()} saved for ${quoteNo ?? "quotation"}`,
+        description: `${documentType === "QUOTATION" ? "Quotation" : "Proforma Invoice"} ${ext.toUpperCase()} saved for ${quoteNo ?? "quotation"}`,
       });
     } catch (err) {
       notify("error", {
@@ -100,15 +106,20 @@ export default function QuotationExportButtons({
       direction={block ? "vertical" : "horizontal"}
       style={block ? { width: "100%" } : undefined}
     >
-      <Button
-        size={size}
-        block={block}
-        icon={<FilePdfOutlined />}
-        loading={pdfLoading}
-        onClick={() => handleExport("pdf", "pdf")}
+      <Dropdown
+        menu={{
+          items: [
+            { key: "PROFORMA_INVOICE", label: "Proforma Invoice PDF" },
+            { key: "QUOTATION", label: "Quotation PDF" },
+          ],
+          onClick: ({ key }) => handleExport("pdf", "pdf", key),
+        }}
+        trigger={["click"]}
       >
-        PDF
-      </Button>
+        <Button size={size} block={block} icon={<FilePdfOutlined />} loading={pdfLoading}>
+          PDF formats
+        </Button>
+      </Dropdown>
       <Button
         size={size}
         block={block}
