@@ -18,6 +18,7 @@ import { drawLetterhead, type LetterheadAssets } from "./components/letterhead.m
 import { buildLetterheadFallbackLines } from "../export-dataBuilders.mts";
 import { renderQuotationBody } from "./renderQuotationBody.mts";
 import { registerQuotationPdfFonts } from "./utils/pdfFonts.mts";
+import { FONT_SIZES } from "./constants/index.mts";
 import { setFooterImageReserve } from "./utils/pageInsets.mts";
 import type { RedrawPageTop } from "./types.mts";
 import type { QuotationPdfDocumentType } from "./document-type.mts";
@@ -109,6 +110,7 @@ export async function generateQuotationPdf(
         i + 1,
         pageTotal,
         footerImage,
+        documentType === "QUOTATION" ? FONT_SIZES.body : undefined,
       );
     }
 

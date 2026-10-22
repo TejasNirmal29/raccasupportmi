@@ -25,12 +25,13 @@ export function drawFooter(
   pageIndex: number,
   pageTotal: number,
   footerImage: Buffer | string | null,
+  pageNumberFontSize: number = FONT_SIZES.footer,
 ): void {
   const imageHeight = measureFooterImageHeight(doc, footerImage);
   const pageLabelY =
     doc.page.height -
     SPACING.marginBottom -
-    FONT_SIZES.footer -
+    pageNumberFontSize -
     PAGE_LABEL_BOTTOM_PAD;
   const imageTop =
     pageLabelY - (imageHeight > 0 ? FOOTER_IMAGE_GAP : 0) - imageHeight;
@@ -48,12 +49,12 @@ export function drawFooter(
     );
   }
 
-  doc.font(FONTS.regular).fontSize(FONT_SIZES.footer).fillColor(COLORS.muted);
+  doc.font(FONTS.regular).fontSize(pageNumberFontSize).fillColor(COLORS.muted);
   doc.text(`Page ${pageIndex} of ${pageTotal}`, 0, pageLabelY, {
     width: doc.page.width,
     align: "center",
     lineBreak: false,
-    height: FONT_SIZES.footer + 2,
+    height: pageNumberFontSize + 2,
   });
 
   doc.fillColor(COLORS.text);

@@ -30,11 +30,11 @@ function measureMetaCellHeight(
   pad: number,
   compact: boolean,
 ): number {
-  doc.font(FONTS.bold).fontSize(FONT_SIZES.label);
+  doc.font(FONTS.bold).fontSize(compact ? FONT_SIZES.body : FONT_SIZES.label);
   const labelH = doc.heightOfString(label, { width: colW - pad * 2 });
   doc.font(FONTS.regular).fontSize(FONT_SIZES.body);
   const valueH = doc.heightOfString(value, { width: colW - pad * 2, lineGap: 1 });
-  const labelHeight = compact ? 9 : META_LABEL_H;
+  const labelHeight = compact ? FONT_SIZES.body + 2 : META_LABEL_H;
   return Math.max(labelHeight + valueH, labelH + valueH) + (compact ? 3 : 6);
 }
 
@@ -82,7 +82,7 @@ export function paintSellerMetaBlock(
   compact = false,
 ): number {
   const pad = compact ? 4 : PAD;
-  const labelHeight = compact ? 9 : META_LABEL_H;
+  const labelHeight = compact ? FONT_SIZES.body + 2 : META_LABEL_H;
   const textInset = compact ? 1 : 2;
   const x0 = contentLeft();
   const leftW = pageW * LETTER_META_LEFT_SHARE;
@@ -149,7 +149,9 @@ export function paintSellerMetaBlock(
       } else {
         doc.rect(cx, metaY, colW, rowH).strokeColor(COLORS.border).lineWidth(STROKE.table).stroke();
       }
-      doc.font(FONTS.bold).fontSize(FONT_SIZES.label).fillColor(COLORS.muted);
+      doc.font(FONTS.bold)
+        .fontSize(compact ? FONT_SIZES.body : FONT_SIZES.label)
+        .fillColor(COLORS.muted);
       doc.text(cell.label, cx + pad, metaY + textInset, { width: colW - pad * 2 });
       doc.font(FONTS.regular).fontSize(FONT_SIZES.body).fillColor(COLORS.text);
       doc.text(cell.value, cx + pad, metaY + labelHeight + textInset, { width: colW - pad * 2, lineGap: 1 });

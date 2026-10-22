@@ -18,7 +18,7 @@ export function measureInlineSubjectHeight(
   subject: string,
   compact = false,
 ): number {
-  const subjectSize = compact ? 8 : SUBJECT_SIZE;
+  const subjectSize = compact ? FONT_SIZES.body : SUBJECT_SIZE;
   const outerGap = compact ? 3 : 0;
   const labelWidth = measureLabelWidth(doc, subjectSize);
   doc.font(FONTS.bold).fontSize(subjectSize);
@@ -37,7 +37,7 @@ export function paintInlineSubject(
   compact = false,
 ): number {
   const x0 = contentLeft();
-  const subjectSize = compact ? 8 : SUBJECT_SIZE;
+  const subjectSize = compact ? FONT_SIZES.body : SUBJECT_SIZE;
   const labelWidth = measureLabelWidth(doc, subjectSize);
   const valueW = pageW - labelWidth;
   const outerGap = compact ? 3 : 0;

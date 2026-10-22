@@ -229,11 +229,12 @@ function summaryRow(
   amount: string,
   density: TableDensity,
   bold = false,
+  compact = false,
 ): number {
   const { tableW, firstW, descW, amountW } = summaryLayout(cols);
   const x0 = contentLeft();
   const font = bold ? FONTS.bold : FONTS.regular;
-  const fontSize = bold ? FONT_SIZES.grandTotal : density.bodySize;
+  const fontSize = bold && !compact ? FONT_SIZES.grandTotal : density.bodySize;
   const pad = density.pad;
   doc.font(font).fontSize(fontSize);
   const labelH = doc.heightOfString(label, {
@@ -305,9 +306,10 @@ function summaryRowHeight(
   amount: string,
   density: TableDensity,
   bold = false,
+  compact = false,
 ): number {
   const { descW, amountW } = summaryLayout(cols);
-  const fontSize = bold ? FONT_SIZES.grandTotal : density.bodySize;
+  const fontSize = bold && !compact ? FONT_SIZES.grandTotal : density.bodySize;
   doc.font(bold ? FONTS.bold : FONTS.regular).fontSize(fontSize);
   const labelH = doc.heightOfString(label, {
     width: Math.max(descW - density.pad * 2, 8),
@@ -361,6 +363,7 @@ export function measureInvoiceTableHeight(
           formatQuotationCurrency(summary.amount),
           density,
           summary.bold,
+          options?.compact === true,
         ),
     0,
   );
@@ -398,6 +401,7 @@ export function drawInvoiceTable(
           formatQuotationCurrency(summary.amount),
           density,
           summary.bold,
+          options?.compact === true,
         ),
     0,
   );
@@ -457,6 +461,7 @@ export function drawInvoiceTable(
       formatQuotationCurrency(summary.amount),
       density,
       summary.bold,
+      options?.compact === true,
     );
     if (y + rowH > contentBottom(doc)) {
       doc.addPage();
@@ -470,6 +475,7 @@ export function drawInvoiceTable(
       formatQuotationCurrency(summary.amount),
       density,
       summary.bold,
+      options?.compact === true,
     );
   }
 

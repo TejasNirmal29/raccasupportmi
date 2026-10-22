@@ -119,6 +119,7 @@ function estimateBodyHeight(
       pan,
       companyName,
       from,
+      compact,
     );
   }
 
@@ -287,6 +288,7 @@ export function renderQuotationBody(ctx: PdfContext): void {
         pan,
         companyName,
         from,
+        compact,
       )
     : 0;
   const closingGap = termLines.length > 0 && hasFooter ? blockGap : 0;
@@ -328,6 +330,7 @@ export function renderQuotationBody(ctx: PdfContext): void {
           companyName,
           from,
           redrawPageTop,
+          compact,
         ),
       0,
     );

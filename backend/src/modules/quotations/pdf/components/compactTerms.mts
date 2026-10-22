@@ -59,7 +59,7 @@ export function paintCompactTerms(
   doc.rect(x0, y, pageW, titleH).fillColor(COLORS.tableHeaderFill).fill();
   doc.rect(x0, y, pageW, blockH).strokeColor(COLORS.border).lineWidth(STROKE.box).stroke();
 
-  doc.font(FONTS.bold).fontSize(compact ? 8 : FONT_SIZES.cardTitle).fillColor(COLORS.text);
+  doc.font(FONTS.bold).fontSize(compact ? FONT_SIZES.body : FONT_SIZES.cardTitle).fillColor(COLORS.text);
   doc.text(QUOTATION_EXPORT_SECTIONS.terms, x0 + pad, y + 2, { width: textW });
 
   let cursor = y + titleH + bodyTopGap;

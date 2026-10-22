@@ -70,9 +70,10 @@ function paintKvRow(
   columnWidth: number,
   label: string,
   value: string,
+  compact = false,
 ): void {
   const valueW = valueWidth(columnWidth);
-  doc.font(FONTS.bold).fontSize(LABEL_FONT).fillColor(COLORS.muted);
+  doc.font(FONTS.bold).fontSize(compact ? ROW_FONT : LABEL_FONT).fillColor(COLORS.muted);
   doc.text(`${label}:`, x + PAD_X, y + PAD_Y, {
     width: LABEL_W,
     lineBreak: false,
@@ -90,6 +91,7 @@ function paintSectionHeader(
   x: number,
   colW: number,
   title: string,
+  compact = false,
 ): void {
   doc.rect(x, y, colW, SECTION_HEADER_H).fillColor(COLORS.tableHeaderFill).fill();
   doc
@@ -98,7 +100,7 @@ function paintSectionHeader(
     .lineWidth(STROKE.table)
     .stroke();
 
-  doc.font(FONTS.bold).fontSize(FONT_SIZES.cardTitle).fillColor(COLORS.text);
+  doc.font(FONTS.bold).fontSize(compact ? ROW_FONT : FONT_SIZES.cardTitle).fillColor(COLORS.text);
   doc.text(title, x + PAD_X, y + 4, { width: colW - PAD_X * 2 });
   doc.fillColor(COLORS.text);
 }
@@ -110,16 +112,23 @@ function paintDataRow(
   rowH: number,
   colW: number,
   row?: BankDetailRow,
+  compact = false,
 ): void {
   doc
     .rect(x, y, colW, rowH)
     .strokeColor(COLORS.border)
     .lineWidth(STROKE.table)
     .stroke();
-  if (row) paintKvRow(doc, x, y, colW, row.label, row.value);
+  if (row) paintKvRow(doc, x, y, colW, row.label, row.value, compact);
 }
 
-function measureFromBlockHeight(doc: PDFDoc, pageW: number, companyName: string, from: FromSignOff): number {
+function measureFromBlockHeight(
+  doc: PDFDoc,
+  pageW: number,
+  companyName: string,
+  from: FromSignOff,
+  compact = false,
+): number {
   if (!hasFromSignOff(from)) return 0;
   let h = FROM_GAP + FROM_PAD_Y;
   doc.font(FONTS.bold).fontSize(FONT_SIZES.body);
@@ -134,7 +143,7 @@ function measureFromBlockHeight(doc: PDFDoc, pageW: number, companyName: string,
   }
   const contact = [from.fromPhone, from.fromEmail].filter(Boolean).join(" | ");
   if (contact) {
-    doc.font(FONTS.regular).fontSize(FONT_SIZES.small);
+    doc.font(FONTS.regular).fontSize(compact ? FONT_SIZES.body : FONT_SIZES.small);
     h += doc.heightOfString(contact, { width: pageW });
   }
   return h + FROM_PAD_Y;
@@ -146,6 +155,7 @@ function paintFromBlock(
   pageW: number,
   companyName: string,
   from: FromSignOff,
+  compact = false,
 ): number {
   if (!hasFromSignOff(from)) return y;
   const x0 = contentLeft();
@@ -178,7 +188,9 @@ function paintFromBlock(
 
   const contact = [from.fromPhone, from.fromEmail].filter(Boolean).join(" | ");
   if (contact) {
-    doc.font(FONTS.regular).fontSize(FONT_SIZES.small).fillColor(COLORS.text);
+    doc.font(FONTS.regular)
+      .fontSize(compact ? FONT_SIZES.body : FONT_SIZES.small)
+      .fillColor(COLORS.text);
     doc.text(contact, x0, y, { width: pageW });
     y += doc.heightOfString(contact, { width: pageW });
   }
@@ -194,6 +206,7 @@ export function measureQuoteFooterHeight(
   pan: string,
   companyName: string,
   from: FromSignOff | null,
+  compact = false,
 ): number {
   const columnCount: 1 | 2 = rightBankRows.length > 0 ? 2 : 1;
   const { colW } = columnLayout(pageW, columnCount);
@@ -212,7 +225,7 @@ export function measureQuoteFooterHeight(
   }
 
   if (from) {
-    h += measureFromBlockHeight(doc, pageW, companyName, from);
+    h += measureFromBlockHeight(doc, pageW, companyName, from, compact);
   }
 
   return h;
@@ -228,6 +241,7 @@ export function paintQuoteFooter(
   companyName: string,
   from: FromSignOff | null,
   redrawPageTop: RedrawPageTop,
+  compact = false,
 ): number {
   const totalH = measureQuoteFooterHeight(
     doc,
@@ -237,6 +251,7 @@ export function paintQuoteFooter(
     pan,
     companyName,
     from,
+    compact,
   );
   // Keep this compact closing block together whenever it fits on a fresh page.
   y = ensureSpace(doc, y, totalH, redrawPageTop);
@@ -254,6 +269,7 @@ export function paintQuoteFooter(
       x0,
       colW,
       QUOTATION_EXPORT_SECTIONS.bankDetails,
+      compact,
     );
     if (columnCount === 2) {
       paintSectionHeader(
@@ -262,6 +278,7 @@ export function paintQuoteFooter(
         col2X,
         colW,
         QUOTATION_EXPORT_SECTIONS.bankDetails,
+        compact,
       );
     }
     y += SECTION_HEADER_H;
@@ -277,6 +294,7 @@ export function paintQuoteFooter(
           x0,
           colW,
           QUOTATION_EXPORT_SECTIONS.bankDetails,
+          compact,
         );
         if (columnCount === 2) {
           paintSectionHeader(
@@ -285,13 +303,14 @@ export function paintQuoteFooter(
             col2X,
             colW,
             QUOTATION_EXPORT_SECTIONS.bankDetails,
+            compact,
           );
         }
         y += SECTION_HEADER_H;
       }
-      paintDataRow(doc, x0, y, rowH, colW, leftBankRows[i]);
+      paintDataRow(doc, x0, y, rowH, colW, leftBankRows[i], compact);
       if (columnCount === 2) {
-        paintDataRow(doc, col2X, y, rowH, colW, rightBankRows[i]);
+        paintDataRow(doc, col2X, y, rowH, colW, rightBankRows[i], compact);
       }
       y += rowH;
     }
@@ -304,7 +323,9 @@ export function paintQuoteFooter(
     } else if (showBank) {
       y += PAN_GAP;
     }
-    doc.font(FONTS.bold).fontSize(FONT_SIZES.small).fillColor(COLORS.text);
+    doc.font(FONTS.bold)
+      .fontSize(compact ? FONT_SIZES.body : FONT_SIZES.small)
+      .fillColor(COLORS.text);
     doc.text(`${QUOTATION_EXPORT_SECTIONS.companyPan}: ${pan}`, x0, y + 1, {
       width: pageW,
     });
@@ -317,7 +338,7 @@ export function paintQuoteFooter(
       doc.addPage();
       y = redrawPageTop();
     }
-    y = paintFromBlock(doc, y, pageW, companyName, from);
+    y = paintFromBlock(doc, y, pageW, companyName, from, compact);
   }
 
   doc.fillColor(COLORS.text);
