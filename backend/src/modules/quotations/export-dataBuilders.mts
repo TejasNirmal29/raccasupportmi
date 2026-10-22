@@ -127,7 +127,13 @@ export type QuoteMetaCell = { label: string; value: string };
 
 export function buildQuoteMetaCells(
   quotation: QuotationPdfContext["quotation"],
-  options?: { includeStatus?: boolean; gstEnabled?: boolean },
+  options?: {
+    includeStatus?: boolean;
+    gstEnabled?: boolean;
+    includeTaxType?: boolean;
+    includeCurrency?: boolean;
+    includePlaceOfSupply?: boolean;
+  },
 ): QuoteMetaCell[] {
   const gstEnabled = options?.gstEnabled !== false;
   const cells: QuoteMetaCell[] = [
@@ -136,18 +142,22 @@ export function buildQuoteMetaCells(
     { label: "Valid Until", value: formatQuoteDate(quotation.validUntil) },
   ];
 
-  if (gstEnabled) {
+  if (gstEnabled || options?.includePlaceOfSupply) {
     cells.push({
       label: "Place of Supply",
       value: formatPlaceOfSupply(quotation),
     });
-    cells.push({
-      label: "Tax Type",
-      value: "As per the government",
-    });
+    if (gstEnabled && options?.includeTaxType !== false) {
+      cells.push({
+        label: "Tax Type",
+        value: "As per the government",
+      });
+    }
   }
 
-  cells.push({ label: "Currency", value: pdfCurrencyLabel() });
+  if (options?.includeCurrency !== false) {
+    cells.push({ label: "Currency", value: pdfCurrencyLabel() });
+  }
 
   if (options?.includeStatus) {
     cells.push({
@@ -156,6 +166,23 @@ export function buildQuoteMetaCells(
     });
   }
   return cells;
+}
+
+/** Compact buyer block used only in the one-page Quotation PDF. */
+export function buildQuotationCustomerAddressLines(
+  quotation: QuotationPdfContext["quotation"],
+): string[] {
+  const billing = quotationToBillingSnapshot(quotation);
+  const companyName = billing.companyName.trim();
+  const cityState = [billing.city, billing.state]
+    .map((part) => part?.trim())
+    .filter(Boolean)
+    .join(", ");
+  const locality = [cityState, billing.pincode?.trim()]
+    .filter(Boolean)
+    .join(cityState && billing.pincode?.trim() ? " - " : "");
+
+  return [companyName, locality].filter(Boolean);
 }
 
 export type BankDetailRow = { label: string; value: string };

@@ -7,8 +7,8 @@ const LABEL_VALUE_GAP = 6;
 const SUBJECT_PAD_Y = 5;
 const SUBJECT_SIZE = FONT_SIZES.sectionTitle;
 
-function measureLabelWidth(doc: PDFDoc): number {
-  doc.font(FONTS.bold).fontSize(SUBJECT_SIZE);
+function measureLabelWidth(doc: PDFDoc, fontSize: number): number {
+  doc.font(FONTS.bold).fontSize(fontSize);
   return doc.widthOfString(QUOTATION_EXPORT_SECTIONS.subjectLabel) + LABEL_VALUE_GAP;
 }
 
@@ -19,13 +19,14 @@ export function measureInlineSubjectHeight(
   compact = false,
 ): number {
   const subjectSize = compact ? 8 : SUBJECT_SIZE;
-  const labelWidth = measureLabelWidth(doc);
+  const outerGap = compact ? 3 : 0;
+  const labelWidth = measureLabelWidth(doc, subjectSize);
   doc.font(FONTS.bold).fontSize(subjectSize);
   const textH = doc.heightOfString(subject, {
     width: pageW - labelWidth,
     lineGap: 1.5,
   });
-  return textH + (compact ? 2 : SUBJECT_PAD_Y * 2);
+  return textH + (compact ? 2 : SUBJECT_PAD_Y * 2) + outerGap * 2;
 }
 
 export function paintInlineSubject(
@@ -36,14 +37,15 @@ export function paintInlineSubject(
   compact = false,
 ): number {
   const x0 = contentLeft();
-  const labelWidth = measureLabelWidth(doc);
-  const valueW = pageW - labelWidth;
-  const padY = compact ? 1 : SUBJECT_PAD_Y;
   const subjectSize = compact ? 8 : SUBJECT_SIZE;
-  const textY = y + padY;
+  const labelWidth = measureLabelWidth(doc, subjectSize);
+  const valueW = pageW - labelWidth;
+  const outerGap = compact ? 3 : 0;
+  const padY = compact ? 1 : SUBJECT_PAD_Y;
+  const textY = y + outerGap + padY;
 
   doc.font(FONTS.bold).fontSize(subjectSize).fillColor(COLORS.text);
-  doc.text(QUOTATION_EXPORT_SECTIONS.subjectLabel, x0, textY + 1, {
+  doc.text(QUOTATION_EXPORT_SECTIONS.subjectLabel, x0, textY, {
     width: labelWidth,
     lineBreak: false,
   });
@@ -51,5 +53,5 @@ export function paintInlineSubject(
   doc.text(subject, x0 + labelWidth, textY, { width: valueW, lineGap: 1.5 });
 
   const textH = doc.heightOfString(subject, { width: valueW, lineGap: 1.5 });
-  return y + textH + padY * 2;
+  return y + textH + padY * 2 + outerGap * 2;
 }

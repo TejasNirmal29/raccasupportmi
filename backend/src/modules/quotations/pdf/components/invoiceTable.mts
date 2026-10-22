@@ -483,8 +483,8 @@ export function measureAmountInWordsHeight(
   compact = false,
 ): number {
   const words = formatInrAmountInWords(grandTotal);
-  doc.font(FONTS.regular).fontSize(compact ? 7 : FONT_SIZES.body);
-  return doc.heightOfString(words, { width: pageW, lineGap: compact ? 0.5 : 1 }) + (compact ? 12 : 18);
+  doc.font(FONTS.regular).fontSize(FONT_SIZES.body);
+  return doc.heightOfString(words, { width: pageW, lineGap: compact ? 0.5 : 1 }) + (compact ? 14 : 18);
 }
 
 export function paintAmountInWords(
@@ -496,11 +496,11 @@ export function paintAmountInWords(
 ): number {
   const x0 = contentLeft();
   const words = formatInrAmountInWords(grandTotal);
-  doc.font(FONTS.bold).fontSize(compact ? 7 : FONT_SIZES.small).fillColor(COLORS.text);
+  doc.font(FONTS.bold).fontSize(compact ? FONT_SIZES.body : FONT_SIZES.small).fillColor(COLORS.text);
   doc.text(QUOTATION_EXPORT_SECTIONS.amountInWords, x0, y, { width: pageW });
-  y += compact ? 8 : 11;
+  y += 11;
   const lineGap = compact ? 0.5 : 1;
-  const fontSize = compact ? 7 : FONT_SIZES.body;
+  const fontSize = FONT_SIZES.body;
   doc.font(FONTS.regular).fontSize(fontSize).fillColor(COLORS.text);
   doc.text(words, x0, y, { width: pageW, lineGap });
   return y + doc.heightOfString(words, { width: pageW, lineGap });

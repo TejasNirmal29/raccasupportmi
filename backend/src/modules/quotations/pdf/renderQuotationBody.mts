@@ -13,6 +13,7 @@ import { measureInlineSubjectHeight, paintInlineSubject } from "./components/inl
 import { measureQuoteFooterHeight, paintQuoteFooter } from "./components/quoteFooter.mts";
 import {
   buildAddressCards,
+  buildQuotationCustomerAddressLines,
   buildQuoteMetaCells,
   buildQuotationSellerLines,
   isGstEnabledForQuote,
@@ -64,19 +65,29 @@ function estimateBodyHeight(
   const compact = documentType === "QUOTATION";
   const gstEnabled = isGstEnabledForQuote(quotation, settings);
   const colVis = quoteColumnVisibility(quotation, settings);
-  const addressCards = buildAddressCards(quotation, customerLines, gstEnabled);
+  const showAddressCards = quotationPdfShowsAddressCards(documentType);
+  const addressCards = showAddressCards
+    ? buildAddressCards(quotation, customerLines, gstEnabled)
+    : [];
   const sellerLines = quotationPdfUsesCustomerAddress(documentType)
-    ? (addressCards[0]?.lines ?? customerLines)
+    ? buildQuotationCustomerAddressLines(quotation)
     : buildQuotationSellerLines(organization, settings, gstEnabled, {
         email: quotation.fromEmail,
         phone: quotation.fromPhone,
       });
-  const metaCells = buildQuoteMetaCells(quotation, { gstEnabled });
+  const metaCells = buildQuoteMetaCells(quotation, {
+    gstEnabled,
+    includeTaxType: documentType !== "QUOTATION",
+    includeCurrency: documentType !== "QUOTATION",
+    includePlaceOfSupply: documentType === "QUOTATION",
+  });
   const subject = letter.subject?.trim().replace(/\s+/g, " ");
   const tableOptions = { compact };
 
-  let total = measureSellerMetaHeight(doc, pageW, sellerLines, metaCells) + blockGap;
-  if (quotationPdfShowsAddressCards(documentType)) {
+  const sellerMetaGap = compact ? 0 : blockGap;
+  let total =
+    measureSellerMetaHeight(doc, pageW, sellerLines, metaCells, compact) + sellerMetaGap;
+  if (showAddressCards) {
     total += measureAddressCardsHeight(doc, pageW, addressCards) + blockGap;
   }
 
@@ -179,22 +190,31 @@ export function renderQuotationBody(ctx: PdfContext): void {
       : resolveBlockGap(doc, ctx, startY);
   let state = createLayoutState(doc, startY, pageW, redrawPageTop);
 
-  const addressCards = buildAddressCards(quotation, customerLines, gstEnabled);
+  const showAddressCards = quotationPdfShowsAddressCards(ctx.documentType);
+  const addressCards = showAddressCards
+    ? buildAddressCards(quotation, customerLines, gstEnabled)
+    : [];
   const sellerLines = quotationPdfUsesCustomerAddress(ctx.documentType)
-    ? (addressCards[0]?.lines ?? customerLines)
+    ? buildQuotationCustomerAddressLines(quotation)
     : buildQuotationSellerLines(organization, settings, gstEnabled, {
         email: quotation.fromEmail,
         phone: quotation.fromPhone,
       });
-  const metaCells = buildQuoteMetaCells(quotation, { gstEnabled });
+  const metaCells = buildQuoteMetaCells(quotation, {
+    gstEnabled,
+    includeTaxType: ctx.documentType !== "QUOTATION",
+    includeCurrency: ctx.documentType !== "QUOTATION",
+    includePlaceOfSupply: ctx.documentType === "QUOTATION",
+  });
+  const sellerMetaGap = compact ? 0 : blockGap;
   state = renderBlock(
     state,
-    (d) => measureSellerMetaHeight(d, pageW, sellerLines, metaCells),
-    (d, y) => paintSellerMetaBlock(d, y, pageW, sellerLines, metaCells),
-    blockGap,
+    (d) => measureSellerMetaHeight(d, pageW, sellerLines, metaCells, compact),
+    (d, y) => paintSellerMetaBlock(d, y, pageW, sellerLines, metaCells, compact),
+    sellerMetaGap,
   );
 
-  if (quotationPdfShowsAddressCards(ctx.documentType)) {
+  if (showAddressCards) {
     state = renderBlock(
       state,
       (d) => measureAddressCardsHeight(d, pageW, addressCards),

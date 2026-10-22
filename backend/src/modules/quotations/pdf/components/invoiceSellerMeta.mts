@@ -7,33 +7,53 @@ import type { PDFDoc } from "../types.mts";
 const PAD = 8;
 const META_LABEL_H = 10;
 
-function measureTextBlock(doc: PDFDoc, lines: string[], width: number): number {
+function measureTextBlock(
+  doc: PDFDoc,
+  lines: string[],
+  width: number,
+  pad: number,
+  compact: boolean,
+): number {
   doc.font(FONTS.regular).fontSize(FONT_SIZES.body);
-  let h = PAD;
+  let h = pad;
   for (const line of lines) {
-    h += doc.heightOfString(line, { width: width - PAD * 2, lineGap: 1 }) + 2;
+    h += doc.heightOfString(line, { width: width - pad * 2, lineGap: 1 }) + (compact ? 1 : 2);
   }
-  return h + PAD;
+  return h + pad;
 }
 
-function measureMetaCellHeight(doc: PDFDoc, colW: number, label: string, value: string): number {
+function measureMetaCellHeight(
+  doc: PDFDoc,
+  colW: number,
+  label: string,
+  value: string,
+  pad: number,
+  compact: boolean,
+): number {
   doc.font(FONTS.bold).fontSize(FONT_SIZES.label);
-  const labelH = doc.heightOfString(label, { width: colW - PAD * 2 });
+  const labelH = doc.heightOfString(label, { width: colW - pad * 2 });
   doc.font(FONTS.regular).fontSize(FONT_SIZES.body);
-  const valueH = doc.heightOfString(value, { width: colW - PAD * 2, lineGap: 1 });
-  return Math.max(META_LABEL_H + valueH, labelH + valueH) + 6;
+  const valueH = doc.heightOfString(value, { width: colW - pad * 2, lineGap: 1 });
+  const labelHeight = compact ? 9 : META_LABEL_H;
+  return Math.max(labelHeight + valueH, labelH + valueH) + (compact ? 3 : 6);
 }
 
-function measureMetaGridHeight(doc: PDFDoc, colW: number, metaCells: QuoteMetaCell[]): number {
-  let h = PAD;
+function measureMetaGridHeight(
+  doc: PDFDoc,
+  colW: number,
+  metaCells: QuoteMetaCell[],
+  pad: number,
+  compact: boolean,
+): number {
+  let h = pad;
   for (let i = 0; i < metaCells.length; i += 2) {
     const left = metaCells[i];
     const right = metaCells[i + 1];
-    const leftH = left ? measureMetaCellHeight(doc, colW, left.label, left.value) : 0;
-    const rightH = right ? measureMetaCellHeight(doc, colW, right.label, right.value) : 0;
+    const leftH = left ? measureMetaCellHeight(doc, colW, left.label, left.value, pad, compact) : 0;
+    const rightH = right ? measureMetaCellHeight(doc, colW, right.label, right.value, pad, compact) : 0;
     h += Math.max(leftH, rightH);
   }
-  return h + PAD;
+  return h + pad;
 }
 
 export function measureSellerMetaHeight(
@@ -41,11 +61,16 @@ export function measureSellerMetaHeight(
   pageW: number,
   sellerLines: string[],
   metaCells: QuoteMetaCell[],
+  compact = false,
 ): number {
+  const pad = compact ? 4 : PAD;
   const leftW = pageW * LETTER_META_LEFT_SHARE;
   const rightW = pageW - leftW;
   const colW = rightW / 2;
-  return Math.max(measureTextBlock(doc, sellerLines, leftW), measureMetaGridHeight(doc, colW, metaCells));
+  return Math.max(
+    measureTextBlock(doc, sellerLines, leftW, pad, compact),
+    measureMetaGridHeight(doc, colW, metaCells, pad, compact),
+  );
 }
 
 export function paintSellerMetaBlock(
@@ -54,14 +79,18 @@ export function paintSellerMetaBlock(
   pageW: number,
   sellerLines: string[],
   metaCells: QuoteMetaCell[],
+  compact = false,
 ): number {
+  const pad = compact ? 4 : PAD;
+  const labelHeight = compact ? 9 : META_LABEL_H;
+  const textInset = compact ? 1 : 2;
   const x0 = contentLeft();
   const leftW = pageW * LETTER_META_LEFT_SHARE;
   const rightW = pageW - leftW;
   const colW = rightW / 2;
   const blockH = Math.max(
-    measureTextBlock(doc, sellerLines, leftW),
-    measureMetaGridHeight(doc, colW, metaCells),
+    measureTextBlock(doc, sellerLines, leftW, pad, compact),
+    measureMetaGridHeight(doc, colW, metaCells, pad, compact),
   );
 
   // Align the header's top and bottom rules across the full address and
@@ -77,26 +106,26 @@ export function paintSellerMetaBlock(
     .lineWidth(STROKE.box)
     .stroke();
 
-  let leftY = y + PAD;
+  let leftY = y + pad;
   doc.font(FONTS.bold).fontSize(FONT_SIZES.body).fillColor(COLORS.text);
   if (sellerLines[0]) {
-    doc.text(sellerLines[0], x0 + PAD, leftY, { width: leftW - PAD * 2 });
-    leftY += doc.heightOfString(sellerLines[0], { width: leftW - PAD * 2 }) + 3;
+    doc.text(sellerLines[0], x0 + pad, leftY, { width: leftW - pad * 2 });
+    leftY += doc.heightOfString(sellerLines[0], { width: leftW - pad * 2 }) + (compact ? 2 : 3);
   }
   doc.font(FONTS.regular).fontSize(FONT_SIZES.body).fillColor(COLORS.text);
   for (let i = 1; i < sellerLines.length; i++) {
     const line = sellerLines[i]!;
-    doc.text(line, x0 + PAD, leftY, { width: leftW - PAD * 2, lineGap: 1 });
-    leftY += doc.heightOfString(line, { width: leftW - PAD * 2, lineGap: 1 }) + 2;
+    doc.text(line, x0 + pad, leftY, { width: leftW - pad * 2, lineGap: 1 });
+    leftY += doc.heightOfString(line, { width: leftW - pad * 2, lineGap: 1 }) + (compact ? 1 : 2);
   }
 
-  let metaY = y + PAD;
+  let metaY = y + pad;
   const lastMetaRow = Math.floor((metaCells.length - 1) / 2);
   for (let i = 0; i < metaCells.length; i += 2) {
     const left = metaCells[i];
     const right = metaCells[i + 1];
-    const leftH = left ? measureMetaCellHeight(doc, colW, left.label, left.value) : 0;
-    const rightH = right ? measureMetaCellHeight(doc, colW, right.label, right.value) : 0;
+    const leftH = left ? measureMetaCellHeight(doc, colW, left.label, left.value, pad, compact) : 0;
+    const rightH = right ? measureMetaCellHeight(doc, colW, right.label, right.value, pad, compact) : 0;
     const rowH = Math.max(leftH, rightH);
 
     for (let c = 0; c < 2; c++) {
@@ -121,16 +150,16 @@ export function paintSellerMetaBlock(
         doc.rect(cx, metaY, colW, rowH).strokeColor(COLORS.border).lineWidth(STROKE.table).stroke();
       }
       doc.font(FONTS.bold).fontSize(FONT_SIZES.label).fillColor(COLORS.muted);
-      doc.text(cell.label, cx + PAD, metaY + 2, { width: colW - PAD * 2 });
+      doc.text(cell.label, cx + pad, metaY + textInset, { width: colW - pad * 2 });
       doc.font(FONTS.regular).fontSize(FONT_SIZES.body).fillColor(COLORS.text);
-      doc.text(cell.value, cx + PAD, metaY + META_LABEL_H + 2, { width: colW - PAD * 2, lineGap: 1 });
+      doc.text(cell.value, cx + pad, metaY + labelHeight + textInset, { width: colW - pad * 2, lineGap: 1 });
     }
     metaY += rowH;
   }
 
   // Join the metadata columns' center divider to the full-width header rules.
   const metaCenterX = x0 + leftW + colW;
-  doc.moveTo(metaCenterX, y).lineTo(metaCenterX, y + PAD);
+  doc.moveTo(metaCenterX, y).lineTo(metaCenterX, y + pad);
   doc.moveTo(metaCenterX, metaY).lineTo(metaCenterX, y + blockH);
   doc.strokeColor(COLORS.border).lineWidth(STROKE.table).stroke();
 

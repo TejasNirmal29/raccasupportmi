@@ -14,7 +14,7 @@ function measureTermsBodyHeight(
   termLines: string[],
   compact = false,
 ): number {
-  doc.font(FONTS.regular).fontSize(compact ? 7 : FONT_SIZES.small);
+  doc.font(FONTS.regular).fontSize(compact ? FONT_SIZES.body : FONT_SIZES.small);
   const textW = pageW - (compact ? 8 : PAD * 2);
   const lineGap = compact ? 0.5 : LINE_GAP;
   let h = 0;
@@ -32,9 +32,10 @@ export function measureCompactTermsHeight(
 ): number {
   if (termLines.length === 0) return 0;
   const compact = options.compact === true;
-  const pad = compact ? 4 : PAD;
+  const pad = compact ? 6 : PAD;
   const titleH = compact ? 12 : TITLE_H;
-  return titleH + 3 + measureTermsBodyHeight(doc, pageW, termLines, compact) + pad;
+  const bodyTopGap = compact ? 5 : 3;
+  return titleH + bodyTopGap + measureTermsBodyHeight(doc, pageW, termLines, compact) + pad;
 }
 
 export function paintCompactTerms(
@@ -47,8 +48,9 @@ export function paintCompactTerms(
   if (termLines.length === 0) return y;
 
   const compact = options.compact === true;
-  const pad = compact ? 4 : PAD;
+  const pad = compact ? 6 : PAD;
   const titleH = compact ? 12 : TITLE_H;
+  const bodyTopGap = compact ? 5 : 3;
   const lineGap = compact ? 0.5 : LINE_GAP;
   const x0 = contentLeft();
   const blockH = measureCompactTermsHeight(doc, pageW, termLines, options);
@@ -60,8 +62,8 @@ export function paintCompactTerms(
   doc.font(FONTS.bold).fontSize(compact ? 8 : FONT_SIZES.cardTitle).fillColor(COLORS.text);
   doc.text(QUOTATION_EXPORT_SECTIONS.terms, x0 + pad, y + 2, { width: textW });
 
-  let cursor = y + titleH + 3;
-  doc.font(FONTS.regular).fontSize(compact ? 7 : FONT_SIZES.small).fillColor(COLORS.text);
+  let cursor = y + titleH + bodyTopGap;
+  doc.font(FONTS.regular).fontSize(compact ? FONT_SIZES.body : FONT_SIZES.small).fillColor(COLORS.text);
   for (const line of termLines) {
     doc.text(line, x0 + pad, cursor, { width: textW, lineGap });
     cursor += doc.heightOfString(line, { width: textW, lineGap }) + lineGap;
