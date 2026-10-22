@@ -22,7 +22,6 @@ import {
 import { setFooterImageReserve } from "../../quotations/pdf/utils/pageInsets.mts";
 import {
   buildLetterheadFallbackLines,
-  buildQuotationSellerLines,
 } from "../../quotations/export-dataBuilders.mts";
 import {
   measureSellerMetaHeight,
@@ -56,7 +55,6 @@ import {
 } from "../../quotations/pdf/constants/index.mts";
 import type { PDFDoc, AddressCardData } from "../../quotations/pdf/types.mts";
 import type { PurchaseOrderExportContext } from "./types.mts";
-import { extractGstStateCode } from "../../quotations/gst.mts";
 
 export { purchaseOrderPdfFilename };
 
@@ -71,41 +69,33 @@ function resolveUploadPath(relative: string | null | undefined): string | null {
   return abs;
 }
 
-/** TO = vendor with full available address block (no truncation). */
+/** The PO recipient block intentionally contains only vendor name and location. */
 function buildToVendorLines(
   vendor: PurchaseOrderExportContext["po"]["vendor"],
 ): string[] {
   const lines: string[] = [trimOrNull(vendor.name) ?? "—"];
 
-  if (vendor.vendorCode?.trim()) {
-    lines.push(`Code: ${vendor.vendorCode.trim()}`);
-  }
-  if (vendor.contactName?.trim()) lines.push(vendor.contactName.trim());
-  if (vendor.address?.trim()) lines.push(vendor.address.trim());
-
-  const locality = [vendor.city, vendor.state, vendor.pincode]
+  const cityState = [vendor.city, vendor.state]
     .map((p) => trimOrNull(p))
     .filter(Boolean)
     .join(", ");
-  if (locality) lines.push(locality);
-
-  if (vendor.contactPhone?.trim()) lines.push(`Ph: ${vendor.contactPhone.trim()}`);
-  if (vendor.primaryEmail?.trim()) lines.push(vendor.primaryEmail.trim());
-  if (vendor.gstNumber?.trim()) lines.push(`GSTIN: ${vendor.gstNumber.trim()}`);
+  const pincode = trimOrNull(vendor.pincode);
+  if (cityState || pincode) {
+    lines.push(
+      [cityState, pincode ? `PIN code: ${pincode}` : null]
+        .filter(Boolean)
+        .join(" · "),
+    );
+  }
 
   return lines;
 }
 
-/**
- * Delivery address card — branch billing fields.
- */
-function buildCompanyAddressLines(
+function buildBillingAddressLines(
   po: PurchaseOrderExportContext["po"],
 ): string[] {
-  const name = trimOrNull(po.billingCompanyName) || "—";
-  const lines: string[] = [name];
+  const lines: string[] = [trimOrNull(po.billingCompanyName) || "—"];
 
-  if (trimOrNull(po.billingContactName)) lines.push(po.billingContactName!.trim());
   const street = trimOrNull(po.billingAddress);
   if (street) lines.push(street);
 
@@ -115,25 +105,75 @@ function buildCompanyAddressLines(
     .join(", ");
   if (locality) lines.push(locality);
 
-  if (trimOrNull(po.billingPhone)) lines.push(`Ph: ${po.billingPhone!.trim()}`);
-  if (trimOrNull(po.billingGstNumber)) {
-    lines.push(`GSTIN: ${po.billingGstNumber!.trim()}`);
-  }
-
   return lines;
 }
 
-/** PO PDF cards: TO (vendor) + Company address. */
+function buildCompanyDeliveryAddressLines(
+  po: PurchaseOrderExportContext["po"],
+): string[] {
+  const lines: string[] = [
+    trimOrNull(po.shippingCompanyName) ||
+      trimOrNull(po.billingCompanyName) ||
+      "Racca Infotech Pvt. Ltd.",
+  ];
+  const address = po.shippingSameAsBilling
+    ? po.shippingAddress || po.billingAddress || po.sellerAddress
+    : po.shippingAddress;
+  const city = po.shippingSameAsBilling
+    ? po.shippingCity || po.billingCity || po.sellerCity
+    : po.shippingCity;
+  const state = po.shippingSameAsBilling
+    ? po.shippingState || po.billingState || po.sellerState
+    : po.shippingState;
+  const pincode = po.shippingSameAsBilling
+    ? po.shippingPincode || po.billingPincode || po.sellerPincode
+    : po.shippingPincode;
+
+  if (trimOrNull(address)) lines.push(address!.trim());
+
+  const locality = [city, state, pincode]
+    .map((part) => trimOrNull(part))
+    .filter(Boolean)
+    .join(", ");
+  if (locality) lines.push(locality);
+  return lines;
+}
+
+/** PO PDF: vendor in the recipient slot, followed by the two company addresses. */
 function buildPoAddressCards(
   po: PurchaseOrderExportContext["po"],
 ): AddressCardData[] {
   return [
-    { title: "TO", lines: buildToVendorLines(po.vendor) },
-    { title: "Company Delivery Address", lines: buildCompanyAddressLines(po) },
+    { title: "Billing Address", lines: buildBillingAddressLines(po) },
+    {
+      title: "Shipping Address",
+      lines: buildCompanyDeliveryAddressLines(po),
+    },
   ];
 }
 
 const PO_TITLE_HEIGHT = 20;
+const PO_BODY_FONT_SIZE = FONT_SIZES.body;
+
+function useUniformPurchaseOrderFontSize(doc: PDFDoc) {
+  const setFontSize = doc.fontSize.bind(doc);
+  let allowTitleSize = false;
+
+  doc.fontSize = ((size: number) => {
+    return setFontSize(allowTitleSize ? size : PO_BODY_FONT_SIZE);
+  }) as typeof doc.fontSize;
+
+  return {
+    withTitleSize<T>(draw: () => T): T {
+      allowTitleSize = true;
+      try {
+        return draw();
+      } finally {
+        allowTitleSize = false;
+      }
+    },
+  };
+}
 
 function paintPurchaseOrderTitle(doc: PDFDoc, y: number, pageW: number): number {
   const x0 = contentLeft();
@@ -214,38 +254,8 @@ export async function generatePurchaseOrderPdf(
         : buildLetterheadFallbackLines(organization, settings),
   };
 
-  const branch = po.branch;
-  const configuredSellerGstin =
-    typeof settings.gstin === "string" ? settings.gstin : "";
-  const configuredSellerState =
-    typeof settings.stateName === "string" ? settings.stateName : "";
-  const sellerGstin =
-    po.sellerGstin ?? branch?.gstin ?? configuredSellerGstin;
-  const sellerState =
-    po.sellerState ?? branch?.state ?? configuredSellerState;
-  const sellerSettings = branch
-    ? {
-        ...settings,
-        address: po.sellerAddress ?? branch.address ?? "",
-        city: po.sellerCity ?? branch.city ?? "",
-        pincode: po.sellerPincode ?? branch.pincode ?? "",
-        addressState: sellerState,
-        stateName: sellerState,
-        gstin: sellerGstin,
-      }
-    : settings;
-  const sellerOrganization = {
-    ...organization,
-    name: po.sellerCompanyName ?? organization.name,
-    gstState: extractGstStateCode(sellerGstin) ?? organization.gstState,
-  };
   const from = context.fromSignOff;
-  const sellerLines = buildQuotationSellerLines(
-    sellerOrganization,
-    sellerSettings,
-    po.gstEnabled,
-    { email: from.fromEmail, phone: from.fromPhone },
-  );
+  const vendorLines = buildToVendorLines(po.vendor);
   const metaCells = buildPoMetaCells(po);
   const addressCards = buildPoAddressCards(po);
 
@@ -284,6 +294,7 @@ export async function generatePurchaseOrderPdf(
     });
 
     registerQuotationPdfFonts(doc);
+    const purchaseOrderTypography = useUniformPurchaseOrderFontSize(doc);
 
     const chunks: Buffer[] = [];
     doc.on("data", (chunk) => chunks.push(chunk));
@@ -305,21 +316,17 @@ export async function generatePurchaseOrderPdf(
     state = renderBlock(
       state,
       () => PO_TITLE_HEIGHT,
-      (d, y) => paintPurchaseOrderTitle(d, y, pageW),
+      (d, y) =>
+        purchaseOrderTypography.withTitleSize(() =>
+          paintPurchaseOrderTitle(d, y, pageW),
+        ),
       blockGap,
     );
 
     state = renderBlock(
       state,
-      (d) => measureSellerMetaHeight(d, pageW, sellerLines, metaCells),
-      (d, y) => paintSellerMetaBlock(d, y, pageW, sellerLines, metaCells),
-      blockGap,
-    );
-
-    state = renderBlock(
-      state,
-      (d) => measureAddressCardsHeight(d, pageW, addressCards),
-      (d, y) => paintAddressCards(d, y, pageW, addressCards),
+      (d) => measureSellerMetaHeight(d, pageW, vendorLines, metaCells, false, "To:"),
+      (d, y) => paintSellerMetaBlock(d, y, pageW, vendorLines, metaCells, false, "To:"),
       blockGap,
     );
 
@@ -377,6 +384,13 @@ export async function generatePurchaseOrderPdf(
         blockGap,
       );
     }
+
+    state = renderBlock(
+      state,
+      (d) => measureAddressCardsHeight(d, pageW, addressCards),
+      (d, y) => paintAddressCards(d, y, pageW, addressCards),
+      blockGap,
+    );
 
     if (hasFrom) {
       state = renderBlock(

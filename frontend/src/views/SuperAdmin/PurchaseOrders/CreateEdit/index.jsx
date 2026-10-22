@@ -13,6 +13,7 @@ import {
   Divider,
   Select,
   Alert,
+  Checkbox,
   Switch,
   Tooltip,
 } from "antd";
@@ -114,12 +115,26 @@ export default function PurchaseOrderCreateEdit() {
   const poLocked = isEdit && po?.status && !isPoEditable(po.status);
   const lineItems = Form.useWatch("lineItems", form) ?? [];
   const branchId = Form.useWatch("branchId", form);
+  const shippingSameAsBilling =
+    Form.useWatch("shippingSameAsBilling", form) !== false;
+  const billingCompanyName = Form.useWatch("billingCompanyName", form);
+  const billingAddress = Form.useWatch("billingAddress", form);
+  const billingCity = Form.useWatch("billingCity", form);
+  const billingState = Form.useWatch("billingState", form);
+  const billingPincode = Form.useWatch("billingPincode", form);
   const billingGstNumber = Form.useWatch("billingGstNumber", form);
   const gstEnabled = Form.useWatch("gstEnabled", form) !== false;
   const showDiscount = Form.useWatch("showDiscount", form) === true;
   const appliedBranchRef = useRef(null);
   const { data: settingsRes } = useGetQuotationSettingsQuery();
   const settings = settingsRes?.data;
+  const billingAddressPreview = [
+    billingCompanyName,
+    billingAddress,
+    [billingCity, billingState, billingPincode].filter(Boolean).join(", "),
+  ]
+    .map((part) => String(part ?? "").trim())
+    .filter(Boolean);
 
   useEffect(() => {
     if (!pendingLineItemsRef.current) return;
@@ -149,6 +164,12 @@ export default function PurchaseOrderCreateEdit() {
       billingState: po.billingState,
       billingPincode: po.billingPincode,
       billingGstNumber: po.sellerGstin ?? po.billingGstNumber,
+      shippingSameAsBilling: po.shippingSameAsBilling !== false,
+      shippingCompanyName: po.shippingCompanyName,
+      shippingAddress: po.shippingAddress,
+      shippingCity: po.shippingCity,
+      shippingState: po.shippingState,
+      shippingPincode: po.shippingPincode,
       lineItems: po.lineItems?.length
         ? po.lineItems.map((li) => ({
             productId: li.productId ?? null,
@@ -296,6 +317,23 @@ export default function PurchaseOrderCreateEdit() {
         billingState: values.billingState?.trim() || null,
         billingPincode: values.billingPincode?.trim() || null,
         billingGstNumber: values.billingGstNumber?.trim() || null,
+        shippingSameAsBilling: values.shippingSameAsBilling !== false,
+        shippingCompanyName:
+          values.shippingSameAsBilling === false
+            ? values.shippingCompanyName?.trim() || "Racca Infotech Pvt. Ltd."
+            : values.billingCompanyName?.trim() || "Racca Infotech Pvt. Ltd.",
+        shippingAddress: values.shippingSameAsBilling === false
+          ? values.shippingAddress?.trim() || null
+          : null,
+        shippingCity: values.shippingSameAsBilling === false
+          ? values.shippingCity?.trim() || null
+          : null,
+        shippingState: values.shippingSameAsBilling === false
+          ? values.shippingState?.trim() || null
+          : null,
+        shippingPincode: values.shippingSameAsBilling === false
+          ? values.shippingPincode?.trim() || null
+          : null,
         lineItems: lineItemsPayload,
       };
 
@@ -412,6 +450,7 @@ export default function PurchaseOrderCreateEdit() {
             gstEnabled: true,
             showSkuHsn: false,
             showDiscount: false,
+            shippingSameAsBilling: true,
             lineItems: [createEmptyPoLineItem()],
           }}
         >
@@ -491,62 +530,141 @@ export default function PurchaseOrderCreateEdit() {
             </Row>
           </Card>
 
-          <Card
-            title="Company Delivery Address"
-            extra={
-              <Text type="secondary" style={{ fontSize: 12 }}>
-                Auto-filled from the selected branch — you can edit
-              </Text>
-            }
-            style={{ borderRadius: 12, marginBottom: 16 }}
-          >
-            <Row gutter={16}>
-              <Col xs={24} md={12}>
-                <Form.Item name="billingCompanyName" label="Company Name">
-                  <Input placeholder="Company name" />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={12}>
+          <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
+            <Col xs={24} lg={12}>
+              <Card
+                title="Billing Address"
+                extra={
+                  <Text type="secondary" style={{ fontSize: 12 }}>
+                    Selected branch
+                  </Text>
+                }
+                style={{ borderRadius: 12, height: "100%" }}
+                styles={{ body: { paddingTop: 12 } }}
+              >
+                <Text type="secondary" style={{ display: "block", marginBottom: 12 }}>
+                  Auto-filled from the selected branch. You can edit it for this PO.
+                </Text>
+                <Row gutter={12}>
+                  <Col xs={24}>
+                    <Form.Item name="billingCompanyName" label="Company Name">
+                      <Input placeholder="Company name" />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24}>
+                    <Form.Item name="billingAddress" label="Street Address">
+                      <TextArea rows={2} placeholder="Building, street, area" />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} sm={8}>
+                    <Form.Item name="billingCity" label="City">
+                      <Input placeholder="City" />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} sm={8}>
+                    <Form.Item name="billingState" label="State">
+                      <Input placeholder="State" />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} sm={8}>
+                    <Form.Item name="billingPincode" label="PIN Code">
+                      <Input placeholder="PIN code" maxLength={12} />
+                    </Form.Item>
+                  </Col>
+                </Row>
+              </Card>
+            </Col>
+
+            <Col xs={24} lg={12}>
+              <Card
+                title="Shipping Address"
+                style={{ borderRadius: 12, height: "100%" }}
+                styles={{ body: { paddingTop: 12 } }}
+              >
                 <Form.Item
-                  name="billingContactName"
-                  label="Contact Name"
-                  extra="Optional person at this branch"
+                  name="shippingSameAsBilling"
+                  valuePropName="checked"
+                  style={{ marginBottom: 12 }}
                 >
-                  <Input placeholder="Optional" />
+                  <Checkbox
+                    onChange={(event) => {
+                      if (event.target.checked) return;
+                      const current = form.getFieldsValue();
+                      form.setFieldsValue({
+                        shippingCompanyName:
+                          current.shippingCompanyName ||
+                          "Racca Infotech Pvt. Ltd.",
+                        shippingAddress:
+                          current.shippingAddress ?? current.billingAddress,
+                        shippingCity: current.shippingCity ?? current.billingCity,
+                        shippingState:
+                          current.shippingState ?? current.billingState,
+                        shippingPincode:
+                          current.shippingPincode ?? current.billingPincode,
+                      });
+                    }}
+                  >
+                    Shipping address same as billing address
+                  </Checkbox>
                 </Form.Item>
-              </Col>
-              <Col xs={24} md={12}>
-                <Form.Item name="billingPhone" label="Phone">
-                  <Input placeholder="Phone" />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={12}>
-                <Form.Item name="billingGstNumber" label="GST Number">
-                  <Input placeholder="GSTIN" maxLength={15} />
-                </Form.Item>
-              </Col>
-              <Col xs={24}>
-                <Form.Item name="billingAddress" label="Address">
-                  <TextArea rows={2} placeholder="Delivery address" />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={8}>
-                <Form.Item name="billingCity" label="City">
-                  <Input placeholder="City" />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={8}>
-                <Form.Item name="billingState" label="State">
-                  <Input placeholder="State" />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={8}>
-                <Form.Item name="billingPincode" label="Pincode">
-                  <Input placeholder="PIN code" maxLength={12} />
-                </Form.Item>
-              </Col>
-            </Row>
-          </Card>
+                {shippingSameAsBilling ? (
+                  <Alert
+                    type="info"
+                    showIcon
+                    message="Same as billing address"
+                    description={
+                      billingAddressPreview.length > 0 ? (
+                        <div style={{ whiteSpace: "pre-line" }}>
+                          {billingAddressPreview.join("\n")}
+                        </div>
+                      ) : (
+                        "Billing address details have not been entered yet."
+                      )
+                    }
+                  />
+                ) : (
+                  <>
+                    <Form.Item
+                      name="shippingCompanyName"
+                      label="Company Name"
+                      rules={[{ required: true, message: "Enter delivery company name" }]}
+                    >
+                      <Input
+                        placeholder="Company name"
+                        maxLength={200}
+                        aria-label="Shipping company name"
+                      />
+                    </Form.Item>
+                    <Text type="secondary" style={{ display: "block", marginTop: 4, marginBottom: 12 }}>
+                      Enter a different delivery destination for this PO.
+                    </Text>
+                    <Row gutter={12}>
+                      <Col xs={24}>
+                        <Form.Item name="shippingAddress" label="Street Address">
+                          <TextArea rows={2} placeholder="Building, street, area" />
+                        </Form.Item>
+                      </Col>
+                      <Col xs={24} sm={8}>
+                        <Form.Item name="shippingCity" label="City">
+                          <Input placeholder="City" />
+                        </Form.Item>
+                      </Col>
+                      <Col xs={24} sm={8}>
+                        <Form.Item name="shippingState" label="State">
+                          <Input placeholder="State" />
+                        </Form.Item>
+                      </Col>
+                      <Col xs={24} sm={8}>
+                        <Form.Item name="shippingPincode" label="PIN Code">
+                          <Input placeholder="PIN code" maxLength={12} />
+                        </Form.Item>
+                      </Col>
+                    </Row>
+                  </>
+                )}
+              </Card>
+            </Col>
+          </Row>
 
           <Card title="Line Items" style={{ borderRadius: 12, marginBottom: 16 }}>
             <Space wrap size={[16, 8]} style={{ marginBottom: 16 }}>

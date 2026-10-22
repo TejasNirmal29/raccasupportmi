@@ -33,6 +33,12 @@ import {
   computePurchaseOrderTotals,
   type PurchaseOrderLineInput,
 } from "./totals.mts";
+import {
+  resolveBranchChangedPurchaseOrderAddress,
+  resolvePurchaseOrderAddress,
+  resolvePurchaseOrderAddressFromProfile,
+  type PurchaseOrderAddressProfile,
+} from "./address.mts";
 import { shouldRefreshPurchaseOrderSellerSnapshot } from "./snapshot-policy.mts";
 import quotationSettingsService from "../quotations/settings.service.mts";
 import purchaseOrderRepository, {
@@ -66,61 +72,8 @@ import { resolveCompanyStateFromGstCode } from "../quotations/gst-state-codes.mt
 import inventoryRepository from "../inventory/repository.mts";
 import { validateAndApplyProductSnapshots } from "../inventory/product-validate.mts";
 
-type AddressInput = Partial<{
-  billingCompanyName: string | null;
-  billingContactName: string | null;
-  billingPhone: string | null;
-  billingAddress: string | null;
-  billingCity: string | null;
-  billingState: string | null;
-  billingPincode: string | null;
-  billingGstNumber: string | null;
-}>;
-
-/** PO uses a single company address; shipping columns stay in sync for DB compatibility. */
-function resolveCompanyAddress(
-  dto: AddressInput,
-  fallbackCompanyName: string | null,
-) {
-  const billingCompanyName = dto.billingCompanyName ?? fallbackCompanyName ?? null;
-  const billingContactName = dto.billingContactName ?? null;
-  const billingPhone = dto.billingPhone ?? null;
-  const billingAddress = dto.billingAddress ?? null;
-  const billingCity = dto.billingCity ?? null;
-  const billingState = dto.billingState ?? null;
-  const billingPincode = dto.billingPincode ?? null;
-  const billingGstNumber = dto.billingGstNumber ?? null;
-
-  return {
-    billingCompanyName,
-    billingContactName,
-    billingPhone,
-    billingAddress,
-    billingCity,
-    billingState,
-    billingPincode,
-    billingGstNumber,
-    shippingSameAsBilling: true,
-    shippingCompanyName: billingCompanyName,
-    shippingContactName: billingContactName,
-    shippingPhone: billingPhone,
-    shippingAddress: billingAddress,
-    shippingCity: billingCity,
-    shippingState: billingState,
-    shippingPincode: billingPincode,
-    shippingGstNumber: billingGstNumber,
-  };
-}
-
-type PurchaseOrderCompanyProfile = {
-  sellerCompanyName: string | null;
-  sellerAddress: string | null;
-  sellerCity: string | null;
-  sellerState: string | null;
-  sellerPincode: string | null;
-  sellerGstin: string | null;
+type PurchaseOrderCompanyProfile = PurchaseOrderAddressProfile & {
   companyGstState: string | null;
-  branchPhone: string | null;
 };
 
 function companyProfileSnapshot(
@@ -257,26 +210,6 @@ async function resolvePurchaseOrderCompanyProfileFromSnapshot(
   };
 }
 
-function deliveryAddressFromCompanyProfile(
-  profile: PurchaseOrderCompanyProfile,
-  dto: AddressInput,
-) {
-  return resolveCompanyAddress(
-    {
-      billingCompanyName:
-        dto.billingCompanyName ?? profile.sellerCompanyName,
-      billingContactName: dto.billingContactName ?? null,
-      billingPhone: dto.billingPhone ?? profile.branchPhone,
-      billingAddress: dto.billingAddress ?? profile.sellerAddress,
-      billingCity: dto.billingCity ?? profile.sellerCity,
-      billingState: dto.billingState ?? profile.sellerState,
-      billingPincode: dto.billingPincode ?? profile.sellerPincode,
-      billingGstNumber: profile.sellerGstin,
-    },
-    profile.sellerCompanyName,
-  );
-}
-
 const lineItemCreateData = (
   line: QuotationTotals["lineItems"][number] & { productId?: string | null },
 ) => ({
@@ -373,7 +306,10 @@ class PurchaseOrderService {
       showDiscount,
     });
 
-    const addresses = deliveryAddressFromCompanyProfile(companyProfile, dto);
+    const addresses = resolvePurchaseOrderAddressFromProfile(
+      companyProfile,
+      dto,
+    );
 
     const po = await prisma.$transaction(async (tx) => {
       const poNo = await generatePurchaseOrderNo(tx);
@@ -504,8 +440,12 @@ class PurchaseOrderService {
     }
 
     const addresses = branchChanged
-      ? deliveryAddressFromCompanyProfile(companyProfile, dto)
-      : resolveCompanyAddress(
+      ? resolveBranchChangedPurchaseOrderAddress(
+          companyProfile,
+          dto,
+          existing,
+        )
+      : resolvePurchaseOrderAddress(
           {
             billingCompanyName: dto.billingCompanyName ?? existing.billingCompanyName,
             billingContactName: dto.billingContactName ?? existing.billingContactName,
@@ -515,6 +455,26 @@ class PurchaseOrderService {
             billingState: dto.billingState ?? existing.billingState,
             billingPincode: dto.billingPincode ?? existing.billingPincode,
             billingGstNumber: companyProfile.sellerGstin,
+            shippingSameAsBilling:
+              dto.shippingSameAsBilling ?? existing.shippingSameAsBilling,
+            shippingCompanyName:
+              dto.shippingCompanyName ?? existing.shippingCompanyName,
+            shippingAddress:
+              dto.shippingAddress !== undefined
+                ? dto.shippingAddress
+                : existing.shippingAddress,
+            shippingCity:
+              dto.shippingCity !== undefined
+                ? dto.shippingCity
+                : existing.shippingCity,
+            shippingState:
+              dto.shippingState !== undefined
+                ? dto.shippingState
+                : existing.shippingState,
+            shippingPincode:
+              dto.shippingPincode !== undefined
+                ? dto.shippingPincode
+                : existing.shippingPincode,
           },
           existing.billingCompanyName,
         );
@@ -800,7 +760,10 @@ class PurchaseOrderService {
       },
     );
 
-    const companyAddress = deliveryAddressFromCompanyProfile(companyProfile, {});
+    const companyAddress = resolvePurchaseOrderAddressFromProfile(
+      companyProfile,
+      {},
+    );
 
     const po = await prisma.$transaction(async (tx) => {
       const existingPo = await tx.purchaseOrder.findFirst({

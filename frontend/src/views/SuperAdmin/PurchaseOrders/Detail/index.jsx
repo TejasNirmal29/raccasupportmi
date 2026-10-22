@@ -108,6 +108,30 @@ export default function PurchaseOrderDetail() {
     useReceivePurchaseOrderMutation();
 
   const po = response?.data;
+  const companyDeliveryAddress = po
+    ? {
+        companyName:
+          po.shippingSameAsBilling !== false
+            ? po.shippingCompanyName || po.billingCompanyName || "Racca Infotech Pvt. Ltd."
+            : po.shippingCompanyName || "Racca Infotech Pvt. Ltd.",
+        address:
+          po.shippingSameAsBilling !== false
+            ? po.shippingAddress || po.billingAddress || po.sellerAddress || po.branch?.address
+            : po.shippingAddress,
+        city:
+          po.shippingSameAsBilling !== false
+            ? po.shippingCity || po.billingCity || po.sellerCity || po.branch?.city
+            : po.shippingCity,
+        state:
+          po.shippingSameAsBilling !== false
+            ? po.shippingState || po.billingState || po.sellerState || po.branch?.state
+            : po.shippingState,
+        pincode:
+          po.shippingSameAsBilling !== false
+            ? po.shippingPincode || po.billingPincode || po.sellerPincode || po.branch?.pincode
+            : po.shippingPincode,
+      }
+    : null;
 
   const handleDelete = async () => {
     try {
@@ -364,7 +388,7 @@ export default function PurchaseOrderDetail() {
             <Descriptions.Item label="Tax Total">
               {formatPoCurrency(po.taxTotal)}
             </Descriptions.Item>
-            <Descriptions.Item label="Company Delivery Address" span={3}>
+            <Descriptions.Item label="Billing Address" span={3}>
               <div>
                 {po.billingCompanyName ? (
                   <div>
@@ -392,6 +416,33 @@ export default function PurchaseOrderDetail() {
                 !po.billingAddress &&
                 !po.billingCity ? (
                   <span>—</span>
+                ) : null}
+              </div>
+            </Descriptions.Item>
+            <Descriptions.Item label="Shipping Address" span={3}>
+              <div>
+                <Text strong>{companyDeliveryAddress?.companyName || "Racca Infotech Pvt. Ltd."}</Text>
+                {companyDeliveryAddress?.address ? (
+                  <div style={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+                    {companyDeliveryAddress.address}
+                  </div>
+                ) : null}
+                {[
+                  companyDeliveryAddress?.city,
+                  companyDeliveryAddress?.state,
+                  companyDeliveryAddress?.pincode,
+                ]
+                  .filter(Boolean)
+                  .join(", ") ? (
+                  <div>
+                    {[
+                      companyDeliveryAddress?.city,
+                      companyDeliveryAddress?.state,
+                      companyDeliveryAddress?.pincode,
+                    ]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </div>
                 ) : null}
               </div>
             </Descriptions.Item>

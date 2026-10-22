@@ -75,6 +75,7 @@ function estimateBodyHeight(
         email: quotation.fromEmail,
         phone: quotation.fromPhone,
       });
+  const customerHeading = quotationPdfUsesCustomerAddress(documentType) ? "To:" : undefined;
   const metaCells = buildQuoteMetaCells(quotation, {
     gstEnabled,
     includeTaxType: documentType !== "QUOTATION",
@@ -86,7 +87,7 @@ function estimateBodyHeight(
 
   const sellerMetaGap = compact ? 0 : blockGap;
   let total =
-    measureSellerMetaHeight(doc, pageW, sellerLines, metaCells, compact) + sellerMetaGap;
+    measureSellerMetaHeight(doc, pageW, sellerLines, metaCells, compact, customerHeading) + sellerMetaGap;
   if (showAddressCards) {
     total += measureAddressCardsHeight(doc, pageW, addressCards) + blockGap;
   }
@@ -201,6 +202,7 @@ export function renderQuotationBody(ctx: PdfContext): void {
         email: quotation.fromEmail,
         phone: quotation.fromPhone,
       });
+  const customerHeading = quotationPdfUsesCustomerAddress(ctx.documentType) ? "To:" : undefined;
   const metaCells = buildQuoteMetaCells(quotation, {
     gstEnabled,
     includeTaxType: ctx.documentType !== "QUOTATION",
@@ -210,8 +212,8 @@ export function renderQuotationBody(ctx: PdfContext): void {
   const sellerMetaGap = compact ? 0 : blockGap;
   state = renderBlock(
     state,
-    (d) => measureSellerMetaHeight(d, pageW, sellerLines, metaCells, compact),
-    (d, y) => paintSellerMetaBlock(d, y, pageW, sellerLines, metaCells, compact),
+    (d) => measureSellerMetaHeight(d, pageW, sellerLines, metaCells, compact, customerHeading),
+    (d, y) => paintSellerMetaBlock(d, y, pageW, sellerLines, metaCells, compact, customerHeading),
     sellerMetaGap,
   );
 

@@ -13,9 +13,15 @@ function measureTextBlock(
   width: number,
   pad: number,
   compact: boolean,
+  addressHeading?: string,
 ): number {
   doc.font(FONTS.regular).fontSize(FONT_SIZES.body);
   let h = pad;
+  if (addressHeading) {
+    doc.font(FONTS.bold).fontSize(FONT_SIZES.body);
+    h += doc.heightOfString(addressHeading, { width: width - pad * 2 }) + (compact ? 1 : 2);
+  }
+  doc.font(FONTS.regular).fontSize(FONT_SIZES.body);
   for (const line of lines) {
     h += doc.heightOfString(line, { width: width - pad * 2, lineGap: 1 }) + (compact ? 1 : 2);
   }
@@ -62,13 +68,14 @@ export function measureSellerMetaHeight(
   sellerLines: string[],
   metaCells: QuoteMetaCell[],
   compact = false,
+  addressHeading?: string,
 ): number {
   const pad = compact ? 4 : PAD;
   const leftW = pageW * LETTER_META_LEFT_SHARE;
   const rightW = pageW - leftW;
   const colW = rightW / 2;
   return Math.max(
-    measureTextBlock(doc, sellerLines, leftW, pad, compact),
+    measureTextBlock(doc, sellerLines, leftW, pad, compact, addressHeading),
     measureMetaGridHeight(doc, colW, metaCells, pad, compact),
   );
 }
@@ -80,6 +87,7 @@ export function paintSellerMetaBlock(
   sellerLines: string[],
   metaCells: QuoteMetaCell[],
   compact = false,
+  addressHeading?: string,
 ): number {
   const pad = compact ? 4 : PAD;
   const labelHeight = compact ? FONT_SIZES.body + 2 : META_LABEL_H;
@@ -89,7 +97,7 @@ export function paintSellerMetaBlock(
   const rightW = pageW - leftW;
   const colW = rightW / 2;
   const blockH = Math.max(
-    measureTextBlock(doc, sellerLines, leftW, pad, compact),
+    measureTextBlock(doc, sellerLines, leftW, pad, compact, addressHeading),
     measureMetaGridHeight(doc, colW, metaCells, pad, compact),
   );
 
@@ -107,6 +115,11 @@ export function paintSellerMetaBlock(
     .stroke();
 
   let leftY = y + pad;
+  if (addressHeading) {
+    doc.font(FONTS.bold).fontSize(FONT_SIZES.body).fillColor(COLORS.text);
+    doc.text(addressHeading, x0 + pad, leftY, { width: leftW - pad * 2 });
+    leftY += doc.heightOfString(addressHeading, { width: leftW - pad * 2 }) + (compact ? 1 : 2);
+  }
   doc.font(FONTS.bold).fontSize(FONT_SIZES.body).fillColor(COLORS.text);
   if (sellerLines[0]) {
     doc.text(sellerLines[0], x0 + pad, leftY, { width: leftW - pad * 2 });

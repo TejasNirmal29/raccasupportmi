@@ -24,6 +24,12 @@ const addressFields = {
   billingState: optionalText(100),
   billingPincode: optionalText(12),
   billingGstNumber: optionalText(20),
+  shippingSameAsBilling: z.boolean().optional(),
+  shippingCompanyName: optionalText(200),
+  shippingAddress: optionalText(2000),
+  shippingCity: optionalText(100),
+  shippingState: optionalText(100),
+  shippingPincode: optionalText(12),
 };
 
 const lineItemSchema = z.object({

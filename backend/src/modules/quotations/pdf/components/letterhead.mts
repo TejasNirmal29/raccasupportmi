@@ -19,7 +19,9 @@ export function measureLetterheadHeight(
   pageW: number,
   assets: LetterheadAssets,
 ): number {
-  let h = SPACING.logoMarginTop;
+  // Header banners are edge-to-edge artwork; reserve top spacing only for
+  // standalone logos or text fallback so the PDF has no white strip above it.
+  let h = assets.headerBanner ? 0 : SPACING.logoMarginTop;
 
   if (assets.headerBanner) {
     try {
@@ -62,7 +64,7 @@ export function measureLetterheadHeight(
 export function drawLetterhead(doc: PDFDoc, assets: LetterheadAssets): number {
   const pageW = contentWidth(doc);
   const x0 = contentLeft();
-  let y = SPACING.logoMarginTop;
+  let y = assets.headerBanner ? 0 : SPACING.logoMarginTop;
 
   if (assets.headerBanner) {
     try {
