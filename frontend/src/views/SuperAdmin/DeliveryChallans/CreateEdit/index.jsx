@@ -413,7 +413,10 @@ export default function DeliveryChallanCreateEdit() {
     }
 
     const payload = {
-      dcNo: values.dcNo.trim(),
+      ...(isEdit ||
+      (values.dcNo?.trim() && values.dcNo.trim() !== nextNoRes?.data?.dcNo)
+        ? { dcNo: values.dcNo.trim() }
+        : {}),
       customerId: values.customerId,
       // Branch is set only on create; edit keeps the challan's existing branch.
       ...(isEdit ? {} : { branchId: values.branchId }),
@@ -571,7 +574,12 @@ export default function DeliveryChallanCreateEdit() {
                     <Form.Item
                       name="dcNo"
                       label="DC No"
-                      rules={[{ required: true, message: "Enter DC number" }]}
+                      rules={isEdit ? [{ required: true, message: "Enter DC number" }] : []}
+                      extra={
+                        isEdit
+                          ? undefined
+                          : "Suggested next number. You can edit it; if unchanged, the server assigns the current next number when saved."
+                      }
                     >
                       <Input
                         size="large"

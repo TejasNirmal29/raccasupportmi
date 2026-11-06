@@ -4,8 +4,8 @@ import { SettingOutlined } from "@ant-design/icons";
 import { Link } from "react-router-dom";
 import useQuotationBasePath from "@hooks/useQuotationBasePath";
 import {
-  TERMS_CATEGORY_OPTIONS,
   resolveTermsForCategory,
+  termsCategoryOptions,
 } from "../quotationUtils";
 
 const { Link: TextLink, Text } = Typography;
@@ -17,6 +17,7 @@ export default function QuotationTermsSection({ form, settings }) {
   const categoryRef = useRef(form.getFieldValue("termsCategory") || "GENERAL");
   const watchedTerms = Form.useWatch("terms", form);
   const watchedCategory = Form.useWatch("termsCategory", form);
+  const categoryOptions = termsCategoryOptions(settings);
 
   useEffect(() => {
     if (watchedCategory) categoryRef.current = watchedCategory;
@@ -87,15 +88,14 @@ export default function QuotationTermsSection({ form, settings }) {
           <span>
             Manage preset text under{" "}
             <Link to={settingsPath}>Quotations → Settings</Link>
+            . Save your settings changes there before using a newly added category.
             {!settings?.defaultTerms?.trim() ? (
               <>
-                .{" "}
+                {" "}
                 <TextLink href={settingsPath}>Add General terms</TextLink> if
                 needed.
               </>
-            ) : (
-              "."
-            )}
+            ) : null}
           </span>
         }
       />
@@ -109,7 +109,8 @@ export default function QuotationTermsSection({ form, settings }) {
         <Radio.Group
           optionType="button"
           buttonStyle="solid"
-          options={TERMS_CATEGORY_OPTIONS}
+          style={{ display: "flex", flexWrap: "wrap", gap: 8 }}
+          options={categoryOptions}
           onChange={handleCategoryChange}
         />
       </Form.Item>

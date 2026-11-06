@@ -14,6 +14,7 @@ import {
 } from "@/utils/istDate.mts";
 import { segmentHoursWorked } from "@/utils/attendanceHours.mts";
 import type {
+  ClockLocationDtoType,
   EveningClockOutDtoType,
   MorningClockInDtoType,
   MyAttendanceHistoryQueryDtoType,
@@ -21,7 +22,7 @@ import type {
   VisitClockInDtoType,
 } from "./dto.mts";
 import type { Prisma } from "@prisma/client.ts";
-import { LeaveStatus } from "@prisma/client.ts";
+import { ActorType, AuditAction, LeaveStatus } from "@prisma/client.ts";
 
 const segmentSelect = {
   id: true,
@@ -122,6 +123,52 @@ function mapLeave(row: ApprovedLeave) {
 }
 
 class AttendanceService {
+  private resolveClockLocation(
+    dto: { location?: ClockLocationDtoType; manualLocation?: boolean },
+    actor: JWTPayload,
+  ): ClockLocationDtoType | null {
+    if (dto.location) {
+      if (dto.manualLocation) {
+        throw new AppError(
+          "Choose either GPS location or manual attendance",
+          400,
+        );
+      }
+      return dto.location;
+    }
+
+    if (actor.role === "SUPER_ADMIN" && dto.manualLocation === true) {
+      return null;
+    }
+
+    throw new AppError("GPS location is required to record attendance", 400);
+  }
+
+  private async logManualLocation(
+    tx: Prisma.TransactionClient,
+    actor: JWTPayload,
+    ipAddress: string | undefined,
+    action: AuditAction,
+    entityId: string,
+    detail: Record<string, unknown>,
+  ) {
+    await tx.auditLog.create({
+      data: {
+        action,
+        entityType: "ClockLog",
+        entityId,
+        actorName: actor.name,
+        actorType: ActorType.USER,
+        performedByUserId: actor.id,
+        ipAddress: ipAddress ?? null,
+        detail: {
+          ...detail,
+          locationCapture: "MANUAL_GPS_UNAVAILABLE",
+        },
+      },
+    });
+  }
+
   private assertCanClock(actor: JWTPayload) {
     if (actor.role !== "TECHNICIAN" && actor.role !== "SUPER_ADMIN") {
       throw new AppError("Only technicians and super admins can use attendance clock", 403);
@@ -324,12 +371,16 @@ class AttendanceService {
     };
   }
 
-  async morningClockIn(dto: MorningClockInDtoType, actor: JWTPayload) {
+  async morningClockIn(
+    dto: MorningClockInDtoType,
+    actor: JWTPayload,
+    ipAddress?: string,
+  ) {
     this.assertCanClock(actor);
     const where = this.actorWhere(actor);
     const today = istTodayUtcMidnight();
     const branchId = await this.requireBranch(actor);
-    const location = dto.location;
+    const location = this.resolveClockLocation(dto, actor);
 
     const created = await prisma.$transaction(async (tx) => {
       // Serialize all clock actions for this actor
@@ -373,7 +424,7 @@ class AttendanceService {
         );
       }
 
-      return tx.clockLog.create({
+      const created = await tx.clockLog.create({
         data: {
           ...this.actorCreateFields(actor),
           branchId,
@@ -383,12 +434,23 @@ class AttendanceService {
           placeName: dto.placeName.trim(),
           clockIn: new Date(),
           isOpen: true,
-          clockInLat: location.latitude,
-          clockInLng: location.longitude,
-          clockInAccuracy: location.accuracy ?? null,
+          clockInLat: location?.latitude ?? null,
+          clockInLng: location?.longitude ?? null,
+          clockInAccuracy: location?.accuracy ?? null,
         },
         select: segmentSelect,
       });
+      if (!location) {
+        await this.logManualLocation(
+          tx,
+          actor,
+          ipAddress,
+          AuditAction.CLOCK_IN,
+          created.id,
+          { kind: "MORNING", branchId, placeName: dto.placeName.trim() },
+        );
+      }
+      return created;
     });
 
     return {
@@ -397,12 +459,16 @@ class AttendanceService {
     };
   }
 
-  async visitClockIn(dto: VisitClockInDtoType, actor: JWTPayload) {
+  async visitClockIn(
+    dto: VisitClockInDtoType,
+    actor: JWTPayload,
+    ipAddress?: string,
+  ) {
     this.assertCanClock(actor);
     const where = this.actorWhere(actor);
     const today = istTodayUtcMidnight();
     const branchId = await this.requireBranch(actor);
-    const location = dto.location;
+    const location = this.resolveClockLocation(dto, actor);
     const placeName = dto.placeName.trim();
     const now = new Date();
 
@@ -435,13 +501,13 @@ class AttendanceService {
           isOpen: false,
           // Auto-close: left this segment's place (evening still asks for end place)
           clockOutPlaceName: open.placeName,
-          clockOutLat: location.latitude,
-          clockOutLng: location.longitude,
-          clockOutAccuracy: location.accuracy ?? null,
+          clockOutLat: location?.latitude ?? null,
+          clockOutLng: location?.longitude ?? null,
+          clockOutAccuracy: location?.accuracy ?? null,
         },
       });
 
-      return tx.clockLog.create({
+      const created = await tx.clockLog.create({
         data: {
           ...this.actorCreateFields(actor),
           branchId,
@@ -451,12 +517,28 @@ class AttendanceService {
           placeName,
           clockIn: now,
           isOpen: true,
-          clockInLat: location.latitude,
-          clockInLng: location.longitude,
-          clockInAccuracy: location.accuracy ?? null,
+          clockInLat: location?.latitude ?? null,
+          clockInLng: location?.longitude ?? null,
+          clockInAccuracy: location?.accuracy ?? null,
         },
         select: segmentSelect,
       });
+      if (!location) {
+        await this.logManualLocation(
+          tx,
+          actor,
+          ipAddress,
+          AuditAction.CLOCK_IN,
+          created.id,
+          {
+            kind: "VISIT",
+            branchId,
+            placeName,
+            closedPreviousSegmentId: open.id,
+          },
+        );
+      }
+      return created;
     });
 
     return {
@@ -465,10 +547,14 @@ class AttendanceService {
     };
   }
 
-  async eveningClockOut(dto: EveningClockOutDtoType, actor: JWTPayload) {
+  async eveningClockOut(
+    dto: EveningClockOutDtoType,
+    actor: JWTPayload,
+    ipAddress?: string,
+  ) {
     this.assertCanClock(actor);
     const where = this.actorWhere(actor);
-    const location = dto.location;
+    const location = this.resolveClockLocation(dto, actor);
     const placeName = dto.placeName.trim();
 
     await prisma.$transaction(async (tx) => {
@@ -498,11 +584,21 @@ class AttendanceService {
           clockOut: now,
           isOpen: false,
           clockOutPlaceName: placeName,
-          clockOutLat: location.latitude,
-          clockOutLng: location.longitude,
-          clockOutAccuracy: location.accuracy ?? null,
+          clockOutLat: location?.latitude ?? null,
+          clockOutLng: location?.longitude ?? null,
+          clockOutAccuracy: location?.accuracy ?? null,
         },
       });
+      if (!location) {
+        await this.logManualLocation(
+          tx,
+          actor,
+          ipAddress,
+          AuditAction.CLOCK_OUT,
+          open.id,
+          { kind: "EVENING", placeName },
+        );
+      }
     });
 
     return this.getToday(actor);

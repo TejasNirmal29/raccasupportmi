@@ -105,7 +105,9 @@ export const CreateQuotationDto = z.object({
   combinedProductTotal: z.coerce.number().min(0).nullable().optional(),
   terms: optionalText(12000),
   termsCategory: z
-    .enum(["GENERAL", "IT", "ELV", "NETWORKING", "SOFTWARE"])
+    .string()
+    .trim()
+    .regex(/^(GENERAL|[A-Z][A-Z0-9_]{0,39})$/)
     .optional()
     .nullable(),
   notes: optionalText(2000),
@@ -147,7 +149,9 @@ export const UpdateQuotationDto = z
     showDiscount: z.boolean().optional(),
     terms: optionalText(12000),
     termsCategory: z
-      .enum(["GENERAL", "IT", "ELV", "NETWORKING", "SOFTWARE"])
+      .string()
+      .trim()
+      .regex(/^(GENERAL|[A-Z][A-Z0-9_]{0,39})$/)
       .optional()
       .nullable(),
     notes: optionalText(2000),

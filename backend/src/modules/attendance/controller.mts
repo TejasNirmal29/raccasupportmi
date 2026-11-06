@@ -33,6 +33,7 @@ class AttendanceController {
     const data = await attendanceService.morningClockIn(
       req.body as MorningClockInDtoType,
       (req as AuthRequest).user,
+      req.ip,
     );
     HttpResponse.created(res, data, "Morning clock-in recorded");
   };
@@ -41,6 +42,7 @@ class AttendanceController {
     const data = await attendanceService.visitClockIn(
       req.body as VisitClockInDtoType,
       (req as AuthRequest).user,
+      req.ip,
     );
     HttpResponse.created(res, data, "Visit clock-in recorded");
   };
@@ -49,6 +51,7 @@ class AttendanceController {
     const data = await attendanceService.eveningClockOut(
       req.body as EveningClockOutDtoType,
       (req as AuthRequest).user,
+      req.ip,
     );
     HttpResponse.ok(res, data, "Evening clock-out recorded");
   };

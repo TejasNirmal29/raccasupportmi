@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma.mts";
+import { AppError } from "@/middlewares/error.middleware.mts";
 import fs from "fs";
 import type { UpdateQuotationSettingsDtoType } from "./settings.dto.mts";
 import {
@@ -221,7 +222,7 @@ class QuotationSettingsService {
       if (dto.termsPresets === null) {
         data.termsPresets = DEFAULT_TERMS_PRESETS;
       } else {
-        data.termsPresets = normalizeTermsPresets({
+        const mergedPresets = normalizeTermsPresets({
           ...current.termsPresets,
           ...Object.fromEntries(
             Object.entries(dto.termsPresets).filter(
@@ -229,6 +230,10 @@ class QuotationSettingsService {
             ),
           ),
         });
+        if (Object.keys(mergedPresets).length > 30) {
+          throw new AppError("At most 30 category presets are allowed", 400);
+        }
+        data.termsPresets = mergedPresets;
       }
     }
     if (dto.pdfTemplate === null) delete data.pdfTemplate;

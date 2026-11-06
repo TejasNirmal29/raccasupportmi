@@ -92,7 +92,7 @@ const shippingFields = {
 };
 
 export const CreateDeliveryChallanDto = z.object({
-  dcNo: z.string().trim().min(1).max(40),
+  dcNo: z.string().trim().max(40).optional(),
   customerId: z.string().cuid("Invalid customer ID"),
   branchId: z.string().min(1).optional(),
   challanDate: z.coerce.date(),

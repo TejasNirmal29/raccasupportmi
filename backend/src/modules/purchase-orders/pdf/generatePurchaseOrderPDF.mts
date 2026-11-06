@@ -75,6 +75,11 @@ function buildToVendorLines(
 ): string[] {
   const lines: string[] = [trimOrNull(vendor.name) ?? "—"];
 
+  const gstNumber = trimOrNull(vendor.gstNumber)
+    ?.replace(/\s/g, "")
+    .toUpperCase();
+  if (gstNumber) lines.push(`GSTIN: ${gstNumber}`);
+
   const cityState = [vendor.city, vendor.state]
     .map((p) => trimOrNull(p))
     .filter(Boolean)

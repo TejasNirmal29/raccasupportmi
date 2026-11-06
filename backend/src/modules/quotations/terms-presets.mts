@@ -1,21 +1,7 @@
-export const TERMS_CATEGORY_KEYS = [
-  "GENERAL",
-  "IT",
-  "ELV",
-  "NETWORKING",
-  "SOFTWARE",
-] as const;
+export type TermsPresetKey = string;
 
-export type TermsCategoryKey = (typeof TERMS_CATEGORY_KEYS)[number];
-
-export const TERMS_PRESET_KEYS = [
-  "IT",
-  "ELV",
-  "NETWORKING",
-  "SOFTWARE",
-] as const;
-
-export type TermsPresetKey = (typeof TERMS_PRESET_KEYS)[number];
+const isPresetKey = (value: string) =>
+  value !== "GENERAL" && /^[A-Z][A-Z0-9_]{0,39}$/.test(value);
 
 export const DEFAULT_TERMS_PRESETS: Record<TermsPresetKey, string> = {
   IT: `Terms of Sale — IT
@@ -57,25 +43,29 @@ export const DEFAULT_TERMS_PRESETS: Record<TermsPresetKey, string> = {
 (5) Support / AMC (if included) applies only for the stated period and scope.
 (6) Customer must provide required access, environments, and stakeholder availability for implementation.
 (7) Unauthorized copying, redistribution, or use beyond licensed seats is prohibited.`,
+  PROFORMA_INVOICE: `Terms of Sale — Proforma Invoice
+
+(1) Pricing is valid until the expiry date shown on this proforma invoice unless otherwise stated.
+(2) GST is applicable as per government regulations.
+(3) Delivery is subject to product availability and agreed shipping terms.
+(4) Payment terms are as agreed between the parties.
+(5) Warranty and support are as per manufacturer / supplier policy.`,
 };
 
-export function isTermsCategoryKey(value: unknown): value is TermsCategoryKey {
-  return (
-    typeof value === "string" &&
-    (TERMS_CATEGORY_KEYS as readonly string[]).includes(value)
-  );
+export function isTermsCategoryKey(value: unknown): value is string {
+  return typeof value === "string" &&
+    (value === "GENERAL" || /^[A-Z][A-Z0-9_]{0,39}$/.test(value));
 }
 
 export function normalizeTermsPresets(
   stored: unknown,
-): Record<TermsPresetKey, string> {
-  const base = { ...DEFAULT_TERMS_PRESETS };
+): Record<string, string> {
+  const base: Record<string, string> = { ...DEFAULT_TERMS_PRESETS };
   if (!stored || typeof stored !== "object") return base;
   const row = stored as Record<string, unknown>;
-  for (const key of TERMS_PRESET_KEYS) {
-    const value = row[key];
-    if (typeof value === "string" && value.trim()) {
-      base[key] = value.trim();
+  for (const [key, value] of Object.entries(row)) {
+    if (isPresetKey(key) && typeof value === "string" && value.trim()) {
+      base[key] = value.trim().slice(0, 8000);
     }
   }
   return base;
@@ -84,7 +74,7 @@ export function normalizeTermsPresets(
 export function resolveTermsForCategory(
   category: string | null | undefined,
   defaultTerms: string | null | undefined,
-  presets: Record<TermsPresetKey, string>,
+  presets: Record<string, string>,
 ): string {
   const key = isTermsCategoryKey(category) ? category : "GENERAL";
   if (key === "GENERAL") {

@@ -15,6 +15,7 @@ import {
   resolveBranchFilter,
   resolveCreateBranchId,
 } from "@/lib/branch-scope.mts";
+import { resolveFromSignOff } from "@/modules/quotations/from-signoff.mts";
 import AuditService, {
   auditPerformerFields,
 } from "@/utils/audit.service.mts";
@@ -75,6 +76,9 @@ import { validateAndApplyProductSnapshots } from "../inventory/product-validate.
 type PurchaseOrderCompanyProfile = PurchaseOrderAddressProfile & {
   companyGstState: string | null;
 };
+
+const VENDOR_GSTIN_PATTERN =
+  /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
 
 function companyProfileSnapshot(
   profile: PurchaseOrderCompanyProfile,
@@ -868,18 +872,44 @@ class PurchaseOrderService {
     const po = await this.getById(id, actor);
     const [settings, actorContact] = await Promise.all([
       quotationSettingsService.getOrCreate(),
-      actor.role === "TECHNICIAN"
-        ? prisma.technician.findUnique({
+      (async () => {
+        if (actor.role === "TECHNICIAN") {
+          const technician = await prisma.technician.findUnique({
             where: { id: actor.id },
             select: { phone: true, email: true },
-          })
-        : prisma.user.findUnique({
-            where: { id: actor.id },
-            select: { phone: true, email: true },
-          }),
+          });
+          return {
+            phone: technician?.phone ?? null,
+            email: technician?.email ?? null,
+            designation: null,
+          };
+        }
+        const user = await prisma.user.findUnique({
+          where: { id: actor.id },
+          select: { phone: true, email: true, designation: true },
+        });
+        return {
+          phone: user?.phone ?? null,
+          email: user?.email ?? null,
+          designation: user?.designation ?? null,
+        };
+      })(),
     ]);
     const vendor = po.vendor;
     if (!vendor) throw new AppError("Vendor not found on purchase order", 404);
+    const fromSignOff = resolveFromSignOff({
+      actor,
+      actorType: resolveActorType(actor),
+      body: {
+        fromName: settings.signatoryName?.trim() || null,
+        fromTitle: settings.signatoryTitle?.trim() || null,
+        fromPhone:
+          actorContact.phone?.trim() || settings.companyPhone?.trim() || null,
+        fromEmail:
+          actorContact.email?.trim() || settings.companyEmail?.trim() || null,
+      },
+      profileContact: actorContact,
+    });
 
     return {
       po: {
@@ -984,10 +1014,7 @@ class PurchaseOrderService {
         },
       },
       fromSignOff: {
-        fromName: settings.signatoryName?.trim() || null,
-        fromTitle: settings.signatoryTitle?.trim() || null,
-        fromPhone: actorContact?.phone?.trim() || settings.companyPhone?.trim() || null,
-        fromEmail: actorContact?.email?.trim() || settings.companyEmail?.trim() || null,
+        ...fromSignOff,
       },
     };
   }
@@ -997,6 +1024,16 @@ class PurchaseOrderService {
     actor: JWTPayload,
   ): Promise<{ buffer: Buffer; filename: string }> {
     const context = await this.getExportContext(id, actor);
+    const vendorGstin = context.po.vendor.gstNumber
+      ?.replace(/\s/g, "")
+      .toUpperCase();
+    if (vendorGstin && !VENDOR_GSTIN_PATTERN.test(vendorGstin)) {
+      throw new AppError(
+        "The vendor GSTIN is invalid. Update the vendor record before downloading the PO PDF.",
+        400,
+      );
+    }
+    context.po.vendor.gstNumber = vendorGstin || null;
     const buffer = await generatePurchaseOrderPdf(context);
     const filename = purchaseOrderPdfFilename(
       context.po.vendor.name,

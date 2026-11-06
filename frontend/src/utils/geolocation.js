@@ -73,13 +73,14 @@ function validateClockAccuracy(location) {
 }
 
 /**
- * Get a GPS fix for clock-in / clock-out.
- * Tries high accuracy first, then a faster network/Wi‑Fi fix.
+ * Get a fresh device location for clock-in / clock-out.
+ * Prefer cached/network-assisted mobile location before waiting on GPS, which
+ * is often slow or unavailable indoors. Try higher accuracy before failing.
  *
- * @param {{ timeoutMs?: number }} [options]
+ * @param {{ timeoutMs?: number }} [options] timeout for the final GPS attempt
  * @returns {Promise<{ latitude: number, longitude: number, accuracy: number | null }>}
  */
-export async function getClockLocation({ timeoutMs = 12_000 } = {}) {
+export async function getClockLocation({ timeoutMs = 25_000 } = {}) {
   if (typeof window !== "undefined" && !window.isSecureContext) {
     throw new LocationError(
       LocationKind.INSECURE,
@@ -94,31 +95,46 @@ export async function getClockLocation({ timeoutMs = 12_000 } = {}) {
     );
   }
 
-  // Pass 1: fresh high-accuracy (best for audit / maps).
-  try {
-    const pos = await readPosition({
-      enableHighAccuracy: true,
-      timeout: timeoutMs,
-      maximumAge: 0,
-    });
-    return validateClockAccuracy(coordsFrom(pos));
-  } catch (firstErr) {
-    // Site blocked — do not pretend it is a weak GPS signal.
-    if (firstErr?.code === 1) throw toLocationError(firstErr);
+  let bestLocation = null;
+  let lastError = null;
+  const attempts = [
+    // A recent fix usually returns immediately on mobile, even indoors.
+    { enableHighAccuracy: false, timeout: 4_000, maximumAge: 45_000 },
+    // Ask Wi-Fi/cell-assisted location for a new fix before waiting on GPS.
+    { enableHighAccuracy: false, timeout: 12_000, maximumAge: 0 },
+    // Last attempt: wait longer for a fresh GPS fix.
+    { enableHighAccuracy: true, timeout: Math.max(timeoutMs, 25_000), maximumAge: 0 },
+  ];
 
-    // Pass 2: allow cached / network location (works better indoors).
+  for (const options of attempts) {
     try {
-      const pos = await readPosition({
-        enableHighAccuracy: false,
-        timeout: Math.min(timeoutMs, 10_000),
-        maximumAge: 60_000,
-      });
-      return validateClockAccuracy(coordsFrom(pos));
-    } catch (secondErr) {
-      if (secondErr instanceof LocationError) throw secondErr;
-      throw toLocationError(secondErr?.code ? secondErr : firstErr);
+      const location = coordsFrom(await readPosition(options));
+      if (
+        !bestLocation ||
+        (location.accuracy ?? Number.POSITIVE_INFINITY) <
+          (bestLocation.accuracy ?? Number.POSITIVE_INFINITY)
+      ) {
+        bestLocation = location;
+      }
+      if (
+        location.accuracy == null ||
+        location.accuracy <= MAX_CLOCK_LOCATION_ACCURACY_METERS
+      ) {
+        return location;
+      }
+      lastError = new LocationError(
+        LocationKind.UNAVAILABLE,
+        `GPS accuracy is too low (±${Math.round(location.accuracy)} m). Move outdoors or near a window and try again.`,
+      );
+    } catch (err) {
+      // A denied site permission is definitive; never hide it with a retry.
+      if (err?.code === 1) throw toLocationError(err);
+      lastError = err;
     }
   }
+
+  if (bestLocation) return validateClockAccuracy(bestLocation);
+  throw toLocationError(lastError);
 }
 
 /** Short label for UI status rows. */

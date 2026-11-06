@@ -9,19 +9,22 @@ export const ClockLocationDto = z.object({
 export type ClockLocationDtoType = z.infer<typeof ClockLocationDto>;
 
 export const MorningClockInDto = z.object({
-  location: ClockLocationDto,
+  location: ClockLocationDto.optional(),
+  manualLocation: z.boolean().optional(),
   placeName: z.string().trim().min(1).max(120),
 });
 export type MorningClockInDtoType = z.infer<typeof MorningClockInDto>;
 
 export const VisitClockInDto = z.object({
   placeName: z.string().trim().min(1).max(120),
-  location: ClockLocationDto,
+  location: ClockLocationDto.optional(),
+  manualLocation: z.boolean().optional(),
 });
 export type VisitClockInDtoType = z.infer<typeof VisitClockInDto>;
 
 export const EveningClockOutDto = z.object({
-  location: ClockLocationDto,
+  location: ClockLocationDto.optional(),
+  manualLocation: z.boolean().optional(),
   placeName: z.string().trim().min(1).max(120),
 });
 export type EveningClockOutDtoType = z.infer<typeof EveningClockOutDto>;

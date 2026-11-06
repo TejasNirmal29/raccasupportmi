@@ -28,6 +28,7 @@ import {
   BankOutlined,
   BuildOutlined,
   DeleteOutlined,
+  PlusOutlined,
   UndoOutlined,
   CheckCircleOutlined,
   EditOutlined,
@@ -50,7 +51,7 @@ import {
   bankAccountsForForm,
   bankAccountsPayload,
   normalizeTermsPresets,
-  TERMS_PRESET_KEYS,
+  termsPresetKeys,
   termsCategoryLabel,
 } from "../quotationUtils";
 import {
@@ -296,8 +297,18 @@ export default function QuotationSettingsPage({ embedded = false }) {
   const [isDirty, setIsDirty] = useState(false);
   const [editingPreset, setEditingPreset] = useState(null);
   const [presetDraft, setPresetDraft] = useState("");
+  const [addingCategory, setAddingCategory] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [newCategoryTerms, setNewCategoryTerms] = useState("");
+  const [termsPresetsDraft, setTermsPresetsDraft] = useState(() =>
+    normalizeTermsPresets(null),
+  );
+  const [categoryPage, setCategoryPage] = useState(1);
+  const [categoryPageSize, setCategoryPageSize] = useState(10);
 
-  const { data: response, isFetching } = useGetQuotationSettingsQuery();
+  const { data: response, isFetching } = useGetQuotationSettingsQuery(undefined, {
+    refetchOnMountOrArgChange: true,
+  });
   const [updateSettings, { isLoading: saving }] =
     useUpdateQuotationSettingsMutation();
   const [uploadBranding, { isLoading: uploading }] =
@@ -308,9 +319,9 @@ export default function QuotationSettingsPage({ embedded = false }) {
   const settings = response?.data;
   const companyGstState = Form.useWatch("companyGstState", form);
   const gstEnabled = Form.useWatch("gstEnabled", form) !== false;
-  const termsPresetsWatch = Form.useWatch("termsPresets", form);
   const gstStateLabel = getGstStateName(companyGstState);
-  const termsPresets = normalizeTermsPresets(termsPresetsWatch);
+  const termsPresets = termsPresetsDraft;
+  const presetKeys = termsPresetKeys(termsPresets);
 
   const openPresetEditor = (key) => {
     setEditingPreset(key);
@@ -319,27 +330,66 @@ export default function QuotationSettingsPage({ embedded = false }) {
 
   const savePresetEditor = () => {
     if (!editingPreset) return;
-    form.setFieldsValue({
-      termsPresets: {
-        ...termsPresets,
-        [editingPreset]: presetDraft,
-      },
-    });
+    const nextPresets = { ...termsPresets, [editingPreset]: presetDraft };
+    setTermsPresetsDraft(nextPresets);
+    form.setFieldsValue({ termsPresets: nextPresets });
     setIsDirty(true);
     setEditingPreset(null);
     setPresetDraft("");
   };
 
+  const openAddCategory = () => {
+    setNewCategoryName("");
+    setNewCategoryTerms(form.getFieldValue("defaultTerms") || QUOTE_NOTE_SAMPLE);
+    setAddingCategory(true);
+  };
+
+  const saveNewCategory = () => {
+    const label = newCategoryName.trim().replace(/\s+/g, " ");
+    const key = label.toUpperCase().replace(/\s+/g, "_");
+    if (!/^[A-Z][A-Z0-9_]{0,39}$/.test(key)) {
+      notify("error", { message: "Use a category name of up to 40 letters, numbers, and spaces, starting with a letter." });
+      return;
+    }
+    if (presetKeys.length >= 30) {
+      notify("error", { message: "You can have up to 30 category presets." });
+      return;
+    }
+    if (key === "GENERAL" || presetKeys.includes(key)) {
+      notify("error", { message: "A category with this name already exists." });
+      return;
+    }
+    const terms = newCategoryTerms.trim();
+    if (!terms) {
+      notify("error", { message: "Add terms for this category before saving." });
+      return;
+    }
+    const nextPresets = { ...termsPresets, [key]: terms };
+    setTermsPresetsDraft(nextPresets);
+    form.setFieldsValue({ termsPresets: nextPresets });
+    setCategoryPage(Math.ceil((presetKeys.length + 1) / categoryPageSize));
+    setIsDirty(true);
+    setAddingCategory(false);
+    setNewCategoryName("");
+    setNewCategoryTerms("");
+    notify("success", {
+      message: `${label} added. Add any other categories, then click Save changes once to save them all.`,
+    });
+  };
+
   useEffect(() => {
     if (!settings) return;
-    form.setFieldsValue(settingsFormValues(settings));
+    const values = settingsFormValues(settings);
+    setTermsPresetsDraft(values.termsPresets);
+    form.setFieldsValue(values);
     setIsDirty(false);
   }, [settings, form]);
 
   const onFinish = async (values) => {
     try {
+      const termsPresetsToSave = normalizeTermsPresets(termsPresetsDraft);
       // Send only editable settings fields (avoid leftover form noise).
-      await updateSettings({
+      const savedResponse = await updateSettings({
         companyName: values.companyName,
         companyAddress: values.companyAddress,
         companyCity: values.companyCity,
@@ -353,7 +403,7 @@ export default function QuotationSettingsPage({ embedded = false }) {
         pan: values.pan,
         bankAccounts: bankAccountsPayload(values.bankAccounts),
         defaultTerms: values.defaultTerms,
-        termsPresets: normalizeTermsPresets(values.termsPresets),
+        termsPresets: termsPresetsToSave,
         defaultUom: normalizeUom(values.defaultUom) || DEFAULT_UOM,
         defaultValidityDays: values.defaultValidityDays,
         defaultWarranty: values.defaultWarranty,
@@ -374,6 +424,16 @@ export default function QuotationSettingsPage({ embedded = false }) {
             Number(values.validityEndingDaysBefore) || 2,
         },
       }).unwrap();
+      const persistedTermsPresets = savedResponse?.data?.termsPresets;
+      const hasAllPresets = Object.entries(termsPresetsToSave).every(
+        ([key, value]) => persistedTermsPresets?.[key] === value,
+      );
+      if (!hasAllPresets) {
+        throw new Error("The server did not confirm all category presets. Please try saving again.");
+      }
+      const savedPresets = normalizeTermsPresets(persistedTermsPresets);
+      setTermsPresetsDraft(savedPresets);
+      form.setFieldsValue({ termsPresets: savedPresets });
       setIsDirty(false);
       notify("success", { message: "Quotation settings saved" });
     } catch (err) {
@@ -386,7 +446,9 @@ export default function QuotationSettingsPage({ embedded = false }) {
 
   const handleReset = () => {
     if (!settings) return;
-    form.setFieldsValue(settingsFormValues(settings));
+    const values = settingsFormValues(settings);
+    setTermsPresetsDraft(values.termsPresets);
+    form.setFieldsValue(values);
     setIsDirty(false);
   };
 
@@ -866,24 +928,37 @@ export default function QuotationSettingsPage({ embedded = false }) {
             showIcon
             style={{ marginBottom: 16 }}
             message="General + category presets"
-            description="General terms are the default. IT / ELV / Networking / Software presets appear when selected on a quote and can still be edited per quote."
+            description="General terms are the default. Category presets appear when selected on a quote and can still be edited per quote."
           />
           <Form.Item name="defaultTerms" label="General terms (default)">
             <TextArea rows={8} />
           </Form.Item>
-          {TERMS_PRESET_KEYS.map((key) => (
+          {presetKeys.map((key) => (
             <Form.Item key={key} name={["termsPresets", key]} hidden>
               <TextArea />
             </Form.Item>
           ))}
-          <Text strong style={{ display: "block", marginBottom: 8 }}>
-            Category presets
-          </Text>
+          <Flex justify="space-between" align="center" gap={12} wrap="wrap" style={{ marginBottom: 8 }}>
+            <Text strong>Category presets</Text>
+            <Button icon={<PlusOutlined />} disabled={!canEdit || presetKeys.length >= 30} onClick={openAddCategory}>
+              Add category
+            </Button>
+          </Flex>
           <Table
             size="small"
-            pagination={false}
+            pagination={{
+              current: categoryPage,
+              pageSize: categoryPageSize,
+              pageSizeOptions: ["5", "10", "20"],
+              showSizeChanger: true,
+              showTotal: (total, range) => `${range[0]}–${range[1]} of ${total} categories`,
+              onChange: (page, pageSize) => {
+                setCategoryPage(page);
+                setCategoryPageSize(pageSize);
+              },
+            }}
             rowKey="key"
-            dataSource={TERMS_PRESET_KEYS.map((key) => ({
+            dataSource={presetKeys.map((key) => ({
               key,
               label: termsCategoryLabel(key),
               preview: termsPresets[key] || "",
@@ -945,6 +1020,36 @@ export default function QuotationSettingsPage({ embedded = false }) {
               maxLength={8000}
               showCount
             />
+          </Modal>
+          <Modal
+            title="Add category"
+            open={addingCategory}
+            onCancel={() => setAddingCategory(false)}
+            onOk={saveNewCategory}
+            okText="Add category"
+            destroyOnClose
+            width={720}
+          >
+            <Form layout="vertical">
+              <Form.Item label="Category name" required>
+                <Input
+                  autoFocus
+                  maxLength={40}
+                  value={newCategoryName}
+                  onChange={(event) => setNewCategoryName(event.target.value)}
+                  placeholder="e.g. Maintenance or Proforma Invoice"
+                />
+              </Form.Item>
+              <Form.Item label="Terms & Conditions" required>
+                <TextArea
+                  rows={10}
+                  maxLength={8000}
+                  showCount
+                  value={newCategoryTerms}
+                  onChange={(event) => setNewCategoryTerms(event.target.value)}
+                />
+              </Form.Item>
+            </Form>
           </Modal>
         </>
       ),

@@ -350,9 +350,16 @@ export const TERMS_CATEGORY_OPTIONS = [
   { value: "ELV", label: "ELV" },
   { value: "NETWORKING", label: "Networking" },
   { value: "SOFTWARE", label: "Software" },
+  { value: "PROFORMA_INVOICE", label: "Proforma Invoice" },
 ];
 
-export const TERMS_PRESET_KEYS = ["IT", "ELV", "NETWORKING", "SOFTWARE"];
+export const TERMS_PRESET_KEYS = [
+  "IT",
+  "ELV",
+  "NETWORKING",
+  "SOFTWARE",
+  "PROFORMA_INVOICE",
+];
 
 export const DEFAULT_TERMS_PRESETS = {
   IT: `Terms of Sale — IT
@@ -391,15 +398,31 @@ export const DEFAULT_TERMS_PRESETS = {
 (5) Support / AMC (if included) applies only for the stated period and scope.
 (6) Customer must provide required access, environments, and stakeholder availability for implementation.
 (7) Unauthorized copying, redistribution, or use beyond licensed seats is prohibited.`,
+  PROFORMA_INVOICE: `Terms of Sale — Proforma Invoice
+
+(1) Pricing is valid until the expiry date shown on this proforma invoice unless otherwise stated.
+(2) GST is applicable as per government regulations.
+(3) Delivery is subject to product availability and agreed shipping terms.
+(4) Payment terms are as agreed between the parties.
+(5) Warranty and support are as per manufacturer / supplier policy.`,
 };
+
+const isTermsPresetKey = (key) =>
+  typeof key === "string" && key !== "GENERAL" && /^[A-Z][A-Z0-9_]{0,39}$/.test(key);
+
+export function termsPresetKeys(stored) {
+  const customKeys = stored && typeof stored === "object"
+    ? Object.keys(stored).filter(isTermsPresetKey)
+    : [];
+  return [...new Set([...TERMS_PRESET_KEYS, ...customKeys])];
+}
 
 export function normalizeTermsPresets(stored) {
   const base = { ...DEFAULT_TERMS_PRESETS };
   if (!stored || typeof stored !== "object") return base;
-  for (const key of TERMS_PRESET_KEYS) {
-    const value = stored[key];
-    if (typeof value === "string" && value.trim()) {
-      base[key] = value.trim();
+  for (const [key, value] of Object.entries(stored)) {
+    if (isTermsPresetKey(key) && typeof value === "string" && value.trim()) {
+      base[key] = value.trim().slice(0, 8000);
     }
   }
   return base;
@@ -416,11 +439,23 @@ export function resolveTermsForCategory(category, settings) {
 }
 
 export function termsCategoryLabel(category) {
-  return (
-    TERMS_CATEGORY_OPTIONS.find((o) => o.value === category)?.label ||
-    category ||
-    "General"
-  );
+  const known = TERMS_CATEGORY_OPTIONS.find((o) => o.value === category)?.label;
+  if (known) return known;
+  if (!category) return "General";
+  return String(category)
+    .split("_")
+    .map((word) => word.length <= 3 ? word : `${word[0]}${word.slice(1).toLowerCase()}`)
+    .join(" ");
+}
+
+export function termsCategoryOptions(settings) {
+  const presets = normalizeTermsPresets(settings?.termsPresets);
+  const builtInOptions = [...TERMS_CATEGORY_OPTIONS];
+  const builtInValues = new Set(builtInOptions.map((option) => option.value));
+  const customOptions = termsPresetKeys(presets)
+    .filter((value) => !builtInValues.has(value))
+    .map((value) => ({ value, label: termsCategoryLabel(value) }));
+  return [...builtInOptions, ...customOptions];
 }
 
 export function isHtmlContent(text = "") {

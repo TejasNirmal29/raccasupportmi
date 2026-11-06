@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useSelector } from "react-redux";
 import {
   Alert,
   Button,
@@ -43,6 +44,7 @@ import {
 
 const { Text, Title } = Typography;
 const BRAND = "#701a40";
+const MAX_LOCATION_FIX_AGE_MS = 120_000;
 
 const STATUS_META = {
   NOT_STARTED: { label: "Not started", color: "default" },
@@ -96,6 +98,9 @@ function SegmentTimeline({ segments }) {
               <Space wrap size={6}>
                 <Text strong>{segmentTitle(seg)}</Text>
                 {seg.isOpen ? <Tag color="success">Open</Tag> : <Tag>Closed</Tag>}
+                {!seg.clockInLocation ? (
+                  <Tag color="orange">GPS not recorded</Tag>
+                ) : null}
               </Space>
               <div style={{ marginTop: 4 }}>
                 <Text type="secondary">
@@ -140,7 +145,15 @@ function leaveDescription(leave) {
 }
 
 /** Live GPS status inside clock modals — capture before submit. */
-function LocationStatus({ status, location, error, onRetry, busy }) {
+function LocationStatus({
+  status,
+  location,
+  error,
+  onRetry,
+  onContinueWithoutGps,
+  isSuperAdmin,
+  busy,
+}) {
   if (status === "ready" && location) {
     const acc =
       location.accuracy != null
@@ -154,9 +167,38 @@ function LocationStatus({ status, location, error, onRetry, busy }) {
           message={`Location ready${acc}`}
           description={
             <Space>
-              <Text>GPS captured. A fresh location will be captured when you clock.</Text>
+              <Text>This location will be used for your attendance action.</Text>
               <Button size="small" icon={<ReloadOutlined />} onClick={onRetry} disabled={busy}>
                 Refresh
+              </Button>
+            </Space>
+          }
+          style={{ marginBottom: 12 }}
+        />
+      </div>
+    );
+  }
+
+  if (status === "manual") {
+    return (
+      <div role="status" aria-live="polite">
+        <Alert
+          type="warning"
+          showIcon
+          message="Manual attendance — GPS not recorded"
+          description={
+            <Space direction="vertical" size={8}>
+              <Text>
+                This Super Admin clock action will be saved without GPS
+                coordinates and recorded in the audit log.
+              </Text>
+              <Button
+                size="small"
+                icon={<ReloadOutlined />}
+                onClick={onRetry}
+                disabled={busy}
+              >
+                Try GPS again
               </Button>
             </Space>
           }
@@ -186,6 +228,17 @@ function LocationStatus({ status, location, error, onRetry, busy }) {
             >
               Try location again
             </Button>
+            {isSuperAdmin ? (
+              <div style={{ marginTop: 8 }}>
+                <Button
+                  size="small"
+                  onClick={onContinueWithoutGps}
+                  disabled={busy}
+                >
+                  Continue without GPS (Super Admin)
+                </Button>
+              </div>
+            ) : null}
           </div>
         }
         style={{ marginBottom: 12 }}
@@ -199,7 +252,7 @@ function LocationStatus({ status, location, error, onRetry, busy }) {
       type="info"
       showIcon
       message="Getting your location…"
-      description="If your phone asks, tap Allow. Phone GPS ON is not enough — this website must be allowed."
+      description="Allow location if prompted. We’ll try a recent mobile location first, then network location and GPS; this can take up to a minute."
       style={{ marginBottom: 12 }}
     /></div>
   );
@@ -215,6 +268,8 @@ export default function MyAttendanceClock({
   embedded = false,
 }) {
   const notify = useNotifier();
+  const isSuperAdmin =
+    useSelector((state) => state.auth?.user?.role) === "SUPER_ADMIN";
   const { can } = useModulePermission();
   const canView = can(MODULE.ATTENDANCE, "view");
 
@@ -224,6 +279,8 @@ export default function MyAttendanceClock({
   const [submitting, setSubmitting] = useState(false);
   const [locStatus, setLocStatus] = useState("idle"); // idle | loading | ready | error
   const [locFix, setLocFix] = useState(null);
+  const [locCapturedAt, setLocCapturedAt] = useState(null);
+  const [manualLocation, setManualLocation] = useState(false);
   const [locError, setLocError] = useState(null);
   const locRequestId = useRef(0);
   const submitLockRef = useRef(false);
@@ -254,24 +311,31 @@ export default function MyAttendanceClock({
 
   const actionBusy =
     submitting || morningLoading || visitLoading || eveningLoading;
-  const locationReady = locStatus === "ready" && !!locFix;
+  const locationReady =
+    (locStatus === "ready" && !!locFix) ||
+    (isSuperAdmin && manualLocation && locStatus === "manual");
 
   const resetLocation = () => {
     locRequestId.current += 1;
     setLocStatus("idle");
     setLocFix(null);
+    setLocCapturedAt(null);
     setLocError(null);
+    setManualLocation(false);
   };
 
   const captureLocation = async () => {
     const requestId = ++locRequestId.current;
+    setManualLocation(false);
     setLocStatus("loading");
     setLocFix(null);
+    setLocCapturedAt(null);
     setLocError(null);
     try {
       const location = await getClockLocation();
       if (requestId !== locRequestId.current) return;
       setLocFix(location);
+      setLocCapturedAt(Date.now());
       setLocStatus("ready");
     } catch (err) {
       if (requestId !== locRequestId.current) return;
@@ -279,6 +343,16 @@ export default function MyAttendanceClock({
       setLocError(err);
       setLocStatus("error");
     }
+  };
+
+  const continueWithoutGps = () => {
+    if (!isSuperAdmin || actionBusy || locStatus !== "error") return;
+    locRequestId.current += 1;
+    setLocFix(null);
+    setLocCapturedAt(null);
+    setLocError(null);
+    setManualLocation(true);
+    setLocStatus("manual");
   };
 
   const anyClockModalOpen = morningOpen || visitOpen || eveningOpen;
@@ -335,17 +409,26 @@ export default function MyAttendanceClock({
     }
   };
 
-  /** Capture a fresh GPS fix at submission time for an auditable clock event. */
+  /** Use a recent GPS fix, recapturing it when the modal's fix is stale. */
   const withLocation = async (fn) => {
+    if (isSuperAdmin && manualLocation) {
+      await fn(null);
+      return;
+    }
+    if (
+      locFix &&
+      locCapturedAt &&
+      Date.now() - locCapturedAt <= MAX_LOCATION_FIX_AGE_MS
+    ) {
+      await fn(locFix);
+      return;
+    }
     const requestId = ++locRequestId.current;
     setLocStatus("loading");
     setLocError(null);
+    let location;
     try {
-      const location = await getClockLocation();
-      if (requestId !== locRequestId.current) return;
-      setLocFix(location);
-      setLocStatus("ready");
-      await fn(location);
+      location = await getClockLocation();
     } catch (err) {
       if (requestId !== locRequestId.current) return;
       setLocFix(null);
@@ -353,6 +436,11 @@ export default function MyAttendanceClock({
       setLocStatus("error");
       throw err;
     }
+    if (requestId !== locRequestId.current) return;
+    setLocFix(location);
+    setLocCapturedAt(Date.now());
+    setLocStatus("ready");
+    await fn(location);
   };
 
   const handleMorning = () =>
@@ -361,7 +449,7 @@ export default function MyAttendanceClock({
       await withLocation(async (location) => {
         await morningClockIn({
           placeName: values.placeName.trim(),
-          location,
+          ...(location ? { location } : { manualLocation: true }),
         }).unwrap();
         notify("success", {
           message: "Morning clock-in",
@@ -379,7 +467,7 @@ export default function MyAttendanceClock({
       await withLocation(async (location) => {
         await visitClockIn({
           placeName: values.placeName.trim(),
-          location,
+          ...(location ? { location } : { manualLocation: true }),
         }).unwrap();
         notify("success", {
           message: "Visit clock-in",
@@ -397,7 +485,7 @@ export default function MyAttendanceClock({
       await withLocation(async (location) => {
         await eveningClockOut({
           placeName: values.placeName.trim(),
-          location,
+          ...(location ? { location } : { manualLocation: true }),
         }).unwrap();
         notify("success", {
           message: "Evening clock-out",
@@ -444,6 +532,8 @@ export default function MyAttendanceClock({
       location={locFix}
       error={locError}
       onRetry={captureLocation}
+      onContinueWithoutGps={continueWithoutGps}
+      isSuperAdmin={isSuperAdmin}
       busy={actionBusy || locStatus === "loading"}
     />
   );
@@ -509,8 +599,8 @@ export default function MyAttendanceClock({
               ) : (
                 <>
                   <EnvironmentOutlined /> Location is captured when you open
-                  clock-in. Clocking into a new visit auto clock-outs the
-                  previous place.
+                  clock-in. {isSuperAdmin ? "If GPS is unavailable, a manual entry is available and will be audited. " : ""}
+                  Clocking into a new visit auto clock-outs the previous place.
                 </>
               )}
             </Text>

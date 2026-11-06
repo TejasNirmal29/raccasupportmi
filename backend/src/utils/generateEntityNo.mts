@@ -97,12 +97,35 @@ function deliveryChallanCounterPrefix(branchId: string): string {
   return `DC-${branchId}`;
 }
 
+export async function lockDeliveryChallanCounter(
+  tx: Prisma.TransactionClient,
+): Promise<void> {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(${DELIVERY_CHALLAN_COUNTER_LOCK})`;
+}
+
 export async function generateDeliveryChallanNo(
   tx: Prisma.TransactionClient,
   branchId: string,
 ): Promise<string> {
   const prefix = deliveryChallanCounterPrefix(branchId);
-  const n = await nextIdCounter(tx, prefix, DELIVERY_CHALLAN_COUNTER_LOCK);
+  await lockDeliveryChallanCounter(tx);
+  const counter = await tx.idCounter.findUnique({ where: { prefix } });
+  const highestExisting = await tx.$queryRaw<Array<{ max_no: bigint | null }>>`
+    SELECT MAX(CAST(SUBSTRING("dcNo" FROM 4) AS BIGINT)) AS max_no
+    FROM "delivery_challans"
+    WHERE "branchId" = ${branchId}
+      AND "dcNo" ~* '^DC-[0-9]{1,15}$'
+  `;
+  const nextValue = Math.max(
+    counter?.lastValue ?? 0,
+    Number(highestExisting[0]?.max_no ?? 0),
+  ) + 1;
+  await tx.idCounter.upsert({
+    where: { prefix },
+    update: { lastValue: nextValue },
+    create: { prefix, lastValue: nextValue },
+  });
+  const n = nextValue;
   return formatDeliveryChallanNo(n);
 }
 
@@ -112,9 +135,19 @@ export async function peekNextDeliveryChallanNo(
   branchId: string,
 ): Promise<string> {
   const prefix = deliveryChallanCounterPrefix(branchId);
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(${DELIVERY_CHALLAN_COUNTER_LOCK})`;
+  await lockDeliveryChallanCounter(tx);
   const counter = await tx.idCounter.findUnique({ where: { prefix } });
-  return formatDeliveryChallanNo((counter?.lastValue ?? 0) + 1);
+  const highestExisting = await tx.$queryRaw<Array<{ max_no: bigint | null }>>`
+    SELECT MAX(CAST(SUBSTRING("dcNo" FROM 4) AS BIGINT)) AS max_no
+    FROM "delivery_challans"
+    WHERE "branchId" = ${branchId}
+      AND "dcNo" ~* '^DC-[0-9]{1,15}$'
+  `;
+  const nextValue = Math.max(
+    counter?.lastValue ?? 0,
+    Number(highestExisting[0]?.max_no ?? 0),
+  ) + 1;
+  return formatDeliveryChallanNo(nextValue);
 }
 
 /** Keep branch IdCounter at least as high as a user-typed DC-NNNN value. */
@@ -128,7 +161,7 @@ export async function bumpDeliveryChallanCounterIfNeeded(
   const n = Number(match[1]);
   if (!Number.isFinite(n) || n < 1) return;
   const prefix = deliveryChallanCounterPrefix(branchId);
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(${DELIVERY_CHALLAN_COUNTER_LOCK})`;
+  await lockDeliveryChallanCounter(tx);
   const existing = await tx.idCounter.findUnique({ where: { prefix } });
   if (!existing) {
     await tx.idCounter.create({ data: { prefix, lastValue: n } });

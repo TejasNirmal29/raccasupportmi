@@ -88,6 +88,7 @@ class QuotationController {
   };
 
   getSettings = async (_req: Request, res: Response): Promise<void> => {
+    res.setHeader("Cache-Control", "private, no-store");
     const data = await quotationService.getSettings();
     HttpResponse.ok(res, data, "Quotation settings fetched");
   };

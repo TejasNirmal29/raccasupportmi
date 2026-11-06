@@ -24,6 +24,8 @@ import {
 import AuditService from "@/utils/audit.service.mts";
 import {
   bumpDeliveryChallanCounterIfNeeded,
+  generateDeliveryChallanNo,
+  lockDeliveryChallanCounter,
   peekNextDeliveryChallanNo,
 } from "@/utils/generateEntityNo.mts";
 import { validateAndApplyProductSnapshots } from "../inventory/product-validate.mts";
@@ -300,7 +302,6 @@ class DeliveryChallanService {
   ): Promise<IDeliveryChallan> {
     const branchId = await resolveCreateBranchId(actor, dto.branchId);
     await assertActorCanAccessCustomer(actor, dto.customerId);
-    await assertUniqueDcNo(dto.dcNo, branchId);
 
     if (hasInventoryLinkedSerials(dto.lineItems)) {
       await assertCanUseInventorySerials(actor);
@@ -313,10 +314,31 @@ class DeliveryChallanService {
       : DeliveryChallanSignatoryMode.EMPTY;
 
     const created = await prisma.$transaction(async (tx) => {
-      await bumpDeliveryChallanCounterIfNeeded(tx, branchId, dto.dcNo);
+      const requestedDcNo = dto.dcNo?.trim();
+      let dcNo: string;
+      if (requestedDcNo) {
+        await lockDeliveryChallanCounter(tx);
+        const duplicate = await tx.deliveryChallan.findFirst({
+          where: {
+            branchId,
+            dcNo: { equals: requestedDcNo, mode: "insensitive" },
+          },
+          select: { id: true },
+        });
+        if (duplicate) {
+          throw new AppError(
+            "Delivery challan number already exists for this branch",
+            409,
+          );
+        }
+        await bumpDeliveryChallanCounterIfNeeded(tx, branchId, requestedDcNo);
+        dcNo = requestedDcNo;
+      } else {
+        dcNo = await generateDeliveryChallanNo(tx, branchId);
+      }
       return tx.deliveryChallan.create({
         data: {
-          dcNo: dto.dcNo.trim(),
+          dcNo,
           branchId,
           customerId: dto.customerId,
           challanDate: dto.challanDate,

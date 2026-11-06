@@ -37,11 +37,14 @@ export const UpdateQuotationSettingsDto = z.object({
   swift: optionalText(20),
   defaultTerms: optionalText(8000),
   termsPresets: z
-    .object({
-      IT: optionalText(8000),
-      ELV: optionalText(8000),
-      NETWORKING: optionalText(8000),
-      SOFTWARE: optionalText(8000),
+    .record(z.string().regex(/^(?!GENERAL$)[A-Z][A-Z0-9_]{0,39}$/), optionalText(8000))
+    .superRefine((presets, ctx) => {
+      if (Object.keys(presets).length > 30) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "At most 30 category presets are allowed",
+        });
+      }
     })
     .optional()
     .nullable(),

@@ -297,7 +297,9 @@ export default function QuotationForm() {
     isEdit &&
     Boolean(quotation?.status && !isQuotationEditable(quotation.status));
   const canSaveUnlocked = canSave && !quoteLocked;
-  const { data: settingsRes } = useGetQuotationSettingsQuery();
+  const { data: settingsRes } = useGetQuotationSettingsQuery(undefined, {
+    refetchOnMountOrArgChange: true,
+  });
   const settings = settingsRes?.data;
   const defaultValidityDays = Number(settings?.defaultValidityDays) || 7;
   const defaultUom =
