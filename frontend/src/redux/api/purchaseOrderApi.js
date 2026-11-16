@@ -166,29 +166,6 @@ export const purchaseOrderApi = baseApi.injectEndpoints({
       ],
     }),
 
-    previewPermanentVendorDelete: builder.mutation({
-      query: (body) => ({
-        url: "/purchase-orders/vendors/permanent-delete/preview",
-        method: "POST",
-        body,
-      }),
-    }),
-
-    permanentlyDeleteVendors: builder.mutation({
-      query: (body) => ({
-        url: "/purchase-orders/vendors/permanent-delete",
-        method: "POST",
-        body,
-      }),
-      invalidatesTags: (result) => [
-        { type: "Vendors", id: "LIST" },
-        ...(result?.data?.deletedVendors ?? []).map(({ id }) => ({
-          type: "Vendors",
-          id,
-        })),
-      ],
-    }),
-
     exportPurchaseOrderPdf: builder.query({
       query: (id) => ({
         url: `/purchase-orders/${id}/export/pdf`,
@@ -215,7 +192,5 @@ export const {
   useCreateVendorMutation,
   useUpdateVendorMutation,
   useDeleteVendorMutation,
-  usePreviewPermanentVendorDeleteMutation,
-  usePermanentlyDeleteVendorsMutation,
   useLazyExportPurchaseOrderPdfQuery,
 } = purchaseOrderApi;

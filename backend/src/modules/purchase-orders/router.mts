@@ -23,8 +23,6 @@ import {
   UpdateVendorDto,
   VendorIdParamDto,
   VendorListQueryDto,
-  VendorPermanentDeleteDto,
-  VendorPermanentDeletePreviewDto,
 } from "./dto.mts";
 import { spreadsheetUploadMiddleware } from "@/middlewares/upload.mts";
 
@@ -64,20 +62,6 @@ router.post(
   requireModulePermission(AppModule.VENDORS, "create"),
   validate(CreateVendorDto),
   asyncHandler(controller.createVendor),
-);
-
-router.post(
-  "/vendors/permanent-delete/preview",
-  requireSystemAdmin,
-  validate(VendorPermanentDeletePreviewDto),
-  asyncHandler(controller.previewPermanentVendorDelete),
-);
-
-router.post(
-  "/vendors/permanent-delete",
-  requireSystemAdmin,
-  validate(VendorPermanentDeleteDto),
-  asyncHandler(controller.permanentlyDeleteVendors),
 );
 
 router.get(
