@@ -1,6 +1,7 @@
 import { AppError } from "@/middlewares/error.middleware.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 import { prisma } from "@/lib/prisma.mts";
+import { AuditAction, ActorType, Prisma } from "@prisma/client.ts";
 import { generateVendorCode } from "@/utils/generateEntityNo.mts";
 import {
   buildTemplateWorkbook,
@@ -16,7 +17,16 @@ import {
   type CreateVendorDtoType,
   type UpdateVendorDtoType,
   type VendorListQueryDtoType,
+  type VendorPermanentDeleteDtoType,
+  type VendorPermanentDeletePreviewDtoType,
 } from "./dto.mts";
+import {
+  confirmationMatchesVendorIds,
+  hasVendorDeleteDependencies,
+  sortVendorDeleteTargets,
+  type VendorDeleteDependencies,
+  type VendorDeleteTarget,
+} from "./vendor-permanent-delete-policy.mts";
 
 class VendorService {
   async list(query: VendorListQueryDtoType): Promise<PaginatedVendors> {
@@ -332,6 +342,175 @@ class VendorService {
   async softDelete(id: string, _actor: JWTPayload): Promise<IVendor> {
     await this.getById(id);
     return vendorRepository.softDelete(id);
+  }
+
+  private async getPermanentDeleteDependencies(
+    db: Prisma.TransactionClient | typeof prisma,
+    vendorId: string,
+  ): Promise<VendorDeleteDependencies> {
+    const [purchaseOrders, purchaseEnquiries, auditRows] = await Promise.all([
+      db.purchaseOrder.count({ where: { vendorId } }),
+      db.purchaseEnquiry.count({ where: { vendorId } }),
+      db.$queryRaw<Array<{ count: bigint }>>`
+        SELECT COUNT(*)::bigint AS count
+        FROM audit_logs
+        WHERE "entityId" = ${vendorId}
+          OR COALESCE("detail" @> jsonb_build_object('vendorId', ${vendorId}), false)
+          OR COALESCE("detail" @> jsonb_build_object('id', ${vendorId}), false)
+      `,
+    ]);
+
+    return {
+      purchaseOrders,
+      purchaseEnquiries,
+      auditReferences: Number(auditRows[0]?.count ?? 0n),
+    };
+  }
+
+  private assertPermanentDeleteTargetsMatch(
+    targets: readonly VendorDeleteTarget[],
+    rows: readonly { id: string; name: string }[],
+  ): void {
+    if (rows.length !== targets.length) {
+      throw new AppError("One or more vendors were not found", 404);
+    }
+
+    const rowsById = new Map(rows.map((row) => [row.id, row]));
+    for (const target of targets) {
+      if (rowsById.get(target.id)?.name !== target.name) {
+        throw new AppError(
+          `Vendor name changed for ID ${target.id}. Refresh the preview before deleting.`,
+          409,
+        );
+      }
+    }
+  }
+
+  async previewPermanentDelete(
+    dto: VendorPermanentDeletePreviewDtoType,
+  ) {
+    const targets = sortVendorDeleteTargets(dto.targets);
+    const rows = await prisma.vendor.findMany({
+      where: { id: { in: targets.map(({ id }) => id) } },
+      select: { id: true, name: true, code: true },
+      orderBy: { id: "asc" },
+    });
+    this.assertPermanentDeleteTargetsMatch(targets, rows);
+
+    const previews = await Promise.all(
+      rows.map(async (vendor) => {
+        const dependencies = await this.getPermanentDeleteDependencies(
+          prisma,
+          vendor.id,
+        );
+        return {
+          ...vendor,
+          dependencies,
+          eligible: !hasVendorDeleteDependencies(dependencies),
+        };
+      }),
+    );
+
+    return {
+      targets: previews,
+      confirmation: targets.map(({ id }) => id).join(", "),
+      eligible: previews.every(({ eligible }) => eligible),
+      checkedAt: new Date().toISOString(),
+    };
+  }
+
+  async permanentlyDelete(
+    dto: VendorPermanentDeleteDtoType,
+    actor: JWTPayload,
+    ipAddress?: string,
+  ) {
+    const targets = sortVendorDeleteTargets(dto.targets);
+    if (!confirmationMatchesVendorIds(targets, dto.confirmation)) {
+      throw new AppError(
+        "Confirmation must exactly match the selected vendor IDs in the displayed order",
+        400,
+      );
+    }
+
+    return prisma.$transaction(async (tx) => {
+      const ids = targets.map(({ id }) => id);
+      const lockedRows = await tx.$queryRaw<Array<{ id: string }>>`
+        SELECT id
+        FROM vendors
+        WHERE id IN (${Prisma.join(ids)})
+        ORDER BY id
+        FOR UPDATE
+      `;
+      if (lockedRows.length !== targets.length) {
+        throw new AppError("One or more vendors were not found", 404);
+      }
+
+      const vendors = await tx.vendor.findMany({
+        where: { id: { in: ids } },
+        orderBy: { id: "asc" },
+      });
+      this.assertPermanentDeleteTargetsMatch(targets, vendors);
+
+      const dependencyRows = await Promise.all(
+        vendors.map(async (vendor) => ({
+          vendor,
+          dependencies: await this.getPermanentDeleteDependencies(tx, vendor.id),
+        })),
+      );
+      const blocked = dependencyRows.filter(({ dependencies }) =>
+        hasVendorDeleteDependencies(dependencies),
+      );
+      if (blocked.length) {
+        throw new AppError(
+          "Permanent deletion blocked because one or more vendors have linked purchase, enquiry, or audit history",
+          409,
+        );
+      }
+
+      for (const { vendor, dependencies } of dependencyRows) {
+        const vendorSnapshot = {
+          ...vendor,
+          createdAt: vendor.createdAt.toISOString(),
+          updatedAt: vendor.updatedAt.toISOString(),
+          deletedAt: vendor.deletedAt?.toISOString() ?? null,
+        };
+        await tx.auditLog.create({
+          data: {
+            action: AuditAction.VENDOR_PERMANENTLY_DELETED,
+            entityType: "Vendor",
+            entityId: vendor.id,
+            actorName: actor.name,
+            actorType: ActorType.USER,
+            performedByUserId: actor.id,
+            ipAddress: ipAddress ?? null,
+            detail: {
+              reason: "System Admin confirmed permanent removal of a mistaken vendor record",
+              recoverableVendorSnapshot: vendorSnapshot,
+              dependencyCountsAtDeletion: {
+                purchaseOrders: dependencies.purchaseOrders,
+                purchaseEnquiries: dependencies.purchaseEnquiries,
+                auditReferences: dependencies.auditReferences,
+              },
+            },
+          },
+        });
+      }
+
+      const deletion = await tx.vendor.deleteMany({ where: { id: { in: ids } } });
+      if (deletion.count !== vendors.length) {
+        throw new AppError(
+          "Vendor deletion count did not match the confirmed selection; transaction rolled back",
+          409,
+        );
+      }
+
+      return {
+        deletedCount: deletion.count,
+        deletedVendors: vendors.map(({ id, name, code }) => ({ id, name, code })),
+        createdAuditSnapshots: vendors.length,
+        deletedRows: { vendors: deletion.count, purchaseOrders: 0, purchaseEnquiries: 0 },
+      };
+    });
   }
 }
 

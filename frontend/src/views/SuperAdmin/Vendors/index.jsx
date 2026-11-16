@@ -2,6 +2,7 @@
 import React, { useCallback, useMemo, useState } from "react";
 import {
   Avatar,
+  Alert,
   Button,
   Card,
   Descriptions,
@@ -9,6 +10,7 @@ import {
   Dropdown,
   Flex,
   Input,
+  Modal,
   Popconfirm,
   Select,
   Space,
@@ -31,6 +33,7 @@ import {
   StopOutlined,
   CheckCircleOutlined,
   UploadOutlined,
+  WarningOutlined,
 } from "@ant-design/icons";
 import { useDebounce } from "use-debounce";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -45,6 +48,8 @@ import {
   useListVendorsQuery,
   useUpdateVendorMutation,
   useDeleteVendorMutation,
+  usePreviewPermanentVendorDeleteMutation,
+  usePermanentlyDeleteVendorsMutation,
 } from "@redux/api/purchaseOrderApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
@@ -78,6 +83,12 @@ export default function VendorsList({ embedded = false }) {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [viewVendor, setViewVendor] = useState(null);
+  const [selectedVendorIds, setSelectedVendorIds] = useState([]);
+  const [selectedVendorRecords, setSelectedVendorRecords] = useState({});
+  const [permanentDeleteOpen, setPermanentDeleteOpen] = useState(false);
+  const [permanentDeletePreview, setPermanentDeletePreview] = useState(null);
+  const [permanentDeleteConfirmation, setPermanentDeleteConfirmation] =
+    useState("");
 
   const params = useMemo(() => {
     const isActive =
@@ -97,6 +108,10 @@ export default function VendorsList({ embedded = false }) {
   const { data: response, isFetching, refetch } = useListVendorsQuery(params);
   const [updateVendor, { isLoading: isUpdating }] = useUpdateVendorMutation();
   const [deleteVendor, { isLoading: isDeleting }] = useDeleteVendorMutation();
+  const [previewPermanentVendorDelete, { isLoading: isPreviewingDelete }] =
+    usePreviewPermanentVendorDeleteMutation();
+  const [permanentlyDeleteVendors, { isLoading: isPermanentlyDeleting }] =
+    usePermanentlyDeleteVendorsMutation();
 
   const rows = response?.data?.data ?? [];
   const meta = response?.data?.meta;
@@ -138,6 +153,120 @@ export default function VendorsList({ embedded = false }) {
       }
     },
     [deleteVendor, notify, viewVendor],
+  );
+
+  const handlePreviewPermanentDelete = useCallback(async () => {
+    const targets = selectedVendorIds
+      .map((id) => selectedVendorRecords[id])
+      .filter(Boolean)
+      .map(({ id, name }) => ({ id, name }));
+    if (targets.length !== selectedVendorIds.length || targets.length === 0) {
+      notify("error", {
+        message: "Refresh the vendor selection",
+        description: "One or more selected vendors are no longer available.",
+      });
+      return;
+    }
+
+    try {
+      const response = await previewPermanentVendorDelete({ targets }).unwrap();
+      setPermanentDeletePreview(response?.data ?? null);
+      setPermanentDeleteConfirmation("");
+      setPermanentDeleteOpen(true);
+    } catch (err) {
+      notify("error", {
+        message: "Could not check deletion eligibility",
+        description: Helpers.errorHandler(err),
+      });
+    }
+  }, [
+    selectedVendorIds,
+    selectedVendorRecords,
+    previewPermanentVendorDelete,
+    notify,
+  ]);
+
+  const handlePermanentDelete = useCallback(async () => {
+    if (!permanentDeletePreview?.eligible) return;
+    try {
+      const response = await permanentlyDeleteVendors({
+        targets: permanentDeletePreview.targets.map(({ id, name }) => ({
+          id,
+          name,
+        })),
+        confirmation: permanentDeletePreview.confirmation,
+      }).unwrap();
+      const deletedNames = (response?.data?.deletedVendors ?? [])
+        .map(({ name }) => name)
+        .join(", ");
+      notify("success", {
+        message: "Vendors permanently deleted",
+        description: `${deletedNames} · recoverable audit snapshots retained`,
+      });
+      const deletedIds = new Set(
+        (response?.data?.deletedVendors ?? []).map(({ id }) => id),
+      );
+      if (viewVendor && deletedIds.has(viewVendor.id)) setViewVendor(null);
+      setSelectedVendorIds([]);
+      setSelectedVendorRecords({});
+      setPermanentDeleteOpen(false);
+      setPermanentDeletePreview(null);
+      setPermanentDeleteConfirmation("");
+    } catch (err) {
+      notify("error", {
+        message: "Permanent deletion failed",
+        description: Helpers.errorHandler(err),
+      });
+      // Re-run the eligibility check after a conflict so the modal never
+      // displays a stale preview as safe to execute.
+      try {
+        const response = await previewPermanentVendorDelete({
+          targets: permanentDeletePreview.targets.map(({ id, name }) => ({
+            id,
+            name,
+          })),
+        }).unwrap();
+        setPermanentDeletePreview(response?.data ?? null);
+        setPermanentDeleteConfirmation("");
+      } catch {
+        setPermanentDeletePreview(null);
+        setPermanentDeleteOpen(false);
+      }
+    }
+  }, [
+    permanentDeletePreview,
+    permanentlyDeleteVendors,
+    previewPermanentVendorDelete,
+    notify,
+    viewVendor,
+  ]);
+
+  const rowSelection = useMemo(
+    () =>
+      isSystemAdmin
+        ? {
+            selectedRowKeys: selectedVendorIds,
+            preserveSelectedRowKeys: true,
+            getCheckboxProps: (row) => ({
+              disabled:
+                selectedVendorIds.length >= 10 &&
+                !selectedVendorIds.includes(row.id),
+            }),
+            onChange: (keys) => {
+              const selected = new Set(keys);
+              setSelectedVendorIds(keys);
+              setSelectedVendorRecords((current) => {
+                const next = { ...current };
+                rows.forEach((row) => {
+                  if (selected.has(row.id)) next[row.id] = row;
+                  else delete next[row.id];
+                });
+                return next;
+              });
+            },
+          }
+        : undefined,
+    [isSystemAdmin, selectedVendorIds, rows],
   );
 
   const columns = useMemo(
@@ -386,6 +515,16 @@ export default function VendorsList({ embedded = false }) {
             >
               Purchase Orders
             </Button>
+            {isSystemAdmin && selectedVendorIds.length > 0 ? (
+              <Button
+                danger
+                icon={<DeleteOutlined />}
+                loading={isPreviewingDelete}
+                onClick={handlePreviewPermanentDelete}
+              >
+                Review permanent deletion ({selectedVendorIds.length})
+              </Button>
+            ) : null}
             {canCreate && (
               <Button icon={<UploadOutlined />} onClick={() => setBulkOpen(true)}>
                 Bulk upload
@@ -462,6 +601,7 @@ export default function VendorsList({ embedded = false }) {
             meta={meta}
             loading={isFetching || isUpdating}
             rowKey="id"
+            rowSelection={rowSelection}
             scroll={{ x: 1180 }}
             onChange={(p, l) => {
               setPage(p);
@@ -504,6 +644,81 @@ export default function VendorsList({ embedded = false }) {
             }}
           />
         </Card>
+
+        <Modal
+          title="Permanently delete selected vendors?"
+          open={permanentDeleteOpen}
+          onCancel={() => {
+            if (isPermanentlyDeleting) return;
+            setPermanentDeleteOpen(false);
+            setPermanentDeletePreview(null);
+            setPermanentDeleteConfirmation("");
+          }}
+          onOk={handlePermanentDelete}
+          okText={`Permanently delete ${permanentDeletePreview?.targets?.length ?? 0}`}
+          okButtonProps={{
+            danger: true,
+            loading: isPermanentlyDeleting,
+            disabled:
+              !permanentDeletePreview?.eligible ||
+              permanentDeleteConfirmation !== permanentDeletePreview?.confirmation,
+          }}
+          cancelButtonProps={{ disabled: isPermanentlyDeleting }}
+          destroyOnHidden
+          width={620}
+        >
+          <Flex vertical gap={14}>
+            {permanentDeletePreview?.checkedAt ? (
+              <Text type="secondary">
+                Eligibility checked {new Date(permanentDeletePreview.checkedAt).toLocaleString()};
+                the server checks again before deleting.
+              </Text>
+            ) : null}
+            <Alert
+              type="warning"
+              showIcon
+              icon={<WarningOutlined />}
+              message="This permanently removes the vendor rows. This action cannot be undone in the app."
+              description="A recoverable snapshot will be written to the audit log in the same transaction. Any linked purchase order, purchase enquiry, or existing audit reference blocks the entire deletion."
+            />
+            {permanentDeletePreview?.targets?.map((vendor) => (
+              <Card key={vendor.id} size="small" styles={{ body: { padding: 12 } }}>
+                <Flex vertical gap={6}>
+                  <Text strong>{vendor.name}</Text>
+                  <Text code copyable>{vendor.id}</Text>
+                  <Text type="secondary">Vendor code: {vendor.code || "—"}</Text>
+                  <Text type={vendor.eligible ? "success" : "danger"}>
+                    Purchase orders: {vendor.dependencies.purchaseOrders} ·
+                    Enquiries: {vendor.dependencies.purchaseEnquiries} ·
+                    Existing audit references: {vendor.dependencies.auditReferences}
+                  </Text>
+                </Flex>
+              </Card>
+            ))}
+            {permanentDeletePreview && !permanentDeletePreview.eligible ? (
+              <Alert
+                type="error"
+                showIcon
+                message="Deletion blocked"
+                description="At least one selected vendor has linked history. No records will be removed."
+              />
+            ) : null}
+            <div>
+              <Text strong>Type the exact vendor IDs shown above, separated by comma, to confirm.</Text>
+              <Input
+                aria-label="Type the vendor IDs to confirm permanent deletion"
+                autoComplete="off"
+                spellCheck={false}
+                value={permanentDeleteConfirmation}
+                onChange={(event) =>
+                  setPermanentDeleteConfirmation(event.target.value)
+                }
+                placeholder={permanentDeletePreview?.confirmation || "Vendor IDs"}
+                disabled={!permanentDeletePreview?.eligible || isPermanentlyDeleting}
+              />
+            </div>
+          </Flex>
+        </Modal>
 
         <Drawer
           title={viewVendor?.name || "Vendor details"}

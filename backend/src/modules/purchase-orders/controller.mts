@@ -16,6 +16,8 @@ import type {
   UpdateVendorDtoType,
   VendorIdParamDtoType,
   VendorListQueryDtoType,
+  VendorPermanentDeleteDtoType,
+  VendorPermanentDeletePreviewDtoType,
   ReceivePurchaseOrderDtoType,
 } from "./dto.mts";
 
@@ -228,6 +230,28 @@ class PurchaseOrderController {
       (req as AuthRequest).user,
     );
     HttpResponse.ok(res, data, "Vendor deleted");
+  };
+
+  previewPermanentVendorDelete = async (
+    req: Request,
+    res: Response,
+  ): Promise<void> => {
+    const data = await vendorService.previewPermanentDelete(
+      req.body as VendorPermanentDeletePreviewDtoType,
+    );
+    HttpResponse.ok(res, data, "Vendor deletion preview generated");
+  };
+
+  permanentlyDeleteVendors = async (
+    req: Request,
+    res: Response,
+  ): Promise<void> => {
+    const data = await vendorService.permanentlyDelete(
+      req.body as VendorPermanentDeleteDtoType,
+      (req as AuthRequest).user,
+      req.ip,
+    );
+    HttpResponse.ok(res, data, "Vendors permanently deleted");
   };
 }
 

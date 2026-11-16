@@ -432,3 +432,36 @@ export type VendorListQueryDtoType = z.infer<typeof VendorListQueryDto>;
 
 export const VendorIdParamDto = z.object({ id: z.string().cuid("Invalid ID") });
 export type VendorIdParamDtoType = z.infer<typeof VendorIdParamDto>;
+
+const VendorPermanentDeleteTargetDto = z.object({
+  id: z.string().cuid("Invalid vendor ID"),
+  name: z.string().trim().min(2).max(200),
+});
+
+const vendorPermanentDeleteTargets = z
+  .array(VendorPermanentDeleteTargetDto)
+  .min(1, "Select at least one vendor")
+  .max(10, "A maximum of 10 vendors may be deleted at once")
+  .superRefine((targets, ctx) => {
+    const ids = targets.map(({ id }) => id);
+    if (new Set(ids).size !== ids.length) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Vendor IDs must be unique",
+      });
+    }
+  });
+
+export const VendorPermanentDeletePreviewDto = z.object({
+  targets: vendorPermanentDeleteTargets,
+});
+export type VendorPermanentDeletePreviewDtoType = z.infer<
+  typeof VendorPermanentDeletePreviewDto
+>;
+
+export const VendorPermanentDeleteDto = VendorPermanentDeletePreviewDto.extend({
+  confirmation: z.string().min(1).max(2000),
+});
+export type VendorPermanentDeleteDtoType = z.infer<
+  typeof VendorPermanentDeleteDto
+>;

@@ -55,6 +55,7 @@ function MobileCard({
   onRow,
   index,
   selectable = false,
+  selectionDisabled = false,
   selected = false,
   onSelectChange,
 }) {
@@ -95,6 +96,7 @@ function MobileCard({
         >
           <Checkbox
             checked={selected}
+            disabled={selectionDisabled}
             onChange={(e) => onSelectChange?.(recordKey, e.target.checked)}
           >
             Select
@@ -257,6 +259,9 @@ const DataTable = ({
                 onRow={onRow}
                 index={index}
                 selectable={Boolean(rowSelection)}
+                selectionDisabled={Boolean(
+                  rowSelection?.getCheckboxProps?.(record)?.disabled,
+                )}
                 selected={selectedRowKeys.includes(key)}
                 onSelectChange={handleMobileSelectChange}
               />
