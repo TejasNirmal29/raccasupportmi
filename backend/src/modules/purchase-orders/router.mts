@@ -117,6 +117,13 @@ router.post(
 );
 
 router.post(
+  "/:id/duplicate",
+  requireModulePermission(AppModule.PURCHASE_ORDERS, "create"),
+  validate(IdParamDto, "params"),
+  asyncHandler(controller.duplicate),
+);
+
+router.post(
   "/:id/submit",
   requireModulePermission(AppModule.PURCHASE_ORDERS, "edit"),
   validate(IdParamDto, "params"),

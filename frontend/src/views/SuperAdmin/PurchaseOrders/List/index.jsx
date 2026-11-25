@@ -5,6 +5,7 @@ import {
   PlusOutlined,
   EyeOutlined,
   EditOutlined,
+  CopyOutlined,
   ClearOutlined,
 } from "@ant-design/icons";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -17,7 +18,10 @@ import FilterBar from "@components/FilterBar";
 import PageActionBar from "@components/PageActionBar";
 import StatusTag from "@components/StatusTag";
 import { PageEmpty } from "@components/PageStates";
-import { useListPurchaseOrdersQuery } from "@redux/api/purchaseOrderApi";
+import {
+  useListPurchaseOrdersQuery,
+  useDuplicatePurchaseOrderMutation,
+} from "@redux/api/purchaseOrderApi";
 import { useBranch } from "@contexts/BranchContext";
 import {
   PO_STATUS_COLORS,
@@ -27,6 +31,8 @@ import {
   isPoEditable,
 } from "../purchaseOrderUtils";
 import PurchaseOrderExportButtons from "../PurchaseOrderExportButtons";
+import { useNotifier } from "@components/NotificationProvider";
+import Helpers from "@helpers/common";
 import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 import { purchaseOrderBasePath } from "@helpers/portalPaths";
 
@@ -39,6 +45,9 @@ export default function PurchaseOrderList({ embedded = false }) {
   const { branchQueryParam, membershipError } = useBranch();
   const { can } = useModulePermission();
   const canCreate = can(MODULE.PURCHASE_ORDERS, "create");
+  const notify = useNotifier();
+  const [duplicatePurchaseOrder, { isLoading: isDuplicating }] =
+    useDuplicatePurchaseOrderMutation();
 
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebounce(search, 400);
@@ -69,6 +78,24 @@ export default function PurchaseOrderList({ embedded = false }) {
     setSearch("");
     setStatus(undefined);
     setPage(1);
+  };
+
+  const handleDuplicate = async (id) => {
+    try {
+      const response = await duplicatePurchaseOrder(id).unwrap();
+      const duplicateId = response?.data?.id;
+      if (!duplicateId) throw new Error("The new draft could not be opened.");
+      notify("success", {
+        message: "Purchase order duplicated as a draft",
+        description: "Review the new PO before submitting it.",
+      });
+      navigate(`${base}/${duplicateId}/edit`);
+    } catch (error) {
+      notify("error", {
+        message: "Could not duplicate purchase order",
+        description: Helpers.errorHandler(error),
+      });
+    }
   };
 
   const columns = [
@@ -122,7 +149,7 @@ export default function PurchaseOrderList({ embedded = false }) {
       title: "Actions",
       key: "actions",
       fixed: "right",
-      width: 220,
+      width: 290,
       onCell: () => ({ onClick: (e) => e.stopPropagation() }),
       render: (_, row) => (
         <Space size="small">
@@ -155,6 +182,19 @@ export default function PurchaseOrderList({ embedded = false }) {
                 }
               >
                 Edit
+              </Button>
+            </Tooltip>
+          )}
+          {canCreate && (
+            <Tooltip title="Duplicate as a new draft">
+              <Button
+                size="small"
+                icon={<CopyOutlined />}
+                aria-label="Duplicate purchase order as a draft"
+                loading={isDuplicating}
+                onClick={() => handleDuplicate(row.id)}
+              >
+                Duplicate
               </Button>
             </Tooltip>
           )}

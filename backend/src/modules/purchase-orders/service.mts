@@ -280,6 +280,7 @@ class PurchaseOrderService {
   async create(
     dto: CreatePurchaseOrderDtoType,
     actor: JWTPayload,
+    duplicateSource?: { id: string; poNo: string },
   ): Promise<IPurchaseOrder> {
     const vendor = await this.resolveVendor(dto.vendorId);
     const branchId = await resolveCreateBranchId(actor, dto.branchId);
@@ -356,10 +357,96 @@ class PurchaseOrderService {
       actorName: actor.name,
       actorType,
       ...auditPerformerFields(actor, actorType),
-      detail: { poNo: po.poNo, vendorId: po.vendorId, branchId },
+      detail: {
+        poNo: po.poNo,
+        vendorId: po.vendorId,
+        branchId,
+        ...(duplicateSource
+          ? {
+              duplicatedFromPurchaseOrderId: duplicateSource.id,
+              sourcePoNo: duplicateSource.poNo,
+            }
+          : {}),
+      },
     }).catch((err) => console.error("[audit] PURCHASE_ORDER_CREATED failed:", err));
 
     return mapPurchaseOrder(po);
+  }
+
+  async duplicate(id: string, actor: JWTPayload): Promise<IPurchaseOrder> {
+    const source = await this.ensureExists(id, actor);
+    if (!source.lineItems.length) {
+      throw new AppError("Purchase order has no line items to duplicate", 400);
+    }
+
+    const issueDate = new Date();
+    issueDate.setHours(0, 0, 0, 0);
+    const validUntil = new Date(issueDate);
+    validUntil.setDate(validUntil.getDate() + 15);
+
+    const productIds = [
+      ...new Set(
+        source.lineItems
+          .map((line) => line.productId)
+          .filter((productId): productId is string => Boolean(productId)),
+      ),
+    ];
+    const activeProducts = productIds.length
+      ? await prisma.product.findMany({
+          where: { id: { in: productIds }, isActive: true },
+          select: { id: true },
+        })
+      : [];
+    const activeProductIds = new Set(activeProducts.map(({ id: productId }) => productId));
+
+    const duplicate = await this.create(
+      {
+        vendorId: source.vendorId,
+        branchId: source.branchId,
+        issueDate,
+        validUntil,
+        gstEnabled: source.gstEnabled,
+        showSkuHsn: source.showSkuHsn,
+        showDiscount: source.showDiscount,
+        placeOfSupply: source.placeOfSupply,
+        terms: source.terms,
+        notes: source.notes,
+        billingCompanyName: source.billingCompanyName,
+        billingContactName: source.billingContactName,
+        billingPhone: source.billingPhone,
+        billingAddress: source.billingAddress,
+        billingCity: source.billingCity,
+        billingState: source.billingState,
+        billingPincode: source.billingPincode,
+        billingGstNumber: source.sellerGstin ?? source.billingGstNumber,
+        shippingSameAsBilling: source.shippingSameAsBilling,
+        shippingCompanyName: source.shippingCompanyName,
+        shippingAddress: source.shippingAddress,
+        shippingCity: source.shippingCity,
+        shippingState: source.shippingState,
+        shippingPincode: source.shippingPincode,
+        lineItems: source.lineItems.map((line) => ({
+          sortOrder: line.sortOrder,
+          lineType: line.lineType,
+          productId:
+            line.productId && activeProductIds.has(line.productId)
+              ? line.productId
+              : null,
+          description: line.description,
+          sku: line.sku,
+          uom: line.uom,
+          hsnSac: line.hsnSac,
+          quantity: line.quantity,
+          unitPrice: line.unitPrice,
+          discountPercent: line.discountPercent,
+          gstRate: line.gstRate,
+        })),
+      },
+      actor,
+      { id: source.id, poNo: source.poNo },
+    );
+
+    return duplicate;
   }
 
   async update(

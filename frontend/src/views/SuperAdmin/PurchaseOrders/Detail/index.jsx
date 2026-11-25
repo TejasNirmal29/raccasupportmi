@@ -15,6 +15,7 @@ import {
 } from "antd";
 import {
   EditOutlined,
+  CopyOutlined,
   DeleteOutlined,
   SendOutlined,
   CheckCircleOutlined,
@@ -32,6 +33,7 @@ import { PageLoading, PageEmpty } from "@components/PageStates";
 import PageActionBar from "@components/PageActionBar";
 import {
   useGetPurchaseOrderByIdQuery,
+  useDuplicatePurchaseOrderMutation,
   useDeletePurchaseOrderMutation,
   useSubmitPurchaseOrderMutation,
   useApprovePurchaseOrderMutation,
@@ -98,6 +100,8 @@ export default function PurchaseOrderDetail() {
   });
   const [deletePurchaseOrder, { isLoading: deleting }] =
     useDeletePurchaseOrderMutation();
+  const [duplicatePurchaseOrder, { isLoading: duplicating }] =
+    useDuplicatePurchaseOrderMutation();
   const [submitPurchaseOrder, { isLoading: submitting }] =
     useSubmitPurchaseOrderMutation();
   const [approvePurchaseOrder, { isLoading: approving }] =
@@ -142,6 +146,24 @@ export default function PurchaseOrderDetail() {
       notify("error", {
         message: "Delete failed",
         description: Helpers.errorHandler(err),
+      });
+    }
+  };
+
+  const handleDuplicate = async () => {
+    try {
+      const response = await duplicatePurchaseOrder(id).unwrap();
+      const duplicateId = response?.data?.id;
+      if (!duplicateId) throw new Error("The new draft could not be opened.");
+      notify("success", {
+        message: "Purchase order duplicated as a draft",
+        description: "Review the new PO before submitting it.",
+      });
+      navigate(`${poBase}/${duplicateId}/edit`);
+    } catch (error) {
+      notify("error", {
+        message: "Could not duplicate purchase order",
+        description: Helpers.errorHandler(error),
       });
     }
   };
@@ -257,6 +279,16 @@ export default function PurchaseOrderDetail() {
                 onClick={() => navigate(`${poBase}/${id}/edit`)}
               >
                 Edit
+              </Button>
+            )}
+            {can(MODULE.PURCHASE_ORDERS, "create") && (
+              <Button
+                icon={<CopyOutlined />}
+                aria-label="Duplicate purchase order as a draft"
+                loading={duplicating}
+                onClick={handleDuplicate}
+              >
+                Duplicate
               </Button>
             )}
             {isDraft && canEditModule && (

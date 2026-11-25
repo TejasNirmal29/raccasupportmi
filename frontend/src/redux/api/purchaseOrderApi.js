@@ -28,6 +28,14 @@ export const purchaseOrderApi = baseApi.injectEndpoints({
       invalidatesTags: [{ type: "PurchaseOrders", id: "LIST" }],
     }),
 
+    duplicatePurchaseOrder: builder.mutation({
+      query: (id) => ({
+        url: `/purchase-orders/${id}/duplicate`,
+        method: "POST",
+      }),
+      invalidatesTags: [{ type: "PurchaseOrders", id: "LIST" }],
+    }),
+
     createPurchaseOrderFromQuotation: builder.mutation({
       query: (body) => ({
         url: "/purchase-orders/from-quotation",
@@ -180,6 +188,7 @@ export const {
   useListPurchaseOrdersQuery,
   useGetPurchaseOrderByIdQuery,
   useCreatePurchaseOrderMutation,
+  useDuplicatePurchaseOrderMutation,
   useCreatePurchaseOrderFromQuotationMutation,
   useUpdatePurchaseOrderMutation,
   useDeletePurchaseOrderMutation,

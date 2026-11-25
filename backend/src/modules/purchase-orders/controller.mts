@@ -68,6 +68,14 @@ class PurchaseOrderController {
     HttpResponse.created(res, po, "Purchase order created");
   };
 
+  duplicate = async (req: Request, res: Response): Promise<void> => {
+    const po = await purchaseOrderService.duplicate(
+      getParsedParams<IdParamDtoType>(req).id,
+      (req as AuthRequest).user,
+    );
+    HttpResponse.created(res, po, "Purchase order duplicated as a draft");
+  };
+
   createFromQuotation = async (req: Request, res: Response): Promise<void> => {
     const po = await purchaseOrderService.createFromQuotation(
       req.body as CreateFromQuotationDtoType,
