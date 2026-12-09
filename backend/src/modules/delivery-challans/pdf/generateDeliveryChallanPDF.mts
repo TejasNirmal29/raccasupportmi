@@ -624,55 +624,113 @@ export async function generateDeliveryChallanPdf(ctx: {
       strokeRect(doc, x0, formTop, formW, Math.max(endY - formTop, 40));
     };
 
-    const drawPreparedRow = (row: PreparedLine, rowTop: number) => {
+    const drawPreparedRowSlice = (
+      row: PreparedLine,
+      rowTop: number,
+      startIdx: number,
+      endIdx: number,
+      sliceH: number,
+      showMetaCols: boolean,
+    ) => {
       const textW = itemW - PAD * 2;
 
-      doc.font(FONTS.bold).fontSize(FS.cell).fillColor(COLORS.text);
-      doc.text(String(row.index + 1), colsX[0]! + 1, centerTextY(rowTop, row.rowH, 10), {
-        width: COL.sr - 2,
-        align: "center",
-        lineBreak: false,
-      });
+      if (showMetaCols) {
+        doc.font(FONTS.bold).fontSize(FS.cell).fillColor(COLORS.text);
+        doc.text(
+          String(row.index + 1),
+          colsX[0]! + 1,
+          centerTextY(rowTop, sliceH, 10),
+          {
+            width: COL.sr - 2,
+            align: "center",
+            lineBreak: false,
+          },
+        );
+      }
 
       let ty = rowTop + PAD;
-      row.nameLines.forEach((text, i) => {
+      for (let i = startIdx; i < endIdx; i++) {
         const size = i === 0 ? FS.body : FS.serial;
         doc.font(FONTS.bold).fontSize(size).fillColor(COLORS.text);
-        doc.text(text, colsX[1]! + PAD, ty, {
+        doc.text(row.nameLines[i]!, colsX[1]! + PAD, ty, {
           width: textW,
           lineGap: 0.4,
         });
         ty += row.lineHeights[i]! + (i === 0 ? 1.2 : 0.35);
-      });
+      }
 
-      doc.font(FONTS.bold).fontSize(FS.cell).fillColor(COLORS.text);
-      doc.text(row.qty, colsX[2]! + PAD / 2, centerTextY(rowTop, row.rowH, row.qtyH), {
-        width: COL.qty - PAD,
-        align: "center",
-      });
-      doc.text(
-        row.remark,
-        colsX[3]! + PAD / 2,
-        centerTextY(rowTop, row.rowH, row.remH),
-        {
-          width: COL.remark - PAD,
-          align: "center",
-        },
-      );
+      if (showMetaCols) {
+        doc.font(FONTS.bold).fontSize(FS.cell).fillColor(COLORS.text);
+        doc.text(
+          row.qty,
+          colsX[2]! + PAD / 2,
+          centerTextY(rowTop, sliceH, row.qtyH),
+          {
+            width: COL.qty - PAD,
+            align: "center",
+          },
+        );
+        doc.text(
+          row.remark,
+          colsX[3]! + PAD / 2,
+          centerTextY(rowTop, sliceH, row.remH),
+          {
+            width: COL.remark - PAD,
+            align: "center",
+          },
+        );
+      }
 
-      drawItemRowShell(rowTop, row.rowH);
+      drawItemRowShell(rowTop, sliceH);
     };
 
     let y = startFormPage(true);
 
     for (const row of prepared) {
-      if (y + row.rowH + TOTAL_ROW_H + footerH > formBottom) {
-        sealOuterBox(y);
-        doc.addPage();
-        y = startFormPage(false);
+      let lineIdx = 0;
+      while (lineIdx < row.nameLines.length) {
+        const isFirstSlice = lineIdx === 0;
+        const minSliceH = isFirstSlice
+          ? Math.max(ROW_MIN_H, row.qtyH + PAD * 2, row.remH + PAD * 2)
+          : ROW_MIN_H;
+        const availH = formBottom - y;
+
+        if (isFirstSlice && row.rowH <= availH) {
+          drawPreparedRowSlice(row, y, 0, row.nameLines.length, row.rowH, true);
+          y += row.rowH;
+          break;
+        }
+
+        let contentH = 0;
+        let endIdx = lineIdx;
+        while (endIdx < row.nameLines.length) {
+          const step = row.lineHeights[endIdx]! + (endIdx === 0 ? 1.2 : 0.35);
+          const nextH = Math.max(minSliceH, contentH + step + PAD * 2);
+          if (nextH > availH) {
+            break;
+          }
+          contentH += step;
+          endIdx++;
+        }
+
+        if (endIdx === lineIdx) {
+          sealOuterBox(y);
+          doc.addPage();
+          y = startFormPage(false);
+          continue;
+        }
+
+        const sliceH = Math.max(minSliceH, contentH + PAD * 2);
+        drawPreparedRowSlice(row, y, lineIdx, endIdx, sliceH, isFirstSlice);
+        y += sliceH;
+        lineIdx = endIdx;
+
+        if (lineIdx < row.nameLines.length) {
+          sealOuterBox(y);
+          doc.addPage();
+          y = startFormPage(false);
+        }
       }
-      drawPreparedRow(row, y);
-      y += row.rowH;
     }
 
     if (y + TOTAL_ROW_H + footerH > formBottom) {
