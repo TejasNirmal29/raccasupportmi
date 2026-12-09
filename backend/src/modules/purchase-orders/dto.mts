@@ -42,7 +42,10 @@ const lineItemSchema = z.object({
   quantity: decimalField("Quantity", 0.01),
   unitPrice: decimalField("Unit price"),
   discountPercent: decimalField("Discount percent").max(100).default(0),
-  gstRate: decimalField("GST rate").max(100).default(0),
+  gstRate: z.preprocess(
+    (value) => (value == null || value === "" ? 18 : value),
+    decimalField("GST rate").max(100),
+  ),
   productId: z.string().cuid("Invalid product ID").optional().nullable(),
 });
 

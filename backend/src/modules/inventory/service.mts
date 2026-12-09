@@ -896,7 +896,7 @@ class InventoryService {
       unit: dto.unit ?? null,
       unitPrice: dto.unitPrice ?? null,
       purchasePrice: dto.purchasePrice ?? null,
-      defaultGstRate: dto.defaultGstRate ?? null,
+      defaultGstRate: dto.defaultGstRate ?? 18,
       defaultWarrantyMonths: dto.defaultWarrantyMonths ?? null,
       trackInventory,
       requireSerialNumbers,

@@ -5,6 +5,15 @@ import { z } from "zod";
 const nullableDescription = z.string().trim().max(1000).optional().nullable();
 const optionalHsn = z.string().trim().max(80).optional().nullable();
 const optionalGstRate = z.coerce.number().min(0).max(100).optional().nullable();
+const defaultGstRate = z.preprocess(
+  (value) => (value == null || value === "" ? 18 : value),
+  z.coerce.number().min(0).max(100),
+);
+const optionalDefaultGstRate = z.preprocess(
+  (value) =>
+    value === undefined ? undefined : value == null || value === "" ? 18 : value,
+  z.coerce.number().min(0).max(100).optional(),
+);
 const optionalWarrantyMonths = z.coerce.number().int().min(1).max(120).optional().nullable();
 
 // ─── Create / Update item ─────────────────────────────────────────────────────
@@ -25,7 +34,7 @@ export const CreateInventoryItemDto = z.object({
   unit: z.string().trim().max(40).optional().nullable(),
   unitPrice: z.coerce.number().min(0).optional().nullable(),
   purchasePrice: z.coerce.number().min(0).optional().nullable(),
-  defaultGstRate: optionalGstRate,
+  defaultGstRate,
   defaultWarrantyMonths: optionalWarrantyMonths,
   trackInventory: z.coerce.boolean().optional().default(false),
   /** When trackInventory is on: require serial numbers on stock in/out (default true). */
@@ -49,7 +58,7 @@ export const UpdateInventoryItemDto = z
     unit: z.string().trim().max(40).optional().nullable(),
     unitPrice: z.coerce.number().min(0).optional().nullable(),
     purchasePrice: z.coerce.number().min(0).optional().nullable(),
-    defaultGstRate: optionalGstRate,
+    defaultGstRate: optionalDefaultGstRate,
     defaultWarrantyMonths: optionalWarrantyMonths,
     trackInventory: z.coerce.boolean().optional(),
     requireSerialNumbers: z.coerce.boolean().optional(),
@@ -339,8 +348,8 @@ export const BulkProductSheetRowSchema = z.object({
   unitPrice: optionalSheetNumber,
   purchasePrice: optionalSheetNumber,
   defaultGstRate: z.preprocess(
-    emptyToUndefined,
-    z.coerce.number().min(0).max(100).optional().nullable(),
+    (value) => emptyToUndefined(value) ?? 18,
+    z.coerce.number().min(0).max(100),
   ),
   defaultWarrantyMonths: optionalSheetWarranty,
   description: optionalSheetText(1000),

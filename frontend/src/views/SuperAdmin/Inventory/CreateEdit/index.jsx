@@ -137,7 +137,7 @@ export default function InventoryCreateEdit() {
         unit: item.unit,
         unitPrice: item.unitPrice ?? 0,
         purchasePrice: item.purchasePrice ?? undefined,
-        defaultGstRate: item.defaultGstRate ?? undefined,
+        defaultGstRate: item.defaultGstRate ?? 18,
         defaultWarrantyMonths: item.defaultWarrantyMonths ?? undefined,
         requireSerialNumbers: item.requireSerialNumbers !== false,
         reorderLevel: item.reorderLevel ?? undefined,
@@ -365,6 +365,7 @@ export default function InventoryCreateEdit() {
           initialValues={{
             unitPrice: 0,
             unit: DEFAULT_UOM,
+            defaultGstRate: 18,
           }}
         >
           <Space direction="vertical" size={20} style={{ width: "100%" }}>

@@ -81,7 +81,7 @@ export function productToPoLineSnapshot(product: ProductSnapshotSource) {
     hsnSac: trimOrNull(product.hsnSac),
     uom: trimOrNull(product.unit),
     unitPrice: purchase ?? selling ?? 0,
-    gstRate: num(product.defaultGstRate) ?? 0,
+    gstRate: num(product.defaultGstRate) ?? 18,
     warrantyMonths: product.defaultWarrantyMonths ?? null,
   };
 }

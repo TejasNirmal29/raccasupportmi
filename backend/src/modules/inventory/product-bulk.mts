@@ -280,7 +280,7 @@ export async function bulkCreateProductsFromSheet(
         unit: row.unit ?? null,
         unitPrice: row.unitPrice ?? null,
         purchasePrice: row.purchasePrice ?? null,
-        defaultGstRate: row.defaultGstRate ?? null,
+        defaultGstRate: row.defaultGstRate ?? 18,
         defaultWarrantyMonths: row.defaultWarrantyMonths ?? null,
         trackInventory: false,
         requireSerialNumbers: false,

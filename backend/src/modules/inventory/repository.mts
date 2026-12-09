@@ -743,7 +743,7 @@ class InventoryRepository {
           unit: data.unit ?? null,
           unitPrice: data.unitPrice ?? null,
           purchasePrice: data.purchasePrice ?? null,
-          defaultGstRate: data.defaultGstRate ?? null,
+          defaultGstRate: data.defaultGstRate ?? 18,
           defaultWarrantyMonths: data.defaultWarrantyMonths ?? null,
           trackInventory: false,
           requireSerialNumbers: false,
@@ -767,7 +767,7 @@ class InventoryRepository {
         unit: data.unit ?? null,
         unitPrice: data.unitPrice ?? null,
         purchasePrice: data.purchasePrice ?? null,
-        defaultGstRate: data.defaultGstRate ?? null,
+        defaultGstRate: data.defaultGstRate ?? 18,
         defaultWarrantyMonths: data.defaultWarrantyMonths ?? null,
         trackInventory: data.trackInventory ?? false,
         requireSerialNumbers:

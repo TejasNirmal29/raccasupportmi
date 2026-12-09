@@ -80,7 +80,10 @@ const lineItemSchema = z.object({
       .nullable(),
   ),
   discountPercent: decimalField("Discount percent").max(100).default(0),
-  gstRate: decimalField("GST rate").max(100).optional().default(0),
+  gstRate: z.preprocess(
+    (value) => (value == null || value === "" ? 18 : value),
+    decimalField("GST rate").max(100),
+  ),
   warrantyMonths: z.coerce.number().int().min(1).max(120).optional().nullable(),
   warrantyNotes: optionalText(500),
   internalNote: optionalText(2000),
