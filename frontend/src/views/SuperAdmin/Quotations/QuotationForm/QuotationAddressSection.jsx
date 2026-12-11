@@ -133,6 +133,7 @@ function AddressFields({ prefix, disabled = false, requireCore = true }) {
       <Form.Item
         name={gstNumber}
         label="GSTIN"
+        normalize={(value) => String(value ?? "").toUpperCase()}
         rules={[
           {
             validator(_, value) {

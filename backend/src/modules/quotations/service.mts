@@ -795,7 +795,10 @@ class QuotationService {
         billingCity: dto.billingCity ?? existing.billingCity,
         billingState: dto.billingState ?? existing.billingState,
         billingPincode: dto.billingPincode ?? existing.billingPincode,
-        billingGstNumber: dto.billingGstNumber ?? existing.billingGstNumber,
+        billingGstNumber:
+          dto.billingGstNumber !== undefined
+            ? dto.billingGstNumber
+            : existing.billingGstNumber,
         shippingSameAsBilling:
           dto.shippingSameAsBilling ?? existing.shippingSameAsBilling,
         shippingCompanyName:
@@ -808,7 +811,9 @@ class QuotationService {
         shippingState: dto.shippingState ?? existing.shippingState,
         shippingPincode: dto.shippingPincode ?? existing.shippingPincode,
         shippingGstNumber:
-          dto.shippingGstNumber ?? existing.shippingGstNumber,
+          dto.shippingGstNumber !== undefined
+            ? dto.shippingGstNumber
+            : existing.shippingGstNumber,
       } as UpdateQuotationDtoType,
       customer,
     );
