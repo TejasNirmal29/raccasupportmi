@@ -91,9 +91,10 @@ export async function loadQuotationPerms(
 }
 
 export function hasQuotationPermission(
-  perms: QuotationUserPerms,
+  perms: QuotationUserPerms | null,
   permission: QuotationPermission,
 ): boolean {
+  if (!perms) return false;
   if (perms.isSystemAdmin) return true;
 
   // Quotation approval is an administrative workflow action. Technician
@@ -180,11 +181,6 @@ export const requireQuotationPermission =
     }
 
     const perms = await loadQuotationPermsForActor(authUser);
-    if (!perms) {
-      res.status(401).json({ success: false, message: "Unauthorized" });
-      return;
-    }
-
     if (!hasQuotationPermission(perms, permission)) {
       res.status(403).json({
         success: false,
@@ -210,7 +206,10 @@ export const requireQuotationDelete = async (
 
   const perms = await loadQuotationPermsForActor(authUser);
   if (!perms) {
-    res.status(401).json({ success: false, message: "Unauthorized" });
+    res.status(403).json({
+      success: false,
+      message: "Forbidden: quotation permission required",
+    });
     return;
   }
 

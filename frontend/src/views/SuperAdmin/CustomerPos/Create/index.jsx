@@ -24,6 +24,7 @@ import { PageLoading, PageEmpty } from "@components/PageStates";
 import CustomerSearchSelect from "@components/CustomerSearchSelect";
 import BranchCreateBanner from "@components/BranchCreateBanner";
 import { useNotifier } from "@components/NotificationProvider";
+import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 import Helpers from "@helpers/common";
 import { useBranch } from "@contexts/BranchContext";
 import {
@@ -49,6 +50,8 @@ export default function CustomerPoCreateEdit() {
   const poHubPath = `${purchaseOrderBasePath(pathname)}?tab=customer`;
   const notify = useNotifier();
   const [form] = Form.useForm();
+  const { can } = useModulePermission();
+  const canViewQuotations = can(MODULE.QUOTATIONS, "view");
   const { branches, createBranchId, canViewAll, membershipError, selectedBranchId } =
     useBranch();
   const [quoteSearch, setQuoteSearch] = useState("");
@@ -105,7 +108,7 @@ export default function CustomerPoCreateEdit() {
     limit: 25,
     search: debouncedQuoteSearch || undefined,
     branchId: quoteBranchId,
-  });
+  }, { skip: !canViewQuotations });
 
   const quoteOptions = useMemo(() => {
     const byId = new Map();
@@ -151,10 +154,10 @@ export default function CustomerPoCreateEdit() {
 
   const onBranchChange = () => {
     // Quotation list is still branch-scoped; customer search is global.
-    form.setFieldsValue({
-      quotationId: undefined,
-    });
-    syncStatusWithQuotation(undefined);
+    if (canViewQuotations) {
+      form.setFieldsValue({ quotationId: undefined });
+      syncStatusWithQuotation(undefined);
+    }
     setQuoteSearch("");
   };
 
@@ -192,7 +195,9 @@ export default function CustomerPoCreateEdit() {
           poNumber: values.poNumber.trim(),
           customerId: values.customerId,
           branchId: values.branchId,
-          quotationId: values.quotationId || null,
+          ...(canViewQuotations && {
+            quotationId: values.quotationId || null,
+          }),
           receivedDate: values.receivedDate.format("YYYY-MM-DD"),
           status: values.status,
           notes: values.notes?.trim() || null,
@@ -206,7 +211,9 @@ export default function CustomerPoCreateEdit() {
       const payload = {
         poNumber: values.poNumber.trim(),
         customerId: values.customerId,
-        quotationId: values.quotationId || null,
+        ...(canViewQuotations && {
+          quotationId: values.quotationId || null,
+        }),
         receivedDate: values.receivedDate.format("YYYY-MM-DD"),
         notes: values.notes?.trim() || null,
         ...(file ? { file } : {}),
@@ -355,24 +362,26 @@ export default function CustomerPoCreateEdit() {
                   />
                 </Form.Item>
               </Col>
-              <Col xs={24} md={12}>
-                <Form.Item name="quotationId" label="Link Quotation">
-                  <Select
-                    allowClear
-                    showSearch
-                    filterOption={false}
-                    onSearch={setQuoteSearch}
-                    options={quoteOptions}
-                    placeholder="Search quotation (optional)"
-                    notFoundContent={
-                      quoteSearch.length < 1
-                        ? "Type to search quotations"
-                        : "No quotations found"
-                    }
-                    onChange={(value) => syncStatusWithQuotation(value)}
-                  />
-                </Form.Item>
-              </Col>
+              {canViewQuotations && (
+                <Col xs={24} md={12}>
+                  <Form.Item name="quotationId" label="Link Quotation">
+                    <Select
+                      allowClear
+                      showSearch
+                      filterOption={false}
+                      onSearch={setQuoteSearch}
+                      options={quoteOptions}
+                      placeholder="Search quotation (optional)"
+                      notFoundContent={
+                        quoteSearch.length < 1
+                          ? "Type to search quotations"
+                          : "No quotations found"
+                      }
+                      onChange={(value) => syncStatusWithQuotation(value)}
+                    />
+                  </Form.Item>
+                </Col>
+              )}
               {isEdit && (
                 <Col xs={24} md={12}>
                   <Form.Item name="status" label="Status">
@@ -423,8 +432,9 @@ export default function CustomerPoCreateEdit() {
             </Row>
 
             <Text type="secondary" style={{ display: "block", marginBottom: 16 }}>
-              Linking a quotation marks the PO as linked when saved. Leave
-              quotation empty if the PO is not linked yet.
+              {canViewQuotations
+                ? "Linking a quotation marks the PO as linked when saved. Leave quotation empty if the PO is not linked yet."
+                : "Quotation search requires Quotes view access. Existing links will be preserved."}
             </Text>
 
             <Space>

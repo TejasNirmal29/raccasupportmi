@@ -4,11 +4,16 @@ import fs from "fs";
 import path from "path";
 import mime from "mime-types";
 import {
+  AppModule,
   ActorType,
   AuditAction,
   CustomerPoStatus,
 } from "@prisma/client.ts";
 import { prisma } from "@/lib/prisma.mts";
+import {
+  hasModulePermission,
+  loadPermissionsForActor,
+} from "@/lib/module-permissions.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import { BASE_DIR } from "@/middlewares/upload.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
@@ -39,7 +44,24 @@ export interface CustomerPoFilePayload {
   contentType: string;
 }
 
+export function isQuotationLinkPermitted(
+  existingId: string | null,
+  requestedId: string | null | undefined,
+  canViewQuotations: boolean,
+) {
+  return !requestedId || requestedId === existingId || canViewQuotations;
+}
+
 class CustomerPoService {
+  private async canViewQuotations(actor: JWTPayload) {
+    const permissions = await loadPermissionsForActor(actor);
+    return hasModulePermission(
+      permissions,
+      AppModule.QUOTATIONS,
+      "view",
+    );
+  }
+
   private async ensureExists(
     id: string,
     actor?: JWTPayload,
@@ -110,6 +132,20 @@ class CustomerPoService {
 
     await assertActorCanAccessCustomer(actor, dto.customerId);
 
+    if (
+      dto.quotationId &&
+      !isQuotationLinkPermitted(
+        null,
+        dto.quotationId,
+        await this.canViewQuotations(actor),
+      )
+    ) {
+      throw new AppError(
+        "Quotes view permission is required to link a quotation",
+        403,
+      );
+    }
+
     if (dto.quotationId) {
       const quotation = await prisma.quotation.findFirst({
         where: { id: dto.quotationId, isDeleted: false },
@@ -164,6 +200,21 @@ class CustomerPoService {
 
     if (dto.customerId) {
       await assertActorCanAccessCustomer(actor, dto.customerId);
+    }
+
+    if (
+      dto.quotationId &&
+      dto.quotationId !== existing.quotationId &&
+      !isQuotationLinkPermitted(
+        existing.quotationId,
+        dto.quotationId,
+        await this.canViewQuotations(actor),
+      )
+    ) {
+      throw new AppError(
+        "Quotes view permission is required to link a quotation",
+        403,
+      );
     }
 
     if (dto.quotationId) {

@@ -415,6 +415,10 @@ describe("permission helpers", () => {
     );
   });
 
+  it("treats missing quotation grants as denied, not as a valid permission", () => {
+    assert.equal(hasQuotationPermission(null, "view"), false);
+  });
+
   it("fullPermissionsMap grants all modules including delete", () => {
     const map = fullPermissionsMap();
     assert.equal(map[AppModule.TICKETS].canDelete, true);
