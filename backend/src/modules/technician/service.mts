@@ -59,6 +59,26 @@ async function assertAssignableTechnicianRole(orgRoleId: string) {
   return role;
 }
 
+export function hasTechnicianQuotationPrivilegeChange(
+  dto: Pick<
+    UpdateTechnicianDtoType,
+    "quotationCanCreate" | "quotationCanEdit" | "quotationCanExport"
+  >,
+  current: Pick<
+    ITechnician,
+    "quotationCanCreate" | "quotationCanEdit" | "quotationCanExport"
+  >,
+) {
+  return (
+    (dto.quotationCanCreate !== undefined &&
+      dto.quotationCanCreate !== current.quotationCanCreate) ||
+    (dto.quotationCanEdit !== undefined &&
+      dto.quotationCanEdit !== current.quotationCanEdit) ||
+    (dto.quotationCanExport !== undefined &&
+      dto.quotationCanExport !== current.quotationCanExport)
+  );
+}
+
 function applyBranchFilter(
   filters: TechnicianFilters,
   branchFilter: Awaited<ReturnType<typeof resolveBranchFilter>>,
@@ -198,7 +218,7 @@ class TechnicianService {
     actor: JWTPayload,
     ip?: string,
   ) {
-    await this.getById(id, actor);
+    const current = await this.getById(id, actor);
 
     if (dto.orgRoleId) {
       await assertAssignableTechnicianRole(dto.orgRoleId);
@@ -244,11 +264,12 @@ class TechnicianService {
       updateData.tokenVersion = { increment: 1 };
     }
 
-    const privilegeChanged =
-      dto.quotationCanCreate !== undefined ||
-      dto.quotationCanEdit !== undefined ||
-      dto.quotationCanExport !== undefined ||
-      dto.orgRoleId !== undefined;
+    // Module-role grants are resolved from the database on each request, so
+    // changing a role does not require ending the technician's current session.
+    const privilegeChanged = hasTechnicianQuotationPrivilegeChange(
+      dto,
+      current,
+    );
     if (privilegeChanged) {
       updateData.tokenVersion = { increment: 1 };
     }
