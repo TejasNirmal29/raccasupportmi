@@ -144,8 +144,10 @@ const SA = {
     icon: <TeamOutlined />,
     path: "/super-admin/customers",
     color: "#059669",
-    module: MODULE.CUSTOMERS,
-    moduleAction: "view",
+    modulesAny: [
+      { module: MODULE.CUSTOMERS, action: "view" },
+      { module: MODULE.CUSTOMERS, action: "create" },
+    ],
     group: NAV_GROUP.COMMON,
     keywords: ["client", "sales"],
   },
@@ -531,6 +533,7 @@ export const NAV_CONFIG = {
         modulesAny: [
           { module: MODULE.CUSTOMERS, action: "view" },
           { module: MODULE.CUSTOMERS, action: "create" },
+          { module: MODULE.CUSTOMER_POS, action: "view" },
         ],
         group: NAV_GROUP.COMMON,
       },

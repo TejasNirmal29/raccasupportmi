@@ -359,6 +359,7 @@ export default function CustomerPoCreateEdit() {
                   <CustomerSearchSelect
                     key={customerSelectKey}
                     initialCustomer={customerSeed}
+                    allowCreate={can(MODULE.CUSTOMERS, "create")}
                   />
                 </Form.Item>
               </Col>

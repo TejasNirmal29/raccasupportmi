@@ -52,6 +52,7 @@ import Services from "@services/index";
 import CustomerQuotationsTab from "./CustomerQuotationsTab";
 import { customerBasePath } from "@helpers/portalPaths";
 import { getPublicAppOrigin } from "@helpers/publicOrigin";
+import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 
 const { Title, Text } = Typography;
 const BRAND = "#701a40";
@@ -176,7 +177,11 @@ const SectionCard = ({ title, icon, children }) => (
 // ─── Share Status Link Card ───────────────────────────────────────────────────
 // Anyone with the link can view this customer's open tickets (no contact/GST
 // data). Regenerating revokes the old link immediately.
-const CustomerShareLinkCard = ({ customerId, customer }) => {
+const CustomerShareLinkCard = ({
+  customerId,
+  customer,
+  canRegenerate = false,
+}) => {
   const [regenerate, { isLoading: isRegenerating }] =
     useRegenerateCustomerPublicSlugMutation();
 
@@ -228,17 +233,19 @@ const CustomerShareLinkCard = ({ customerId, customer }) => {
             >
               Copy
             </Button>
-            <Popconfirm
-              title="Generate a new status link?"
-              description="The old link will stop working immediately."
-              onConfirm={handleRegenerate}
-              okText="Regenerate"
-              okButtonProps={{ loading: isRegenerating }}
-            >
-              <Button size="small" icon={<ReloadOutlined />}>
-                New link
-              </Button>
-            </Popconfirm>
+            {canRegenerate && (
+              <Popconfirm
+                title="Generate a new status link?"
+                description="The old link will stop working immediately."
+                onConfirm={handleRegenerate}
+                okText="Regenerate"
+                okButtonProps={{ loading: isRegenerating }}
+              >
+                <Button size="small" icon={<ReloadOutlined />}>
+                  New link
+                </Button>
+              </Popconfirm>
+            )}
           </Flex>
         </>
       ) : customer?.portalEnabled ? (
@@ -268,9 +275,12 @@ const CustomerView = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const base = customerBasePath(pathname);
+  const isTechnicianPortal = pathname.startsWith("/technician");
 
-  const user = useSelector((s) => s.auth?.user);
-  const isAdmin = user?.role === "SUPER_ADMIN";
+  const { can, isSystemAdmin } = useModulePermission();
+  const canViewCustomers = can(MODULE.CUSTOMERS, "view");
+  const canEditCustomers = can(MODULE.CUSTOMERS, "edit");
+  const canViewQuotations = can(MODULE.QUOTATIONS, "view");
 
   const { data: response, isLoading, error } = useGetCustomerQuery(id);
   const [deleteCustomer, { isLoading: isDeleting }] =
@@ -312,26 +322,30 @@ const CustomerView = () => {
         subtitle={c ? `Record ID: ${c.customerId}` : "Fetching…"}
         backPath={base}
         extra={
-          isAdmin && (
+          (isSystemAdmin || canEditCustomers) && (
             <Space key="actions">
-              <Popconfirm
-                title="Delete this customer?"
-                description="This action cannot be undone."
-                onConfirm={handleDelete}
-                okButtonProps={{ loading: isDeleting, danger: true }}
-              >
-                <Button danger icon={<DeleteOutlined />}>
-                  Delete
+              {isSystemAdmin && (
+                <Popconfirm
+                  title="Delete this customer?"
+                  description="This action cannot be undone."
+                  onConfirm={handleDelete}
+                  okButtonProps={{ loading: isDeleting, danger: true }}
+                >
+                  <Button danger icon={<DeleteOutlined />}>
+                    Delete
+                  </Button>
+                </Popconfirm>
+              )}
+              {canEditCustomers && (
+                <Button
+                  type="primary"
+                  icon={<EditOutlined />}
+                  style={{ background: BRAND }}
+                  onClick={() => navigate(`${base}/edit/${id}`)}
+                >
+                  Edit Profile
                 </Button>
-              </Popconfirm>
-              <Button
-                type="primary"
-                icon={<EditOutlined />}
-                style={{ background: BRAND }}
-                onClick={() => navigate(`${base}/edit/${id}`)}
-              >
-                Edit Profile
-              </Button>
+              )}
             </Space>
           )
         }
@@ -596,20 +610,22 @@ const CustomerView = () => {
                     value={c.gstNumber}
                     isCopyable
                   />
-                  <div style={{ marginTop: 15 }}>
-                    <Text
-                      type="secondary"
-                      style={{
-                        fontSize: 11,
-                        display: "block",
-                        marginBottom: 8,
-                        textTransform: "uppercase",
-                      }}
-                    >
-                      Attached Document
-                    </Text>
-                    <GstDownloadButton storedPath={c.gstImageUrl} />
-                  </div>
+                  {!isTechnicianPortal && (
+                    <div style={{ marginTop: 15 }}>
+                      <Text
+                        type="secondary"
+                        style={{
+                          fontSize: 11,
+                          display: "block",
+                          marginBottom: 8,
+                          textTransform: "uppercase",
+                        }}
+                      >
+                        Attached Document
+                      </Text>
+                      <GstDownloadButton storedPath={c.gstImageUrl} />
+                    </div>
+                  )}
                 </SectionCard>
 
                 {/* Audit Trail */}
@@ -632,21 +648,31 @@ const CustomerView = () => {
                 </SectionCard>
 
                 {/* Share Status Link */}
-                <CustomerShareLinkCard customerId={id} customer={c} />
+                {canViewCustomers && (
+                  <CustomerShareLinkCard
+                    customerId={id}
+                    customer={c}
+                    canRegenerate={canEditCustomers}
+                  />
+                )}
               </Flex>
             </Col>
           </Row>
                 ),
               },
-              {
-                key: "quotations",
-                label: "Quotations",
-                children: (
-                  <Card style={{ borderRadius: 12 }}>
-                    <CustomerQuotationsTab customerId={id} />
-                  </Card>
-                ),
-              },
+              ...(canViewQuotations
+                ? [
+                    {
+                      key: "quotations",
+                      label: "Quotations",
+                      children: (
+                        <Card style={{ borderRadius: 12 }}>
+                          <CustomerQuotationsTab customerId={id} />
+                        </Card>
+                      ),
+                    },
+                  ]
+                : []),
             ]}
           />
         )}

@@ -1,5 +1,5 @@
 // src/pages/super-admin/customers/CustomerList.jsx
-import React, { useState, useMemo, useCallback } from "react";
+import React, { useState, useMemo, useCallback, useEffect } from "react";
 import {
   Button,
   Card,
@@ -52,11 +52,21 @@ export default function CustomerList({ embedded = false }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const base = customerBasePath(pathname);
+  const isTechnicianPortal = pathname.startsWith("/technician");
   const notify = useNotifier();
   const { can, isSystemAdmin } = useModulePermission();
+  const canViewCustomers = can(MODULE.CUSTOMERS, "view");
+  const canView = canViewCustomers || can(MODULE.CUSTOMER_POS, "view");
   const canCreate = can(MODULE.CUSTOMERS, "create");
   const canEdit = can(MODULE.CUSTOMERS, "edit");
+  const isCreateOnly = !canView && canCreate;
   const [bulkOpen, setBulkOpen] = useState(false);
+
+  useEffect(() => {
+    if (isCreateOnly) {
+      navigate(`${base}/create`, { replace: true });
+    }
+  }, [isCreateOnly, navigate, base]);
 
   const [filters, setFilters] = useState({
     search: "",
@@ -81,7 +91,10 @@ export default function CustomerList({ embedded = false }) {
     [page, limit, debouncedSearch, filters.categoryId, filters.customerTypeId],
   );
 
-  const { data: response, isFetching, refetch } = useListCustomersQuery(queryParams);
+  const { data: response, isFetching, refetch } = useListCustomersQuery(
+    queryParams,
+    { skip: !canView },
+  );
 
   const [deleteCustomer, { isLoading: isDeleting }] =
     useDeleteCustomerMutation();
@@ -293,7 +306,9 @@ export default function CustomerList({ embedded = false }) {
                 No GST
               </Text>
             )}
-            <GstDownloadButton storedPath={row.gstImageUrl} notify={notify} />
+            {!isTechnicianPortal && (
+              <GstDownloadButton storedPath={row.gstImageUrl} notify={notify} />
+            )}
           </Flex>
         ),
       },
@@ -367,13 +382,15 @@ export default function CustomerList({ embedded = false }) {
         backPath={portalHomePath(pathname)}
         extra={
           <PageActionBar>
-            <ExportButton
-              filters={{
-                search: debouncedSearch || undefined,
-                categoryId: filters.categoryId,
-                customerTypeId: filters.customerTypeId,
-              }}
-            />
+            {canViewCustomers && (
+              <ExportButton
+                filters={{
+                  search: debouncedSearch || undefined,
+                  categoryId: filters.categoryId,
+                  customerTypeId: filters.customerTypeId,
+                }}
+              />
+            )}
             {canCreate && (
               <Button icon={<UploadOutlined />} onClick={() => setBulkOpen(true)}>
                 Bulk upload

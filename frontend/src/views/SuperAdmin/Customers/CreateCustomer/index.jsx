@@ -36,7 +36,8 @@ import {
   useGetProductCategoryOptionsQuery,
 } from "@redux/api/customerApi";
 import { useNotifier } from "@components/NotificationProvider";
-import { customerBasePath } from "@helpers/portalPaths";
+import useModulePermission, { MODULE } from "@hooks/useModulePermission";
+import { customerBasePath, portalHomePath } from "@helpers/portalPaths";
 import Helpers from "@helpers/common";
 
 const { Text } = Typography;
@@ -85,7 +86,10 @@ const secondaryContactNameRule = ({ getFieldValue }) => ({
 export default function CreateCustomer() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const base = customerBasePath(pathname);
+  const { can } = useModulePermission();
+  const returnPath = can(MODULE.CUSTOMERS, "view")
+    ? customerBasePath(pathname)
+    : portalHomePath(pathname);
   const notify = useNotifier();
   const [form] = Form.useForm();
 
@@ -171,7 +175,7 @@ export default function CreateCustomer() {
         message: "Onboarding Successful",
         description: `${values.companyName} has been added to the system.`,
       });
-      navigate(base);
+      navigate(returnPath);
     } catch (err) {
       notify("error", {
         message: "Onboarding Failed",
@@ -185,7 +189,7 @@ export default function CreateCustomer() {
       <PageShell
         title="Onboard Customer"
         subtitle="Register a new organization and primary contact"
-        backPath={base}
+        backPath={returnPath}
       >
         <Form
           form={form}
@@ -518,7 +522,7 @@ export default function CreateCustomer() {
           <Flex justify="flex-end" gap="middle">
             <Button
               size="large"
-              onClick={() => navigate(base)}
+              onClick={() => navigate(returnPath)}
             >
               Cancel
             </Button>

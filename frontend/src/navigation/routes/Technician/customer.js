@@ -11,6 +11,7 @@ const technicianCustomerRoutes = [
     modulesAny: [
       { module: "CUSTOMERS", action: "view" },
       { module: "CUSTOMERS", action: "create" },
+      { module: "CUSTOMER_POS", action: "view" },
     ],
   },
   {
@@ -34,8 +35,10 @@ const technicianCustomerRoutes = [
     component: lazy(() => import("@views/SuperAdmin/Customers/CustomerDetails")),
     protected: true,
     role: Constants.Role.TECHNICIAN,
-    module: "CUSTOMERS",
-    moduleAction: "view",
+    modulesAny: [
+      { module: "CUSTOMERS", action: "view" },
+      { module: "CUSTOMER_POS", action: "view" },
+    ],
   },
 ];
 

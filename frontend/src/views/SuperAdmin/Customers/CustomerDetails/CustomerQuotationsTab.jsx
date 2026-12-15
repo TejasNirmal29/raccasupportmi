@@ -4,11 +4,16 @@ import { Table, Button, Empty, Spin } from "antd";
 import { useListQuotationsQuery } from "@redux/api/quotationApi";
 import { QuotationStatusBadge, formatInr } from "@views/SuperAdmin/Quotations/design";
 import { formatQuotationDate } from "@views/SuperAdmin/Quotations/quotationUtils";
+import useModulePermission, { MODULE } from "@hooks/useModulePermission";
+import useQuotationBasePath from "@hooks/useQuotationBasePath";
 
 const BRAND = "#701A40";
 
 export default function CustomerQuotationsTab({ customerId }) {
   const navigate = useNavigate();
+  const quotationBase = useQuotationBasePath();
+  const { can } = useModulePermission();
+  const canCreateQuotation = can(MODULE.QUOTATIONS, "create");
   const { data: response, isFetching } = useListQuotationsQuery({
     customerId,
     page: 1,
@@ -22,7 +27,7 @@ export default function CustomerQuotationsTab({ customerId }) {
       title: "Quote No",
       dataIndex: "quoteNo",
       render: (v, row) => (
-        <Button type="link" onClick={() => navigate(`/super-admin/quotations/${row.id}`)}>
+        <Button type="link" onClick={() => navigate(`${quotationBase}/${row.id}`)}>
           {v}
         </Button>
       ),
@@ -57,13 +62,15 @@ export default function CustomerQuotationsTab({ customerId }) {
   if (rows.length === 0) {
     return (
       <Empty description="No quotations for this customer">
-        <Button
-          type="primary"
-          style={{ background: BRAND }}
-          onClick={() => navigate("/super-admin/quotations/create")}
-        >
-          Create quotation
-        </Button>
+        {canCreateQuotation && (
+          <Button
+            type="primary"
+            style={{ background: BRAND }}
+            onClick={() => navigate(`${quotationBase}/create`)}
+          >
+            Create quotation
+          </Button>
+        )}
       </Empty>
     );
   }

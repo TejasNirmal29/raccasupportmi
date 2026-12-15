@@ -7,8 +7,10 @@ const superAdminCustomerRoutes = [
     component: lazy(() => import("@views/SuperAdmin/Customers")),
     protected: true,
     role: Constants.Role.SUPER_ADMIN,
-    module: "CUSTOMERS",
-    moduleAction: "view",
+    modulesAny: [
+      { module: "CUSTOMERS", action: "view" },
+      { module: "CUSTOMERS", action: "create" },
+    ],
   },
   {
     path: "/super-admin/customers/create",

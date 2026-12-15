@@ -38,16 +38,22 @@ router.get(
 
 router.use(authMiddleware);
 
+export const CUSTOMER_SEARCH_QUALIFYING_PERMISSIONS: Array<
+  [AppModule, "view" | "create" | "edit"]
+> = [
+  [AppModule.CUSTOMERS, "view"],
+  [AppModule.TICKETS, "create"],
+  [AppModule.QUOTATIONS, "create"],
+  [AppModule.WARRANTY, "create"],
+  [AppModule.INVENTORY, "edit"],
+  [AppModule.CUSTOMER_POS, "create"],
+  [AppModule.CUSTOMER_POS, "edit"],
+];
+
 router.get(
   "/search",
   requireRole("SUPER_ADMIN", "TECHNICIAN"),
-  requireAnyModulePermission([
-    [AppModule.CUSTOMERS, "view"],
-    [AppModule.TICKETS, "create"],
-    [AppModule.QUOTATIONS, "create"],
-    [AppModule.WARRANTY, "create"],
-    [AppModule.INVENTORY, "edit"],
-  ]),
+  requireAnyModulePermission(CUSTOMER_SEARCH_QUALIFYING_PERMISSIONS),
   validate(CustomerSearchQueryDto, "query"),
   asyncHandler(customerController.search),
 );
@@ -55,13 +61,7 @@ router.get(
 router.get(
   "/search-lite",
   requireRole("SUPER_ADMIN", "TECHNICIAN"),
-  requireAnyModulePermission([
-    [AppModule.CUSTOMERS, "view"],
-    [AppModule.TICKETS, "create"],
-    [AppModule.QUOTATIONS, "create"],
-    [AppModule.WARRANTY, "create"],
-    [AppModule.INVENTORY, "edit"],
-  ]),
+  requireAnyModulePermission(CUSTOMER_SEARCH_QUALIFYING_PERMISSIONS),
   validate(CustomerSearchQueryDto, "query"),
   asyncHandler(customerController.searchLite),
 );
@@ -97,18 +97,33 @@ router.get(
   asyncHandler(customerController.exportCustomersPdf),
 );
 
+export const CUSTOMER_DIRECTORY_READ_QUALIFYING_PERMISSIONS: Array<
+  [AppModule, "view" | "create" | "edit"]
+> = [
+  [AppModule.CUSTOMERS, "view"],
+  [AppModule.CUSTOMER_POS, "view"],
+];
+
 router.get(
   "/",
   requireRole("SUPER_ADMIN", "TECHNICIAN"),
-  requireModulePermission(AppModule.CUSTOMERS, "view"),
+  requireAnyModulePermission(CUSTOMER_DIRECTORY_READ_QUALIFYING_PERMISSIONS),
   validate(CustomerListQueryDto, "query"),
   asyncHandler(customerController.getAllCustomers),
 );
 
+export const CUSTOMER_DETAIL_READ_QUALIFYING_PERMISSIONS: Array<
+  [AppModule, "view" | "create" | "edit"]
+> = [
+  [AppModule.CUSTOMERS, "view"],
+  [AppModule.CUSTOMERS, "edit"],
+  [AppModule.CUSTOMER_POS, "view"],
+];
+
 router.get(
   "/:id",
   requireRole("SUPER_ADMIN", "TECHNICIAN"),
-  requireModulePermission(AppModule.CUSTOMERS, "view"),
+  requireAnyModulePermission(CUSTOMER_DETAIL_READ_QUALIFYING_PERMISSIONS),
   validate(IdParamDto, "params"),
   asyncHandler(customerController.getCustomerById),
 );
