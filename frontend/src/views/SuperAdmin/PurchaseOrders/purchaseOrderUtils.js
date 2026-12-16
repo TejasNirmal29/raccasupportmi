@@ -2,6 +2,10 @@
 import dayjs from "dayjs";
 import { storedUomOrNull, DEFAULT_UOM } from "@constants/uom";
 import { lineSkuHsnBlank } from "@views/SuperAdmin/Inventory/productUtils";
+import {
+  isFilledPoLineItem,
+  mapPoLineItemsPayload as mapPoLineItemsPayloadBase,
+} from "./purchaseOrderLineUtils";
 
 export const PO_STATUS_COLORS = {
   DRAFT: "default",
@@ -143,32 +147,11 @@ export function createEmptyPoLineItem(overrides = {}) {
   };
 }
 
-export function isFilledPoLineItem(item) {
-  return Boolean(
-    item?.description?.trim() &&
-      item.quantity != null &&
-      item.unitPrice != null &&
-      lineSkuHsnBlank(item),
-  );
-}
+export { isFilledPoLineItem };
 
 export function mapPoLineItemsPayload(lineItems) {
-  return (lineItems ?? [])
-    .filter(isFilledPoLineItem)
-    .map((item, index) => {
-      const code = lineSkuHsnBlank(item) || null;
-      return {
-        sortOrder: index,
-        lineType: "PRODUCT",
-        productId: item.productId || null,
-        description: item.description.trim(),
-        sku: code,
-        uom: storedUomOrNull(item.uom),
-        hsnSac: code,
-        quantity: Number(item.quantity),
-        unitPrice: Number(item.unitPrice),
-        discountPercent: Number(item.discountPercent) || 0,
-        gstRate: Number(item.gstRate) || 0,
-      };
-    });
+  return mapPoLineItemsPayloadBase(lineItems, {
+    getCode: lineSkuHsnBlank,
+    normalizeUom: storedUomOrNull,
+  });
 }
