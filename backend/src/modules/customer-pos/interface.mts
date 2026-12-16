@@ -2,6 +2,31 @@
 
 import type { CustomerPoStatus } from "@prisma/client.ts";
 
+export interface ICustomerPurchaseOrderLine {
+  id: string;
+  customerPoId: string;
+  sortOrder: number;
+  productId: string;
+  description: string;
+  sku: string | null;
+  uom: string | null;
+  hsnSac: string | null;
+  orderedQty: number;
+  dispatchedQty?: number;
+  draftReservedQty?: number;
+  remainingQty?: number;
+  product?: {
+    id: string;
+    name: string;
+    sku: string | null;
+    hsnSac: string | null;
+    unit: string | null;
+    requireSerialNumbers: boolean;
+    isActive: boolean;
+    deletedAt: Date | null;
+  };
+}
+
 export interface ICustomerPurchaseOrder {
   id: string;
   poNumber: string;
@@ -14,6 +39,7 @@ export interface ICustomerPurchaseOrder {
   fileName: string | null;
   notes: string | null;
   createdByUserId: string | null;
+  createdByTechId: string | null;
   isDeleted: boolean;
   deletedAt: Date | null;
   createdAt: Date;
@@ -21,6 +47,7 @@ export interface ICustomerPurchaseOrder {
   customer?: { id: string; companyName: string; pocName?: string | null };
   branch?: { id: string; name: string; code: string };
   quotation?: { id: string; quoteNo: string } | null;
+  lines?: ICustomerPurchaseOrderLine[];
 }
 
 export interface PaginationMeta {
@@ -42,4 +69,38 @@ export interface CustomerPoFilters {
   status?: CustomerPoStatus;
   customerId?: string;
   branchId?: string | { in: string[] };
+}
+
+export interface ICustomerPoDeliveryChallanPrefillLine {
+  customerPoLineId: string;
+  productId: string | null;
+  productName: string;
+  sku: string | null;
+  description: string;
+  hsnSac: string | null;
+  uom: string | null;
+  orderedQty: number;
+  dispatchedQty: number;
+  draftReservedQty: number;
+  remainingQty: number;
+  quantity: number;
+  requireSerialNumbers: boolean;
+}
+
+export interface ICustomerPoDeliveryChallanPrefill {
+  poId: string;
+  poNumber: string;
+  receivedDate: Date;
+  branchId: string;
+  customerId: string;
+  companyName: string;
+  address: string | null;
+  city: string | null;
+  pocName: string | null;
+  pocPhone: string | null;
+  gstNumber: string | null;
+  quotationId: string | null;
+  quoteNo: string | null;
+  hasLinkedProducts: boolean;
+  lines: ICustomerPoDeliveryChallanPrefillLine[];
 }

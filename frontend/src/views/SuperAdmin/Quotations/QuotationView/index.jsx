@@ -31,6 +31,7 @@ import Helpers from "@helpers/common";
 import useQuotationPermissions from "@hooks/useQuotationPermissions";
 import useQuotationBasePath from "@hooks/useQuotationBasePath";
 import {
+  customerPoBasePath,
   purchaseEnquiryBasePath,
   purchaseOrderBasePath,
 } from "@helpers/portalPaths";
@@ -91,6 +92,7 @@ export default function QuotationView() {
   const { pathname } = useLocation();
   const enquiryBase = purchaseEnquiryBasePath(pathname);
   const poBase = purchaseOrderBasePath(pathname);
+  const customerPoBase = customerPoBasePath(pathname);
   const userRole = useSelector((s) => s.auth?.user?.role);
   const isSuperAdmin = userRole === "SUPER_ADMIN";
 
@@ -150,6 +152,8 @@ export default function QuotationView() {
     isSuperAdmin &&
     can(MODULE.PURCHASE_ORDERS, "create") &&
     (quotation?.status === "SENT" || quotation?.status === "ACCEPTED");
+  const canCreateCustomerPo =
+    can(MODULE.CUSTOMER_POS, "create") && Boolean(quotation);
   const purchaseEnquiry = quotation?.purchaseEnquiry;
   const canManageEnquiry =
     isSuperAdmin && can(MODULE.PURCHASE_ENQUIRY, "view");
@@ -407,6 +411,29 @@ export default function QuotationView() {
                 onClick={openCreatePo}
               >
                 Create PO
+              </Button>
+            )}
+            {canCreateCustomerPo && (
+              <Button
+                icon={<ShoppingCartOutlined />}
+                onClick={() => {
+                  const params = new URLSearchParams();
+                  if (quotation?.id) params.set("quotationId", String(quotation.id));
+                  if (quotation?.customerId) {
+                    params.set("customerId", String(quotation.customerId));
+                  }
+                  if (quotation?.branchId) {
+                    params.set("branchId", String(quotation.branchId));
+                  }
+                  const query = params.toString();
+                  navigate(
+                    query
+                      ? `${customerPoBase}/new?${query}`
+                      : `${customerPoBase}/new`,
+                  );
+                }}
+              >
+                Create Customer PO
               </Button>
             )}
             {showEdit && (

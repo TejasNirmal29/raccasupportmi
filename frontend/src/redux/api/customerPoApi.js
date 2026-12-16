@@ -1,5 +1,24 @@
 import { baseApi } from "@redux/api/baseApi";
 
+function buildCustomerPoPayload(body) {
+  const hasFile = body?.file instanceof File || body?.file instanceof Blob;
+  if (!hasFile) return body;
+  const form = new FormData();
+  Object.entries(body).forEach(([key, value]) => {
+    if (key === "file" || value === undefined) return;
+    form.append(
+      key,
+      value === null
+        ? ""
+        : typeof value === "object"
+          ? JSON.stringify(value)
+          : String(value),
+    );
+  });
+  form.append("file", body.file);
+  return form;
+}
+
 export const customerPoApi = baseApi.injectEndpoints({
   overrideExisting: false,
   endpoints: (builder) => ({
@@ -22,6 +41,19 @@ export const customerPoApi = baseApi.injectEndpoints({
       providesTags: (result, error, id) => [{ type: "CustomerPos", id }],
     }),
 
+    getCustomerPoDeliveryChallanPrefill: builder.query({
+      query: (arg) => {
+        const id = typeof arg === "string" ? arg : arg?.id;
+        const excludeDcId =
+          typeof arg === "object" && arg !== null ? arg.excludeDcId : undefined;
+        return {
+          url: `/customer-pos/${id}/delivery-challan-prefill`,
+          method: "GET",
+          ...(excludeDcId ? { params: { excludeDcId } } : {}),
+        };
+      },
+    }),
+
     downloadCustomerPoFile: builder.query({
       query: (id) => ({
         url: `/customer-pos/${id}/file`,
@@ -31,19 +63,11 @@ export const customerPoApi = baseApi.injectEndpoints({
     }),
 
     createCustomerPo: builder.mutation({
-      query: (body) => {
-        const hasFile = body?.file instanceof File || body?.file instanceof Blob;
-        if (hasFile) {
-          const form = new FormData();
-          Object.entries(body).forEach(([key, value]) => {
-            if (key === "file" || value === undefined || value === null) return;
-            form.append(key, String(value));
-          });
-          form.append("file", body.file);
-          return { url: "/customer-pos", method: "POST", body: form };
-        }
-        return { url: "/customer-pos", method: "POST", body };
-      },
+      query: (body) => ({
+        url: "/customer-pos",
+        method: "POST",
+        body: buildCustomerPoPayload(body),
+      }),
       invalidatesTags: [{ type: "CustomerPos", id: "LIST" }],
     }),
 
@@ -51,7 +75,7 @@ export const customerPoApi = baseApi.injectEndpoints({
       query: ({ id, ...body }) => ({
         url: `/customer-pos/${id}`,
         method: "PATCH",
-        body,
+        body: buildCustomerPoPayload(body),
       }),
       invalidatesTags: (result, error, { id }) => [
         { type: "CustomerPos", id },
@@ -63,12 +87,23 @@ export const customerPoApi = baseApi.injectEndpoints({
       query: (id) => ({ url: `/customer-pos/${id}`, method: "DELETE" }),
       invalidatesTags: [{ type: "CustomerPos", id: "LIST" }],
     }),
+    getCatalogProducts: builder.query({
+      query: ({ q, limit = 50 } = {}) => ({
+        url: "/customer-pos/catalog-products",
+        params: {
+          q: String(q || "").trim(),
+          limit: Math.min(Number(limit) || 50, 50),
+        },
+      }),
+    }),
   }),
 });
 
 export const {
   useListCustomerPosQuery,
   useGetCustomerPoByIdQuery,
+  useGetCustomerPoDeliveryChallanPrefillQuery,
+  useGetCatalogProductsQuery,
   useLazyDownloadCustomerPoFileQuery,
   useCreateCustomerPoMutation,
   useUpdateCustomerPoMutation,

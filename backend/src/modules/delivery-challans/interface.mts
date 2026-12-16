@@ -22,8 +22,15 @@ export interface IDeliveryChallanLineItem {
   remark: DeliveryChallanRemark;
   remarkOther: string | null;
   productId: string | null;
+  customerPoLineId?: string | null;
   product: { id: string; name: string; sku: string | null } | null;
   serials: IDeliveryChallanLineSerial[];
+}
+
+export interface IDeliveryChallanPodDocument {
+  id: string;
+  name: string;
+  createdAt: Date;
 }
 
 export interface IDeliveryChallan {
@@ -33,6 +40,7 @@ export interface IDeliveryChallan {
   customerId: string;
   status: DeliveryChallanStatus;
   challanDate: Date;
+  customerPoId?: string | null;
   customerPoNumber: string | null;
   customerPoDate: Date | null;
   transportMode: string | null;
@@ -67,6 +75,7 @@ export interface IDeliveryChallan {
   podReceivedAt: Date | null;
   podFilePath: string | null;
   podFileName: string | null;
+  podDocuments?: IDeliveryChallanPodDocument[];
   createdAt: Date;
   updatedAt: Date;
   customer?: {

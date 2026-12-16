@@ -16,12 +16,17 @@ import {
   UpdateDeliveryChallanDto,
   UpdateDeliveryChallanSettingsDto,
   DispatchDeliveryChallanDto,
+  PodDocumentParamDto,
 } from "./dto.mts";
 import {
   settingsImageUploadMiddleware,
   signatoryUploadMiddleware,
 } from "./signatory-upload.mts";
-import { podUploadMiddleware } from "./pod-upload.mts";
+import {
+  deleteStoredPods,
+  podUploadMiddleware,
+  type PodUploadFile,
+} from "./pod-upload.mts";
 
 const router = Router();
 router.use(authMiddleware);
@@ -102,7 +107,15 @@ router.post(
   "/:id/dispatch",
   requireModulePermission(AppModule.DELIVERY_CHALLANS, "approve"),
   validate(IdParamDto, "params"),
+  podUploadMiddleware({ optional: true }),
   validate(DispatchDeliveryChallanDto),
+  (err: unknown, req: any, _res: any, next: any) => {
+    const podUploads = (req as { podUploads?: PodUploadFile[] }).podUploads ?? [];
+    if (podUploads.length > 0) {
+      void deleteStoredPods(podUploads.map((f) => f.path));
+    }
+    next(err);
+  },
   asyncHandler(controller.dispatch),
 );
 
@@ -119,6 +132,27 @@ router.get(
   requireModulePermission(AppModule.DELIVERY_CHALLANS, "view"),
   validate(IdParamDto, "params"),
   asyncHandler(controller.downloadPod),
+);
+
+router.get(
+  "/:id/pod-files/:docId",
+  requireModulePermission(AppModule.DELIVERY_CHALLANS, "view"),
+  validate(PodDocumentParamDto, "params"),
+  asyncHandler(controller.downloadPodDocument),
+);
+
+router.delete(
+  "/:id/pod-files/:docId",
+  requireModulePermission(AppModule.DELIVERY_CHALLANS, "edit"),
+  validate(PodDocumentParamDto, "params"),
+  asyncHandler(controller.removePodDocument),
+);
+
+router.delete(
+  "/:id/pod-file",
+  requireModulePermission(AppModule.DELIVERY_CHALLANS, "edit"),
+  validate(IdParamDto, "params"),
+  asyncHandler(controller.removeLegacyPodFile),
 );
 
 router.post(

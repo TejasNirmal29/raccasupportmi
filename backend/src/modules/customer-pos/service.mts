@@ -5,9 +5,10 @@ import path from "path";
 import mime from "mime-types";
 import {
   AppModule,
-  ActorType,
   AuditAction,
   CustomerPoStatus,
+  DeliveryChallanStatus,
+  QuotationLineType,
 } from "@prisma/client.ts";
 import { prisma } from "@/lib/prisma.mts";
 import {
@@ -16,7 +17,16 @@ import {
 } from "@/lib/module-permissions.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import { BASE_DIR } from "@/middlewares/upload.mts";
+import {
+  resolveConfinedCustomerPoFilePath,
+  safeUnlinkCustomerPoFile,
+} from "./upload.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
+import {
+  dualCreatorFields,
+  resolveActorType,
+} from "@/utils/actor-creator.mts";
+import { auditPerformerFields } from "@/utils/audit.service.mts";
 import {
   assertActorCanAccessCustomer,
   assertUserCanAccessBranch,
@@ -24,16 +34,22 @@ import {
   resolveCreateBranchId,
 } from "@/lib/branch-scope.mts";
 import AuditService from "@/utils/audit.service.mts";
+import inventoryService from "@modules/inventory/service.mts";
+import type { InventoryProductSearchQueryDtoType } from "@modules/inventory/dto.mts";
+import type { IProductSearchResult } from "@modules/inventory/interface.mts";
 import customerPoRepository, {
   customerPoInclude,
   mapCustomerPo,
 } from "./repository.mts";
 import type {
+  ICustomerPoDeliveryChallanPrefill,
+  ICustomerPoDeliveryChallanPrefillLine,
   ICustomerPurchaseOrder,
   PaginatedCustomerPos,
 } from "./interface.mts";
 import type {
   CreateCustomerPoDtoType,
+  CustomerPoLineInputType,
   CustomerPoListQueryDtoType,
   UpdateCustomerPoDtoType,
 } from "./dto.mts";
@@ -52,7 +68,394 @@ export function isQuotationLinkPermitted(
   return !requestedId || requestedId === existingId || canViewQuotations;
 }
 
+export interface QuotationLinkTarget {
+  id: string;
+  customerId: string;
+  branchId: string | null;
+  createdByTechId: string | null;
+}
+
+export function validateQuotationLinkAccess(
+  quotation: QuotationLinkTarget,
+  targetCustomerId: string,
+  actor: Pick<JWTPayload, "id" | "role">,
+  canAccessQuoteBranch: boolean,
+): void {
+  if (quotation.customerId !== targetCustomerId) {
+    throw new AppError(
+      "Selected quotation does not belong to the selected customer",
+      400,
+    );
+  }
+  if (!quotation.branchId) {
+    throw new AppError("Quotation has no branch assigned", 500);
+  }
+  if (!canAccessQuoteBranch) {
+    throw new AppError(
+      "You do not have access to the selected quotation's branch",
+      403,
+    );
+  }
+  if (
+    actor.role === "TECHNICIAN" &&
+    quotation.createdByTechId !== actor.id
+  ) {
+    throw new AppError(
+      "You do not have permission to link this quotation",
+      403,
+    );
+  }
+}
+
+export interface CustomerPoDcPrefillSource {
+  id: string;
+  poNumber: string;
+  receivedDate: Date;
+  branchId: string;
+  customerId: string;
+  quotationId: string | null;
+  customer: {
+    companyName: string;
+    address: string | null;
+    city: string | null;
+    pocName: string | null;
+    pocPhone: string | null;
+    gstNumber: string | null;
+  };
+  quotation: {
+    id: string;
+    quoteNo: string;
+    isDeleted: boolean;
+  } | null;
+  lines: Array<{
+    id: string;
+    productId: string;
+    description: string;
+    sku: string | null;
+    hsnSac: string | null;
+    uom: string | null;
+    orderedQty: unknown;
+    dispatchedQty?: number;
+    draftReservedQty?: number;
+    product: {
+      name: string;
+      sku: string | null;
+      requireSerialNumbers?: boolean;
+    } | null;
+  }>;
+}
+
+export function mapCustomerPoToDcPrefill(
+  row: CustomerPoDcPrefillSource,
+): ICustomerPoDeliveryChallanPrefill {
+  const activeQuotation =
+    row.quotation && !row.quotation.isDeleted ? row.quotation : null;
+
+  const lines: ICustomerPoDeliveryChallanPrefillLine[] = (row.lines ?? []).map(
+    (line) => {
+      const orderedQty = Number(line.orderedQty) || 0;
+      const dispatchedQty = Number(line.dispatchedQty) || 0;
+      const draftReservedQty = Number(line.draftReservedQty) || 0;
+      const remainingQty = Math.max(0, orderedQty - dispatchedQty - draftReservedQty);
+      return {
+        customerPoLineId: line.id,
+        productId: line.productId,
+        productName: line.product?.name ?? line.description,
+        sku: line.sku ?? line.product?.sku ?? null,
+        description: line.description,
+        hsnSac: line.hsnSac ?? null,
+        uom: line.uom ?? null,
+        orderedQty,
+        dispatchedQty,
+        draftReservedQty,
+        remainingQty,
+        quantity: remainingQty,
+        requireSerialNumbers: line.product?.requireSerialNumbers ?? true,
+      };
+    },
+  );
+
+  return {
+    poId: row.id,
+    poNumber: row.poNumber,
+    receivedDate: row.receivedDate,
+    branchId: row.branchId,
+    customerId: row.customerId,
+    companyName: row.customer.companyName,
+    address: row.customer.address ?? null,
+    city: row.customer.city ?? null,
+    pocName: row.customer.pocName ?? null,
+    pocPhone: row.customer.pocPhone ?? null,
+    gstNumber: row.customer.gstNumber ?? null,
+    quotationId: activeQuotation?.id ?? null,
+    quoteNo: activeQuotation?.quoteNo ?? null,
+    hasLinkedProducts: lines.length > 0,
+    lines,
+  };
+}
+
+export async function applyCustomerPoLineUpdatesInTx(
+  tx: {
+    $queryRaw: typeof prisma.$queryRaw;
+    deliveryChallanLineItem: {
+      groupBy: typeof prisma.deliveryChallanLineItem.groupBy;
+      findMany: typeof prisma.deliveryChallanLineItem.findMany;
+    };
+    customerPurchaseOrderLine: {
+      deleteMany: typeof prisma.customerPurchaseOrderLine.deleteMany;
+      update: typeof prisma.customerPurchaseOrderLine.update;
+      create: typeof prisma.customerPurchaseOrderLine.create;
+    };
+  },
+  customerPoId: string,
+  nextLinesToWrite: Array<{
+    sortOrder: number;
+    productId: string;
+    description: string;
+    sku: string | null;
+    uom: string | null;
+    hsnSac: string | null;
+    orderedQty: number;
+  }>,
+) {
+  const lockedExistingLines = await tx.$queryRaw<
+    Array<{
+      id: string;
+      productId: string;
+      description: string;
+      orderedQty: number;
+    }>
+  >`SELECT id, "productId", description, "orderedQty" FROM "customer_purchase_order_lines" WHERE "customerPoId" = ${customerPoId} FOR UPDATE`;
+
+  const lineIds = lockedExistingLines.map((l) => l.id);
+  const dispatchedMap = new Map<string, number>();
+  const draftMap = new Map<string, number>();
+  if (lineIds.length > 0) {
+    const [dispatchedGrouped, draftGrouped] = await Promise.all([
+      tx.deliveryChallanLineItem.groupBy({
+        by: ["customerPoLineId"],
+        where: {
+          customerPoLineId: { in: lineIds },
+          deliveryChallan: {
+            isDeleted: false,
+            status: DeliveryChallanStatus.DISPATCHED,
+            customerPoId,
+          },
+        },
+        _sum: { quantity: true },
+      }),
+      tx.deliveryChallanLineItem.groupBy({
+        by: ["customerPoLineId"],
+        where: {
+          customerPoLineId: { in: lineIds },
+          deliveryChallan: {
+            isDeleted: false,
+            status: DeliveryChallanStatus.DRAFT,
+            customerPoId,
+          },
+        },
+        _sum: { quantity: true },
+      }),
+    ]);
+    for (const row of dispatchedGrouped) {
+      if (row.customerPoLineId) {
+        dispatchedMap.set(row.customerPoLineId, Number(row._sum.quantity ?? 0));
+      }
+    }
+    for (const row of draftGrouped) {
+      if (row.customerPoLineId) {
+        draftMap.set(row.customerPoLineId, Number(row._sum.quantity ?? 0));
+      }
+    }
+  }
+
+  const incomingByProduct = new Map(
+    nextLinesToWrite.map((l) => [l.productId, l]),
+  );
+
+  for (const oldLine of lockedExistingLines) {
+    const shipped = dispatchedMap.get(oldLine.id) ?? 0;
+    const drafted = draftMap.get(oldLine.id) ?? 0;
+    const reserved = shipped + drafted;
+    if (reserved > 0) {
+      const matchingIncoming = incomingByProduct.get(oldLine.productId);
+      if (!matchingIncoming) {
+        throw new AppError(
+          `Cannot remove or change product "${oldLine.description}" because ${reserved} units are already reserved by Delivery Challans (dispatched: ${shipped}, draft: ${drafted})`,
+          400,
+        );
+      }
+      if (matchingIncoming.orderedQty < reserved) {
+        throw new AppError(
+          `Ordered quantity for "${oldLine.description}" cannot be less than already reserved Delivery Challan quantity (${reserved})`,
+          400,
+        );
+      }
+    }
+  }
+
+  const existingByProduct = new Map(
+    lockedExistingLines.map((l) => [l.productId, l]),
+  );
+  const incomingProductIds = new Set(
+    nextLinesToWrite.map((l) => l.productId),
+  );
+
+  const toDeleteIds = lockedExistingLines
+    .filter((l) => !incomingProductIds.has(l.productId))
+    .map((l) => l.id);
+
+  if (toDeleteIds.length > 0) {
+    const draftRefs = await tx.deliveryChallanLineItem.findMany({
+      where: {
+        customerPoLineId: { in: toDeleteIds },
+        deliveryChallan: {
+          isDeleted: false,
+          status: DeliveryChallanStatus.DRAFT,
+          customerPoId,
+        },
+      },
+      select: {
+        customerPoLineId: true,
+        deliveryChallan: { select: { dcNo: true } },
+      },
+    });
+    if (draftRefs.length > 0) {
+      const dcNumbers = [
+        ...new Set(draftRefs.map((r) => r.deliveryChallan.dcNo)),
+      ].join(", ");
+      const firstLine = lockedExistingLines.find(
+        (l) => l.id === draftRefs[0]?.customerPoLineId,
+      );
+      throw new AppError(
+        `Cannot remove "${firstLine?.description ?? "PO line"}" because it is referenced by draft Delivery Challan(s): ${dcNumbers}`,
+        400,
+      );
+    }
+
+    await tx.customerPurchaseOrderLine.deleteMany({
+      where: { id: { in: toDeleteIds } },
+    });
+  }
+
+  for (const line of nextLinesToWrite) {
+    const prev = existingByProduct.get(line.productId);
+    if (prev) {
+      await tx.customerPurchaseOrderLine.update({
+        where: { id: prev.id },
+        data: {
+          sortOrder: line.sortOrder,
+          description: line.description,
+          sku: line.sku,
+          uom: line.uom,
+          hsnSac: line.hsnSac,
+          orderedQty: line.orderedQty,
+        },
+      });
+    } else {
+      await tx.customerPurchaseOrderLine.create({
+        data: {
+          customerPoId,
+          ...line,
+        },
+      });
+    }
+  }
+}
+
+export async function lockCustomerPoHeaderInTx(
+  tx: { $queryRaw?: typeof prisma.$queryRaw },
+  customerPoId: string,
+): Promise<void> {
+  if (!tx.$queryRaw) return;
+  const rows = await tx.$queryRaw<
+    Array<{ id: string }>
+  >`SELECT id FROM "customer_purchase_orders" WHERE id = ${customerPoId} AND "isDeleted" = false FOR UPDATE`;
+  if (!Array.isArray(rows) || rows.length === 0) {
+    throw new AppError("Customer PO not found", 404);
+  }
+}
+
+export async function assertNoLinkedDeliveryChallansInTx(
+  tx: Pick<typeof prisma, "deliveryChallan">,
+  customerPoId: string,
+  actionMessage: string,
+): Promise<void> {
+  const linkedDc = await tx.deliveryChallan.findFirst({
+    where: { customerPoId, isDeleted: false },
+    select: { id: true, dcNo: true },
+  });
+  if (linkedDc) {
+    throw new AppError(
+      `${actionMessage} (referenced by Delivery Challan ${linkedDc.dcNo})`,
+      409,
+    );
+  }
+}
+
+export type CustomerPoCatalogProduct = Pick<
+  IProductSearchResult,
+  "id" | "name" | "sku" | "description" | "unit" | "hsnSac"
+>;
+
+export function toCustomerPoCatalogProduct(
+  product: IProductSearchResult,
+): CustomerPoCatalogProduct {
+  return {
+    id: product.id,
+    name: product.name,
+    sku: product.sku,
+    description: product.description,
+    unit: product.unit,
+    hsnSac: product.hsnSac,
+  };
+}
+
+export function isUniquePoNumberError(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const code = (err as { code?: unknown }).code;
+  if (code !== "P2002") return false;
+  const meta = (err as { meta?: { target?: unknown } }).meta;
+  const target = meta?.target;
+  if (Array.isArray(target)) {
+    return (
+      target.includes("poNumber") ||
+      target.includes("customer_purchase_orders_poNumber_active_key")
+    );
+  }
+  if (typeof target === "string") {
+    return (
+      target.includes("poNumber") ||
+      target.includes("customer_purchase_orders_poNumber_active_key")
+    );
+  }
+  return false;
+}
+
+async function assertPoNumberUnique(
+  poNumber: string,
+  excludeId?: string,
+): Promise<void> {
+  const existing = await prisma.customerPurchaseOrder.findFirst({
+    where: {
+      poNumber,
+      isDeleted: false,
+      ...(excludeId ? { id: { not: excludeId } } : {}),
+    },
+    select: { id: true },
+  });
+  if (existing) {
+    throw new AppError(`Customer PO number "${poNumber}" already exists`, 409);
+  }
+}
+
 class CustomerPoService {
+  async searchCatalogProducts(
+    query: InventoryProductSearchQueryDtoType,
+  ): Promise<CustomerPoCatalogProduct[]> {
+    const products = await inventoryService.searchProducts(query);
+    return products.map(toCustomerPoCatalogProduct);
+  }
   private async canViewQuotations(actor: JWTPayload) {
     const permissions = await loadPermissionsForActor(actor);
     return hasModulePermission(
@@ -91,7 +494,184 @@ class CustomerPoService {
   }
 
   async getById(id: string, actor: JWTPayload): Promise<ICustomerPurchaseOrder> {
-    return this.ensureExists(id, actor);
+    const row = await this.ensureExists(id, actor);
+    if (!row.lines || row.lines.length === 0) {
+      return row;
+    }
+    const lineIds = row.lines.map((l) => l.id);
+    const [dispatchedMap, draftReservedMap] = await Promise.all([
+      this.getDispatchedQtyByPoLineIds(id, lineIds),
+      this.getDraftReservedQtyByPoLineIds(id, lineIds),
+    ]);
+    return {
+      ...row,
+      lines: row.lines.map((l) => {
+        const dispatchedQty = dispatchedMap.get(l.id) ?? 0;
+        const draftReservedQty = draftReservedMap.get(l.id) ?? 0;
+        return {
+          ...l,
+          dispatchedQty,
+          draftReservedQty,
+          remainingQty: Math.max(
+            0,
+            l.orderedQty - dispatchedQty - draftReservedQty,
+          ),
+        };
+      }),
+    };
+  }
+
+  private async getDispatchedQtyByPoLineIds(
+    customerPoId: string,
+    lineIds: string[],
+    db: {
+      deliveryChallanLineItem: {
+        groupBy: typeof prisma.deliveryChallanLineItem.groupBy;
+      };
+    } = prisma,
+  ): Promise<Map<string, number>> {
+    const result = new Map<string, number>();
+    if (lineIds.length === 0) return result;
+
+    const grouped = await db.deliveryChallanLineItem.groupBy({
+      by: ["customerPoLineId"],
+      where: {
+        customerPoLineId: { in: lineIds },
+        deliveryChallan: {
+          isDeleted: false,
+          status: DeliveryChallanStatus.DISPATCHED,
+          customerPoId,
+        },
+      },
+      _sum: { quantity: true },
+    });
+
+    for (const row of grouped) {
+      if (row.customerPoLineId) {
+        result.set(row.customerPoLineId, Number(row._sum.quantity ?? 0));
+      }
+    }
+    return result;
+  }
+
+  private async resolveAndValidatePoLines(
+    linesInput: CustomerPoLineInputType[],
+  ) {
+    const seenProducts = new Set<string>();
+    for (const line of linesInput) {
+      if (seenProducts.has(line.productId)) {
+        throw new AppError(
+          "Duplicate product is not allowed within the same Customer PO",
+          400,
+        );
+      }
+      seenProducts.add(line.productId);
+    }
+
+    if (linesInput.length === 0) return [];
+
+    const productIds = Array.from(seenProducts);
+    const products = await prisma.product.findMany({
+      where: {
+        id: { in: productIds },
+        isActive: true,
+        deletedAt: null,
+      },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        sku: true,
+        unit: true,
+        hsnSac: true,
+      },
+    });
+    const productMap = new Map(products.map((p) => [p.id, p]));
+
+    for (const line of linesInput) {
+      if (!productMap.has(line.productId)) {
+        throw new AppError(
+          "One or more selected products are inactive or not found in catalog",
+          400,
+        );
+      }
+    }
+
+    return linesInput.map((line, index) => {
+      const p = productMap.get(line.productId)!;
+      return {
+        sortOrder: index,
+        productId: line.productId,
+        description: line.description ?? p.description ?? p.name,
+        sku: line.sku !== undefined ? line.sku : (p.sku ?? null),
+        uom: line.uom !== undefined ? line.uom : (p.unit ?? null),
+        hsnSac: line.hsnSac !== undefined ? line.hsnSac : (p.hsnSac ?? null),
+        orderedQty: line.orderedQty,
+      };
+    });
+  }
+
+  private async seedLinesFromQuotation(quotationId: string) {
+    const quoteLines = await prisma.quotationLineItem.findMany({
+      where: {
+        quotationId,
+        lineType: QuotationLineType.PRODUCT,
+        productId: { not: null },
+        product: { isActive: true, deletedAt: null },
+      },
+      orderBy: { sortOrder: "asc" },
+      select: {
+        productId: true,
+        description: true,
+        sku: true,
+        uom: true,
+        hsnSac: true,
+        quantity: true,
+        product: {
+          select: {
+            name: true,
+            sku: true,
+            unit: true,
+            hsnSac: true,
+          },
+        },
+      },
+    });
+
+    const byProduct = new Map<
+      string,
+      {
+        sortOrder: number;
+        productId: string;
+        description: string;
+        sku: string | null;
+        uom: string | null;
+        hsnSac: string | null;
+        orderedQty: number;
+      }
+    >();
+
+    for (const qLine of quoteLines) {
+      if (!qLine.productId) continue;
+      const qty = Number(qLine.quantity) || 0;
+      if (qty <= 0) continue;
+      const existing = byProduct.get(qLine.productId);
+      if (existing) {
+        existing.orderedQty += qty;
+      } else {
+        byProduct.set(qLine.productId, {
+          sortOrder: byProduct.size,
+          productId: qLine.productId,
+          description: qLine.description || qLine.product?.name || "Product",
+          sku: qLine.sku ?? qLine.product?.sku ?? null,
+          uom: qLine.uom ?? qLine.product?.unit ?? null,
+          hsnSac: qLine.hsnSac ?? qLine.product?.hsnSac ?? null,
+          orderedQty: qty,
+        });
+      }
+    }
+
+    return Array.from(byProduct.values());
   }
 
   async getFile(
@@ -103,17 +683,7 @@ class CustomerPoService {
       throw new AppError("No file attached to this customer PO", 404);
     }
 
-    const relative = row.filePath.replace(/\\/g, "/").replace(/^\/+/, "");
-    const absolutePath = path.resolve(BASE_DIR, relative);
-    if (
-      !absolutePath.startsWith(BASE_DIR + path.sep) &&
-      absolutePath !== BASE_DIR
-    ) {
-      throw new AppError("Invalid file path", 400);
-    }
-    if (!fs.existsSync(absolutePath) || !fs.statSync(absolutePath).isFile()) {
-      throw new AppError("Attached file not found on disk", 404);
-    }
+    const absolutePath = resolveConfinedCustomerPoFilePath(row.filePath);
 
     const downloadName =
       row.fileName?.trim() || path.basename(absolutePath) || "customer-po";
@@ -127,8 +697,11 @@ class CustomerPoService {
   async create(
     dto: CreateCustomerPoDtoType,
     actor: JWTPayload,
+    uploadedFile?: { filePath: string; fileName: string },
   ): Promise<ICustomerPurchaseOrder> {
-    const branchId = await resolveCreateBranchId(actor, dto.branchId);
+    let committed = false;
+    try {
+      const branchId = await resolveCreateBranchId(actor, dto.branchId);
 
     await assertActorCanAccessCustomer(actor, dto.customerId);
 
@@ -147,52 +720,95 @@ class CustomerPoService {
     }
 
     if (dto.quotationId) {
-      const quotation = await prisma.quotation.findFirst({
-        where: { id: dto.quotationId, isDeleted: false },
-        select: { id: true },
-      });
-      if (!quotation) throw new AppError("Quotation not found", 404);
+      await this.assertQuotationLinkValid(dto.quotationId, dto.customerId, actor);
     }
 
-    const row = await prisma.customerPurchaseOrder.create({
-      data: {
-        poNumber: dto.poNumber,
-        customerId: dto.customerId,
-        branchId,
-        quotationId: dto.quotationId ?? null,
-        receivedDate: dto.receivedDate,
-        status: dto.quotationId
-          ? CustomerPoStatus.LINKED
-          : CustomerPoStatus.RECEIVED,
-        filePath: dto.filePath ?? null,
-        fileName: dto.fileName ?? null,
-        notes: dto.notes ?? null,
-        createdByUserId: actor.id,
-      },
-      include: customerPoInclude,
-    });
+    const resolvedLines =
+      dto.lines && dto.lines.length > 0
+        ? await this.resolveAndValidatePoLines(dto.lines)
+        : dto.quotationId
+          ? await this.seedLinesFromQuotation(dto.quotationId)
+          : [];
 
+    await assertPoNumberUnique(dto.poNumber);
+
+    let row;
+    try {
+      row = await prisma.customerPurchaseOrder.create({
+        data: {
+          poNumber: dto.poNumber,
+          customerId: dto.customerId,
+          branchId,
+          quotationId: dto.quotationId ?? null,
+          receivedDate: dto.receivedDate,
+          status: dto.quotationId
+            ? CustomerPoStatus.LINKED
+            : CustomerPoStatus.RECEIVED,
+          filePath: uploadedFile?.filePath ?? null,
+          fileName: uploadedFile?.fileName ?? null,
+          notes: dto.notes ?? null,
+          ...dualCreatorFields(actor),
+          ...(resolvedLines.length > 0 && {
+            lines: {
+              create: resolvedLines,
+            },
+          }),
+        },
+        include: customerPoInclude,
+      });
+    } catch (err) {
+      if (isUniquePoNumberError(err)) {
+        throw new AppError(
+          `Customer PO number "${dto.poNumber}" already exists`,
+          409,
+        );
+      }
+      throw err;
+    }
+    committed = true;
+
+    const actorType = resolveActorType(actor);
     void AuditService.log({
       action: AuditAction.CUSTOMER_PO_CREATED,
       entityType: "CustomerPurchaseOrder",
       entityId: row.id,
       actorName: actor.name,
-      actorType: ActorType.USER,
-      performedByUserId: actor.id,
+      actorType,
+      ...auditPerformerFields(actor, actorType),
       detail: { poNumber: row.poNumber, branchId },
     }).catch((err) =>
       console.error("[audit] CUSTOMER_PO_CREATED failed:", err),
     );
 
     return mapCustomerPo(row);
+    } catch (err) {
+      if (!committed && uploadedFile?.filePath) {
+        safeUnlinkCustomerPoFile(uploadedFile.filePath);
+      }
+      throw err;
+    }
   }
 
   async update(
     id: string,
     dto: UpdateCustomerPoDtoType,
     actor: JWTPayload,
+    uploadedFile?: { filePath: string; fileName: string },
   ): Promise<ICustomerPurchaseOrder> {
-    const existing = await this.ensureExists(id, actor);
+    if (uploadedFile && dto.removeFile === true) {
+      safeUnlinkCustomerPoFile(uploadedFile.filePath);
+      throw new AppError(
+        "Cannot upload a new file and remove the existing file at the same time",
+        400,
+      );
+    }
+    if (!uploadedFile && Object.keys(dto).length === 0) {
+      throw new AppError("At least one field must be provided", 400);
+    }
+
+    let committed = false;
+    try {
+      const existing = await this.ensureExists(id, actor);
 
     if (dto.branchId) {
       await assertUserCanAccessBranch(actor, dto.branchId);
@@ -217,16 +833,31 @@ class CustomerPoService {
       );
     }
 
-    if (dto.quotationId) {
+    const nextCustomerId = dto.customerId ?? existing.customerId;
+    const customerChanged = nextCustomerId !== existing.customerId;
+    const nextQuotationId =
+      dto.quotationId !== undefined
+        ? dto.quotationId
+        : customerChanged
+          ? null
+          : existing.quotationId;
+    const quotationChanged = nextQuotationId !== existing.quotationId;
+
+    if (nextQuotationId && quotationChanged) {
+      await this.assertQuotationLinkValid(nextQuotationId, nextCustomerId, actor);
+    } else if (nextQuotationId && customerChanged) {
       const quotation = await prisma.quotation.findFirst({
-        where: { id: dto.quotationId, isDeleted: false },
-        select: { id: true },
+        where: { id: nextQuotationId, isDeleted: false },
+        select: { id: true, customerId: true },
       });
       if (!quotation) throw new AppError("Quotation not found", 404);
+      if (quotation.customerId !== nextCustomerId) {
+        throw new AppError(
+          "Selected quotation does not belong to this customer",
+          400,
+        );
+      }
     }
-
-    const nextQuotationId =
-      dto.quotationId !== undefined ? dto.quotationId : existing.quotationId;
 
     let nextStatus =
       dto.status ??
@@ -241,35 +872,133 @@ class CustomerPoService {
       nextStatus = CustomerPoStatus.RECEIVED;
     }
 
-    const row = await prisma.customerPurchaseOrder.update({
-      where: { id },
-      data: {
-        ...(dto.poNumber !== undefined && { poNumber: dto.poNumber }),
-        ...(dto.customerId && { customerId: dto.customerId }),
-        ...(dto.branchId && { branchId: dto.branchId }),
-        ...(dto.quotationId !== undefined && { quotationId: dto.quotationId }),
-        ...(dto.receivedDate && { receivedDate: dto.receivedDate }),
-        status: nextStatus,
-        ...(dto.filePath !== undefined && { filePath: dto.filePath }),
-        ...(dto.fileName !== undefined && { fileName: dto.fileName }),
-        ...(dto.notes !== undefined && { notes: dto.notes }),
-      },
-      include: customerPoInclude,
-    });
+    const existingLines = existing.lines ?? [];
+    let nextLinesToWrite:
+      | Array<{
+          sortOrder: number;
+          productId: string;
+          description: string;
+          sku: string | null;
+          uom: string | null;
+          hsnSac: string | null;
+          orderedQty: number;
+        }>
+      | undefined;
 
+    if (dto.lines !== undefined) {
+      nextLinesToWrite = await this.resolveAndValidatePoLines(dto.lines);
+    } else if (
+      quotationChanged &&
+      nextQuotationId &&
+      existingLines.length === 0
+    ) {
+      nextLinesToWrite = await this.seedLinesFromQuotation(nextQuotationId);
+    }
+
+    if (dto.poNumber !== undefined) {
+      await assertPoNumberUnique(dto.poNumber, id);
+    }
+
+    const identityChanged =
+      Boolean(dto.customerId && dto.customerId !== existing.customerId) ||
+      Boolean(dto.branchId && dto.branchId !== existing.branchId);
+
+    const { row, previousFilePath } = await (async () => {
+      try {
+        return await prisma.$transaction(async (tx) => {
+      await lockCustomerPoHeaderInTx(tx, id);
+      const lockedHeader = await tx.customerPurchaseOrder.findUnique({
+        where: { id },
+        select: { filePath: true },
+      });
+      if (identityChanged) {
+        await assertNoLinkedDeliveryChallansInTx(
+          tx,
+          id,
+          "Cannot change customer or branch on a Customer PO that is linked to a Delivery Challan",
+        );
+      }
+
+      if (nextLinesToWrite !== undefined) {
+        await applyCustomerPoLineUpdatesInTx(tx, id, nextLinesToWrite);
+      }
+
+      const updated = await tx.customerPurchaseOrder.update({
+        where: { id },
+        data: {
+          ...(dto.poNumber !== undefined && { poNumber: dto.poNumber }),
+          ...(dto.customerId && { customerId: dto.customerId }),
+          ...(dto.branchId && { branchId: dto.branchId }),
+          ...(quotationChanged && { quotationId: nextQuotationId }),
+          ...(dto.receivedDate && { receivedDate: dto.receivedDate }),
+          status: nextStatus,
+          ...(uploadedFile
+            ? {
+                filePath: uploadedFile.filePath,
+                fileName: uploadedFile.fileName,
+              }
+            : dto.removeFile
+              ? { filePath: null, fileName: null }
+              : {}),
+          ...(dto.notes !== undefined && { notes: dto.notes }),
+        },
+        include: customerPoInclude,
+      });
+
+      return { row: updated, previousFilePath: lockedHeader?.filePath ?? null };
+        });
+      } catch (err) {
+        if (dto.poNumber !== undefined && isUniquePoNumberError(err)) {
+          throw new AppError(
+            `Customer PO number "${dto.poNumber}" already exists`,
+            409,
+          );
+        }
+        throw err;
+      }
+    })();
+    committed = true;
+
+    if (
+      (uploadedFile || dto.removeFile) &&
+      previousFilePath &&
+      previousFilePath !== row.filePath
+    ) {
+      safeUnlinkCustomerPoFile(previousFilePath);
+    }
+
+    const attachmentAction = uploadedFile
+      ? previousFilePath
+        ? "REPLACED"
+        : "UPLOADED"
+      : dto.removeFile && previousFilePath
+        ? "REMOVED"
+        : undefined;
+
+    const actorType = resolveActorType(actor);
     void AuditService.log({
       action: AuditAction.CUSTOMER_PO_UPDATED,
       entityType: "CustomerPurchaseOrder",
       entityId: id,
       actorName: actor.name,
-      actorType: ActorType.USER,
-      performedByUserId: actor.id,
-      detail: { changes: Object.keys(dto), poNumber: existing.poNumber },
+      actorType,
+      ...auditPerformerFields(actor, actorType),
+      detail: {
+        changes: Object.keys(dto),
+        poNumber: existing.poNumber,
+        ...(attachmentAction ? { attachmentAction } : {}),
+      },
     }).catch((err) =>
       console.error("[audit] CUSTOMER_PO_UPDATED failed:", err),
     );
 
     return mapCustomerPo(row);
+    } catch (err) {
+      if (!committed && uploadedFile?.filePath) {
+        safeUnlinkCustomerPoFile(uploadedFile.filePath);
+      }
+      throw err;
+    }
   }
 
   async softDelete(
@@ -278,24 +1007,191 @@ class CustomerPoService {
   ): Promise<ICustomerPurchaseOrder> {
     const existing = await this.ensureExists(id, actor);
 
-    await prisma.customerPurchaseOrder.update({
-      where: { id },
-      data: { isDeleted: true, deletedAt: new Date() },
+    await prisma.$transaction(async (tx) => {
+      await lockCustomerPoHeaderInTx(tx, id);
+      await assertNoLinkedDeliveryChallansInTx(
+        tx,
+        id,
+        "Cannot delete a Customer PO that is linked to a Delivery Challan",
+      );
+      await tx.customerPurchaseOrder.update({
+        where: { id },
+        data: { isDeleted: true, deletedAt: new Date() },
+      });
     });
 
+    const actorType = resolveActorType(actor);
     void AuditService.log({
       action: AuditAction.CUSTOMER_PO_DELETED,
       entityType: "CustomerPurchaseOrder",
       entityId: id,
       actorName: actor.name,
-      actorType: ActorType.USER,
-      performedByUserId: actor.id,
+      actorType,
+      ...auditPerformerFields(actor, actorType),
       detail: { poNumber: existing.poNumber },
     }).catch((err) =>
       console.error("[audit] CUSTOMER_PO_DELETED failed:", err),
     );
 
     return existing;
+  }
+
+  private async assertQuotationLinkValid(
+    quotationId: string,
+    targetCustomerId: string,
+    actor: JWTPayload,
+  ): Promise<void> {
+    const quotation = await prisma.quotation.findFirst({
+      where: { id: quotationId, isDeleted: false },
+      select: {
+        id: true,
+        customerId: true,
+        branchId: true,
+        createdByTechId: true,
+      },
+    });
+    if (!quotation) throw new AppError("Quotation not found", 404);
+
+    let canAccessBranch = false;
+    if (quotation.branchId) {
+      try {
+        await assertUserCanAccessBranch(actor, quotation.branchId);
+        canAccessBranch = true;
+      } catch (err) {
+        if (!(err instanceof AppError) || err.statusCode !== 403) {
+          throw err;
+        }
+      }
+    }
+
+    validateQuotationLinkAccess(
+      quotation,
+      targetCustomerId,
+      actor,
+      canAccessBranch,
+    );
+  }
+
+  async getDeliveryChallanPrefill(
+    id: string,
+    actor: JWTPayload,
+    excludeDcId?: string,
+  ): Promise<ICustomerPoDeliveryChallanPrefill> {
+    const row = await prisma.customerPurchaseOrder.findFirst({
+      where: { id, isDeleted: false },
+      select: {
+        id: true,
+        poNumber: true,
+        receivedDate: true,
+        branchId: true,
+        customerId: true,
+        quotationId: true,
+        customer: {
+          select: {
+            companyName: true,
+            address: true,
+            city: true,
+            pocName: true,
+            pocPhone: true,
+            gstNumber: true,
+          },
+        },
+        quotation: {
+          select: {
+            id: true,
+            quoteNo: true,
+            isDeleted: true,
+          },
+        },
+        lines: {
+          orderBy: { sortOrder: "asc" },
+          select: {
+            id: true,
+            productId: true,
+            description: true,
+            sku: true,
+            hsnSac: true,
+            uom: true,
+            orderedQty: true,
+            product: {
+              select: {
+                name: true,
+                sku: true,
+                requireSerialNumbers: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!row) throw new AppError("Customer PO not found", 404);
+    await assertUserCanAccessBranch(actor, row.branchId);
+
+    if (excludeDcId) {
+      const excludedDc = await prisma.deliveryChallan.findFirst({
+        where: {
+          id: excludeDcId,
+          customerPoId: row.id,
+          isDeleted: false,
+          status: DeliveryChallanStatus.DRAFT,
+        },
+        select: { id: true, customerId: true, branchId: true },
+      });
+      if (
+        !excludedDc ||
+        excludedDc.customerId !== row.customerId ||
+        excludedDc.branchId !== row.branchId
+      ) {
+        throw new AppError(
+          "Invalid excludeDcId: must reference a non-deleted draft Delivery Challan matching this Customer PO",
+          400,
+        );
+      }
+      await assertUserCanAccessBranch(actor, excludedDc.branchId);
+    }
+
+    const lineIds = row.lines.map((l) => l.id);
+    const [dispatchedMap, draftReservedMap] = await Promise.all([
+      this.getDispatchedQtyByPoLineIds(row.id, lineIds),
+      this.getDraftReservedQtyByPoLineIds(row.id, lineIds, excludeDcId),
+    ]);
+    return mapCustomerPoToDcPrefill({
+      ...row,
+      lines: row.lines.map((l) => ({
+        ...l,
+        dispatchedQty: dispatchedMap.get(l.id) ?? 0,
+        draftReservedQty: draftReservedMap.get(l.id) ?? 0,
+      })),
+    });
+  }
+
+  private async getDraftReservedQtyByPoLineIds(
+    customerPoId: string,
+    lineIds: string[],
+    excludeDcId?: string,
+  ): Promise<Map<string, number>> {
+    const result = new Map<string, number>();
+    if (lineIds.length === 0) return result;
+    const grouped = await prisma.deliveryChallanLineItem.groupBy({
+      by: ["customerPoLineId"],
+      where: {
+        customerPoLineId: { in: lineIds },
+        deliveryChallan: {
+          isDeleted: false,
+          status: DeliveryChallanStatus.DRAFT,
+          customerPoId,
+          ...(excludeDcId ? { id: { not: excludeDcId } } : {}),
+        },
+      },
+      _sum: { quantity: true },
+    });
+    for (const row of grouped) {
+      if (row.customerPoLineId) {
+        result.set(row.customerPoLineId, Number(row._sum.quantity ?? 0));
+      }
+    }
+    return result;
   }
 }
 

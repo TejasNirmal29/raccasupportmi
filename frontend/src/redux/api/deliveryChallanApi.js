@@ -91,26 +91,74 @@ export const deliveryChallanApi = baseApi.injectEndpoints({
     }),
 
     dispatchDeliveryChallan: builder.mutation({
-      query: ({ id, ...body }) => ({
-        url: `/delivery-challans/${id}/dispatch`,
-        method: "POST",
-        body,
-      }),
+      query: ({ id, podFiles = [], ...body }) => {
+        if (Array.isArray(podFiles) && podFiles.length > 0) {
+          const formData = new FormData();
+          for (const [key, value] of Object.entries(body)) {
+            if (value !== undefined && value !== null) {
+              formData.append(key, String(value));
+            }
+          }
+          for (const file of podFiles) {
+            formData.append("files", file);
+          }
+          return {
+            url: `/delivery-challans/${id}/dispatch`,
+            method: "POST",
+            body: formData,
+          };
+        }
+        return {
+          url: `/delivery-challans/${id}/dispatch`,
+          method: "POST",
+          body,
+        };
+      },
       invalidatesTags: (result, error, { id }) => [
         { type: "DeliveryChallans", id },
         { type: "DeliveryChallans", id: "LIST" },
       ],
     }),
     uploadDeliveryChallanPod: builder.mutation({
-      query: ({ id, file }) => {
+      query: ({ id, file, files }) => {
         const formData = new FormData();
-        formData.append("file", file);
+        const uploadList = Array.isArray(files) && files.length > 0 ? files : file ? [file] : [];
+        for (const item of uploadList) {
+          formData.append("files", item);
+        }
         return { url: `/delivery-challans/${id}/pod`, method: "POST", body: formData };
       },
       invalidatesTags: (result, error, { id }) => [{ type: "DeliveryChallans", id }, { type: "DeliveryChallans", id: "LIST" }],
     }),
     downloadDeliveryChallanPod: builder.query({
       query: (id) => ({ url: `/delivery-challans/${id}/pod-file`, method: "GET", responseType: "blob" }),
+    }),
+    downloadDeliveryChallanPodDocument: builder.query({
+      query: ({ id, docId }) => ({
+        url: `/delivery-challans/${id}/pod-files/${docId}`,
+        method: "GET",
+        responseType: "blob",
+      }),
+    }),
+    removeDeliveryChallanPodDocument: builder.mutation({
+      query: ({ id, docId }) => ({
+        url: `/delivery-challans/${id}/pod-files/${docId}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: (result, error, { id }) => [
+        { type: "DeliveryChallans", id },
+        { type: "DeliveryChallans", id: "LIST" },
+      ],
+    }),
+    removeLegacyDeliveryChallanPod: builder.mutation({
+      query: (id) => ({
+        url: `/delivery-challans/${id}/pod-file`,
+        method: "DELETE",
+      }),
+      invalidatesTags: (result, error, id) => [
+        { type: "DeliveryChallans", id },
+        { type: "DeliveryChallans", id: "LIST" },
+      ],
     }),
 
     cancelDeliveryChallan: builder.mutation({
@@ -173,6 +221,9 @@ export const {
   useDispatchDeliveryChallanMutation,
   useUploadDeliveryChallanPodMutation,
   useLazyDownloadDeliveryChallanPodQuery,
+  useLazyDownloadDeliveryChallanPodDocumentQuery,
+  useRemoveDeliveryChallanPodDocumentMutation,
+  useRemoveLegacyDeliveryChallanPodMutation,
   useCancelDeliveryChallanMutation,
   useUploadDeliveryChallanSignatoryMutation,
   useRemoveDeliveryChallanSignatoryMutation,

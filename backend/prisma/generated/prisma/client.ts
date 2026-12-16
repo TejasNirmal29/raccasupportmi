@@ -293,10 +293,20 @@ export type PurchaseEnquiryLineItem = Prisma.PurchaseEnquiryLineItemModel
  */
 export type CustomerPurchaseOrder = Prisma.CustomerPurchaseOrderModel
 /**
+ * Model CustomerPurchaseOrderLine
+ * 
+ */
+export type CustomerPurchaseOrderLine = Prisma.CustomerPurchaseOrderLineModel
+/**
  * Model DeliveryChallan
  * 
  */
 export type DeliveryChallan = Prisma.DeliveryChallanModel
+/**
+ * Model DeliveryChallanPodDocument
+ * 
+ */
+export type DeliveryChallanPodDocument = Prisma.DeliveryChallanPodDocumentModel
 /**
  * Model DeliveryChallanLineItem
  * 

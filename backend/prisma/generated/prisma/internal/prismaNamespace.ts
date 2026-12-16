@@ -434,7 +434,9 @@ export const ModelName = {
   PurchaseEnquiry: 'PurchaseEnquiry',
   PurchaseEnquiryLineItem: 'PurchaseEnquiryLineItem',
   CustomerPurchaseOrder: 'CustomerPurchaseOrder',
+  CustomerPurchaseOrderLine: 'CustomerPurchaseOrderLine',
   DeliveryChallan: 'DeliveryChallan',
+  DeliveryChallanPodDocument: 'DeliveryChallanPodDocument',
   DeliveryChallanLineItem: 'DeliveryChallanLineItem',
   DeliveryChallanLineSerial: 'DeliveryChallanLineSerial',
   DeliveryChallanSettings: 'DeliveryChallanSettings',
@@ -456,7 +458,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "idCounter" | "user" | "technician" | "hrFormLink" | "hrFormSubmission" | "hrFormAttachment" | "branch" | "userBranch" | "technicianBranch" | "clockLog" | "attendanceSettings" | "customerType" | "customerCategory" | "authSession" | "customer" | "productCategory" | "warranty" | "ticket" | "ticketAssignment" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification" | "techNotification" | "expenseReport" | "expenseAssignmentEvent" | "expenseStatusHistory" | "expenseComment" | "expenseAttachment" | "quotation" | "quotationLineItem" | "quotationSettings" | "quotationStatusHistory" | "quotationComment" | "quotationAttachment" | "quotationApproval" | "product" | "inventoryBranchStock" | "inventoryMovement" | "inventoryItemSerial" | "vendor" | "purchaseOrder" | "purchaseOrderLineItem" | "department" | "orgRole" | "orgRolePermission" | "actorPermissionOverride" | "purchaseEnquiry" | "purchaseEnquiryLineItem" | "customerPurchaseOrder" | "deliveryChallan" | "deliveryChallanLineItem" | "deliveryChallanLineSerial" | "deliveryChallanSettings" | "leaveRequest" | "leadCampaign" | "lead"
+    modelProps: "idCounter" | "user" | "technician" | "hrFormLink" | "hrFormSubmission" | "hrFormAttachment" | "branch" | "userBranch" | "technicianBranch" | "clockLog" | "attendanceSettings" | "customerType" | "customerCategory" | "authSession" | "customer" | "productCategory" | "warranty" | "ticket" | "ticketAssignment" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification" | "techNotification" | "expenseReport" | "expenseAssignmentEvent" | "expenseStatusHistory" | "expenseComment" | "expenseAttachment" | "quotation" | "quotationLineItem" | "quotationSettings" | "quotationStatusHistory" | "quotationComment" | "quotationAttachment" | "quotationApproval" | "product" | "inventoryBranchStock" | "inventoryMovement" | "inventoryItemSerial" | "vendor" | "purchaseOrder" | "purchaseOrderLineItem" | "department" | "orgRole" | "orgRolePermission" | "actorPermissionOverride" | "purchaseEnquiry" | "purchaseEnquiryLineItem" | "customerPurchaseOrder" | "customerPurchaseOrderLine" | "deliveryChallan" | "deliveryChallanPodDocument" | "deliveryChallanLineItem" | "deliveryChallanLineSerial" | "deliveryChallanSettings" | "leaveRequest" | "leadCampaign" | "lead"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4160,6 +4162,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    CustomerPurchaseOrderLine: {
+      payload: Prisma.$CustomerPurchaseOrderLinePayload<ExtArgs>
+      fields: Prisma.CustomerPurchaseOrderLineFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CustomerPurchaseOrderLineFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerPurchaseOrderLinePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CustomerPurchaseOrderLineFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerPurchaseOrderLinePayload>
+        }
+        findFirst: {
+          args: Prisma.CustomerPurchaseOrderLineFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerPurchaseOrderLinePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CustomerPurchaseOrderLineFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerPurchaseOrderLinePayload>
+        }
+        findMany: {
+          args: Prisma.CustomerPurchaseOrderLineFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerPurchaseOrderLinePayload>[]
+        }
+        create: {
+          args: Prisma.CustomerPurchaseOrderLineCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerPurchaseOrderLinePayload>
+        }
+        createMany: {
+          args: Prisma.CustomerPurchaseOrderLineCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CustomerPurchaseOrderLineCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerPurchaseOrderLinePayload>[]
+        }
+        delete: {
+          args: Prisma.CustomerPurchaseOrderLineDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerPurchaseOrderLinePayload>
+        }
+        update: {
+          args: Prisma.CustomerPurchaseOrderLineUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerPurchaseOrderLinePayload>
+        }
+        deleteMany: {
+          args: Prisma.CustomerPurchaseOrderLineDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CustomerPurchaseOrderLineUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CustomerPurchaseOrderLineUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerPurchaseOrderLinePayload>[]
+        }
+        upsert: {
+          args: Prisma.CustomerPurchaseOrderLineUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerPurchaseOrderLinePayload>
+        }
+        aggregate: {
+          args: Prisma.CustomerPurchaseOrderLineAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCustomerPurchaseOrderLine>
+        }
+        groupBy: {
+          args: Prisma.CustomerPurchaseOrderLineGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CustomerPurchaseOrderLineGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CustomerPurchaseOrderLineCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CustomerPurchaseOrderLineCountAggregateOutputType> | number
+        }
+      }
+    }
     DeliveryChallan: {
       payload: Prisma.$DeliveryChallanPayload<ExtArgs>
       fields: Prisma.DeliveryChallanFieldRefs
@@ -4231,6 +4307,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.DeliveryChallanCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.DeliveryChallanCountAggregateOutputType> | number
+        }
+      }
+    }
+    DeliveryChallanPodDocument: {
+      payload: Prisma.$DeliveryChallanPodDocumentPayload<ExtArgs>
+      fields: Prisma.DeliveryChallanPodDocumentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DeliveryChallanPodDocumentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryChallanPodDocumentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DeliveryChallanPodDocumentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryChallanPodDocumentPayload>
+        }
+        findFirst: {
+          args: Prisma.DeliveryChallanPodDocumentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryChallanPodDocumentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DeliveryChallanPodDocumentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryChallanPodDocumentPayload>
+        }
+        findMany: {
+          args: Prisma.DeliveryChallanPodDocumentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryChallanPodDocumentPayload>[]
+        }
+        create: {
+          args: Prisma.DeliveryChallanPodDocumentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryChallanPodDocumentPayload>
+        }
+        createMany: {
+          args: Prisma.DeliveryChallanPodDocumentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DeliveryChallanPodDocumentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryChallanPodDocumentPayload>[]
+        }
+        delete: {
+          args: Prisma.DeliveryChallanPodDocumentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryChallanPodDocumentPayload>
+        }
+        update: {
+          args: Prisma.DeliveryChallanPodDocumentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryChallanPodDocumentPayload>
+        }
+        deleteMany: {
+          args: Prisma.DeliveryChallanPodDocumentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DeliveryChallanPodDocumentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DeliveryChallanPodDocumentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryChallanPodDocumentPayload>[]
+        }
+        upsert: {
+          args: Prisma.DeliveryChallanPodDocumentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryChallanPodDocumentPayload>
+        }
+        aggregate: {
+          args: Prisma.DeliveryChallanPodDocumentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDeliveryChallanPodDocument>
+        }
+        groupBy: {
+          args: Prisma.DeliveryChallanPodDocumentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DeliveryChallanPodDocumentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DeliveryChallanPodDocumentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DeliveryChallanPodDocumentCountAggregateOutputType> | number
         }
       }
     }
@@ -5759,6 +5909,7 @@ export const CustomerPurchaseOrderScalarFieldEnum = {
   fileName: 'fileName',
   notes: 'notes',
   createdByUserId: 'createdByUserId',
+  createdByTechId: 'createdByTechId',
   isDeleted: 'isDeleted',
   deletedAt: 'deletedAt',
   createdAt: 'createdAt',
@@ -5768,6 +5919,23 @@ export const CustomerPurchaseOrderScalarFieldEnum = {
 export type CustomerPurchaseOrderScalarFieldEnum = (typeof CustomerPurchaseOrderScalarFieldEnum)[keyof typeof CustomerPurchaseOrderScalarFieldEnum]
 
 
+export const CustomerPurchaseOrderLineScalarFieldEnum = {
+  id: 'id',
+  customerPoId: 'customerPoId',
+  sortOrder: 'sortOrder',
+  productId: 'productId',
+  description: 'description',
+  sku: 'sku',
+  uom: 'uom',
+  hsnSac: 'hsnSac',
+  orderedQty: 'orderedQty',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CustomerPurchaseOrderLineScalarFieldEnum = (typeof CustomerPurchaseOrderLineScalarFieldEnum)[keyof typeof CustomerPurchaseOrderLineScalarFieldEnum]
+
+
 export const DeliveryChallanScalarFieldEnum = {
   id: 'id',
   dcNo: 'dcNo',
@@ -5775,6 +5943,7 @@ export const DeliveryChallanScalarFieldEnum = {
   customerId: 'customerId',
   status: 'status',
   challanDate: 'challanDate',
+  customerPoId: 'customerPoId',
   customerPoNumber: 'customerPoNumber',
   customerPoDate: 'customerPoDate',
   transportMode: 'transportMode',
@@ -5816,6 +5985,17 @@ export const DeliveryChallanScalarFieldEnum = {
 export type DeliveryChallanScalarFieldEnum = (typeof DeliveryChallanScalarFieldEnum)[keyof typeof DeliveryChallanScalarFieldEnum]
 
 
+export const DeliveryChallanPodDocumentScalarFieldEnum = {
+  id: 'id',
+  deliveryChallanId: 'deliveryChallanId',
+  filePath: 'filePath',
+  fileName: 'fileName',
+  createdAt: 'createdAt'
+} as const
+
+export type DeliveryChallanPodDocumentScalarFieldEnum = (typeof DeliveryChallanPodDocumentScalarFieldEnum)[keyof typeof DeliveryChallanPodDocumentScalarFieldEnum]
+
+
 export const DeliveryChallanLineItemScalarFieldEnum = {
   id: 'id',
   deliveryChallanId: 'deliveryChallanId',
@@ -5828,7 +6008,8 @@ export const DeliveryChallanLineItemScalarFieldEnum = {
   unitPrice: 'unitPrice',
   remark: 'remark',
   remarkOther: 'remarkOther',
-  productId: 'productId'
+  productId: 'productId',
+  customerPoLineId: 'customerPoLineId'
 } as const
 
 export type DeliveryChallanLineItemScalarFieldEnum = (typeof DeliveryChallanLineItemScalarFieldEnum)[keyof typeof DeliveryChallanLineItemScalarFieldEnum]
@@ -6783,7 +6964,9 @@ export type GlobalOmitConfig = {
   purchaseEnquiry?: Prisma.PurchaseEnquiryOmit
   purchaseEnquiryLineItem?: Prisma.PurchaseEnquiryLineItemOmit
   customerPurchaseOrder?: Prisma.CustomerPurchaseOrderOmit
+  customerPurchaseOrderLine?: Prisma.CustomerPurchaseOrderLineOmit
   deliveryChallan?: Prisma.DeliveryChallanOmit
+  deliveryChallanPodDocument?: Prisma.DeliveryChallanPodDocumentOmit
   deliveryChallanLineItem?: Prisma.DeliveryChallanLineItemOmit
   deliveryChallanLineSerial?: Prisma.DeliveryChallanLineSerialOmit
   deliveryChallanSettings?: Prisma.DeliveryChallanSettingsOmit

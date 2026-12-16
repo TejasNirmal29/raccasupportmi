@@ -6,6 +6,7 @@ import deliveryChallanService from "./service.mts";
 import HttpResponse from "@/utils/response.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
+import type { PodUploadFile } from "./pod-upload.mts";
 import type {
   CreateDeliveryChallanDtoType,
   DeliveryChallanListQueryDtoType,
@@ -14,6 +15,7 @@ import type {
   UpdateDeliveryChallanDtoType,
   UpdateDeliveryChallanSettingsDtoType,
   DispatchDeliveryChallanDtoType,
+  PodDocumentParamDtoType,
 } from "./dto.mts";
 
 function getParsedParams<T>(req: Request): T {
@@ -66,12 +68,20 @@ class DeliveryChallanController {
   };
 
   receivePod = async (req: Request, res: Response): Promise<void> => {
-    const podUpload = (req as Request & { podUpload?: { path: string; name: string } }).podUpload;
-    if (!podUpload) throw new AppError("Select the signed POD file", 400);
+    const typedReq = req as Request & {
+      podUploads?: PodUploadFile[];
+      podUpload?: PodUploadFile;
+    };
+    const podUploads =
+      typedReq.podUploads && typedReq.podUploads.length > 0
+        ? typedReq.podUploads
+        : typedReq.podUpload
+          ? [typedReq.podUpload]
+          : [];
+    if (podUploads.length === 0) throw new AppError("Select the signed POD file", 400);
     const row = await deliveryChallanService.receivePod(
       getParsedParams<IdParamDtoType>(req).id,
-      podUpload.path,
-      podUpload.name,
+      podUploads,
       (req as AuthRequest).user,
     );
     HttpResponse.ok(res, row, "Signed POD uploaded and delivery closed");
@@ -82,6 +92,39 @@ class DeliveryChallanController {
       getParsedParams<IdParamDtoType>(req).id,
       (req as AuthRequest).user,
     );
+    this.sendPodFile(res, absolutePath, fileName);
+  };
+
+  downloadPodDocument = async (req: Request, res: Response): Promise<void> => {
+    const { id, docId } = getParsedParams<PodDocumentParamDtoType>(req);
+    const { absolutePath, fileName } = await deliveryChallanService.getPodDocumentFile(
+      id,
+      docId,
+      (req as AuthRequest).user,
+    );
+    this.sendPodFile(res, absolutePath, fileName);
+  };
+
+  removePodDocument = async (req: Request, res: Response): Promise<void> => {
+    const { id, docId } = getParsedParams<PodDocumentParamDtoType>(req);
+    const row = await deliveryChallanService.removePodDocument(
+      id,
+      docId,
+      (req as AuthRequest).user,
+    );
+    HttpResponse.ok(res, row, "POD document removed");
+  };
+
+  removeLegacyPodFile = async (req: Request, res: Response): Promise<void> => {
+    const { id } = getParsedParams<IdParamDtoType>(req);
+    const row = await deliveryChallanService.removeLegacyPodFile(
+      id,
+      (req as AuthRequest).user,
+    );
+    HttpResponse.ok(res, row, "POD file removed");
+  };
+
+  private sendPodFile(res: Response, absolutePath: string, fileName: string): void {
     if (!fs.existsSync(absolutePath)) throw new AppError("Signed POD file not found", 404);
     const contentType = mime.lookup(absolutePath) || "application/octet-stream";
     const safeName = fileName.replace(/[\r\n"\\]/g, "_");
@@ -90,7 +133,7 @@ class DeliveryChallanController {
     res.setHeader("Cache-Control", "private, no-store");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.sendFile(path.resolve(absolutePath));
-  };
+  }
 
   create = async (req: Request, res: Response): Promise<void> => {
     const row = await deliveryChallanService.create(
@@ -118,10 +161,12 @@ class DeliveryChallanController {
   };
 
   dispatch = async (req: Request, res: Response): Promise<void> => {
+    const podUploads = (req as Request & { podUploads?: PodUploadFile[] }).podUploads ?? [];
     const row = await deliveryChallanService.dispatch(
       getParsedParams<IdParamDtoType>(req).id,
       (req as AuthRequest).user,
       req.body as DispatchDeliveryChallanDtoType,
+      podUploads,
     );
     HttpResponse.ok(res, row, "Delivery challan dispatched");
   };

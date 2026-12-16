@@ -17,6 +17,12 @@ const TYPES: Record<string, { mime: string; signatures: string[] }> = {
   ".webp": { mime: "image/webp", signatures: ["RIFF"] },
 };
 const MAX_SIZE = 10 * 1024 * 1024;
+export const MAX_POD_DOCUMENTS = 5;
+
+export interface PodUploadFile {
+  path: string;
+  name: string;
+}
 
 const upload = multer({
   storage: multer.diskStorage({
@@ -26,7 +32,7 @@ const upload = multer({
       cb(null, `${randomUUID()}${ext}`);
     },
   }),
-  limits: { fileSize: MAX_SIZE, files: 1 },
+  limits: { fileSize: MAX_SIZE, files: MAX_POD_DOCUMENTS },
   fileFilter: (_req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
     if (!TYPES[ext] || TYPES[ext].mime !== file.mimetype) {
@@ -57,37 +63,82 @@ function hasValidSignature(filePath: string, ext: string): boolean {
   }
 }
 
-export function podUploadMiddleware() {
+function collectMulterFiles(req: Request): Express.Multer.File[] {
+  if (Array.isArray(req.files)) return req.files;
+  if (req.files && typeof req.files === "object") {
+    return Object.values(req.files).flat();
+  }
+  return req.file ? [req.file] : [];
+}
+
+function unlinkFiles(files: Express.Multer.File[]): void {
+  for (const file of files) {
+    if (file.path) fs.unlink(file.path, () => {});
+  }
+}
+
+export function podUploadMiddleware(options: { optional?: boolean } = {}) {
+  const { optional = false } = options;
   return (req: Request, _res: Response, next: NextFunction): void => {
-    upload.single("file")(req, _res, (err: unknown) => {
+    if (optional && !req.is("multipart/form-data")) {
+      (req as Request & { podUploads?: PodUploadFile[] }).podUploads = [];
+      next();
+      return;
+    }
+
+    upload.fields([
+      { name: "file", maxCount: MAX_POD_DOCUMENTS },
+      { name: "files", maxCount: MAX_POD_DOCUMENTS },
+    ])(req, _res, (err: unknown) => {
+      const files = collectMulterFiles(req);
       if (err) {
-        if (req.file?.path) fs.unlink(req.file.path, () => {});
+        unlinkFiles(files);
         if (err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE") {
           next(new AppError("File is too large. Maximum allowed: 10 MB", 400));
+          return;
+        }
+        if (err instanceof multer.MulterError && (err.code === "LIMIT_FILE_COUNT" || err.code === "LIMIT_UNEXPECTED_FILE")) {
+          next(new AppError(`Maximum ${MAX_POD_DOCUMENTS} POD documents are allowed`, 400));
           return;
         }
         next(err instanceof AppError ? err : new AppError("POD upload failed", 400));
         return;
       }
-      if (!req.file) {
+
+      if (files.length > MAX_POD_DOCUMENTS) {
+        unlinkFiles(files);
+        next(new AppError(`Maximum ${MAX_POD_DOCUMENTS} POD documents are allowed`, 400));
+        return;
+      }
+
+      if (files.length === 0) {
+        if (optional) {
+          (req as Request & { podUploads?: PodUploadFile[] }).podUploads = [];
+          next();
+          return;
+        }
         next(new AppError("Select the signed POD file", 400));
         return;
       }
 
-      const file = req.file;
-      const ext = path.extname(file.originalname).toLowerCase();
       Promise.resolve().then(async () => {
-        if (!hasValidSignature(file.path, ext)) {
-          throw new AppError("The file content does not match its file type", 400);
+        const uploads: PodUploadFile[] = [];
+        for (const file of files) {
+          const ext = path.extname(file.originalname).toLowerCase();
+          if (!hasValidSignature(file.path, ext)) {
+            throw new AppError("The file content does not match its file type", 400);
+          }
+          await scanUploadedFileForVirus(file.path);
+          uploads.push({
+            path: path.relative(BASE_DIR, file.path).split(path.sep).join("/"),
+            name: safeOriginalName(file.originalname),
+          });
         }
-        await scanUploadedFileForVirus(file.path);
-        (req as Request & { podUpload?: { path: string; name: string } }).podUpload = {
-          path: path.relative(BASE_DIR, file.path).split(path.sep).join("/"),
-          name: safeOriginalName(file.originalname),
-        };
+        (req as Request & { podUploads?: PodUploadFile[]; podUpload?: PodUploadFile }).podUploads = uploads;
+        (req as Request & { podUpload?: PodUploadFile }).podUpload = uploads[0];
         next();
       }).catch((error: unknown) => {
-        fs.unlink(file.path, () => {});
+        unlinkFiles(files);
         next(error instanceof AppError ? error : new AppError("POD file failed security scanning", 400));
       });
     });
@@ -106,4 +157,8 @@ export function resolvePodAbsolutePath(storedPath: string | null | undefined): s
 export async function deleteStoredPod(storedPath?: string | null): Promise<void> {
   const absolute = resolvePodAbsolutePath(storedPath);
   if (absolute) await fs.promises.unlink(absolute).catch(() => {});
+}
+
+export async function deleteStoredPods(storedPaths: Array<string | null | undefined>): Promise<void> {
+  await Promise.all(storedPaths.map((p) => deleteStoredPod(p)));
 }

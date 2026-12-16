@@ -34,6 +34,10 @@ const branchSelect = {
 export const deliveryChallanInclude = {
   customer: { select: customerSelect },
   branch: { select: branchSelect },
+  podDocuments: {
+    orderBy: { createdAt: "asc" as const },
+    select: { id: true, fileName: true, createdAt: true },
+  },
   lineItems: {
     orderBy: { sortOrder: "asc" as const },
     include: {
@@ -55,6 +59,11 @@ export function mapDeliveryChallan(row: any): IDeliveryChallan {
     podFilePath: null,
     selfCompanyName: null,
     totalAmount: dec(row.totalAmount),
+    podDocuments: (row.podDocuments ?? []).map((doc: any) => ({
+      id: doc.id,
+      name: doc.fileName,
+      createdAt: doc.createdAt,
+    })),
     lineItems: (row.lineItems ?? []).map((li: any) => ({
       ...li,
       quantity: dec(li.quantity) ?? 0,

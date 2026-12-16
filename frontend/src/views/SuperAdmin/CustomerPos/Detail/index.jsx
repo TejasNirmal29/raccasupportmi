@@ -8,6 +8,7 @@ import {
   Row,
   Space,
   Spin,
+  Table,
   Tag,
   Typography,
 } from "antd";
@@ -73,6 +74,10 @@ export default function CustomerPoDetail() {
   const { can, isSystemAdmin } = useModulePermission();
   const canView = can(MODULE.CUSTOMER_POS, "view");
   const canEdit = can(MODULE.CUSTOMER_POS, "edit");
+  const canCreateDc = can(MODULE.DELIVERY_CHALLANS, "create");
+  const dcBase = pathname.startsWith("/technician")
+    ? "/technician/delivery-challans"
+    : "/super-admin/delivery-challans";
 
   const {
     data: response,
@@ -238,6 +243,14 @@ export default function CustomerPoDetail() {
         backPath={poHubPath}
         extra={
           <PageActionBar>
+            {canCreateDc && (
+              <Button
+                aria-label="Create delivery challan"
+                onClick={() => navigate(`${dcBase}/new?poId=${id}`)}
+              >
+                Create Delivery Challan
+              </Button>
+            )}
             {canEdit && (
               <Button
                 type="primary"
@@ -371,6 +384,86 @@ export default function CustomerPoDetail() {
               )}
             </Descriptions.Item>
           </Descriptions>
+
+          <Card
+            size="small"
+            title={`Product Lines (${po.lines?.length ?? 0})`}
+            style={{ marginTop: 16 }}
+          >
+            <Table
+              size="small"
+              rowKey="id"
+              pagination={false}
+              dataSource={po.lines ?? []}
+              locale={{ emptyText: "No product lines on this Customer PO" }}
+              columns={[
+                {
+                  title: "Product",
+                  dataIndex: "description",
+                  key: "description",
+                  render: (val, record) => (
+                    <div>
+                      <div style={{ fontWeight: 500 }}>
+                        {record.product?.name || val}
+                      </div>
+                      {val && record.product?.name && val !== record.product.name && (
+                        <Text type="secondary" style={{ fontSize: 12 }}>
+                          {val}
+                        </Text>
+                      )}
+                    </div>
+                  ),
+                },
+                {
+                  title: "SKU",
+                  dataIndex: "sku",
+                  key: "sku",
+                  width: 120,
+                  render: (v) => v || "-",
+                },
+                {
+                  title: "UOM",
+                  dataIndex: "uom",
+                  key: "uom",
+                  width: 80,
+                  render: (v) => v || "-",
+                },
+                {
+                  title: "HSN/SAC",
+                  dataIndex: "hsnSac",
+                  key: "hsnSac",
+                  width: 110,
+                  render: (v) => v || "-",
+                },
+                {
+                  title: "Ordered",
+                  dataIndex: "orderedQty",
+                  key: "orderedQty",
+                  width: 100,
+                  align: "right",
+                },
+                {
+                  title: "Dispatched",
+                  dataIndex: "dispatchedQty",
+                  key: "dispatchedQty",
+                  width: 105,
+                  align: "right",
+                  render: (v) => v ?? 0,
+                },
+                {
+                  title: "Remaining",
+                  dataIndex: "remainingQty",
+                  key: "remainingQty",
+                  width: 105,
+                  align: "right",
+                  render: (v, record) => {
+                    const rem = v ?? record.orderedQty;
+                    return <Tag color={rem > 0 ? "blue" : "green"}>{rem}</Tag>;
+                  },
+                },
+              ]}
+            />
+          </Card>
         </Card>
 
         <Card

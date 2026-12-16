@@ -12,6 +12,42 @@ const optionalText = (max: number) =>
     .nullable()
     .transform((v) => (v === "" ? null : v));
 
+const customerPoLineIdSchema = z
+  .string()
+  .trim()
+  .min(1, "Invalid PO line ID")
+  .max(64, "Invalid PO line ID")
+  .refine(
+    (val) =>
+      /^cpol_[0-9a-f]{32}$/.test(val) ||
+      z.string().cuid().safeParse(val).success,
+    "Invalid PO line ID",
+  );
+
+export const CustomerPoLineInputSchema = z.object({
+  id: customerPoLineIdSchema.optional(),
+  productId: z.string().cuid("Invalid product ID"),
+  description: z.string().trim().min(1).max(10000).optional(),
+  sku: optionalText(100),
+  uom: optionalText(50),
+  hsnSac: optionalText(50),
+  orderedQty: z.coerce.number().positive("Ordered quantity must be greater than 0"),
+});
+export type CustomerPoLineInputType = z.infer<typeof CustomerPoLineInputSchema>;
+
+const parseLinesPreprocess = (v: unknown) => {
+  if (typeof v === "string") {
+    const trimmed = v.trim();
+    if (!trimmed) return undefined;
+    try {
+      return JSON.parse(trimmed);
+    } catch {
+      return v;
+    }
+  }
+  return v;
+};
+
 export const CreateCustomerPoDto = z.object({
   poNumber: z.string().trim().min(1).max(100),
   customerId: z.string().cuid("Invalid customer ID"),
@@ -26,27 +62,33 @@ export const CreateCustomerPoDto = z.object({
     z.string().cuid("Invalid quotation ID").nullable().optional(),
   ),
   receivedDate: z.coerce.date(),
-  filePath: optionalText(500),
-  fileName: optionalText(255),
   notes: optionalText(2000),
+  lines: z.preprocess(parseLinesPreprocess, z.array(CustomerPoLineInputSchema).optional()),
 });
 export type CreateCustomerPoDtoType = z.infer<typeof CreateCustomerPoDto>;
 
-export const UpdateCustomerPoDto = z
-  .object({
-    poNumber: z.string().trim().min(1).max(100).optional(),
-    customerId: z.string().cuid("Invalid customer ID").optional(),
-    branchId: z.string().min(1).optional(),
-    quotationId: z.string().cuid("Invalid quotation ID").optional().nullable(),
-    receivedDate: z.coerce.date().optional(),
-    status: z.nativeEnum(CustomerPoStatus).optional(),
-    filePath: optionalText(500),
-    fileName: optionalText(255),
-    notes: optionalText(2000),
-  })
-  .refine((d) => Object.keys(d).length > 0, {
-    message: "At least one field must be provided",
-  });
+export const UpdateCustomerPoDto = z.object({
+  poNumber: z.string().trim().min(1).max(100).optional(),
+  customerId: z.string().cuid("Invalid customer ID").optional(),
+  branchId: z.string().min(1).optional(),
+  quotationId: z.preprocess(
+    (v) => (v === "" ? null : v),
+    z.string().cuid("Invalid quotation ID").optional().nullable(),
+  ),
+  receivedDate: z.coerce.date().optional(),
+  status: z.nativeEnum(CustomerPoStatus).optional(),
+  removeFile: z
+    .preprocess((v) => {
+      if (v === "true") return true;
+      if (v === "false") return false;
+      return v;
+    }, z.boolean().optional()),
+  notes: optionalText(2000),
+  lines: z.preprocess(
+    parseLinesPreprocess,
+    z.array(CustomerPoLineInputSchema).optional(),
+  ),
+});
 export type UpdateCustomerPoDtoType = z.infer<typeof UpdateCustomerPoDto>;
 
 export const CustomerPoListQueryDto = z.object({
@@ -61,3 +103,8 @@ export type CustomerPoListQueryDtoType = z.infer<typeof CustomerPoListQueryDto>;
 
 export const IdParamDto = z.object({ id: z.string().cuid("Invalid ID") });
 export type IdParamDtoType = z.infer<typeof IdParamDto>;
+
+export const DcPrefillQueryDto = z.object({
+  excludeDcId: z.string().cuid("Invalid excludeDcId").optional(),
+});
+export type DcPrefillQueryDtoType = z.infer<typeof DcPrefillQueryDto>;

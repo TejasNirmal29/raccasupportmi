@@ -47,7 +47,7 @@ const upload = multer({
   },
 });
 
-/** Optional single-file upload for customer PO create (field name: file). */
+/** Optional single-file upload for customer PO create/edit (field name: file). */
 export function customerPoUploadMiddleware() {
   return (req: Request, res: Response, next: NextFunction): void => {
     upload.single("file")(req, res, (err: unknown) => {
@@ -102,4 +102,83 @@ export function customerPoUploadMiddleware() {
         });
     });
   };
+}
+
+/**
+ * Resolves a Customer PO attachment path confined (both lexically and via realpath)
+ * to CUSTOMER_PO_DIR. Rejects symlinks, traversal, and outside files with 400;
+ * throws 404 when the file does not exist on disk.
+ */
+export function resolveConfinedCustomerPoFilePath(
+  relativePath: string,
+): string {
+  const normalized = relativePath.replace(/\\/g, "/").replace(/^\/+/, "");
+  if (!normalized) {
+    throw new AppError("Invalid file path", 400);
+  }
+
+  const customerPoRoot = path.resolve(CUSTOMER_PO_DIR);
+  const resolved = path.resolve(BASE_DIR, normalized);
+  if (!resolved.startsWith(customerPoRoot + path.sep)) {
+    throw new AppError("Invalid file path", 400);
+  }
+
+  let stat: fs.Stats;
+  try {
+    stat = fs.lstatSync(resolved);
+  } catch (err: unknown) {
+    if ((err as NodeJS.ErrnoException)?.code === "ENOENT") {
+      throw new AppError("Attached file not found on disk", 404);
+    }
+    throw err;
+  }
+
+  if (stat.isSymbolicLink() || !stat.isFile()) {
+    throw new AppError("Invalid file path", 400);
+  }
+
+  const rootRealPath = fs.realpathSync(customerPoRoot);
+  const targetRealPath = fs.realpathSync(resolved);
+  if (!targetRealPath.startsWith(rootRealPath + path.sep)) {
+    throw new AppError("Invalid file path", 400);
+  }
+
+  return targetRealPath;
+}
+
+/**
+ * Safely deletes a Customer PO attachment confined to CUSTOMER_PO_DIR.
+ * Avoids path traversal and symlink escapes, and tolerates ENOENT.
+ */
+export function safeUnlinkCustomerPoFile(
+  relativePath: string | null | undefined,
+): void {
+  if (!relativePath) return;
+  const normalized = relativePath.replace(/\\/g, "/").replace(/^\/+/, "");
+  if (!normalized) return;
+
+  const customerPoRoot = path.resolve(CUSTOMER_PO_DIR);
+  const resolved = path.resolve(BASE_DIR, normalized);
+  if (!resolved.startsWith(customerPoRoot + path.sep)) {
+    return;
+  }
+
+  try {
+    const stat = fs.lstatSync(resolved);
+    if (stat.isSymbolicLink() || !stat.isFile()) {
+      return;
+    }
+
+    const rootRealPath = fs.realpathSync(customerPoRoot);
+    const targetRealPath = fs.realpathSync(resolved);
+    if (!targetRealPath.startsWith(rootRealPath + path.sep)) {
+      return;
+    }
+
+    fs.unlinkSync(targetRealPath);
+  } catch (err: unknown) {
+    if ((err as NodeJS.ErrnoException)?.code !== "ENOENT") {
+      console.error("[customer-pos] Failed to unlink old attachment:", err);
+    }
+  }
 }

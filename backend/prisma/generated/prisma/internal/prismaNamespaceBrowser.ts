@@ -101,7 +101,9 @@ export const ModelName = {
   PurchaseEnquiry: 'PurchaseEnquiry',
   PurchaseEnquiryLineItem: 'PurchaseEnquiryLineItem',
   CustomerPurchaseOrder: 'CustomerPurchaseOrder',
+  CustomerPurchaseOrderLine: 'CustomerPurchaseOrderLine',
   DeliveryChallan: 'DeliveryChallan',
+  DeliveryChallanPodDocument: 'DeliveryChallanPodDocument',
   DeliveryChallanLineItem: 'DeliveryChallanLineItem',
   DeliveryChallanLineSerial: 'DeliveryChallanLineSerial',
   DeliveryChallanSettings: 'DeliveryChallanSettings',
@@ -1168,6 +1170,7 @@ export const CustomerPurchaseOrderScalarFieldEnum = {
   fileName: 'fileName',
   notes: 'notes',
   createdByUserId: 'createdByUserId',
+  createdByTechId: 'createdByTechId',
   isDeleted: 'isDeleted',
   deletedAt: 'deletedAt',
   createdAt: 'createdAt',
@@ -1177,6 +1180,23 @@ export const CustomerPurchaseOrderScalarFieldEnum = {
 export type CustomerPurchaseOrderScalarFieldEnum = (typeof CustomerPurchaseOrderScalarFieldEnum)[keyof typeof CustomerPurchaseOrderScalarFieldEnum]
 
 
+export const CustomerPurchaseOrderLineScalarFieldEnum = {
+  id: 'id',
+  customerPoId: 'customerPoId',
+  sortOrder: 'sortOrder',
+  productId: 'productId',
+  description: 'description',
+  sku: 'sku',
+  uom: 'uom',
+  hsnSac: 'hsnSac',
+  orderedQty: 'orderedQty',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CustomerPurchaseOrderLineScalarFieldEnum = (typeof CustomerPurchaseOrderLineScalarFieldEnum)[keyof typeof CustomerPurchaseOrderLineScalarFieldEnum]
+
+
 export const DeliveryChallanScalarFieldEnum = {
   id: 'id',
   dcNo: 'dcNo',
@@ -1184,6 +1204,7 @@ export const DeliveryChallanScalarFieldEnum = {
   customerId: 'customerId',
   status: 'status',
   challanDate: 'challanDate',
+  customerPoId: 'customerPoId',
   customerPoNumber: 'customerPoNumber',
   customerPoDate: 'customerPoDate',
   transportMode: 'transportMode',
@@ -1225,6 +1246,17 @@ export const DeliveryChallanScalarFieldEnum = {
 export type DeliveryChallanScalarFieldEnum = (typeof DeliveryChallanScalarFieldEnum)[keyof typeof DeliveryChallanScalarFieldEnum]
 
 
+export const DeliveryChallanPodDocumentScalarFieldEnum = {
+  id: 'id',
+  deliveryChallanId: 'deliveryChallanId',
+  filePath: 'filePath',
+  fileName: 'fileName',
+  createdAt: 'createdAt'
+} as const
+
+export type DeliveryChallanPodDocumentScalarFieldEnum = (typeof DeliveryChallanPodDocumentScalarFieldEnum)[keyof typeof DeliveryChallanPodDocumentScalarFieldEnum]
+
+
 export const DeliveryChallanLineItemScalarFieldEnum = {
   id: 'id',
   deliveryChallanId: 'deliveryChallanId',
@@ -1237,7 +1269,8 @@ export const DeliveryChallanLineItemScalarFieldEnum = {
   unitPrice: 'unitPrice',
   remark: 'remark',
   remarkOther: 'remarkOther',
-  productId: 'productId'
+  productId: 'productId',
+  customerPoLineId: 'customerPoLineId'
 } as const
 
 export type DeliveryChallanLineItemScalarFieldEnum = (typeof DeliveryChallanLineItemScalarFieldEnum)[keyof typeof DeliveryChallanLineItemScalarFieldEnum]

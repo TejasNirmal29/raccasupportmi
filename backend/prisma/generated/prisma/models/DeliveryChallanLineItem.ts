@@ -51,6 +51,7 @@ export type DeliveryChallanLineItemMinAggregateOutputType = {
   remark: $Enums.DeliveryChallanRemark | null
   remarkOther: string | null
   productId: string | null
+  customerPoLineId: string | null
 }
 
 export type DeliveryChallanLineItemMaxAggregateOutputType = {
@@ -66,6 +67,7 @@ export type DeliveryChallanLineItemMaxAggregateOutputType = {
   remark: $Enums.DeliveryChallanRemark | null
   remarkOther: string | null
   productId: string | null
+  customerPoLineId: string | null
 }
 
 export type DeliveryChallanLineItemCountAggregateOutputType = {
@@ -81,6 +83,7 @@ export type DeliveryChallanLineItemCountAggregateOutputType = {
   remark: number
   remarkOther: number
   productId: number
+  customerPoLineId: number
   _all: number
 }
 
@@ -110,6 +113,7 @@ export type DeliveryChallanLineItemMinAggregateInputType = {
   remark?: true
   remarkOther?: true
   productId?: true
+  customerPoLineId?: true
 }
 
 export type DeliveryChallanLineItemMaxAggregateInputType = {
@@ -125,6 +129,7 @@ export type DeliveryChallanLineItemMaxAggregateInputType = {
   remark?: true
   remarkOther?: true
   productId?: true
+  customerPoLineId?: true
 }
 
 export type DeliveryChallanLineItemCountAggregateInputType = {
@@ -140,6 +145,7 @@ export type DeliveryChallanLineItemCountAggregateInputType = {
   remark?: true
   remarkOther?: true
   productId?: true
+  customerPoLineId?: true
   _all?: true
 }
 
@@ -242,6 +248,7 @@ export type DeliveryChallanLineItemGroupByOutputType = {
   remark: $Enums.DeliveryChallanRemark
   remarkOther: string | null
   productId: string | null
+  customerPoLineId: string | null
   _count: DeliveryChallanLineItemCountAggregateOutputType | null
   _avg: DeliveryChallanLineItemAvgAggregateOutputType | null
   _sum: DeliveryChallanLineItemSumAggregateOutputType | null
@@ -280,8 +287,10 @@ export type DeliveryChallanLineItemWhereInput = {
   remark?: Prisma.EnumDeliveryChallanRemarkFilter<"DeliveryChallanLineItem"> | $Enums.DeliveryChallanRemark
   remarkOther?: Prisma.StringNullableFilter<"DeliveryChallanLineItem"> | string | null
   productId?: Prisma.StringNullableFilter<"DeliveryChallanLineItem"> | string | null
+  customerPoLineId?: Prisma.StringNullableFilter<"DeliveryChallanLineItem"> | string | null
   deliveryChallan?: Prisma.XOR<Prisma.DeliveryChallanScalarRelationFilter, Prisma.DeliveryChallanWhereInput>
   product?: Prisma.XOR<Prisma.ProductNullableScalarRelationFilter, Prisma.ProductWhereInput> | null
+  customerPoLine?: Prisma.XOR<Prisma.CustomerPurchaseOrderLineNullableScalarRelationFilter, Prisma.CustomerPurchaseOrderLineWhereInput> | null
   serials?: Prisma.DeliveryChallanLineSerialListRelationFilter
 }
 
@@ -298,8 +307,10 @@ export type DeliveryChallanLineItemOrderByWithRelationInput = {
   remark?: Prisma.SortOrder
   remarkOther?: Prisma.SortOrderInput | Prisma.SortOrder
   productId?: Prisma.SortOrderInput | Prisma.SortOrder
+  customerPoLineId?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryChallan?: Prisma.DeliveryChallanOrderByWithRelationInput
   product?: Prisma.ProductOrderByWithRelationInput
+  customerPoLine?: Prisma.CustomerPurchaseOrderLineOrderByWithRelationInput
   serials?: Prisma.DeliveryChallanLineSerialOrderByRelationAggregateInput
 }
 
@@ -319,8 +330,10 @@ export type DeliveryChallanLineItemWhereUniqueInput = Prisma.AtLeast<{
   remark?: Prisma.EnumDeliveryChallanRemarkFilter<"DeliveryChallanLineItem"> | $Enums.DeliveryChallanRemark
   remarkOther?: Prisma.StringNullableFilter<"DeliveryChallanLineItem"> | string | null
   productId?: Prisma.StringNullableFilter<"DeliveryChallanLineItem"> | string | null
+  customerPoLineId?: Prisma.StringNullableFilter<"DeliveryChallanLineItem"> | string | null
   deliveryChallan?: Prisma.XOR<Prisma.DeliveryChallanScalarRelationFilter, Prisma.DeliveryChallanWhereInput>
   product?: Prisma.XOR<Prisma.ProductNullableScalarRelationFilter, Prisma.ProductWhereInput> | null
+  customerPoLine?: Prisma.XOR<Prisma.CustomerPurchaseOrderLineNullableScalarRelationFilter, Prisma.CustomerPurchaseOrderLineWhereInput> | null
   serials?: Prisma.DeliveryChallanLineSerialListRelationFilter
 }, "id">
 
@@ -337,6 +350,7 @@ export type DeliveryChallanLineItemOrderByWithAggregationInput = {
   remark?: Prisma.SortOrder
   remarkOther?: Prisma.SortOrderInput | Prisma.SortOrder
   productId?: Prisma.SortOrderInput | Prisma.SortOrder
+  customerPoLineId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.DeliveryChallanLineItemCountOrderByAggregateInput
   _avg?: Prisma.DeliveryChallanLineItemAvgOrderByAggregateInput
   _max?: Prisma.DeliveryChallanLineItemMaxOrderByAggregateInput
@@ -360,6 +374,7 @@ export type DeliveryChallanLineItemScalarWhereWithAggregatesInput = {
   remark?: Prisma.EnumDeliveryChallanRemarkWithAggregatesFilter<"DeliveryChallanLineItem"> | $Enums.DeliveryChallanRemark
   remarkOther?: Prisma.StringNullableWithAggregatesFilter<"DeliveryChallanLineItem"> | string | null
   productId?: Prisma.StringNullableWithAggregatesFilter<"DeliveryChallanLineItem"> | string | null
+  customerPoLineId?: Prisma.StringNullableWithAggregatesFilter<"DeliveryChallanLineItem"> | string | null
 }
 
 export type DeliveryChallanLineItemCreateInput = {
@@ -375,6 +390,7 @@ export type DeliveryChallanLineItemCreateInput = {
   remarkOther?: string | null
   deliveryChallan: Prisma.DeliveryChallanCreateNestedOneWithoutLineItemsInput
   product?: Prisma.ProductCreateNestedOneWithoutDeliveryChallanLinesInput
+  customerPoLine?: Prisma.CustomerPurchaseOrderLineCreateNestedOneWithoutDeliveryChallanLinesInput
   serials?: Prisma.DeliveryChallanLineSerialCreateNestedManyWithoutLineItemInput
 }
 
@@ -391,6 +407,7 @@ export type DeliveryChallanLineItemUncheckedCreateInput = {
   remark?: $Enums.DeliveryChallanRemark
   remarkOther?: string | null
   productId?: string | null
+  customerPoLineId?: string | null
   serials?: Prisma.DeliveryChallanLineSerialUncheckedCreateNestedManyWithoutLineItemInput
 }
 
@@ -407,6 +424,7 @@ export type DeliveryChallanLineItemUpdateInput = {
   remarkOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryChallan?: Prisma.DeliveryChallanUpdateOneRequiredWithoutLineItemsNestedInput
   product?: Prisma.ProductUpdateOneWithoutDeliveryChallanLinesNestedInput
+  customerPoLine?: Prisma.CustomerPurchaseOrderLineUpdateOneWithoutDeliveryChallanLinesNestedInput
   serials?: Prisma.DeliveryChallanLineSerialUpdateManyWithoutLineItemNestedInput
 }
 
@@ -423,6 +441,7 @@ export type DeliveryChallanLineItemUncheckedUpdateInput = {
   remark?: Prisma.EnumDeliveryChallanRemarkFieldUpdateOperationsInput | $Enums.DeliveryChallanRemark
   remarkOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPoLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serials?: Prisma.DeliveryChallanLineSerialUncheckedUpdateManyWithoutLineItemNestedInput
 }
 
@@ -439,6 +458,7 @@ export type DeliveryChallanLineItemCreateManyInput = {
   remark?: $Enums.DeliveryChallanRemark
   remarkOther?: string | null
   productId?: string | null
+  customerPoLineId?: string | null
 }
 
 export type DeliveryChallanLineItemUpdateManyMutationInput = {
@@ -467,6 +487,7 @@ export type DeliveryChallanLineItemUncheckedUpdateManyInput = {
   remark?: Prisma.EnumDeliveryChallanRemarkFieldUpdateOperationsInput | $Enums.DeliveryChallanRemark
   remarkOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPoLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DeliveryChallanLineItemListRelationFilter = {
@@ -492,6 +513,7 @@ export type DeliveryChallanLineItemCountOrderByAggregateInput = {
   remark?: Prisma.SortOrder
   remarkOther?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  customerPoLineId?: Prisma.SortOrder
 }
 
 export type DeliveryChallanLineItemAvgOrderByAggregateInput = {
@@ -513,6 +535,7 @@ export type DeliveryChallanLineItemMaxOrderByAggregateInput = {
   remark?: Prisma.SortOrder
   remarkOther?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  customerPoLineId?: Prisma.SortOrder
 }
 
 export type DeliveryChallanLineItemMinOrderByAggregateInput = {
@@ -528,6 +551,7 @@ export type DeliveryChallanLineItemMinOrderByAggregateInput = {
   remark?: Prisma.SortOrder
   remarkOther?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  customerPoLineId?: Prisma.SortOrder
 }
 
 export type DeliveryChallanLineItemSumOrderByAggregateInput = {
@@ -580,6 +604,48 @@ export type DeliveryChallanLineItemUncheckedUpdateManyWithoutProductNestedInput 
   connect?: Prisma.DeliveryChallanLineItemWhereUniqueInput | Prisma.DeliveryChallanLineItemWhereUniqueInput[]
   update?: Prisma.DeliveryChallanLineItemUpdateWithWhereUniqueWithoutProductInput | Prisma.DeliveryChallanLineItemUpdateWithWhereUniqueWithoutProductInput[]
   updateMany?: Prisma.DeliveryChallanLineItemUpdateManyWithWhereWithoutProductInput | Prisma.DeliveryChallanLineItemUpdateManyWithWhereWithoutProductInput[]
+  deleteMany?: Prisma.DeliveryChallanLineItemScalarWhereInput | Prisma.DeliveryChallanLineItemScalarWhereInput[]
+}
+
+export type DeliveryChallanLineItemCreateNestedManyWithoutCustomerPoLineInput = {
+  create?: Prisma.XOR<Prisma.DeliveryChallanLineItemCreateWithoutCustomerPoLineInput, Prisma.DeliveryChallanLineItemUncheckedCreateWithoutCustomerPoLineInput> | Prisma.DeliveryChallanLineItemCreateWithoutCustomerPoLineInput[] | Prisma.DeliveryChallanLineItemUncheckedCreateWithoutCustomerPoLineInput[]
+  connectOrCreate?: Prisma.DeliveryChallanLineItemCreateOrConnectWithoutCustomerPoLineInput | Prisma.DeliveryChallanLineItemCreateOrConnectWithoutCustomerPoLineInput[]
+  createMany?: Prisma.DeliveryChallanLineItemCreateManyCustomerPoLineInputEnvelope
+  connect?: Prisma.DeliveryChallanLineItemWhereUniqueInput | Prisma.DeliveryChallanLineItemWhereUniqueInput[]
+}
+
+export type DeliveryChallanLineItemUncheckedCreateNestedManyWithoutCustomerPoLineInput = {
+  create?: Prisma.XOR<Prisma.DeliveryChallanLineItemCreateWithoutCustomerPoLineInput, Prisma.DeliveryChallanLineItemUncheckedCreateWithoutCustomerPoLineInput> | Prisma.DeliveryChallanLineItemCreateWithoutCustomerPoLineInput[] | Prisma.DeliveryChallanLineItemUncheckedCreateWithoutCustomerPoLineInput[]
+  connectOrCreate?: Prisma.DeliveryChallanLineItemCreateOrConnectWithoutCustomerPoLineInput | Prisma.DeliveryChallanLineItemCreateOrConnectWithoutCustomerPoLineInput[]
+  createMany?: Prisma.DeliveryChallanLineItemCreateManyCustomerPoLineInputEnvelope
+  connect?: Prisma.DeliveryChallanLineItemWhereUniqueInput | Prisma.DeliveryChallanLineItemWhereUniqueInput[]
+}
+
+export type DeliveryChallanLineItemUpdateManyWithoutCustomerPoLineNestedInput = {
+  create?: Prisma.XOR<Prisma.DeliveryChallanLineItemCreateWithoutCustomerPoLineInput, Prisma.DeliveryChallanLineItemUncheckedCreateWithoutCustomerPoLineInput> | Prisma.DeliveryChallanLineItemCreateWithoutCustomerPoLineInput[] | Prisma.DeliveryChallanLineItemUncheckedCreateWithoutCustomerPoLineInput[]
+  connectOrCreate?: Prisma.DeliveryChallanLineItemCreateOrConnectWithoutCustomerPoLineInput | Prisma.DeliveryChallanLineItemCreateOrConnectWithoutCustomerPoLineInput[]
+  upsert?: Prisma.DeliveryChallanLineItemUpsertWithWhereUniqueWithoutCustomerPoLineInput | Prisma.DeliveryChallanLineItemUpsertWithWhereUniqueWithoutCustomerPoLineInput[]
+  createMany?: Prisma.DeliveryChallanLineItemCreateManyCustomerPoLineInputEnvelope
+  set?: Prisma.DeliveryChallanLineItemWhereUniqueInput | Prisma.DeliveryChallanLineItemWhereUniqueInput[]
+  disconnect?: Prisma.DeliveryChallanLineItemWhereUniqueInput | Prisma.DeliveryChallanLineItemWhereUniqueInput[]
+  delete?: Prisma.DeliveryChallanLineItemWhereUniqueInput | Prisma.DeliveryChallanLineItemWhereUniqueInput[]
+  connect?: Prisma.DeliveryChallanLineItemWhereUniqueInput | Prisma.DeliveryChallanLineItemWhereUniqueInput[]
+  update?: Prisma.DeliveryChallanLineItemUpdateWithWhereUniqueWithoutCustomerPoLineInput | Prisma.DeliveryChallanLineItemUpdateWithWhereUniqueWithoutCustomerPoLineInput[]
+  updateMany?: Prisma.DeliveryChallanLineItemUpdateManyWithWhereWithoutCustomerPoLineInput | Prisma.DeliveryChallanLineItemUpdateManyWithWhereWithoutCustomerPoLineInput[]
+  deleteMany?: Prisma.DeliveryChallanLineItemScalarWhereInput | Prisma.DeliveryChallanLineItemScalarWhereInput[]
+}
+
+export type DeliveryChallanLineItemUncheckedUpdateManyWithoutCustomerPoLineNestedInput = {
+  create?: Prisma.XOR<Prisma.DeliveryChallanLineItemCreateWithoutCustomerPoLineInput, Prisma.DeliveryChallanLineItemUncheckedCreateWithoutCustomerPoLineInput> | Prisma.DeliveryChallanLineItemCreateWithoutCustomerPoLineInput[] | Prisma.DeliveryChallanLineItemUncheckedCreateWithoutCustomerPoLineInput[]
+  connectOrCreate?: Prisma.DeliveryChallanLineItemCreateOrConnectWithoutCustomerPoLineInput | Prisma.DeliveryChallanLineItemCreateOrConnectWithoutCustomerPoLineInput[]
+  upsert?: Prisma.DeliveryChallanLineItemUpsertWithWhereUniqueWithoutCustomerPoLineInput | Prisma.DeliveryChallanLineItemUpsertWithWhereUniqueWithoutCustomerPoLineInput[]
+  createMany?: Prisma.DeliveryChallanLineItemCreateManyCustomerPoLineInputEnvelope
+  set?: Prisma.DeliveryChallanLineItemWhereUniqueInput | Prisma.DeliveryChallanLineItemWhereUniqueInput[]
+  disconnect?: Prisma.DeliveryChallanLineItemWhereUniqueInput | Prisma.DeliveryChallanLineItemWhereUniqueInput[]
+  delete?: Prisma.DeliveryChallanLineItemWhereUniqueInput | Prisma.DeliveryChallanLineItemWhereUniqueInput[]
+  connect?: Prisma.DeliveryChallanLineItemWhereUniqueInput | Prisma.DeliveryChallanLineItemWhereUniqueInput[]
+  update?: Prisma.DeliveryChallanLineItemUpdateWithWhereUniqueWithoutCustomerPoLineInput | Prisma.DeliveryChallanLineItemUpdateWithWhereUniqueWithoutCustomerPoLineInput[]
+  updateMany?: Prisma.DeliveryChallanLineItemUpdateManyWithWhereWithoutCustomerPoLineInput | Prisma.DeliveryChallanLineItemUpdateManyWithWhereWithoutCustomerPoLineInput[]
   deleteMany?: Prisma.DeliveryChallanLineItemScalarWhereInput | Prisma.DeliveryChallanLineItemScalarWhereInput[]
 }
 
@@ -655,6 +721,7 @@ export type DeliveryChallanLineItemCreateWithoutProductInput = {
   remark?: $Enums.DeliveryChallanRemark
   remarkOther?: string | null
   deliveryChallan: Prisma.DeliveryChallanCreateNestedOneWithoutLineItemsInput
+  customerPoLine?: Prisma.CustomerPurchaseOrderLineCreateNestedOneWithoutDeliveryChallanLinesInput
   serials?: Prisma.DeliveryChallanLineSerialCreateNestedManyWithoutLineItemInput
 }
 
@@ -670,6 +737,7 @@ export type DeliveryChallanLineItemUncheckedCreateWithoutProductInput = {
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remark?: $Enums.DeliveryChallanRemark
   remarkOther?: string | null
+  customerPoLineId?: string | null
   serials?: Prisma.DeliveryChallanLineSerialUncheckedCreateNestedManyWithoutLineItemInput
 }
 
@@ -715,6 +783,65 @@ export type DeliveryChallanLineItemScalarWhereInput = {
   remark?: Prisma.EnumDeliveryChallanRemarkFilter<"DeliveryChallanLineItem"> | $Enums.DeliveryChallanRemark
   remarkOther?: Prisma.StringNullableFilter<"DeliveryChallanLineItem"> | string | null
   productId?: Prisma.StringNullableFilter<"DeliveryChallanLineItem"> | string | null
+  customerPoLineId?: Prisma.StringNullableFilter<"DeliveryChallanLineItem"> | string | null
+}
+
+export type DeliveryChallanLineItemCreateWithoutCustomerPoLineInput = {
+  id?: string
+  sortOrder?: number
+  description: string
+  sku?: string | null
+  uom?: string | null
+  hsnSac?: string | null
+  quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  remark?: $Enums.DeliveryChallanRemark
+  remarkOther?: string | null
+  deliveryChallan: Prisma.DeliveryChallanCreateNestedOneWithoutLineItemsInput
+  product?: Prisma.ProductCreateNestedOneWithoutDeliveryChallanLinesInput
+  serials?: Prisma.DeliveryChallanLineSerialCreateNestedManyWithoutLineItemInput
+}
+
+export type DeliveryChallanLineItemUncheckedCreateWithoutCustomerPoLineInput = {
+  id?: string
+  deliveryChallanId: string
+  sortOrder?: number
+  description: string
+  sku?: string | null
+  uom?: string | null
+  hsnSac?: string | null
+  quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  remark?: $Enums.DeliveryChallanRemark
+  remarkOther?: string | null
+  productId?: string | null
+  serials?: Prisma.DeliveryChallanLineSerialUncheckedCreateNestedManyWithoutLineItemInput
+}
+
+export type DeliveryChallanLineItemCreateOrConnectWithoutCustomerPoLineInput = {
+  where: Prisma.DeliveryChallanLineItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.DeliveryChallanLineItemCreateWithoutCustomerPoLineInput, Prisma.DeliveryChallanLineItemUncheckedCreateWithoutCustomerPoLineInput>
+}
+
+export type DeliveryChallanLineItemCreateManyCustomerPoLineInputEnvelope = {
+  data: Prisma.DeliveryChallanLineItemCreateManyCustomerPoLineInput | Prisma.DeliveryChallanLineItemCreateManyCustomerPoLineInput[]
+  skipDuplicates?: boolean
+}
+
+export type DeliveryChallanLineItemUpsertWithWhereUniqueWithoutCustomerPoLineInput = {
+  where: Prisma.DeliveryChallanLineItemWhereUniqueInput
+  update: Prisma.XOR<Prisma.DeliveryChallanLineItemUpdateWithoutCustomerPoLineInput, Prisma.DeliveryChallanLineItemUncheckedUpdateWithoutCustomerPoLineInput>
+  create: Prisma.XOR<Prisma.DeliveryChallanLineItemCreateWithoutCustomerPoLineInput, Prisma.DeliveryChallanLineItemUncheckedCreateWithoutCustomerPoLineInput>
+}
+
+export type DeliveryChallanLineItemUpdateWithWhereUniqueWithoutCustomerPoLineInput = {
+  where: Prisma.DeliveryChallanLineItemWhereUniqueInput
+  data: Prisma.XOR<Prisma.DeliveryChallanLineItemUpdateWithoutCustomerPoLineInput, Prisma.DeliveryChallanLineItemUncheckedUpdateWithoutCustomerPoLineInput>
+}
+
+export type DeliveryChallanLineItemUpdateManyWithWhereWithoutCustomerPoLineInput = {
+  where: Prisma.DeliveryChallanLineItemScalarWhereInput
+  data: Prisma.XOR<Prisma.DeliveryChallanLineItemUpdateManyMutationInput, Prisma.DeliveryChallanLineItemUncheckedUpdateManyWithoutCustomerPoLineInput>
 }
 
 export type DeliveryChallanLineItemCreateWithoutDeliveryChallanInput = {
@@ -729,6 +856,7 @@ export type DeliveryChallanLineItemCreateWithoutDeliveryChallanInput = {
   remark?: $Enums.DeliveryChallanRemark
   remarkOther?: string | null
   product?: Prisma.ProductCreateNestedOneWithoutDeliveryChallanLinesInput
+  customerPoLine?: Prisma.CustomerPurchaseOrderLineCreateNestedOneWithoutDeliveryChallanLinesInput
   serials?: Prisma.DeliveryChallanLineSerialCreateNestedManyWithoutLineItemInput
 }
 
@@ -744,6 +872,7 @@ export type DeliveryChallanLineItemUncheckedCreateWithoutDeliveryChallanInput = 
   remark?: $Enums.DeliveryChallanRemark
   remarkOther?: string | null
   productId?: string | null
+  customerPoLineId?: string | null
   serials?: Prisma.DeliveryChallanLineSerialUncheckedCreateNestedManyWithoutLineItemInput
 }
 
@@ -786,6 +915,7 @@ export type DeliveryChallanLineItemCreateWithoutSerialsInput = {
   remarkOther?: string | null
   deliveryChallan: Prisma.DeliveryChallanCreateNestedOneWithoutLineItemsInput
   product?: Prisma.ProductCreateNestedOneWithoutDeliveryChallanLinesInput
+  customerPoLine?: Prisma.CustomerPurchaseOrderLineCreateNestedOneWithoutDeliveryChallanLinesInput
 }
 
 export type DeliveryChallanLineItemUncheckedCreateWithoutSerialsInput = {
@@ -801,6 +931,7 @@ export type DeliveryChallanLineItemUncheckedCreateWithoutSerialsInput = {
   remark?: $Enums.DeliveryChallanRemark
   remarkOther?: string | null
   productId?: string | null
+  customerPoLineId?: string | null
 }
 
 export type DeliveryChallanLineItemCreateOrConnectWithoutSerialsInput = {
@@ -832,6 +963,7 @@ export type DeliveryChallanLineItemUpdateWithoutSerialsInput = {
   remarkOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryChallan?: Prisma.DeliveryChallanUpdateOneRequiredWithoutLineItemsNestedInput
   product?: Prisma.ProductUpdateOneWithoutDeliveryChallanLinesNestedInput
+  customerPoLine?: Prisma.CustomerPurchaseOrderLineUpdateOneWithoutDeliveryChallanLinesNestedInput
 }
 
 export type DeliveryChallanLineItemUncheckedUpdateWithoutSerialsInput = {
@@ -847,6 +979,7 @@ export type DeliveryChallanLineItemUncheckedUpdateWithoutSerialsInput = {
   remark?: Prisma.EnumDeliveryChallanRemarkFieldUpdateOperationsInput | $Enums.DeliveryChallanRemark
   remarkOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPoLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DeliveryChallanLineItemCreateManyProductInput = {
@@ -861,6 +994,7 @@ export type DeliveryChallanLineItemCreateManyProductInput = {
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remark?: $Enums.DeliveryChallanRemark
   remarkOther?: string | null
+  customerPoLineId?: string | null
 }
 
 export type DeliveryChallanLineItemUpdateWithoutProductInput = {
@@ -875,6 +1009,7 @@ export type DeliveryChallanLineItemUpdateWithoutProductInput = {
   remark?: Prisma.EnumDeliveryChallanRemarkFieldUpdateOperationsInput | $Enums.DeliveryChallanRemark
   remarkOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryChallan?: Prisma.DeliveryChallanUpdateOneRequiredWithoutLineItemsNestedInput
+  customerPoLine?: Prisma.CustomerPurchaseOrderLineUpdateOneWithoutDeliveryChallanLinesNestedInput
   serials?: Prisma.DeliveryChallanLineSerialUpdateManyWithoutLineItemNestedInput
 }
 
@@ -890,6 +1025,7 @@ export type DeliveryChallanLineItemUncheckedUpdateWithoutProductInput = {
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remark?: Prisma.EnumDeliveryChallanRemarkFieldUpdateOperationsInput | $Enums.DeliveryChallanRemark
   remarkOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPoLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serials?: Prisma.DeliveryChallanLineSerialUncheckedUpdateManyWithoutLineItemNestedInput
 }
 
@@ -905,6 +1041,69 @@ export type DeliveryChallanLineItemUncheckedUpdateManyWithoutProductInput = {
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remark?: Prisma.EnumDeliveryChallanRemarkFieldUpdateOperationsInput | $Enums.DeliveryChallanRemark
   remarkOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPoLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type DeliveryChallanLineItemCreateManyCustomerPoLineInput = {
+  id?: string
+  deliveryChallanId: string
+  sortOrder?: number
+  description: string
+  sku?: string | null
+  uom?: string | null
+  hsnSac?: string | null
+  quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  remark?: $Enums.DeliveryChallanRemark
+  remarkOther?: string | null
+  productId?: string | null
+}
+
+export type DeliveryChallanLineItemUpdateWithoutCustomerPoLineInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hsnSac?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  remark?: Prisma.EnumDeliveryChallanRemarkFieldUpdateOperationsInput | $Enums.DeliveryChallanRemark
+  remarkOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryChallan?: Prisma.DeliveryChallanUpdateOneRequiredWithoutLineItemsNestedInput
+  product?: Prisma.ProductUpdateOneWithoutDeliveryChallanLinesNestedInput
+  serials?: Prisma.DeliveryChallanLineSerialUpdateManyWithoutLineItemNestedInput
+}
+
+export type DeliveryChallanLineItemUncheckedUpdateWithoutCustomerPoLineInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  deliveryChallanId?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hsnSac?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  remark?: Prisma.EnumDeliveryChallanRemarkFieldUpdateOperationsInput | $Enums.DeliveryChallanRemark
+  remarkOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serials?: Prisma.DeliveryChallanLineSerialUncheckedUpdateManyWithoutLineItemNestedInput
+}
+
+export type DeliveryChallanLineItemUncheckedUpdateManyWithoutCustomerPoLineInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  deliveryChallanId?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hsnSac?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  remark?: Prisma.EnumDeliveryChallanRemarkFieldUpdateOperationsInput | $Enums.DeliveryChallanRemark
+  remarkOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DeliveryChallanLineItemCreateManyDeliveryChallanInput = {
@@ -919,6 +1118,7 @@ export type DeliveryChallanLineItemCreateManyDeliveryChallanInput = {
   remark?: $Enums.DeliveryChallanRemark
   remarkOther?: string | null
   productId?: string | null
+  customerPoLineId?: string | null
 }
 
 export type DeliveryChallanLineItemUpdateWithoutDeliveryChallanInput = {
@@ -933,6 +1133,7 @@ export type DeliveryChallanLineItemUpdateWithoutDeliveryChallanInput = {
   remark?: Prisma.EnumDeliveryChallanRemarkFieldUpdateOperationsInput | $Enums.DeliveryChallanRemark
   remarkOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   product?: Prisma.ProductUpdateOneWithoutDeliveryChallanLinesNestedInput
+  customerPoLine?: Prisma.CustomerPurchaseOrderLineUpdateOneWithoutDeliveryChallanLinesNestedInput
   serials?: Prisma.DeliveryChallanLineSerialUpdateManyWithoutLineItemNestedInput
 }
 
@@ -948,6 +1149,7 @@ export type DeliveryChallanLineItemUncheckedUpdateWithoutDeliveryChallanInput = 
   remark?: Prisma.EnumDeliveryChallanRemarkFieldUpdateOperationsInput | $Enums.DeliveryChallanRemark
   remarkOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPoLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serials?: Prisma.DeliveryChallanLineSerialUncheckedUpdateManyWithoutLineItemNestedInput
 }
 
@@ -963,6 +1165,7 @@ export type DeliveryChallanLineItemUncheckedUpdateManyWithoutDeliveryChallanInpu
   remark?: Prisma.EnumDeliveryChallanRemarkFieldUpdateOperationsInput | $Enums.DeliveryChallanRemark
   remarkOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPoLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -1009,8 +1212,10 @@ export type DeliveryChallanLineItemSelect<ExtArgs extends runtime.Types.Extensio
   remark?: boolean
   remarkOther?: boolean
   productId?: boolean
+  customerPoLineId?: boolean
   deliveryChallan?: boolean | Prisma.DeliveryChallanDefaultArgs<ExtArgs>
   product?: boolean | Prisma.DeliveryChallanLineItem$productArgs<ExtArgs>
+  customerPoLine?: boolean | Prisma.DeliveryChallanLineItem$customerPoLineArgs<ExtArgs>
   serials?: boolean | Prisma.DeliveryChallanLineItem$serialsArgs<ExtArgs>
   _count?: boolean | Prisma.DeliveryChallanLineItemCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["deliveryChallanLineItem"]>
@@ -1028,8 +1233,10 @@ export type DeliveryChallanLineItemSelectCreateManyAndReturn<ExtArgs extends run
   remark?: boolean
   remarkOther?: boolean
   productId?: boolean
+  customerPoLineId?: boolean
   deliveryChallan?: boolean | Prisma.DeliveryChallanDefaultArgs<ExtArgs>
   product?: boolean | Prisma.DeliveryChallanLineItem$productArgs<ExtArgs>
+  customerPoLine?: boolean | Prisma.DeliveryChallanLineItem$customerPoLineArgs<ExtArgs>
 }, ExtArgs["result"]["deliveryChallanLineItem"]>
 
 export type DeliveryChallanLineItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1045,8 +1252,10 @@ export type DeliveryChallanLineItemSelectUpdateManyAndReturn<ExtArgs extends run
   remark?: boolean
   remarkOther?: boolean
   productId?: boolean
+  customerPoLineId?: boolean
   deliveryChallan?: boolean | Prisma.DeliveryChallanDefaultArgs<ExtArgs>
   product?: boolean | Prisma.DeliveryChallanLineItem$productArgs<ExtArgs>
+  customerPoLine?: boolean | Prisma.DeliveryChallanLineItem$customerPoLineArgs<ExtArgs>
 }, ExtArgs["result"]["deliveryChallanLineItem"]>
 
 export type DeliveryChallanLineItemSelectScalar = {
@@ -1062,22 +1271,26 @@ export type DeliveryChallanLineItemSelectScalar = {
   remark?: boolean
   remarkOther?: boolean
   productId?: boolean
+  customerPoLineId?: boolean
 }
 
-export type DeliveryChallanLineItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "deliveryChallanId" | "sortOrder" | "description" | "sku" | "uom" | "hsnSac" | "quantity" | "unitPrice" | "remark" | "remarkOther" | "productId", ExtArgs["result"]["deliveryChallanLineItem"]>
+export type DeliveryChallanLineItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "deliveryChallanId" | "sortOrder" | "description" | "sku" | "uom" | "hsnSac" | "quantity" | "unitPrice" | "remark" | "remarkOther" | "productId" | "customerPoLineId", ExtArgs["result"]["deliveryChallanLineItem"]>
 export type DeliveryChallanLineItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   deliveryChallan?: boolean | Prisma.DeliveryChallanDefaultArgs<ExtArgs>
   product?: boolean | Prisma.DeliveryChallanLineItem$productArgs<ExtArgs>
+  customerPoLine?: boolean | Prisma.DeliveryChallanLineItem$customerPoLineArgs<ExtArgs>
   serials?: boolean | Prisma.DeliveryChallanLineItem$serialsArgs<ExtArgs>
   _count?: boolean | Prisma.DeliveryChallanLineItemCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DeliveryChallanLineItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   deliveryChallan?: boolean | Prisma.DeliveryChallanDefaultArgs<ExtArgs>
   product?: boolean | Prisma.DeliveryChallanLineItem$productArgs<ExtArgs>
+  customerPoLine?: boolean | Prisma.DeliveryChallanLineItem$customerPoLineArgs<ExtArgs>
 }
 export type DeliveryChallanLineItemIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   deliveryChallan?: boolean | Prisma.DeliveryChallanDefaultArgs<ExtArgs>
   product?: boolean | Prisma.DeliveryChallanLineItem$productArgs<ExtArgs>
+  customerPoLine?: boolean | Prisma.DeliveryChallanLineItem$customerPoLineArgs<ExtArgs>
 }
 
 export type $DeliveryChallanLineItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1085,6 +1298,7 @@ export type $DeliveryChallanLineItemPayload<ExtArgs extends runtime.Types.Extens
   objects: {
     deliveryChallan: Prisma.$DeliveryChallanPayload<ExtArgs>
     product: Prisma.$ProductPayload<ExtArgs> | null
+    customerPoLine: Prisma.$CustomerPurchaseOrderLinePayload<ExtArgs> | null
     serials: Prisma.$DeliveryChallanLineSerialPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1100,6 +1314,7 @@ export type $DeliveryChallanLineItemPayload<ExtArgs extends runtime.Types.Extens
     remark: $Enums.DeliveryChallanRemark
     remarkOther: string | null
     productId: string | null
+    customerPoLineId: string | null
   }, ExtArgs["result"]["deliveryChallanLineItem"]>
   composites: {}
 }
@@ -1496,6 +1711,7 @@ export interface Prisma__DeliveryChallanLineItemClient<T, Null = never, ExtArgs 
   readonly [Symbol.toStringTag]: "PrismaPromise"
   deliveryChallan<T extends Prisma.DeliveryChallanDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DeliveryChallanDefaultArgs<ExtArgs>>): Prisma.Prisma__DeliveryChallanClient<runtime.Types.Result.GetResult<Prisma.$DeliveryChallanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   product<T extends Prisma.DeliveryChallanLineItem$productArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DeliveryChallanLineItem$productArgs<ExtArgs>>): Prisma.Prisma__ProductClient<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  customerPoLine<T extends Prisma.DeliveryChallanLineItem$customerPoLineArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DeliveryChallanLineItem$customerPoLineArgs<ExtArgs>>): Prisma.Prisma__CustomerPurchaseOrderLineClient<runtime.Types.Result.GetResult<Prisma.$CustomerPurchaseOrderLinePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   serials<T extends Prisma.DeliveryChallanLineItem$serialsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DeliveryChallanLineItem$serialsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DeliveryChallanLineSerialPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1538,6 +1754,7 @@ export interface DeliveryChallanLineItemFieldRefs {
   readonly remark: Prisma.FieldRef<"DeliveryChallanLineItem", 'DeliveryChallanRemark'>
   readonly remarkOther: Prisma.FieldRef<"DeliveryChallanLineItem", 'String'>
   readonly productId: Prisma.FieldRef<"DeliveryChallanLineItem", 'String'>
+  readonly customerPoLineId: Prisma.FieldRef<"DeliveryChallanLineItem", 'String'>
 }
     
 
@@ -1955,6 +2172,25 @@ export type DeliveryChallanLineItem$productArgs<ExtArgs extends runtime.Types.Ex
    */
   include?: Prisma.ProductInclude<ExtArgs> | null
   where?: Prisma.ProductWhereInput
+}
+
+/**
+ * DeliveryChallanLineItem.customerPoLine
+ */
+export type DeliveryChallanLineItem$customerPoLineArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CustomerPurchaseOrderLine
+   */
+  select?: Prisma.CustomerPurchaseOrderLineSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CustomerPurchaseOrderLine
+   */
+  omit?: Prisma.CustomerPurchaseOrderLineOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CustomerPurchaseOrderLineInclude<ExtArgs> | null
+  where?: Prisma.CustomerPurchaseOrderLineWhereInput
 }
 
 /**

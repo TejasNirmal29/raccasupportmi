@@ -30,6 +30,18 @@ const lineSerialSchema = z
     message: "Serial number is required",
   });
 
+const customerPoLineIdSchema = z
+  .string()
+  .trim()
+  .min(1, "Invalid Customer PO line ID")
+  .max(64, "Invalid Customer PO line ID")
+  .refine(
+    (val) =>
+      /^cpol_[0-9a-f]{32}$/.test(val) ||
+      z.string().cuid().safeParse(val).success,
+    "Invalid Customer PO line ID",
+  );
+
 const lineItemSchema = z
   .object({
     sortOrder: z.coerce.number().int().min(0).optional(),
@@ -40,6 +52,7 @@ const lineItemSchema = z
     quantity: decimalField("Quantity", 0.01),
     unitPrice: z.coerce.number().min(0).optional().nullable(),
     productId: z.string().cuid("Invalid product ID").optional().nullable(),
+    customerPoLineId: customerPoLineIdSchema.optional().nullable(),
     remark: z.enum(REMARKS).default("REGULAR_SALES"),
     remarkOther: optionalText(200),
     serials: z.array(lineSerialSchema).optional().default([]),
@@ -91,22 +104,49 @@ const shippingFields = {
   shippingGstNumber: optionalText(20),
 };
 
-export const CreateDeliveryChallanDto = z.object({
-  dcNo: z.string().trim().max(40).optional(),
-  customerId: z.string().cuid("Invalid customer ID"),
-  branchId: z.string().min(1).optional(),
-  challanDate: z.coerce.date(),
-  customerPoNumber: optionalText(80),
-  customerPoDate: z.coerce.date().optional().nullable(),
-  transportMode: optionalText(120),
-  addWarranty: z.boolean().optional().default(false),
-  totalAmount: z.coerce.number().min(0).optional().nullable(),
-  notes: optionalText(2000),
-  signatoryMode: z.enum(["EMPTY", "IMAGE"]).optional().default("EMPTY"),
-  signatoryName: optionalText(120),
-  ...shippingFields,
-  lineItems: z.array(lineItemSchema).min(1),
-});
+function validateUniqueSerialsAcrossLines(
+  lineItems: Array<{ serials?: Array<{ serialNumber: string }> }>,
+  ctx: z.RefinementCtx,
+): void {
+  const seen = new Map<string, number>();
+  lineItems.forEach((line, lineIndex) => {
+    for (const serial of line.serials ?? []) {
+      const normalized = serial.serialNumber.trim().toLowerCase();
+      if (!normalized) continue;
+      if (seen.has(normalized)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["lineItems", lineIndex, "serials"],
+          message: `Duplicate serial number "${serial.serialNumber.trim()}" across delivery challan lines`,
+        });
+      } else {
+        seen.set(normalized, lineIndex);
+      }
+    }
+  });
+}
+
+export const CreateDeliveryChallanDto = z
+  .object({
+    dcNo: z.string().trim().max(40).optional(),
+    customerId: z.string().cuid("Invalid customer ID"),
+    branchId: z.string().min(1).optional(),
+    challanDate: z.coerce.date(),
+    customerPoId: z.string().cuid("Invalid Customer PO ID").optional().nullable(),
+    customerPoNumber: optionalText(80),
+    customerPoDate: z.coerce.date().optional().nullable(),
+    transportMode: optionalText(120),
+    addWarranty: z.boolean().optional().default(false),
+    totalAmount: z.coerce.number().min(0).optional().nullable(),
+    notes: optionalText(2000),
+    signatoryMode: z.enum(["EMPTY", "IMAGE"]).optional().default("EMPTY"),
+    signatoryName: optionalText(120),
+    ...shippingFields,
+    lineItems: z.array(lineItemSchema).min(1),
+  })
+  .superRefine((data, ctx) => {
+    validateUniqueSerialsAcrossLines(data.lineItems, ctx);
+  });
 export type CreateDeliveryChallanDtoType = z.infer<
   typeof CreateDeliveryChallanDto
 >;
@@ -117,6 +157,7 @@ export const UpdateDeliveryChallanDto = z
     customerId: z.string().cuid("Invalid customer ID").optional(),
     branchId: z.string().min(1).optional(),
     challanDate: z.coerce.date().optional(),
+    customerPoId: z.string().cuid("Invalid Customer PO ID").optional().nullable(),
     customerPoNumber: optionalText(80),
     customerPoDate: z.coerce.date().optional().nullable(),
     transportMode: optionalText(120),
@@ -130,6 +171,11 @@ export const UpdateDeliveryChallanDto = z
   })
   .refine((d) => Object.keys(d).length > 0, {
     message: "At least one field must be provided",
+  })
+  .superRefine((data, ctx) => {
+    if (data.lineItems) {
+      validateUniqueSerialsAcrossLines(data.lineItems, ctx);
+    }
   });
 export type UpdateDeliveryChallanDtoType = z.infer<
   typeof UpdateDeliveryChallanDto
@@ -161,7 +207,7 @@ export const DispatchDeliveryChallanDto = z.object({
     const parsed = new Date(`${value}T00:00:00.000Z`);
     return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
   }, "Enter a valid dispatch date"),
-  courierCompany: z.enum(DISPATCH_COURIERS),
+  courierCompany: z.enum(DISPATCH_COURIERS).optional(),
   courierOtherName: optionalText(160),
   selfPersonName: optionalText(120),
   docketNumber: z.string().trim().max(120).optional(),
@@ -179,6 +225,9 @@ export const DispatchDeliveryChallanDto = z.object({
     ).nullable().optional(),
   ),
 }).superRefine((v, ctx) => {
+  if (!v.courierCompany) {
+    return;
+  }
   if (v.courierCompany === "SELF") {
     if (!v.selfPersonName) {
       ctx.addIssue({ code: "custom", path: ["selfPersonName"], message: "Enter the person carrying the delivery" });
@@ -201,6 +250,12 @@ export type NextDcNoQueryDtoType = z.infer<typeof NextDcNoQueryDto>;
 
 export const IdParamDto = z.object({ id: z.string().cuid("Invalid ID") });
 export type IdParamDtoType = z.infer<typeof IdParamDto>;
+
+export const PodDocumentParamDto = z.object({
+  id: z.string().cuid("Invalid ID"),
+  docId: z.string().cuid("Invalid document ID"),
+});
+export type PodDocumentParamDtoType = z.infer<typeof PodDocumentParamDto>;
 
 export const DEFAULT_DC_ACKNOWLEDGMENT =
   "Received the above mentioned goods in good order & condition.";

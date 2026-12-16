@@ -106,6 +106,44 @@ export const EMPTY_DC_LINE = {
   manualSerialText: "",
 };
 
+export function getAvailablePoPrefillLines(
+  poPrefillLines = [],
+  currentLineItems = [],
+) {
+  const selectedIds = new Set(
+    (currentLineItems || [])
+      .map((item) => item?.customerPoLineId)
+      .filter(Boolean),
+  );
+  return (poPrefillLines || []).filter(
+    (line) =>
+      line?.customerPoLineId &&
+      Number(line.remainingQty ?? 0) > 0 &&
+      !selectedIds.has(line.customerPoLineId),
+  );
+}
+
+export function mapPoPrefillLineToDcLine(line, dcSettings) {
+  const defaultUom = dcSettings?.defaultUom || "No.";
+  const defaultRemark = dcSettings?.defaultRemark || "REGULAR_SALES";
+  const remaining = Number(line.remainingQty ?? 0);
+  return {
+    ...EMPTY_DC_LINE,
+    customerPoLineId: line.customerPoLineId || undefined,
+    orderedQty: line.orderedQty,
+    dispatchedQty: line.dispatchedQty,
+    remainingQty: line.remainingQty,
+    productId: line.productId || undefined,
+    productName: line.productName || line.description || "",
+    description: line.description || "",
+    sku: line.sku || "",
+    hsnSac: line.hsnSac || "",
+    uom: line.uom || defaultUom,
+    quantity: Math.min(Number(line.quantity || remaining || 1), remaining),
+    remark: defaultRemark,
+  };
+}
+
 export function mapDcLineItemsPayload(items = []) {
   return items.map((item, index) => {
     const serials =
@@ -133,6 +171,7 @@ export function mapDcLineItemsPayload(items = []) {
           ? null
           : Number(item.unitPrice),
       productId: item.productId || null,
+      customerPoLineId: item.customerPoLineId || null,
       remark: item.remark || "REGULAR_SALES",
       remarkOther:
         item.remark === "OTHERS" ? item.remarkOther?.trim() || null : null,

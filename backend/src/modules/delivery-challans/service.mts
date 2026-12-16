@@ -57,7 +57,13 @@ import {
   deliveryChallanPdfFilename,
 } from "./pdf/generateDeliveryChallanPDF.mts";
 import { buildCourierTrackingLink } from "./tracking-link.mts";
-import { deleteStoredPod, resolvePodAbsolutePath } from "./pod-upload.mts";
+import {
+  deleteStoredPod,
+  deleteStoredPods,
+  MAX_POD_DOCUMENTS,
+  resolvePodAbsolutePath,
+  type PodUploadFile,
+} from "./pod-upload.mts";
 
 type LineInput = CreateDeliveryChallanDtoType["lineItems"][number];
 
@@ -241,6 +247,7 @@ function lineCreates(lines: LineInput[]) {
     remark: line.remark,
     remarkOther: line.remark === "OTHERS" ? (line.remarkOther ?? null) : null,
     productId: line.productId ?? null,
+    customerPoLineId: line.customerPoLineId ?? null,
     serials: {
       create: (line.serials ?? []).map((s) => ({
         inventorySerialId: s.inventorySerialId ?? null,
@@ -248,6 +255,351 @@ function lineCreates(lines: LineInput[]) {
       })),
     },
   }));
+}
+
+export async function validateCustomerPoFulfillment(
+  db: Pick<
+    typeof prisma,
+    "customerPurchaseOrder" | "customerPurchaseOrderLine" | "deliveryChallanLineItem"
+  > & { $queryRaw?: typeof prisma.$queryRaw },
+  params: {
+    customerPoId: string;
+    customerId: string;
+    branchId: string;
+    lines: Array<{
+      customerPoLineId?: string | null;
+      productId?: string | null;
+      quantity: number;
+    }>;
+    excludeDcId?: string;
+    lockPoLines?: boolean;
+  },
+) {
+  if (params.lockPoLines && db.$queryRaw) {
+    await db.$queryRaw`SELECT id FROM "customer_purchase_orders" WHERE id = ${params.customerPoId} AND "isDeleted" = false FOR UPDATE`;
+  }
+
+  const po = await db.customerPurchaseOrder.findFirst({
+    where: { id: params.customerPoId, isDeleted: false },
+    select: { id: true, customerId: true, branchId: true },
+  });
+  if (!po) {
+    throw new AppError("Customer PO not found", 404);
+  }
+  if (po.customerId !== params.customerId || po.branchId !== params.branchId) {
+    throw new AppError(
+      "Customer PO does not match the selected customer or branch",
+      400,
+    );
+  }
+
+  const poLines =
+    params.lockPoLines && db.$queryRaw
+      ? await db.$queryRaw<
+          Array<{
+            id: string;
+            productId: string;
+            orderedQty: unknown;
+            description: string;
+          }>
+        >`SELECT id, "productId", "orderedQty", description FROM "customer_purchase_order_lines" WHERE "customerPoId" = ${params.customerPoId} FOR UPDATE`
+      : await db.customerPurchaseOrderLine.findMany({
+          where: { customerPoId: params.customerPoId },
+          select: {
+            id: true,
+            productId: true,
+            orderedQty: true,
+            description: true,
+          },
+        });
+
+  const poLineMap = new Map(poLines.map((l) => [l.id, l]));
+  const seenPoLineIds = new Set<string>();
+
+  for (const line of params.lines) {
+    if (!line.customerPoLineId) {
+      throw new AppError(
+        "All line items must reference a Customer PO product line when linked to a Customer PO",
+        400,
+      );
+    }
+    if (seenPoLineIds.has(line.customerPoLineId)) {
+      throw new AppError(
+        "Duplicate Customer PO product line in delivery challan",
+        400,
+      );
+    }
+    seenPoLineIds.add(line.customerPoLineId);
+
+    const poLine = poLineMap.get(line.customerPoLineId);
+    if (!poLine) {
+      throw new AppError(
+        "Line item does not belong to the selected Customer PO",
+        400,
+      );
+    }
+    if (!line.productId || line.productId !== poLine.productId) {
+      throw new AppError(
+        "Line item product does not match the Customer PO line product",
+        400,
+      );
+    }
+  }
+
+  const poLineIds = Array.from(seenPoLineIds);
+  if (poLineIds.length === 0) return;
+
+  const grouped = await db.deliveryChallanLineItem.groupBy({
+    by: ["customerPoLineId"],
+    where: {
+      customerPoLineId: { in: poLineIds },
+      deliveryChallan: {
+        isDeleted: false,
+        status: {
+          in: [DeliveryChallanStatus.DRAFT, DeliveryChallanStatus.DISPATCHED],
+        },
+        customerPoId: params.customerPoId,
+        ...(params.excludeDcId ? { id: { not: params.excludeDcId } } : {}),
+      },
+    },
+    _sum: { quantity: true },
+  });
+
+  const reservedMap = new Map<string, number>();
+  for (const row of grouped) {
+    if (row.customerPoLineId) {
+      reservedMap.set(row.customerPoLineId, Number(row._sum.quantity ?? 0));
+    }
+  }
+
+  for (const line of params.lines) {
+    const poLine = poLineMap.get(line.customerPoLineId!)!;
+    const orderedQty = Number(poLine.orderedQty) || 0;
+    const alreadyReserved = reservedMap.get(poLine.id) ?? 0;
+    if (alreadyReserved + Number(line.quantity) > orderedQty + 1e-6) {
+      throw new AppError(
+        `Quantity for "${poLine.description}" exceeds remaining Customer PO quantity (ordered: ${orderedQty}, reserved: ${alreadyReserved}, requested: ${line.quantity})`,
+        400,
+      );
+    }
+  }
+}
+
+async function validateRequiredSerialsForDispatch(
+  db: Pick<typeof prisma, "product">,
+  lineItems: Array<{
+    productId: string | null;
+    description: string;
+    quantity: unknown;
+    serials?: Array<{ id: string }>;
+  }>,
+) {
+  const productIds = Array.from(
+    new Set(
+      lineItems
+        .map((l) => l.productId)
+        .filter((id): id is string => Boolean(id)),
+    ),
+  );
+  if (productIds.length === 0) return;
+
+  const products = await db.product.findMany({
+    where: { id: { in: productIds } },
+    select: { id: true, name: true, requireSerialNumbers: true },
+  });
+  const productMap = new Map(products.map((p) => [p.id, p]));
+
+  for (const line of lineItems) {
+    if (!line.productId) continue;
+    const product = productMap.get(line.productId);
+    if (!product || !product.requireSerialNumbers) continue;
+    const qty = Number(line.quantity) || 0;
+    const serialCount = line.serials?.length ?? 0;
+    if (serialCount !== qty) {
+      throw new AppError(
+        `Product "${product.name}" requires ${qty} serial number(s), but ${serialCount} provided`,
+        400,
+      );
+    }
+  }
+}
+
+type TxClient = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
+
+type PreparedLines = Awaited<ReturnType<typeof prepareLines>>;
+
+export async function runCreateDeliveryChallanTx(
+  tx: TxClient,
+  params: {
+    dto: CreateDeliveryChallanDtoType;
+    branchId: string;
+    lines: PreparedLines;
+    signatoryName: string | null;
+    signatoryMode: DeliveryChallanSignatoryMode;
+    actor: JWTPayload;
+  },
+  deps?: {
+    validatePoFulfillment?: typeof validateCustomerPoFulfillment;
+  },
+) {
+  const { dto, branchId, lines, signatoryName, signatoryMode, actor } = params;
+  const validatePo = deps?.validatePoFulfillment ?? validateCustomerPoFulfillment;
+
+  if (dto.customerPoId) {
+    await validatePo(tx, {
+      customerPoId: dto.customerPoId,
+      customerId: dto.customerId,
+      branchId,
+      lines: lines.map((l) => ({
+        customerPoLineId: l.customerPoLineId ?? null,
+        productId: l.productId ?? null,
+        quantity: Number(l.quantity),
+      })),
+      lockPoLines: true,
+    });
+  } else if (lines.some((l) => Boolean(l.customerPoLineId))) {
+    throw new AppError(
+      "Customer PO line references are not allowed when Delivery Challan is not linked to a Customer PO",
+      400,
+    );
+  }
+
+  const requestedDcNo = dto.dcNo?.trim();
+  let dcNo: string;
+  if (requestedDcNo) {
+    await lockDeliveryChallanCounter(tx);
+    const duplicate = await tx.deliveryChallan.findFirst({
+      where: {
+        branchId,
+        dcNo: { equals: requestedDcNo, mode: "insensitive" },
+      },
+      select: { id: true },
+    });
+    if (duplicate) {
+      throw new AppError(
+        "Delivery challan number already exists for this branch",
+        409,
+      );
+    }
+    await bumpDeliveryChallanCounterIfNeeded(tx, branchId, requestedDcNo);
+    dcNo = requestedDcNo;
+  } else {
+    dcNo = await generateDeliveryChallanNo(tx, branchId);
+  }
+  return tx.deliveryChallan.create({
+    data: {
+      dcNo,
+      branchId,
+      customerId: dto.customerId,
+      challanDate: dto.challanDate,
+      customerPoId: dto.customerPoId ?? null,
+      customerPoNumber: dto.customerPoNumber ?? null,
+      customerPoDate: dto.customerPoDate ?? null,
+      transportMode: dto.transportMode ?? null,
+      addWarranty: dto.addWarranty ?? false,
+      totalAmount: dto.totalAmount ?? null,
+      notes: dto.notes ?? null,
+      signatoryMode,
+      signatoryName,
+      ...dualCreatorFields(actor),
+      ...shippingFromDto(dto, "create"),
+      lineItems: { create: lineCreates(lines) },
+    },
+    include: deliveryChallanInclude,
+  });
+}
+
+export async function runUpdateDeliveryChallanTx(
+  tx: TxClient,
+  params: {
+    id: string;
+    dto: UpdateDeliveryChallanDtoType;
+    branchId: string;
+    lines: PreparedLines | null;
+  },
+  deps?: {
+    lockDc?: typeof lockDeliveryChallanForMutation;
+    validatePoFulfillment?: typeof validateCustomerPoFulfillment;
+  },
+) {
+  const { id, dto, branchId, lines } = params;
+  const lockDc = deps?.lockDc ?? lockDeliveryChallanForMutation;
+  const validatePo = deps?.validatePoFulfillment ?? validateCustomerPoFulfillment;
+
+  const locked = await lockDc(tx, id);
+  if (locked.status !== DeliveryChallanStatus.DRAFT) {
+    throw new AppError("Only draft delivery challans can be edited", 422);
+  }
+
+  const txEffectiveCustomerPoId =
+    dto.customerPoId !== undefined ? dto.customerPoId : locked.customerPoId;
+  const txEffectiveCustomerId = dto.customerId ?? locked.customerId;
+  const txEffectiveLines = (lines ?? locked.lineItems ?? []).map((l) => ({
+    customerPoLineId: l.customerPoLineId ?? null,
+    productId: l.productId ?? null,
+    quantity: Number(l.quantity),
+  }));
+
+  if (txEffectiveCustomerPoId) {
+    await validatePo(tx, {
+      customerPoId: txEffectiveCustomerPoId,
+      customerId: txEffectiveCustomerId,
+      branchId: locked.branchId,
+      lines: txEffectiveLines,
+      excludeDcId: id,
+      lockPoLines: true,
+    });
+  } else if (txEffectiveLines.some((l) => Boolean(l.customerPoLineId))) {
+    throw new AppError(
+      "Customer PO line references are not allowed when Delivery Challan is not linked to a Customer PO",
+      400,
+    );
+  }
+
+  if (dto.dcNo) {
+    await bumpDeliveryChallanCounterIfNeeded(tx, branchId, dto.dcNo);
+  }
+  if (lines) {
+    await tx.deliveryChallanLineItem.deleteMany({
+      where: { deliveryChallanId: id },
+    });
+  }
+  return tx.deliveryChallan.update({
+    where: { id },
+    data: {
+      ...(dto.dcNo ? { dcNo: dto.dcNo.trim() } : {}),
+      ...(dto.customerId ? { customerId: dto.customerId } : {}),
+      ...(dto.challanDate ? { challanDate: dto.challanDate } : {}),
+      ...(dto.customerPoId !== undefined
+        ? { customerPoId: dto.customerPoId }
+        : {}),
+      ...(dto.customerPoNumber !== undefined
+        ? { customerPoNumber: dto.customerPoNumber }
+        : {}),
+      ...(dto.customerPoDate !== undefined
+        ? { customerPoDate: dto.customerPoDate }
+        : {}),
+      ...(dto.transportMode !== undefined
+        ? { transportMode: dto.transportMode }
+        : {}),
+      ...(dto.addWarranty !== undefined
+        ? { addWarranty: dto.addWarranty }
+        : {}),
+      ...(dto.totalAmount !== undefined
+        ? { totalAmount: dto.totalAmount }
+        : {}),
+      ...(dto.notes !== undefined ? { notes: dto.notes } : {}),
+      ...(dto.signatoryMode ? { signatoryMode: dto.signatoryMode } : {}),
+      ...(dto.signatoryName !== undefined
+        ? { signatoryName: dto.signatoryName }
+        : {}),
+      ...shippingFromDto(dto, "update"),
+      ...(lines
+        ? { lineItems: { create: lineCreates(lines) } }
+        : {}),
+    },
+    include: deliveryChallanInclude,
+  });
 }
 
 class DeliveryChallanService {
@@ -307,56 +659,40 @@ class DeliveryChallanService {
       await assertCanUseInventorySerials(actor);
     }
     const lines = await prepareLines(dto.lineItems, branchId);
+
+    if (dto.customerPoId) {
+      await validateCustomerPoFulfillment(prisma, {
+        customerPoId: dto.customerPoId,
+        customerId: dto.customerId,
+        branchId,
+        lines: lines.map((l) => ({
+          customerPoLineId: l.customerPoLineId ?? null,
+          productId: l.productId ?? null,
+          quantity: Number(l.quantity),
+        })),
+      });
+    } else if (lines.some((l) => Boolean(l.customerPoLineId))) {
+      throw new AppError(
+        "Customer PO line references are not allowed when Delivery Challan is not linked to a Customer PO",
+        400,
+      );
+    }
     const dcSettings = await this.getOrCreateSettings();
     const signatoryName = dcSettings.defaultSignatoryName ?? null;
     const signatoryMode = dcSettings.defaultSignatoryImagePath
       ? DeliveryChallanSignatoryMode.IMAGE
       : DeliveryChallanSignatoryMode.EMPTY;
 
-    const created = await prisma.$transaction(async (tx) => {
-      const requestedDcNo = dto.dcNo?.trim();
-      let dcNo: string;
-      if (requestedDcNo) {
-        await lockDeliveryChallanCounter(tx);
-        const duplicate = await tx.deliveryChallan.findFirst({
-          where: {
-            branchId,
-            dcNo: { equals: requestedDcNo, mode: "insensitive" },
-          },
-          select: { id: true },
-        });
-        if (duplicate) {
-          throw new AppError(
-            "Delivery challan number already exists for this branch",
-            409,
-          );
-        }
-        await bumpDeliveryChallanCounterIfNeeded(tx, branchId, requestedDcNo);
-        dcNo = requestedDcNo;
-      } else {
-        dcNo = await generateDeliveryChallanNo(tx, branchId);
-      }
-      return tx.deliveryChallan.create({
-        data: {
-          dcNo,
-          branchId,
-          customerId: dto.customerId,
-          challanDate: dto.challanDate,
-          customerPoNumber: dto.customerPoNumber ?? null,
-          customerPoDate: dto.customerPoDate ?? null,
-          transportMode: dto.transportMode ?? null,
-          addWarranty: dto.addWarranty ?? false,
-          totalAmount: dto.totalAmount ?? null,
-          notes: dto.notes ?? null,
-          signatoryMode,
-          signatoryName,
-          ...dualCreatorFields(actor),
-          ...shippingFromDto(dto, "create"),
-          lineItems: { create: lineCreates(lines) },
-        },
-        include: deliveryChallanInclude,
-      });
-    });
+    const created = await prisma.$transaction((tx) =>
+      runCreateDeliveryChallanTx(tx, {
+        dto,
+        branchId,
+        lines,
+        signatoryName,
+        signatoryMode,
+        actor,
+      }),
+    );
 
     void AuditService.log({
       action: AuditAction.DELIVERY_CHALLAN_CREATED,
@@ -425,57 +761,40 @@ class DeliveryChallanService {
     const lines = dto.lineItems
       ? await prepareLines(dto.lineItems, branchId)
       : null;
+
+    const effectiveCustomerPoId =
+      dto.customerPoId !== undefined ? dto.customerPoId : existing.customerPoId;
+    const effectiveLines = (lines ?? existing.lineItems ?? []).map((l) => ({
+      customerPoLineId: l.customerPoLineId ?? null,
+      productId: l.productId ?? null,
+      quantity: Number(l.quantity),
+    }));
+    if (effectiveCustomerPoId) {
+      await validateCustomerPoFulfillment(prisma, {
+        customerPoId: effectiveCustomerPoId,
+        customerId: dto.customerId ?? existing.customerId,
+        branchId,
+        lines: effectiveLines,
+        excludeDcId: id,
+      });
+    } else if (effectiveLines.some((l) => Boolean(l.customerPoLineId))) {
+      throw new AppError(
+        "Customer PO line references are not allowed when Delivery Challan is not linked to a Customer PO",
+        400,
+      );
+    }
     if (lines && hasInventoryLinkedSerials(lines)) {
       await assertCanUseInventorySerials(actor);
     }
 
-    const updated = await prisma.$transaction(async (tx) => {
-      const locked = await lockDeliveryChallanForMutation(tx, id);
-      if (locked.status !== DeliveryChallanStatus.DRAFT) {
-        throw new AppError("Only draft delivery challans can be edited", 422);
-      }
-      if (dto.dcNo) {
-        await bumpDeliveryChallanCounterIfNeeded(tx, branchId, dto.dcNo);
-      }
-      if (lines) {
-        await tx.deliveryChallanLineItem.deleteMany({
-          where: { deliveryChallanId: id },
-        });
-      }
-      return tx.deliveryChallan.update({
-        where: { id },
-        data: {
-          ...(dto.dcNo ? { dcNo: dto.dcNo.trim() } : {}),
-          ...(dto.customerId ? { customerId: dto.customerId } : {}),
-          ...(dto.challanDate ? { challanDate: dto.challanDate } : {}),
-          ...(dto.customerPoNumber !== undefined
-            ? { customerPoNumber: dto.customerPoNumber }
-            : {}),
-          ...(dto.customerPoDate !== undefined
-            ? { customerPoDate: dto.customerPoDate }
-            : {}),
-          ...(dto.transportMode !== undefined
-            ? { transportMode: dto.transportMode }
-            : {}),
-          ...(dto.addWarranty !== undefined
-            ? { addWarranty: dto.addWarranty }
-            : {}),
-          ...(dto.totalAmount !== undefined
-            ? { totalAmount: dto.totalAmount }
-            : {}),
-          ...(dto.notes !== undefined ? { notes: dto.notes } : {}),
-          ...(dto.signatoryMode ? { signatoryMode: dto.signatoryMode } : {}),
-          ...(dto.signatoryName !== undefined
-            ? { signatoryName: dto.signatoryName }
-            : {}),
-          ...shippingFromDto(dto, "update"),
-          ...(lines
-            ? { lineItems: { create: lineCreates(lines) } }
-            : {}),
-        },
-        include: deliveryChallanInclude,
-      });
-    });
+    const updated = await prisma.$transaction((tx) =>
+      runUpdateDeliveryChallanTx(tx, {
+        id,
+        dto,
+        branchId,
+        lines,
+      }),
+    );
 
     void AuditService.log({
       action: AuditAction.DELIVERY_CHALLAN_UPDATED,
@@ -603,19 +922,56 @@ class DeliveryChallanService {
     return abs;
   }
 
-  async dispatch(id: string, actor: JWTPayload, dto: DispatchDeliveryChallanDtoType): Promise<IDeliveryChallan> {
-    await this.ensureExists(id, actor);
-    const soldAt = new Date();
-    await prisma.$transaction(async (tx) => {
-      // The lock serializes dispatch against every draft mutation so the
-      // serials, customer, and stock movement always describe the same DC.
-      const full = await lockDeliveryChallanForMutation(tx, id);
-      // Treat a retried dispatch as success without repeating stock movement.
-      // The first committed dispatch remains authoritative for its logistics data.
-      if (full.status === DeliveryChallanStatus.DISPATCHED) return full;
-      if (full.status !== DeliveryChallanStatus.DRAFT) {
-        throw new AppError("Only draft delivery challans can be dispatched", 422);
+  async dispatch(
+    id: string,
+    actor: JWTPayload,
+    dto: DispatchDeliveryChallanDtoType,
+    podUploads: PodUploadFile[] = [],
+  ): Promise<IDeliveryChallan> {
+    if (podUploads.length > MAX_POD_DOCUMENTS) {
+      await deleteStoredPods(podUploads.map((f) => f.path));
+      throw new AppError(`Maximum ${MAX_POD_DOCUMENTS} POD documents are allowed`, 400);
+    }
+
+    try {
+      await this.ensureExists(id, actor);
+      const soldAt = new Date();
+      await prisma.$transaction(async (tx) => {
+        // The lock serializes dispatch against every draft mutation so the
+        // serials, customer, and stock movement always describe the same DC.
+        const full = await lockDeliveryChallanForMutation(tx, id);
+        // Treat a zero-file retried dispatch as idempotent success without repeating stock movement.
+        // If new POD files were uploaded on an already-dispatched DC, fail clearly so the caller
+        // appends them via POST /:id/pod instead of falsely treating the upload as received.
+        if (full.status === DeliveryChallanStatus.DISPATCHED) {
+          if (podUploads.length > 0) {
+            throw new AppError(
+              "Delivery challan is already dispatched. Upload additional POD documents via POST /:id/pod",
+              409,
+            );
+          }
+          return full;
+        }
+        if (full.status !== DeliveryChallanStatus.DRAFT) {
+          throw new AppError("Only draft delivery challans can be dispatched", 422);
+        }
+
+      if (full.customerPoId) {
+        await validateCustomerPoFulfillment(tx, {
+          customerPoId: full.customerPoId,
+          customerId: full.customerId,
+          branchId: full.branchId,
+          lines: (full.lineItems ?? []).map((l) => ({
+            customerPoLineId: l.customerPoLineId ?? null,
+            productId: l.productId ?? null,
+            quantity: Number(l.quantity),
+          })),
+          excludeDcId: full.id,
+          lockPoLines: true,
+        });
       }
+
+      await validateRequiredSerialsForDispatch(tx, full.lineItems ?? []);
         const linkedSerials = (full.lineItems ?? []).flatMap((line) =>
           (line.serials ?? [])
             .filter((serial) => serial.inventorySerialId)
@@ -728,27 +1084,43 @@ class DeliveryChallanService {
         // Dispatch dates are date-only values. Normalize in UTC so the
         // container's timezone cannot shift the stored calendar day.
         const dispatchDate = new Date(`${dto.dispatchDate}T00:00:00.000Z`);
-        const podDueDate = new Date(dispatchDate);
-        podDueDate.setUTCDate(podDueDate.getUTCDate() + 3);
+        const hasPod = podUploads.length > 0;
+        const podDueDate = hasPod ? null : new Date(dispatchDate);
+        if (podDueDate) {
+          podDueDate.setUTCDate(podDueDate.getUTCDate() + 3);
+        }
+        const hasCourier = Boolean(dto.courierCompany);
         const claimed = await tx.deliveryChallan.updateMany({
           where: { id, status: DeliveryChallanStatus.DRAFT, isDeleted: false },
           data: {
             status: DeliveryChallanStatus.DISPATCHED,
             dispatchedAt: soldAt,
             dispatchDate,
-            courierCompany: dto.courierCompany,
-            courierOtherName: dto.courierOtherName ?? null,
-            selfCompanyName: null,
-            selfPersonName: dto.courierCompany === "SELF" ? dto.selfPersonName ?? null : null,
-            docketNumber: dto.courierCompany === "SELF" ? null : dto.docketNumber ?? null,
-            trackingLink: dto.courierCompany === "SELF"
-              ? null
-              : dto.trackingLink === undefined
-              ? buildCourierTrackingLink(dto.courierCompany, dto.docketNumber ?? "")
-              : dto.trackingLink,
+            courierCompany: hasCourier ? dto.courierCompany! : (full.courierCompany ?? null),
+            courierOtherName: hasCourier ? (dto.courierOtherName ?? null) : (full.courierOtherName ?? null),
+            selfCompanyName: hasCourier ? null : (full.selfCompanyName ?? null),
+            selfPersonName: hasCourier
+              ? (dto.courierCompany === "SELF" ? dto.selfPersonName ?? null : null)
+              : (full.selfPersonName ?? null),
+            docketNumber: hasCourier
+              ? (dto.courierCompany === "SELF" ? null : dto.docketNumber ?? null)
+              : (full.docketNumber ?? null),
+            trackingLink: hasCourier
+              ? (dto.courierCompany === "SELF"
+                ? null
+                : dto.trackingLink === undefined
+                ? buildCourierTrackingLink(dto.courierCompany!, dto.docketNumber ?? "")
+                : dto.trackingLink)
+              : (dto.trackingLink === undefined ? (full.trackingLink ?? null) : dto.trackingLink),
             podDueDate,
-            podStatus: "PENDING",
-            podReceivedAt: null,
+            podStatus: hasPod ? "RECEIVED" : "PENDING",
+            podReceivedAt: hasPod ? soldAt : null,
+            ...(hasPod
+              ? {
+                  podFilePath: podUploads[0].path,
+                  podFileName: podUploads[0].name,
+                }
+              : {}),
           },
         });
         if (claimed.count !== 1) {
@@ -757,62 +1129,117 @@ class DeliveryChallanService {
             422,
           );
         }
-      const auditActor = auditActorFields(actor);
-      await tx.auditLog.create({
-        data: {
-          action: AuditAction.DELIVERY_CHALLAN_DISPATCHED,
-          entityType: "DeliveryChallan",
-          entityId: id,
-          actorName: auditActor.actorName,
-          actorType: auditActor.actorType,
-          performedByUserId: actor.role === "TECHNICIAN" ? null : actor.id,
-          performedByTechId: actor.role === "TECHNICIAN" ? actor.id : null,
-          detail: { dcNo: full.dcNo, addWarranty: full.addWarranty },
-        },
+        if (hasPod) {
+          await tx.deliveryChallanPodDocument.createMany({
+            data: podUploads.map((file) => ({
+              deliveryChallanId: id,
+              filePath: file.path,
+              fileName: file.name,
+            })),
+          });
+        }
+        const auditActor = auditActorFields(actor);
+        await tx.auditLog.create({
+          data: {
+            action: AuditAction.DELIVERY_CHALLAN_DISPATCHED,
+            entityType: "DeliveryChallan",
+            entityId: id,
+            actorName: auditActor.actorName,
+            actorType: auditActor.actorType,
+            performedByUserId: actor.role === "TECHNICIAN" ? null : actor.id,
+            performedByTechId: actor.role === "TECHNICIAN" ? actor.id : null,
+            detail: {
+              dcNo: full.dcNo,
+              addWarranty: full.addWarranty,
+              ...(hasPod ? { podDocumentCount: podUploads.length } : {}),
+            },
+          },
+        });
+        return full;
       });
-      return full;
-    });
+    } catch (error) {
+      await deleteStoredPods(podUploads.map((f) => f.path));
+      throw error;
+    }
 
     return this.ensureExists(id, actor);
   }
 
   async receivePod(
     id: string,
-    storedPath: string,
-    fileName: string,
+    podUploads: PodUploadFile[],
     actor: JWTPayload,
   ): Promise<IDeliveryChallan> {
+    if (podUploads.length === 0) {
+      throw new AppError("Select the signed POD file", 400);
+    }
+    if (podUploads.length > MAX_POD_DOCUMENTS) {
+      await deleteStoredPods(podUploads.map((f) => f.path));
+      throw new AppError(`Maximum ${MAX_POD_DOCUMENTS} POD documents are allowed`, 400);
+    }
+
     let persisted = false;
     try {
       const existing = await this.ensureExists(id, actor);
       if (existing.status !== DeliveryChallanStatus.DISPATCHED) {
         throw new AppError("A signed POD can only close a dispatched delivery", 422);
       }
-      if (existing.podFileName) {
-        // A client may retry after the server committed but the response was lost.
-        // Keep the original signed document authoritative and make the retry safe.
-        await deleteStoredPod(storedPath);
-        return existing;
-      }
 
       const receivedAt = new Date();
-      const claimed = await prisma.$transaction(async (tx) => {
-        const updated = await tx.deliveryChallan.updateMany({
+      await prisma.$transaction(async (tx) => {
+        const full = await lockDeliveryChallanForMutation(tx, id);
+        const existingDocCount = await tx.deliveryChallanPodDocument.count({
+          where: { deliveryChallanId: id },
+        });
+        const hasLegacyPod = Boolean(existingDocCount === 0 && full.podFilePath && full.podFileName);
+        const effectiveExistingCount = hasLegacyPod ? 1 : existingDocCount;
+        if (effectiveExistingCount + podUploads.length > MAX_POD_DOCUMENTS) {
+          throw new AppError(
+            `Maximum ${MAX_POD_DOCUMENTS} POD documents are allowed per delivery challan`,
+            400,
+          );
+        }
+
+        const docsToCreate = [
+          ...(hasLegacyPod
+            ? [
+                {
+                  deliveryChallanId: id,
+                  filePath: full.podFilePath!,
+                  fileName: full.podFileName!,
+                },
+              ]
+            : []),
+          ...podUploads.map((file) => ({
+            deliveryChallanId: id,
+            filePath: file.path,
+            fileName: file.name,
+          })),
+        ];
+
+        await tx.deliveryChallanPodDocument.createMany({
+          data: docsToCreate,
+        });
+
+        await tx.deliveryChallan.updateMany({
           where: {
             id,
             branchId: existing.branchId,
             status: DeliveryChallanStatus.DISPATCHED,
-            podFileName: null,
             isDeleted: false,
           },
           data: {
             podStatus: "RECEIVED",
-            podReceivedAt: receivedAt,
-            podFilePath: storedPath,
-            podFileName: fileName,
+            podReceivedAt: existing.podReceivedAt ?? receivedAt,
+            podDueDate: null,
+            ...(!existing.podFileName
+              ? {
+                  podFilePath: podUploads[0].path,
+                  podFileName: podUploads[0].name,
+                }
+              : {}),
           },
         });
-        if (updated.count !== 1) return false;
 
         const auditActor = auditActorFields(actor);
         await tx.auditLog.create({
@@ -824,26 +1251,154 @@ class DeliveryChallanService {
             actorType: auditActor.actorType,
             performedByUserId: actor.role === "TECHNICIAN" ? null : actor.id,
             performedByTechId: actor.role === "TECHNICIAN" ? actor.id : null,
-            detail: { dcNo: existing.dcNo, fileName, receivedAt: receivedAt.toISOString() },
+            detail: {
+              dcNo: existing.dcNo,
+              fileName: podUploads[0].name,
+              fileNames: podUploads.map((f) => f.name),
+              receivedAt: (existing.podReceivedAt ?? receivedAt).toISOString(),
+            },
           },
         });
-        return true;
+        persisted = true;
+      });
+      return await this.ensureExists(id, actor);
+    } finally {
+      if (!persisted) {
+        await deleteStoredPods(podUploads.map((f) => f.path));
+      }
+    }
+  }
+
+  async getPodDocumentFile(id: string, docId: string, actor: JWTPayload) {
+    const existing = await this.ensureExists(id, actor);
+    const doc = await prisma.deliveryChallanPodDocument.findFirst({
+      where: { id: docId, deliveryChallanId: existing.id },
+      select: { filePath: true, fileName: true },
+    });
+    if (!doc?.filePath || !doc.fileName) {
+      throw new AppError("Signed POD document not found", 404);
+    }
+    const absolutePath = resolvePodAbsolutePath(doc.filePath);
+    if (!absolutePath) throw new AppError("Signed POD document not found", 404);
+    return { absolutePath, fileName: doc.fileName };
+  }
+
+  async removePodDocument(
+    id: string,
+    docId: string,
+    actor: JWTPayload,
+  ): Promise<IDeliveryChallan> {
+    const existing = await this.ensureExists(id, actor);
+    let removedFilePath: string | null = null;
+
+    await prisma.$transaction(async (tx) => {
+      const full = await lockDeliveryChallanForMutation(tx, existing.id);
+      const doc = await tx.deliveryChallanPodDocument.findFirst({
+        where: { id: docId, deliveryChallanId: existing.id },
+      });
+      if (!doc) {
+        throw new AppError("Signed POD document not found", 404);
+      }
+
+      removedFilePath = doc.filePath;
+      await tx.deliveryChallanPodDocument.delete({ where: { id: doc.id } });
+
+      const remainingDocs = await tx.deliveryChallanPodDocument.findMany({
+        where: { deliveryChallanId: existing.id },
+        orderBy: [{ id: "asc" }],
+        select: { id: true, filePath: true, fileName: true },
       });
 
-      if (!claimed) {
-        const current = await this.ensureExists(id, actor);
-        if (current.status === DeliveryChallanStatus.DISPATCHED && current.podFileName) {
-          await deleteStoredPod(storedPath);
-          return current;
-        }
-        throw new AppError("Delivery was already closed or changed; refresh and try again", 409);
-      }
-      persisted = true;
-      return await this.ensureExists(id, actor);
-    } catch (error) {
-      if (!persisted) await deleteStoredPod(storedPath);
-      throw error;
+      const hasRemaining = remainingDocs.length > 0;
+      const nextDueDate =
+        !hasRemaining &&
+        full.status === DeliveryChallanStatus.DISPATCHED &&
+        full.dispatchDate
+          ? (() => {
+              const due = new Date(full.dispatchDate);
+              due.setUTCDate(due.getUTCDate() + 3);
+              return due;
+            })()
+          : null;
+
+      await tx.deliveryChallan.updateMany({
+        where: {
+          id: existing.id,
+          branchId: existing.branchId,
+          isDeleted: false,
+        },
+        data: hasRemaining
+          ? {
+              podStatus: "RECEIVED",
+              podReceivedAt: full.podReceivedAt ?? new Date(),
+              podDueDate: null,
+              podFilePath: remainingDocs[0].filePath,
+              podFileName: remainingDocs[0].fileName,
+            }
+          : {
+              podStatus: "PENDING",
+              podReceivedAt: null,
+              podDueDate: nextDueDate,
+              podFilePath: null,
+              podFileName: null,
+            },
+      });
+    });
+
+    if (removedFilePath) {
+      await deleteStoredPods([removedFilePath]);
     }
+
+    return await this.ensureExists(id, actor);
+  }
+
+  async removeLegacyPodFile(
+    id: string,
+    actor: JWTPayload,
+  ): Promise<IDeliveryChallan> {
+    const existing = await this.ensureExists(id, actor);
+    let removedFilePath: string | null = null;
+
+    await prisma.$transaction(async (tx) => {
+      const full = await lockDeliveryChallanForMutation(tx, existing.id);
+      const documentCount = await tx.deliveryChallanPodDocument.count({
+        where: { deliveryChallanId: existing.id },
+      });
+      if (documentCount > 0) {
+        throw new AppError(
+          "Remove POD documents individually from the document list",
+          409,
+        );
+      }
+      if (!full.podFilePath || !full.podFileName) {
+        throw new AppError("Signed POD file not found", 404);
+      }
+
+      removedFilePath = full.podFilePath;
+      const dueDate =
+        full.status === DeliveryChallanStatus.DISPATCHED && full.dispatchDate
+          ? new Date(full.dispatchDate)
+          : null;
+      if (dueDate) dueDate.setUTCDate(dueDate.getUTCDate() + 3);
+
+      await tx.deliveryChallan.updateMany({
+        where: {
+          id: existing.id,
+          branchId: existing.branchId,
+          isDeleted: false,
+        },
+        data: {
+          podFilePath: null,
+          podFileName: null,
+          podStatus: "PENDING",
+          podReceivedAt: null,
+          podDueDate: dueDate,
+        },
+      });
+    });
+
+    if (removedFilePath) await deleteStoredPod(removedFilePath);
+    return this.ensureExists(id, actor);
   }
 
   async getPodFile(id: string, actor: JWTPayload) {

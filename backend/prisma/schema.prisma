@@ -1,7 +1,8 @@
 generator client {
-  provider      = "prisma-client"
-  output        = "./generated/prisma"
-  binaryTargets = ["native", "debian-openssl-3.0.x"]
+  provider        = "prisma-client"
+  output          = "./generated/prisma"
+  binaryTargets   = ["native", "debian-openssl-3.0.x"]
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
@@ -637,6 +638,7 @@ model Technician {
   createdPurchaseOrders PurchaseOrder[] @relation("PurchaseOrderCreatedByTech")
   createdEnquiries PurchaseEnquiry[] @relation("EnquiryCreatedByTech")
   createdDeliveryChallans DeliveryChallan[] @relation("DeliveryChallanCreatedByTech")
+  createdCustomerPos CustomerPurchaseOrder[] @relation("CustomerPoCreatedByTech")
   assignedLeads Lead[] @relation("LeadAssigneeTech")
   createdLeads Lead[] @relation("LeadCreatedByTech")
   technicianBranches TechnicianBranch[]
@@ -1845,8 +1847,9 @@ model Product {
   quotationLineItems   QuotationLineItem[]
   purchaseEnquiryLines PurchaseEnquiryLineItem[]
   purchaseOrderLines   PurchaseOrderLineItem[]
-  deliveryChallanLines DeliveryChallanLineItem[]
-  warranties           Warranty[]
+  deliveryChallanLines       DeliveryChallanLineItem[]
+  customerPurchaseOrderLines CustomerPurchaseOrderLine[]
+  warranties                 Warranty[]
 
   @@index([sku])
   @@index([hsnSac])
@@ -2243,17 +2246,50 @@ model CustomerPurchaseOrder {
 
   createdByUserId String?
   createdByUser   User?   @relation("CustomerPoCreatedByUser", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  createdByTechId String?
+  createdByTech   Technician? @relation("CustomerPoCreatedByTech", fields: [createdByTechId], references: [id], onDelete: SetNull)
 
   isDeleted Boolean   @default(false)
   deletedAt DateTime?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
+  lines            CustomerPurchaseOrderLine[]
+  deliveryChallans DeliveryChallan[]
+
+  @@unique([poNumber], map: "customer_purchase_orders_poNumber_active_key", where: raw("\"isDeleted\" = false"))
   @@index([branchId, receivedDate])
   @@index([customerId])
   @@index([quotationId])
+  @@index([createdByTechId])
   @@index([isDeleted])
   @@map("customer_purchase_orders")
+}
+
+model CustomerPurchaseOrderLine {
+  id           String                @id @default(cuid())
+  customerPoId String
+  customerPo   CustomerPurchaseOrder @relation(fields: [customerPoId], references: [id], onDelete: Cascade)
+  sortOrder    Int                   @default(0)
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  description String
+  sku         String?
+  uom         String?
+  hsnSac      String?
+  orderedQty  Decimal @db.Decimal(12, 3)
+
+  deliveryChallanLines DeliveryChallanLineItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([customerPoId, productId])
+  @@index([customerPoId, sortOrder])
+  @@index([productId])
+  @@map("customer_purchase_order_lines")
 }
 
 model DeliveryChallan {
@@ -2269,6 +2305,8 @@ model DeliveryChallan {
   status      DeliveryChallanStatus @default(DRAFT)
   challanDate DateTime              @db.Date
 
+  customerPoId     String?
+  customerPo       CustomerPurchaseOrder? @relation(fields: [customerPoId], references: [id], onDelete: SetNull)
   customerPoNumber String?
   customerPoDate   DateTime? @db.Date
   transportMode    String?
@@ -2311,6 +2349,7 @@ model DeliveryChallan {
   podReceivedAt DateTime?
   podFilePath String?
   podFileName String?
+  podDocuments DeliveryChallanPodDocument[]
   lineItems    DeliveryChallanLineItem[]
 
   createdAt DateTime @default(now())
@@ -2325,7 +2364,20 @@ model DeliveryChallan {
   @@index([branchId, status, challanDate])
   @@index([branchId, createdAt(sort: Desc)])
   @@index([podStatus, podDueDate])
+  @@index([customerPoId])
   @@map("delivery_challans")
+}
+
+model DeliveryChallanPodDocument {
+  id                String          @id @default(cuid())
+  deliveryChallanId String
+  deliveryChallan   DeliveryChallan @relation(fields: [deliveryChallanId], references: [id], onDelete: Cascade)
+  filePath          String
+  fileName          String
+  createdAt         DateTime        @default(now())
+
+  @@index([deliveryChallanId, createdAt])
+  @@map("delivery_challan_pod_documents")
 }
 
 model DeliveryChallanLineItem {
@@ -2347,10 +2399,14 @@ model DeliveryChallanLineItem {
   productId String?
   product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
 
+  customerPoLineId String?
+  customerPoLine   CustomerPurchaseOrderLine? @relation(fields: [customerPoLineId], references: [id], onDelete: SetNull)
+
   serials DeliveryChallanLineSerial[]
 
   @@index([deliveryChallanId, sortOrder])
   @@index([productId])
+  @@index([customerPoLineId])
   @@map("delivery_challan_line_items")
 }
 

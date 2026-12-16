@@ -12,10 +12,11 @@ import {
   Typography,
   Select,
   Radio,
+  Alert,
 } from "antd";
 import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 import LineReorderButtons from "@components/LineReorderButtons";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import dayjs from "dayjs";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
@@ -27,6 +28,7 @@ import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 import CustomerSearchSelect from "@components/CustomerSearchSelect";
 import ProductSearchSelect from "@components/ProductSearchSelect";
 import UomSelect from "@components/UomSelect";
+import { useGetCustomerPoDeliveryChallanPrefillQuery } from "@redux/api/customerPoApi";
 import { customerContactPhone } from "@views/SuperAdmin/Customers/customerContact";
 import { useGetQuotationSettingsQuery } from "@redux/api/quotationApi";
 import {
@@ -45,7 +47,9 @@ import {
   DC_REMARK_OPTIONS,
   EMPTY_DC_LINE,
   formatDcDisplay,
+  getAvailablePoPrefillLines,
   mapDcLineItemsPayload,
+  mapPoPrefillLineToDcLine,
   parseSerialLines,
   toDcDatePayload,
 } from "../deliveryChallanUtils";
@@ -71,11 +75,23 @@ function applyCustomerToForm(form, customer) {
 function LineProductField({ fieldName, disabled }) {
   const form = Form.useFormInstance();
   const productId = Form.useWatch(["lineItems", fieldName, "productId"]);
+  const line = Form.useWatch(["lineItems", fieldName]) || {};
+  const displayLabel =
+    line.productName || line.description || line.sku || null;
+  const initialProduct = productId
+    ? {
+        id: productId,
+        name: line.productName || line.description || "",
+        sku: line.sku || undefined,
+      }
+    : null;
   return (
     <Form.Item label="Product">
       <ProductSearchSelect
         disabled={disabled}
         value={productId || undefined}
+        displayLabel={displayLabel}
+        initialProduct={initialProduct}
         onSelect={(_pid, product) => {
           if (!product) {
             patchLineItem(form, fieldName, {
@@ -164,16 +180,38 @@ function LineSerialFields({ fieldName, disabled, canUseInventorySerials }) {
           rules={[
             {
               validator: async (_, value = []) => {
-                const ids = value.map((s) => s.value || s.id);
-                if (new Set(ids).size !== ids.length) {
+                const lower = value
+                  .map((s) => (s?.label || s?.serialNumber || "").trim().toLowerCase())
+                  .filter(Boolean);
+                if (new Set(lower).size !== lower.length) {
                   throw new Error("Duplicate serial numbers are not allowed");
+                }
+                const allLines = form.getFieldValue("lineItems") || [];
+                const otherSerials = new Set();
+                allLines.forEach((otherLine, idx) => {
+                  if (idx === fieldName || !otherLine) return;
+                  if ((otherLine.serialMode || "manual") === "inventory") {
+                    for (const s of otherLine.inventorySerials || []) {
+                      const label = (s?.label || s?.serialNumber || "").trim().toLowerCase();
+                      if (label) otherSerials.add(label);
+                    }
+                  } else {
+                    for (const s of parseSerialLines(otherLine.manualSerialText)) {
+                      otherSerials.add(s.toLowerCase());
+                    }
+                  }
+                });
+                if (lower.some((n) => otherSerials.has(n))) {
+                  throw new Error(
+                    "Duplicate serial numbers across lines are not allowed",
+                  );
                 }
                 const qty = Number(
                   form.getFieldValue(["lineItems", fieldName, "quantity"]),
                 );
-                if (ids.length > 0 && Number.isFinite(qty) && ids.length !== qty) {
+                if (value.length > 0 && Number.isFinite(qty) && value.length !== qty) {
                   throw new Error(
-                    `Serial count (${ids.length}) must match quantity (${qty})`,
+                    `Serial count (${value.length}) must match quantity (${qty})`,
                   );
                 }
               },
@@ -214,6 +252,26 @@ function LineSerialFields({ fieldName, disabled, canUseInventorySerials }) {
                 if (new Set(lower).size !== lower.length) {
                   throw new Error("Duplicate serial numbers are not allowed");
                 }
+                const allLines = form.getFieldValue("lineItems") || [];
+                const otherSerials = new Set();
+                allLines.forEach((otherLine, idx) => {
+                  if (idx === fieldName || !otherLine) return;
+                  if ((otherLine.serialMode || "manual") === "inventory") {
+                    for (const s of otherLine.inventorySerials || []) {
+                      const label = (s?.label || s?.serialNumber || "").trim().toLowerCase();
+                      if (label) otherSerials.add(label);
+                    }
+                  } else {
+                    for (const s of parseSerialLines(otherLine.manualSerialText)) {
+                      otherSerials.add(s.toLowerCase());
+                    }
+                  }
+                });
+                if (lower.some((n) => otherSerials.has(n))) {
+                  throw new Error(
+                    "Duplicate serial numbers across lines are not allowed",
+                  );
+                }
               },
             },
           ]}
@@ -251,13 +309,15 @@ export default function DeliveryChallanCreateEdit() {
 
   const { data: settingsRes } = useGetQuotationSettingsQuery();
   const settings = settingsRes?.data;
-  const { data: dcSettingsRes } = useGetDeliveryChallanSettingsQuery();
+  const {
+    data: dcSettingsRes,
+    isFetching: dcSettingsFetching,
+  } = useGetDeliveryChallanSettingsQuery();
   const dcSettings = dcSettingsRes?.data;
   const appliedDcDefaults = useRef(false);
-  const { data: nextNoRes } = useGetNextDeliveryChallanNoQuery(
-    { branchId: formBranchId },
-    { skip: isEdit || !formBranchId || membershipError },
-  );
+  const appliedPoPrefillRef = useRef(null);
+  const [searchParams] = useSearchParams();
+  const poId = !isEdit ? searchParams.get("poId") : null;
   const {
     data: existingRes,
     isLoading,
@@ -269,6 +329,71 @@ export default function DeliveryChallanCreateEdit() {
   const [updateDc, { isLoading: updating }] = useUpdateDeliveryChallanMutation();
 
   const existing = existingRes?.data;
+  const effectivePoId = poId || existing?.customerPoId || null;
+  const excludeDcId =
+    isEdit && existing?.status === "DRAFT" ? id : undefined;
+  const {
+    currentData: poPrefillRes,
+    isFetching: poPrefillFetching,
+    error: poPrefillError,
+  } = useGetCustomerPoDeliveryChallanPrefillQuery(
+    effectivePoId ? { id: effectivePoId, excludeDcId } : undefined,
+    {
+      skip: !effectivePoId,
+    },
+  );
+  const watchedLineItems = Form.useWatch("lineItems", form);
+
+  useEffect(() => {
+    if (!poId) {
+      appliedPoPrefillRef.current = null;
+      return;
+    }
+    if (
+      isEdit ||
+      dcSettingsFetching ||
+      !poPrefillRes?.data ||
+      poPrefillRes.data.poId !== poId ||
+      appliedPoPrefillRef.current === poId
+    ) {
+      return;
+    }
+    appliedPoPrefillRef.current = poId;
+    const prefill = poPrefillRes.data;
+    setCustomerSeed({ id: prefill.customerId, companyName: prefill.companyName });
+
+    const deliverableLines = (prefill.lines || []).filter(
+      (line) => Number(line.remainingQty ?? 0) > 0,
+    );
+    const mappedLines = deliverableLines.map((line) =>
+      mapPoPrefillLineToDcLine(line, dcSettings),
+    );
+
+    applyCustomerToForm(form, {
+      id: prefill.customerId,
+      companyName: prefill.companyName,
+      pocName: prefill.pocName,
+      pocPhone: prefill.pocPhone,
+      address: prefill.address,
+      city: prefill.city,
+      gstNumber: prefill.gstNumber,
+    });
+
+    form.setFieldsValue({
+      branchId: prefill.branchId || form.getFieldValue("branchId"),
+      customerId: prefill.customerId,
+      customerPoNumber: prefill.poNumber,
+      customerPoDate: prefill.receivedDate ? dayjs(prefill.receivedDate) : null,
+      transportMode:
+        form.getFieldValue("transportMode") || dcSettings?.defaultTransportMode,
+      addWarranty: false,
+      lineItems: mappedLines,
+    });
+  }, [isEdit, poId, poPrefillRes, dcSettings, dcSettingsFetching, form]);
+  const { data: nextNoRes } = useGetNextDeliveryChallanNoQuery(
+    { branchId: formBranchId },
+    { skip: isEdit || !formBranchId || membershipError },
+  );
   const isDraftEdit = isEdit && existing?.status === "DRAFT";
   const isDispatchedDcNoEdit = isEdit && existing?.status === "DISPATCHED";
   const formLocked = isEdit && existing && !isDraftEdit;
@@ -289,7 +414,7 @@ export default function DeliveryChallanCreateEdit() {
   }, [isEdit, createBranchId, form]);
 
   useEffect(() => {
-    if (isEdit || !dcSettings || appliedDcDefaults.current) return;
+    if (isEdit || !dcSettings || appliedDcDefaults.current || appliedPoPrefillRef.current) return;
     appliedDcDefaults.current = true;
     const line = form.getFieldValue("lineItems")?.[0] ?? {};
     form.setFieldsValue({
@@ -307,6 +432,45 @@ export default function DeliveryChallanCreateEdit() {
       ],
     });
   }, [isEdit, dcSettings, form, createBranchId]);
+
+  const isPoLinked = Boolean(poId || existing?.customerPoId);
+  const poPrefillLines = useMemo(
+    () =>
+      effectivePoId && poPrefillRes?.data?.poId === effectivePoId
+        ? poPrefillRes.data.lines || []
+        : [],
+    [effectivePoId, poPrefillRes],
+  );
+  const poLineById = useMemo(
+    () =>
+      new Map(
+        poPrefillLines
+          .filter((l) => l?.customerPoLineId)
+          .map((l) => [l.customerPoLineId, l]),
+      ),
+    [poPrefillLines],
+  );
+  const availablePoLines = useMemo(
+    () => getAvailablePoPrefillLines(poPrefillLines, watchedLineItems),
+    [poPrefillLines, watchedLineItems],
+  );
+  const poHasNoProducts = Boolean(
+    poId && poPrefillRes?.data?.poId === poId && poPrefillLines.length === 0,
+  );
+  const poAllLinesFulfilled = Boolean(
+    poId &&
+      poPrefillRes?.data?.poId === poId &&
+      poPrefillLines.length > 0 &&
+      poPrefillLines.every((l) => Number(l.remainingQty ?? 0) <= 0),
+  );
+  const poNoDeliverableLines = poHasNoProducts || poAllLinesFulfilled;
+  const poPrefillReady = Boolean(
+    poPrefillError ||
+      (poPrefillRes?.data?.poId === poId && appliedPoPrefillRef.current === poId),
+  );
+  const waitingForPoPrefill = Boolean(
+    poId && (poPrefillFetching || dcSettingsFetching || !poPrefillReady),
+  );
 
   useEffect(() => {
     if (isEdit || !formBranchId) return;
@@ -348,6 +512,7 @@ export default function DeliveryChallanCreateEdit() {
       lineItems: (existing.lineItems ?? []).map((line) => {
         return {
           ...EMPTY_DC_LINE,
+          customerPoLineId: line.customerPoLineId ?? undefined,
           productId: line.productId,
           description: line.description,
           sku: line.sku,
@@ -412,6 +577,19 @@ export default function DeliveryChallanCreateEdit() {
       return;
     }
 
+    const nonZeroLineItems = (values.lineItems || []).filter(
+      (item) => Number(item?.quantity) > 0,
+    );
+
+    if (isPoLinked && nonZeroLineItems.length === 0) {
+      notify("error", {
+        message: "No deliverable PO lines",
+        description:
+          "All lines on this Customer PO are already fulfilled.",
+      });
+      return;
+    }
+
     const payload = {
       ...(isEdit ||
       (values.dcNo?.trim() && values.dcNo.trim() !== nextNoRes?.data?.dcNo)
@@ -421,6 +599,7 @@ export default function DeliveryChallanCreateEdit() {
       // Branch is set only on create; edit keeps the challan's existing branch.
       ...(isEdit ? {} : { branchId: values.branchId }),
       challanDate: toDcDatePayload(values.challanDate),
+      customerPoId: poId || existing?.customerPoId || null,
       customerPoNumber: values.customerPoNumber || null,
       customerPoDate: values.customerPoDate
         ? toDcDatePayload(values.customerPoDate)
@@ -440,7 +619,7 @@ export default function DeliveryChallanCreateEdit() {
       shippingState: values.shippingState || null,
       shippingPincode: values.shippingPincode || null,
       shippingGstNumber: values.shippingGstNumber || null,
-      lineItems: mapDcLineItemsPayload(values.lineItems),
+      lineItems: mapDcLineItemsPayload(nonZeroLineItems),
     };
 
     try {
@@ -502,6 +681,14 @@ export default function DeliveryChallanCreateEdit() {
     );
   }
 
+  if (waitingForPoPrefill) {
+    return (
+      <AppLayout>
+        <PageLoading tip="Loading Customer PO details…" />
+      </AppLayout>
+    );
+  }
+
   return (
     <AppLayout>
       <PageShell
@@ -521,6 +708,16 @@ export default function DeliveryChallanCreateEdit() {
         {membershipError ? (
           <PageEmpty title="No branch assigned" />
         ) : (
+          <>
+          {poId && poPrefillError && (
+            <Alert
+              type="warning"
+              showIcon
+              style={{ marginBottom: 16 }}
+              message="Customer PO details could not be prefilled"
+              description={`${Helpers.errorHandler(poPrefillError) || "Check your access or retry the request."} You can continue by entering the details manually.`}
+            />
+          )}
           <Form
             form={form}
             layout="vertical"
@@ -584,7 +781,10 @@ export default function DeliveryChallanCreateEdit() {
                       <Input
                         size="large"
                         placeholder="DC-0001"
-                        disabled={formLocked && !isDispatchedDcNoEdit}
+                        disabled={
+                    (formLocked && !isDispatchedDcNoEdit) ||
+                    (Boolean(poId) && poNoDeliverableLines)
+                  }
                       />
                     </Form.Item>
                   </Col>
@@ -668,10 +868,43 @@ export default function DeliveryChallanCreateEdit() {
               </Card>
 
               <Card title="Line items">
+                {poId && poNoDeliverableLines ? (
+                  <Alert
+                    type="warning"
+                    showIcon
+                    style={{ marginBottom: 16 }}
+                    message={
+                      poHasNoProducts
+                        ? "This Customer PO has no product lines"
+                        : "All lines on this Customer PO are already fulfilled"
+                    }
+                    description={
+                      poHasNoProducts
+                        ? "Add products to the Customer PO first before creating a Delivery Challan."
+                        : "There are no remaining quantities left to dispatch for this PO."
+                    }
+                  />
+                ) : null}
                 <Form.List name="lineItems">
                   {(fields, { add, remove, move }) => (
                     <Space direction="vertical" style={{ width: "100%" }} size="middle">
-                      {fields.map((field, index) => (
+                      {fields.map((field, index) => {
+                        const customerPoLineId = form.getFieldValue([
+                          "lineItems",
+                          field.name,
+                          "customerPoLineId",
+                        ]);
+                        const remainingQty =
+                          form.getFieldValue([
+                            "lineItems",
+                            field.name,
+                            "remainingQty",
+                          ]) ?? poLineById.get(customerPoLineId)?.remainingQty;
+                        const maxQty =
+                          typeof remainingQty === "number"
+                            ? remainingQty
+                            : undefined;
+                        return (
                         <Card
                           key={field.key}
                           size="small"
@@ -684,7 +917,7 @@ export default function DeliveryChallanCreateEdit() {
                                   onMoveUp={() => move(index, index - 1)}
                                   onMoveDown={() => move(index, index + 1)}
                                 />
-                                {fields.length > 1 ? (
+                                {isPoLinked || fields.length > 1 ? (
                                   <Button
                                     type="text"
                                     htmlType="button"
@@ -700,22 +933,30 @@ export default function DeliveryChallanCreateEdit() {
                           <Form.Item name={[field.name, "productId"]} hidden>
                             <Input />
                           </Form.Item>
+                          <Form.Item name={[field.name, "customerPoLineId"]} hidden>
+                            <Input />
+                          </Form.Item>
                           <LineProductField
                             fieldName={field.name}
-                            disabled={formLocked}
+                            disabled={formLocked || isPoLinked}
                           />
                           <Form.Item
                             name={[field.name, "description"]}
                             label="Item name"
                             rules={[{ required: true, message: "Enter item name" }]}
                           >
-                            <TextArea rows={2} />
+                            <TextArea rows={2} disabled={formLocked} />
                           </Form.Item>
                           <Row gutter={12}>
                             <Col xs={12} md={6}>
                               <Form.Item
                                 name={[field.name, "quantity"]}
                                 label="Qty"
+                                extra={
+                                  typeof maxQty === "number"
+                                    ? `Remaining: ${maxQty}`
+                                    : undefined
+                                }
                                 rules={[
                                   { required: true, message: "Enter quantity" },
                                   {
@@ -723,11 +964,21 @@ export default function DeliveryChallanCreateEdit() {
                                     min: 0.01,
                                     message: "Quantity must be greater than 0",
                                   },
+                                  ...(typeof maxQty === "number"
+                                    ? [
+                                        {
+                                          type: "number",
+                                          max: maxQty,
+                                          message: `Cannot exceed remaining qty (${maxQty})`,
+                                        },
+                                      ]
+                                    : []),
                                 ]}
                               >
                                 <InputNumber
                                   size="large"
                                   min={0.01}
+                                  max={maxQty}
                                   style={{ width: "100%" }}
                                 />
                               </Form.Item>
@@ -740,12 +991,12 @@ export default function DeliveryChallanCreateEdit() {
                                   { required: true, message: "Select UOM" },
                                 ]}
                               >
-                                <UomSelect />
+                                <UomSelect disabled={formLocked} />
                               </Form.Item>
                             </Col>
                             <Col xs={12} md={6}>
                               <Form.Item name={[field.name, "sku"]} label="SKU / HSN">
-                                <Input size="large" />
+                                <Input size="large" disabled={formLocked} />
                               </Form.Item>
                             </Col>
                             <Col xs={12} md={6}>
@@ -797,8 +1048,9 @@ export default function DeliveryChallanCreateEdit() {
                             canUseInventorySerials={canUseInventorySerials}
                           />
                         </Card>
-                      ))}
-                      {!formLocked ? (
+                        );
+                      })}
+                      {!formLocked && !isPoLinked ? (
                         <Button
                           icon={<PlusOutlined />}
                           onClick={() =>
@@ -813,6 +1065,28 @@ export default function DeliveryChallanCreateEdit() {
                           Add line
                         </Button>
                       ) : null}
+                      {!formLocked && isPoLinked && poPrefillLines.length > 0 ? (
+                        <Select
+                          value={null}
+                          disabled={availablePoLines.length === 0}
+                          placeholder={
+                            availablePoLines.length === 0
+                              ? "All deliverable PO lines added"
+                              : "Add PO line..."
+                          }
+                          options={availablePoLines.map((line) => ({
+                            value: line.customerPoLineId,
+                            label: `${line.productName || line.description} (Remaining: ${line.remainingQty}, Dispatched: ${line.dispatchedQty ?? 0}, Draft: ${line.draftReservedQty ?? 0}${line.uom ? ` ${line.uom}` : ""})`,
+                          }))}
+                          onSelect={(selectedId) => {
+                            const selectedLine = poLineById.get(selectedId);
+                            if (selectedLine) {
+                              add(mapPoPrefillLineToDcLine(selectedLine, dcSettings));
+                            }
+                          }}
+                          style={{ width: "100%", maxWidth: 480 }}
+                        />
+                      ) : null}
                     </Space>
                   )}
                 </Form.List>
@@ -824,7 +1098,10 @@ export default function DeliveryChallanCreateEdit() {
                   htmlType="submit"
                   loading={creating || updating}
                   style={{ background: BRAND }}
-                  disabled={formLocked && !isDispatchedDcNoEdit}
+                  disabled={
+                    (formLocked && !isDispatchedDcNoEdit) ||
+                    (Boolean(poId) && poNoDeliverableLines)
+                  }
                 >
                   {isDispatchedDcNoEdit
                     ? "Save DC number"
@@ -838,6 +1115,7 @@ export default function DeliveryChallanCreateEdit() {
               </Space>
             </Space>
           </Form>
+          </>
         )}
       </PageShell>
     </AppLayout>

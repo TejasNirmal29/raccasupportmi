@@ -12,6 +12,23 @@ const customerPoInclude = {
   customer: { select: { id: true, companyName: true, pocName: true } },
   branch: { select: { id: true, name: true, code: true } },
   quotation: { select: { id: true, quoteNo: true } },
+  lines: {
+    orderBy: { sortOrder: "asc" as const },
+    include: {
+      product: {
+        select: {
+          id: true,
+          name: true,
+          sku: true,
+          hsnSac: true,
+          unit: true,
+          requireSerialNumbers: true,
+          isActive: true,
+          deletedAt: true,
+        },
+      },
+    },
+  },
 } satisfies Prisma.CustomerPurchaseOrderInclude;
 
 type Row = Prisma.CustomerPurchaseOrderGetPayload<{
@@ -31,6 +48,7 @@ export function mapCustomerPo(row: Row): ICustomerPurchaseOrder {
     fileName: row.fileName,
     notes: row.notes,
     createdByUserId: row.createdByUserId,
+    createdByTechId: row.createdByTechId,
     isDeleted: row.isDeleted,
     deletedAt: row.deletedAt,
     createdAt: row.createdAt,
@@ -38,6 +56,18 @@ export function mapCustomerPo(row: Row): ICustomerPurchaseOrder {
     customer: row.customer,
     branch: row.branch,
     quotation: row.quotation,
+    lines: row.lines?.map((l) => ({
+      id: l.id,
+      customerPoId: l.customerPoId,
+      sortOrder: l.sortOrder,
+      productId: l.productId,
+      description: l.description,
+      sku: l.sku,
+      uom: l.uom,
+      hsnSac: l.hsnSac,
+      orderedQty: Number(l.orderedQty),
+      product: l.product,
+    })),
   };
 }
 

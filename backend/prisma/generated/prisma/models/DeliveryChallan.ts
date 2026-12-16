@@ -41,6 +41,7 @@ export type DeliveryChallanMinAggregateOutputType = {
   customerId: string | null
   status: $Enums.DeliveryChallanStatus | null
   challanDate: Date | null
+  customerPoId: string | null
   customerPoNumber: string | null
   customerPoDate: Date | null
   transportMode: string | null
@@ -86,6 +87,7 @@ export type DeliveryChallanMaxAggregateOutputType = {
   customerId: string | null
   status: $Enums.DeliveryChallanStatus | null
   challanDate: Date | null
+  customerPoId: string | null
   customerPoNumber: string | null
   customerPoDate: Date | null
   transportMode: string | null
@@ -131,6 +133,7 @@ export type DeliveryChallanCountAggregateOutputType = {
   customerId: number
   status: number
   challanDate: number
+  customerPoId: number
   customerPoNumber: number
   customerPoDate: number
   transportMode: number
@@ -186,6 +189,7 @@ export type DeliveryChallanMinAggregateInputType = {
   customerId?: true
   status?: true
   challanDate?: true
+  customerPoId?: true
   customerPoNumber?: true
   customerPoDate?: true
   transportMode?: true
@@ -231,6 +235,7 @@ export type DeliveryChallanMaxAggregateInputType = {
   customerId?: true
   status?: true
   challanDate?: true
+  customerPoId?: true
   customerPoNumber?: true
   customerPoDate?: true
   transportMode?: true
@@ -276,6 +281,7 @@ export type DeliveryChallanCountAggregateInputType = {
   customerId?: true
   status?: true
   challanDate?: true
+  customerPoId?: true
   customerPoNumber?: true
   customerPoDate?: true
   transportMode?: true
@@ -408,6 +414,7 @@ export type DeliveryChallanGroupByOutputType = {
   customerId: string
   status: $Enums.DeliveryChallanStatus
   challanDate: Date
+  customerPoId: string | null
   customerPoNumber: string | null
   customerPoDate: Date | null
   transportMode: string | null
@@ -476,6 +483,7 @@ export type DeliveryChallanWhereInput = {
   customerId?: Prisma.StringFilter<"DeliveryChallan"> | string
   status?: Prisma.EnumDeliveryChallanStatusFilter<"DeliveryChallan"> | $Enums.DeliveryChallanStatus
   challanDate?: Prisma.DateTimeFilter<"DeliveryChallan"> | Date | string
+  customerPoId?: Prisma.StringNullableFilter<"DeliveryChallan"> | string | null
   customerPoNumber?: Prisma.StringNullableFilter<"DeliveryChallan"> | string | null
   customerPoDate?: Prisma.DateTimeNullableFilter<"DeliveryChallan"> | Date | string | null
   transportMode?: Prisma.StringNullableFilter<"DeliveryChallan"> | string | null
@@ -514,8 +522,10 @@ export type DeliveryChallanWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"DeliveryChallan"> | Date | string
   branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
   customer?: Prisma.XOR<Prisma.CustomerScalarRelationFilter, Prisma.CustomerWhereInput>
+  customerPo?: Prisma.XOR<Prisma.CustomerPurchaseOrderNullableScalarRelationFilter, Prisma.CustomerPurchaseOrderWhereInput> | null
   createdByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   createdByTech?: Prisma.XOR<Prisma.TechnicianNullableScalarRelationFilter, Prisma.TechnicianWhereInput> | null
+  podDocuments?: Prisma.DeliveryChallanPodDocumentListRelationFilter
   lineItems?: Prisma.DeliveryChallanLineItemListRelationFilter
 }
 
@@ -526,6 +536,7 @@ export type DeliveryChallanOrderByWithRelationInput = {
   customerId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   challanDate?: Prisma.SortOrder
+  customerPoId?: Prisma.SortOrderInput | Prisma.SortOrder
   customerPoNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   customerPoDate?: Prisma.SortOrderInput | Prisma.SortOrder
   transportMode?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -564,8 +575,10 @@ export type DeliveryChallanOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   branch?: Prisma.BranchOrderByWithRelationInput
   customer?: Prisma.CustomerOrderByWithRelationInput
+  customerPo?: Prisma.CustomerPurchaseOrderOrderByWithRelationInput
   createdByUser?: Prisma.UserOrderByWithRelationInput
   createdByTech?: Prisma.TechnicianOrderByWithRelationInput
+  podDocuments?: Prisma.DeliveryChallanPodDocumentOrderByRelationAggregateInput
   lineItems?: Prisma.DeliveryChallanLineItemOrderByRelationAggregateInput
 }
 
@@ -580,6 +593,7 @@ export type DeliveryChallanWhereUniqueInput = Prisma.AtLeast<{
   customerId?: Prisma.StringFilter<"DeliveryChallan"> | string
   status?: Prisma.EnumDeliveryChallanStatusFilter<"DeliveryChallan"> | $Enums.DeliveryChallanStatus
   challanDate?: Prisma.DateTimeFilter<"DeliveryChallan"> | Date | string
+  customerPoId?: Prisma.StringNullableFilter<"DeliveryChallan"> | string | null
   customerPoNumber?: Prisma.StringNullableFilter<"DeliveryChallan"> | string | null
   customerPoDate?: Prisma.DateTimeNullableFilter<"DeliveryChallan"> | Date | string | null
   transportMode?: Prisma.StringNullableFilter<"DeliveryChallan"> | string | null
@@ -618,8 +632,10 @@ export type DeliveryChallanWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"DeliveryChallan"> | Date | string
   branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
   customer?: Prisma.XOR<Prisma.CustomerScalarRelationFilter, Prisma.CustomerWhereInput>
+  customerPo?: Prisma.XOR<Prisma.CustomerPurchaseOrderNullableScalarRelationFilter, Prisma.CustomerPurchaseOrderWhereInput> | null
   createdByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   createdByTech?: Prisma.XOR<Prisma.TechnicianNullableScalarRelationFilter, Prisma.TechnicianWhereInput> | null
+  podDocuments?: Prisma.DeliveryChallanPodDocumentListRelationFilter
   lineItems?: Prisma.DeliveryChallanLineItemListRelationFilter
 }, "id" | "branchId_dcNo">
 
@@ -630,6 +646,7 @@ export type DeliveryChallanOrderByWithAggregationInput = {
   customerId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   challanDate?: Prisma.SortOrder
+  customerPoId?: Prisma.SortOrderInput | Prisma.SortOrder
   customerPoNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   customerPoDate?: Prisma.SortOrderInput | Prisma.SortOrder
   transportMode?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -683,6 +700,7 @@ export type DeliveryChallanScalarWhereWithAggregatesInput = {
   customerId?: Prisma.StringWithAggregatesFilter<"DeliveryChallan"> | string
   status?: Prisma.EnumDeliveryChallanStatusWithAggregatesFilter<"DeliveryChallan"> | $Enums.DeliveryChallanStatus
   challanDate?: Prisma.DateTimeWithAggregatesFilter<"DeliveryChallan"> | Date | string
+  customerPoId?: Prisma.StringNullableWithAggregatesFilter<"DeliveryChallan"> | string | null
   customerPoNumber?: Prisma.StringNullableWithAggregatesFilter<"DeliveryChallan"> | string | null
   customerPoDate?: Prisma.DateTimeNullableWithAggregatesFilter<"DeliveryChallan"> | Date | string | null
   transportMode?: Prisma.StringNullableWithAggregatesFilter<"DeliveryChallan"> | string | null
@@ -762,8 +780,10 @@ export type DeliveryChallanCreateInput = {
   updatedAt?: Date | string
   branch: Prisma.BranchCreateNestedOneWithoutDeliveryChallansInput
   customer: Prisma.CustomerCreateNestedOneWithoutDeliveryChallansInput
+  customerPo?: Prisma.CustomerPurchaseOrderCreateNestedOneWithoutDeliveryChallansInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedDeliveryChallansInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedDeliveryChallansInput
+  podDocuments?: Prisma.DeliveryChallanPodDocumentCreateNestedManyWithoutDeliveryChallanInput
   lineItems?: Prisma.DeliveryChallanLineItemCreateNestedManyWithoutDeliveryChallanInput
 }
 
@@ -774,6 +794,7 @@ export type DeliveryChallanUncheckedCreateInput = {
   customerId: string
   status?: $Enums.DeliveryChallanStatus
   challanDate: Date | string
+  customerPoId?: string | null
   customerPoNumber?: string | null
   customerPoDate?: Date | string | null
   transportMode?: string | null
@@ -810,6 +831,7 @@ export type DeliveryChallanUncheckedCreateInput = {
   podFileName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  podDocuments?: Prisma.DeliveryChallanPodDocumentUncheckedCreateNestedManyWithoutDeliveryChallanInput
   lineItems?: Prisma.DeliveryChallanLineItemUncheckedCreateNestedManyWithoutDeliveryChallanInput
 }
 
@@ -854,8 +876,10 @@ export type DeliveryChallanUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneRequiredWithoutDeliveryChallansNestedInput
   customer?: Prisma.CustomerUpdateOneRequiredWithoutDeliveryChallansNestedInput
+  customerPo?: Prisma.CustomerPurchaseOrderUpdateOneWithoutDeliveryChallansNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedDeliveryChallansNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedDeliveryChallansNestedInput
+  podDocuments?: Prisma.DeliveryChallanPodDocumentUpdateManyWithoutDeliveryChallanNestedInput
   lineItems?: Prisma.DeliveryChallanLineItemUpdateManyWithoutDeliveryChallanNestedInput
 }
 
@@ -866,6 +890,7 @@ export type DeliveryChallanUncheckedUpdateInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDeliveryChallanStatusFieldUpdateOperationsInput | $Enums.DeliveryChallanStatus
   challanDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customerPoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPoNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPoDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transportMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -902,6 +927,7 @@ export type DeliveryChallanUncheckedUpdateInput = {
   podFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  podDocuments?: Prisma.DeliveryChallanPodDocumentUncheckedUpdateManyWithoutDeliveryChallanNestedInput
   lineItems?: Prisma.DeliveryChallanLineItemUncheckedUpdateManyWithoutDeliveryChallanNestedInput
 }
 
@@ -912,6 +938,7 @@ export type DeliveryChallanCreateManyInput = {
   customerId: string
   status?: $Enums.DeliveryChallanStatus
   challanDate: Date | string
+  customerPoId?: string | null
   customerPoNumber?: string | null
   customerPoDate?: Date | string | null
   transportMode?: string | null
@@ -998,6 +1025,7 @@ export type DeliveryChallanUncheckedUpdateManyInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDeliveryChallanStatusFieldUpdateOperationsInput | $Enums.DeliveryChallanStatus
   challanDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customerPoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPoNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPoDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transportMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1058,6 +1086,7 @@ export type DeliveryChallanCountOrderByAggregateInput = {
   customerId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   challanDate?: Prisma.SortOrder
+  customerPoId?: Prisma.SortOrder
   customerPoNumber?: Prisma.SortOrder
   customerPoDate?: Prisma.SortOrder
   transportMode?: Prisma.SortOrder
@@ -1107,6 +1136,7 @@ export type DeliveryChallanMaxOrderByAggregateInput = {
   customerId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   challanDate?: Prisma.SortOrder
+  customerPoId?: Prisma.SortOrder
   customerPoNumber?: Prisma.SortOrder
   customerPoDate?: Prisma.SortOrder
   transportMode?: Prisma.SortOrder
@@ -1152,6 +1182,7 @@ export type DeliveryChallanMinOrderByAggregateInput = {
   customerId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   challanDate?: Prisma.SortOrder
+  customerPoId?: Prisma.SortOrder
   customerPoNumber?: Prisma.SortOrder
   customerPoDate?: Prisma.SortOrder
   transportMode?: Prisma.SortOrder
@@ -1367,6 +1398,48 @@ export type DeliveryChallanUncheckedUpdateManyWithoutCustomerNestedInput = {
   deleteMany?: Prisma.DeliveryChallanScalarWhereInput | Prisma.DeliveryChallanScalarWhereInput[]
 }
 
+export type DeliveryChallanCreateNestedManyWithoutCustomerPoInput = {
+  create?: Prisma.XOR<Prisma.DeliveryChallanCreateWithoutCustomerPoInput, Prisma.DeliveryChallanUncheckedCreateWithoutCustomerPoInput> | Prisma.DeliveryChallanCreateWithoutCustomerPoInput[] | Prisma.DeliveryChallanUncheckedCreateWithoutCustomerPoInput[]
+  connectOrCreate?: Prisma.DeliveryChallanCreateOrConnectWithoutCustomerPoInput | Prisma.DeliveryChallanCreateOrConnectWithoutCustomerPoInput[]
+  createMany?: Prisma.DeliveryChallanCreateManyCustomerPoInputEnvelope
+  connect?: Prisma.DeliveryChallanWhereUniqueInput | Prisma.DeliveryChallanWhereUniqueInput[]
+}
+
+export type DeliveryChallanUncheckedCreateNestedManyWithoutCustomerPoInput = {
+  create?: Prisma.XOR<Prisma.DeliveryChallanCreateWithoutCustomerPoInput, Prisma.DeliveryChallanUncheckedCreateWithoutCustomerPoInput> | Prisma.DeliveryChallanCreateWithoutCustomerPoInput[] | Prisma.DeliveryChallanUncheckedCreateWithoutCustomerPoInput[]
+  connectOrCreate?: Prisma.DeliveryChallanCreateOrConnectWithoutCustomerPoInput | Prisma.DeliveryChallanCreateOrConnectWithoutCustomerPoInput[]
+  createMany?: Prisma.DeliveryChallanCreateManyCustomerPoInputEnvelope
+  connect?: Prisma.DeliveryChallanWhereUniqueInput | Prisma.DeliveryChallanWhereUniqueInput[]
+}
+
+export type DeliveryChallanUpdateManyWithoutCustomerPoNestedInput = {
+  create?: Prisma.XOR<Prisma.DeliveryChallanCreateWithoutCustomerPoInput, Prisma.DeliveryChallanUncheckedCreateWithoutCustomerPoInput> | Prisma.DeliveryChallanCreateWithoutCustomerPoInput[] | Prisma.DeliveryChallanUncheckedCreateWithoutCustomerPoInput[]
+  connectOrCreate?: Prisma.DeliveryChallanCreateOrConnectWithoutCustomerPoInput | Prisma.DeliveryChallanCreateOrConnectWithoutCustomerPoInput[]
+  upsert?: Prisma.DeliveryChallanUpsertWithWhereUniqueWithoutCustomerPoInput | Prisma.DeliveryChallanUpsertWithWhereUniqueWithoutCustomerPoInput[]
+  createMany?: Prisma.DeliveryChallanCreateManyCustomerPoInputEnvelope
+  set?: Prisma.DeliveryChallanWhereUniqueInput | Prisma.DeliveryChallanWhereUniqueInput[]
+  disconnect?: Prisma.DeliveryChallanWhereUniqueInput | Prisma.DeliveryChallanWhereUniqueInput[]
+  delete?: Prisma.DeliveryChallanWhereUniqueInput | Prisma.DeliveryChallanWhereUniqueInput[]
+  connect?: Prisma.DeliveryChallanWhereUniqueInput | Prisma.DeliveryChallanWhereUniqueInput[]
+  update?: Prisma.DeliveryChallanUpdateWithWhereUniqueWithoutCustomerPoInput | Prisma.DeliveryChallanUpdateWithWhereUniqueWithoutCustomerPoInput[]
+  updateMany?: Prisma.DeliveryChallanUpdateManyWithWhereWithoutCustomerPoInput | Prisma.DeliveryChallanUpdateManyWithWhereWithoutCustomerPoInput[]
+  deleteMany?: Prisma.DeliveryChallanScalarWhereInput | Prisma.DeliveryChallanScalarWhereInput[]
+}
+
+export type DeliveryChallanUncheckedUpdateManyWithoutCustomerPoNestedInput = {
+  create?: Prisma.XOR<Prisma.DeliveryChallanCreateWithoutCustomerPoInput, Prisma.DeliveryChallanUncheckedCreateWithoutCustomerPoInput> | Prisma.DeliveryChallanCreateWithoutCustomerPoInput[] | Prisma.DeliveryChallanUncheckedCreateWithoutCustomerPoInput[]
+  connectOrCreate?: Prisma.DeliveryChallanCreateOrConnectWithoutCustomerPoInput | Prisma.DeliveryChallanCreateOrConnectWithoutCustomerPoInput[]
+  upsert?: Prisma.DeliveryChallanUpsertWithWhereUniqueWithoutCustomerPoInput | Prisma.DeliveryChallanUpsertWithWhereUniqueWithoutCustomerPoInput[]
+  createMany?: Prisma.DeliveryChallanCreateManyCustomerPoInputEnvelope
+  set?: Prisma.DeliveryChallanWhereUniqueInput | Prisma.DeliveryChallanWhereUniqueInput[]
+  disconnect?: Prisma.DeliveryChallanWhereUniqueInput | Prisma.DeliveryChallanWhereUniqueInput[]
+  delete?: Prisma.DeliveryChallanWhereUniqueInput | Prisma.DeliveryChallanWhereUniqueInput[]
+  connect?: Prisma.DeliveryChallanWhereUniqueInput | Prisma.DeliveryChallanWhereUniqueInput[]
+  update?: Prisma.DeliveryChallanUpdateWithWhereUniqueWithoutCustomerPoInput | Prisma.DeliveryChallanUpdateWithWhereUniqueWithoutCustomerPoInput[]
+  updateMany?: Prisma.DeliveryChallanUpdateManyWithWhereWithoutCustomerPoInput | Prisma.DeliveryChallanUpdateManyWithWhereWithoutCustomerPoInput[]
+  deleteMany?: Prisma.DeliveryChallanScalarWhereInput | Prisma.DeliveryChallanScalarWhereInput[]
+}
+
 export type EnumDeliveryChallanStatusFieldUpdateOperationsInput = {
   set?: $Enums.DeliveryChallanStatus
 }
@@ -1377,6 +1450,20 @@ export type EnumDeliveryChallanSignatoryModeFieldUpdateOperationsInput = {
 
 export type NullableEnumDeliveryChallanPodStatusFieldUpdateOperationsInput = {
   set?: $Enums.DeliveryChallanPodStatus | null
+}
+
+export type DeliveryChallanCreateNestedOneWithoutPodDocumentsInput = {
+  create?: Prisma.XOR<Prisma.DeliveryChallanCreateWithoutPodDocumentsInput, Prisma.DeliveryChallanUncheckedCreateWithoutPodDocumentsInput>
+  connectOrCreate?: Prisma.DeliveryChallanCreateOrConnectWithoutPodDocumentsInput
+  connect?: Prisma.DeliveryChallanWhereUniqueInput
+}
+
+export type DeliveryChallanUpdateOneRequiredWithoutPodDocumentsNestedInput = {
+  create?: Prisma.XOR<Prisma.DeliveryChallanCreateWithoutPodDocumentsInput, Prisma.DeliveryChallanUncheckedCreateWithoutPodDocumentsInput>
+  connectOrCreate?: Prisma.DeliveryChallanCreateOrConnectWithoutPodDocumentsInput
+  upsert?: Prisma.DeliveryChallanUpsertWithoutPodDocumentsInput
+  connect?: Prisma.DeliveryChallanWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DeliveryChallanUpdateToOneWithWhereWithoutPodDocumentsInput, Prisma.DeliveryChallanUpdateWithoutPodDocumentsInput>, Prisma.DeliveryChallanUncheckedUpdateWithoutPodDocumentsInput>
 }
 
 export type DeliveryChallanCreateNestedOneWithoutLineItemsInput = {
@@ -1434,7 +1521,9 @@ export type DeliveryChallanCreateWithoutCreatedByUserInput = {
   updatedAt?: Date | string
   branch: Prisma.BranchCreateNestedOneWithoutDeliveryChallansInput
   customer: Prisma.CustomerCreateNestedOneWithoutDeliveryChallansInput
+  customerPo?: Prisma.CustomerPurchaseOrderCreateNestedOneWithoutDeliveryChallansInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedDeliveryChallansInput
+  podDocuments?: Prisma.DeliveryChallanPodDocumentCreateNestedManyWithoutDeliveryChallanInput
   lineItems?: Prisma.DeliveryChallanLineItemCreateNestedManyWithoutDeliveryChallanInput
 }
 
@@ -1445,6 +1534,7 @@ export type DeliveryChallanUncheckedCreateWithoutCreatedByUserInput = {
   customerId: string
   status?: $Enums.DeliveryChallanStatus
   challanDate: Date | string
+  customerPoId?: string | null
   customerPoNumber?: string | null
   customerPoDate?: Date | string | null
   transportMode?: string | null
@@ -1480,6 +1570,7 @@ export type DeliveryChallanUncheckedCreateWithoutCreatedByUserInput = {
   podFileName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  podDocuments?: Prisma.DeliveryChallanPodDocumentUncheckedCreateNestedManyWithoutDeliveryChallanInput
   lineItems?: Prisma.DeliveryChallanLineItemUncheckedCreateNestedManyWithoutDeliveryChallanInput
 }
 
@@ -1519,6 +1610,7 @@ export type DeliveryChallanScalarWhereInput = {
   customerId?: Prisma.StringFilter<"DeliveryChallan"> | string
   status?: Prisma.EnumDeliveryChallanStatusFilter<"DeliveryChallan"> | $Enums.DeliveryChallanStatus
   challanDate?: Prisma.DateTimeFilter<"DeliveryChallan"> | Date | string
+  customerPoId?: Prisma.StringNullableFilter<"DeliveryChallan"> | string | null
   customerPoNumber?: Prisma.StringNullableFilter<"DeliveryChallan"> | string | null
   customerPoDate?: Prisma.DateTimeNullableFilter<"DeliveryChallan"> | Date | string | null
   transportMode?: Prisma.StringNullableFilter<"DeliveryChallan"> | string | null
@@ -1598,7 +1690,9 @@ export type DeliveryChallanCreateWithoutCreatedByTechInput = {
   updatedAt?: Date | string
   branch: Prisma.BranchCreateNestedOneWithoutDeliveryChallansInput
   customer: Prisma.CustomerCreateNestedOneWithoutDeliveryChallansInput
+  customerPo?: Prisma.CustomerPurchaseOrderCreateNestedOneWithoutDeliveryChallansInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedDeliveryChallansInput
+  podDocuments?: Prisma.DeliveryChallanPodDocumentCreateNestedManyWithoutDeliveryChallanInput
   lineItems?: Prisma.DeliveryChallanLineItemCreateNestedManyWithoutDeliveryChallanInput
 }
 
@@ -1609,6 +1703,7 @@ export type DeliveryChallanUncheckedCreateWithoutCreatedByTechInput = {
   customerId: string
   status?: $Enums.DeliveryChallanStatus
   challanDate: Date | string
+  customerPoId?: string | null
   customerPoNumber?: string | null
   customerPoDate?: Date | string | null
   transportMode?: string | null
@@ -1644,6 +1739,7 @@ export type DeliveryChallanUncheckedCreateWithoutCreatedByTechInput = {
   podFileName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  podDocuments?: Prisma.DeliveryChallanPodDocumentUncheckedCreateNestedManyWithoutDeliveryChallanInput
   lineItems?: Prisma.DeliveryChallanLineItemUncheckedCreateNestedManyWithoutDeliveryChallanInput
 }
 
@@ -1713,8 +1809,10 @@ export type DeliveryChallanCreateWithoutBranchInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.CustomerCreateNestedOneWithoutDeliveryChallansInput
+  customerPo?: Prisma.CustomerPurchaseOrderCreateNestedOneWithoutDeliveryChallansInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedDeliveryChallansInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedDeliveryChallansInput
+  podDocuments?: Prisma.DeliveryChallanPodDocumentCreateNestedManyWithoutDeliveryChallanInput
   lineItems?: Prisma.DeliveryChallanLineItemCreateNestedManyWithoutDeliveryChallanInput
 }
 
@@ -1724,6 +1822,7 @@ export type DeliveryChallanUncheckedCreateWithoutBranchInput = {
   customerId: string
   status?: $Enums.DeliveryChallanStatus
   challanDate: Date | string
+  customerPoId?: string | null
   customerPoNumber?: string | null
   customerPoDate?: Date | string | null
   transportMode?: string | null
@@ -1760,6 +1859,7 @@ export type DeliveryChallanUncheckedCreateWithoutBranchInput = {
   podFileName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  podDocuments?: Prisma.DeliveryChallanPodDocumentUncheckedCreateNestedManyWithoutDeliveryChallanInput
   lineItems?: Prisma.DeliveryChallanLineItemUncheckedCreateNestedManyWithoutDeliveryChallanInput
 }
 
@@ -1829,8 +1929,10 @@ export type DeliveryChallanCreateWithoutCustomerInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   branch: Prisma.BranchCreateNestedOneWithoutDeliveryChallansInput
+  customerPo?: Prisma.CustomerPurchaseOrderCreateNestedOneWithoutDeliveryChallansInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedDeliveryChallansInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedDeliveryChallansInput
+  podDocuments?: Prisma.DeliveryChallanPodDocumentCreateNestedManyWithoutDeliveryChallanInput
   lineItems?: Prisma.DeliveryChallanLineItemCreateNestedManyWithoutDeliveryChallanInput
 }
 
@@ -1840,6 +1942,248 @@ export type DeliveryChallanUncheckedCreateWithoutCustomerInput = {
   branchId: string
   status?: $Enums.DeliveryChallanStatus
   challanDate: Date | string
+  customerPoId?: string | null
+  customerPoNumber?: string | null
+  customerPoDate?: Date | string | null
+  transportMode?: string | null
+  shippingCompanyName?: string | null
+  shippingContactName?: string | null
+  shippingPhone?: string | null
+  shippingAddress?: string | null
+  shippingCity?: string | null
+  shippingState?: string | null
+  shippingPincode?: string | null
+  shippingGstNumber?: string | null
+  addWarranty?: boolean
+  totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  notes?: string | null
+  signatoryMode?: $Enums.DeliveryChallanSignatoryMode
+  signatoryName?: string | null
+  signatoryImagePath?: string | null
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdByUserId?: string | null
+  createdByTechId?: string | null
+  dispatchedAt?: Date | string | null
+  dispatchDate?: Date | string | null
+  courierCompany?: string | null
+  courierOtherName?: string | null
+  selfCompanyName?: string | null
+  selfPersonName?: string | null
+  docketNumber?: string | null
+  trackingLink?: string | null
+  podDueDate?: Date | string | null
+  podStatus?: $Enums.DeliveryChallanPodStatus | null
+  podReceivedAt?: Date | string | null
+  podFilePath?: string | null
+  podFileName?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  podDocuments?: Prisma.DeliveryChallanPodDocumentUncheckedCreateNestedManyWithoutDeliveryChallanInput
+  lineItems?: Prisma.DeliveryChallanLineItemUncheckedCreateNestedManyWithoutDeliveryChallanInput
+}
+
+export type DeliveryChallanCreateOrConnectWithoutCustomerInput = {
+  where: Prisma.DeliveryChallanWhereUniqueInput
+  create: Prisma.XOR<Prisma.DeliveryChallanCreateWithoutCustomerInput, Prisma.DeliveryChallanUncheckedCreateWithoutCustomerInput>
+}
+
+export type DeliveryChallanCreateManyCustomerInputEnvelope = {
+  data: Prisma.DeliveryChallanCreateManyCustomerInput | Prisma.DeliveryChallanCreateManyCustomerInput[]
+  skipDuplicates?: boolean
+}
+
+export type DeliveryChallanUpsertWithWhereUniqueWithoutCustomerInput = {
+  where: Prisma.DeliveryChallanWhereUniqueInput
+  update: Prisma.XOR<Prisma.DeliveryChallanUpdateWithoutCustomerInput, Prisma.DeliveryChallanUncheckedUpdateWithoutCustomerInput>
+  create: Prisma.XOR<Prisma.DeliveryChallanCreateWithoutCustomerInput, Prisma.DeliveryChallanUncheckedCreateWithoutCustomerInput>
+}
+
+export type DeliveryChallanUpdateWithWhereUniqueWithoutCustomerInput = {
+  where: Prisma.DeliveryChallanWhereUniqueInput
+  data: Prisma.XOR<Prisma.DeliveryChallanUpdateWithoutCustomerInput, Prisma.DeliveryChallanUncheckedUpdateWithoutCustomerInput>
+}
+
+export type DeliveryChallanUpdateManyWithWhereWithoutCustomerInput = {
+  where: Prisma.DeliveryChallanScalarWhereInput
+  data: Prisma.XOR<Prisma.DeliveryChallanUpdateManyMutationInput, Prisma.DeliveryChallanUncheckedUpdateManyWithoutCustomerInput>
+}
+
+export type DeliveryChallanCreateWithoutCustomerPoInput = {
+  id?: string
+  dcNo: string
+  status?: $Enums.DeliveryChallanStatus
+  challanDate: Date | string
+  customerPoNumber?: string | null
+  customerPoDate?: Date | string | null
+  transportMode?: string | null
+  shippingCompanyName?: string | null
+  shippingContactName?: string | null
+  shippingPhone?: string | null
+  shippingAddress?: string | null
+  shippingCity?: string | null
+  shippingState?: string | null
+  shippingPincode?: string | null
+  shippingGstNumber?: string | null
+  addWarranty?: boolean
+  totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  notes?: string | null
+  signatoryMode?: $Enums.DeliveryChallanSignatoryMode
+  signatoryName?: string | null
+  signatoryImagePath?: string | null
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  dispatchedAt?: Date | string | null
+  dispatchDate?: Date | string | null
+  courierCompany?: string | null
+  courierOtherName?: string | null
+  selfCompanyName?: string | null
+  selfPersonName?: string | null
+  docketNumber?: string | null
+  trackingLink?: string | null
+  podDueDate?: Date | string | null
+  podStatus?: $Enums.DeliveryChallanPodStatus | null
+  podReceivedAt?: Date | string | null
+  podFilePath?: string | null
+  podFileName?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  branch: Prisma.BranchCreateNestedOneWithoutDeliveryChallansInput
+  customer: Prisma.CustomerCreateNestedOneWithoutDeliveryChallansInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedDeliveryChallansInput
+  createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedDeliveryChallansInput
+  podDocuments?: Prisma.DeliveryChallanPodDocumentCreateNestedManyWithoutDeliveryChallanInput
+  lineItems?: Prisma.DeliveryChallanLineItemCreateNestedManyWithoutDeliveryChallanInput
+}
+
+export type DeliveryChallanUncheckedCreateWithoutCustomerPoInput = {
+  id?: string
+  dcNo: string
+  branchId: string
+  customerId: string
+  status?: $Enums.DeliveryChallanStatus
+  challanDate: Date | string
+  customerPoNumber?: string | null
+  customerPoDate?: Date | string | null
+  transportMode?: string | null
+  shippingCompanyName?: string | null
+  shippingContactName?: string | null
+  shippingPhone?: string | null
+  shippingAddress?: string | null
+  shippingCity?: string | null
+  shippingState?: string | null
+  shippingPincode?: string | null
+  shippingGstNumber?: string | null
+  addWarranty?: boolean
+  totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  notes?: string | null
+  signatoryMode?: $Enums.DeliveryChallanSignatoryMode
+  signatoryName?: string | null
+  signatoryImagePath?: string | null
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdByUserId?: string | null
+  createdByTechId?: string | null
+  dispatchedAt?: Date | string | null
+  dispatchDate?: Date | string | null
+  courierCompany?: string | null
+  courierOtherName?: string | null
+  selfCompanyName?: string | null
+  selfPersonName?: string | null
+  docketNumber?: string | null
+  trackingLink?: string | null
+  podDueDate?: Date | string | null
+  podStatus?: $Enums.DeliveryChallanPodStatus | null
+  podReceivedAt?: Date | string | null
+  podFilePath?: string | null
+  podFileName?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  podDocuments?: Prisma.DeliveryChallanPodDocumentUncheckedCreateNestedManyWithoutDeliveryChallanInput
+  lineItems?: Prisma.DeliveryChallanLineItemUncheckedCreateNestedManyWithoutDeliveryChallanInput
+}
+
+export type DeliveryChallanCreateOrConnectWithoutCustomerPoInput = {
+  where: Prisma.DeliveryChallanWhereUniqueInput
+  create: Prisma.XOR<Prisma.DeliveryChallanCreateWithoutCustomerPoInput, Prisma.DeliveryChallanUncheckedCreateWithoutCustomerPoInput>
+}
+
+export type DeliveryChallanCreateManyCustomerPoInputEnvelope = {
+  data: Prisma.DeliveryChallanCreateManyCustomerPoInput | Prisma.DeliveryChallanCreateManyCustomerPoInput[]
+  skipDuplicates?: boolean
+}
+
+export type DeliveryChallanUpsertWithWhereUniqueWithoutCustomerPoInput = {
+  where: Prisma.DeliveryChallanWhereUniqueInput
+  update: Prisma.XOR<Prisma.DeliveryChallanUpdateWithoutCustomerPoInput, Prisma.DeliveryChallanUncheckedUpdateWithoutCustomerPoInput>
+  create: Prisma.XOR<Prisma.DeliveryChallanCreateWithoutCustomerPoInput, Prisma.DeliveryChallanUncheckedCreateWithoutCustomerPoInput>
+}
+
+export type DeliveryChallanUpdateWithWhereUniqueWithoutCustomerPoInput = {
+  where: Prisma.DeliveryChallanWhereUniqueInput
+  data: Prisma.XOR<Prisma.DeliveryChallanUpdateWithoutCustomerPoInput, Prisma.DeliveryChallanUncheckedUpdateWithoutCustomerPoInput>
+}
+
+export type DeliveryChallanUpdateManyWithWhereWithoutCustomerPoInput = {
+  where: Prisma.DeliveryChallanScalarWhereInput
+  data: Prisma.XOR<Prisma.DeliveryChallanUpdateManyMutationInput, Prisma.DeliveryChallanUncheckedUpdateManyWithoutCustomerPoInput>
+}
+
+export type DeliveryChallanCreateWithoutPodDocumentsInput = {
+  id?: string
+  dcNo: string
+  status?: $Enums.DeliveryChallanStatus
+  challanDate: Date | string
+  customerPoNumber?: string | null
+  customerPoDate?: Date | string | null
+  transportMode?: string | null
+  shippingCompanyName?: string | null
+  shippingContactName?: string | null
+  shippingPhone?: string | null
+  shippingAddress?: string | null
+  shippingCity?: string | null
+  shippingState?: string | null
+  shippingPincode?: string | null
+  shippingGstNumber?: string | null
+  addWarranty?: boolean
+  totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  notes?: string | null
+  signatoryMode?: $Enums.DeliveryChallanSignatoryMode
+  signatoryName?: string | null
+  signatoryImagePath?: string | null
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  dispatchedAt?: Date | string | null
+  dispatchDate?: Date | string | null
+  courierCompany?: string | null
+  courierOtherName?: string | null
+  selfCompanyName?: string | null
+  selfPersonName?: string | null
+  docketNumber?: string | null
+  trackingLink?: string | null
+  podDueDate?: Date | string | null
+  podStatus?: $Enums.DeliveryChallanPodStatus | null
+  podReceivedAt?: Date | string | null
+  podFilePath?: string | null
+  podFileName?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  branch: Prisma.BranchCreateNestedOneWithoutDeliveryChallansInput
+  customer: Prisma.CustomerCreateNestedOneWithoutDeliveryChallansInput
+  customerPo?: Prisma.CustomerPurchaseOrderCreateNestedOneWithoutDeliveryChallansInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedDeliveryChallansInput
+  createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedDeliveryChallansInput
+  lineItems?: Prisma.DeliveryChallanLineItemCreateNestedManyWithoutDeliveryChallanInput
+}
+
+export type DeliveryChallanUncheckedCreateWithoutPodDocumentsInput = {
+  id?: string
+  dcNo: string
+  branchId: string
+  customerId: string
+  status?: $Enums.DeliveryChallanStatus
+  challanDate: Date | string
+  customerPoId?: string | null
   customerPoNumber?: string | null
   customerPoDate?: Date | string | null
   transportMode?: string | null
@@ -1879,30 +2223,114 @@ export type DeliveryChallanUncheckedCreateWithoutCustomerInput = {
   lineItems?: Prisma.DeliveryChallanLineItemUncheckedCreateNestedManyWithoutDeliveryChallanInput
 }
 
-export type DeliveryChallanCreateOrConnectWithoutCustomerInput = {
+export type DeliveryChallanCreateOrConnectWithoutPodDocumentsInput = {
   where: Prisma.DeliveryChallanWhereUniqueInput
-  create: Prisma.XOR<Prisma.DeliveryChallanCreateWithoutCustomerInput, Prisma.DeliveryChallanUncheckedCreateWithoutCustomerInput>
+  create: Prisma.XOR<Prisma.DeliveryChallanCreateWithoutPodDocumentsInput, Prisma.DeliveryChallanUncheckedCreateWithoutPodDocumentsInput>
 }
 
-export type DeliveryChallanCreateManyCustomerInputEnvelope = {
-  data: Prisma.DeliveryChallanCreateManyCustomerInput | Prisma.DeliveryChallanCreateManyCustomerInput[]
-  skipDuplicates?: boolean
+export type DeliveryChallanUpsertWithoutPodDocumentsInput = {
+  update: Prisma.XOR<Prisma.DeliveryChallanUpdateWithoutPodDocumentsInput, Prisma.DeliveryChallanUncheckedUpdateWithoutPodDocumentsInput>
+  create: Prisma.XOR<Prisma.DeliveryChallanCreateWithoutPodDocumentsInput, Prisma.DeliveryChallanUncheckedCreateWithoutPodDocumentsInput>
+  where?: Prisma.DeliveryChallanWhereInput
 }
 
-export type DeliveryChallanUpsertWithWhereUniqueWithoutCustomerInput = {
-  where: Prisma.DeliveryChallanWhereUniqueInput
-  update: Prisma.XOR<Prisma.DeliveryChallanUpdateWithoutCustomerInput, Prisma.DeliveryChallanUncheckedUpdateWithoutCustomerInput>
-  create: Prisma.XOR<Prisma.DeliveryChallanCreateWithoutCustomerInput, Prisma.DeliveryChallanUncheckedCreateWithoutCustomerInput>
+export type DeliveryChallanUpdateToOneWithWhereWithoutPodDocumentsInput = {
+  where?: Prisma.DeliveryChallanWhereInput
+  data: Prisma.XOR<Prisma.DeliveryChallanUpdateWithoutPodDocumentsInput, Prisma.DeliveryChallanUncheckedUpdateWithoutPodDocumentsInput>
 }
 
-export type DeliveryChallanUpdateWithWhereUniqueWithoutCustomerInput = {
-  where: Prisma.DeliveryChallanWhereUniqueInput
-  data: Prisma.XOR<Prisma.DeliveryChallanUpdateWithoutCustomerInput, Prisma.DeliveryChallanUncheckedUpdateWithoutCustomerInput>
+export type DeliveryChallanUpdateWithoutPodDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  dcNo?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumDeliveryChallanStatusFieldUpdateOperationsInput | $Enums.DeliveryChallanStatus
+  challanDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customerPoNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPoDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  transportMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addWarranty?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatoryMode?: Prisma.EnumDeliveryChallanSignatoryModeFieldUpdateOperationsInput | $Enums.DeliveryChallanSignatoryMode
+  signatoryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatoryImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dispatchedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  courierCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierOtherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  selfCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  selfPersonName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  docketNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  podDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  podStatus?: Prisma.NullableEnumDeliveryChallanPodStatusFieldUpdateOperationsInput | $Enums.DeliveryChallanPodStatus | null
+  podReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  podFilePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  podFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branch?: Prisma.BranchUpdateOneRequiredWithoutDeliveryChallansNestedInput
+  customer?: Prisma.CustomerUpdateOneRequiredWithoutDeliveryChallansNestedInput
+  customerPo?: Prisma.CustomerPurchaseOrderUpdateOneWithoutDeliveryChallansNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedDeliveryChallansNestedInput
+  createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedDeliveryChallansNestedInput
+  lineItems?: Prisma.DeliveryChallanLineItemUpdateManyWithoutDeliveryChallanNestedInput
 }
 
-export type DeliveryChallanUpdateManyWithWhereWithoutCustomerInput = {
-  where: Prisma.DeliveryChallanScalarWhereInput
-  data: Prisma.XOR<Prisma.DeliveryChallanUpdateManyMutationInput, Prisma.DeliveryChallanUncheckedUpdateManyWithoutCustomerInput>
+export type DeliveryChallanUncheckedUpdateWithoutPodDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  dcNo?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumDeliveryChallanStatusFieldUpdateOperationsInput | $Enums.DeliveryChallanStatus
+  challanDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customerPoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPoNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPoDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  transportMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addWarranty?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatoryMode?: Prisma.EnumDeliveryChallanSignatoryModeFieldUpdateOperationsInput | $Enums.DeliveryChallanSignatoryMode
+  signatoryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatoryImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dispatchedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  courierCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierOtherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  selfCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  selfPersonName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  docketNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  podDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  podStatus?: Prisma.NullableEnumDeliveryChallanPodStatusFieldUpdateOperationsInput | $Enums.DeliveryChallanPodStatus | null
+  podReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  podFilePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  podFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lineItems?: Prisma.DeliveryChallanLineItemUncheckedUpdateManyWithoutDeliveryChallanNestedInput
 }
 
 export type DeliveryChallanCreateWithoutLineItemsInput = {
@@ -1946,8 +2374,10 @@ export type DeliveryChallanCreateWithoutLineItemsInput = {
   updatedAt?: Date | string
   branch: Prisma.BranchCreateNestedOneWithoutDeliveryChallansInput
   customer: Prisma.CustomerCreateNestedOneWithoutDeliveryChallansInput
+  customerPo?: Prisma.CustomerPurchaseOrderCreateNestedOneWithoutDeliveryChallansInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedDeliveryChallansInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedDeliveryChallansInput
+  podDocuments?: Prisma.DeliveryChallanPodDocumentCreateNestedManyWithoutDeliveryChallanInput
 }
 
 export type DeliveryChallanUncheckedCreateWithoutLineItemsInput = {
@@ -1957,6 +2387,7 @@ export type DeliveryChallanUncheckedCreateWithoutLineItemsInput = {
   customerId: string
   status?: $Enums.DeliveryChallanStatus
   challanDate: Date | string
+  customerPoId?: string | null
   customerPoNumber?: string | null
   customerPoDate?: Date | string | null
   transportMode?: string | null
@@ -1993,6 +2424,7 @@ export type DeliveryChallanUncheckedCreateWithoutLineItemsInput = {
   podFileName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  podDocuments?: Prisma.DeliveryChallanPodDocumentUncheckedCreateNestedManyWithoutDeliveryChallanInput
 }
 
 export type DeliveryChallanCreateOrConnectWithoutLineItemsInput = {
@@ -2052,8 +2484,10 @@ export type DeliveryChallanUpdateWithoutLineItemsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneRequiredWithoutDeliveryChallansNestedInput
   customer?: Prisma.CustomerUpdateOneRequiredWithoutDeliveryChallansNestedInput
+  customerPo?: Prisma.CustomerPurchaseOrderUpdateOneWithoutDeliveryChallansNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedDeliveryChallansNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedDeliveryChallansNestedInput
+  podDocuments?: Prisma.DeliveryChallanPodDocumentUpdateManyWithoutDeliveryChallanNestedInput
 }
 
 export type DeliveryChallanUncheckedUpdateWithoutLineItemsInput = {
@@ -2063,6 +2497,7 @@ export type DeliveryChallanUncheckedUpdateWithoutLineItemsInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDeliveryChallanStatusFieldUpdateOperationsInput | $Enums.DeliveryChallanStatus
   challanDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customerPoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPoNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPoDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transportMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2099,6 +2534,7 @@ export type DeliveryChallanUncheckedUpdateWithoutLineItemsInput = {
   podFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  podDocuments?: Prisma.DeliveryChallanPodDocumentUncheckedUpdateManyWithoutDeliveryChallanNestedInput
 }
 
 export type DeliveryChallanCreateManyCreatedByUserInput = {
@@ -2108,6 +2544,7 @@ export type DeliveryChallanCreateManyCreatedByUserInput = {
   customerId: string
   status?: $Enums.DeliveryChallanStatus
   challanDate: Date | string
+  customerPoId?: string | null
   customerPoNumber?: string | null
   customerPoDate?: Date | string | null
   transportMode?: string | null
@@ -2186,7 +2623,9 @@ export type DeliveryChallanUpdateWithoutCreatedByUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneRequiredWithoutDeliveryChallansNestedInput
   customer?: Prisma.CustomerUpdateOneRequiredWithoutDeliveryChallansNestedInput
+  customerPo?: Prisma.CustomerPurchaseOrderUpdateOneWithoutDeliveryChallansNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedDeliveryChallansNestedInput
+  podDocuments?: Prisma.DeliveryChallanPodDocumentUpdateManyWithoutDeliveryChallanNestedInput
   lineItems?: Prisma.DeliveryChallanLineItemUpdateManyWithoutDeliveryChallanNestedInput
 }
 
@@ -2197,6 +2636,7 @@ export type DeliveryChallanUncheckedUpdateWithoutCreatedByUserInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDeliveryChallanStatusFieldUpdateOperationsInput | $Enums.DeliveryChallanStatus
   challanDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customerPoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPoNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPoDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transportMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2232,6 +2672,7 @@ export type DeliveryChallanUncheckedUpdateWithoutCreatedByUserInput = {
   podFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  podDocuments?: Prisma.DeliveryChallanPodDocumentUncheckedUpdateManyWithoutDeliveryChallanNestedInput
   lineItems?: Prisma.DeliveryChallanLineItemUncheckedUpdateManyWithoutDeliveryChallanNestedInput
 }
 
@@ -2242,6 +2683,7 @@ export type DeliveryChallanUncheckedUpdateManyWithoutCreatedByUserInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDeliveryChallanStatusFieldUpdateOperationsInput | $Enums.DeliveryChallanStatus
   challanDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customerPoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPoNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPoDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transportMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2286,6 +2728,7 @@ export type DeliveryChallanCreateManyCreatedByTechInput = {
   customerId: string
   status?: $Enums.DeliveryChallanStatus
   challanDate: Date | string
+  customerPoId?: string | null
   customerPoNumber?: string | null
   customerPoDate?: Date | string | null
   transportMode?: string | null
@@ -2364,7 +2807,9 @@ export type DeliveryChallanUpdateWithoutCreatedByTechInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneRequiredWithoutDeliveryChallansNestedInput
   customer?: Prisma.CustomerUpdateOneRequiredWithoutDeliveryChallansNestedInput
+  customerPo?: Prisma.CustomerPurchaseOrderUpdateOneWithoutDeliveryChallansNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedDeliveryChallansNestedInput
+  podDocuments?: Prisma.DeliveryChallanPodDocumentUpdateManyWithoutDeliveryChallanNestedInput
   lineItems?: Prisma.DeliveryChallanLineItemUpdateManyWithoutDeliveryChallanNestedInput
 }
 
@@ -2375,6 +2820,7 @@ export type DeliveryChallanUncheckedUpdateWithoutCreatedByTechInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDeliveryChallanStatusFieldUpdateOperationsInput | $Enums.DeliveryChallanStatus
   challanDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customerPoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPoNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPoDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transportMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2410,6 +2856,7 @@ export type DeliveryChallanUncheckedUpdateWithoutCreatedByTechInput = {
   podFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  podDocuments?: Prisma.DeliveryChallanPodDocumentUncheckedUpdateManyWithoutDeliveryChallanNestedInput
   lineItems?: Prisma.DeliveryChallanLineItemUncheckedUpdateManyWithoutDeliveryChallanNestedInput
 }
 
@@ -2420,6 +2867,7 @@ export type DeliveryChallanUncheckedUpdateManyWithoutCreatedByTechInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDeliveryChallanStatusFieldUpdateOperationsInput | $Enums.DeliveryChallanStatus
   challanDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customerPoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPoNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPoDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transportMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2463,6 +2911,7 @@ export type DeliveryChallanCreateManyBranchInput = {
   customerId: string
   status?: $Enums.DeliveryChallanStatus
   challanDate: Date | string
+  customerPoId?: string | null
   customerPoNumber?: string | null
   customerPoDate?: Date | string | null
   transportMode?: string | null
@@ -2541,8 +2990,10 @@ export type DeliveryChallanUpdateWithoutBranchInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.CustomerUpdateOneRequiredWithoutDeliveryChallansNestedInput
+  customerPo?: Prisma.CustomerPurchaseOrderUpdateOneWithoutDeliveryChallansNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedDeliveryChallansNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedDeliveryChallansNestedInput
+  podDocuments?: Prisma.DeliveryChallanPodDocumentUpdateManyWithoutDeliveryChallanNestedInput
   lineItems?: Prisma.DeliveryChallanLineItemUpdateManyWithoutDeliveryChallanNestedInput
 }
 
@@ -2552,6 +3003,7 @@ export type DeliveryChallanUncheckedUpdateWithoutBranchInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDeliveryChallanStatusFieldUpdateOperationsInput | $Enums.DeliveryChallanStatus
   challanDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customerPoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPoNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPoDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transportMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2588,6 +3040,7 @@ export type DeliveryChallanUncheckedUpdateWithoutBranchInput = {
   podFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  podDocuments?: Prisma.DeliveryChallanPodDocumentUncheckedUpdateManyWithoutDeliveryChallanNestedInput
   lineItems?: Prisma.DeliveryChallanLineItemUncheckedUpdateManyWithoutDeliveryChallanNestedInput
 }
 
@@ -2597,6 +3050,7 @@ export type DeliveryChallanUncheckedUpdateManyWithoutBranchInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDeliveryChallanStatusFieldUpdateOperationsInput | $Enums.DeliveryChallanStatus
   challanDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customerPoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPoNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPoDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transportMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2641,6 +3095,7 @@ export type DeliveryChallanCreateManyCustomerInput = {
   branchId: string
   status?: $Enums.DeliveryChallanStatus
   challanDate: Date | string
+  customerPoId?: string | null
   customerPoNumber?: string | null
   customerPoDate?: Date | string | null
   transportMode?: string | null
@@ -2719,8 +3174,10 @@ export type DeliveryChallanUpdateWithoutCustomerInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneRequiredWithoutDeliveryChallansNestedInput
+  customerPo?: Prisma.CustomerPurchaseOrderUpdateOneWithoutDeliveryChallansNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedDeliveryChallansNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedDeliveryChallansNestedInput
+  podDocuments?: Prisma.DeliveryChallanPodDocumentUpdateManyWithoutDeliveryChallanNestedInput
   lineItems?: Prisma.DeliveryChallanLineItemUpdateManyWithoutDeliveryChallanNestedInput
 }
 
@@ -2728,6 +3185,191 @@ export type DeliveryChallanUncheckedUpdateWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   dcNo?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumDeliveryChallanStatusFieldUpdateOperationsInput | $Enums.DeliveryChallanStatus
+  challanDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customerPoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPoNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPoDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  transportMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addWarranty?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatoryMode?: Prisma.EnumDeliveryChallanSignatoryModeFieldUpdateOperationsInput | $Enums.DeliveryChallanSignatoryMode
+  signatoryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatoryImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dispatchedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  courierCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierOtherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  selfCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  selfPersonName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  docketNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  podDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  podStatus?: Prisma.NullableEnumDeliveryChallanPodStatusFieldUpdateOperationsInput | $Enums.DeliveryChallanPodStatus | null
+  podReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  podFilePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  podFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  podDocuments?: Prisma.DeliveryChallanPodDocumentUncheckedUpdateManyWithoutDeliveryChallanNestedInput
+  lineItems?: Prisma.DeliveryChallanLineItemUncheckedUpdateManyWithoutDeliveryChallanNestedInput
+}
+
+export type DeliveryChallanUncheckedUpdateManyWithoutCustomerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  dcNo?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumDeliveryChallanStatusFieldUpdateOperationsInput | $Enums.DeliveryChallanStatus
+  challanDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customerPoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPoNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPoDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  transportMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addWarranty?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatoryMode?: Prisma.EnumDeliveryChallanSignatoryModeFieldUpdateOperationsInput | $Enums.DeliveryChallanSignatoryMode
+  signatoryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatoryImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dispatchedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  courierCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierOtherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  selfCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  selfPersonName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  docketNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  podDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  podStatus?: Prisma.NullableEnumDeliveryChallanPodStatusFieldUpdateOperationsInput | $Enums.DeliveryChallanPodStatus | null
+  podReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  podFilePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  podFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type DeliveryChallanCreateManyCustomerPoInput = {
+  id?: string
+  dcNo: string
+  branchId: string
+  customerId: string
+  status?: $Enums.DeliveryChallanStatus
+  challanDate: Date | string
+  customerPoNumber?: string | null
+  customerPoDate?: Date | string | null
+  transportMode?: string | null
+  shippingCompanyName?: string | null
+  shippingContactName?: string | null
+  shippingPhone?: string | null
+  shippingAddress?: string | null
+  shippingCity?: string | null
+  shippingState?: string | null
+  shippingPincode?: string | null
+  shippingGstNumber?: string | null
+  addWarranty?: boolean
+  totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  notes?: string | null
+  signatoryMode?: $Enums.DeliveryChallanSignatoryMode
+  signatoryName?: string | null
+  signatoryImagePath?: string | null
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdByUserId?: string | null
+  createdByTechId?: string | null
+  dispatchedAt?: Date | string | null
+  dispatchDate?: Date | string | null
+  courierCompany?: string | null
+  courierOtherName?: string | null
+  selfCompanyName?: string | null
+  selfPersonName?: string | null
+  docketNumber?: string | null
+  trackingLink?: string | null
+  podDueDate?: Date | string | null
+  podStatus?: $Enums.DeliveryChallanPodStatus | null
+  podReceivedAt?: Date | string | null
+  podFilePath?: string | null
+  podFileName?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type DeliveryChallanUpdateWithoutCustomerPoInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  dcNo?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumDeliveryChallanStatusFieldUpdateOperationsInput | $Enums.DeliveryChallanStatus
+  challanDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customerPoNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPoDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  transportMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addWarranty?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatoryMode?: Prisma.EnumDeliveryChallanSignatoryModeFieldUpdateOperationsInput | $Enums.DeliveryChallanSignatoryMode
+  signatoryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatoryImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dispatchedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  courierCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierOtherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  selfCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  selfPersonName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  docketNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  podDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  podStatus?: Prisma.NullableEnumDeliveryChallanPodStatusFieldUpdateOperationsInput | $Enums.DeliveryChallanPodStatus | null
+  podReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  podFilePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  podFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branch?: Prisma.BranchUpdateOneRequiredWithoutDeliveryChallansNestedInput
+  customer?: Prisma.CustomerUpdateOneRequiredWithoutDeliveryChallansNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedDeliveryChallansNestedInput
+  createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedDeliveryChallansNestedInput
+  podDocuments?: Prisma.DeliveryChallanPodDocumentUpdateManyWithoutDeliveryChallanNestedInput
+  lineItems?: Prisma.DeliveryChallanLineItemUpdateManyWithoutDeliveryChallanNestedInput
+}
+
+export type DeliveryChallanUncheckedUpdateWithoutCustomerPoInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  dcNo?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDeliveryChallanStatusFieldUpdateOperationsInput | $Enums.DeliveryChallanStatus
   challanDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customerPoNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2766,13 +3408,15 @@ export type DeliveryChallanUncheckedUpdateWithoutCustomerInput = {
   podFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  podDocuments?: Prisma.DeliveryChallanPodDocumentUncheckedUpdateManyWithoutDeliveryChallanNestedInput
   lineItems?: Prisma.DeliveryChallanLineItemUncheckedUpdateManyWithoutDeliveryChallanNestedInput
 }
 
-export type DeliveryChallanUncheckedUpdateManyWithoutCustomerInput = {
+export type DeliveryChallanUncheckedUpdateManyWithoutCustomerPoInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   dcNo?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDeliveryChallanStatusFieldUpdateOperationsInput | $Enums.DeliveryChallanStatus
   challanDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customerPoNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2819,10 +3463,12 @@ export type DeliveryChallanUncheckedUpdateManyWithoutCustomerInput = {
  */
 
 export type DeliveryChallanCountOutputType = {
+  podDocuments: number
   lineItems: number
 }
 
 export type DeliveryChallanCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  podDocuments?: boolean | DeliveryChallanCountOutputTypeCountPodDocumentsArgs
   lineItems?: boolean | DeliveryChallanCountOutputTypeCountLineItemsArgs
 }
 
@@ -2834,6 +3480,13 @@ export type DeliveryChallanCountOutputTypeDefaultArgs<ExtArgs extends runtime.Ty
    * Select specific fields to fetch from the DeliveryChallanCountOutputType
    */
   select?: Prisma.DeliveryChallanCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * DeliveryChallanCountOutputType without action
+ */
+export type DeliveryChallanCountOutputTypeCountPodDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DeliveryChallanPodDocumentWhereInput
 }
 
 /**
@@ -2851,6 +3504,7 @@ export type DeliveryChallanSelect<ExtArgs extends runtime.Types.Extensions.Inter
   customerId?: boolean
   status?: boolean
   challanDate?: boolean
+  customerPoId?: boolean
   customerPoNumber?: boolean
   customerPoDate?: boolean
   transportMode?: boolean
@@ -2889,8 +3543,10 @@ export type DeliveryChallanSelect<ExtArgs extends runtime.Types.Extensions.Inter
   updatedAt?: boolean
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
+  customerPo?: boolean | Prisma.DeliveryChallan$customerPoArgs<ExtArgs>
   createdByUser?: boolean | Prisma.DeliveryChallan$createdByUserArgs<ExtArgs>
   createdByTech?: boolean | Prisma.DeliveryChallan$createdByTechArgs<ExtArgs>
+  podDocuments?: boolean | Prisma.DeliveryChallan$podDocumentsArgs<ExtArgs>
   lineItems?: boolean | Prisma.DeliveryChallan$lineItemsArgs<ExtArgs>
   _count?: boolean | Prisma.DeliveryChallanCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["deliveryChallan"]>
@@ -2902,6 +3558,7 @@ export type DeliveryChallanSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   customerId?: boolean
   status?: boolean
   challanDate?: boolean
+  customerPoId?: boolean
   customerPoNumber?: boolean
   customerPoDate?: boolean
   transportMode?: boolean
@@ -2940,6 +3597,7 @@ export type DeliveryChallanSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   updatedAt?: boolean
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
+  customerPo?: boolean | Prisma.DeliveryChallan$customerPoArgs<ExtArgs>
   createdByUser?: boolean | Prisma.DeliveryChallan$createdByUserArgs<ExtArgs>
   createdByTech?: boolean | Prisma.DeliveryChallan$createdByTechArgs<ExtArgs>
 }, ExtArgs["result"]["deliveryChallan"]>
@@ -2951,6 +3609,7 @@ export type DeliveryChallanSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   customerId?: boolean
   status?: boolean
   challanDate?: boolean
+  customerPoId?: boolean
   customerPoNumber?: boolean
   customerPoDate?: boolean
   transportMode?: boolean
@@ -2989,6 +3648,7 @@ export type DeliveryChallanSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   updatedAt?: boolean
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
+  customerPo?: boolean | Prisma.DeliveryChallan$customerPoArgs<ExtArgs>
   createdByUser?: boolean | Prisma.DeliveryChallan$createdByUserArgs<ExtArgs>
   createdByTech?: boolean | Prisma.DeliveryChallan$createdByTechArgs<ExtArgs>
 }, ExtArgs["result"]["deliveryChallan"]>
@@ -3000,6 +3660,7 @@ export type DeliveryChallanSelectScalar = {
   customerId?: boolean
   status?: boolean
   challanDate?: boolean
+  customerPoId?: boolean
   customerPoNumber?: boolean
   customerPoDate?: boolean
   transportMode?: boolean
@@ -3038,24 +3699,28 @@ export type DeliveryChallanSelectScalar = {
   updatedAt?: boolean
 }
 
-export type DeliveryChallanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "dcNo" | "branchId" | "customerId" | "status" | "challanDate" | "customerPoNumber" | "customerPoDate" | "transportMode" | "shippingCompanyName" | "shippingContactName" | "shippingPhone" | "shippingAddress" | "shippingCity" | "shippingState" | "shippingPincode" | "shippingGstNumber" | "addWarranty" | "totalAmount" | "notes" | "signatoryMode" | "signatoryName" | "signatoryImagePath" | "isDeleted" | "deletedAt" | "createdByUserId" | "createdByTechId" | "dispatchedAt" | "dispatchDate" | "courierCompany" | "courierOtherName" | "selfCompanyName" | "selfPersonName" | "docketNumber" | "trackingLink" | "podDueDate" | "podStatus" | "podReceivedAt" | "podFilePath" | "podFileName" | "createdAt" | "updatedAt", ExtArgs["result"]["deliveryChallan"]>
+export type DeliveryChallanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "dcNo" | "branchId" | "customerId" | "status" | "challanDate" | "customerPoId" | "customerPoNumber" | "customerPoDate" | "transportMode" | "shippingCompanyName" | "shippingContactName" | "shippingPhone" | "shippingAddress" | "shippingCity" | "shippingState" | "shippingPincode" | "shippingGstNumber" | "addWarranty" | "totalAmount" | "notes" | "signatoryMode" | "signatoryName" | "signatoryImagePath" | "isDeleted" | "deletedAt" | "createdByUserId" | "createdByTechId" | "dispatchedAt" | "dispatchDate" | "courierCompany" | "courierOtherName" | "selfCompanyName" | "selfPersonName" | "docketNumber" | "trackingLink" | "podDueDate" | "podStatus" | "podReceivedAt" | "podFilePath" | "podFileName" | "createdAt" | "updatedAt", ExtArgs["result"]["deliveryChallan"]>
 export type DeliveryChallanInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
+  customerPo?: boolean | Prisma.DeliveryChallan$customerPoArgs<ExtArgs>
   createdByUser?: boolean | Prisma.DeliveryChallan$createdByUserArgs<ExtArgs>
   createdByTech?: boolean | Prisma.DeliveryChallan$createdByTechArgs<ExtArgs>
+  podDocuments?: boolean | Prisma.DeliveryChallan$podDocumentsArgs<ExtArgs>
   lineItems?: boolean | Prisma.DeliveryChallan$lineItemsArgs<ExtArgs>
   _count?: boolean | Prisma.DeliveryChallanCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DeliveryChallanIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
+  customerPo?: boolean | Prisma.DeliveryChallan$customerPoArgs<ExtArgs>
   createdByUser?: boolean | Prisma.DeliveryChallan$createdByUserArgs<ExtArgs>
   createdByTech?: boolean | Prisma.DeliveryChallan$createdByTechArgs<ExtArgs>
 }
 export type DeliveryChallanIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
+  customerPo?: boolean | Prisma.DeliveryChallan$customerPoArgs<ExtArgs>
   createdByUser?: boolean | Prisma.DeliveryChallan$createdByUserArgs<ExtArgs>
   createdByTech?: boolean | Prisma.DeliveryChallan$createdByTechArgs<ExtArgs>
 }
@@ -3065,8 +3730,10 @@ export type $DeliveryChallanPayload<ExtArgs extends runtime.Types.Extensions.Int
   objects: {
     branch: Prisma.$BranchPayload<ExtArgs>
     customer: Prisma.$CustomerPayload<ExtArgs>
+    customerPo: Prisma.$CustomerPurchaseOrderPayload<ExtArgs> | null
     createdByUser: Prisma.$UserPayload<ExtArgs> | null
     createdByTech: Prisma.$TechnicianPayload<ExtArgs> | null
+    podDocuments: Prisma.$DeliveryChallanPodDocumentPayload<ExtArgs>[]
     lineItems: Prisma.$DeliveryChallanLineItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -3076,6 +3743,7 @@ export type $DeliveryChallanPayload<ExtArgs extends runtime.Types.Extensions.Int
     customerId: string
     status: $Enums.DeliveryChallanStatus
     challanDate: Date
+    customerPoId: string | null
     customerPoNumber: string | null
     customerPoDate: Date | null
     transportMode: string | null
@@ -3508,8 +4176,10 @@ export interface Prisma__DeliveryChallanClient<T, Null = never, ExtArgs extends 
   readonly [Symbol.toStringTag]: "PrismaPromise"
   branch<T extends Prisma.BranchDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BranchDefaultArgs<ExtArgs>>): Prisma.Prisma__BranchClient<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   customer<T extends Prisma.CustomerDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerDefaultArgs<ExtArgs>>): Prisma.Prisma__CustomerClient<runtime.Types.Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  customerPo<T extends Prisma.DeliveryChallan$customerPoArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DeliveryChallan$customerPoArgs<ExtArgs>>): Prisma.Prisma__CustomerPurchaseOrderClient<runtime.Types.Result.GetResult<Prisma.$CustomerPurchaseOrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   createdByUser<T extends Prisma.DeliveryChallan$createdByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DeliveryChallan$createdByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   createdByTech<T extends Prisma.DeliveryChallan$createdByTechArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DeliveryChallan$createdByTechArgs<ExtArgs>>): Prisma.Prisma__TechnicianClient<runtime.Types.Result.GetResult<Prisma.$TechnicianPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  podDocuments<T extends Prisma.DeliveryChallan$podDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DeliveryChallan$podDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DeliveryChallanPodDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   lineItems<T extends Prisma.DeliveryChallan$lineItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DeliveryChallan$lineItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DeliveryChallanLineItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -3546,6 +4216,7 @@ export interface DeliveryChallanFieldRefs {
   readonly customerId: Prisma.FieldRef<"DeliveryChallan", 'String'>
   readonly status: Prisma.FieldRef<"DeliveryChallan", 'DeliveryChallanStatus'>
   readonly challanDate: Prisma.FieldRef<"DeliveryChallan", 'DateTime'>
+  readonly customerPoId: Prisma.FieldRef<"DeliveryChallan", 'String'>
   readonly customerPoNumber: Prisma.FieldRef<"DeliveryChallan", 'String'>
   readonly customerPoDate: Prisma.FieldRef<"DeliveryChallan", 'DateTime'>
   readonly transportMode: Prisma.FieldRef<"DeliveryChallan", 'String'>
@@ -3983,6 +4654,25 @@ export type DeliveryChallanDeleteManyArgs<ExtArgs extends runtime.Types.Extensio
 }
 
 /**
+ * DeliveryChallan.customerPo
+ */
+export type DeliveryChallan$customerPoArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CustomerPurchaseOrder
+   */
+  select?: Prisma.CustomerPurchaseOrderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CustomerPurchaseOrder
+   */
+  omit?: Prisma.CustomerPurchaseOrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CustomerPurchaseOrderInclude<ExtArgs> | null
+  where?: Prisma.CustomerPurchaseOrderWhereInput
+}
+
+/**
  * DeliveryChallan.createdByUser
  */
 export type DeliveryChallan$createdByUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4018,6 +4708,30 @@ export type DeliveryChallan$createdByTechArgs<ExtArgs extends runtime.Types.Exte
    */
   include?: Prisma.TechnicianInclude<ExtArgs> | null
   where?: Prisma.TechnicianWhereInput
+}
+
+/**
+ * DeliveryChallan.podDocuments
+ */
+export type DeliveryChallan$podDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DeliveryChallanPodDocument
+   */
+  select?: Prisma.DeliveryChallanPodDocumentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DeliveryChallanPodDocument
+   */
+  omit?: Prisma.DeliveryChallanPodDocumentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DeliveryChallanPodDocumentInclude<ExtArgs> | null
+  where?: Prisma.DeliveryChallanPodDocumentWhereInput
+  orderBy?: Prisma.DeliveryChallanPodDocumentOrderByWithRelationInput | Prisma.DeliveryChallanPodDocumentOrderByWithRelationInput[]
+  cursor?: Prisma.DeliveryChallanPodDocumentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DeliveryChallanPodDocumentScalarFieldEnum | Prisma.DeliveryChallanPodDocumentScalarFieldEnum[]
 }
 
 /**

@@ -8,9 +8,6 @@ import {
   Typography,
   Modal,
   Input,
-  Form,
-  Select,
-  DatePicker,
   Upload,
   Tag,
   Alert,
@@ -43,6 +40,9 @@ import {
   useUpdateDeliveryChallanMutation,
   useUploadDeliveryChallanPodMutation,
   useLazyDownloadDeliveryChallanPodQuery,
+  useLazyDownloadDeliveryChallanPodDocumentQuery,
+  useRemoveDeliveryChallanPodDocumentMutation,
+  useRemoveLegacyDeliveryChallanPodMutation,
 } from "@redux/api/deliveryChallanApi";
 import {
   DC_STATUS_COLORS,
@@ -52,7 +52,6 @@ import {
   formatDcDisplay,
   isDcEditable,
   isDcNoEditable,
-  buildCourierTrackingLink,
   getDcDisplayStatus,
   getDcStatusHint,
 } from "../deliveryChallanUtils";
@@ -115,10 +114,15 @@ export default function DeliveryChallanDetail() {
   const [dcNoModalOpen, setDcNoModalOpen] = useState(false);
   const [dcNoDraft, setDcNoDraft] = useState("");
   const [dispatchModalOpen, setDispatchModalOpen] = useState(false);
-  const [dispatchForm] = Form.useForm();
-  const trackingLinkAutoRef = useRef(true);
+  const [dispatchPodFiles, setDispatchPodFiles] = useState([]);
+  const [downloadingDocId, setDownloadingDocId] = useState(null);
+  const [deletingDocId, setDeletingDocId] = useState(null);
   const [uploadPod, { isLoading: uploadingPod }] = useUploadDeliveryChallanPodMutation();
   const [downloadPod, { isFetching: downloadingPod }] = useLazyDownloadDeliveryChallanPodQuery();
+  const [downloadPodDocument] = useLazyDownloadDeliveryChallanPodDocumentQuery();
+  const [removePodDocument] = useRemoveDeliveryChallanPodDocumentMutation();
+  const [removeLegacyPod, { isLoading: deletingLegacyPod }] =
+    useRemoveLegacyDeliveryChallanPodMutation();
   const dc = response?.data;
   const canEdit = can(MODULE.DELIVERY_CHALLANS, "edit");
   const canApprove = can(MODULE.DELIVERY_CHALLANS, "approve");
@@ -163,13 +167,26 @@ export default function DeliveryChallanDetail() {
     );
   }
 
-  const handleDispatch = async (values) => {
+  const handleDispatch = async () => {
         try {
-          await dispatchDc({ id, ...values, dispatchDate: values.dispatchDate.format("YYYY-MM-DD") }).unwrap();
+          const now = new Date();
+          const localDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+          const podFiles = dispatchPodFiles
+            .map((item) => item.originFileObj || item)
+            .filter(Boolean);
+          await dispatchDc({
+            id,
+            dispatchDate: localDate,
+            podFiles,
+          }).unwrap();
           setDispatchModalOpen(false);
-          dispatchForm.resetFields();
-          trackingLinkAutoRef.current = true;
-          notify("success", { message: "Delivery challan dispatched" });
+          setDispatchPodFiles([]);
+          notify("success", {
+            message:
+              podFiles.length > 0
+                ? "Delivery challan dispatched and closed with signed POD"
+                : "Delivery challan dispatched",
+          });
         } catch (err) {
           notify("error", {
             message: "Dispatch failed",
@@ -196,6 +213,63 @@ export default function DeliveryChallanDetail() {
     } catch (err) {
       notify("error", { message: "POD download failed", description: Helpers.errorHandler(err) });
     }
+  };
+
+  const handlePodDocumentDownload = async (doc) => {
+    setDownloadingDocId(doc.id);
+    try {
+      const result = await downloadPodDocument({ id, docId: doc.id });
+      if (result.error) throw result.error;
+      if (!(result.data instanceof Blob) || result.data.size === 0) throw new Error("The POD file is empty");
+      downloadFile(result.data, doc.name || `signed-pod-${dc.dcNo}`);
+    } catch (err) {
+      notify("error", { message: "POD download failed", description: Helpers.errorHandler(err) });
+    } finally {
+      setDownloadingDocId(null);
+    }
+  };
+
+  const handlePodDocumentDelete = (doc) => {
+    Modal.confirm({
+      title: "Remove this POD document?",
+      content: `This will permanently delete "${doc.name || "POD document"}". If no POD documents remain, the delivery challan will return to pending POD status.`,
+      okText: "Delete POD",
+      okButtonProps: { danger: true },
+      onOk: async () => {
+        setDeletingDocId(doc.id);
+        try {
+          await removePodDocument({ id, docId: doc.id }).unwrap();
+          notify("success", { message: "POD document removed" });
+        } catch (err) {
+          notify("error", {
+            message: "Could not remove POD document",
+            description: Helpers.errorHandler(err),
+          });
+        } finally {
+          setDeletingDocId(null);
+        }
+      },
+    });
+  };
+
+  const handleLegacyPodDelete = () => {
+    Modal.confirm({
+      title: "Remove this POD file?",
+      content: `This will permanently delete "${dc.podFileName || "POD file"}" and return the delivery to pending POD status.`,
+      okText: "Delete POD",
+      okButtonProps: { danger: true },
+      onOk: async () => {
+        try {
+          await removeLegacyPod(id).unwrap();
+          notify("success", { message: "POD file removed" });
+        } catch (err) {
+          notify("error", {
+            message: "Could not remove POD file",
+            description: Helpers.errorHandler(err),
+          });
+        }
+      },
+    });
   };
 
   const handleCancel = () => {
@@ -333,8 +407,6 @@ export default function DeliveryChallanDetail() {
                 loading={dispatching}
                 style={{ background: BRAND }}
                 onClick={() => {
-                  trackingLinkAutoRef.current = true;
-                  dispatchForm.resetFields();
                   setDispatchModalOpen(true);
                 }}
               >
@@ -447,70 +519,111 @@ export default function DeliveryChallanDetail() {
               </Flex>
             </Card>
           )}
-          {dc.status === "DISPATCHED" && (
-            <Card
-              title="Proof of delivery"
-              extra={(
-                <Tag color={dc.podFileName && dc.podStatus === "RECEIVED" ? "success" : "warning"}>
-                  {dc.podFileName && dc.podStatus === "RECEIVED"
-                    ? "Delivery closed"
-                    : dc.podStatus === "RECEIVED"
-                      ? "POD received · file missing"
-                      : "POD pending"}
-                </Tag>
-              )}
-            >
-              <Space direction="vertical" size="middle" style={{ width: "100%" }}>
-                <Text type="secondary">
-                  {dc.podStatus === "RECEIVED"
-                    ? dc.podFileName
-                      ? `Signed proof received${dc.podReceivedAt ? ` on ${formatDcDate(dc.podReceivedAt)}` : ""}. The delivery is closed.`
-                      : "This delivery was marked received earlier, but has no signed file attached. Upload the signed copy to complete the record."
-                    : `Upload the signed invoice or challan copy to close this delivery${dc.podDueDate ? `. POD requested by ${formatDcDate(dc.podDueDate)}` : ""}.`}
-                </Text>
-                <Space wrap>
-                  {dc.podFileName && (
-                    <Button
-                      icon={<DownloadOutlined />}
-                      loading={downloadingPod}
-                      onClick={handlePodDownload}
-                    >
-                      Download signed POD
-                    </Button>
-                  )}
-                  {canEdit && (!dc.podFileName || dc.podStatus !== "RECEIVED") && (
-                    <Upload
-                      accept=".pdf,.jpg,.jpeg,.png,.webp"
-                      showUploadList={false}
-                      disabled={uploadingPod}
-                      beforeUpload={(file) => {
-                        if (file.size > 10 * 1024 * 1024) {
-                          notify("error", {
-                            message: "File is too large",
-                            description: "Choose a PDF or image up to 10 MB.",
-                          });
+          {dc.status === "DISPATCHED" && (() => {
+            const podDocuments = Array.isArray(dc.podDocuments) ? dc.podDocuments : [];
+            const podCount = podDocuments.length > 0 ? podDocuments.length : dc.podFileName ? 1 : 0;
+            const hasAnyPod = podCount > 0;
+            return (
+              <Card
+                title="Proof of delivery"
+                extra={(
+                  <Tag color={hasAnyPod && dc.podStatus === "RECEIVED" ? "success" : "warning"}>
+                    {hasAnyPod && dc.podStatus === "RECEIVED"
+                      ? "Delivery closed"
+                      : dc.podStatus === "RECEIVED"
+                        ? "POD received · file missing"
+                        : "POD pending"}
+                  </Tag>
+                )}
+              >
+                <Space direction="vertical" size="middle" style={{ width: "100%" }}>
+                  <Text type="secondary">
+                    {dc.podStatus === "RECEIVED"
+                      ? hasAnyPod
+                        ? `Signed proof received${dc.podReceivedAt ? ` on ${formatDcDate(dc.podReceivedAt)}` : ""}. The delivery is closed.`
+                        : "This delivery was marked received earlier, but has no signed file attached. Upload the signed copy to complete the record."
+                      : `Upload the signed invoice or challan copy to close this delivery${dc.podDueDate ? `. POD requested by ${formatDcDate(dc.podDueDate)}` : ""}.`}
+                  </Text>
+                  <Space wrap>
+                    {podDocuments.length > 0
+                      ? podDocuments.map((doc, index) => (
+                          <Space.Compact key={doc.id}>
+                            <Button
+                              icon={<DownloadOutlined />}
+                              loading={downloadingDocId === doc.id}
+                              onClick={() => handlePodDocumentDownload(doc)}
+                            >
+                              {doc.name || `Download POD ${index + 1}`}
+                            </Button>
+                            {canEdit && (
+                              <Button
+                                danger
+                                icon={<DeleteOutlined />}
+                                loading={deletingDocId === doc.id}
+                                aria-label={`Delete ${doc.name || `POD ${index + 1}`}`}
+                                onClick={() => handlePodDocumentDelete(doc)}
+                              />
+                            )}
+                          </Space.Compact>
+                        ))
+                      : dc.podFileName && (
+                          <Space.Compact>
+                            <Button
+                              icon={<DownloadOutlined />}
+                              loading={downloadingPod}
+                              onClick={handlePodDownload}
+                            >
+                              Download signed POD
+                            </Button>
+                            {canEdit && (
+                              <Button
+                                danger
+                                icon={<DeleteOutlined />}
+                                loading={deletingLegacyPod}
+                                aria-label="Delete signed POD"
+                                onClick={handleLegacyPodDelete}
+                              />
+                            )}
+                          </Space.Compact>
+                        )}
+                    {canEdit && podCount < 5 && (
+                      <Upload
+                        accept=".pdf,.jpg,.jpeg,.png,.webp"
+                        showUploadList={false}
+                        disabled={uploadingPod}
+                        beforeUpload={(file) => {
+                          if (file.size > 10 * 1024 * 1024) {
+                            notify("error", {
+                              message: "File is too large",
+                              description: "Choose a PDF or image up to 10 MB.",
+                            });
+                            return Upload.LIST_IGNORE;
+                          }
+                          void handlePodUpload(file);
                           return Upload.LIST_IGNORE;
-                        }
-                        void handlePodUpload(file);
-                        return Upload.LIST_IGNORE;
-                      }}
-                    >
-                      <Button
-                        type="primary"
-                        icon={<UploadOutlined />}
-                        loading={uploadingPod}
+                        }}
                       >
-                        Upload signed POD and close delivery
-                      </Button>
-                    </Upload>
+                        <Button
+                          type={hasAnyPod && dc.podStatus === "RECEIVED" ? "default" : "primary"}
+                          icon={<UploadOutlined />}
+                          loading={uploadingPod}
+                        >
+                          {hasAnyPod && dc.podStatus === "RECEIVED"
+                            ? `Upload additional POD (${podCount}/5)`
+                            : "Upload signed POD and close delivery"}
+                        </Button>
+                      </Upload>
+                    )}
+                  </Space>
+                  {canEdit && podCount < 5 && (
+                    <Text type="secondary">
+                      Accepted formats: PDF, JPG, PNG, or WEBP. Maximum 5 documents total, 10 MB each.
+                    </Text>
                   )}
                 </Space>
-                {canEdit && (!dc.podFileName || dc.podStatus !== "RECEIVED") && (
-                  <Text type="secondary">Accepted formats: PDF, JPG, PNG, or WEBP. Maximum size: 10 MB.</Text>
-                )}
-              </Space>
-            </Card>
-          )}
+              </Card>
+            );
+          })()}
           <Card title="Line items">
             <Table
               rowKey="id"
@@ -524,120 +637,86 @@ export default function DeliveryChallanDetail() {
       <Modal
         title="Dispatch delivery challan"
         open={dispatchModalOpen}
-        onCancel={() => setDispatchModalOpen(false)}
+        onCancel={() => {
+          setDispatchModalOpen(false);
+          setDispatchPodFiles([]);
+        }}
         footer={null}
-        destroyOnClose
         width={560}
       >
-        <Form
-          form={dispatchForm}
-          layout="vertical"
-          onFinish={handleDispatch}
-          onValuesChange={(changedValues, allValues) => {
-            if (
-              Object.prototype.hasOwnProperty.call(changedValues, "courierCompany") &&
-              changedValues.courierCompany !== "OTHERS"
-            ) {
-              dispatchForm.setFieldsValue({ courierOtherName: undefined });
-            }
-            if (changedValues.courierCompany === "SELF") {
-              trackingLinkAutoRef.current = true;
-              dispatchForm.setFieldsValue({ docketNumber: undefined, trackingLink: "" });
-              return;
-            }
-            if (Object.prototype.hasOwnProperty.call(changedValues, "trackingLink")) {
-              trackingLinkAutoRef.current = false;
-              return;
-            }
-            if (
-              trackingLinkAutoRef.current &&
-              (Object.prototype.hasOwnProperty.call(changedValues, "courierCompany") ||
-                Object.prototype.hasOwnProperty.call(changedValues, "docketNumber"))
-            ) {
-              dispatchForm.setFieldsValue({
-                trackingLink: buildCourierTrackingLink(allValues.courierCompany, allValues.docketNumber) || "",
-              });
-            }
-          }}
-          initialValues={{ dispatchDate: null, trackingLink: "" }}
+        <Alert
+          type="info"
+          showIcon
+          message="Dispatch deducts linked inventory. Upload signed POD documents now to close delivery immediately, or leave empty to start the 3-day POD reminder."
+          style={{ marginBottom: 16 }}
+        />
+        <Card
+          size="small"
+          title="Proof of delivery"
+          extra={
+            <Tag color={dispatchPodFiles.length > 0 ? "green" : "orange"}>
+              {dispatchPodFiles.length > 0 ? "Will close on dispatch" : "POD pending"}
+            </Tag>
+          }
+          style={{ marginBottom: 16 }}
         >
-          <Alert
-            type="info"
-            showIcon
-            message="Dispatch deducts linked inventory and starts the 3-day POD reminder."
-            style={{ marginBottom: 16 }}
-          />
-          <Form.Item
-            name="dispatchDate"
-            label="Dispatch date"
-            rules={[{ required: true, message: "Select the dispatch date" }]}
-          >
-            <DatePicker format="DD-MMM-YYYY" style={{ width: "100%" }} />
-          </Form.Item>
-          <Form.Item
-            name="courierCompany"
-            label="Delivery method"
-            rules={[{ required: true, message: "Select how this delivery is being sent" }]}
-          >
-            <Select
-              showSearch
-              optionFilterProp="label"
-              placeholder="Choose a courier or self-delivery"
-              options={courierOptions.map(([value, label]) => ({ value, label }))}
-            />
-          </Form.Item>
-          <Form.Item noStyle shouldUpdate={(previous, current) => previous.courierCompany !== current.courierCompany}>
-            {({ getFieldValue }) => {
-              const courier = getFieldValue("courierCompany");
-              if (!courier) return null;
-              if (courier === "SELF") {
-                return (
-                  <Form.Item
-                    name="selfPersonName"
-                    label="Person carrying the delivery"
-                    rules={[{ required: true, message: "Enter the person's name" }]}
-                  >
-                    <Input placeholder="Full name" autoComplete="name" />
-                  </Form.Item>
-                );
+          <Typography.Paragraph type="secondary" style={{ marginBottom: 12 }}>
+            {dispatchPodFiles.length > 0
+              ? "Signed POD files are attached. Delivery will close immediately when dispatch succeeds."
+              : "Without POD files, delivery stays dispatched with POD pending and is requested 3 days after dispatch."}
+          </Typography.Paragraph>
+          <Typography.Text strong style={{ display: "block", marginBottom: 8 }}>
+            Signed POD documents (optional, up to 5)
+          </Typography.Text>
+          <Upload
+            multiple
+            accept=".pdf,.jpg,.jpeg,.png,.webp"
+            fileList={dispatchPodFiles}
+            beforeUpload={(file) => {
+              if (file.size > 10 * 1024 * 1024) {
+                notify("error", {
+                  message: "File is too large",
+                  description: "Choose a PDF or image up to 10 MB.",
+                });
+                return Upload.LIST_IGNORE;
               }
-              return (
-                <>
-                  {courier === "OTHERS" && (
-                    <Form.Item
-                      name="courierOtherName"
-                      label="Courier company name"
-                      rules={[{ required: true, message: "Enter the courier company name" }]}
-                    >
-                      <Input placeholder="Enter courier company" />
-                    </Form.Item>
-                  )}
-                  <Form.Item
-                    name="docketNumber"
-                    label="Docket / AWB number"
-                    rules={[{ required: true, message: "Enter the docket or AWB number" }]}
-                  >
-                    <Input placeholder="Enter the shipment reference number" />
-                  </Form.Item>
-                  <Form.Item
-                    name="trackingLink"
-                    label="Tracking link (optional)"
-                    rules={[{ type: "url", warningOnly: true, message: "Enter a valid tracking URL" }]}
-                    extra="Suggested automatically when available. You can edit the link or leave it blank."
-                  >
-                    <Input placeholder="https://…" inputMode="url" />
-                  </Form.Item>
-                </>
-              );
+              setDispatchPodFiles((prev) => {
+                if (prev.length >= 5) {
+                  notify("error", {
+                    message: "Maximum 5 POD documents",
+                    description: "Remove a file before adding another.",
+                  });
+                  return prev;
+                }
+                return [...prev, { uid: file.uid, name: file.name, status: "done", originFileObj: file }];
+              });
+              return false;
             }}
-          </Form.Item>
-          <Space style={{ width: "100%", justifyContent: "flex-end" }}>
-            <Button onClick={() => setDispatchModalOpen(false)}>Cancel</Button>
-            <Button type="primary" htmlType="submit" loading={dispatching}>
-              Confirm dispatch
+            onRemove={(file) => {
+              setDispatchPodFiles((prev) => prev.filter((item) => item.uid !== file.uid));
+            }}
+          >
+            <Button icon={<UploadOutlined />} disabled={dispatchPodFiles.length >= 5}>
+              Select signed POD files ({dispatchPodFiles.length}/5)
             </Button>
-          </Space>
-        </Form>
+          </Upload>
+          <Typography.Text type="secondary" style={{ display: "block", marginTop: 8, fontSize: 12 }}>
+            Accepted formats: PDF, JPG, PNG, or WEBP. Maximum 5 files, 10 MB each.
+          </Typography.Text>
+        </Card>
+        <Space style={{ width: "100%", justifyContent: "flex-end" }}>
+          <Button
+            onClick={() => {
+              setDispatchModalOpen(false);
+              setDispatchPodFiles([]);
+            }}
+          >
+            Cancel
+          </Button>
+          <Button type="primary" loading={dispatching} onClick={handleDispatch}>
+            Confirm dispatch
+          </Button>
+        </Space>
       </Modal>
       <Modal
         title="Correct DC number"
