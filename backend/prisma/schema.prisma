@@ -811,6 +811,7 @@ model ClockLog {
   kind     ClockSegmentKind @default(MORNING)
   placeName String? // required for MORNING / VISIT (clock-in place)
   clockOutPlaceName String? // place name entered at evening (or visit) clock-out
+  internalNote String? @db.VarChar(2000) // optional internal visit note for staff follow-up
   sequence Int              @default(1) // 1..n within the day
 
   // GPS captured at clock-in / clock-out (required by app; nullable for legacy rows)
@@ -2015,6 +2016,11 @@ model PurchaseOrder {
 
   terms String?
   notes String?
+
+  fromName  String?
+  fromTitle String?
+  fromPhone String?
+  fromEmail String?
 
   isDeleted Boolean   @default(false)
   deletedAt DateTime?

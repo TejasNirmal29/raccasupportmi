@@ -92,6 +92,10 @@ export type PurchaseOrderMinAggregateOutputType = {
   shippingGstNumber: string | null
   terms: string | null
   notes: string | null
+  fromName: string | null
+  fromTitle: string | null
+  fromPhone: string | null
+  fromEmail: string | null
   isDeleted: boolean | null
   deletedAt: Date | null
   createdByUserId: string | null
@@ -149,6 +153,10 @@ export type PurchaseOrderMaxAggregateOutputType = {
   shippingGstNumber: string | null
   terms: string | null
   notes: string | null
+  fromName: string | null
+  fromTitle: string | null
+  fromPhone: string | null
+  fromEmail: string | null
   isDeleted: boolean | null
   deletedAt: Date | null
   createdByUserId: string | null
@@ -206,6 +214,10 @@ export type PurchaseOrderCountAggregateOutputType = {
   shippingGstNumber: number
   terms: number
   notes: number
+  fromName: number
+  fromTitle: number
+  fromPhone: number
+  fromEmail: number
   isDeleted: number
   deletedAt: number
   createdByUserId: number
@@ -285,6 +297,10 @@ export type PurchaseOrderMinAggregateInputType = {
   shippingGstNumber?: true
   terms?: true
   notes?: true
+  fromName?: true
+  fromTitle?: true
+  fromPhone?: true
+  fromEmail?: true
   isDeleted?: true
   deletedAt?: true
   createdByUserId?: true
@@ -342,6 +358,10 @@ export type PurchaseOrderMaxAggregateInputType = {
   shippingGstNumber?: true
   terms?: true
   notes?: true
+  fromName?: true
+  fromTitle?: true
+  fromPhone?: true
+  fromEmail?: true
   isDeleted?: true
   deletedAt?: true
   createdByUserId?: true
@@ -399,6 +419,10 @@ export type PurchaseOrderCountAggregateInputType = {
   shippingGstNumber?: true
   terms?: true
   notes?: true
+  fromName?: true
+  fromTitle?: true
+  fromPhone?: true
+  fromEmail?: true
   isDeleted?: true
   deletedAt?: true
   createdByUserId?: true
@@ -543,6 +567,10 @@ export type PurchaseOrderGroupByOutputType = {
   shippingGstNumber: string | null
   terms: string | null
   notes: string | null
+  fromName: string | null
+  fromTitle: string | null
+  fromPhone: string | null
+  fromEmail: string | null
   isDeleted: boolean
   deletedAt: Date | null
   createdByUserId: string | null
@@ -623,6 +651,10 @@ export type PurchaseOrderWhereInput = {
   shippingGstNumber?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   terms?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   notes?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  fromName?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  fromTitle?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  fromPhone?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  fromEmail?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   isDeleted?: Prisma.BoolFilter<"PurchaseOrder"> | boolean
   deletedAt?: Prisma.DateTimeNullableFilter<"PurchaseOrder"> | Date | string | null
   createdByUserId?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
@@ -688,6 +720,10 @@ export type PurchaseOrderOrderByWithRelationInput = {
   shippingGstNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   terms?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  fromName?: Prisma.SortOrderInput | Prisma.SortOrder
+  fromTitle?: Prisma.SortOrderInput | Prisma.SortOrder
+  fromPhone?: Prisma.SortOrderInput | Prisma.SortOrder
+  fromEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   isDeleted?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -756,6 +792,10 @@ export type PurchaseOrderWhereUniqueInput = Prisma.AtLeast<{
   shippingGstNumber?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   terms?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   notes?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  fromName?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  fromTitle?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  fromPhone?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  fromEmail?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   isDeleted?: Prisma.BoolFilter<"PurchaseOrder"> | boolean
   deletedAt?: Prisma.DateTimeNullableFilter<"PurchaseOrder"> | Date | string | null
   createdByUserId?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
@@ -821,6 +861,10 @@ export type PurchaseOrderOrderByWithAggregationInput = {
   shippingGstNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   terms?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  fromName?: Prisma.SortOrderInput | Prisma.SortOrder
+  fromTitle?: Prisma.SortOrderInput | Prisma.SortOrder
+  fromPhone?: Prisma.SortOrderInput | Prisma.SortOrder
+  fromEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   isDeleted?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -886,6 +930,10 @@ export type PurchaseOrderScalarWhereWithAggregatesInput = {
   shippingGstNumber?: Prisma.StringNullableWithAggregatesFilter<"PurchaseOrder"> | string | null
   terms?: Prisma.StringNullableWithAggregatesFilter<"PurchaseOrder"> | string | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"PurchaseOrder"> | string | null
+  fromName?: Prisma.StringNullableWithAggregatesFilter<"PurchaseOrder"> | string | null
+  fromTitle?: Prisma.StringNullableWithAggregatesFilter<"PurchaseOrder"> | string | null
+  fromPhone?: Prisma.StringNullableWithAggregatesFilter<"PurchaseOrder"> | string | null
+  fromEmail?: Prisma.StringNullableWithAggregatesFilter<"PurchaseOrder"> | string | null
   isDeleted?: Prisma.BoolWithAggregatesFilter<"PurchaseOrder"> | boolean
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"PurchaseOrder"> | Date | string | null
   createdByUserId?: Prisma.StringNullableWithAggregatesFilter<"PurchaseOrder"> | string | null
@@ -940,6 +988,10 @@ export type PurchaseOrderCreateInput = {
   shippingGstNumber?: string | null
   terms?: string | null
   notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   approvedAt?: Date | string | null
@@ -1002,6 +1054,10 @@ export type PurchaseOrderUncheckedCreateInput = {
   shippingGstNumber?: string | null
   terms?: string | null
   notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -1058,6 +1114,10 @@ export type PurchaseOrderUpdateInput = {
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1120,6 +1180,10 @@ export type PurchaseOrderUncheckedUpdateInput = {
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1179,6 +1243,10 @@ export type PurchaseOrderCreateManyInput = {
   shippingGstNumber?: string | null
   terms?: string | null
   notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -1233,6 +1301,10 @@ export type PurchaseOrderUpdateManyMutationInput = {
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1287,6 +1359,10 @@ export type PurchaseOrderUncheckedUpdateManyInput = {
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1354,6 +1430,10 @@ export type PurchaseOrderCountOrderByAggregateInput = {
   shippingGstNumber?: Prisma.SortOrder
   terms?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  fromName?: Prisma.SortOrder
+  fromTitle?: Prisma.SortOrder
+  fromPhone?: Prisma.SortOrder
+  fromEmail?: Prisma.SortOrder
   isDeleted?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
@@ -1421,6 +1501,10 @@ export type PurchaseOrderMaxOrderByAggregateInput = {
   shippingGstNumber?: Prisma.SortOrder
   terms?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  fromName?: Prisma.SortOrder
+  fromTitle?: Prisma.SortOrder
+  fromPhone?: Prisma.SortOrder
+  fromEmail?: Prisma.SortOrder
   isDeleted?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
@@ -1478,6 +1562,10 @@ export type PurchaseOrderMinOrderByAggregateInput = {
   shippingGstNumber?: Prisma.SortOrder
   terms?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  fromName?: Prisma.SortOrder
+  fromTitle?: Prisma.SortOrder
+  fromPhone?: Prisma.SortOrder
+  fromEmail?: Prisma.SortOrder
   isDeleted?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
@@ -1838,6 +1926,10 @@ export type PurchaseOrderCreateWithoutCreatedByUserInput = {
   shippingGstNumber?: string | null
   terms?: string | null
   notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   approvedAt?: Date | string | null
@@ -1899,6 +1991,10 @@ export type PurchaseOrderUncheckedCreateWithoutCreatedByUserInput = {
   shippingGstNumber?: string | null
   terms?: string | null
   notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByTechId?: string | null
@@ -1964,6 +2060,10 @@ export type PurchaseOrderCreateWithoutApprovedByUserInput = {
   shippingGstNumber?: string | null
   terms?: string | null
   notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   approvedAt?: Date | string | null
@@ -2025,6 +2125,10 @@ export type PurchaseOrderUncheckedCreateWithoutApprovedByUserInput = {
   shippingGstNumber?: string | null
   terms?: string | null
   notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -2112,6 +2216,10 @@ export type PurchaseOrderScalarWhereInput = {
   shippingGstNumber?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   terms?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   notes?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  fromName?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  fromTitle?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  fromPhone?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  fromEmail?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   isDeleted?: Prisma.BoolFilter<"PurchaseOrder"> | boolean
   deletedAt?: Prisma.DateTimeNullableFilter<"PurchaseOrder"> | Date | string | null
   createdByUserId?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
@@ -2182,6 +2290,10 @@ export type PurchaseOrderCreateWithoutCreatedByTechInput = {
   shippingGstNumber?: string | null
   terms?: string | null
   notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   approvedAt?: Date | string | null
@@ -2243,6 +2355,10 @@ export type PurchaseOrderUncheckedCreateWithoutCreatedByTechInput = {
   shippingGstNumber?: string | null
   terms?: string | null
   notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -2324,6 +2440,10 @@ export type PurchaseOrderCreateWithoutBranchInput = {
   shippingGstNumber?: string | null
   terms?: string | null
   notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   approvedAt?: Date | string | null
@@ -2384,6 +2504,10 @@ export type PurchaseOrderUncheckedCreateWithoutBranchInput = {
   shippingGstNumber?: string | null
   terms?: string | null
   notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -2466,6 +2590,10 @@ export type PurchaseOrderCreateWithoutSourceQuotationInput = {
   shippingGstNumber?: string | null
   terms?: string | null
   notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   approvedAt?: Date | string | null
@@ -2526,6 +2654,10 @@ export type PurchaseOrderUncheckedCreateWithoutSourceQuotationInput = {
   shippingGstNumber?: string | null
   terms?: string | null
   notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -2608,6 +2740,10 @@ export type PurchaseOrderCreateWithoutVendorInput = {
   shippingGstNumber?: string | null
   terms?: string | null
   notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   approvedAt?: Date | string | null
@@ -2668,6 +2804,10 @@ export type PurchaseOrderUncheckedCreateWithoutVendorInput = {
   shippingGstNumber?: string | null
   terms?: string | null
   notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -2750,6 +2890,10 @@ export type PurchaseOrderCreateWithoutLineItemsInput = {
   shippingGstNumber?: string | null
   terms?: string | null
   notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   approvedAt?: Date | string | null
@@ -2811,6 +2955,10 @@ export type PurchaseOrderUncheckedCreateWithoutLineItemsInput = {
   shippingGstNumber?: string | null
   terms?: string | null
   notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -2882,6 +3030,10 @@ export type PurchaseOrderUpdateWithoutLineItemsInput = {
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2943,6 +3095,10 @@ export type PurchaseOrderUncheckedUpdateWithoutLineItemsInput = {
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2998,6 +3154,10 @@ export type PurchaseOrderCreateWithoutConvertedFromEnquiryInput = {
   shippingGstNumber?: string | null
   terms?: string | null
   notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   approvedAt?: Date | string | null
@@ -3059,6 +3219,10 @@ export type PurchaseOrderUncheckedCreateWithoutConvertedFromEnquiryInput = {
   shippingGstNumber?: string | null
   terms?: string | null
   notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -3130,6 +3294,10 @@ export type PurchaseOrderUpdateWithoutConvertedFromEnquiryInput = {
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3191,6 +3359,10 @@ export type PurchaseOrderUncheckedUpdateWithoutConvertedFromEnquiryInput = {
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3249,6 +3421,10 @@ export type PurchaseOrderCreateManyCreatedByUserInput = {
   shippingGstNumber?: string | null
   terms?: string | null
   notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByTechId?: string | null
@@ -3305,6 +3481,10 @@ export type PurchaseOrderCreateManyApprovedByUserInput = {
   shippingGstNumber?: string | null
   terms?: string | null
   notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -3358,6 +3538,10 @@ export type PurchaseOrderUpdateWithoutCreatedByUserInput = {
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3419,6 +3603,10 @@ export type PurchaseOrderUncheckedUpdateWithoutCreatedByUserInput = {
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3477,6 +3665,10 @@ export type PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserInput = {
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3530,6 +3722,10 @@ export type PurchaseOrderUpdateWithoutApprovedByUserInput = {
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3591,6 +3787,10 @@ export type PurchaseOrderUncheckedUpdateWithoutApprovedByUserInput = {
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3649,6 +3849,10 @@ export type PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserInput = {
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3705,6 +3909,10 @@ export type PurchaseOrderCreateManyCreatedByTechInput = {
   shippingGstNumber?: string | null
   terms?: string | null
   notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -3758,6 +3966,10 @@ export type PurchaseOrderUpdateWithoutCreatedByTechInput = {
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3819,6 +4031,10 @@ export type PurchaseOrderUncheckedUpdateWithoutCreatedByTechInput = {
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3877,6 +4093,10 @@ export type PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechInput = {
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3932,6 +4152,10 @@ export type PurchaseOrderCreateManyBranchInput = {
   shippingGstNumber?: string | null
   terms?: string | null
   notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -3986,6 +4210,10 @@ export type PurchaseOrderUpdateWithoutBranchInput = {
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4046,6 +4274,10 @@ export type PurchaseOrderUncheckedUpdateWithoutBranchInput = {
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4104,6 +4336,10 @@ export type PurchaseOrderUncheckedUpdateManyWithoutBranchInput = {
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4160,6 +4396,10 @@ export type PurchaseOrderCreateManySourceQuotationInput = {
   shippingGstNumber?: string | null
   terms?: string | null
   notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -4214,6 +4454,10 @@ export type PurchaseOrderUpdateWithoutSourceQuotationInput = {
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4274,6 +4518,10 @@ export type PurchaseOrderUncheckedUpdateWithoutSourceQuotationInput = {
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4332,6 +4580,10 @@ export type PurchaseOrderUncheckedUpdateManyWithoutSourceQuotationInput = {
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4388,6 +4640,10 @@ export type PurchaseOrderCreateManyVendorInput = {
   shippingGstNumber?: string | null
   terms?: string | null
   notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
   isDeleted?: boolean
   deletedAt?: Date | string | null
   createdByUserId?: string | null
@@ -4442,6 +4698,10 @@ export type PurchaseOrderUpdateWithoutVendorInput = {
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4502,6 +4762,10 @@ export type PurchaseOrderUncheckedUpdateWithoutVendorInput = {
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4560,6 +4824,10 @@ export type PurchaseOrderUncheckedUpdateManyWithoutVendorInput = {
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4648,6 +4916,10 @@ export type PurchaseOrderSelect<ExtArgs extends runtime.Types.Extensions.Interna
   shippingGstNumber?: boolean
   terms?: boolean
   notes?: boolean
+  fromName?: boolean
+  fromTitle?: boolean
+  fromPhone?: boolean
+  fromEmail?: boolean
   isDeleted?: boolean
   deletedAt?: boolean
   createdByUserId?: boolean
@@ -4714,6 +4986,10 @@ export type PurchaseOrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   shippingGstNumber?: boolean
   terms?: boolean
   notes?: boolean
+  fromName?: boolean
+  fromTitle?: boolean
+  fromPhone?: boolean
+  fromEmail?: boolean
   isDeleted?: boolean
   deletedAt?: boolean
   createdByUserId?: boolean
@@ -4777,6 +5053,10 @@ export type PurchaseOrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   shippingGstNumber?: boolean
   terms?: boolean
   notes?: boolean
+  fromName?: boolean
+  fromTitle?: boolean
+  fromPhone?: boolean
+  fromEmail?: boolean
   isDeleted?: boolean
   deletedAt?: boolean
   createdByUserId?: boolean
@@ -4840,6 +5120,10 @@ export type PurchaseOrderSelectScalar = {
   shippingGstNumber?: boolean
   terms?: boolean
   notes?: boolean
+  fromName?: boolean
+  fromTitle?: boolean
+  fromPhone?: boolean
+  fromEmail?: boolean
   isDeleted?: boolean
   deletedAt?: boolean
   createdByUserId?: boolean
@@ -4851,7 +5135,7 @@ export type PurchaseOrderSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PurchaseOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "poNo" | "branchId" | "vendorId" | "sourceQuotationId" | "status" | "issueDate" | "validUntil" | "subtotal" | "discountTotal" | "cgstAmount" | "sgstAmount" | "igstAmount" | "taxTotal" | "grandTotal" | "placeOfSupply" | "isInterState" | "gstEnabled" | "showSkuHsn" | "showDiscount" | "sellerCompanyName" | "sellerAddress" | "sellerCity" | "sellerState" | "sellerPincode" | "sellerGstin" | "billingCompanyName" | "billingContactName" | "billingPhone" | "billingAddress" | "billingCity" | "billingState" | "billingPincode" | "billingGstNumber" | "shippingSameAsBilling" | "shippingCompanyName" | "shippingContactName" | "shippingPhone" | "shippingAddress" | "shippingCity" | "shippingState" | "shippingPincode" | "shippingGstNumber" | "terms" | "notes" | "isDeleted" | "deletedAt" | "createdByUserId" | "createdByTechId" | "approvedByUserId" | "approvedAt" | "receivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["purchaseOrder"]>
+export type PurchaseOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "poNo" | "branchId" | "vendorId" | "sourceQuotationId" | "status" | "issueDate" | "validUntil" | "subtotal" | "discountTotal" | "cgstAmount" | "sgstAmount" | "igstAmount" | "taxTotal" | "grandTotal" | "placeOfSupply" | "isInterState" | "gstEnabled" | "showSkuHsn" | "showDiscount" | "sellerCompanyName" | "sellerAddress" | "sellerCity" | "sellerState" | "sellerPincode" | "sellerGstin" | "billingCompanyName" | "billingContactName" | "billingPhone" | "billingAddress" | "billingCity" | "billingState" | "billingPincode" | "billingGstNumber" | "shippingSameAsBilling" | "shippingCompanyName" | "shippingContactName" | "shippingPhone" | "shippingAddress" | "shippingCity" | "shippingState" | "shippingPincode" | "shippingGstNumber" | "terms" | "notes" | "fromName" | "fromTitle" | "fromPhone" | "fromEmail" | "isDeleted" | "deletedAt" | "createdByUserId" | "createdByTechId" | "approvedByUserId" | "approvedAt" | "receivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["purchaseOrder"]>
 export type PurchaseOrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   vendor?: boolean | Prisma.VendorDefaultArgs<ExtArgs>
@@ -4938,6 +5222,10 @@ export type $PurchaseOrderPayload<ExtArgs extends runtime.Types.Extensions.Inter
     shippingGstNumber: string | null
     terms: string | null
     notes: string | null
+    fromName: string | null
+    fromTitle: string | null
+    fromPhone: string | null
+    fromEmail: string | null
     isDeleted: boolean
     deletedAt: Date | null
     createdByUserId: string | null
@@ -5423,6 +5711,10 @@ export interface PurchaseOrderFieldRefs {
   readonly shippingGstNumber: Prisma.FieldRef<"PurchaseOrder", 'String'>
   readonly terms: Prisma.FieldRef<"PurchaseOrder", 'String'>
   readonly notes: Prisma.FieldRef<"PurchaseOrder", 'String'>
+  readonly fromName: Prisma.FieldRef<"PurchaseOrder", 'String'>
+  readonly fromTitle: Prisma.FieldRef<"PurchaseOrder", 'String'>
+  readonly fromPhone: Prisma.FieldRef<"PurchaseOrder", 'String'>
+  readonly fromEmail: Prisma.FieldRef<"PurchaseOrder", 'String'>
   readonly isDeleted: Prisma.FieldRef<"PurchaseOrder", 'Boolean'>
   readonly deletedAt: Prisma.FieldRef<"PurchaseOrder", 'DateTime'>
   readonly createdByUserId: Prisma.FieldRef<"PurchaseOrder", 'String'>

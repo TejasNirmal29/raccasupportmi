@@ -776,6 +776,16 @@ export default function TeamAttendanceReport() {
                           </Text>
                         </div>
                       ) : null}
+                      {seg.internalNote && String(seg.internalNote).trim() ? (
+                        <div style={{ marginTop: 6 }}>
+                          <Text type="secondary" style={{ fontSize: 12 }}>
+                            Internal note:
+                          </Text>
+                          <div style={{ whiteSpace: "pre-wrap", fontSize: 13 }}>
+                            {seg.internalNote}
+                          </div>
+                        </div>
+                      ) : null}
                       <Space wrap size={8} style={{ marginTop: 6 }}>
                         {seg.clockInLocation
                           ? mapLink(seg.clockInLocation)

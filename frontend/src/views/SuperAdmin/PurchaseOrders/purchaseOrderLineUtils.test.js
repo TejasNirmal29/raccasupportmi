@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   isFilledPoLineItem,
   mapPoLineItemsPayload,
+  poLineSkuHsnBlank,
 } from "./purchaseOrderLineUtils.js";
 
 test("isFilledPoLineItem includes complete catalog line without SKU or HSN", () => {
@@ -92,4 +93,56 @@ test("mapPoLineItemsPayload keeps no-SKU/no-HSN catalog line with nullable sku/h
     discountPercent: 0,
     gstRate: 18,
   });
+});
+
+test("mapPoLineItemsPayload saves edited HSN/SKU instead of stale catalog snapshot", () => {
+  const [payload] = mapPoLineItemsPayload([
+    {
+      productId: null,
+      description: "Gobbler 2D wired barcode scanner",
+      sku: "MJ 2818A",
+      hsnSac: "GBS-2D-201",
+      quantity: 100,
+      unitPrice: 1,
+    },
+  ]);
+
+  assert.equal(payload.sku, "GBS-2D-201");
+  assert.equal(payload.hsnSac, "GBS-2D-201");
+});
+
+test("poLineSkuHsnBlank hydrates from saved hsnSac first, falling back to sku", () => {
+  assert.equal(
+    poLineSkuHsnBlank({
+      productId: "prod-1",
+      sku: "OLD-CATALOG-SKU",
+      hsnSac: "EDITED-PO-SKU",
+    }),
+    "EDITED-PO-SKU",
+  );
+  assert.equal(
+    poLineSkuHsnBlank({
+      productId: "prod-1",
+      sku: "FALLBACK-SKU",
+      hsnSac: "   ",
+    }),
+    "FALLBACK-SKU",
+  );
+});
+
+test("mapPoLineItemsPayload preserves productId and uses edited hsnSac over old sku for linked product", () => {
+  const [payload] = mapPoLineItemsPayload([
+    {
+      productId: "prod-1",
+      description: "Linked Product",
+      sku: "OLD-CATALOG-SKU",
+      hsnSac: "NEW-PO-SKU",
+      quantity: 3,
+      unitPrice: 500,
+    },
+  ]);
+
+  assert.equal(payload.productId, "prod-1");
+  assert.equal(payload.sku, "NEW-PO-SKU");
+  assert.equal(payload.hsnSac, "NEW-PO-SKU");
 });

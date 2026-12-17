@@ -623,10 +623,11 @@ export const CHART_ROLE_GRANTS: Record<
     [AppModule.TICKETS]: grant(["view", "create", "edit"]),
     ...TECH_CORE,
   },
-  /** Logistics (Field): Inventory + Delivery Challans + Expenses */
+  /** Logistics (Field): Inventory + Delivery Challans + Customer POs + Expenses */
   TECH_LOGISTICS: {
     [AppModule.INVENTORY]: grant(["view", "create", "edit"]),
     [AppModule.DELIVERY_CHALLANS]: grant(["view", "create", "edit", "approve"]),
+    [AppModule.CUSTOMER_POS]: grant(["view", "create", "edit"]),
     [AppModule.EXPENSES]: grant(["view", "create", "edit"]),
     [AppModule.TICKETS]: grant(["view", "create", "edit"]),
     ...TECH_CORE,

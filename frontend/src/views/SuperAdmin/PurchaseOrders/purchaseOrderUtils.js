@@ -1,10 +1,11 @@
 // src/views/SuperAdmin/PurchaseOrders/purchaseOrderUtils.js
 import dayjs from "dayjs";
 import { storedUomOrNull, DEFAULT_UOM } from "@constants/uom";
-import { lineSkuHsnBlank } from "@views/SuperAdmin/Inventory/productUtils";
+import { SKU_HSN_LINE_MAX } from "@views/SuperAdmin/Inventory/productUtils";
 import {
   isFilledPoLineItem,
   mapPoLineItemsPayload as mapPoLineItemsPayloadBase,
+  poLineSkuHsnBlank,
 } from "./purchaseOrderLineUtils";
 
 export const PO_STATUS_COLORS = {
@@ -151,7 +152,7 @@ export { isFilledPoLineItem };
 
 export function mapPoLineItemsPayload(lineItems) {
   return mapPoLineItemsPayloadBase(lineItems, {
-    getCode: lineSkuHsnBlank,
+    getCode: (item) => poLineSkuHsnBlank(item, SKU_HSN_LINE_MAX) || null,
     normalizeUom: storedUomOrNull,
   });
 }

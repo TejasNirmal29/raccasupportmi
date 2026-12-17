@@ -15,7 +15,7 @@ import {
   resolveBranchFilter,
   resolveCreateBranchId,
 } from "@/lib/branch-scope.mts";
-import { resolveFromSignOff } from "@/modules/quotations/from-signoff.mts";
+import { resolvePurchaseOrderSignOff } from "./signoff.mts";
 import AuditService, {
   auditPerformerFields,
 } from "@/utils/audit.service.mts";
@@ -235,6 +235,33 @@ const lineItemCreateData = (
   lineTotal: line.lineTotal,
 });
 
+async function fetchActorSignOffContact(actor: JWTPayload): Promise<{
+  phone: string | null;
+  email: string | null;
+  designation: string | null;
+}> {
+  if (actor.role === "TECHNICIAN") {
+    const technician = await prisma.technician.findUnique({
+      where: { id: actor.id },
+      select: { phone: true, email: true },
+    });
+    return {
+      phone: technician?.phone ?? null,
+      email: technician?.email ?? null,
+      designation: null,
+    };
+  }
+  const user = await prisma.user.findUnique({
+    where: { id: actor.id },
+    select: { phone: true, email: true, designation: true },
+  });
+  return {
+    phone: user?.phone ?? null,
+    email: user?.email ?? null,
+    designation: user?.designation ?? null,
+  };
+}
+
 class PurchaseOrderService {
   private async ensureExists(
     id: string,
@@ -285,7 +312,21 @@ class PurchaseOrderService {
     const vendor = await this.resolveVendor(dto.vendorId);
     const branchId = await resolveCreateBranchId(actor, dto.branchId);
 
-    const settings = await quotationSettingsService.getOrCreate();
+    const [settings, actorContact] = await Promise.all([
+      quotationSettingsService.getOrCreate(),
+      fetchActorSignOffContact(actor),
+    ]);
+    const fromSignOff = resolvePurchaseOrderSignOff({
+      actor,
+      settings,
+      actorContact,
+      input: {
+        fromName: dto.fromName,
+        fromTitle: dto.fromTitle,
+        fromPhone: dto.fromPhone,
+        fromEmail: dto.fromEmail,
+      },
+    });
 
     const gstEnabled = dto.gstEnabled !== false;
     const showDiscount = dto.showDiscount === true;
@@ -334,6 +375,7 @@ class PurchaseOrderService {
           ...companyProfileSnapshot(companyProfile),
           terms: dto.terms ?? settings.defaultTerms ?? null,
           notes: dto.notes ?? null,
+          ...fromSignOff,
           ...addresses,
           subtotal: totals.subtotal,
           discountTotal: totals.discountTotal,
@@ -411,6 +453,10 @@ class PurchaseOrderService {
         placeOfSupply: source.placeOfSupply,
         terms: source.terms,
         notes: source.notes,
+        fromName: source.fromName,
+        fromTitle: source.fromTitle,
+        fromPhone: source.fromPhone,
+        fromEmail: source.fromEmail,
         billingCompanyName: source.billingCompanyName,
         billingContactName: source.billingContactName,
         billingPhone: source.billingPhone,
@@ -591,6 +637,10 @@ class PurchaseOrderService {
           ...(dto.validUntil && { validUntil: dto.validUntil }),
           ...(dto.terms !== undefined && { terms: dto.terms }),
           ...(dto.notes !== undefined && { notes: dto.notes }),
+          ...(dto.fromName !== undefined && { fromName: dto.fromName }),
+          ...(dto.fromTitle !== undefined && { fromTitle: dto.fromTitle }),
+          ...(dto.fromPhone !== undefined && { fromPhone: dto.fromPhone }),
+          ...(dto.fromEmail !== undefined && { fromEmail: dto.fromEmail }),
           ...addresses,
           ...(totalsUpdate
             ? {
@@ -817,7 +867,15 @@ class PurchaseOrderService {
     const validUntil = new Date(issueDate);
     validUntil.setDate(validUntil.getDate() + 30);
 
-    const settings = await quotationSettingsService.getOrCreate();
+    const [settings, actorContact] = await Promise.all([
+      quotationSettingsService.getOrCreate(),
+      fetchActorSignOffContact(actor),
+    ]);
+    const fromSignOff = resolvePurchaseOrderSignOff({
+      actor,
+      settings,
+      actorContact,
+    });
     const vendorPlaceOfSupply = extractGstStateCode(vendor.gstNumber) ?? null;
     const gstEnabled = quotation.gstEnabled !== false;
     const showDiscount = quotation.showDiscount === true;
@@ -959,43 +1017,20 @@ class PurchaseOrderService {
     const po = await this.getById(id, actor);
     const [settings, actorContact] = await Promise.all([
       quotationSettingsService.getOrCreate(),
-      (async () => {
-        if (actor.role === "TECHNICIAN") {
-          const technician = await prisma.technician.findUnique({
-            where: { id: actor.id },
-            select: { phone: true, email: true },
-          });
-          return {
-            phone: technician?.phone ?? null,
-            email: technician?.email ?? null,
-            designation: null,
-          };
-        }
-        const user = await prisma.user.findUnique({
-          where: { id: actor.id },
-          select: { phone: true, email: true, designation: true },
-        });
-        return {
-          phone: user?.phone ?? null,
-          email: user?.email ?? null,
-          designation: user?.designation ?? null,
-        };
-      })(),
+      fetchActorSignOffContact(actor),
     ]);
     const vendor = po.vendor;
     if (!vendor) throw new AppError("Vendor not found on purchase order", 404);
-    const fromSignOff = resolveFromSignOff({
+    const fromSignOff = resolvePurchaseOrderSignOff({
       actor,
-      actorType: resolveActorType(actor),
-      body: {
-        fromName: settings.signatoryName?.trim() || null,
-        fromTitle: settings.signatoryTitle?.trim() || null,
-        fromPhone:
-          actorContact.phone?.trim() || settings.companyPhone?.trim() || null,
-        fromEmail:
-          actorContact.email?.trim() || settings.companyEmail?.trim() || null,
+      settings,
+      actorContact,
+      input: {
+        fromName: po.fromName,
+        fromTitle: po.fromTitle,
+        fromPhone: po.fromPhone,
+        fromEmail: po.fromEmail,
       },
-      profileContact: actorContact,
     });
 
     return {

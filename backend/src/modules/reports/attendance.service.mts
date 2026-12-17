@@ -37,6 +37,7 @@ function mapAttendanceRow(row: {
   kind: string;
   placeName: string | null;
   clockOutPlaceName?: string | null;
+  internalNote?: string | null;
   sequence: number;
   branchId: string;
   technicianId?: string | null;
@@ -73,6 +74,7 @@ function mapAttendanceRow(row: {
     kind: row.kind,
     placeName: row.placeName,
     clockOutPlaceName: row.clockOutPlaceName ?? null,
+    internalNote: row.internalNote ?? null,
     sequence: row.sequence,
     clockIn: row.clockIn,
     clockOut: row.clockOut,

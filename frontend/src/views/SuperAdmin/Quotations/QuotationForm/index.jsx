@@ -1323,6 +1323,7 @@ export default function QuotationForm() {
                               showDiscount={showDiscount}
                               singleTotalPricing={pricingMode === "total"}
                               canViewSourcingNotes={perms.canEdit}
+                              canSyncCatalogPurchasePrice={perms.canEdit}
                               excludeQuotationId={quotation?.id}
                               onRemove={() => removeLineWithUndo(name)}
                             />

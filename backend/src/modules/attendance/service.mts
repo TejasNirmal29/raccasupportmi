@@ -30,6 +30,7 @@ const segmentSelect = {
   kind: true,
   placeName: true,
   clockOutPlaceName: true,
+  internalNote: true,
   sequence: true,
   clockIn: true,
   clockOut: true,
@@ -61,6 +62,7 @@ function mapSegment(
     kind: row.kind,
     placeName: row.placeName,
     clockOutPlaceName: row.clockOutPlaceName,
+    internalNote: row.internalNote,
     sequence: row.sequence,
     clockIn: row.clockIn,
     clockOut: row.clockOut,
@@ -470,6 +472,7 @@ class AttendanceService {
     const branchId = await this.requireBranch(actor);
     const location = this.resolveClockLocation(dto, actor);
     const placeName = dto.placeName.trim();
+    const internalNote = dto.internalNote?.trim() || null;
     const now = new Date();
 
     const created = await prisma.$transaction(async (tx) => {
@@ -515,6 +518,7 @@ class AttendanceService {
           kind: "VISIT",
           sequence: nextSequence,
           placeName,
+          internalNote,
           clockIn: now,
           isOpen: true,
           clockInLat: location?.latitude ?? null,

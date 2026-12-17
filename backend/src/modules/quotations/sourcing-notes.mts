@@ -24,7 +24,10 @@ export function buildProductSourcingNoteWhere(
 
   return {
     productId: scope.productId,
-    internalNote: { not: null },
+    OR: [
+      { internalNote: { not: null } },
+      { purchasePrice: { not: null } },
+    ],
     quotation: { is: quotationWhere },
   };
 }
@@ -40,27 +43,43 @@ export interface ProductSourcingNoteRow {
 }
 
 export interface ProductSourcingNoteReference {
-  note: string;
+  note: string | null;
   purchasePrice: number | null;
   quoteNo: string;
   issueDate: Date;
   updatedAt: Date;
 }
 
-/** Remove blank legacy notes and return only a bounded, newest-first history. */
+/** Remove blank-note rows without a purchase price and return a bounded, newest-first history. */
 export function mapProductSourcingNoteRows(
   rows: ProductSourcingNoteRow[],
   limit = 10,
 ): ProductSourcingNoteReference[] {
-  return rows
-    .filter((row) => Boolean(row.internalNote?.trim()))
-    .slice(0, limit)
-    .map((row) => ({
-      note: row.internalNote!.trim(),
-      purchasePrice:
-        row.purchasePrice == null ? null : Number(row.purchasePrice),
+  const mapped: ProductSourcingNoteReference[] = [];
+
+  for (const row of rows) {
+    const note = row.internalNote?.trim() || null;
+    const rawPrice =
+      row.purchasePrice == null ? null : Number(row.purchasePrice);
+    const purchasePrice =
+      rawPrice != null && Number.isFinite(rawPrice) ? rawPrice : null;
+
+    if (note === null && purchasePrice === null) {
+      continue;
+    }
+
+    mapped.push({
+      note,
+      purchasePrice,
       quoteNo: row.quotation.quoteNo,
       issueDate: row.quotation.issueDate,
       updatedAt: row.updatedAt,
-    }));
+    });
+
+    if (mapped.length >= limit) {
+      break;
+    }
+  }
+
+  return mapped;
 }

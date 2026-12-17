@@ -63,8 +63,12 @@ export const CreatePurchaseOrderDto = z
     placeOfSupply: optionalText(100),
     terms: optionalText(12000),
     notes: optionalText(2000),
-    ...addressFields,
-    lineItems: z.array(lineItemSchema).min(1),
+  ...addressFields,
+  fromName: optionalText(120),
+  fromTitle: optionalText(120),
+  fromPhone: optionalText(30),
+  fromEmail: optionalText(120),
+  lineItems: z.array(lineItemSchema).min(1),
   })
   .refine((d) => d.validUntil >= d.issueDate, {
     message: "Valid until must be on or after issue date",
@@ -84,8 +88,12 @@ export const UpdatePurchaseOrderDto = z
     placeOfSupply: optionalText(100),
     terms: optionalText(12000),
     notes: optionalText(2000),
-    ...addressFields,
-    lineItems: z.array(lineItemSchema).min(1).optional(),
+  ...addressFields,
+  fromName: optionalText(120),
+  fromTitle: optionalText(120),
+  fromPhone: optionalText(30),
+  fromEmail: optionalText(120),
+  lineItems: z.array(lineItemSchema).min(1).optional(),
     status: z
       .nativeEnum(PurchaseOrderStatus)
       .refine(

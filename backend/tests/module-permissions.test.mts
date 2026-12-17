@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, it, before } from "node:test";
 import { AppModule } from "@prisma/client.ts";
 
@@ -240,6 +242,54 @@ describe("CHART_ROLE_GRANTS matrix (org chart)", () => {
     assert.equal(
       CHART_ROLE_GRANTS.TECH_LOGISTICS[AppModule.DELIVERY_CHALLANS]?.canEdit,
       true,
+    );
+  });
+
+  it("TECH_LOGISTICS grants Customer POs view/create/edit only", () => {
+    assert.deepEqual(CHART_ROLE_GRANTS.TECH_LOGISTICS[AppModule.CUSTOMER_POS], {
+      canView: true,
+      canCreate: true,
+      canEdit: true,
+      canApprove: false,
+      canDelete: false,
+    });
+    assert.ok(TECH_ALLOWED_MODULES.has(AppModule.CUSTOMER_POS));
+  });
+
+  it("SUPER_ADMIN preset grants Customer POs all actions except delete", () => {
+    assert.deepEqual(CHART_ROLE_GRANTS.SUPER_ADMIN[AppModule.CUSTOMER_POS], {
+      canView: true,
+      canCreate: true,
+      canEdit: true,
+      canApprove: true,
+      canDelete: false,
+    });
+  });
+
+  it("Customer PO migration SQL is scoped to TECH_LOGISTICS and SUPER_ADMIN system roles", () => {
+    const sql = readFileSync(
+      resolve(
+        process.cwd(),
+        "prisma/migrations/20261217120000_tech_logistics_customer_pos/migration.sql",
+      ),
+      "utf8",
+    );
+    assert.match(
+      sql,
+      /\('TECH_LOGISTICS',\s*'TECHNICIAN'::"OrgRoleAudience",\s*true,\s*true,\s*true,\s*false,\s*false\)/,
+    );
+    assert.match(
+      sql,
+      /\('SUPER_ADMIN',\s*'ADMIN'::"OrgRoleAudience",\s*true,\s*true,\s*true,\s*true,\s*false\)/,
+    );
+    assert.match(sql, /r\.code\s*=\s*v\.code/);
+    assert.match(sql, /r\."isSystem"\s*=\s*true/);
+    assert.match(sql, /r\.audience\s*=\s*v\.audience/);
+    assert.match(sql, /'CUSTOMER_POS'::"AppModule"/);
+    assert.match(sql, /ON CONFLICT \("roleId", module\) DO UPDATE/);
+    assert.doesNotMatch(
+      sql,
+      /TECH_SERVICE|TECH_SALES|TECH_PROCUREMENT|TECH_HR_FINANCE|TECH_FIELD|TECH_QUOTES/,
     );
   });
 

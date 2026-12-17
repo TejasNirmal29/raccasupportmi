@@ -69,6 +69,7 @@ export default function LineItemRow({
   showDiscount = false,
   singleTotalPricing = false,
   canViewSourcingNotes = false,
+  canSyncCatalogPurchasePrice = false,
   excludeQuotationId,
 }) {
   const form = Form.useFormInstance();
@@ -128,6 +129,17 @@ export default function LineItemRow({
     }
 
     form.setFieldValue(["lineItems", name, "internalNote"], nextNote);
+  };
+
+  const applyHistoricalPurchasePrice = (reference) => {
+    if (reference.purchasePrice == null) return;
+    form.setFieldValue(
+      ["lineItems", name, "purchasePrice"],
+      reference.purchasePrice,
+    );
+    message.success(
+      `Applied purchase price ${formatQuotationCurrency(reference.purchasePrice)} from ${reference.quoteNo}.`,
+    );
   };
 
   const preview = useMemo(
@@ -407,7 +419,11 @@ export default function LineItemRow({
             {...restField}
             name={[name, "purchasePrice"]}
             label="Purchase price"
-            tooltip="Internal cost — not shown on the customer PDF"
+            tooltip={
+              canSyncCatalogPurchasePrice
+                ? "Internal cost — not shown on the customer PDF. Saving a new or changed value updates the product catalog purchase price."
+                : "Internal cost — not shown on the customer PDF"
+            }
           >
             <InputNumber
               min={0}
@@ -502,14 +518,14 @@ export default function LineItemRow({
           items={[
             {
               key: "product-note-history",
-              label: `Previous internal notes${sourcingNotes.length ? ` (${sourcingNotes.length})` : ""}`,
+              label: `Previous quote prices & notes${sourcingNotes.length ? ` (${sourcingNotes.length})` : ""}`,
               children: isLoadingSourcingNotes ? (
-                <Spin size="small" tip="Loading saved notes…" />
+                <Spin size="small" tip="Loading previous quote prices & notes…" />
               ) : sourcingNotesFailed ? (
                 <Alert
                   type="warning"
                   showIcon
-                  message="Could not load previous notes"
+                  message="Could not load previous quote prices & notes"
                   action={
                     <Button size="small" type="link" onClick={refetchSourcingNotes}>
                       Retry
@@ -518,43 +534,60 @@ export default function LineItemRow({
                 />
               ) : sourcingNotes.length ? (
                 <Space direction="vertical" size={10} style={{ width: "100%" }}>
-                  {sourcingNotes.map((reference, index) => (
-                    <Card
-                      key={`${reference.quoteNo}-${reference.updatedAt}-${index}`}
-                      size="small"
-                      styles={{ body: { padding: 10 } }}
-                    >
-                      <Space
-                        align="start"
-                        direction="vertical"
-                        size={6}
-                        style={{ width: "100%" }}
+                  {sourcingNotes.map((reference, index) => {
+                    const hasNote = Boolean(reference.note?.trim());
+                    return (
+                      <Card
+                        key={`${reference.quoteNo}-${reference.updatedAt}-${index}`}
+                        size="small"
+                        styles={{ body: { padding: 10 } }}
                       >
-                        <Space wrap size={8}>
-                          <Text strong>{reference.quoteNo}</Text>
-                          <Text type="secondary">
-                            {new Date(reference.issueDate).toLocaleDateString()}
-                          </Text>
-                          {reference.purchasePrice != null ? (
-                            <Text type="secondary">
-                              Purchase price: {formatQuotationCurrency(reference.purchasePrice)}
-                            </Text>
-                          ) : null}
-                        </Space>
-                        <Text style={{ whiteSpace: "pre-wrap" }}>{reference.note}</Text>
-                        <Button
-                          size="small"
-                          onClick={() => appendSourcingNote(reference)}
+                        <Space
+                          align="start"
+                          direction="vertical"
+                          size={6}
+                          style={{ width: "100%" }}
                         >
-                          Append reference to current note
-                        </Button>
-                      </Space>
-                    </Card>
-                  ))}
+                          <Space wrap size={8}>
+                            <Text strong>{reference.quoteNo}</Text>
+                            <Text type="secondary">
+                              {new Date(reference.issueDate).toLocaleDateString()}
+                            </Text>
+                            {reference.purchasePrice != null ? (
+                              <Text type="secondary">
+                                Purchase price: {formatQuotationCurrency(reference.purchasePrice)}
+                              </Text>
+                            ) : null}
+                          </Space>
+                          {hasNote ? (
+                            <Text style={{ whiteSpace: "pre-wrap" }}>{reference.note}</Text>
+                          ) : null}
+                          <Space wrap size={8}>
+                            {reference.purchasePrice != null ? (
+                              <Button
+                                size="small"
+                                onClick={() => applyHistoricalPurchasePrice(reference)}
+                              >
+                                Use purchase price
+                              </Button>
+                            ) : null}
+                            {hasNote ? (
+                              <Button
+                                size="small"
+                                onClick={() => appendSourcingNote(reference)}
+                              >
+                                Append reference to current note
+                              </Button>
+                            ) : null}
+                          </Space>
+                        </Space>
+                      </Card>
+                    );
+                  })}
                 </Space>
               ) : (
                 <Text type="secondary">
-                  No previous internal notes are available for this product in your accessible quotation history.
+                  No previous quote prices or internal notes are available for this product in your accessible quotation history.
                 </Text>
               ),
             },

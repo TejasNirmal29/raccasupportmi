@@ -19,6 +19,13 @@ export const VisitClockInDto = z.object({
   placeName: z.string().trim().min(1).max(120),
   location: ClockLocationDto.optional(),
   manualLocation: z.boolean().optional(),
+  internalNote: z
+    .string()
+    .trim()
+    .max(2000)
+    .transform((v) => (v.length === 0 ? null : v))
+    .optional()
+    .nullable(),
 });
 export type VisitClockInDtoType = z.infer<typeof VisitClockInDto>;
 

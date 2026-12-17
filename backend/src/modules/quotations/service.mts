@@ -36,6 +36,11 @@ import quotationApprovalService, {
 import quotationWorkflowService from "./workflow.service.mts";
 import { createDraftEnquiryFromQuotationInTx } from "../purchase-enquiries/from-quotation.mts";
 import { ensureValidateQuoteProductSnapshots } from "../inventory/product-validate.mts";
+import {
+  logSyncedProductPurchasePrices,
+  planProductPurchasePriceSync,
+  syncProductPurchasePricesInTx,
+} from "./product-purchase-price-sync.mts";
 import quotationEmailService from "./email.service.mts";
 import type { QuotationPdfDocumentType } from "./pdf/document-type.mts";
 import {
@@ -666,9 +671,15 @@ class QuotationService {
     const createStatus = QuotationStatus.DRAFT;
     await assertQuotationStatusTransition(null, createStatus, actor);
 
-    const created = await prisma.$transaction(async (tx) => {
-      const quoteNo = await generateQuoteNo(tx);
-      return tx.quotation.create({
+    const actorPerms = await loadQuotationPermsForActor(actor);
+    const plannedPriceSyncs = hasQuotationPermission(actorPerms, "edit")
+      ? planProductPurchasePriceSync(lineItems)
+      : [];
+
+    const { created, syncedPriceChanges } = await prisma.$transaction(
+      async (tx) => {
+        const quoteNo = await generateQuoteNo(tx);
+        const createdQuote = await tx.quotation.create({
         data: {
           quoteNo,
           customerId: customer.id,
@@ -719,6 +730,22 @@ class QuotationService {
         },
         include: quotationInclude,
       });
+
+      const syncedPriceChanges = await syncProductPurchasePricesInTx(
+        tx,
+        plannedPriceSyncs,
+      );
+
+      return { created: createdQuote, syncedPriceChanges };
+    });
+
+    await logSyncedProductPurchasePrices({
+      changes: syncedPriceChanges,
+      actor,
+      actorType,
+      quotationId: created.id,
+      quoteNo: created.quoteNo,
+      ip,
     });
 
     await quotationWorkflowService.recordStatusChange({
@@ -1001,7 +1028,16 @@ class QuotationService {
           }
         : {};
 
-    const updated = await prisma.$transaction(async (tx) => {
+    const actorPerms = dto.lineItems
+      ? await loadQuotationPermsForActor(actor)
+      : null;
+    const plannedPriceSyncs =
+      dto.lineItems && hasQuotationPermission(actorPerms, "edit")
+        ? planProductPurchasePriceSync(lineSource, existing.lineItems)
+        : [];
+
+    const { updated, syncedPriceChanges } = await prisma.$transaction(
+      async (tx) => {
       if (dto.lineItems) {
         await tx.quotationLineItem.deleteMany({ where: { quotationId: id } });
       }
@@ -1145,6 +1181,11 @@ class QuotationService {
         include: quotationInclude,
       });
 
+      const syncedPriceChanges = await syncProductPurchasePricesInTx(
+        tx,
+        plannedPriceSyncs,
+      );
+
       if (
         (nextStatus === QuotationStatus.SENT ||
           nextStatus === QuotationStatus.ACCEPTED) &&
@@ -1152,13 +1193,23 @@ class QuotationService {
         existing.status !== QuotationStatus.ACCEPTED
       ) {
         await createDraftEnquiryFromQuotationInTx(tx, id, actor);
-        return tx.quotation.findFirstOrThrow({
+        const refreshed = await tx.quotation.findFirstOrThrow({
           where: { id },
           include: quotationInclude,
         });
+        return { updated: refreshed, syncedPriceChanges };
       }
 
-      return updated;
+      return { updated, syncedPriceChanges };
+    });
+
+    await logSyncedProductPurchasePrices({
+      changes: syncedPriceChanges,
+      actor,
+      actorType,
+      quotationId: id,
+      quoteNo: existing.quoteNo,
+      ip,
     });
 
     if (existing.status !== nextStatus) {

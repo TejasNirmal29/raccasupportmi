@@ -118,6 +118,13 @@ function SegmentTimeline({ segments }) {
                   </Text>
                 </div>
               ) : null}
+              {seg.internalNote ? (
+                <div style={{ marginTop: 4 }}>
+                  <Text type="secondary" style={{ fontSize: 12, whiteSpace: "pre-wrap" }}>
+                    Internal note: {seg.internalNote}
+                  </Text>
+                </div>
+              ) : null}
               <Space wrap size={8} style={{ marginTop: 6 }}>
                 {inMap ? (
                   <a href={inMap} target="_blank" rel="noreferrer">
@@ -467,6 +474,9 @@ export default function MyAttendanceClock({
       await withLocation(async (location) => {
         await visitClockIn({
           placeName: values.placeName.trim(),
+          ...(values.internalNote?.trim()
+            ? { internalNote: values.internalNote.trim() }
+            : {}),
           ...(location ? { location } : { manualLocation: true }),
         }).unwrap();
         notify("success", {
@@ -714,6 +724,20 @@ export default function MyAttendanceClock({
                 e.preventDefault();
                 if (!actionBusy && locationReady) handleVisit();
               }}
+            />
+          </Form.Item>
+          <Form.Item
+            name="internalNote"
+            label="Internal visit notes (optional)"
+            extra="Internal only — staff can use this note for follow-up."
+            rules={[{ max: 2000, message: "Max 2000 characters" }]}
+          >
+            <Input.TextArea
+              rows={3}
+              maxLength={2000}
+              showCount
+              placeholder="Optional notes for internal follow-up"
+              disabled={actionBusy}
             />
           </Form.Item>
           <Text type="secondary">

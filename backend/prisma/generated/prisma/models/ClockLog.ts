@@ -55,6 +55,7 @@ export type ClockLogMinAggregateOutputType = {
   kind: $Enums.ClockSegmentKind | null
   placeName: string | null
   clockOutPlaceName: string | null
+  internalNote: string | null
   sequence: number | null
   clockInLat: number | null
   clockInLng: number | null
@@ -76,6 +77,7 @@ export type ClockLogMaxAggregateOutputType = {
   kind: $Enums.ClockSegmentKind | null
   placeName: string | null
   clockOutPlaceName: string | null
+  internalNote: string | null
   sequence: number | null
   clockInLat: number | null
   clockInLng: number | null
@@ -97,6 +99,7 @@ export type ClockLogCountAggregateOutputType = {
   kind: number
   placeName: number
   clockOutPlaceName: number
+  internalNote: number
   sequence: number
   clockInLat: number
   clockInLng: number
@@ -140,6 +143,7 @@ export type ClockLogMinAggregateInputType = {
   kind?: true
   placeName?: true
   clockOutPlaceName?: true
+  internalNote?: true
   sequence?: true
   clockInLat?: true
   clockInLng?: true
@@ -161,6 +165,7 @@ export type ClockLogMaxAggregateInputType = {
   kind?: true
   placeName?: true
   clockOutPlaceName?: true
+  internalNote?: true
   sequence?: true
   clockInLat?: true
   clockInLng?: true
@@ -182,6 +187,7 @@ export type ClockLogCountAggregateInputType = {
   kind?: true
   placeName?: true
   clockOutPlaceName?: true
+  internalNote?: true
   sequence?: true
   clockInLat?: true
   clockInLng?: true
@@ -290,6 +296,7 @@ export type ClockLogGroupByOutputType = {
   kind: $Enums.ClockSegmentKind
   placeName: string | null
   clockOutPlaceName: string | null
+  internalNote: string | null
   sequence: number
   clockInLat: number | null
   clockInLng: number | null
@@ -334,6 +341,7 @@ export type ClockLogWhereInput = {
   kind?: Prisma.EnumClockSegmentKindFilter<"ClockLog"> | $Enums.ClockSegmentKind
   placeName?: Prisma.StringNullableFilter<"ClockLog"> | string | null
   clockOutPlaceName?: Prisma.StringNullableFilter<"ClockLog"> | string | null
+  internalNote?: Prisma.StringNullableFilter<"ClockLog"> | string | null
   sequence?: Prisma.IntFilter<"ClockLog"> | number
   clockInLat?: Prisma.FloatNullableFilter<"ClockLog"> | number | null
   clockInLng?: Prisma.FloatNullableFilter<"ClockLog"> | number | null
@@ -358,6 +366,7 @@ export type ClockLogOrderByWithRelationInput = {
   kind?: Prisma.SortOrder
   placeName?: Prisma.SortOrderInput | Prisma.SortOrder
   clockOutPlaceName?: Prisma.SortOrderInput | Prisma.SortOrder
+  internalNote?: Prisma.SortOrderInput | Prisma.SortOrder
   sequence?: Prisma.SortOrder
   clockInLat?: Prisma.SortOrderInput | Prisma.SortOrder
   clockInLng?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -385,6 +394,7 @@ export type ClockLogWhereUniqueInput = Prisma.AtLeast<{
   kind?: Prisma.EnumClockSegmentKindFilter<"ClockLog"> | $Enums.ClockSegmentKind
   placeName?: Prisma.StringNullableFilter<"ClockLog"> | string | null
   clockOutPlaceName?: Prisma.StringNullableFilter<"ClockLog"> | string | null
+  internalNote?: Prisma.StringNullableFilter<"ClockLog"> | string | null
   sequence?: Prisma.IntFilter<"ClockLog"> | number
   clockInLat?: Prisma.FloatNullableFilter<"ClockLog"> | number | null
   clockInLng?: Prisma.FloatNullableFilter<"ClockLog"> | number | null
@@ -409,6 +419,7 @@ export type ClockLogOrderByWithAggregationInput = {
   kind?: Prisma.SortOrder
   placeName?: Prisma.SortOrderInput | Prisma.SortOrder
   clockOutPlaceName?: Prisma.SortOrderInput | Prisma.SortOrder
+  internalNote?: Prisma.SortOrderInput | Prisma.SortOrder
   sequence?: Prisma.SortOrder
   clockInLat?: Prisma.SortOrderInput | Prisma.SortOrder
   clockInLng?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -438,6 +449,7 @@ export type ClockLogScalarWhereWithAggregatesInput = {
   kind?: Prisma.EnumClockSegmentKindWithAggregatesFilter<"ClockLog"> | $Enums.ClockSegmentKind
   placeName?: Prisma.StringNullableWithAggregatesFilter<"ClockLog"> | string | null
   clockOutPlaceName?: Prisma.StringNullableWithAggregatesFilter<"ClockLog"> | string | null
+  internalNote?: Prisma.StringNullableWithAggregatesFilter<"ClockLog"> | string | null
   sequence?: Prisma.IntWithAggregatesFilter<"ClockLog"> | number
   clockInLat?: Prisma.FloatNullableWithAggregatesFilter<"ClockLog"> | number | null
   clockInLng?: Prisma.FloatNullableWithAggregatesFilter<"ClockLog"> | number | null
@@ -459,6 +471,7 @@ export type ClockLogCreateInput = {
   kind?: $Enums.ClockSegmentKind
   placeName?: string | null
   clockOutPlaceName?: string | null
+  internalNote?: string | null
   sequence?: number
   clockInLat?: number | null
   clockInLng?: number | null
@@ -480,6 +493,7 @@ export type ClockLogUncheckedCreateInput = {
   kind?: $Enums.ClockSegmentKind
   placeName?: string | null
   clockOutPlaceName?: string | null
+  internalNote?: string | null
   sequence?: number
   clockInLat?: number | null
   clockInLng?: number | null
@@ -501,6 +515,7 @@ export type ClockLogUpdateInput = {
   kind?: Prisma.EnumClockSegmentKindFieldUpdateOperationsInput | $Enums.ClockSegmentKind
   placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clockOutPlaceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sequence?: Prisma.IntFieldUpdateOperationsInput | number
   clockInLat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   clockInLng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -522,6 +537,7 @@ export type ClockLogUncheckedUpdateInput = {
   kind?: Prisma.EnumClockSegmentKindFieldUpdateOperationsInput | $Enums.ClockSegmentKind
   placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clockOutPlaceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sequence?: Prisma.IntFieldUpdateOperationsInput | number
   clockInLat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   clockInLng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -543,6 +559,7 @@ export type ClockLogCreateManyInput = {
   kind?: $Enums.ClockSegmentKind
   placeName?: string | null
   clockOutPlaceName?: string | null
+  internalNote?: string | null
   sequence?: number
   clockInLat?: number | null
   clockInLng?: number | null
@@ -564,6 +581,7 @@ export type ClockLogUpdateManyMutationInput = {
   kind?: Prisma.EnumClockSegmentKindFieldUpdateOperationsInput | $Enums.ClockSegmentKind
   placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clockOutPlaceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sequence?: Prisma.IntFieldUpdateOperationsInput | number
   clockInLat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   clockInLng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -582,6 +600,7 @@ export type ClockLogUncheckedUpdateManyInput = {
   kind?: Prisma.EnumClockSegmentKindFieldUpdateOperationsInput | $Enums.ClockSegmentKind
   placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clockOutPlaceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sequence?: Prisma.IntFieldUpdateOperationsInput | number
   clockInLat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   clockInLng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -613,6 +632,7 @@ export type ClockLogCountOrderByAggregateInput = {
   kind?: Prisma.SortOrder
   placeName?: Prisma.SortOrder
   clockOutPlaceName?: Prisma.SortOrder
+  internalNote?: Prisma.SortOrder
   sequence?: Prisma.SortOrder
   clockInLat?: Prisma.SortOrder
   clockInLng?: Prisma.SortOrder
@@ -644,6 +664,7 @@ export type ClockLogMaxOrderByAggregateInput = {
   kind?: Prisma.SortOrder
   placeName?: Prisma.SortOrder
   clockOutPlaceName?: Prisma.SortOrder
+  internalNote?: Prisma.SortOrder
   sequence?: Prisma.SortOrder
   clockInLat?: Prisma.SortOrder
   clockInLng?: Prisma.SortOrder
@@ -665,6 +686,7 @@ export type ClockLogMinOrderByAggregateInput = {
   kind?: Prisma.SortOrder
   placeName?: Prisma.SortOrder
   clockOutPlaceName?: Prisma.SortOrder
+  internalNote?: Prisma.SortOrder
   sequence?: Prisma.SortOrder
   clockInLat?: Prisma.SortOrder
   clockInLng?: Prisma.SortOrder
@@ -834,6 +856,7 @@ export type ClockLogCreateWithoutUserInput = {
   kind?: $Enums.ClockSegmentKind
   placeName?: string | null
   clockOutPlaceName?: string | null
+  internalNote?: string | null
   sequence?: number
   clockInLat?: number | null
   clockInLng?: number | null
@@ -854,6 +877,7 @@ export type ClockLogUncheckedCreateWithoutUserInput = {
   kind?: $Enums.ClockSegmentKind
   placeName?: string | null
   clockOutPlaceName?: string | null
+  internalNote?: string | null
   sequence?: number
   clockInLat?: number | null
   clockInLng?: number | null
@@ -903,6 +927,7 @@ export type ClockLogScalarWhereInput = {
   kind?: Prisma.EnumClockSegmentKindFilter<"ClockLog"> | $Enums.ClockSegmentKind
   placeName?: Prisma.StringNullableFilter<"ClockLog"> | string | null
   clockOutPlaceName?: Prisma.StringNullableFilter<"ClockLog"> | string | null
+  internalNote?: Prisma.StringNullableFilter<"ClockLog"> | string | null
   sequence?: Prisma.IntFilter<"ClockLog"> | number
   clockInLat?: Prisma.FloatNullableFilter<"ClockLog"> | number | null
   clockInLng?: Prisma.FloatNullableFilter<"ClockLog"> | number | null
@@ -924,6 +949,7 @@ export type ClockLogCreateWithoutTechnicianInput = {
   kind?: $Enums.ClockSegmentKind
   placeName?: string | null
   clockOutPlaceName?: string | null
+  internalNote?: string | null
   sequence?: number
   clockInLat?: number | null
   clockInLng?: number | null
@@ -944,6 +970,7 @@ export type ClockLogUncheckedCreateWithoutTechnicianInput = {
   kind?: $Enums.ClockSegmentKind
   placeName?: string | null
   clockOutPlaceName?: string | null
+  internalNote?: string | null
   sequence?: number
   clockInLat?: number | null
   clockInLng?: number | null
@@ -990,6 +1017,7 @@ export type ClockLogCreateWithoutBranchInput = {
   kind?: $Enums.ClockSegmentKind
   placeName?: string | null
   clockOutPlaceName?: string | null
+  internalNote?: string | null
   sequence?: number
   clockInLat?: number | null
   clockInLng?: number | null
@@ -1010,6 +1038,7 @@ export type ClockLogUncheckedCreateWithoutBranchInput = {
   kind?: $Enums.ClockSegmentKind
   placeName?: string | null
   clockOutPlaceName?: string | null
+  internalNote?: string | null
   sequence?: number
   clockInLat?: number | null
   clockInLng?: number | null
@@ -1056,6 +1085,7 @@ export type ClockLogCreateManyUserInput = {
   kind?: $Enums.ClockSegmentKind
   placeName?: string | null
   clockOutPlaceName?: string | null
+  internalNote?: string | null
   sequence?: number
   clockInLat?: number | null
   clockInLng?: number | null
@@ -1076,6 +1106,7 @@ export type ClockLogUpdateWithoutUserInput = {
   kind?: Prisma.EnumClockSegmentKindFieldUpdateOperationsInput | $Enums.ClockSegmentKind
   placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clockOutPlaceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sequence?: Prisma.IntFieldUpdateOperationsInput | number
   clockInLat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   clockInLng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1096,6 +1127,7 @@ export type ClockLogUncheckedUpdateWithoutUserInput = {
   kind?: Prisma.EnumClockSegmentKindFieldUpdateOperationsInput | $Enums.ClockSegmentKind
   placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clockOutPlaceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sequence?: Prisma.IntFieldUpdateOperationsInput | number
   clockInLat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   clockInLng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1116,6 +1148,7 @@ export type ClockLogUncheckedUpdateManyWithoutUserInput = {
   kind?: Prisma.EnumClockSegmentKindFieldUpdateOperationsInput | $Enums.ClockSegmentKind
   placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clockOutPlaceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sequence?: Prisma.IntFieldUpdateOperationsInput | number
   clockInLat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   clockInLng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1136,6 +1169,7 @@ export type ClockLogCreateManyTechnicianInput = {
   kind?: $Enums.ClockSegmentKind
   placeName?: string | null
   clockOutPlaceName?: string | null
+  internalNote?: string | null
   sequence?: number
   clockInLat?: number | null
   clockInLng?: number | null
@@ -1156,6 +1190,7 @@ export type ClockLogUpdateWithoutTechnicianInput = {
   kind?: Prisma.EnumClockSegmentKindFieldUpdateOperationsInput | $Enums.ClockSegmentKind
   placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clockOutPlaceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sequence?: Prisma.IntFieldUpdateOperationsInput | number
   clockInLat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   clockInLng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1176,6 +1211,7 @@ export type ClockLogUncheckedUpdateWithoutTechnicianInput = {
   kind?: Prisma.EnumClockSegmentKindFieldUpdateOperationsInput | $Enums.ClockSegmentKind
   placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clockOutPlaceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sequence?: Prisma.IntFieldUpdateOperationsInput | number
   clockInLat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   clockInLng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1196,6 +1232,7 @@ export type ClockLogUncheckedUpdateManyWithoutTechnicianInput = {
   kind?: Prisma.EnumClockSegmentKindFieldUpdateOperationsInput | $Enums.ClockSegmentKind
   placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clockOutPlaceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sequence?: Prisma.IntFieldUpdateOperationsInput | number
   clockInLat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   clockInLng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1216,6 +1253,7 @@ export type ClockLogCreateManyBranchInput = {
   kind?: $Enums.ClockSegmentKind
   placeName?: string | null
   clockOutPlaceName?: string | null
+  internalNote?: string | null
   sequence?: number
   clockInLat?: number | null
   clockInLng?: number | null
@@ -1236,6 +1274,7 @@ export type ClockLogUpdateWithoutBranchInput = {
   kind?: Prisma.EnumClockSegmentKindFieldUpdateOperationsInput | $Enums.ClockSegmentKind
   placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clockOutPlaceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sequence?: Prisma.IntFieldUpdateOperationsInput | number
   clockInLat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   clockInLng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1256,6 +1295,7 @@ export type ClockLogUncheckedUpdateWithoutBranchInput = {
   kind?: Prisma.EnumClockSegmentKindFieldUpdateOperationsInput | $Enums.ClockSegmentKind
   placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clockOutPlaceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sequence?: Prisma.IntFieldUpdateOperationsInput | number
   clockInLat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   clockInLng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1276,6 +1316,7 @@ export type ClockLogUncheckedUpdateManyWithoutBranchInput = {
   kind?: Prisma.EnumClockSegmentKindFieldUpdateOperationsInput | $Enums.ClockSegmentKind
   placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clockOutPlaceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sequence?: Prisma.IntFieldUpdateOperationsInput | number
   clockInLat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   clockInLng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1298,6 +1339,7 @@ export type ClockLogSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   kind?: boolean
   placeName?: boolean
   clockOutPlaceName?: boolean
+  internalNote?: boolean
   sequence?: boolean
   clockInLat?: boolean
   clockInLng?: boolean
@@ -1322,6 +1364,7 @@ export type ClockLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   kind?: boolean
   placeName?: boolean
   clockOutPlaceName?: boolean
+  internalNote?: boolean
   sequence?: boolean
   clockInLat?: boolean
   clockInLng?: boolean
@@ -1346,6 +1389,7 @@ export type ClockLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   kind?: boolean
   placeName?: boolean
   clockOutPlaceName?: boolean
+  internalNote?: boolean
   sequence?: boolean
   clockInLat?: boolean
   clockInLng?: boolean
@@ -1370,6 +1414,7 @@ export type ClockLogSelectScalar = {
   kind?: boolean
   placeName?: boolean
   clockOutPlaceName?: boolean
+  internalNote?: boolean
   sequence?: boolean
   clockInLat?: boolean
   clockInLng?: boolean
@@ -1382,7 +1427,7 @@ export type ClockLogSelectScalar = {
   branchId?: boolean
 }
 
-export type ClockLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clockIn" | "clockOut" | "isOpen" | "date" | "kind" | "placeName" | "clockOutPlaceName" | "sequence" | "clockInLat" | "clockInLng" | "clockInAccuracy" | "clockOutLat" | "clockOutLng" | "clockOutAccuracy" | "technicianId" | "userId" | "branchId", ExtArgs["result"]["clockLog"]>
+export type ClockLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clockIn" | "clockOut" | "isOpen" | "date" | "kind" | "placeName" | "clockOutPlaceName" | "internalNote" | "sequence" | "clockInLat" | "clockInLng" | "clockInAccuracy" | "clockOutLat" | "clockOutLng" | "clockOutAccuracy" | "technicianId" | "userId" | "branchId", ExtArgs["result"]["clockLog"]>
 export type ClockLogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   technician?: boolean | Prisma.ClockLog$technicianArgs<ExtArgs>
   user?: boolean | Prisma.ClockLog$userArgs<ExtArgs>
@@ -1415,6 +1460,7 @@ export type $ClockLogPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     kind: $Enums.ClockSegmentKind
     placeName: string | null
     clockOutPlaceName: string | null
+    internalNote: string | null
     sequence: number
     clockInLat: number | null
     clockInLng: number | null
@@ -1859,6 +1905,7 @@ export interface ClockLogFieldRefs {
   readonly kind: Prisma.FieldRef<"ClockLog", 'ClockSegmentKind'>
   readonly placeName: Prisma.FieldRef<"ClockLog", 'String'>
   readonly clockOutPlaceName: Prisma.FieldRef<"ClockLog", 'String'>
+  readonly internalNote: Prisma.FieldRef<"ClockLog", 'String'>
   readonly sequence: Prisma.FieldRef<"ClockLog", 'Int'>
   readonly clockInLat: Prisma.FieldRef<"ClockLog", 'Float'>
   readonly clockInLng: Prisma.FieldRef<"ClockLog", 'Float'>

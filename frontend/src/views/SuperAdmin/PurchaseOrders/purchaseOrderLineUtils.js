@@ -1,10 +1,13 @@
 // Dependency-free helpers for Vendor Purchase Order line item filtering and payload mapping.
 
+export function poLineSkuHsnBlank(item, maxLen = 64) {
+  const hsn = typeof item?.hsnSac === "string" ? item.hsnSac.trim() : "";
+  const sku = typeof item?.sku === "string" ? item.sku.trim() : "";
+  return (hsn || sku).slice(0, maxLen);
+}
+
 function defaultGetCode(item) {
-  const raw = item?.sku ?? item?.hsnSac;
-  if (typeof raw !== "string") return null;
-  const trimmed = raw.trim();
-  return trimmed || null;
+  return poLineSkuHsnBlank(item) || null;
 }
 
 function defaultNormalizeUom(uom) {

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useSelector } from "react-redux";
 import {
   Form,
   Input,
@@ -49,10 +50,10 @@ import {
   isPoEditable,
 } from "../purchaseOrderUtils";
 import ProductLinePicker from "@components/ProductLinePicker";
+import { poLineSkuHsnBlank } from "../purchaseOrderLineUtils";
 import {
   applyProductToPoLine,
   SKU_HSN_LINE_MAX,
-  lineSkuHsnBlank,
   productSelectLabel,
   reorderLineItems,
 } from "@views/SuperAdmin/Inventory/productUtils";
@@ -126,6 +127,8 @@ export default function PurchaseOrderCreateEdit() {
   const gstEnabled = Form.useWatch("gstEnabled", form) !== false;
   const showDiscount = Form.useWatch("showDiscount", form) === true;
   const appliedBranchRef = useRef(null);
+  const signatoryPrefilledRef = useRef(false);
+  const authUser = useSelector((state) => state.auth?.user);
   const { data: settingsRes } = useGetQuotationSettingsQuery();
   const settings = settingsRes?.data;
   const billingAddressPreview = [
@@ -143,6 +146,39 @@ export default function PurchaseOrderCreateEdit() {
   }, [lineListEpoch, form]);
 
   useEffect(() => {
+    if (isEdit || signatoryPrefilledRef.current) return;
+    if (!settings && !authUser) return;
+    signatoryPrefilledRef.current = true;
+    form.setFieldsValue({
+      fromName: settings?.signatoryName?.trim() || authUser?.name?.trim() || undefined,
+      fromTitle: settings?.signatoryTitle?.trim() || authUser?.designation?.trim() || undefined,
+      fromPhone: authUser?.phone?.trim() || settings?.companyPhone?.trim() || undefined,
+      fromEmail: authUser?.email?.trim() || settings?.companyEmail?.trim() || undefined,
+    });
+  }, [isEdit, settings, authUser, form]);
+
+  useEffect(() => {
+    if (!isEdit || !po) return;
+    const fallbackSignatory = {
+      fromName: settings?.signatoryName?.trim() || authUser?.name?.trim(),
+      fromTitle:
+        settings?.signatoryTitle?.trim() || authUser?.designation?.trim(),
+      fromPhone: authUser?.phone?.trim() || settings?.companyPhone?.trim(),
+      fromEmail: authUser?.email?.trim() || settings?.companyEmail?.trim(),
+    };
+    const current = form.getFieldsValue(Object.keys(fallbackSignatory));
+    const missingFallbacks = Object.fromEntries(
+      Object.entries(fallbackSignatory).filter(
+        ([field, fallback]) =>
+          !po[field] && !current[field]?.trim() && fallback,
+      ),
+    );
+    if (Object.keys(missingFallbacks).length) {
+      form.setFieldsValue(missingFallbacks);
+    }
+  }, [isEdit, po, settings, authUser, form]);
+
+  useEffect(() => {
     if (!po) return;
     if (hydratedPoIdRef.current === po.id) return;
     hydratedPoIdRef.current = po.id;
@@ -156,6 +192,10 @@ export default function PurchaseOrderCreateEdit() {
       showDiscount: po.showDiscount === true,
       terms: po.terms,
       notes: po.notes,
+      fromName: po.fromName ?? undefined,
+      fromTitle: po.fromTitle ?? undefined,
+      fromPhone: po.fromPhone ?? undefined,
+      fromEmail: po.fromEmail ?? undefined,
       billingCompanyName: po.billingCompanyName,
       billingContactName: po.billingContactName,
       billingPhone: po.billingPhone,
@@ -171,20 +211,23 @@ export default function PurchaseOrderCreateEdit() {
       shippingState: po.shippingState,
       shippingPincode: po.shippingPincode,
       lineItems: po.lineItems?.length
-        ? po.lineItems.map((li) => ({
-            productId: li.productId ?? null,
-            productLabel: li.product
-              ? productSelectLabel(li.product)
-              : null,
-            description: li.description,
-            sku: li.sku,
-            uom: li.uom,
-            hsnSac: lineSkuHsnBlank(li),
-            quantity: Number(li.quantity),
-            unitPrice: Number(li.unitPrice),
-            discountPercent: Number(li.discountPercent) || 0,
-            gstRate: Number(li.gstRate) || 0,
-          }))
+        ? po.lineItems.map((li) => {
+            const code = poLineSkuHsnBlank(li, SKU_HSN_LINE_MAX);
+            return {
+              productId: li.productId ?? null,
+              productLabel: li.product
+                ? productSelectLabel(li.product)
+                : null,
+              description: li.description,
+              sku: code,
+              uom: li.uom,
+              hsnSac: code,
+              quantity: Number(li.quantity),
+              unitPrice: Number(li.unitPrice),
+              discountPercent: Number(li.discountPercent) || 0,
+              gstRate: Number(li.gstRate) || 0,
+            };
+          })
         : [createEmptyPoLineItem()],
     });
     pendingLineItemsRef.current = form.getFieldValue("lineItems");
@@ -309,6 +352,10 @@ export default function PurchaseOrderCreateEdit() {
         validUntil: toPoDatePayload(values.validUntil),
         terms: values.terms?.trim() || null,
         notes: values.notes?.trim() || null,
+        fromName: values.fromName?.trim() || null,
+        fromTitle: values.fromTitle?.trim() || null,
+        fromPhone: values.fromPhone?.trim() || null,
+        fromEmail: values.fromEmail?.trim() || null,
         billingCompanyName: values.billingCompanyName?.trim() || null,
         billingContactName: values.billingContactName?.trim() || null,
         billingPhone: values.billingPhone?.trim() || null,
@@ -962,6 +1009,31 @@ export default function PurchaseOrderCreateEdit() {
                     </Title>
                   </Row>
                 </Space>
+              </Col>
+            </Row>
+          </Card>
+
+          <Card title="Signatory / From Details" style={{ borderRadius: 12, marginBottom: 16 }}>
+            <Row gutter={16}>
+              <Col xs={24} sm={12}>
+                <Form.Item name="fromName" label="Signatory Name">
+                  <Input maxLength={120} placeholder="e.g. Rajesh Kumar" />
+                </Form.Item>
+              </Col>
+              <Col xs={24} sm={12}>
+                <Form.Item name="fromTitle" label="Designation / Title">
+                  <Input maxLength={120} placeholder="e.g. Procurement Manager" />
+                </Form.Item>
+              </Col>
+              <Col xs={24} sm={12}>
+                <Form.Item name="fromPhone" label="Phone">
+                  <Input maxLength={30} placeholder="e.g. +91 98765 43210" />
+                </Form.Item>
+              </Col>
+              <Col xs={24} sm={12}>
+                <Form.Item name="fromEmail" label="Email">
+                  <Input maxLength={120} placeholder="e.g. procurement@company.com" />
+                </Form.Item>
               </Col>
             </Row>
           </Card>

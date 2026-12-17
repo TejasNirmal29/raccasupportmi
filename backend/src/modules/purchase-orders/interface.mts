@@ -70,6 +70,10 @@ export interface IPurchaseOrder {
   shippingGstNumber: string | null;
   terms: string | null;
   notes: string | null;
+  fromName: string | null;
+  fromTitle: string | null;
+  fromPhone: string | null;
+  fromEmail: string | null;
   isDeleted: boolean;
   createdByUserId: string | null;
   createdByTechId: string | null;
