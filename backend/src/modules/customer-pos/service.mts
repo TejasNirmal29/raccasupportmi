@@ -27,6 +27,7 @@ import {
   resolveActorType,
 } from "@/utils/actor-creator.mts";
 import { auditPerformerFields } from "@/utils/audit.service.mts";
+import { ensureCatalogProductsForUnlinkedLines } from "@modules/inventory/product-validate.mts";
 import {
   assertActorCanAccessCustomer,
   assertUserCanAccessBranch,
@@ -556,19 +557,37 @@ class CustomerPoService {
 
   private async resolveAndValidatePoLines(
     linesInput: CustomerPoLineInputType[],
+    actor?: JWTPayload,
   ) {
+    if (linesInput.length === 0) return [];
+
+    const ensuredLines = await ensureCatalogProductsForUnlinkedLines(
+      linesInput,
+      actor,
+      undefined,
+      {
+        source: "customer_po_auto",
+        requireLinkedProduct: true,
+      },
+    );
+
     const seenProducts = new Set<string>();
-    for (const line of linesInput) {
-      if (seenProducts.has(line.productId)) {
+    for (const line of ensuredLines) {
+      const productId = line.productId;
+      if (!productId) {
+        throw new AppError(
+          "Select a catalog product or enter a description",
+          400,
+        );
+      }
+      if (seenProducts.has(productId)) {
         throw new AppError(
           "Duplicate product is not allowed within the same Customer PO",
           400,
         );
       }
-      seenProducts.add(line.productId);
+      seenProducts.add(productId);
     }
-
-    if (linesInput.length === 0) return [];
 
     const productIds = Array.from(seenProducts);
     const products = await prisma.product.findMany({
@@ -588,8 +607,8 @@ class CustomerPoService {
     });
     const productMap = new Map(products.map((p) => [p.id, p]));
 
-    for (const line of linesInput) {
-      if (!productMap.has(line.productId)) {
+    for (const line of ensuredLines) {
+      if (!productMap.has(line.productId!)) {
         throw new AppError(
           "One or more selected products are inactive or not found in catalog",
           400,
@@ -597,11 +616,12 @@ class CustomerPoService {
       }
     }
 
-    return linesInput.map((line, index) => {
-      const p = productMap.get(line.productId)!;
+    return ensuredLines.map((line, index) => {
+      const productId = line.productId!;
+      const p = productMap.get(productId)!;
       return {
         sortOrder: index,
-        productId: line.productId,
+        productId,
         description: line.description ?? p.description ?? p.name,
         sku: line.sku !== undefined ? line.sku : (p.sku ?? null),
         uom: line.uom !== undefined ? line.uom : (p.unit ?? null),
@@ -725,7 +745,7 @@ class CustomerPoService {
 
     const resolvedLines =
       dto.lines && dto.lines.length > 0
-        ? await this.resolveAndValidatePoLines(dto.lines)
+        ? await this.resolveAndValidatePoLines(dto.lines, actor)
         : dto.quotationId
           ? await this.seedLinesFromQuotation(dto.quotationId)
           : [];
@@ -886,7 +906,7 @@ class CustomerPoService {
       | undefined;
 
     if (dto.lines !== undefined) {
-      nextLinesToWrite = await this.resolveAndValidatePoLines(dto.lines);
+      nextLinesToWrite = await this.resolveAndValidatePoLines(dto.lines, actor);
     } else if (
       quotationChanged &&
       nextQuotationId &&

@@ -33,6 +33,10 @@ import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 import Helpers from "@helpers/common";
 import { useBranch } from "@contexts/BranchContext";
 import {
+  buildCustomerPoLinesPayload,
+  validateCustomerPoLines,
+} from "./lineValidation";
+import {
   useCreateCustomerPoMutation,
   useGetCustomerPoByIdQuery,
   useUpdateCustomerPoMutation,
@@ -395,17 +399,15 @@ export default function CustomerPoCreateEdit() {
       });
       return;
     }
-    const validLines = lines
-      .filter((l) => l.productId && Number(l.orderedQty) > 0)
-      .map((l) => ({
-        ...(l.id ? { id: l.id } : {}),
-        productId: l.productId,
-        description: l.description?.trim() || undefined,
-        sku: l.sku ?? null,
-        uom: l.uom ?? null,
-        hsnSac: l.hsnSac ?? null,
-        orderedQty: Number(l.orderedQty),
-      }));
+    const lineValidation = validateCustomerPoLines(lines);
+    if (!lineValidation.valid) {
+      notify("error", {
+        message: lineValidation.message,
+        description: lineValidation.description,
+      });
+      return;
+    }
+    const validLines = buildCustomerPoLinesPayload(lines);
 
     try {
       if (isEdit) {
@@ -744,6 +746,12 @@ export default function CustomerPoCreateEdit() {
                   title="Product Lines"
                   style={{ marginBottom: 16 }}
                 >
+                  <Alert
+                    type="info"
+                    showIcon
+                    style={{ marginBottom: 12 }}
+                    message="Lines with a description and no selected catalog product will link a matching catalog item or create a non-stock item on save. Technicians need Inventory Create permission to create new catalog items."
+                  />
                   {lines.length === 0 ? (
                     <Text
                       type="secondary"

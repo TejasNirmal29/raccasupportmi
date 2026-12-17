@@ -67,13 +67,25 @@ type QuoteLikeLine = {
   warrantyMonths?: number | null;
 };
 
+export type UnlinkedLineCatalogOptions = {
+  source?: "quotation_auto" | "customer_po_auto";
+  requireLinkedProduct?: boolean;
+};
+
 /**
- * For quote lines typed without a catalog link: reuse an existing product by
- * name when possible, otherwise create a non-stock catalog item and set productId.
+ * For quote or Customer PO lines typed without a catalog link: reuse an existing
+ * product by name when possible, otherwise create a non-stock catalog item and set productId.
  */
 export async function ensureCatalogProductsForUnlinkedLines<
   T extends QuoteLikeLine,
->(lines: T[], actor?: JWTPayload, ip?: string): Promise<T[]> {
+>(
+  lines: T[],
+  actor?: JWTPayload,
+  ip?: string,
+  options?: UnlinkedLineCatalogOptions,
+): Promise<T[]> {
+  const auditSource = options?.source ?? "quotation_auto";
+  const requireLinkedProduct = options?.requireLinkedProduct ?? false;
   const technicianCanCreateProducts =
     actor?.role !== "TECHNICIAN" ||
     hasModulePermission(
@@ -106,6 +118,12 @@ export async function ensureCatalogProductsForUnlinkedLines<
         const existing =
           await inventoryRepository.findActiveByNameExact(name);
         if (!existing) {
+          if (requireLinkedProduct) {
+            throw new AppError(
+              "Select an existing catalog product or request Inventory Create permission to add a new product",
+              403,
+            );
+          }
           out.push(line);
           continue;
         }
@@ -152,7 +170,7 @@ export async function ensureCatalogProductsForUnlinkedLines<
             detail: {
               sku: product.sku,
               name: product.name,
-              source: "quotation_auto",
+              source: auditSource,
               trackInventory: false,
             },
             ipAddress: ip,

@@ -24,15 +24,25 @@ const customerPoLineIdSchema = z
     "Invalid PO line ID",
   );
 
-export const CustomerPoLineInputSchema = z.object({
-  id: customerPoLineIdSchema.optional(),
-  productId: z.string().cuid("Invalid product ID"),
-  description: z.string().trim().min(1).max(10000).optional(),
-  sku: optionalText(100),
-  uom: optionalText(50),
-  hsnSac: optionalText(50),
-  orderedQty: z.coerce.number().positive("Ordered quantity must be greater than 0"),
-});
+export const CustomerPoLineInputSchema = z
+  .object({
+    id: customerPoLineIdSchema.optional(),
+    productId: z.string().cuid("Invalid product ID").optional(),
+    description: z.string().trim().min(1).max(10000).optional(),
+    sku: optionalText(100),
+    uom: optionalText(50),
+    hsnSac: optionalText(50),
+    orderedQty: z.coerce.number().positive("Ordered quantity must be greater than 0"),
+  })
+  .superRefine((val, ctx) => {
+    if (!val.productId && !val.description?.trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["productId"],
+        message: "Select a catalog product or enter a description",
+      });
+    }
+  });
 export type CustomerPoLineInputType = z.infer<typeof CustomerPoLineInputSchema>;
 
 const parseLinesPreprocess = (v: unknown) => {
