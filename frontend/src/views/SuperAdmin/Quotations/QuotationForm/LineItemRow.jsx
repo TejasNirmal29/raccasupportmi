@@ -17,6 +17,7 @@ import {
 import {
   DeleteOutlined,
   CloseCircleOutlined,
+  HolderOutlined,
 } from "@ant-design/icons";
 import { useSelector } from "react-redux";
 import UomSelect from "@components/UomSelect";
@@ -61,6 +62,14 @@ export default function LineItemRow({
   canMoveDown,
   onMoveUp,
   onMoveDown,
+  canDrag = false,
+  isDragging = false,
+  isDragOver = false,
+  onDragStart,
+  onDragOver,
+  onDragLeave,
+  onDrop,
+  onDragEnd,
   defaultUom,
   defaultWarrantyMonths,
   gstEnabled = true,
@@ -191,14 +200,28 @@ export default function LineItemRow({
     });
   };
 
+  const [handleHovered, setHandleHovered] = React.useState(false);
+  const [handleFocused, setHandleFocused] = React.useState(false);
+  const prefersReducedMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+
   return (
     <Card
       size="small"
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
       style={{
         marginBottom: 12,
-        background: Q.bg,
+        background: isDragOver ? "#f5f9ff" : Q.bg,
         borderRadius: Q.radiusSm,
-        border: `1px solid ${Q.border}`,
+        border: `1px solid ${isDragOver ? "#1677ff" : Q.border}`,
+        boxShadow: isDragOver ? "0 0 0 2px rgba(22, 119, 255, 0.22)" : "none",
+        opacity: isDragging ? 0.55 : 1,
+        transition: prefersReducedMotion
+          ? "none"
+          : "border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease",
       }}
       styles={{ body: { padding: "14px 14px 10px" } }}
     >
@@ -210,6 +233,62 @@ export default function LineItemRow({
           marginBottom: 10,
         }}
       >
+        {canDrag && (
+          <button
+            type="button"
+            draggable
+            onDragStart={onDragStart}
+            onDragEnd={onDragEnd}
+            onMouseEnter={() => setHandleHovered(true)}
+            onMouseLeave={() => setHandleHovered(false)}
+            onFocus={() => setHandleFocused(true)}
+            onBlur={() => setHandleFocused(false)}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowUp" && canMoveUp) {
+                e.preventDefault();
+                onMoveUp?.();
+              } else if (e.key === "ArrowDown" && canMoveDown) {
+                e.preventDefault();
+                onMoveDown?.();
+              }
+            }}
+            title="Drag to reorder on desktop, or use ↑ / ↓"
+            aria-label={`Reorder line ${serialNo}: drag or press Up and Down arrows`}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: 28,
+              height: 28,
+              padding: 0,
+              borderRadius: 6,
+              border: `1px solid ${
+                handleFocused || isDragging
+                  ? "#1677ff"
+                  : handleHovered
+                    ? Q.border
+                    : "transparent"
+              }`,
+              background:
+                handleHovered || handleFocused || isDragging
+                  ? "#f0f5ff"
+                  : "transparent",
+              color: isDragging || handleFocused ? "#1677ff" : "#595959",
+              boxShadow: handleFocused
+                ? "0 0 0 2px rgba(22, 119, 255, 0.2)"
+                : "none",
+              cursor: isDragging ? "grabbing" : "grab",
+              flexShrink: 0,
+              userSelect: "none",
+              outline: "none",
+              transition: prefersReducedMotion
+                ? "none"
+                : "background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease",
+            }}
+          >
+            <HolderOutlined />
+          </button>
+        )}
         <Text
           strong
           aria-label={`Line number ${serialNo}`}

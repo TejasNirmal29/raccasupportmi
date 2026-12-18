@@ -8,6 +8,7 @@ import type {
   CreateCustomerPoDtoType,
   CustomerPoListQueryDtoType,
   DcPrefillQueryDtoType,
+  DcSelectableQueryDtoType,
   IdParamDtoType,
   UpdateCustomerPoDtoType,
 } from "./dto.mts";
@@ -61,6 +62,18 @@ class CustomerPoController {
       query.excludeDcId,
     );
     HttpResponse.ok(res, data, "Delivery challan prefill fetched");
+  };
+
+  listDeliveryChallanSelectable = async (
+    req: Request,
+    res: Response,
+  ): Promise<void> => {
+    const query = getParsedQuery<DcSelectableQueryDtoType>(req);
+    const data = await customerPoService.listDeliveryChallanSelectable(
+      (req as AuthRequest).user,
+      query,
+    );
+    HttpResponse.ok(res, data, "Selectable Customer POs fetched");
   };
 
   getFile = async (req: Request, res: Response): Promise<void> => {

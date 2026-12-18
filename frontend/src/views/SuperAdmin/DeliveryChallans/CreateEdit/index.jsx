@@ -11,6 +11,7 @@ import {
   Card,
   Typography,
   Select,
+  Tag,
   Radio,
   Alert,
 } from "antd";
@@ -28,7 +29,10 @@ import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 import CustomerSearchSelect from "@components/CustomerSearchSelect";
 import ProductSearchSelect from "@components/ProductSearchSelect";
 import UomSelect from "@components/UomSelect";
-import { useGetCustomerPoDeliveryChallanPrefillQuery } from "@redux/api/customerPoApi";
+import {
+  useGetCustomerPoDeliveryChallanPrefillQuery,
+  useListDcSelectableCustomerPosQuery,
+} from "@redux/api/customerPoApi";
 import { customerContactPhone } from "@views/SuperAdmin/Customers/customerContact";
 import { useGetQuotationSettingsQuery } from "@redux/api/quotationApi";
 import {
@@ -297,6 +301,7 @@ export default function DeliveryChallanCreateEdit() {
   const notify = useNotifier();
   const { can } = useModulePermission();
   const canUseInventorySerials = can(MODULE.INVENTORY, "create");
+  const canViewCustomerPos = can(MODULE.CUSTOMER_POS, "view");
   const [form] = Form.useForm();
   const {
     branches,
@@ -316,7 +321,7 @@ export default function DeliveryChallanCreateEdit() {
   const dcSettings = dcSettingsRes?.data;
   const appliedDcDefaults = useRef(false);
   const appliedPoPrefillRef = useRef(null);
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const poId = !isEdit ? searchParams.get("poId") : null;
   const {
     data: existingRes,
@@ -332,6 +337,28 @@ export default function DeliveryChallanCreateEdit() {
   const effectivePoId = poId || existing?.customerPoId || null;
   const excludeDcId =
     isEdit && existing?.status === "DRAFT" ? id : undefined;
+  const [poSearch, setPoSearch] = useState("");
+  const [debouncedPoSearch, setDebouncedPoSearch] = useState("");
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedPoSearch(poSearch.trim());
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [poSearch]);
+
+  const {
+    currentData: selectablePosRes,
+    isFetching: selectablePosFetching,
+  } = useListDcSelectableCustomerPosQuery(
+    {
+      ...(effectivePoId ? { includePoId: effectivePoId } : {}),
+      ...(excludeDcId ? { excludeDcId } : {}),
+      ...(debouncedPoSearch ? { search: debouncedPoSearch } : {}),
+    },
+    { skip: !canViewCustomerPos || (isEdit && !existing) },
+  );
+  const selectablePos = selectablePosRes?.data || [];
   const {
     currentData: poPrefillRes,
     isFetching: poPrefillFetching,
@@ -339,7 +366,7 @@ export default function DeliveryChallanCreateEdit() {
   } = useGetCustomerPoDeliveryChallanPrefillQuery(
     effectivePoId ? { id: effectivePoId, excludeDcId } : undefined,
     {
-      skip: !effectivePoId,
+      skip: !canViewCustomerPos || !effectivePoId,
     },
   );
   const watchedLineItems = Form.useWatch("lineItems", form);
@@ -434,6 +461,7 @@ export default function DeliveryChallanCreateEdit() {
   }, [isEdit, dcSettings, form, createBranchId]);
 
   const isPoLinked = Boolean(poId || existing?.customerPoId);
+  const missingPoViewForLinkedDc = !canViewCustomerPos && isPoLinked;
   const poPrefillLines = useMemo(
     () =>
       effectivePoId && poPrefillRes?.data?.poId === effectivePoId
@@ -464,6 +492,9 @@ export default function DeliveryChallanCreateEdit() {
       poPrefillLines.every((l) => Number(l.remainingQty ?? 0) <= 0),
   );
   const poNoDeliverableLines = poHasNoProducts || poAllLinesFulfilled;
+  const poPrefillErrorForLinkedDc = Boolean(
+    effectivePoId && canViewCustomerPos && poPrefillError,
+  );
   const poPrefillReady = Boolean(
     poPrefillError ||
       (poPrefillRes?.data?.poId === poId && appliedPoPrefillRef.current === poId),
@@ -596,8 +627,7 @@ export default function DeliveryChallanCreateEdit() {
         ? { dcNo: values.dcNo.trim() }
         : {}),
       customerId: values.customerId,
-      // Branch is set only on create; edit keeps the challan's existing branch.
-      ...(isEdit ? {} : { branchId: values.branchId }),
+      branchId: values.branchId,
       challanDate: toDcDatePayload(values.challanDate),
       customerPoId: poId || existing?.customerPoId || null,
       customerPoNumber: values.customerPoNumber || null,
@@ -709,13 +739,25 @@ export default function DeliveryChallanCreateEdit() {
           <PageEmpty title="No branch assigned" />
         ) : (
           <>
-          {poId && poPrefillError && (
+          {missingPoViewForLinkedDc && (
+            <Alert
+              type="error"
+              showIcon
+              style={{ marginBottom: 16 }}
+              message="Customer PO permission required"
+              description="This Delivery Challan is linked to a Customer PO, which requires Customer POs (view) permission to edit."
+            />
+          )}
+          {effectivePoId && canViewCustomerPos && poPrefillError && (
             <Alert
               type="warning"
               showIcon
               style={{ marginBottom: 16 }}
-              message="Customer PO details could not be prefilled"
-              description={`${Helpers.errorHandler(poPrefillError) || "Check your access or retry the request."} You can continue by entering the details manually.`}
+              message="Customer PO could not be loaded"
+              description={
+                Helpers.errorHandler(poPrefillError) ||
+                "The linked Customer PO could not be loaded due to permission or availability."
+              }
             />
           )}
           <Form
@@ -752,8 +794,8 @@ export default function DeliveryChallanCreateEdit() {
                       label="Branch"
                       rules={[{ required: true, message: "Select a branch" }]}
                       extra={
-                        isEdit
-                          ? "Branch is fixed after create"
+                        formLocked
+                          ? "Branch is fixed after dispatch"
                           : "DC number uses this branch"
                       }
                     >
@@ -763,7 +805,7 @@ export default function DeliveryChallanCreateEdit() {
                         optionFilterProp="label"
                         placeholder="Select branch"
                         options={branchOptions}
-                        disabled={isEdit || formLocked}
+                        disabled={formLocked}
                       />
                     </Form.Item>
                   </Col>
@@ -783,6 +825,8 @@ export default function DeliveryChallanCreateEdit() {
                         placeholder="DC-0001"
                         disabled={
                     (formLocked && !isDispatchedDcNoEdit) ||
+                    (missingPoViewForLinkedDc && !isDispatchedDcNoEdit) ||
+                    (poPrefillErrorForLinkedDc && !isDispatchedDcNoEdit) ||
                     (Boolean(poId) && poNoDeliverableLines)
                   }
                       />
@@ -802,6 +846,74 @@ export default function DeliveryChallanCreateEdit() {
                       <Input size="large" placeholder="e.g. Bluedart" />
                     </Form.Item>
                   </Col>
+                  {canViewCustomerPos && (
+                  <Col xs={24} md={8}>
+                    <Form.Item label="Customer PO">
+                      <Select
+                        size="large"
+                        showSearch
+                        filterOption={false}
+                        allowClear={!isEdit}
+                        disabled={isEdit}
+                        loading={selectablePosFetching}
+                        placeholder="Select Customer PO (optional)"
+                        value={effectivePoId || undefined}
+                        optionFilterProp="label"
+                        onSearch={(val) => setPoSearch(val)}
+                        onChange={(val) => {
+                          if (isEdit) return;
+                          if (!val) setPoSearch("");
+                          setSearchParams(
+                            (prev) => {
+                              const next = new URLSearchParams(prev);
+                              if (val) next.set("poId", val);
+                              else next.delete("poId");
+                              return next;
+                            },
+                            { replace: true },
+                          );
+                        }}
+                        options={selectablePos.map((po) => {
+                          const dateStr = po.receivedDate
+                            ? dayjs(po.receivedDate).format("DD MMM YYYY")
+                            : "";
+                          return {
+                            value: po.id,
+                            label: `${po.poNumber} - ${po.customerName} (${po.fulfillmentStatus}, Rem: ${po.remainingQty}/${po.orderedQty})${dateStr ? ` - ${dateStr}` : ""}`,
+                            po,
+                          };
+                        })}
+                        optionRender={(option) => {
+                          const po = option.data?.po;
+                          if (!po) return option.label;
+                          const statusColor =
+                            po.fulfillmentStatus === "Fully dispatched"
+                              ? "green"
+                              : po.fulfillmentStatus === "Partial"
+                                ? "orange"
+                                : "blue";
+                          return (
+                            <Space direction="vertical" size={0} style={{ width: "100%" }}>
+                              <Space style={{ width: "100%", justifyContent: "space-between" }}>
+                                <Text strong>{po.poNumber}</Text>
+                                <Tag color={statusColor} style={{ marginInlineEnd: 0 }}>
+                                  {po.fulfillmentStatus}
+                                </Tag>
+                              </Space>
+                              <Text type="secondary" style={{ fontSize: 12 }}>
+                                {po.customerName} • Rem: {po.remainingQty} / {po.orderedQty}
+                                {po.draftReservedQty > 0 ? ` (Draft: ${po.draftReservedQty})` : ""}
+                                {po.receivedDate
+                                  ? ` • ${dayjs(po.receivedDate).format("DD MMM YYYY")}`
+                                  : ""}
+                              </Text>
+                            </Space>
+                          );
+                        }}
+                      />
+                    </Form.Item>
+                  </Col>
+                  )}
                   <Col xs={24} md={8}>
                     <Form.Item name="customerPoNumber" label="PO No">
                       <Input size="large" />
@@ -1100,6 +1212,8 @@ export default function DeliveryChallanCreateEdit() {
                   style={{ background: BRAND }}
                   disabled={
                     (formLocked && !isDispatchedDcNoEdit) ||
+                    (missingPoViewForLinkedDc && !isDispatchedDcNoEdit) ||
+                    (poPrefillErrorForLinkedDc && !isDispatchedDcNoEdit) ||
                     (Boolean(poId) && poNoDeliverableLines)
                   }
                 >

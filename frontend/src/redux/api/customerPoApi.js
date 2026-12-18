@@ -54,6 +54,15 @@ export const customerPoApi = baseApi.injectEndpoints({
       },
     }),
 
+    listDcSelectableCustomerPos: builder.query({
+      query: (params) => ({
+        url: "/customer-pos/delivery-challan-selectable",
+        method: "GET",
+        params,
+      }),
+      providesTags: [{ type: "CustomerPos", id: "LIST" }],
+    }),
+
     downloadCustomerPoFile: builder.query({
       query: (id) => ({
         url: `/customer-pos/${id}/file`,
@@ -103,6 +112,7 @@ export const {
   useListCustomerPosQuery,
   useGetCustomerPoByIdQuery,
   useGetCustomerPoDeliveryChallanPrefillQuery,
+  useListDcSelectableCustomerPosQuery,
   useGetCatalogProductsQuery,
   useLazyDownloadCustomerPoFileQuery,
   useCreateCustomerPoMutation,

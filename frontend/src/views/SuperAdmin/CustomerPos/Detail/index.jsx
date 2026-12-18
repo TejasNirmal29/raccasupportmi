@@ -74,6 +74,7 @@ export default function CustomerPoDetail() {
   const { can, isSystemAdmin } = useModulePermission();
   const canView = can(MODULE.CUSTOMER_POS, "view");
   const canEdit = can(MODULE.CUSTOMER_POS, "edit");
+  const canViewDc = can(MODULE.DELIVERY_CHALLANS, "view");
   const canCreateDc = can(MODULE.DELIVERY_CHALLANS, "create");
   const dcBase = pathname.startsWith("/technician")
     ? "/technician/delivery-challans"
@@ -465,6 +466,116 @@ export default function CustomerPoDetail() {
             />
           </Card>
         </Card>
+
+        {canViewDc && (
+          <Card
+            title={`Linked Delivery Challans (${po.deliveryChallans?.length ?? 0})`}
+            bordered={false}
+            style={{ borderRadius: 12, marginBottom: 16 }}
+          >
+          <Table
+            size="small"
+            rowKey="id"
+            loading={isLoading}
+            pagination={false}
+            scroll={{ x: "max-content" }}
+            dataSource={po.deliveryChallans ?? []}
+            locale={{
+              emptyText: "No delivery challans linked to this Customer PO",
+            }}
+            columns={[
+              {
+                title: "DC No",
+                dataIndex: "dcNo",
+                key: "dcNo",
+                render: (val, record) =>
+                  canViewDc ? (
+                    <Button
+                      type="link"
+                      style={{ padding: 0, height: "auto", color: BRAND }}
+                      onClick={() => navigate(`${dcBase}/${record.id}`)}
+                    >
+                      {val}
+                    </Button>
+                  ) : (
+                    <Text strong>{val}</Text>
+                  ),
+              },
+              {
+                title: "Date",
+                dataIndex: "challanDate",
+                key: "challanDate",
+                render: (v) => (v ? dayjs(v).format("DD-MMM-YYYY") : "—"),
+              },
+              {
+                title: "Status",
+                dataIndex: "status",
+                key: "status",
+                render: (v) => {
+                  const colorMap = {
+                    DRAFT: "default",
+                    DISPATCHED: "blue",
+                    DELIVERED: "green",
+                    CANCELLED: "red",
+                  };
+                  return <Tag color={colorMap[v] ?? "default"}>{v || "—"}</Tag>;
+                },
+              },
+              {
+                title: "Dispatch Date",
+                dataIndex: "dispatchDate",
+                key: "dispatchDate",
+                render: (v) => (v ? dayjs(v).format("DD-MMM-YYYY") : "—"),
+              },
+              {
+                title: "Courier / Docket",
+                key: "courierDocket",
+                render: (_, record) => {
+                  const courier =
+                    record.courierCompany === "OTHER"
+                      ? record.courierOtherName
+                      : record.courierCompany;
+                  const parts = [courier, record.docketNumber].filter(Boolean);
+                  return parts.length > 0 ? parts.join(" / ") : "—";
+                },
+              },
+              {
+                title: "POD State",
+                dataIndex: "podStatus",
+                key: "podStatus",
+                render: (v) => {
+                  if (!v) return "—";
+                  const podColorMap = {
+                    RECEIVED: "green",
+                    PENDING: "orange",
+                    OVERDUE: "red",
+                  };
+                  return <Tag color={podColorMap[v] ?? "default"}>{v}</Tag>;
+                },
+              },
+              ...(canViewDc
+                ? [
+                    {
+                      title: "Action",
+                      key: "action",
+                      width: 90,
+                      render: (_, record) => (
+                        <Button
+                          size="small"
+                          type="link"
+                          style={{ padding: 0, color: BRAND }}
+                          onClick={() => navigate(`${dcBase}/${record.id}`)}
+                        >
+                          View
+                        </Button>
+                      ),
+                    },
+                  ]
+                : []),
+            ]}
+          />
+          </Card>
+        )}
 
         <Card
           title={

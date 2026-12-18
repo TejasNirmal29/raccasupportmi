@@ -89,6 +89,22 @@ async function assertCanUseInventorySerials(actor: JWTPayload) {
   }
 }
 
+async function assertCanUseCustomerPo(actor: JWTPayload) {
+  if (
+    actor.role === "TECHNICIAN" &&
+    !TECH_ALLOWED_MODULES.has(AppModule.CUSTOMER_POS)
+  ) {
+    throw new AppError("Forbidden: technicians cannot access Customer POs", 403);
+  }
+  const permissions = await loadPermissionsForActor(actor);
+  if (!hasModulePermission(permissions, AppModule.CUSTOMER_POS, "view")) {
+    throw new AppError(
+      "Forbidden: linking or using a Customer PO requires view permission on Customer POs",
+      403,
+    );
+  }
+}
+
 async function lockDeliveryChallanForMutation(
   tx: Prisma.TransactionClient,
   id: string,
@@ -273,8 +289,13 @@ export async function validateCustomerPoFulfillment(
     }>;
     excludeDcId?: string;
     lockPoLines?: boolean;
+    actor?: JWTPayload;
   },
 ) {
+  if (params.actor) {
+    await assertCanUseCustomerPo(params.actor);
+  }
+
   if (params.lockPoLines && db.$queryRaw) {
     await db.$queryRaw`SELECT id FROM "customer_purchase_orders" WHERE id = ${params.customerPoId} AND "isDeleted" = false FOR UPDATE`;
   }
@@ -286,9 +307,12 @@ export async function validateCustomerPoFulfillment(
   if (!po) {
     throw new AppError("Customer PO not found", 404);
   }
-  if (po.customerId !== params.customerId || po.branchId !== params.branchId) {
+  if (params.actor) {
+    await assertUserCanAccessBranch(params.actor, po.branchId);
+  }
+  if (po.customerId !== params.customerId) {
     throw new AppError(
-      "Customer PO does not match the selected customer or branch",
+      "Customer PO does not match the selected customer",
       400,
     );
   }
@@ -456,6 +480,7 @@ export async function runCreateDeliveryChallanTx(
         quantity: Number(l.quantity),
       })),
       lockPoLines: true,
+      actor,
     });
   } else if (lines.some((l) => Boolean(l.customerPoLineId))) {
     throw new AppError(
@@ -516,13 +541,14 @@ export async function runUpdateDeliveryChallanTx(
     dto: UpdateDeliveryChallanDtoType;
     branchId: string;
     lines: PreparedLines | null;
+    actor?: JWTPayload;
   },
   deps?: {
     lockDc?: typeof lockDeliveryChallanForMutation;
     validatePoFulfillment?: typeof validateCustomerPoFulfillment;
   },
 ) {
-  const { id, dto, branchId, lines } = params;
+  const { id, dto, branchId, lines, actor } = params;
   const lockDc = deps?.lockDc ?? lockDeliveryChallanForMutation;
   const validatePo = deps?.validatePoFulfillment ?? validateCustomerPoFulfillment;
 
@@ -540,14 +566,30 @@ export async function runUpdateDeliveryChallanTx(
     quantity: Number(l.quantity),
   }));
 
+  if (
+    actor &&
+    locked.customerPoId &&
+    locked.customerPoId !== txEffectiveCustomerPoId
+  ) {
+    await assertCanUseCustomerPo(actor);
+    const oldPo = await tx.customerPurchaseOrder.findFirst({
+      where: { id: locked.customerPoId, isDeleted: false },
+      select: { branchId: true },
+    });
+    if (oldPo) {
+      await assertUserCanAccessBranch(actor, oldPo.branchId);
+    }
+  }
+
   if (txEffectiveCustomerPoId) {
     await validatePo(tx, {
       customerPoId: txEffectiveCustomerPoId,
       customerId: txEffectiveCustomerId,
-      branchId: locked.branchId,
+      branchId,
       lines: txEffectiveLines,
       excludeDcId: id,
       lockPoLines: true,
+      ...(actor !== undefined ? { actor } : {}),
     });
   } else if (txEffectiveLines.some((l) => Boolean(l.customerPoLineId))) {
     throw new AppError(
@@ -567,6 +609,7 @@ export async function runUpdateDeliveryChallanTx(
   return tx.deliveryChallan.update({
     where: { id },
     data: {
+      ...(branchId !== locked.branchId ? { branchId } : {}),
       ...(dto.dcNo ? { dcNo: dto.dcNo.trim() } : {}),
       ...(dto.customerId ? { customerId: dto.customerId } : {}),
       ...(dto.challanDate ? { challanDate: dto.challanDate } : {}),
@@ -670,6 +713,7 @@ class DeliveryChallanService {
           productId: l.productId ?? null,
           quantity: Number(l.quantity),
         })),
+        actor,
       });
     } else if (lines.some((l) => Boolean(l.customerPoLineId))) {
       throw new AppError(
@@ -751,16 +795,53 @@ class DeliveryChallanService {
       throw new AppError("Only draft delivery challans can be edited", 422);
     }
 
+    const targetBranchId = dto.branchId ?? existing.branchId;
+    const branchChanged = targetBranchId !== existing.branchId;
+    if (branchChanged) {
+      await assertUserCanAccessBranch(actor, targetBranchId);
+    }
+
     if (dto.customerId) {
       await assertActorCanAccessCustomer(actor, dto.customerId);
     }
-    if (dto.dcNo && dto.dcNo.trim().toLowerCase() !== existing.dcNo.toLowerCase()) {
-      await assertUniqueDcNo(dto.dcNo, branchId, id);
+    const effectiveDcNo = dto.dcNo?.trim() || existing.dcNo;
+    if (
+      (dto.dcNo && dto.dcNo.trim().toLowerCase() !== existing.dcNo.toLowerCase()) ||
+      branchChanged
+    ) {
+      await assertUniqueDcNo(effectiveDcNo, targetBranchId, id);
     }
 
     const lines = dto.lineItems
-      ? await prepareLines(dto.lineItems, branchId)
+      ? await prepareLines(dto.lineItems, targetBranchId)
       : null;
+
+    if (!lines && branchChanged) {
+      const existingInventorySerialIds = (existing.lineItems ?? []).flatMap((l) =>
+        (l.serials ?? [])
+          .map((s) => s.inventorySerialId)
+          .filter((sid): sid is string => Boolean(sid)),
+      );
+      if (existingInventorySerialIds.length > 0) {
+        const serialRows = await prisma.inventoryItemSerial.findMany({
+          where: { id: { in: existingInventorySerialIds }, deletedAt: null },
+          select: { id: true, branchId: true, serialNumber: true },
+        });
+        const serialById = new Map(serialRows.map((s) => [s.id, s]));
+        for (const sid of existingInventorySerialIds) {
+          const serial = serialById.get(sid);
+          if (!serial) {
+            throw new AppError("One or more inventory serials were not found", 400);
+          }
+          if (serial.branchId !== targetBranchId) {
+            throw new AppError(
+              `Serial ${serial.serialNumber} belongs to another branch`,
+              403,
+            );
+          }
+        }
+      }
+    }
 
     const effectiveCustomerPoId =
       dto.customerPoId !== undefined ? dto.customerPoId : existing.customerPoId;
@@ -773,9 +854,10 @@ class DeliveryChallanService {
       await validateCustomerPoFulfillment(prisma, {
         customerPoId: effectiveCustomerPoId,
         customerId: dto.customerId ?? existing.customerId,
-        branchId,
+        branchId: targetBranchId,
         lines: effectiveLines,
         excludeDcId: id,
+        actor,
       });
     } else if (effectiveLines.some((l) => Boolean(l.customerPoLineId))) {
       throw new AppError(
@@ -791,8 +873,9 @@ class DeliveryChallanService {
       runUpdateDeliveryChallanTx(tx, {
         id,
         dto,
-        branchId,
+        branchId: targetBranchId,
         lines,
+        actor,
       }),
     );
 
@@ -801,7 +884,7 @@ class DeliveryChallanService {
       entityType: "DeliveryChallan",
       entityId: id,
       ...auditActorFields(actor),
-      detail: { dcNo: updated.dcNo },
+      detail: { dcNo: updated.dcNo, branchId: targetBranchId },
     }).catch((err) => console.error("[audit] DC update failed:", err));
 
     return mapDeliveryChallan(updated);
@@ -968,6 +1051,7 @@ class DeliveryChallanService {
           })),
           excludeDcId: full.id,
           lockPoLines: true,
+          actor,
         });
       }
 

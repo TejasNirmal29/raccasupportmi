@@ -91,6 +91,7 @@ import {
   quoteLineLabel,
   showUndo,
 } from "@utils/undoToast";
+import { computeEdgeScrollDelta } from "./dragAutoScroll";
 
 dayjs.extend(customParseFormat);
 const { Text } = Typography;
@@ -330,6 +331,83 @@ export default function QuotationForm() {
    * lineItems + remounting is the reliable fix (create and edit).
    */
   const [lineListEpoch, setLineListEpoch] = useState(0);
+  const [dragIndex, setDragIndex] = useState(null);
+  const [dragOverIndex, setDragOverIndex] = useState(null);
+  const [edgeScrollDir, setEdgeScrollDir] = useState(null);
+  const [reorderHintDismissed, setReorderHintDismissed] = useState(() => {
+    try {
+      return window.localStorage?.getItem("racca.quoteReorderHintDismissed") === "1";
+    } catch {
+      return false;
+    }
+  });
+
+  const dismissReorderHint = () => {
+    setReorderHintDismissed(true);
+    try {
+      window.localStorage?.setItem("racca.quoteReorderHintDismissed", "1");
+    } catch {
+      // Ignore storage errors in restricted contexts.
+    }
+  };
+
+  useEffect(() => {
+    if (dragIndex === null) {
+      setEdgeScrollDir(null);
+      return undefined;
+    }
+
+    let rafId = null;
+    let lastClientY = null;
+
+    const stopLoop = () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      lastClientY = null;
+      setEdgeScrollDir(null);
+    };
+
+    const tick = () => {
+      if (lastClientY === null) {
+        rafId = null;
+        setEdgeScrollDir(null);
+        return;
+      }
+      const delta = computeEdgeScrollDelta(lastClientY, window.innerHeight);
+      if (delta !== 0) {
+        setEdgeScrollDir(delta < 0 ? "up" : "down");
+        window.scrollBy(0, delta);
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        rafId = null;
+        setEdgeScrollDir(null);
+      }
+    };
+
+    const handleWindowDragOver = (e) => {
+      lastClientY = e.clientY;
+      const delta = computeEdgeScrollDelta(lastClientY, window.innerHeight);
+      setEdgeScrollDir(delta === 0 ? null : delta < 0 ? "up" : "down");
+      if (rafId === null && delta !== 0) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    window.addEventListener("dragover", handleWindowDragOver, { passive: true });
+    window.addEventListener("drop", stopLoop);
+    window.addEventListener("dragend", stopLoop);
+    window.addEventListener("blur", stopLoop);
+
+    return () => {
+      stopLoop();
+      window.removeEventListener("dragover", handleWindowDragOver);
+      window.removeEventListener("drop", stopLoop);
+      window.removeEventListener("dragend", stopLoop);
+      window.removeEventListener("blur", stopLoop);
+    };
+  }, [dragIndex]);
   /** Re-applies lines after remount so Form.List unmount cannot drop values. */
   const pendingLineItemsRef = useRef(null);
   const [createQuotation, { isLoading: creating }] = useCreateQuotationMutation();
@@ -1298,8 +1376,114 @@ export default function QuotationForm() {
                           });
                         };
 
-                        return (
+                          const clearDragState = () => {
+                            setDragIndex(null);
+                            setDragOverIndex(null);
+                          };
+
+                          const handleDragStart = (index) => (e) => {
+                            setDragIndex(index);
+                            if (e.dataTransfer) {
+                              e.dataTransfer.effectAllowed = "move";
+                              e.dataTransfer.setData("text/plain", String(index));
+                            }
+                          };
+
+                          const handleDragOver = (index) => (e) => {
+                            if (dragIndex === null) return;
+                            e.preventDefault();
+                            if (e.dataTransfer) {
+                              e.dataTransfer.dropEffect = "move";
+                            }
+                            if (dragOverIndex !== index) {
+                              setDragOverIndex(index);
+                            }
+                          };
+
+                          const handleDragLeave = (index) => (e) => {
+                            if (e.currentTarget.contains(e.relatedTarget)) return;
+                            if (dragOverIndex === index) {
+                              setDragOverIndex(null);
+                            }
+                          };
+
+                          const handleDrop = (targetIndex) => (e) => {
+                            e.preventDefault();
+                            const rawFrom =
+                              dragIndex ??
+                              Number.parseInt(
+                                e.dataTransfer?.getData("text/plain") ?? "",
+                                10,
+                              );
+                            clearDragState();
+                            if (
+                              Number.isInteger(rawFrom) &&
+                              rawFrom >= 0 &&
+                              rawFrom !== targetIndex
+                            ) {
+                              moveLineWithUndo(rawFrom, targetIndex);
+                            }
+                          };
+
+                          return (
                         <>
+                          {edgeScrollDir && (
+                            <div
+                              aria-hidden="true"
+                              style={{
+                                position: "fixed",
+                                left: 0,
+                                right: 0,
+                                ...(edgeScrollDir === "up"
+                                  ? { top: 0 }
+                                  : { bottom: 0 }),
+                                height: 28,
+                                pointerEvents: "none",
+                                zIndex: 1050,
+                                background:
+                                  edgeScrollDir === "up"
+                                    ? "linear-gradient(to bottom, rgba(22, 119, 255, 0.14), rgba(22, 119, 255, 0))"
+                                    : "linear-gradient(to top, rgba(22, 119, 255, 0.14), rgba(22, 119, 255, 0))",
+                              }}
+                            />
+                          )}
+                          {fields.length > 1 && !reorderHintDismissed && (
+                            <div
+                              role="note"
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                gap: 8,
+                                padding: "6px 10px",
+                                marginBottom: 10,
+                                borderRadius: Q.radiusSm,
+                                background: "#f7f9fc",
+                                border: `1px solid ${Q.border}`,
+                                fontSize: 12,
+                                color: "#595959",
+                              }}
+                            >
+                              <span>
+                                Tip: Drag the grip handle to reorder on desktop, or use the ↑ / ↓ buttons on touch and keyboard.
+                              </span>
+                              <Button
+                                type="text"
+                                size="small"
+                                htmlType="button"
+                                onClick={dismissReorderHint}
+                                aria-label="Dismiss reorder tip"
+                                style={{
+                                  flexShrink: 0,
+                                  color: "#8c8c8c",
+                                  padding: "0 4px",
+                                  height: 22,
+                                }}
+                              >
+                                ×
+                              </Button>
+                            </div>
+                          )}
                           {fields.map(({ key, name, ...restField }, index) => (
                             <LineItemRow
                               key={`${lineListEpoch}-${key}`}
@@ -1315,6 +1499,16 @@ export default function QuotationForm() {
                               onMoveDown={() =>
                                 moveLineWithUndo(index, index + 1)
                               }
+                              canDrag={fields.length > 1}
+                              isDragging={dragIndex === index}
+                              isDragOver={
+                                dragOverIndex === index && dragIndex !== index
+                              }
+                              onDragStart={handleDragStart(index)}
+                              onDragOver={handleDragOver(index)}
+                              onDragLeave={handleDragLeave(index)}
+                              onDrop={handleDrop(index)}
+                              onDragEnd={clearDragState}
                               defaultUom={defaultUom}
                               defaultWarrantyMonths={defaultWarrantyMonths}
                               gstEnabled={gstEnabled}

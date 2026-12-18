@@ -118,3 +118,12 @@ export const DcPrefillQueryDto = z.object({
   excludeDcId: z.string().cuid("Invalid excludeDcId").optional(),
 });
 export type DcPrefillQueryDtoType = z.infer<typeof DcPrefillQueryDto>;
+
+export const DcSelectableQueryDto = z.object({
+  branchId: z.string().min(1).optional(),
+  includePoId: z.string().cuid("Invalid includePoId").optional(),
+  excludeDcId: z.string().cuid("Invalid excludeDcId").optional(),
+  search: z.string().trim().optional(),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+});
+export type DcSelectableQueryDtoType = z.infer<typeof DcSelectableQueryDto>;

@@ -15,6 +15,7 @@ import {
   CreateCustomerPoDto,
   CustomerPoListQueryDto,
   DcPrefillQueryDto,
+  DcSelectableQueryDto,
   IdParamDto,
   UpdateCustomerPoDto,
 } from "./dto.mts";
@@ -66,6 +67,17 @@ router.get(
   ]),
   validate(InventoryProductSearchQueryDto, "query"),
   asyncHandler(controller.searchCatalogProducts),
+);
+
+router.get(
+  "/delivery-challan-selectable",
+  requireModulePermission(AppModule.CUSTOMER_POS, "view"),
+  requireAnyModulePermission([
+    [AppModule.DELIVERY_CHALLANS, "create"],
+    [AppModule.DELIVERY_CHALLANS, "edit"],
+  ]),
+  validate(DcSelectableQueryDto, "query"),
+  asyncHandler(controller.listDeliveryChallanSelectable),
 );
 
 router.get(

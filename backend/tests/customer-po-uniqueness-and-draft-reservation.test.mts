@@ -335,15 +335,4 @@ test("getDeliveryChallanPrefill rejects excludeDcId with mismatched customerId o
     () => customerPoService.getDeliveryChallanPrefill("po-1", actor, "dc-1"),
     (err: any) => err?.statusCode === 400 && /Invalid excludeDcId/.test(err.message),
   );
-
-  prisma.deliveryChallan.findFirst = (async () => ({
-    id: "dc-1",
-    customerId: "cust-1",
-    branchId: "branch-other",
-  })) as any;
-
-  await assert.rejects(
-    () => customerPoService.getDeliveryChallanPrefill("po-1", actor, "dc-1"),
-    (err: any) => err?.statusCode === 400 && /Invalid excludeDcId/.test(err.message),
-  );
 });

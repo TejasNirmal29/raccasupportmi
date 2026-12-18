@@ -1,6 +1,23 @@
 // src/modules/customer-pos/interface.mts
 
-import type { CustomerPoStatus } from "@prisma/client.ts";
+import type {
+  CustomerPoStatus,
+  DeliveryChallanPodStatus,
+  DeliveryChallanStatus,
+} from "@prisma/client.ts";
+
+export interface ICustomerPoLinkedDeliveryChallan {
+  id: string;
+  dcNo: string;
+  challanDate: Date;
+  status: DeliveryChallanStatus;
+  dispatchDate: Date | null;
+  courierCompany: string | null;
+  courierOtherName: string | null;
+  docketNumber: string | null;
+  podStatus: DeliveryChallanPodStatus | null;
+  podReceivedAt: Date | null;
+}
 
 export interface ICustomerPurchaseOrderLine {
   id: string;
@@ -48,6 +65,7 @@ export interface ICustomerPurchaseOrder {
   branch?: { id: string; name: string; code: string };
   quotation?: { id: string; quoteNo: string } | null;
   lines?: ICustomerPurchaseOrderLine[];
+  deliveryChallans?: ICustomerPoLinkedDeliveryChallan[];
 }
 
 export interface PaginationMeta {

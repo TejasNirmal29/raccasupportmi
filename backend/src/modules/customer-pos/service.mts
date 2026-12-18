@@ -466,6 +466,15 @@ class CustomerPoService {
     );
   }
 
+  private async canViewDeliveryChallans(actor: JWTPayload) {
+    const permissions = await loadPermissionsForActor(actor);
+    return hasModulePermission(
+      permissions,
+      AppModule.DELIVERY_CHALLANS,
+      "view",
+    );
+  }
+
   private async ensureExists(
     id: string,
     actor?: JWTPayload,
@@ -496,17 +505,47 @@ class CustomerPoService {
 
   async getById(id: string, actor: JWTPayload): Promise<ICustomerPurchaseOrder> {
     const row = await this.ensureExists(id, actor);
-    if (!row.lines || row.lines.length === 0) {
-      return row;
-    }
-    const lineIds = row.lines.map((l) => l.id);
-    const [dispatchedMap, draftReservedMap] = await Promise.all([
-      this.getDispatchedQtyByPoLineIds(id, lineIds),
-      this.getDraftReservedQtyByPoLineIds(id, lineIds),
-    ]);
+    const lineIds = row.lines?.map((l) => l.id) ?? [];
+    const canViewDcs = await this.canViewDeliveryChallans(actor);
+    const dcBranchFilter = canViewDcs
+      ? await resolveBranchFilter(actor)
+      : null;
+
+    const [dispatchedMap, draftReservedMap, deliveryChallans] =
+      await Promise.all([
+        lineIds.length > 0
+          ? this.getDispatchedQtyByPoLineIds(id, lineIds)
+          : Promise.resolve(new Map<string, number>()),
+        lineIds.length > 0
+          ? this.getDraftReservedQtyByPoLineIds(id, lineIds)
+          : Promise.resolve(new Map<string, number>()),
+        canViewDcs
+          ? prisma.deliveryChallan.findMany({
+              where: {
+                customerPoId: id,
+                isDeleted: false,
+                ...(dcBranchFilter ?? {}),
+              },
+              select: {
+                id: true,
+                dcNo: true,
+                challanDate: true,
+                status: true,
+                dispatchDate: true,
+                courierCompany: true,
+                courierOtherName: true,
+                docketNumber: true,
+                podStatus: true,
+                podReceivedAt: true,
+              },
+              orderBy: [{ challanDate: "desc" }, { createdAt: "desc" }],
+            })
+          : Promise.resolve([]),
+      ]);
     return {
       ...row,
-      lines: row.lines.map((l) => {
+      deliveryChallans,
+      lines: row.lines?.map((l) => {
         const dispatchedQty = dispatchedMap.get(l.id) ?? 0;
         const draftReservedQty = draftReservedMap.get(l.id) ?? 0;
         return {
@@ -1158,11 +1197,7 @@ class CustomerPoService {
         },
         select: { id: true, customerId: true, branchId: true },
       });
-      if (
-        !excludedDc ||
-        excludedDc.customerId !== row.customerId ||
-        excludedDc.branchId !== row.branchId
-      ) {
+      if (!excludedDc || excludedDc.customerId !== row.customerId) {
         throw new AppError(
           "Invalid excludeDcId: must reference a non-deleted draft Delivery Challan matching this Customer PO",
           400,
@@ -1213,6 +1248,219 @@ class CustomerPoService {
     }
     return result;
   }
+
+  async listDeliveryChallanSelectable(
+    actor: JWTPayload,
+    query: {
+      branchId?: string;
+      includePoId?: string;
+      excludeDcId?: string;
+      search?: string;
+      limit?: number;
+    },
+  ): Promise<DcSelectableCustomerPoItem[]> {
+    const branchFilter = await resolveBranchFilter(actor, query.branchId);
+    const search = query.search?.trim();
+    const limit = Math.min(Math.max(query.limit ?? 50, 1), 100);
+    const scanTake = Math.min(limit * 5, 500);
+    const selectableSelect = {
+      id: true,
+      poNumber: true,
+      receivedDate: true,
+      branchId: true,
+      customerId: true,
+      customer: {
+        select: { companyName: true },
+      },
+      lines: {
+        select: { id: true, orderedQty: true },
+      },
+    } as const;
+
+    const rows = await prisma.customerPurchaseOrder.findMany({
+      where: {
+        isDeleted: false,
+        ...branchFilter,
+        ...(search
+          ? {
+              OR: [
+                { poNumber: { contains: search, mode: "insensitive" } },
+                {
+                  customer: {
+                    companyName: { contains: search, mode: "insensitive" },
+                  },
+                },
+              ],
+            }
+          : {}),
+      },
+      orderBy: [{ receivedDate: "desc" }, { createdAt: "desc" }],
+      take: scanTake,
+      select: selectableSelect,
+    });
+
+    if (
+      query.includePoId &&
+      !rows.some((row) => row.id === query.includePoId)
+    ) {
+      const includedRow = await prisma.customerPurchaseOrder.findFirst({
+        where: {
+          id: query.includePoId,
+          isDeleted: false,
+          ...branchFilter,
+        },
+        select: selectableSelect,
+      });
+      if (includedRow) {
+        rows.unshift(includedRow);
+      }
+    }
+
+    const lineIds = rows.flatMap((po) => po.lines.map((l) => l.id));
+    const dispatchedByLineId = new Map<string, number>();
+    const draftReservedByLineId = new Map<string, number>();
+
+    if (lineIds.length > 0) {
+      const [dispatchedGrouped, draftGrouped] = await Promise.all([
+        prisma.deliveryChallanLineItem.groupBy({
+          by: ["customerPoLineId"],
+          where: {
+            customerPoLineId: { in: lineIds },
+            deliveryChallan: {
+              isDeleted: false,
+              status: DeliveryChallanStatus.DISPATCHED,
+            },
+          },
+          _sum: { quantity: true },
+        }),
+        prisma.deliveryChallanLineItem.groupBy({
+          by: ["customerPoLineId"],
+          where: {
+            customerPoLineId: { in: lineIds },
+            deliveryChallan: {
+              isDeleted: false,
+              status: DeliveryChallanStatus.DRAFT,
+              ...(query.excludeDcId ? { id: { not: query.excludeDcId } } : {}),
+            },
+          },
+          _sum: { quantity: true },
+        }),
+      ]);
+
+      for (const row of dispatchedGrouped) {
+        if (row.customerPoLineId) {
+          dispatchedByLineId.set(
+            row.customerPoLineId,
+            Number(row._sum.quantity ?? 0),
+          );
+        }
+      }
+      for (const row of draftGrouped) {
+        if (row.customerPoLineId) {
+          draftReservedByLineId.set(
+            row.customerPoLineId,
+            Number(row._sum.quantity ?? 0),
+          );
+        }
+      }
+    }
+
+    const items = buildDcSelectableCustomerPos(
+      rows,
+      dispatchedByLineId,
+      draftReservedByLineId,
+      query.includePoId,
+    );
+    if (query.includePoId) {
+      const includedIndex = items.findIndex(
+        (item) => item.id === query.includePoId,
+      );
+      if (includedIndex > 0) {
+        const [includedItem] = items.splice(includedIndex, 1);
+        items.unshift(includedItem);
+      }
+    }
+    return items.slice(0, limit);
+  }
+}
+
+export type DcSelectablePoFulfillmentStatus =
+  | "Not dispatched"
+  | "Partial"
+  | "Fully dispatched";
+
+export function classifyPoFulfillmentStatus(input: {
+  orderedQty: number;
+  dispatchedQty: number;
+  remainingQty: number;
+}): DcSelectablePoFulfillmentStatus {
+  if (input.orderedQty <= 0) return "Not dispatched";
+  if (input.dispatchedQty >= input.orderedQty) return "Fully dispatched";
+  if (input.dispatchedQty > 0) return "Partial";
+  return "Not dispatched";
+}
+
+export interface DcSelectableCustomerPoItem {
+  id: string;
+  poNumber: string;
+  receivedDate: Date;
+  branchId: string;
+  customerId: string;
+  customerName: string;
+  orderedQty: number;
+  dispatchedQty: number;
+  draftReservedQty: number;
+  remainingQty: number;
+  fulfillmentStatus: DcSelectablePoFulfillmentStatus;
+}
+
+export function buildDcSelectableCustomerPos(
+  rows: Array<{
+    id: string;
+    poNumber: string;
+    receivedDate: Date;
+    branchId: string;
+    customerId: string;
+    customer: { companyName: string };
+    lines: Array<{ id: string; orderedQty: unknown }>;
+  }>,
+  dispatchedByLineId: Map<string, number>,
+  draftReservedByLineId: Map<string, number>,
+  includePoId?: string,
+): DcSelectableCustomerPoItem[] {
+  const items: DcSelectableCustomerPoItem[] = [];
+  for (const po of rows) {
+    let orderedQty = 0;
+    let dispatchedQty = 0;
+    let draftReservedQty = 0;
+    for (const line of po.lines) {
+      orderedQty += Number(line.orderedQty ?? 0);
+      dispatchedQty += dispatchedByLineId.get(line.id) ?? 0;
+      draftReservedQty += draftReservedByLineId.get(line.id) ?? 0;
+    }
+    const remainingQty = Math.max(0, orderedQty - dispatchedQty - draftReservedQty);
+    if (remainingQty <= 0 && po.id !== includePoId) {
+      continue;
+    }
+    items.push({
+      id: po.id,
+      poNumber: po.poNumber,
+      receivedDate: po.receivedDate,
+      branchId: po.branchId,
+      customerId: po.customerId,
+      customerName: po.customer.companyName,
+      orderedQty,
+      dispatchedQty,
+      draftReservedQty,
+      remainingQty,
+      fulfillmentStatus: classifyPoFulfillmentStatus({
+        orderedQty,
+        dispatchedQty,
+        remainingQty,
+      }),
+    });
+  }
+  return items;
 }
 
 export default new CustomerPoService();

@@ -189,7 +189,8 @@ export default function CustomerPoCreateEdit() {
   }, [branches, po?.branch]);
 
   const singleBranchOnly = !canViewAll && branchOptions.length === 1;
-  const branchSelectDisabled = singleBranchOnly || membershipError;
+  const hasLinkedDc = Boolean(isEdit && (po?.deliveryChallans?.length ?? 0) > 0);
+  const branchSelectDisabled = singleBranchOnly || membershipError || hasLinkedDc;
   const { data: prefillQuoteRes } = useGetQuotationByIdQuery(
     prefillQuotationId,
     { skip: !prefillQuotationId || !canViewQuotations },
@@ -567,11 +568,13 @@ export default function CustomerPoCreateEdit() {
                   label="Branch"
                   rules={[{ required: true, message: "Select branch" }]}
                   extra={
-                    singleBranchOnly
-                      ? "Locked to your assigned branch"
-                      : canViewAll
-                        ? "You can assign any active branch"
-                        : "Only branches assigned to your account are listed"
+                    hasLinkedDc
+                      ? "Branch cannot be changed because this Customer PO is linked to a Delivery Challan"
+                      : singleBranchOnly
+                        ? "Locked to your assigned branch"
+                        : canViewAll
+                          ? "You can assign any active branch"
+                          : "Only branches assigned to your account are listed"
                   }
                 >
                   <Select

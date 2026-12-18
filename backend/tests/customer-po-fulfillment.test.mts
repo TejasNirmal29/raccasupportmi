@@ -170,7 +170,7 @@ test("validateCustomerPoFulfillment rejects exceeding orderedQty", async () => {
   );
 });
 
-test("validateCustomerPoFulfillment rejects customer or branch mismatch", async () => {
+test("validateCustomerPoFulfillment rejects customer mismatch", async () => {
   const { db } = createMockDb({
     po: { id: "po-1", customerId: "cust-1", branchId: "branch-1" },
   });
@@ -183,7 +183,7 @@ test("validateCustomerPoFulfillment rejects customer or branch mismatch", async 
         branchId: "branch-1",
         lines: [{ customerPoLineId: "pol-1", productId: "prod-1", quantity: 1 }],
       }),
-    /does not match the selected customer or branch/,
+    /does not match the selected customer/,
   );
 });
 
@@ -764,6 +764,7 @@ test("runCreateDeliveryChallanTx locks and revalidates linked PO inside tx befor
       },
     ],
     lockPoLines: true,
+    actor: { id: "user-1", role: "SUPER_ADMIN" },
   });
 });
 
@@ -935,4 +936,404 @@ test("CreateDeliveryChallanDto and UpdateDeliveryChallanDto reject duplicate ser
     lineItems: duplicateLines,
   });
   assert.equal(updateResult.success, false);
+});
+
+test("validateCustomerPoFulfillment denies actor without CUSTOMER_POS:view", async () => {
+  const { prisma } = await import("../src/lib/prisma.mts");
+  const origUserFindUnique = prisma.user.findUnique;
+  prisma.user.findUnique = (async () => ({
+    id: "user-dc-only",
+    isSystemAdmin: false,
+    isActive: true,
+    isDeleted: false,
+    role: { permissions: [{ module: "DELIVERY_CHALLANS", canView: true, canCreate: true, canEdit: true, canDelete: false }] },
+  })) as any;
+
+  const { db } = createMockDb({
+    po: { id: "po-1", customerId: "cust-1", branchId: "branch-1" },
+    poLines: [{ id: "pol-1", productId: "prod-1", orderedQty: 5, description: "Item" }],
+  });
+  const actorWithoutPoView = {
+    id: "user-dc-only",
+    email: "dc@example.com",
+    name: "DC Only",
+    role: "SUPER_ADMIN",
+    isSystemAdmin: false,
+    branchId: "branch-1",
+    permissions: ["DELIVERY_CHALLANS:view", "DELIVERY_CHALLANS:create"],
+  } as any;
+
+  try {
+    await assert.rejects(
+      () =>
+        validateCustomerPoFulfillment(db as any, {
+          customerPoId: "po-1",
+          customerId: "cust-1",
+          branchId: "branch-1",
+          lines: [{ customerPoLineId: "pol-1", productId: "prod-1", quantity: 1 }],
+          actor: actorWithoutPoView,
+        }),
+      (err: any) => err.statusCode === 403 && /Customer POs/i.test(err.message),
+    );
+  } finally {
+    prisma.user.findUnique = origUserFindUnique;
+  }
+});
+
+test("validateCustomerPoFulfillment allows PO and DC in different branches when actor can access both", async () => {
+  const { prisma } = await import("../src/lib/prisma.mts");
+  const origUserFindUnique = prisma.user.findUnique;
+  const origBranchFindFirst = prisma.branch.findFirst;
+  const origUserBranchFindMany = prisma.userBranch.findMany;
+  prisma.user.findUnique = (async () => ({
+    id: "admin-1",
+    isSystemAdmin: true,
+    isActive: true,
+    isDeleted: false,
+    role: { permissions: [] },
+  })) as any;
+  prisma.branch.findFirst = (async ({ where }: any) => ({
+    id: where?.id ?? "branch-1",
+    isActive: true,
+    isDeleted: false,
+  })) as any;
+  prisma.userBranch.findMany = (async () => [
+    { branchId: "branch-1" },
+  ]) as any;
+
+  const { db } = createMockDb({
+    po: { id: "po-1", customerId: "cust-1", branchId: "branch-1" },
+    poLines: [{ id: "pol-1", productId: "prod-1", orderedQty: 5, description: "Item" }],
+  });
+  const multiBranchAdmin = {
+    id: "admin-1",
+    email: "admin@example.com",
+    name: "Admin",
+    role: "SUPER_ADMIN",
+    isSystemAdmin: true,
+    branchId: "branch-1",
+    permissions: ["CUSTOMER_POS:view", "DELIVERY_CHALLANS:create"],
+  } as any;
+
+  try {
+    await validateCustomerPoFulfillment(db as any, {
+      customerPoId: "po-1",
+      customerId: "cust-1",
+      branchId: "branch-2",
+      lines: [{ customerPoLineId: "pol-1", productId: "prod-1", quantity: 2 }],
+      actor: multiBranchAdmin,
+    });
+  } finally {
+    prisma.user.findUnique = origUserFindUnique;
+    prisma.branch.findFirst = origBranchFindFirst;
+    prisma.userBranch.findMany = origUserBranchFindMany;
+  }
+});
+
+test("runUpdateDeliveryChallanTx denies unlinking PO when actor lacks CUSTOMER_POS:view", async () => {
+  const { prisma } = await import("../src/lib/prisma.mts");
+  const origUserFindUnique = prisma.user.findUnique;
+  prisma.user.findUnique = (async () => ({
+    id: "user-dc-only",
+    isSystemAdmin: false,
+    isActive: true,
+    isDeleted: false,
+    role: {
+      permissions: [
+        {
+          module: "DELIVERY_CHALLANS",
+          canView: true,
+          canCreate: true,
+          canEdit: true,
+          canDelete: false,
+        },
+      ],
+    },
+  })) as any;
+
+  const mockTx = {
+    deliveryChallan: {
+      update: async () => {
+        throw new Error("should not update");
+      },
+    },
+  } as never;
+
+  const actorWithoutPoView = {
+    id: "user-dc-only",
+    email: "dc@example.com",
+    name: "DC Only",
+    role: "STAFF",
+    isSystemAdmin: false,
+    branchId: "branch-1",
+    permissions: ["DELIVERY_CHALLANS:view", "DELIVERY_CHALLANS:edit"],
+  } as any;
+
+  try {
+    await assert.rejects(
+      () =>
+        runUpdateDeliveryChallanTx(
+          mockTx,
+          {
+            id: "dc-1",
+            dto: { customerPoId: null } as never,
+            branchId: "branch-1",
+            lines: [
+              {
+                productId: "prod-1",
+                description: "Item",
+                quantity: 1,
+                unitPrice: 100,
+                customerPoLineId: null,
+              },
+            ] as never,
+            actor: actorWithoutPoView,
+          },
+          {
+            lockDc: async () =>
+              ({
+                id: "dc-1",
+                status: "DRAFT",
+                customerPoId: "po-1",
+                customerId: "cust-1",
+                branchId: "branch-1",
+                lineItems: [],
+              }) as never,
+          },
+        ),
+      (err: any) => err.statusCode === 403 && /Customer POs/i.test(err.message),
+    );
+  } finally {
+    prisma.user.findUnique = origUserFindUnique;
+  }
+});
+
+test("runUpdateDeliveryChallanTx denies unlinking PO when actor lacks old PO branch access", async () => {
+  const { prisma } = await import("../src/lib/prisma.mts");
+  const origUserFindUnique = prisma.user.findUnique;
+  const origBranchFindFirst = prisma.branch.findFirst;
+  const origUserBranchFindMany = prisma.userBranch.findMany;
+  prisma.user.findUnique = (async () => ({
+    id: "user-branch-1",
+    isSystemAdmin: false,
+    isActive: true,
+    isDeleted: false,
+    branchId: "branch-1",
+    orgRoleId: "org-1",
+    orgRole: {
+      id: "org-1",
+      code: "STAFF",
+      name: "Staff",
+      audience: "ADMIN",
+      isActive: true,
+      permissions: [
+        {
+          module: "DELIVERY_CHALLANS",
+          canView: true,
+          canCreate: true,
+          canEdit: true,
+          canApprove: false,
+          canDelete: false,
+        },
+        {
+          module: "CUSTOMER_POS",
+          canView: true,
+          canCreate: false,
+          canEdit: false,
+          canApprove: false,
+          canDelete: false,
+        },
+      ],
+    },
+    permissionOverrides: [],
+  })) as any;
+  prisma.branch.findFirst = (async ({ where }: any) => ({
+    id: where?.id ?? "branch-2",
+    isActive: true,
+    isDeleted: false,
+  })) as any;
+  prisma.userBranch.findMany = (async () => [
+    { branchId: "branch-1" },
+  ]) as any;
+
+  const mockTx = {
+    customerPurchaseOrder: {
+      findFirst: async () => ({ branchId: "branch-2" }),
+    },
+    deliveryChallan: {
+      update: async () => {
+        throw new Error("should not update");
+      },
+    },
+  } as never;
+
+  const actorBranch1Only = {
+    id: "user-branch-1",
+    email: "b1@example.com",
+    name: "Branch 1 User",
+    role: "SUPER_ADMIN",
+    isSystemAdmin: false,
+    branchId: "branch-1",
+    permissions: [
+      "DELIVERY_CHALLANS:view",
+      "DELIVERY_CHALLANS:edit",
+      "CUSTOMER_POS:view",
+    ],
+  } as any;
+
+  try {
+    await assert.rejects(
+      () =>
+        runUpdateDeliveryChallanTx(
+          mockTx,
+          {
+            id: "dc-1",
+            dto: { customerPoId: null } as never,
+            branchId: "branch-1",
+            lines: [
+              {
+                productId: "prod-1",
+                description: "Item",
+                quantity: 1,
+                unitPrice: 100,
+                customerPoLineId: null,
+              },
+            ] as never,
+            actor: actorBranch1Only,
+          },
+          {
+            lockDc: async () =>
+              ({
+                id: "dc-1",
+                status: "DRAFT",
+                customerPoId: "po-1",
+                customerId: "cust-1",
+                branchId: "branch-1",
+                lineItems: [],
+              }) as never,
+          },
+        ),
+      (err: any) => err.statusCode === 403 && /branch/i.test(err.message),
+    );
+  } finally {
+    prisma.user.findUnique = origUserFindUnique;
+    prisma.branch.findFirst = origBranchFindFirst;
+    prisma.userBranch.findMany = origUserBranchFindMany;
+  }
+});
+
+test("runUpdateDeliveryChallanTx allows authorized unlink when actor has CUSTOMER_POS:view and old PO branch access", async () => {
+  const { prisma } = await import("../src/lib/prisma.mts");
+  const origUserFindUnique = prisma.user.findUnique;
+  const origBranchFindFirst = prisma.branch.findFirst;
+  const origUserBranchFindMany = prisma.userBranch.findMany;
+  prisma.user.findUnique = (async () => ({
+    id: "user-branch-1",
+    isSystemAdmin: false,
+    isActive: true,
+    isDeleted: false,
+    branchId: "branch-1",
+    orgRoleId: "org-1",
+    orgRole: {
+      id: "org-1",
+      code: "STAFF",
+      name: "Staff",
+      audience: "ADMIN",
+      isActive: true,
+      permissions: [
+        {
+          module: "DELIVERY_CHALLANS",
+          canView: true,
+          canCreate: true,
+          canEdit: true,
+          canApprove: false,
+          canDelete: false,
+        },
+        {
+          module: "CUSTOMER_POS",
+          canView: true,
+          canCreate: false,
+          canEdit: false,
+          canApprove: false,
+          canDelete: false,
+        },
+      ],
+    },
+    permissionOverrides: [],
+  })) as any;
+  prisma.branch.findFirst = (async ({ where }: any) => ({
+    id: where?.id ?? "branch-1",
+    isActive: true,
+    isDeleted: false,
+  })) as any;
+  prisma.userBranch.findMany = (async () => [
+    { branchId: "branch-1" },
+  ]) as any;
+
+  let updatedCalled = false;
+  const mockTx = {
+    customerPurchaseOrder: {
+      findFirst: async () => ({ branchId: "branch-1" }),
+    },
+    deliveryChallanLineItem: {
+      deleteMany: async () => ({ count: 0 }),
+    },
+    deliveryChallan: {
+      update: async () => {
+        updatedCalled = true;
+        return { id: "dc-1", customerPoId: null };
+      },
+    },
+  } as never;
+
+  const actorBranch1 = {
+    id: "user-branch-1",
+    email: "b1@example.com",
+    name: "Branch 1 User",
+    role: "SUPER_ADMIN",
+    isSystemAdmin: false,
+    branchId: "branch-1",
+    permissions: [
+      "DELIVERY_CHALLANS:view",
+      "DELIVERY_CHALLANS:edit",
+      "CUSTOMER_POS:view",
+    ],
+  } as any;
+
+  try {
+    await runUpdateDeliveryChallanTx(
+      mockTx,
+      {
+        id: "dc-1",
+        dto: { customerPoId: null } as never,
+        branchId: "branch-1",
+        lines: [
+          {
+            productId: "prod-1",
+            description: "Item",
+            quantity: 1,
+            unitPrice: 100,
+            customerPoLineId: null,
+          },
+        ] as never,
+        actor: actorBranch1,
+      },
+      {
+        lockDc: async () =>
+          ({
+            id: "dc-1",
+            status: "DRAFT",
+            customerPoId: "po-1",
+            customerId: "cust-1",
+            branchId: "branch-1",
+            lineItems: [],
+          }) as never,
+      },
+    );
+    assert.equal(updatedCalled, true);
+  } finally {
+    prisma.user.findUnique = origUserFindUnique;
+    prisma.branch.findFirst = origBranchFindFirst;
+    prisma.userBranch.findMany = origUserBranchFindMany;
+  }
 });
