@@ -198,6 +198,7 @@ const HEADER_BY_KEY: Record<string, string> = {
   gst: "GST %",
   amount: "Amount",
   purchasePrice: "Purchase Price",
+  purchaseTotalAmount: "Purchase Total Amount",
   internalNote: "Internal Notes",
 };
 
@@ -238,6 +239,10 @@ export function buildInvoiceTableRowValues(
     amount: formatQuotationCurrency(item.taxableAmount),
     purchasePrice:
       item.purchasePrice == null ? "—" : formatQuotationCurrency(item.purchasePrice),
+    purchaseTotalAmount:
+      item.purchasePrice == null
+        ? "—"
+        : formatQuotationCurrency(Number(item.purchasePrice) * Number(item.quantity)),
     internalNote: item.internalNote?.trim() || "—",
   };
   return invoiceColumnKeys(vis).map((k) => byKey[k] ?? "");

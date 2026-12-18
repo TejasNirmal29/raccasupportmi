@@ -222,4 +222,219 @@ describe("quotation Excel export", () => {
     assert.notEqual(view?.state, "frozen");
     assert.equal(view?.ySplit, undefined);
   });
+
+  it("includes Purchase Total Amount (purchasePrice * quantity) and Purchase Grand Total in Excel only when selected", async () => {
+    const settings = buildSettings();
+    const quotation = buildPreviewQuotation(settings);
+    quotation.lineItems = [
+      {
+        ...quotation.lineItems[0]!,
+        quantity: 3,
+        purchasePrice: 450,
+      },
+      {
+        ...quotation.lineItems[0]!,
+        description: "Second item",
+        quantity: 2,
+        purchasePrice: 125.5,
+      },
+    ];
+
+    const withColCtx = buildExportContext(quotation, settings);
+    withColCtx.excelColumns = {
+      showPurchasePrice: false,
+      showPurchaseTotalAmount: true,
+      showInternalNote: false,
+      lineItemColumns: ["sl", "description", "qty", "purchaseTotalAmount"],
+    };
+    const withColBuf = await generateQuotationExcel(withColCtx);
+    const withColWb = await parseWorkbook(withColBuf);
+    const withColWs = withColWb.getWorksheet("Quotation")!;
+
+    let headerRow = -1;
+    let dataRow = -1;
+    withColWs.eachRow((row, rowNumber) => {
+      if (cellText(row.getCell(1).value) === "Sr.No") headerRow = rowNumber;
+      if (cellText(row.getCell(2).value).includes("Sample product line item")) dataRow = rowNumber;
+    });
+    assert.ok(headerRow > 0, "header row found");
+    assert.ok(dataRow > headerRow, "data row found");
+    assert.equal(cellText(withColWs.getCell(headerRow, 4).value), "Purchase Total Amount");
+    assert.equal(Number(withColWs.getCell(dataRow, 4).value), 1350);
+    assert.match(withColWs.getCell(dataRow, 4).numFmt ?? "", /₹#,##0/);
+
+    const grandTotalRow = dataRow + 2;
+    const purchaseGrandTotalRow = grandTotalRow + 1;
+    assert.equal(withColWs.rowCount, purchaseGrandTotalRow, "Excel ends with Grand Total and Purchase Grand Total rows");
+    assert.equal(cellText(withColWs.getCell(grandTotalRow, 2).value), "Grand Total");
+    assert.equal(Number(withColWs.getCell(grandTotalRow, 3).value), Number(quotation.grandTotal));
+    assert.match(withColWs.getCell(grandTotalRow, 3).numFmt ?? "", /₹#,##0/);
+    assert.equal(cellText(withColWs.getCell(purchaseGrandTotalRow, 3).value), "Purchase Grand Total");
+    assert.equal(Number(withColWs.getCell(purchaseGrandTotalRow, 4).value), 1601);
+    assert.match(withColWs.getCell(purchaseGrandTotalRow, 4).numFmt ?? "", /₹#,##0/);
+
+    const withoutColCtx = buildExportContext(quotation, settings);
+    withoutColCtx.excelColumns = {
+      showPurchasePrice: false,
+      showPurchaseTotalAmount: false,
+      showInternalNote: false,
+      lineItemColumns: ["sl", "description", "qty", "amount"],
+    };
+    const withoutColBuf = await generateQuotationExcel(withoutColCtx);
+    const withoutColWb = await parseWorkbook(withoutColBuf);
+    const withoutColWs = withoutColWb.getWorksheet("Quotation")!;
+    let foundHeader = false;
+    let foundPurchaseGrandTotal = false;
+    withoutColWs.eachRow((row) => {
+      row.eachCell((cell) => {
+        if (cellText(cell.value) === "Purchase Total Amount") foundHeader = true;
+        if (cellText(cell.value) === "Purchase Grand Total") foundPurchaseGrandTotal = true;
+      });
+    });
+    assert.equal(foundHeader, false, "Purchase Total Amount must be absent when not selected");
+    assert.equal(foundPurchaseGrandTotal, false, "Purchase Grand Total must be absent when Purchase Total Amount is not selected");
+    assert.equal(withoutColWs.rowCount, grandTotalRow, "Excel ends with normal Grand Total when Purchase Total Amount is not selected");
+    assert.equal(cellText(withoutColWs.getCell(grandTotalRow, 3).value), "Grand Total");
+    assert.equal(Number(withoutColWs.getCell(grandTotalRow, 4).value), Number(quotation.grandTotal));
+  });
+
+  it("aligns Grand Total under Amount when Purchase Total Amount is also selected", async () => {
+    const settings = buildSettings();
+    const quotation = buildPreviewQuotation(settings);
+    quotation.lineItems = [
+      {
+        ...quotation.lineItems[0]!,
+        quantity: 3,
+        purchasePrice: 450,
+      },
+    ];
+    const ctx = buildExportContext(quotation, settings);
+    ctx.excelColumns = {
+      showPurchasePrice: false,
+      showPurchaseTotalAmount: true,
+      showInternalNote: false,
+      lineItemColumns: ["sl", "description", "qty", "amount", "purchaseTotalAmount"],
+    };
+
+    const buf = await generateQuotationExcel(ctx);
+    const wb = await parseWorkbook(buf);
+    const ws = wb.getWorksheet("Quotation")!;
+
+    let headerRow = -1;
+    let grandTotalRow = -1;
+    let purchaseGrandTotalRow = -1;
+    ws.eachRow((row, rowNumber) => {
+      if (cellText(row.getCell(1).value) === "Sr.No") headerRow = rowNumber;
+      row.eachCell((cell) => {
+        if (cellText(cell.value) === "Grand Total") grandTotalRow = rowNumber;
+        if (cellText(cell.value) === "Purchase Grand Total") purchaseGrandTotalRow = rowNumber;
+      });
+    });
+
+    assert.ok(headerRow > 0, "header row found");
+    assert.ok(grandTotalRow > headerRow, "Grand Total row found");
+    assert.ok(purchaseGrandTotalRow > grandTotalRow, "Purchase Grand Total row found");
+
+    let amountCol = -1;
+    let purchaseTotalCol = -1;
+    ws.getRow(headerRow).eachCell((cell, colNumber) => {
+      if (cellText(cell.value) === "Amount") amountCol = colNumber;
+      if (cellText(cell.value) === "Purchase Total Amount") purchaseTotalCol = colNumber;
+    });
+    assert.ok(amountCol > 0, "Amount column found");
+    assert.ok(purchaseTotalCol > amountCol, "Purchase Total Amount column found after Amount");
+
+    assert.equal(cellText(ws.getCell(grandTotalRow, amountCol - 1).value), "Grand Total");
+    assert.equal(Number(ws.getCell(grandTotalRow, amountCol).value), Number(quotation.grandTotal));
+    assert.equal(ws.getCell(grandTotalRow, purchaseTotalCol).value, null);
+
+    assert.equal(cellText(ws.getCell(purchaseGrandTotalRow, purchaseTotalCol - 1).value), "Purchase Grand Total");
+    assert.equal(Number(ws.getCell(purchaseGrandTotalRow, purchaseTotalCol).value), 1350);
+  });
+
+  it("renders visible label and numeric value for Purchase Grand Total when Purchase Total Amount is the only column", async () => {
+    const settings = buildSettings();
+    const quotation = buildPreviewQuotation(settings);
+    quotation.lineItems = [
+      {
+        ...quotation.lineItems[0]!,
+        quantity: 2,
+        purchasePrice: 500,
+      },
+    ];
+    const ctx = buildExportContext(quotation, settings);
+    ctx.excelColumns = {
+      showPurchasePrice: false,
+      showPurchaseTotalAmount: true,
+      showInternalNote: false,
+      lineItemColumns: ["purchaseTotalAmount"],
+    };
+
+    const buf = await generateQuotationExcel(ctx);
+    const wb = await parseWorkbook(buf);
+    const ws = wb.getWorksheet("Quotation")!;
+
+    let headerRow = -1;
+    let grandTotalRow = -1;
+    let purchaseGrandTotalRow = -1;
+    ws.eachRow((row, rowNumber) => {
+      if (cellText(row.getCell(1).value) === "Purchase Total Amount") headerRow = rowNumber;
+      if (cellText(row.getCell(1).value) === "Grand Total") grandTotalRow = rowNumber;
+      if (cellText(row.getCell(1).value) === "Purchase Grand Total") purchaseGrandTotalRow = rowNumber;
+    });
+
+    assert.ok(headerRow > 0, "Purchase Total Amount header found in col 1");
+    assert.ok(grandTotalRow > headerRow, "Grand Total label visible in col 1");
+    assert.ok(purchaseGrandTotalRow > grandTotalRow, "Purchase Grand Total label visible in col 1");
+    assert.equal(Number(ws.getCell(grandTotalRow, 2).value), Number(quotation.grandTotal));
+    assert.equal(Number(ws.getCell(purchaseGrandTotalRow, 2).value), 1000);
+  });
+
+  it("includes both Purchase Price and Purchase Total Amount when combined purchase columns are selected, and excludes them from PDF", async () => {
+    const settings = buildSettings();
+    const quotation = buildPreviewQuotation(settings);
+    quotation.lineItems = [
+      {
+        ...quotation.lineItems[0]!,
+        quantity: 3,
+        purchasePrice: 400,
+      },
+    ];
+    const ctx = buildExportContext(quotation, settings);
+    ctx.excelColumns = {
+      showPurchasePrice: true,
+      showPurchaseTotalAmount: true,
+      showInternalNote: false,
+      lineItemColumns: ["sl", "description", "qty", "amount", "purchasePrice", "purchaseTotalAmount"],
+    };
+
+    const buf = await generateQuotationExcel(ctx);
+    const wb = await parseWorkbook(buf);
+    const ws = wb.getWorksheet("Quotation")!;
+
+    let headerRow = -1;
+    let purchasePriceCol = -1;
+    let purchaseTotalCol = -1;
+    ws.eachRow((row, rowNumber) => {
+      row.eachCell((cell, colNumber) => {
+        if (cellText(cell.value) === "Purchase Price") {
+          headerRow = rowNumber;
+          purchasePriceCol = colNumber;
+        }
+        if (cellText(cell.value) === "Purchase Total Amount") {
+          purchaseTotalCol = colNumber;
+        }
+      });
+    });
+
+    assert.ok(headerRow > 0, "Purchase Price header found");
+    assert.ok(purchaseTotalCol > purchasePriceCol, "Purchase Total Amount follows Purchase Price");
+    assert.equal(Number(ws.getCell(headerRow + 1, purchasePriceCol).value), 400);
+    assert.equal(Number(ws.getCell(headerRow + 1, purchaseTotalCol).value), 1200);
+
+    const { getInvoiceTableHeaders } = await import("../src/modules/quotations/export-dataBuilders.mjs");
+    const pdfHeaders = getInvoiceTableHeaders(true);
+    assert.equal(pdfHeaders.includes("Purchase Price"), false);
+    assert.equal(pdfHeaders.includes("Purchase Total Amount"), false);
+  });
 });

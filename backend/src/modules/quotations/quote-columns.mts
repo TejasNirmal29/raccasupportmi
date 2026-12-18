@@ -5,6 +5,7 @@ export type QuoteColumnVisibility = {
   gstEnabled: boolean;
   singleTotalPricing: boolean;
   showPurchasePrice: boolean;
+  showPurchaseTotalAmount?: boolean;
   showInternalNote: boolean;
   lineItemColumns?: readonly string[];
 };
@@ -16,6 +17,7 @@ export const FULL_QUOTE_COLUMNS: QuoteColumnVisibility = {
   gstEnabled: true,
   singleTotalPricing: false,
   showPurchasePrice: false,
+  showPurchaseTotalAmount: false,
   showInternalNote: false,
 };
 
@@ -26,6 +28,7 @@ type FlagSource = {
   gstEnabled?: boolean | null;
   pricingMode?: string | null;
   showPurchasePrice?: boolean | null;
+  showPurchaseTotalAmount?: boolean | null;
   showInternalNote?: boolean | null;
 };
 
@@ -59,6 +62,7 @@ export function quoteColumnVisibility(
     gstEnabled: pickFlag(quotation?.gstEnabled, settings, "gstEnabled"),
     singleTotalPricing: quotation?.pricingMode === "TOTAL",
     showPurchasePrice: pickFlag(undefined, settings, "showPurchasePrice"),
+    showPurchaseTotalAmount: pickFlag(undefined, settings, "showPurchaseTotalAmount"),
     showInternalNote: pickFlag(undefined, settings, "showInternalNote"),
     lineItemColumns: Array.isArray((settings as Record<string, unknown>)?.lineItemColumns)
       ? ((settings as Record<string, unknown>).lineItemColumns as string[])
@@ -81,6 +85,7 @@ export function invoiceColumnKeys(
       "gst",
       "amount",
       "purchasePrice",
+      "purchaseTotalAmount",
       "internalNote",
     ]);
     return vis.lineItemColumns.filter((key) => allowed.has(key));
@@ -94,6 +99,7 @@ export function invoiceColumnKeys(
   if (vis.gstEnabled) keys.push("gst");
   if (!vis.singleTotalPricing) keys.push("amount");
   if (vis.showPurchasePrice) keys.push("purchasePrice");
+  if (vis.showPurchaseTotalAmount) keys.push("purchaseTotalAmount");
   if (vis.showInternalNote) keys.push("internalNote");
   return keys;
 }
@@ -117,6 +123,8 @@ const COL_ALIGN: Record<string, "left" | "center" | "right"> = {
   disc: "right",
   gst: "center",
   amount: "right",
+  purchasePrice: "right",
+  purchaseTotalAmount: "right",
 };
 
 export function invoiceColumnAligns(

@@ -17,6 +17,7 @@ export interface QuotationExportContext {
   letter: QuotationLetterContent;
   excelColumns?: {
     showPurchasePrice: boolean;
+    showPurchaseTotalAmount?: boolean;
     showInternalNote: boolean;
     lineItemColumns?: string[];
   };

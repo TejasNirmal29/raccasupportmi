@@ -57,6 +57,7 @@ const OPTIONAL_COL_WIDTHS: Record<string, number> = {
   disc: 10,
   gst: 10,
   purchasePrice: 14,
+  purchaseTotalAmount: 18,
   internalNote: 32,
 };
 const BASE_COL_WIDTHS: Record<string, number> = {
@@ -79,7 +80,7 @@ function columnWidths(vis: QuoteColumnVisibility): number[] {
 function cellNumberFormat(col: string): string | null {
   if (col === "qty") return QTY_FORMAT;
   if (col === "rate" || col === "amount") return INR_FORMAT;
-  if (col === "purchasePrice") return INR_FORMAT;
+  if (col === "purchasePrice" || col === "purchaseTotalAmount") return INR_FORMAT;
   if (col === "disc" || col === "gst") return PCT_FORMAT;
   return null;
 }
@@ -285,8 +286,18 @@ function renderLineItemsSection(
 
   const cols = invoiceColumnKeys(colVis);
   const dataStart = r;
+  let purchaseGrandTotal = 0;
   quotation.lineItems.forEach((item, index) => {
     const row = ws.getRow(r);
+    const linePurchaseTotal =
+      item.purchasePrice != null &&
+      Number.isFinite(Number(item.purchasePrice)) &&
+      Number.isFinite(Number(item.quantity))
+        ? Number(item.purchasePrice) * Number(item.quantity)
+        : "";
+    if (typeof linePurchaseTotal === "number") {
+      purchaseGrandTotal += linePurchaseTotal;
+    }
     const byCol: Record<string, string | number> = {
       sl: index + 1,
       description: productDescriptionWithWarranty(item),
@@ -298,6 +309,7 @@ function renderLineItemsSection(
       gst: Number(item.gstRate) || 0,
       amount: item.taxableAmount,
       purchasePrice: item.purchasePrice ?? "",
+      purchaseTotalAmount: linePurchaseTotal,
       internalNote: item.internalNote?.trim() || "",
     };
 
@@ -321,7 +333,50 @@ function renderLineItemsSection(
     r += 1;
   });
 
-  return { next: r, headerRow, dataEnd: r - 1 };
+  const dataEnd = r - 1;
+  const appendTotalRow = (label: string, amount: number, valueCol: number) => {
+    const labelCol = valueCol > 1 ? valueCol - 1 : 1;
+    const resolvedValueCol = valueCol > 1 ? valueCol : 2;
+    const rowEndCol = Math.max(colLast, resolvedValueCol);
+    const totalRow = ws.getRow(r);
+    for (let c = 1; c <= rowEndCol; c++) {
+      totalRow.getCell(c).fill = FILL_TOTAL;
+    }
+    const labelCell = totalRow.getCell(labelCol);
+    labelCell.value = label;
+    labelCell.font = cellFont(true, 11);
+    labelCell.alignment = { horizontal: "right", vertical: "middle" };
+    const totalCell = totalRow.getCell(resolvedValueCol);
+    totalCell.value = amount;
+    totalCell.font = cellFont(true, 11);
+    totalCell.alignment = { horizontal: "right", vertical: "middle" };
+    totalCell.numFmt = INR_FORMAT;
+    applyBorder(totalRow, 1, rowEndCol);
+    totalRow.height = 20;
+    r += 1;
+  };
+
+  const amountColIdx = cols.indexOf("amount") + 1;
+  const lastNonPurchaseColIdx = cols.reduce(
+    (acc, col, idx) =>
+      col !== "purchaseTotalAmount" && col !== "purchasePrice" ? idx + 1 : acc,
+    0,
+  );
+  const grandTotalValueCol =
+    amountColIdx > 0
+      ? amountColIdx
+      : lastNonPurchaseColIdx > 0
+        ? lastNonPurchaseColIdx
+        : colLast + 1;
+
+  appendTotalRow("Grand Total", Number(quotation.grandTotal ?? 0), grandTotalValueCol);
+
+  const purchaseTotalColIdx = cols.indexOf("purchaseTotalAmount") + 1;
+  if (purchaseTotalColIdx > 0) {
+    appendTotalRow("Purchase Grand Total", purchaseGrandTotal, purchaseTotalColIdx);
+  }
+
+  return { next: r, headerRow, dataEnd };
 }
 
 function renderSummarySection(
@@ -479,6 +534,8 @@ export function renderExcelSheet(
   const colVis = quoteColumnVisibility(quotation, {
     ...settings,
     showPurchasePrice: prepared.context.excelColumns?.showPurchasePrice === true,
+    showPurchaseTotalAmount:
+      prepared.context.excelColumns?.showPurchaseTotalAmount === true,
     showInternalNote: prepared.context.excelColumns?.showInternalNote === true,
     lineItemColumns: prepared.context.excelColumns?.lineItemColumns,
   });
@@ -514,7 +571,7 @@ export function renderExcelSheet(
     fitToWidth: 1,
     fitToHeight: 0,
     margins: { left: 0.3, right: 0.3, top: 0.3, bottom: 0.3, header: 0.2, footer: 0.2 },
-    printArea: `A1:${excelColLetter(colLast)}${Math.max(items.dataEnd, 1)}`,
+    printArea: `A1:${excelColLetter(colLast)}${Math.max(items.next - 1, 1)}`,
     showGridLines: true,
   };
 }

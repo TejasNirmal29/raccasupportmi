@@ -57,4 +57,23 @@ describe("quotation display columns", () => {
       "gst",
     ]);
   });
+
+  it("never includes purchasePrice or purchaseTotalAmount in PDF visibility even if set on quotation", () => {
+    const visible = quoteColumnVisibility(
+      {
+        showPurchasePrice: true,
+        showPurchaseTotalAmount: true,
+        showInternalNote: true,
+      },
+      null,
+    );
+
+    assert.equal(visible.showPurchasePrice, false);
+    assert.equal(visible.showPurchaseTotalAmount, false);
+    assert.equal(visible.showInternalNote, false);
+    const keys = invoiceColumnKeys(visible);
+    assert.equal(keys.includes("purchasePrice"), false);
+    assert.equal(keys.includes("purchaseTotalAmount"), false);
+    assert.equal(keys.includes("internalNote"), false);
+  });
 });

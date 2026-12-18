@@ -92,6 +92,7 @@ export default function LineItemRow({
   const unitPrice = Form.useWatch(["lineItems", name, "unitPrice"]);
   const discountPercent = Form.useWatch(["lineItems", name, "discountPercent"]);
   const gstRate = Form.useWatch(["lineItems", name, "gstRate"]);
+  const purchasePrice = Form.useWatch(["lineItems", name, "purchasePrice"]);
   const {
     data: sourcingNotesResponse,
     isFetching: isLoadingSourcingNotes,
@@ -471,6 +472,31 @@ export default function LineItemRow({
               rules={[{ required: true, message: "Enter GST %" }]}
             >
               <InputNumber min={0} max={100} size="large" style={{ width: "100%" }} />
+            </Form.Item>
+          </Col>
+        ) : null}
+        {!singleTotalPricing ? (
+          <Col xs={12} sm={8} md={4} lg={4}>
+            <Form.Item label={<span style={{ whiteSpace: "nowrap" }}>Total</span>}>
+              <div
+                style={{
+                  minHeight: 40,
+                  display: "flex",
+                  alignItems: "center",
+                  padding: "4px 11px",
+                  borderRadius: 6,
+                  background: "#fafafa",
+                  border: "1px solid #d9d9d9",
+                  fontWeight: 600,
+                  fontSize: 14,
+                  color: Q.text,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {formatQuotationCurrency(
+                  gstEnabled ? preview.taxable : preview.lineTotal,
+                )}
+              </div>
             </Form.Item>
           </Col>
         ) : null}

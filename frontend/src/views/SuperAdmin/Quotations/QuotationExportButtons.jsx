@@ -25,13 +25,13 @@ const EXCEL_LINE_ITEM_COLUMNS = [
   ["disc", "Discount %"],
   ["gst", "GST %"],
   ["amount", "Amount"],
-  ["purchasePrice", "Purchase price (PP)"],
+  ["purchaseColumns", "Purchase Price (PP) & Total Amount"],
   ["internalNote", "Internal notes"],
 ];
 
 const DEFAULT_EXCEL_LINE_ITEM_COLUMNS = EXCEL_LINE_ITEM_COLUMNS
   .map(([key]) => key)
-  .filter((key) => !["purchasePrice", "internalNote"].includes(key));
+  .filter((key) => !["purchaseColumns", "internalNote"].includes(key));
 
 export default function QuotationExportButtons({
   quotationId,

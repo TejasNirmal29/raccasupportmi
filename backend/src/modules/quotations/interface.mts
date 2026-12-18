@@ -338,6 +338,7 @@ export interface QuotationPdfContext {
   organization: QuotationPdfOrganization;
   excelColumns?: {
     showPurchasePrice: boolean;
+    showPurchaseTotalAmount?: boolean;
     showInternalNote: boolean;
     lineItemColumns?: string[];
   };

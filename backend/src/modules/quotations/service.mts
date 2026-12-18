@@ -485,15 +485,32 @@ class QuotationService {
     const context = await this.buildExportContext(id, actor);
     const allowedColumns = new Set([
       "sl", "description", "hsn", "qty", "per", "rate", "disc", "gst",
-      "amount", "purchasePrice", "internalNote",
+      "amount", "purchaseColumns", "purchasePrice", "purchaseTotalAmount", "internalNote",
     ]);
-    const selected = options.columns
+    const rawSelected = options.columns
       .split(",")
       .map((value) => value.trim())
       .filter((value) => allowedColumns.has(value));
+    const selected: string[] = [];
+    for (const col of rawSelected) {
+      if (
+        col === "purchaseColumns" ||
+        col === "purchasePrice" ||
+        col === "purchaseTotalAmount"
+      ) {
+        if (!selected.includes("purchasePrice")) selected.push("purchasePrice");
+        if (!selected.includes("purchaseTotalAmount")) {
+          selected.push("purchaseTotalAmount");
+        }
+      } else if (!selected.includes(col)) {
+        selected.push(col);
+      }
+    }
+    const hasPurchase = selected.includes("purchasePrice");
     const lineItemColumns = selected.length ? selected : undefined;
     context.excelColumns = {
-      showPurchasePrice: selected.includes("purchasePrice"),
+      showPurchasePrice: hasPurchase,
+      showPurchaseTotalAmount: hasPurchase,
       showInternalNote: selected.includes("internalNote"),
       lineItemColumns,
     };
