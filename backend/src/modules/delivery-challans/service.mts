@@ -129,9 +129,34 @@ function auditActorFields(actor: JWTPayload) {
   };
 }
 
-function shippingFromDto(
+export interface DcCustomerShippingFallback {
+  companyName?: string | null;
+  pocName?: string | null;
+  pocPhone?: string | null;
+  secondaryPocName?: string | null;
+  secondaryPocPhone?: string | null;
+  address?: string | null;
+  city?: string | null;
+  gstNumber?: string | null;
+}
+
+function resolveCustomerContactPhone(
+  customer?: DcCustomerShippingFallback | null,
+): string | null {
+  if (!customer) return null;
+  const primary = String(customer.pocPhone ?? "").trim();
+  if (primary) return primary;
+  if (!String(customer.secondaryPocName ?? "").trim()) {
+    const secondary = String(customer.secondaryPocPhone ?? "").trim();
+    if (secondary) return secondary;
+  }
+  return null;
+}
+
+export function shippingFromDto(
   dto: CreateDeliveryChallanDtoType | UpdateDeliveryChallanDtoType,
   mode: "create" | "update",
+  customer?: DcCustomerShippingFallback | null,
 ) {
   const keys = [
     "shippingCompanyName",
@@ -143,9 +168,26 @@ function shippingFromDto(
     "shippingPincode",
     "shippingGstNumber",
   ] as const;
+  const fallbackByKey: Partial<Record<(typeof keys)[number], string | null>> =
+    customer
+      ? {
+          shippingCompanyName: customer.companyName ?? null,
+          shippingContactName: customer.pocName ?? null,
+          shippingPhone: resolveCustomerContactPhone(customer),
+          shippingAddress: customer.address ?? null,
+          shippingCity: customer.city ?? null,
+          shippingGstNumber: customer.gstNumber ?? null,
+        }
+      : {};
   const out: Record<string, string | null> = {};
   for (const key of keys) {
-    if (mode === "create" || dto[key] !== undefined) {
+    if (mode === "create") {
+      const val = dto[key];
+      out[key] =
+        val !== undefined && val !== null && String(val).trim() !== ""
+          ? val
+          : (fallbackByKey[key] ?? null);
+    } else if (dto[key] !== undefined) {
       out[key] = dto[key] ?? null;
     }
   }
@@ -511,6 +553,29 @@ export async function runCreateDeliveryChallanTx(
   } else {
     dcNo = await generateDeliveryChallanNo(tx, branchId);
   }
+  const needsCustomerFallback =
+    !dto.shippingCompanyName ||
+    !dto.shippingContactName ||
+    !dto.shippingPhone ||
+    !dto.shippingAddress ||
+    !dto.shippingCity ||
+    !dto.shippingGstNumber;
+  const customerFallback =
+    needsCustomerFallback && tx.customer?.findUnique
+      ? await tx.customer.findUnique({
+        where: { id: dto.customerId },
+        select: {
+          companyName: true,
+          pocName: true,
+          pocPhone: true,
+          secondaryPocName: true,
+          secondaryPocPhone: true,
+          address: true,
+          city: true,
+          gstNumber: true,
+        },
+      })
+    : null;
   return tx.deliveryChallan.create({
     data: {
       dcNo,
@@ -527,7 +592,7 @@ export async function runCreateDeliveryChallanTx(
       signatoryMode,
       signatoryName,
       ...dualCreatorFields(actor),
-      ...shippingFromDto(dto, "create"),
+      ...shippingFromDto(dto, "create", customerFallback),
       lineItems: { create: lineCreates(lines) },
     },
     include: deliveryChallanInclude,

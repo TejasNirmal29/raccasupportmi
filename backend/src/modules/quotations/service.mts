@@ -22,6 +22,7 @@ import quotationRepository, {
   mapQuotation,
 } from "./repository.mts";
 import { computeQuotationTotals, extractGstStateCode } from "./gst.mts";
+import { computeBuybackTotals } from "./buyback.mjs";
 import { resolveCompanyStateFromGstCode } from "./gst-state-codes.mts";
 import { resolveQuotationGstRegistration } from "./gst-registration.mts";
 import { customerContactPhone } from "../customer/contact.mts";
@@ -47,6 +48,7 @@ import {
   buildExportContext,
   buildExportFilename,
   buildPreviewQuotation,
+  buildQuotationSubjectPdfFilename,
 } from "./letter-common.mts";
 import type { IQuotation, PaginatedQuotations } from "./interface.mts";
 import type {
@@ -453,9 +455,13 @@ class QuotationService {
       context.quotation.issueDate,
       "pdf",
     );
-    const filename = filenameBase.replace(
+    const fallbackFilename = filenameBase.replace(
       /\.pdf$/i,
       ` - ${documentType === "QUOTATION" ? "Quotation" : "Proforma Invoice"}.pdf`,
+    );
+    const filename = buildQuotationSubjectPdfFilename(
+      context.quotation.notes,
+      fallbackFilename,
     );
     await AuditService.log({
       action: AuditAction.QUOTATION_EXPORTED,
@@ -576,9 +582,13 @@ class QuotationService {
     const quotation = buildPreviewQuotation(settings);
     const context = buildExportContext(quotation, settings);
     const buffer = await quotationExportService.exportToPdf(context, documentType);
+    const fallbackFilename = `${documentType === "QUOTATION" ? "Quotation" : "Proforma Invoice"} Preview.pdf`;
     return {
       buffer,
-      filename: `${documentType === "QUOTATION" ? "Quotation" : "Proforma Invoice"} Preview.pdf`,
+      filename: buildQuotationSubjectPdfFilename(
+        quotation.notes,
+        fallbackFilename,
+      ),
     };
   }
 
@@ -710,6 +720,7 @@ class QuotationService {
           igstAmount: totals.igstAmount,
           taxTotal: totals.taxTotal,
           grandTotal: totals.grandTotal,
+          ...computeBuybackTotals(dto.buybacks ?? [], totals.grandTotal),
           placeOfSupply,
           isInterState: totals.isInterState,
           gstEnabled,
@@ -739,10 +750,25 @@ class QuotationService {
           lineItems: {
             create: totals.lineItems.map((li, index) =>
               quotationLineCreateData(
-                { ...li, gstRate: Number(lineItems[index]?.gstRate) || 0 },
+                {
+                  ...li,
+                  gstRate: Number(lineItems[index]?.gstRate) || 0,
+                  discountPercent: Number(lineItems[index]?.discountPercent) || 0,
+                },
                 settings.defaultUom ?? DEFAULT_LINE_UOM,
               ),
             ),
+          },
+          buybacks: {
+            create: (dto.buybacks ?? []).map((b, idx) => ({
+              sortOrder: idx,
+              productId: b.productId ?? null,
+              productName: b.productName,
+              sku: b.sku ?? null,
+              quantity: b.quantity ?? 1,
+              totalCost: b.totalCost,
+              remarks: b.remarks ?? null,
+            })),
           },
         },
         include: quotationInclude,
@@ -1067,6 +1093,31 @@ class QuotationService {
         );
       }
 
+      if (dto.buybacks !== undefined) {
+        if (
+          existing.status !== QuotationStatus.DRAFT &&
+          existing.status !== QuotationStatus.SENT &&
+          (existing.status as string) !== "COMPLETED"
+        ) {
+          throw new AppError(
+            "Buybacks can only be edited on DRAFT, COMPLETED, or SENT quotations. Create a quotation revision to modify buybacks on other statuses.",
+            400,
+          );
+        }
+        const existingAllocation = await tx.quotationBuybackAllocation.findUnique({
+          where: { quotationId: id },
+          select: { id: true },
+        });
+        if (existingAllocation) {
+          throw new AppError(
+            "Buybacks cannot be edited directly after a Customer PO has been allocated to this quotation. Create a PO revision instead.",
+            409,
+          );
+        }
+      }
+      const effectiveBuybacks = dto.buybacks ?? (existing as any).buybacks ?? [];
+      const buybackTotals = computeBuybackTotals(effectiveBuybacks, totals.grandTotal);
+
       const nextPricingMode = dto.pricingMode ?? existing.pricingMode ?? "PER_LINE";
       const nextCombinedProductTotal =
         nextPricingMode === "TOTAL"
@@ -1091,6 +1142,7 @@ class QuotationService {
               igstAmount: totals.igstAmount,
               taxTotal: totals.taxTotal,
               grandTotal: totals.grandTotal,
+              ...buybackTotals,
               placeOfSupply,
               isInterState: totals.isInterState,
               pricingMode: nextPricingMode,
@@ -1146,6 +1198,7 @@ class QuotationService {
           igstAmount: totals.igstAmount,
           taxTotal: totals.taxTotal,
           grandTotal: totals.grandTotal,
+          ...buybackTotals,
           pricingMode: nextPricingMode,
           combinedProductTotal: nextCombinedProductTotal,
           placeOfSupply,
@@ -1180,12 +1233,33 @@ class QuotationService {
           fromTitle: fromSignOff.fromTitle,
           fromPhone: fromSignOff.fromPhone,
           fromEmail: fromSignOff.fromEmail,
+          ...(dto.buybacks !== undefined
+            ? {
+                buybacks: {
+                  deleteMany: {},
+                  create: dto.buybacks.map((b, idx) => ({
+                    sortOrder: idx,
+                    productId: b.productId ?? null,
+                    productName: b.productName,
+                    sku: b.sku ?? null,
+                    quantity: b.quantity ?? 1,
+                    totalCost: b.totalCost,
+                    remarks: b.remarks ?? null,
+                  })),
+                },
+              }
+            : {}),
           ...(dto.lineItems
             ? {
                 lineItems: {
                   create: totals.lineItems.map((li, index) =>
                     quotationLineCreateData(
-                      { ...li, gstRate: Number(lineSource[index]?.gstRate) || 0 },
+                      {
+                        ...li,
+                        gstRate: Number(lineSource[index]?.gstRate) || 0,
+                        discountPercent:
+                          Number(lineSource[index]?.discountPercent) || 0,
+                      },
                       li.uom ??
                         existing.lineItems[li.sortOrder]?.uom ??
                         DEFAULT_LINE_UOM,
@@ -1193,7 +1267,28 @@ class QuotationService {
                   ),
                 },
               }
-            : {}),
+            : existing.lineItems.length > 0
+              ? {
+                  lineItems: {
+                    update: totals.lineItems.flatMap((li, index) => {
+                      const existingLine = existing.lineItems[index];
+                      if (!existingLine) return [];
+                      return [
+                        {
+                          where: { id: existingLine.id },
+                          data: {
+                            taxableAmount: li.taxableAmount,
+                            cgst: li.cgst,
+                            sgst: li.sgst,
+                            igst: li.igst,
+                            lineTotal: li.lineTotal,
+                          },
+                        },
+                      ];
+                    }),
+                  },
+                }
+              : {}),
         },
         include: quotationInclude,
       });
@@ -1490,6 +1585,190 @@ class QuotationService {
   autoExpireQuotations = quotationWorkflowService.autoExpireQuotations.bind(
     quotationWorkflowService,
   );
+
+  async reviseQuotation(
+    id: string,
+    actor: JWTPayload,
+    actorType: ActorType = ActorType.USER,
+    ip?: string,
+  ) {
+    const existing = await prisma.quotation.findFirst({
+      where: { id, isDeleted: false },
+      include: {
+        lineItems: { orderBy: { sortOrder: "asc" } },
+        buybacks: { orderBy: { sortOrder: "asc" } },
+      },
+    });
+    if (!existing) {
+      throw new AppError("Quotation not found", 404);
+    }
+    if (actor.role === "SUPER_ADMIN") {
+      await assertUserCanAccessBranch(actor, existing.branchId);
+    } else {
+      await assertActorCanAccessCustomer(actor, existing.customerId);
+    }
+
+    const revised = await prisma.$transaction(async (tx) => {
+      const quoteNo = await generateQuoteNo(tx);
+      return tx.quotation.create({
+        data: {
+          quoteNo,
+          customerId: existing.customerId,
+          branchId: existing.branchId,
+          status: QuotationStatus.DRAFT,
+          revisedFromId: existing.id,
+          issueDate: existing.issueDate,
+          validUntil: existing.validUntil,
+          subtotal: existing.subtotal,
+          discountTotal: existing.discountTotal,
+          cgstAmount: existing.cgstAmount,
+          sgstAmount: existing.sgstAmount,
+          igstAmount: existing.igstAmount,
+          taxTotal: existing.taxTotal,
+          grandTotal: existing.grandTotal,
+          buybackTotal: existing.buybackTotal,
+          payableAmount: existing.payableAmount,
+          placeOfSupply: existing.placeOfSupply,
+          isInterState: existing.isInterState,
+          gstEnabled: existing.gstEnabled,
+          showSkuHsn: existing.showSkuHsn,
+          showUom: existing.showUom,
+          showDiscount: existing.showDiscount,
+          pricingMode: existing.pricingMode,
+          combinedProductTotal: existing.combinedProductTotal,
+          companyGstState: existing.companyGstState,
+          companyGstin: existing.companyGstin,
+          billingCompanyName: existing.billingCompanyName,
+          billingContactName: existing.billingContactName,
+          billingPhone: existing.billingPhone,
+          billingAddress: existing.billingAddress,
+          billingCity: existing.billingCity,
+          billingState: existing.billingState,
+          billingPincode: existing.billingPincode,
+          billingGstNumber: existing.billingGstNumber,
+          shippingSameAsBilling: existing.shippingSameAsBilling,
+          shippingCompanyName: existing.shippingCompanyName,
+          shippingContactName: existing.shippingContactName,
+          shippingPhone: existing.shippingPhone,
+          shippingAddress: existing.shippingAddress,
+          shippingCity: existing.shippingCity,
+          shippingState: existing.shippingState,
+          shippingPincode: existing.shippingPincode,
+          shippingGstNumber: existing.shippingGstNumber,
+          terms: existing.terms,
+          termsCategory: existing.termsCategory,
+          notes: existing.notes,
+          fromName: existing.fromName,
+          fromTitle: existing.fromTitle,
+          fromPhone: existing.fromPhone,
+          fromEmail: existing.fromEmail,
+          referenceNo: existing.referenceNo,
+          currency: existing.currency,
+          salespersonUserId: existing.salespersonUserId,
+          createdByUserId: actor.role === "SUPER_ADMIN" ? actor.id : null,
+          createdByTechId: actor.role === "TECHNICIAN" ? actor.id : null,
+          createdByActorName: actor.name,
+          lineItems: {
+            create: existing.lineItems.map((li) => ({
+              sortOrder: li.sortOrder,
+              lineType: li.lineType,
+              productId: li.productId,
+              description: li.description,
+              hsnSac: li.hsnSac,
+              uom: li.uom,
+              quantity: li.quantity,
+              unitPrice: li.unitPrice,
+              purchasePrice: li.purchasePrice,
+              discountPercent: li.discountPercent,
+              taxableAmount: li.taxableAmount,
+              gstRate: li.gstRate,
+              cgst: li.cgst,
+              sgst: li.sgst,
+              igst: li.igst,
+              lineTotal: li.lineTotal,
+              internalNote: li.internalNote,
+              warrantyNotes: li.warrantyNotes,
+            })),
+          },
+          buybacks: {
+            create: existing.buybacks.map((b) => ({
+              sortOrder: b.sortOrder,
+              productId: b.productId,
+              productName: b.productName,
+              sku: b.sku,
+              quantity: b.quantity,
+              totalCost: b.totalCost,
+              remarks: b.remarks,
+            })),
+          },
+        },
+        include: quotationInclude,
+      });
+    });
+
+    await AuditService.log({
+      ...auditPerformerFields(actor, actorType),
+      actorName: actor.name,
+      actorType,
+      action: AuditAction.QUOTATION_CREATED,
+      entityType: "Quotation",
+      entityId: revised.id,
+      ipAddress: ip,
+    });
+
+    return mapQuotation(revised);
+  }
+
+  async updateBuybackCollection(
+    quotationId: string,
+    buybackId: string,
+    collectionStatus: "PENDING" | "COLLECTED",
+    actor: JWTPayload,
+    actorType: ActorType = ActorType.USER,
+    ip?: string,
+  ) {
+    const item = await prisma.quotationBuybackItem.findFirst({
+      where: { id: buybackId, quotationId },
+      include: {
+        quotation: { select: { id: true, branchId: true, customerId: true, isDeleted: true } },
+      },
+    });
+    if (!item || item.quotation.isDeleted) {
+      throw new AppError("Buyback item not found", 404);
+    }
+    if (actor.role === "SUPER_ADMIN") {
+      await assertUserCanAccessBranch(actor, item.quotation.branchId);
+    } else {
+      await assertActorCanAccessCustomer(actor, item.quotation.customerId);
+    }
+
+    const isCollected = collectionStatus === "COLLECTED";
+    const updated = await prisma.quotationBuybackItem.update({
+      where: { id: buybackId },
+      data: {
+        collectionStatus,
+        collectedAt: isCollected ? new Date() : null,
+        collectedByUserId: isCollected && actor.role === "SUPER_ADMIN" ? actor.id : null,
+        collectedByTechId: isCollected && actor.role === "TECHNICIAN" ? actor.id : null,
+      },
+      include: {
+        product: { select: { id: true, name: true, sku: true } },
+        collectedByUser: { select: { id: true, name: true } },
+      },
+    });
+
+    await AuditService.log({
+      ...auditPerformerFields(actor, actorType),
+      actorName: actor.name,
+      actorType,
+      action: AuditAction.QUOTATION_UPDATED,
+      entityType: "QuotationBuybackItem",
+      entityId: buybackId,
+      ipAddress: ip,
+    });
+
+    return updated;
+  }
 }
 
 export default new QuotationService();

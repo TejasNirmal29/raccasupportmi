@@ -35,3 +35,37 @@ export function quotationPdfFilename(
   const datePart = formatExportDate(issueDate);
   return `${safeName} Quote ${datePart}.pdf`;
 }
+
+/**
+ * Derive a safe cross-platform `.pdf` filename from a quotation's saved subject,
+ * falling back to `fallbackFilename` when the subject is empty or sanitizes to blank.
+ */
+export function buildQuotationSubjectPdfFilename(
+  subject: string | null | undefined,
+  fallbackFilename: string,
+): string {
+  if (!subject) return fallbackFilename;
+  const sanitized = subject
+    .replace(/[\u0000-\u001F\u007F]/g, " ")
+    .replace(/[/\\:*?"<>|]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\.pdf$/i, "")
+    .replace(/[. ]+$/g, "")
+    .slice(0, 120)
+    .replace(/[. ]+$/g, "");
+  return sanitized ? `${sanitized}.pdf` : fallbackFilename;
+}
+
+/** Build a safe Content-Disposition attachment value with UTF-8 filename support. */
+export function attachmentContentDisposition(filename: string): string {
+  const safeFilename = filename
+    .replace(/[\\/\\:*?"<>|\u0000-\u001F\u007F]/g, "")
+    .replace(/[. ]+$/g, "") || "download";
+  const asciiFilename = safeFilename.replace(/[^\x20-\x7E]/g, "_");
+  const encodedFilename = encodeURIComponent(safeFilename).replace(
+    /['()*]/g,
+    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+  return `attachment; filename="${asciiFilename}"; filename*=UTF-8''${encodedFilename}`;
+}

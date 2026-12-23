@@ -337,3 +337,13 @@ export type LeadCampaign = Prisma.LeadCampaignModel
  * 
  */
 export type Lead = Prisma.LeadModel
+/**
+ * Model QuotationBuybackItem
+ * 
+ */
+export type QuotationBuybackItem = Prisma.QuotationBuybackItemModel
+/**
+ * Model QuotationBuybackAllocation
+ * 
+ */
+export type QuotationBuybackAllocation = Prisma.QuotationBuybackAllocationModel

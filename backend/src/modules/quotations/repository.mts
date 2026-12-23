@@ -53,6 +53,21 @@ const quotationInclude = {
       product: { select: { id: true, name: true, sku: true } },
     },
   },
+  buybacks: {
+    orderBy: { sortOrder: "asc" as const },
+    include: {
+      product: { select: { id: true, name: true, sku: true } },
+      collectedByUser: { select: { id: true, name: true } },
+    },
+  },
+  buybackAllocation: {
+    select: {
+      id: true,
+      customerPoId: true,
+      allocatedAmount: true,
+      allocatedAt: true,
+    },
+  },
   statusHistory: { orderBy: { createdAt: "asc" as const } },
   comments: { orderBy: { createdAt: "asc" as const } },
   attachments: { orderBy: { createdAt: "desc" as const } },

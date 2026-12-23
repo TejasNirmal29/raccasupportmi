@@ -96,6 +96,18 @@ export const customerPoApi = baseApi.injectEndpoints({
       query: (id) => ({ url: `/customer-pos/${id}`, method: "DELETE" }),
       invalidatesTags: [{ type: "CustomerPos", id: "LIST" }],
     }),
+
+    reviseCustomerPo: builder.mutation({
+      query: ({ id, ...body }) => ({
+        url: `/customer-pos/${id}/revise`,
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: (result, error, { id }) => [
+        { type: "CustomerPos", id },
+        { type: "CustomerPos", id: "LIST" },
+      ],
+    }),
     getCatalogProducts: builder.query({
       query: ({ q, limit = 50 } = {}) => ({
         url: "/customer-pos/catalog-products",
@@ -117,5 +129,6 @@ export const {
   useLazyDownloadCustomerPoFileQuery,
   useCreateCustomerPoMutation,
   useUpdateCustomerPoMutation,
+  useReviseCustomerPoMutation,
   useDeleteCustomerPoMutation,
 } = customerPoApi;

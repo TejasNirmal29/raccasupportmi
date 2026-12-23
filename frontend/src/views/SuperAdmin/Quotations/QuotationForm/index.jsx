@@ -84,6 +84,7 @@ import QuotationTermsSection from "./QuotationTermsSection";
 import QuotationFromSection from "./QuotationFromSection";
 import QuotationEditHeader from "./QuotationEditHeader";
 import PricingSummary from "./PricingSummary";
+import BuybackSection, { createEmptyBuybackItem } from "./BuybackSection";
 import ReviewStep from "./ReviewStep";
 import { FormActionBar } from "./formUi";
 import {
@@ -324,6 +325,7 @@ export default function QuotationForm() {
 
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [productsTotal, setProductsTotal] = useState(null);
+  const [buybacks, setBuybacks] = useState([]);
   const [pricingMode, setPricingMode] = useState("per-line");
   /**
    * Remount Form.List after hydrate + every reorder.
@@ -556,6 +558,7 @@ export default function QuotationForm() {
     if (!quotation) return;
     if (hydratedIdRef.current === quotation.id) return;
     hydratedIdRef.current = quotation.id;
+    appliedCustomerBillingRef.current = null;
     latestUpdatedAtRef.current = quotation.updatedAt ?? null;
     setSelectedCustomer(quotation.customer ?? null);
     const mappedLines =
@@ -643,6 +646,19 @@ export default function QuotationForm() {
       ...quotationToAddressFormValues(quotation),
       lineItems: mappedLines,
     });
+    if (Array.isArray(quotation.buybacks)) {
+      setBuybacks(
+        quotation.buybacks.map((b) => ({
+          id: b.id,
+          productId: b.productId || null,
+          productName: b.productName || "",
+          sku: b.sku || "",
+          quantity: Number(b.quantity ?? 1),
+          totalCost: Number(b.totalCost ?? 0),
+          remarks: b.remarks || "",
+        })),
+      );
+    }
     pendingLineItemsRef.current = mappedLines;
     setLineListEpoch((e) => e + 1);
   }, [quotation, form, defaultUom, defaultGstRate, settings]);
@@ -860,6 +876,36 @@ export default function QuotationForm() {
         payload.expectedUpdatedAt = latestUpdatedAtRef.current || quotation.updatedAt;
       }
 
+      const mapBuybacksPayload = (items) =>
+        items.map((b) => ({
+          productId: b.productId || null,
+          productName: (b.productName || "").trim(),
+          sku: b.sku ? String(b.sku).trim() : null,
+          quantity: Number(b.quantity ?? 1),
+          totalCost: Number(b.totalCost ?? 0),
+          remarks: b.remarks ? String(b.remarks).trim() : null,
+        }));
+
+      if (includeLineItems && buybacks.some((b) => !(b.productName || "").trim())) {
+        notify("error", {
+          message: "Buyback product name required",
+          description: "Enter a product name for every buyback item.",
+        });
+        if (currentStep !== 1) setWizardStep(1);
+        closePdfPreviewWindow(previewWindow);
+        return;
+      }
+
+      if (
+        includeLineItems &&
+        (!isEdit ||
+          quotation?.status === "DRAFT" ||
+          quotation?.status === "SENT" ||
+          quotation?.status === "COMPLETED")
+      ) {
+        payload.buybacks = mapBuybacksPayload(buybacks);
+      }
+
       if (!isEdit) {
         payload.lineItems =
           step >= 1 || finish || createEnquiry
@@ -875,6 +921,7 @@ export default function QuotationForm() {
             id: createdId,
             status: "SENT",
             lineItems: mapLineItemsPayload(values, columnOpts),
+            buybacks: mapBuybacksPayload(buybacks),
           }).unwrap();
           if (navigateAfterComplete(completedRes?.data)) return;
           navigate(`${base}/${createdId}`);
@@ -885,6 +932,7 @@ export default function QuotationForm() {
             id: createdId,
             status: "SENT",
             lineItems: mapLineItemsPayload(values, columnOpts),
+            buybacks: mapBuybacksPayload(buybacks),
           }).unwrap();
           notify("success", { message: "Quote completed" });
           navigate(`${base}/${createdId}`);
@@ -1529,22 +1577,40 @@ export default function QuotationForm() {
                             gutter={[12, 12]}
                           >
                             <Col>
-                              <Button
-                                type="dashed"
-                                size="large"
-                                onClick={() =>
-                                  add(
-                                    createEmptyLineItem({
-                                      uom: defaultUom || DEFAULT_UOM,
-                                      gstRate: defaultGstRate,
-                                      warrantyMonths: defaultWarrantyMonths,
-                                    }),
-                                  )
-                                }
-                                icon={<PlusOutlined />}
-                              >
-                                Add product
-                              </Button>
+                              <Space wrap size={8}>
+                                <Button
+                                  type="dashed"
+                                  size="large"
+                                  onClick={() =>
+                                    add(
+                                      createEmptyLineItem({
+                                        uom: defaultUom || DEFAULT_UOM,
+                                        gstRate: defaultGstRate,
+                                        warrantyMonths: defaultWarrantyMonths,
+                                      }),
+                                    )
+                                  }
+                                  icon={<PlusOutlined />}
+                                >
+                                  Add product
+                                </Button>
+                                {!(isEdit && quotation?.status && quotation.status !== "DRAFT" && quotation.status !== "SENT" && quotation.status !== "COMPLETED") && (
+                                  <Button
+                                    type="dashed"
+                                    size="large"
+                                    onClick={() =>
+                                      setBuybacks((prev) => [
+                                        ...prev,
+                                        createEmptyBuybackItem(),
+                                      ])
+                                    }
+                                    icon={<PlusOutlined />}
+                                    aria-label="Add buyback item"
+                                  >
+                                    Add buyback
+                                  </Button>
+                                )}
+                              </Space>
                             </Col>
                             <Col>
                               <Space direction="vertical" align="end" size={0}>
@@ -1570,12 +1636,18 @@ export default function QuotationForm() {
                         );
                       }}
                     </Form.List>
+                    <BuybackSection
+                      buybacks={buybacks}
+                      onChange={setBuybacks}
+                      disabled={Boolean(isEdit && quotation?.status && quotation.status !== "DRAFT" && quotation.status !== "SENT" && quotation.status !== "COMPLETED")}
+                    />
                   </FormSection>
                 </Col>
                 {showPricingSidebar ? (
                   <Col xs={24} lg={8}>
                     <PricingSummary
                       totals={pricingTotals}
+                      buybackTotal={buybacks.reduce((s, b) => s + Math.abs(Number(b.totalCost) || 0), 0)}
                       isInterState={isInterState}
                       gstEnabled={gstEnabled}
                       sticky
@@ -1610,6 +1682,7 @@ export default function QuotationForm() {
               <ReviewStep
                 customer={selectedCustomer || quotation?.customer}
                 totals={pricingTotals}
+                buybackTotal={buybacks.reduce((s, b) => s + Math.abs(Number(b.totalCost) || 0), 0)}
                 isInterState={isInterState}
                 gstEnabled={gstEnabled}
               />

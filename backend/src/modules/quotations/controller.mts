@@ -24,6 +24,7 @@ import type {
 } from "./dto.mts";
 import type { UpdateQuotationSettingsDtoType } from "./settings.dto.mts";
 import type { BrandingSlot } from "./branding-upload.mts";
+import { attachmentContentDisposition } from "@/lib/export-filename.mts";
 
 function actorType(req: Request): ActorType {
   return (req as AuthRequest).user.role === "TECHNICIAN"
@@ -40,7 +41,7 @@ function sendDownload(
   res.setHeader("Content-Type", contentType);
   res.setHeader(
     "Content-Disposition",
-    `attachment; filename="${filename.replace(/"/g, "")}"`,
+    attachmentContentDisposition(filename),
   );
   res.setHeader("Content-Length", buffer.length);
   res.setHeader("Cache-Control", "no-store");

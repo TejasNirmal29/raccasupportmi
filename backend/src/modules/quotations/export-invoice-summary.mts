@@ -47,6 +47,25 @@ function labeledTax(
  * When gstEnabled is false: discount (if any) + single Total (no tax / no duplicate subtotal).
  * When enabled: destination-based GST — only IGST or CGST+SGST.
  */
+function appendBuybackSummaryRows(
+  rows: InvoiceSummaryRow[],
+  quotation: QuotationPdfContext["quotation"],
+): InvoiceSummaryRow[] {
+  const qAny = quotation as any;
+  if (Array.isArray(qAny.buybacks) && qAny.buybacks.length > 0) {
+    rows.push({
+      label: "Less: Total Buyback Credit",
+      amount: -Math.abs(Number(qAny.buybackTotal ?? 0)),
+    });
+    rows.push({
+      label: "Net Customer Payable",
+      amount: Number(qAny.payableAmount ?? quotation.grandTotal ?? 0),
+      bold: true,
+    });
+  }
+  return rows;
+}
+
 export function buildInvoiceSummaryRows(
   quotation: QuotationPdfContext["quotation"],
   gstEnabled = true,
@@ -58,7 +77,7 @@ export function buildInvoiceSummaryRows(
       rows.push({ label: "Discount", amount: quotation.discountTotal });
     }
     rows.push({ label: "Total", amount: quotation.grandTotal, bold: true });
-    return rows;
+    return appendBuybackSummaryRows(rows, quotation);
   }
 
   const rows: InvoiceSummaryRow[] = [
@@ -103,7 +122,7 @@ export function buildInvoiceSummaryRows(
   }
 
   rows.push({ label: "Grand Total", amount: quotation.grandTotal, bold: true });
-  return rows;
+  return appendBuybackSummaryRows(rows, quotation);
 }
 
 /** PDF summary: show the pre-tax amount, one consolidated GST row, and grand total. */
@@ -123,7 +142,7 @@ export function buildPdfSummaryRows(
     rows.push({ label: "GST", amount: quotation.taxTotal });
   }
   rows.push({ label: "Grand Total", amount: quotation.grandTotal, bold: true });
-  return rows;
+  return appendBuybackSummaryRows(rows, quotation);
 }
 
 export const INVOICE_TABLE_CELL_ALIGN_GST = [

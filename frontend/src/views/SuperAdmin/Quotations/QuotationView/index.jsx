@@ -140,6 +140,22 @@ export default function QuotationView() {
   const quotation = response?.data;
   const settings = settingsRes?.data;
   const gstEnabled = quotation?.gstEnabled !== false;
+  const hasBuybacks = (quotation?.buybacks ?? []).length > 0;
+  const buybackTotal = hasBuybacks
+    ? Number(
+        quotation.buybackTotal ??
+          (quotation.buybacks ?? []).reduce(
+            (sum, b) => sum + Math.abs(Number(b.totalCost ?? 0)),
+            0,
+          ),
+      )
+    : 0;
+  const payableAmount = hasBuybacks
+    ? Number(
+        quotation.payableAmount ??
+          Math.max(0, Number(quotation.grandTotal ?? 0) - buybackTotal),
+      )
+    : Number(quotation?.grandTotal ?? 0);
   const showSkuHsn = quotation?.showSkuHsn === true;
   const showUom = quotation?.showUom !== false;
   const showDiscount = quotation?.showDiscount === true;
@@ -520,6 +536,35 @@ export default function QuotationView() {
           <VendorSelect value={poVendorId} onChange={setPoVendorId} />
         </Modal>
 
+        {quotation.notes?.trim() ? (
+          <Card
+            size="small"
+            style={{
+              marginBottom: 16,
+              borderColor: "#d9e7f2",
+              background: "#f7fbff",
+            }}
+            styles={{ body: { padding: "12px 16px" } }}
+          >
+            <Text
+              type="secondary"
+              style={{
+                display: "block",
+                fontSize: 12,
+                fontWeight: 600,
+                textTransform: "uppercase",
+                letterSpacing: "0.04em",
+                marginBottom: 4,
+              }}
+            >
+              Subject
+            </Text>
+            <Text strong style={{ fontSize: 15, whiteSpace: "pre-wrap" }}>
+              {quotation.notes.trim()}
+            </Text>
+          </Card>
+        ) : null}
+
         <Card
           style={{
             marginBottom: 16,
@@ -553,9 +598,18 @@ export default function QuotationView() {
               <SummaryStat
                 title="Grand total"
                 value={formatQuotationCurrency(quotation.grandTotal)}
-                strong
+                strong={!hasBuybacks}
               />
             </Col>
+            {hasBuybacks ? (
+              <Col xs={24} sm={12} lg={6}>
+                <SummaryStat
+                  title="Net Customer Payable"
+                  value={formatQuotationCurrency(payableAmount)}
+                  strong
+                />
+              </Col>
+            ) : null}
             <Col xs={24} sm={12} lg={6}>
               <SummaryStat
                 title="Valid until"
@@ -656,10 +710,22 @@ export default function QuotationView() {
                     </>
                   ) : null}
                   <Descriptions.Item label={gstEnabled ? "Grand total" : "Total"}>
-                    <Text strong>
+                    <Text strong={!hasBuybacks}>
                       {formatQuotationCurrency(quotation.grandTotal)}
                     </Text>
                   </Descriptions.Item>
+                  {hasBuybacks ? (
+                    <>
+                      <Descriptions.Item label="Less: Buyback Credit">
+                        {formatQuotationCurrency(-buybackTotal)}
+                      </Descriptions.Item>
+                      <Descriptions.Item label="Net Customer Payable">
+                        <Text strong style={{ color: "#059669" }}>
+                          {formatQuotationCurrency(payableAmount)}
+                        </Text>
+                      </Descriptions.Item>
+                    </>
+                  ) : null}
                 </Descriptions>
               </Card>
             </Col>
@@ -689,10 +755,12 @@ export default function QuotationView() {
         </Card>
 
         <Card title="Line items" style={{ marginBottom: 16 }}>
-          {(quotation.lineItems ?? []).length === 0 ? (
+          {(quotation.lineItems ?? []).length === 0 &&
+          (quotation.buybacks ?? []).length === 0 ? (
             <Text type="secondary">No line items</Text>
           ) : (
-            (quotation.lineItems ?? []).map((item, idx) => {
+            <>
+              {(quotation.lineItems ?? []).map((item, idx) => {
               const codeTag =
                 item.sku?.trim() || item.hsnSac?.trim() || null;
               const productLabel = item.product
@@ -763,38 +831,80 @@ export default function QuotationView() {
                   ) : null}
                 </Card>
               );
-            })
+            })}
+              {(quotation.buybacks ?? []).map((buyback, bIdx) => {
+                const credit = Math.abs(Number(buyback.totalCost ?? 0));
+                return (
+                  <Card
+                    key={buyback.id || `buyback-${bIdx}`}
+                    type="inner"
+                    size="small"
+                    style={{ marginBottom: 8 }}
+                    title={
+                      <Space wrap>
+                        <Text strong>{`Buyback ${bIdx + 1}`}</Text>
+                        <Tag color="orange">Buyback</Tag>
+                        {buyback.sku?.trim() ? (
+                          <Tag>SKU {buyback.sku.trim()}</Tag>
+                        ) : null}
+                      </Space>
+                    }
+                  >
+                    <Text
+                      style={{
+                        display: "block",
+                        marginBottom: buyback.remarks?.trim() ? 4 : 8,
+                        whiteSpace: "pre-wrap",
+                        fontWeight: 500,
+                      }}
+                    >
+                      {buyback.productName || "—"}
+                    </Text>
+                    {buyback.remarks?.trim() ? (
+                      <Text
+                        type="secondary"
+                        style={{
+                          display: "block",
+                          marginBottom: 8,
+                          whiteSpace: "pre-wrap",
+                        }}
+                      >
+                        {buyback.remarks.trim()}
+                      </Text>
+                    ) : null}
+                    <Space wrap size="large">
+                      <span style={{ whiteSpace: "nowrap" }}>
+                        Qty {buyback.quantity ?? 1}
+                      </span>
+                      <span>
+                        Line -{formatQuotationCurrency(credit)}
+                      </span>
+                    </Space>
+                  </Card>
+                );
+              })}
+            </>
           )}
         </Card>
 
-        {(displayNote || quotation.notes) && (
-          <Card title="Terms & notes" style={{ marginBottom: 16 }}>
-            {displayNote ? (
-              <div style={{ marginBottom: quotation.notes ? 16 : 0 }}>
-                <Title level={5} style={{ marginTop: 0 }}>
-                  Terms
-                  {quotation?.termsCategory ? (
-                    <Tag style={{ marginLeft: 8 }}>
-                      {termsCategoryLabel(quotation.termsCategory)}
-                    </Tag>
-                  ) : null}
-                  {noteIsTemplateDefault ? (
-                    <Tag style={{ marginLeft: 8 }}>Default template</Tag>
-                  ) : null}
-                </Title>
-                <Text style={{ whiteSpace: "pre-wrap" }}>
-                  {toPlainTextContent(displayNote)}
-                </Text>
-              </div>
-            ) : null}
-            {quotation.notes ? (
-              <div>
-                <Title level={5} style={{ marginTop: 0 }}>
-                  Notes
-                </Title>
-                <Text style={{ whiteSpace: "pre-wrap" }}>{quotation.notes}</Text>
-              </div>
-            ) : null}
+        {displayNote && (
+          <Card title="Terms" style={{ marginBottom: 16 }}>
+            <div>
+              <Title level={5} style={{ marginTop: 0 }}>
+                Terms
+                {quotation?.termsCategory ? (
+                  <Tag style={{ marginLeft: 8 }}>
+                    {termsCategoryLabel(quotation.termsCategory)}
+                  </Tag>
+                ) : null}
+                {noteIsTemplateDefault ? (
+                  <Tag style={{ marginLeft: 8 }}>Default template</Tag>
+                ) : null}
+              </Title>
+              <Text style={{ whiteSpace: "pre-wrap" }}>
+                {toPlainTextContent(displayNote)}
+              </Text>
+            </div>
           </Card>
         )}
 

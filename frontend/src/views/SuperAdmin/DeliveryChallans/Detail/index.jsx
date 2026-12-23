@@ -32,6 +32,7 @@ import useModulePermission, { MODULE } from "@hooks/useModulePermission";
 import { PageLoading, PageEmpty, PageError } from "@components/PageStates";
 import PageActionBar from "@components/PageActionBar";
 import StatusTag from "@components/StatusTag";
+import { customerContactPhone } from "@views/SuperAdmin/Customers/customerContact";
 import {
   useGetDeliveryChallanByIdQuery,
   useDeleteDeliveryChallanMutation,
@@ -479,6 +480,16 @@ export default function DeliveryChallanDetail() {
               <Descriptions.Item label="Customer" span={2}>
                 {dc.shippingCompanyName || dc.customer?.companyName}
               </Descriptions.Item>
+              {(dc.shippingContactName || dc.customer?.pocName) && (
+                <Descriptions.Item label="Contact">
+                  {dc.shippingContactName || dc.customer?.pocName}
+                </Descriptions.Item>
+              )}
+              {(dc.shippingPhone || customerContactPhone(dc.customer)) && (
+                <Descriptions.Item label="Phone">
+                  {dc.shippingPhone || customerContactPhone(dc.customer)}
+                </Descriptions.Item>
+              )}
               <Descriptions.Item label="Total amount">
                 {dc.totalAmount != null
                   ? Number(dc.totalAmount).toLocaleString("en-IN")

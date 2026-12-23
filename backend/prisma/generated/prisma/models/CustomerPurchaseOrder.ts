@@ -20,8 +20,22 @@ export type CustomerPurchaseOrderModel = runtime.Types.Result.DefaultSelection<P
 
 export type AggregateCustomerPurchaseOrder = {
   _count: CustomerPurchaseOrderCountAggregateOutputType | null
+  _avg: CustomerPurchaseOrderAvgAggregateOutputType | null
+  _sum: CustomerPurchaseOrderSumAggregateOutputType | null
   _min: CustomerPurchaseOrderMinAggregateOutputType | null
   _max: CustomerPurchaseOrderMaxAggregateOutputType | null
+}
+
+export type CustomerPurchaseOrderAvgAggregateOutputType = {
+  buybackCredit: runtime.Decimal | null
+  invoiceTotalSnapshot: runtime.Decimal | null
+  payableAmountSnapshot: runtime.Decimal | null
+}
+
+export type CustomerPurchaseOrderSumAggregateOutputType = {
+  buybackCredit: runtime.Decimal | null
+  invoiceTotalSnapshot: runtime.Decimal | null
+  payableAmountSnapshot: runtime.Decimal | null
 }
 
 export type CustomerPurchaseOrderMinAggregateOutputType = {
@@ -30,6 +44,10 @@ export type CustomerPurchaseOrderMinAggregateOutputType = {
   customerId: string | null
   branchId: string | null
   quotationId: string | null
+  buybackCredit: runtime.Decimal | null
+  invoiceTotalSnapshot: runtime.Decimal | null
+  payableAmountSnapshot: runtime.Decimal | null
+  revisedFromId: string | null
   receivedDate: Date | null
   status: $Enums.CustomerPoStatus | null
   filePath: string | null
@@ -49,6 +67,10 @@ export type CustomerPurchaseOrderMaxAggregateOutputType = {
   customerId: string | null
   branchId: string | null
   quotationId: string | null
+  buybackCredit: runtime.Decimal | null
+  invoiceTotalSnapshot: runtime.Decimal | null
+  payableAmountSnapshot: runtime.Decimal | null
+  revisedFromId: string | null
   receivedDate: Date | null
   status: $Enums.CustomerPoStatus | null
   filePath: string | null
@@ -68,6 +90,10 @@ export type CustomerPurchaseOrderCountAggregateOutputType = {
   customerId: number
   branchId: number
   quotationId: number
+  buybackCredit: number
+  invoiceTotalSnapshot: number
+  payableAmountSnapshot: number
+  revisedFromId: number
   receivedDate: number
   status: number
   filePath: number
@@ -83,12 +109,28 @@ export type CustomerPurchaseOrderCountAggregateOutputType = {
 }
 
 
+export type CustomerPurchaseOrderAvgAggregateInputType = {
+  buybackCredit?: true
+  invoiceTotalSnapshot?: true
+  payableAmountSnapshot?: true
+}
+
+export type CustomerPurchaseOrderSumAggregateInputType = {
+  buybackCredit?: true
+  invoiceTotalSnapshot?: true
+  payableAmountSnapshot?: true
+}
+
 export type CustomerPurchaseOrderMinAggregateInputType = {
   id?: true
   poNumber?: true
   customerId?: true
   branchId?: true
   quotationId?: true
+  buybackCredit?: true
+  invoiceTotalSnapshot?: true
+  payableAmountSnapshot?: true
+  revisedFromId?: true
   receivedDate?: true
   status?: true
   filePath?: true
@@ -108,6 +150,10 @@ export type CustomerPurchaseOrderMaxAggregateInputType = {
   customerId?: true
   branchId?: true
   quotationId?: true
+  buybackCredit?: true
+  invoiceTotalSnapshot?: true
+  payableAmountSnapshot?: true
+  revisedFromId?: true
   receivedDate?: true
   status?: true
   filePath?: true
@@ -127,6 +173,10 @@ export type CustomerPurchaseOrderCountAggregateInputType = {
   customerId?: true
   branchId?: true
   quotationId?: true
+  buybackCredit?: true
+  invoiceTotalSnapshot?: true
+  payableAmountSnapshot?: true
+  revisedFromId?: true
   receivedDate?: true
   status?: true
   filePath?: true
@@ -179,6 +229,18 @@ export type CustomerPurchaseOrderAggregateArgs<ExtArgs extends runtime.Types.Ext
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: CustomerPurchaseOrderAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: CustomerPurchaseOrderSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: CustomerPurchaseOrderMinAggregateInputType
@@ -209,6 +271,8 @@ export type CustomerPurchaseOrderGroupByArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   _count?: CustomerPurchaseOrderCountAggregateInputType | true
+  _avg?: CustomerPurchaseOrderAvgAggregateInputType
+  _sum?: CustomerPurchaseOrderSumAggregateInputType
   _min?: CustomerPurchaseOrderMinAggregateInputType
   _max?: CustomerPurchaseOrderMaxAggregateInputType
 }
@@ -219,6 +283,10 @@ export type CustomerPurchaseOrderGroupByOutputType = {
   customerId: string
   branchId: string
   quotationId: string | null
+  buybackCredit: runtime.Decimal
+  invoiceTotalSnapshot: runtime.Decimal | null
+  payableAmountSnapshot: runtime.Decimal | null
+  revisedFromId: string | null
   receivedDate: Date
   status: $Enums.CustomerPoStatus
   filePath: string | null
@@ -231,6 +299,8 @@ export type CustomerPurchaseOrderGroupByOutputType = {
   createdAt: Date
   updatedAt: Date
   _count: CustomerPurchaseOrderCountAggregateOutputType | null
+  _avg: CustomerPurchaseOrderAvgAggregateOutputType | null
+  _sum: CustomerPurchaseOrderSumAggregateOutputType | null
   _min: CustomerPurchaseOrderMinAggregateOutputType | null
   _max: CustomerPurchaseOrderMaxAggregateOutputType | null
 }
@@ -259,6 +329,10 @@ export type CustomerPurchaseOrderWhereInput = {
   customerId?: Prisma.StringFilter<"CustomerPurchaseOrder"> | string
   branchId?: Prisma.StringFilter<"CustomerPurchaseOrder"> | string
   quotationId?: Prisma.StringNullableFilter<"CustomerPurchaseOrder"> | string | null
+  buybackCredit?: Prisma.DecimalFilter<"CustomerPurchaseOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.DecimalNullableFilter<"CustomerPurchaseOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.DecimalNullableFilter<"CustomerPurchaseOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: Prisma.StringNullableFilter<"CustomerPurchaseOrder"> | string | null
   receivedDate?: Prisma.DateTimeFilter<"CustomerPurchaseOrder"> | Date | string
   status?: Prisma.EnumCustomerPoStatusFilter<"CustomerPurchaseOrder"> | $Enums.CustomerPoStatus
   filePath?: Prisma.StringNullableFilter<"CustomerPurchaseOrder"> | string | null
@@ -273,6 +347,9 @@ export type CustomerPurchaseOrderWhereInput = {
   customer?: Prisma.XOR<Prisma.CustomerScalarRelationFilter, Prisma.CustomerWhereInput>
   branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
   quotation?: Prisma.XOR<Prisma.QuotationNullableScalarRelationFilter, Prisma.QuotationWhereInput> | null
+  revisedFrom?: Prisma.XOR<Prisma.CustomerPurchaseOrderNullableScalarRelationFilter, Prisma.CustomerPurchaseOrderWhereInput> | null
+  revisions?: Prisma.CustomerPurchaseOrderListRelationFilter
+  buybackAllocation?: Prisma.XOR<Prisma.QuotationBuybackAllocationNullableScalarRelationFilter, Prisma.QuotationBuybackAllocationWhereInput> | null
   createdByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   createdByTech?: Prisma.XOR<Prisma.TechnicianNullableScalarRelationFilter, Prisma.TechnicianWhereInput> | null
   lines?: Prisma.CustomerPurchaseOrderLineListRelationFilter
@@ -285,6 +362,10 @@ export type CustomerPurchaseOrderOrderByWithRelationInput = {
   customerId?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
   quotationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  buybackCredit?: Prisma.SortOrder
+  invoiceTotalSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
+  payableAmountSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
+  revisedFromId?: Prisma.SortOrderInput | Prisma.SortOrder
   receivedDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   filePath?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -299,6 +380,9 @@ export type CustomerPurchaseOrderOrderByWithRelationInput = {
   customer?: Prisma.CustomerOrderByWithRelationInput
   branch?: Prisma.BranchOrderByWithRelationInput
   quotation?: Prisma.QuotationOrderByWithRelationInput
+  revisedFrom?: Prisma.CustomerPurchaseOrderOrderByWithRelationInput
+  revisions?: Prisma.CustomerPurchaseOrderOrderByRelationAggregateInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationOrderByWithRelationInput
   createdByUser?: Prisma.UserOrderByWithRelationInput
   createdByTech?: Prisma.TechnicianOrderByWithRelationInput
   lines?: Prisma.CustomerPurchaseOrderLineOrderByRelationAggregateInput
@@ -314,6 +398,10 @@ export type CustomerPurchaseOrderWhereUniqueInput = Prisma.AtLeast<{
   customerId?: Prisma.StringFilter<"CustomerPurchaseOrder"> | string
   branchId?: Prisma.StringFilter<"CustomerPurchaseOrder"> | string
   quotationId?: Prisma.StringNullableFilter<"CustomerPurchaseOrder"> | string | null
+  buybackCredit?: Prisma.DecimalFilter<"CustomerPurchaseOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.DecimalNullableFilter<"CustomerPurchaseOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.DecimalNullableFilter<"CustomerPurchaseOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: Prisma.StringNullableFilter<"CustomerPurchaseOrder"> | string | null
   receivedDate?: Prisma.DateTimeFilter<"CustomerPurchaseOrder"> | Date | string
   status?: Prisma.EnumCustomerPoStatusFilter<"CustomerPurchaseOrder"> | $Enums.CustomerPoStatus
   filePath?: Prisma.StringNullableFilter<"CustomerPurchaseOrder"> | string | null
@@ -328,6 +416,9 @@ export type CustomerPurchaseOrderWhereUniqueInput = Prisma.AtLeast<{
   customer?: Prisma.XOR<Prisma.CustomerScalarRelationFilter, Prisma.CustomerWhereInput>
   branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
   quotation?: Prisma.XOR<Prisma.QuotationNullableScalarRelationFilter, Prisma.QuotationWhereInput> | null
+  revisedFrom?: Prisma.XOR<Prisma.CustomerPurchaseOrderNullableScalarRelationFilter, Prisma.CustomerPurchaseOrderWhereInput> | null
+  revisions?: Prisma.CustomerPurchaseOrderListRelationFilter
+  buybackAllocation?: Prisma.XOR<Prisma.QuotationBuybackAllocationNullableScalarRelationFilter, Prisma.QuotationBuybackAllocationWhereInput> | null
   createdByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   createdByTech?: Prisma.XOR<Prisma.TechnicianNullableScalarRelationFilter, Prisma.TechnicianWhereInput> | null
   lines?: Prisma.CustomerPurchaseOrderLineListRelationFilter
@@ -340,6 +431,10 @@ export type CustomerPurchaseOrderOrderByWithAggregationInput = {
   customerId?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
   quotationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  buybackCredit?: Prisma.SortOrder
+  invoiceTotalSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
+  payableAmountSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
+  revisedFromId?: Prisma.SortOrderInput | Prisma.SortOrder
   receivedDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   filePath?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -352,8 +447,10 @@ export type CustomerPurchaseOrderOrderByWithAggregationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.CustomerPurchaseOrderCountOrderByAggregateInput
+  _avg?: Prisma.CustomerPurchaseOrderAvgOrderByAggregateInput
   _max?: Prisma.CustomerPurchaseOrderMaxOrderByAggregateInput
   _min?: Prisma.CustomerPurchaseOrderMinOrderByAggregateInput
+  _sum?: Prisma.CustomerPurchaseOrderSumOrderByAggregateInput
 }
 
 export type CustomerPurchaseOrderScalarWhereWithAggregatesInput = {
@@ -365,6 +462,10 @@ export type CustomerPurchaseOrderScalarWhereWithAggregatesInput = {
   customerId?: Prisma.StringWithAggregatesFilter<"CustomerPurchaseOrder"> | string
   branchId?: Prisma.StringWithAggregatesFilter<"CustomerPurchaseOrder"> | string
   quotationId?: Prisma.StringNullableWithAggregatesFilter<"CustomerPurchaseOrder"> | string | null
+  buybackCredit?: Prisma.DecimalWithAggregatesFilter<"CustomerPurchaseOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.DecimalNullableWithAggregatesFilter<"CustomerPurchaseOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.DecimalNullableWithAggregatesFilter<"CustomerPurchaseOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: Prisma.StringNullableWithAggregatesFilter<"CustomerPurchaseOrder"> | string | null
   receivedDate?: Prisma.DateTimeWithAggregatesFilter<"CustomerPurchaseOrder"> | Date | string
   status?: Prisma.EnumCustomerPoStatusWithAggregatesFilter<"CustomerPurchaseOrder"> | $Enums.CustomerPoStatus
   filePath?: Prisma.StringNullableWithAggregatesFilter<"CustomerPurchaseOrder"> | string | null
@@ -381,6 +482,9 @@ export type CustomerPurchaseOrderScalarWhereWithAggregatesInput = {
 export type CustomerPurchaseOrderCreateInput = {
   id?: string
   poNumber: string
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receivedDate: Date | string
   status?: $Enums.CustomerPoStatus
   filePath?: string | null
@@ -393,6 +497,9 @@ export type CustomerPurchaseOrderCreateInput = {
   customer: Prisma.CustomerCreateNestedOneWithoutCustomerPurchaseOrdersInput
   branch: Prisma.BranchCreateNestedOneWithoutCustomerPurchaseOrdersInput
   quotation?: Prisma.QuotationCreateNestedOneWithoutCustomerPurchaseOrdersInput
+  revisedFrom?: Prisma.CustomerPurchaseOrderCreateNestedOneWithoutRevisionsInput
+  revisions?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutRevisedFromInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutCustomerPoInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedCustomerPosInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedCustomerPosInput
   lines?: Prisma.CustomerPurchaseOrderLineCreateNestedManyWithoutCustomerPoInput
@@ -405,6 +512,10 @@ export type CustomerPurchaseOrderUncheckedCreateInput = {
   customerId: string
   branchId: string
   quotationId?: string | null
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: string | null
   receivedDate: Date | string
   status?: $Enums.CustomerPoStatus
   filePath?: string | null
@@ -416,6 +527,8 @@ export type CustomerPurchaseOrderUncheckedCreateInput = {
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  revisions?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutRevisedFromInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutCustomerPoInput
   lines?: Prisma.CustomerPurchaseOrderLineUncheckedCreateNestedManyWithoutCustomerPoInput
   deliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCustomerPoInput
 }
@@ -423,6 +536,9 @@ export type CustomerPurchaseOrderUncheckedCreateInput = {
 export type CustomerPurchaseOrderUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   poNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
   filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -435,6 +551,9 @@ export type CustomerPurchaseOrderUpdateInput = {
   customer?: Prisma.CustomerUpdateOneRequiredWithoutCustomerPurchaseOrdersNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutCustomerPurchaseOrdersNestedInput
   quotation?: Prisma.QuotationUpdateOneWithoutCustomerPurchaseOrdersNestedInput
+  revisedFrom?: Prisma.CustomerPurchaseOrderUpdateOneWithoutRevisionsNestedInput
+  revisions?: Prisma.CustomerPurchaseOrderUpdateManyWithoutRevisedFromNestedInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutCustomerPoNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedCustomerPosNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedCustomerPosNestedInput
   lines?: Prisma.CustomerPurchaseOrderLineUpdateManyWithoutCustomerPoNestedInput
@@ -447,6 +566,10 @@ export type CustomerPurchaseOrderUncheckedUpdateInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
   quotationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
   filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -458,6 +581,8 @@ export type CustomerPurchaseOrderUncheckedUpdateInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revisions?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutRevisedFromNestedInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutCustomerPoNestedInput
   lines?: Prisma.CustomerPurchaseOrderLineUncheckedUpdateManyWithoutCustomerPoNestedInput
   deliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCustomerPoNestedInput
 }
@@ -468,6 +593,10 @@ export type CustomerPurchaseOrderCreateManyInput = {
   customerId: string
   branchId: string
   quotationId?: string | null
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: string | null
   receivedDate: Date | string
   status?: $Enums.CustomerPoStatus
   filePath?: string | null
@@ -484,6 +613,9 @@ export type CustomerPurchaseOrderCreateManyInput = {
 export type CustomerPurchaseOrderUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   poNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
   filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -501,6 +633,10 @@ export type CustomerPurchaseOrderUncheckedUpdateManyInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
   quotationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
   filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -524,12 +660,21 @@ export type CustomerPurchaseOrderOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type CustomerPurchaseOrderNullableScalarRelationFilter = {
+  is?: Prisma.CustomerPurchaseOrderWhereInput | null
+  isNot?: Prisma.CustomerPurchaseOrderWhereInput | null
+}
+
 export type CustomerPurchaseOrderCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   poNumber?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
   quotationId?: Prisma.SortOrder
+  buybackCredit?: Prisma.SortOrder
+  invoiceTotalSnapshot?: Prisma.SortOrder
+  payableAmountSnapshot?: Prisma.SortOrder
+  revisedFromId?: Prisma.SortOrder
   receivedDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   filePath?: Prisma.SortOrder
@@ -543,12 +688,22 @@ export type CustomerPurchaseOrderCountOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
 }
 
+export type CustomerPurchaseOrderAvgOrderByAggregateInput = {
+  buybackCredit?: Prisma.SortOrder
+  invoiceTotalSnapshot?: Prisma.SortOrder
+  payableAmountSnapshot?: Prisma.SortOrder
+}
+
 export type CustomerPurchaseOrderMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   poNumber?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
   quotationId?: Prisma.SortOrder
+  buybackCredit?: Prisma.SortOrder
+  invoiceTotalSnapshot?: Prisma.SortOrder
+  payableAmountSnapshot?: Prisma.SortOrder
+  revisedFromId?: Prisma.SortOrder
   receivedDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   filePath?: Prisma.SortOrder
@@ -568,6 +723,10 @@ export type CustomerPurchaseOrderMinOrderByAggregateInput = {
   customerId?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
   quotationId?: Prisma.SortOrder
+  buybackCredit?: Prisma.SortOrder
+  invoiceTotalSnapshot?: Prisma.SortOrder
+  payableAmountSnapshot?: Prisma.SortOrder
+  revisedFromId?: Prisma.SortOrder
   receivedDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   filePath?: Prisma.SortOrder
@@ -581,14 +740,15 @@ export type CustomerPurchaseOrderMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
 }
 
+export type CustomerPurchaseOrderSumOrderByAggregateInput = {
+  buybackCredit?: Prisma.SortOrder
+  invoiceTotalSnapshot?: Prisma.SortOrder
+  payableAmountSnapshot?: Prisma.SortOrder
+}
+
 export type CustomerPurchaseOrderScalarRelationFilter = {
   is?: Prisma.CustomerPurchaseOrderWhereInput
   isNot?: Prisma.CustomerPurchaseOrderWhereInput
-}
-
-export type CustomerPurchaseOrderNullableScalarRelationFilter = {
-  is?: Prisma.CustomerPurchaseOrderWhereInput | null
-  isNot?: Prisma.CustomerPurchaseOrderWhereInput | null
 }
 
 export type CustomerPurchaseOrderCreateNestedManyWithoutCreatedByUserInput = {
@@ -801,8 +961,66 @@ export type CustomerPurchaseOrderUncheckedUpdateManyWithoutQuotationNestedInput 
   deleteMany?: Prisma.CustomerPurchaseOrderScalarWhereInput | Prisma.CustomerPurchaseOrderScalarWhereInput[]
 }
 
+export type CustomerPurchaseOrderCreateNestedOneWithoutRevisionsInput = {
+  create?: Prisma.XOR<Prisma.CustomerPurchaseOrderCreateWithoutRevisionsInput, Prisma.CustomerPurchaseOrderUncheckedCreateWithoutRevisionsInput>
+  connectOrCreate?: Prisma.CustomerPurchaseOrderCreateOrConnectWithoutRevisionsInput
+  connect?: Prisma.CustomerPurchaseOrderWhereUniqueInput
+}
+
+export type CustomerPurchaseOrderCreateNestedManyWithoutRevisedFromInput = {
+  create?: Prisma.XOR<Prisma.CustomerPurchaseOrderCreateWithoutRevisedFromInput, Prisma.CustomerPurchaseOrderUncheckedCreateWithoutRevisedFromInput> | Prisma.CustomerPurchaseOrderCreateWithoutRevisedFromInput[] | Prisma.CustomerPurchaseOrderUncheckedCreateWithoutRevisedFromInput[]
+  connectOrCreate?: Prisma.CustomerPurchaseOrderCreateOrConnectWithoutRevisedFromInput | Prisma.CustomerPurchaseOrderCreateOrConnectWithoutRevisedFromInput[]
+  createMany?: Prisma.CustomerPurchaseOrderCreateManyRevisedFromInputEnvelope
+  connect?: Prisma.CustomerPurchaseOrderWhereUniqueInput | Prisma.CustomerPurchaseOrderWhereUniqueInput[]
+}
+
+export type CustomerPurchaseOrderUncheckedCreateNestedManyWithoutRevisedFromInput = {
+  create?: Prisma.XOR<Prisma.CustomerPurchaseOrderCreateWithoutRevisedFromInput, Prisma.CustomerPurchaseOrderUncheckedCreateWithoutRevisedFromInput> | Prisma.CustomerPurchaseOrderCreateWithoutRevisedFromInput[] | Prisma.CustomerPurchaseOrderUncheckedCreateWithoutRevisedFromInput[]
+  connectOrCreate?: Prisma.CustomerPurchaseOrderCreateOrConnectWithoutRevisedFromInput | Prisma.CustomerPurchaseOrderCreateOrConnectWithoutRevisedFromInput[]
+  createMany?: Prisma.CustomerPurchaseOrderCreateManyRevisedFromInputEnvelope
+  connect?: Prisma.CustomerPurchaseOrderWhereUniqueInput | Prisma.CustomerPurchaseOrderWhereUniqueInput[]
+}
+
 export type EnumCustomerPoStatusFieldUpdateOperationsInput = {
   set?: $Enums.CustomerPoStatus
+}
+
+export type CustomerPurchaseOrderUpdateOneWithoutRevisionsNestedInput = {
+  create?: Prisma.XOR<Prisma.CustomerPurchaseOrderCreateWithoutRevisionsInput, Prisma.CustomerPurchaseOrderUncheckedCreateWithoutRevisionsInput>
+  connectOrCreate?: Prisma.CustomerPurchaseOrderCreateOrConnectWithoutRevisionsInput
+  upsert?: Prisma.CustomerPurchaseOrderUpsertWithoutRevisionsInput
+  disconnect?: Prisma.CustomerPurchaseOrderWhereInput | boolean
+  delete?: Prisma.CustomerPurchaseOrderWhereInput | boolean
+  connect?: Prisma.CustomerPurchaseOrderWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CustomerPurchaseOrderUpdateToOneWithWhereWithoutRevisionsInput, Prisma.CustomerPurchaseOrderUpdateWithoutRevisionsInput>, Prisma.CustomerPurchaseOrderUncheckedUpdateWithoutRevisionsInput>
+}
+
+export type CustomerPurchaseOrderUpdateManyWithoutRevisedFromNestedInput = {
+  create?: Prisma.XOR<Prisma.CustomerPurchaseOrderCreateWithoutRevisedFromInput, Prisma.CustomerPurchaseOrderUncheckedCreateWithoutRevisedFromInput> | Prisma.CustomerPurchaseOrderCreateWithoutRevisedFromInput[] | Prisma.CustomerPurchaseOrderUncheckedCreateWithoutRevisedFromInput[]
+  connectOrCreate?: Prisma.CustomerPurchaseOrderCreateOrConnectWithoutRevisedFromInput | Prisma.CustomerPurchaseOrderCreateOrConnectWithoutRevisedFromInput[]
+  upsert?: Prisma.CustomerPurchaseOrderUpsertWithWhereUniqueWithoutRevisedFromInput | Prisma.CustomerPurchaseOrderUpsertWithWhereUniqueWithoutRevisedFromInput[]
+  createMany?: Prisma.CustomerPurchaseOrderCreateManyRevisedFromInputEnvelope
+  set?: Prisma.CustomerPurchaseOrderWhereUniqueInput | Prisma.CustomerPurchaseOrderWhereUniqueInput[]
+  disconnect?: Prisma.CustomerPurchaseOrderWhereUniqueInput | Prisma.CustomerPurchaseOrderWhereUniqueInput[]
+  delete?: Prisma.CustomerPurchaseOrderWhereUniqueInput | Prisma.CustomerPurchaseOrderWhereUniqueInput[]
+  connect?: Prisma.CustomerPurchaseOrderWhereUniqueInput | Prisma.CustomerPurchaseOrderWhereUniqueInput[]
+  update?: Prisma.CustomerPurchaseOrderUpdateWithWhereUniqueWithoutRevisedFromInput | Prisma.CustomerPurchaseOrderUpdateWithWhereUniqueWithoutRevisedFromInput[]
+  updateMany?: Prisma.CustomerPurchaseOrderUpdateManyWithWhereWithoutRevisedFromInput | Prisma.CustomerPurchaseOrderUpdateManyWithWhereWithoutRevisedFromInput[]
+  deleteMany?: Prisma.CustomerPurchaseOrderScalarWhereInput | Prisma.CustomerPurchaseOrderScalarWhereInput[]
+}
+
+export type CustomerPurchaseOrderUncheckedUpdateManyWithoutRevisedFromNestedInput = {
+  create?: Prisma.XOR<Prisma.CustomerPurchaseOrderCreateWithoutRevisedFromInput, Prisma.CustomerPurchaseOrderUncheckedCreateWithoutRevisedFromInput> | Prisma.CustomerPurchaseOrderCreateWithoutRevisedFromInput[] | Prisma.CustomerPurchaseOrderUncheckedCreateWithoutRevisedFromInput[]
+  connectOrCreate?: Prisma.CustomerPurchaseOrderCreateOrConnectWithoutRevisedFromInput | Prisma.CustomerPurchaseOrderCreateOrConnectWithoutRevisedFromInput[]
+  upsert?: Prisma.CustomerPurchaseOrderUpsertWithWhereUniqueWithoutRevisedFromInput | Prisma.CustomerPurchaseOrderUpsertWithWhereUniqueWithoutRevisedFromInput[]
+  createMany?: Prisma.CustomerPurchaseOrderCreateManyRevisedFromInputEnvelope
+  set?: Prisma.CustomerPurchaseOrderWhereUniqueInput | Prisma.CustomerPurchaseOrderWhereUniqueInput[]
+  disconnect?: Prisma.CustomerPurchaseOrderWhereUniqueInput | Prisma.CustomerPurchaseOrderWhereUniqueInput[]
+  delete?: Prisma.CustomerPurchaseOrderWhereUniqueInput | Prisma.CustomerPurchaseOrderWhereUniqueInput[]
+  connect?: Prisma.CustomerPurchaseOrderWhereUniqueInput | Prisma.CustomerPurchaseOrderWhereUniqueInput[]
+  update?: Prisma.CustomerPurchaseOrderUpdateWithWhereUniqueWithoutRevisedFromInput | Prisma.CustomerPurchaseOrderUpdateWithWhereUniqueWithoutRevisedFromInput[]
+  updateMany?: Prisma.CustomerPurchaseOrderUpdateManyWithWhereWithoutRevisedFromInput | Prisma.CustomerPurchaseOrderUpdateManyWithWhereWithoutRevisedFromInput[]
+  deleteMany?: Prisma.CustomerPurchaseOrderScalarWhereInput | Prisma.CustomerPurchaseOrderScalarWhereInput[]
 }
 
 export type CustomerPurchaseOrderCreateNestedOneWithoutLinesInput = {
@@ -835,9 +1053,26 @@ export type CustomerPurchaseOrderUpdateOneWithoutDeliveryChallansNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CustomerPurchaseOrderUpdateToOneWithWhereWithoutDeliveryChallansInput, Prisma.CustomerPurchaseOrderUpdateWithoutDeliveryChallansInput>, Prisma.CustomerPurchaseOrderUncheckedUpdateWithoutDeliveryChallansInput>
 }
 
+export type CustomerPurchaseOrderCreateNestedOneWithoutBuybackAllocationInput = {
+  create?: Prisma.XOR<Prisma.CustomerPurchaseOrderCreateWithoutBuybackAllocationInput, Prisma.CustomerPurchaseOrderUncheckedCreateWithoutBuybackAllocationInput>
+  connectOrCreate?: Prisma.CustomerPurchaseOrderCreateOrConnectWithoutBuybackAllocationInput
+  connect?: Prisma.CustomerPurchaseOrderWhereUniqueInput
+}
+
+export type CustomerPurchaseOrderUpdateOneRequiredWithoutBuybackAllocationNestedInput = {
+  create?: Prisma.XOR<Prisma.CustomerPurchaseOrderCreateWithoutBuybackAllocationInput, Prisma.CustomerPurchaseOrderUncheckedCreateWithoutBuybackAllocationInput>
+  connectOrCreate?: Prisma.CustomerPurchaseOrderCreateOrConnectWithoutBuybackAllocationInput
+  upsert?: Prisma.CustomerPurchaseOrderUpsertWithoutBuybackAllocationInput
+  connect?: Prisma.CustomerPurchaseOrderWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CustomerPurchaseOrderUpdateToOneWithWhereWithoutBuybackAllocationInput, Prisma.CustomerPurchaseOrderUpdateWithoutBuybackAllocationInput>, Prisma.CustomerPurchaseOrderUncheckedUpdateWithoutBuybackAllocationInput>
+}
+
 export type CustomerPurchaseOrderCreateWithoutCreatedByUserInput = {
   id?: string
   poNumber: string
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receivedDate: Date | string
   status?: $Enums.CustomerPoStatus
   filePath?: string | null
@@ -850,6 +1085,9 @@ export type CustomerPurchaseOrderCreateWithoutCreatedByUserInput = {
   customer: Prisma.CustomerCreateNestedOneWithoutCustomerPurchaseOrdersInput
   branch: Prisma.BranchCreateNestedOneWithoutCustomerPurchaseOrdersInput
   quotation?: Prisma.QuotationCreateNestedOneWithoutCustomerPurchaseOrdersInput
+  revisedFrom?: Prisma.CustomerPurchaseOrderCreateNestedOneWithoutRevisionsInput
+  revisions?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutRevisedFromInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutCustomerPoInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedCustomerPosInput
   lines?: Prisma.CustomerPurchaseOrderLineCreateNestedManyWithoutCustomerPoInput
   deliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCustomerPoInput
@@ -861,6 +1099,10 @@ export type CustomerPurchaseOrderUncheckedCreateWithoutCreatedByUserInput = {
   customerId: string
   branchId: string
   quotationId?: string | null
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: string | null
   receivedDate: Date | string
   status?: $Enums.CustomerPoStatus
   filePath?: string | null
@@ -871,6 +1113,8 @@ export type CustomerPurchaseOrderUncheckedCreateWithoutCreatedByUserInput = {
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  revisions?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutRevisedFromInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutCustomerPoInput
   lines?: Prisma.CustomerPurchaseOrderLineUncheckedCreateNestedManyWithoutCustomerPoInput
   deliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCustomerPoInput
 }
@@ -910,6 +1154,10 @@ export type CustomerPurchaseOrderScalarWhereInput = {
   customerId?: Prisma.StringFilter<"CustomerPurchaseOrder"> | string
   branchId?: Prisma.StringFilter<"CustomerPurchaseOrder"> | string
   quotationId?: Prisma.StringNullableFilter<"CustomerPurchaseOrder"> | string | null
+  buybackCredit?: Prisma.DecimalFilter<"CustomerPurchaseOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.DecimalNullableFilter<"CustomerPurchaseOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.DecimalNullableFilter<"CustomerPurchaseOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: Prisma.StringNullableFilter<"CustomerPurchaseOrder"> | string | null
   receivedDate?: Prisma.DateTimeFilter<"CustomerPurchaseOrder"> | Date | string
   status?: Prisma.EnumCustomerPoStatusFilter<"CustomerPurchaseOrder"> | $Enums.CustomerPoStatus
   filePath?: Prisma.StringNullableFilter<"CustomerPurchaseOrder"> | string | null
@@ -926,6 +1174,9 @@ export type CustomerPurchaseOrderScalarWhereInput = {
 export type CustomerPurchaseOrderCreateWithoutCreatedByTechInput = {
   id?: string
   poNumber: string
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receivedDate: Date | string
   status?: $Enums.CustomerPoStatus
   filePath?: string | null
@@ -938,6 +1189,9 @@ export type CustomerPurchaseOrderCreateWithoutCreatedByTechInput = {
   customer: Prisma.CustomerCreateNestedOneWithoutCustomerPurchaseOrdersInput
   branch: Prisma.BranchCreateNestedOneWithoutCustomerPurchaseOrdersInput
   quotation?: Prisma.QuotationCreateNestedOneWithoutCustomerPurchaseOrdersInput
+  revisedFrom?: Prisma.CustomerPurchaseOrderCreateNestedOneWithoutRevisionsInput
+  revisions?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutRevisedFromInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutCustomerPoInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedCustomerPosInput
   lines?: Prisma.CustomerPurchaseOrderLineCreateNestedManyWithoutCustomerPoInput
   deliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCustomerPoInput
@@ -949,6 +1203,10 @@ export type CustomerPurchaseOrderUncheckedCreateWithoutCreatedByTechInput = {
   customerId: string
   branchId: string
   quotationId?: string | null
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: string | null
   receivedDate: Date | string
   status?: $Enums.CustomerPoStatus
   filePath?: string | null
@@ -959,6 +1217,8 @@ export type CustomerPurchaseOrderUncheckedCreateWithoutCreatedByTechInput = {
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  revisions?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutRevisedFromInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutCustomerPoInput
   lines?: Prisma.CustomerPurchaseOrderLineUncheckedCreateNestedManyWithoutCustomerPoInput
   deliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCustomerPoInput
 }
@@ -992,6 +1252,9 @@ export type CustomerPurchaseOrderUpdateManyWithWhereWithoutCreatedByTechInput = 
 export type CustomerPurchaseOrderCreateWithoutBranchInput = {
   id?: string
   poNumber: string
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receivedDate: Date | string
   status?: $Enums.CustomerPoStatus
   filePath?: string | null
@@ -1003,6 +1266,9 @@ export type CustomerPurchaseOrderCreateWithoutBranchInput = {
   updatedAt?: Date | string
   customer: Prisma.CustomerCreateNestedOneWithoutCustomerPurchaseOrdersInput
   quotation?: Prisma.QuotationCreateNestedOneWithoutCustomerPurchaseOrdersInput
+  revisedFrom?: Prisma.CustomerPurchaseOrderCreateNestedOneWithoutRevisionsInput
+  revisions?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutRevisedFromInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutCustomerPoInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedCustomerPosInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedCustomerPosInput
   lines?: Prisma.CustomerPurchaseOrderLineCreateNestedManyWithoutCustomerPoInput
@@ -1014,6 +1280,10 @@ export type CustomerPurchaseOrderUncheckedCreateWithoutBranchInput = {
   poNumber: string
   customerId: string
   quotationId?: string | null
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: string | null
   receivedDate: Date | string
   status?: $Enums.CustomerPoStatus
   filePath?: string | null
@@ -1025,6 +1295,8 @@ export type CustomerPurchaseOrderUncheckedCreateWithoutBranchInput = {
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  revisions?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutRevisedFromInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutCustomerPoInput
   lines?: Prisma.CustomerPurchaseOrderLineUncheckedCreateNestedManyWithoutCustomerPoInput
   deliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCustomerPoInput
 }
@@ -1058,6 +1330,9 @@ export type CustomerPurchaseOrderUpdateManyWithWhereWithoutBranchInput = {
 export type CustomerPurchaseOrderCreateWithoutCustomerInput = {
   id?: string
   poNumber: string
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receivedDate: Date | string
   status?: $Enums.CustomerPoStatus
   filePath?: string | null
@@ -1069,6 +1344,9 @@ export type CustomerPurchaseOrderCreateWithoutCustomerInput = {
   updatedAt?: Date | string
   branch: Prisma.BranchCreateNestedOneWithoutCustomerPurchaseOrdersInput
   quotation?: Prisma.QuotationCreateNestedOneWithoutCustomerPurchaseOrdersInput
+  revisedFrom?: Prisma.CustomerPurchaseOrderCreateNestedOneWithoutRevisionsInput
+  revisions?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutRevisedFromInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutCustomerPoInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedCustomerPosInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedCustomerPosInput
   lines?: Prisma.CustomerPurchaseOrderLineCreateNestedManyWithoutCustomerPoInput
@@ -1080,6 +1358,10 @@ export type CustomerPurchaseOrderUncheckedCreateWithoutCustomerInput = {
   poNumber: string
   branchId: string
   quotationId?: string | null
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: string | null
   receivedDate: Date | string
   status?: $Enums.CustomerPoStatus
   filePath?: string | null
@@ -1091,6 +1373,8 @@ export type CustomerPurchaseOrderUncheckedCreateWithoutCustomerInput = {
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  revisions?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutRevisedFromInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutCustomerPoInput
   lines?: Prisma.CustomerPurchaseOrderLineUncheckedCreateNestedManyWithoutCustomerPoInput
   deliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCustomerPoInput
 }
@@ -1124,6 +1408,9 @@ export type CustomerPurchaseOrderUpdateManyWithWhereWithoutCustomerInput = {
 export type CustomerPurchaseOrderCreateWithoutQuotationInput = {
   id?: string
   poNumber: string
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receivedDate: Date | string
   status?: $Enums.CustomerPoStatus
   filePath?: string | null
@@ -1135,6 +1422,9 @@ export type CustomerPurchaseOrderCreateWithoutQuotationInput = {
   updatedAt?: Date | string
   customer: Prisma.CustomerCreateNestedOneWithoutCustomerPurchaseOrdersInput
   branch: Prisma.BranchCreateNestedOneWithoutCustomerPurchaseOrdersInput
+  revisedFrom?: Prisma.CustomerPurchaseOrderCreateNestedOneWithoutRevisionsInput
+  revisions?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutRevisedFromInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutCustomerPoInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedCustomerPosInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedCustomerPosInput
   lines?: Prisma.CustomerPurchaseOrderLineCreateNestedManyWithoutCustomerPoInput
@@ -1146,6 +1436,10 @@ export type CustomerPurchaseOrderUncheckedCreateWithoutQuotationInput = {
   poNumber: string
   customerId: string
   branchId: string
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: string | null
   receivedDate: Date | string
   status?: $Enums.CustomerPoStatus
   filePath?: string | null
@@ -1157,6 +1451,8 @@ export type CustomerPurchaseOrderUncheckedCreateWithoutQuotationInput = {
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  revisions?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutRevisedFromInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutCustomerPoInput
   lines?: Prisma.CustomerPurchaseOrderLineUncheckedCreateNestedManyWithoutCustomerPoInput
   deliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCustomerPoInput
 }
@@ -1187,9 +1483,12 @@ export type CustomerPurchaseOrderUpdateManyWithWhereWithoutQuotationInput = {
   data: Prisma.XOR<Prisma.CustomerPurchaseOrderUpdateManyMutationInput, Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutQuotationInput>
 }
 
-export type CustomerPurchaseOrderCreateWithoutLinesInput = {
+export type CustomerPurchaseOrderCreateWithoutRevisionsInput = {
   id?: string
   poNumber: string
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receivedDate: Date | string
   status?: $Enums.CustomerPoStatus
   filePath?: string | null
@@ -1202,17 +1501,24 @@ export type CustomerPurchaseOrderCreateWithoutLinesInput = {
   customer: Prisma.CustomerCreateNestedOneWithoutCustomerPurchaseOrdersInput
   branch: Prisma.BranchCreateNestedOneWithoutCustomerPurchaseOrdersInput
   quotation?: Prisma.QuotationCreateNestedOneWithoutCustomerPurchaseOrdersInput
+  revisedFrom?: Prisma.CustomerPurchaseOrderCreateNestedOneWithoutRevisionsInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutCustomerPoInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedCustomerPosInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedCustomerPosInput
+  lines?: Prisma.CustomerPurchaseOrderLineCreateNestedManyWithoutCustomerPoInput
   deliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCustomerPoInput
 }
 
-export type CustomerPurchaseOrderUncheckedCreateWithoutLinesInput = {
+export type CustomerPurchaseOrderUncheckedCreateWithoutRevisionsInput = {
   id?: string
   poNumber: string
   customerId: string
   branchId: string
   quotationId?: string | null
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: string | null
   receivedDate: Date | string
   status?: $Enums.CustomerPoStatus
   filePath?: string | null
@@ -1224,6 +1530,206 @@ export type CustomerPurchaseOrderUncheckedCreateWithoutLinesInput = {
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutCustomerPoInput
+  lines?: Prisma.CustomerPurchaseOrderLineUncheckedCreateNestedManyWithoutCustomerPoInput
+  deliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCustomerPoInput
+}
+
+export type CustomerPurchaseOrderCreateOrConnectWithoutRevisionsInput = {
+  where: Prisma.CustomerPurchaseOrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.CustomerPurchaseOrderCreateWithoutRevisionsInput, Prisma.CustomerPurchaseOrderUncheckedCreateWithoutRevisionsInput>
+}
+
+export type CustomerPurchaseOrderCreateWithoutRevisedFromInput = {
+  id?: string
+  poNumber: string
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedDate: Date | string
+  status?: $Enums.CustomerPoStatus
+  filePath?: string | null
+  fileName?: string | null
+  notes?: string | null
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  customer: Prisma.CustomerCreateNestedOneWithoutCustomerPurchaseOrdersInput
+  branch: Prisma.BranchCreateNestedOneWithoutCustomerPurchaseOrdersInput
+  quotation?: Prisma.QuotationCreateNestedOneWithoutCustomerPurchaseOrdersInput
+  revisions?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutRevisedFromInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutCustomerPoInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedCustomerPosInput
+  createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedCustomerPosInput
+  lines?: Prisma.CustomerPurchaseOrderLineCreateNestedManyWithoutCustomerPoInput
+  deliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCustomerPoInput
+}
+
+export type CustomerPurchaseOrderUncheckedCreateWithoutRevisedFromInput = {
+  id?: string
+  poNumber: string
+  customerId: string
+  branchId: string
+  quotationId?: string | null
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedDate: Date | string
+  status?: $Enums.CustomerPoStatus
+  filePath?: string | null
+  fileName?: string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  createdByTechId?: string | null
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  revisions?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutRevisedFromInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutCustomerPoInput
+  lines?: Prisma.CustomerPurchaseOrderLineUncheckedCreateNestedManyWithoutCustomerPoInput
+  deliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCustomerPoInput
+}
+
+export type CustomerPurchaseOrderCreateOrConnectWithoutRevisedFromInput = {
+  where: Prisma.CustomerPurchaseOrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.CustomerPurchaseOrderCreateWithoutRevisedFromInput, Prisma.CustomerPurchaseOrderUncheckedCreateWithoutRevisedFromInput>
+}
+
+export type CustomerPurchaseOrderCreateManyRevisedFromInputEnvelope = {
+  data: Prisma.CustomerPurchaseOrderCreateManyRevisedFromInput | Prisma.CustomerPurchaseOrderCreateManyRevisedFromInput[]
+  skipDuplicates?: boolean
+}
+
+export type CustomerPurchaseOrderUpsertWithoutRevisionsInput = {
+  update: Prisma.XOR<Prisma.CustomerPurchaseOrderUpdateWithoutRevisionsInput, Prisma.CustomerPurchaseOrderUncheckedUpdateWithoutRevisionsInput>
+  create: Prisma.XOR<Prisma.CustomerPurchaseOrderCreateWithoutRevisionsInput, Prisma.CustomerPurchaseOrderUncheckedCreateWithoutRevisionsInput>
+  where?: Prisma.CustomerPurchaseOrderWhereInput
+}
+
+export type CustomerPurchaseOrderUpdateToOneWithWhereWithoutRevisionsInput = {
+  where?: Prisma.CustomerPurchaseOrderWhereInput
+  data: Prisma.XOR<Prisma.CustomerPurchaseOrderUpdateWithoutRevisionsInput, Prisma.CustomerPurchaseOrderUncheckedUpdateWithoutRevisionsInput>
+}
+
+export type CustomerPurchaseOrderUpdateWithoutRevisionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  poNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
+  filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customer?: Prisma.CustomerUpdateOneRequiredWithoutCustomerPurchaseOrdersNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutCustomerPurchaseOrdersNestedInput
+  quotation?: Prisma.QuotationUpdateOneWithoutCustomerPurchaseOrdersNestedInput
+  revisedFrom?: Prisma.CustomerPurchaseOrderUpdateOneWithoutRevisionsNestedInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutCustomerPoNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedCustomerPosNestedInput
+  createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedCustomerPosNestedInput
+  lines?: Prisma.CustomerPurchaseOrderLineUpdateManyWithoutCustomerPoNestedInput
+  deliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCustomerPoNestedInput
+}
+
+export type CustomerPurchaseOrderUncheckedUpdateWithoutRevisionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  poNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  quotationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
+  filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutCustomerPoNestedInput
+  lines?: Prisma.CustomerPurchaseOrderLineUncheckedUpdateManyWithoutCustomerPoNestedInput
+  deliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCustomerPoNestedInput
+}
+
+export type CustomerPurchaseOrderUpsertWithWhereUniqueWithoutRevisedFromInput = {
+  where: Prisma.CustomerPurchaseOrderWhereUniqueInput
+  update: Prisma.XOR<Prisma.CustomerPurchaseOrderUpdateWithoutRevisedFromInput, Prisma.CustomerPurchaseOrderUncheckedUpdateWithoutRevisedFromInput>
+  create: Prisma.XOR<Prisma.CustomerPurchaseOrderCreateWithoutRevisedFromInput, Prisma.CustomerPurchaseOrderUncheckedCreateWithoutRevisedFromInput>
+}
+
+export type CustomerPurchaseOrderUpdateWithWhereUniqueWithoutRevisedFromInput = {
+  where: Prisma.CustomerPurchaseOrderWhereUniqueInput
+  data: Prisma.XOR<Prisma.CustomerPurchaseOrderUpdateWithoutRevisedFromInput, Prisma.CustomerPurchaseOrderUncheckedUpdateWithoutRevisedFromInput>
+}
+
+export type CustomerPurchaseOrderUpdateManyWithWhereWithoutRevisedFromInput = {
+  where: Prisma.CustomerPurchaseOrderScalarWhereInput
+  data: Prisma.XOR<Prisma.CustomerPurchaseOrderUpdateManyMutationInput, Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutRevisedFromInput>
+}
+
+export type CustomerPurchaseOrderCreateWithoutLinesInput = {
+  id?: string
+  poNumber: string
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedDate: Date | string
+  status?: $Enums.CustomerPoStatus
+  filePath?: string | null
+  fileName?: string | null
+  notes?: string | null
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  customer: Prisma.CustomerCreateNestedOneWithoutCustomerPurchaseOrdersInput
+  branch: Prisma.BranchCreateNestedOneWithoutCustomerPurchaseOrdersInput
+  quotation?: Prisma.QuotationCreateNestedOneWithoutCustomerPurchaseOrdersInput
+  revisedFrom?: Prisma.CustomerPurchaseOrderCreateNestedOneWithoutRevisionsInput
+  revisions?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutRevisedFromInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutCustomerPoInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedCustomerPosInput
+  createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedCustomerPosInput
+  deliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCustomerPoInput
+}
+
+export type CustomerPurchaseOrderUncheckedCreateWithoutLinesInput = {
+  id?: string
+  poNumber: string
+  customerId: string
+  branchId: string
+  quotationId?: string | null
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: string | null
+  receivedDate: Date | string
+  status?: $Enums.CustomerPoStatus
+  filePath?: string | null
+  fileName?: string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  createdByTechId?: string | null
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  revisions?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutRevisedFromInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutCustomerPoInput
   deliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCustomerPoInput
 }
 
@@ -1246,6 +1752,9 @@ export type CustomerPurchaseOrderUpdateToOneWithWhereWithoutLinesInput = {
 export type CustomerPurchaseOrderUpdateWithoutLinesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   poNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
   filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1258,6 +1767,9 @@ export type CustomerPurchaseOrderUpdateWithoutLinesInput = {
   customer?: Prisma.CustomerUpdateOneRequiredWithoutCustomerPurchaseOrdersNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutCustomerPurchaseOrdersNestedInput
   quotation?: Prisma.QuotationUpdateOneWithoutCustomerPurchaseOrdersNestedInput
+  revisedFrom?: Prisma.CustomerPurchaseOrderUpdateOneWithoutRevisionsNestedInput
+  revisions?: Prisma.CustomerPurchaseOrderUpdateManyWithoutRevisedFromNestedInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutCustomerPoNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedCustomerPosNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedCustomerPosNestedInput
   deliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCustomerPoNestedInput
@@ -1269,6 +1781,10 @@ export type CustomerPurchaseOrderUncheckedUpdateWithoutLinesInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
   quotationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
   filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1280,12 +1796,17 @@ export type CustomerPurchaseOrderUncheckedUpdateWithoutLinesInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revisions?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutRevisedFromNestedInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutCustomerPoNestedInput
   deliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCustomerPoNestedInput
 }
 
 export type CustomerPurchaseOrderCreateWithoutDeliveryChallansInput = {
   id?: string
   poNumber: string
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receivedDate: Date | string
   status?: $Enums.CustomerPoStatus
   filePath?: string | null
@@ -1298,6 +1819,9 @@ export type CustomerPurchaseOrderCreateWithoutDeliveryChallansInput = {
   customer: Prisma.CustomerCreateNestedOneWithoutCustomerPurchaseOrdersInput
   branch: Prisma.BranchCreateNestedOneWithoutCustomerPurchaseOrdersInput
   quotation?: Prisma.QuotationCreateNestedOneWithoutCustomerPurchaseOrdersInput
+  revisedFrom?: Prisma.CustomerPurchaseOrderCreateNestedOneWithoutRevisionsInput
+  revisions?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutRevisedFromInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutCustomerPoInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedCustomerPosInput
   createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedCustomerPosInput
   lines?: Prisma.CustomerPurchaseOrderLineCreateNestedManyWithoutCustomerPoInput
@@ -1309,6 +1833,10 @@ export type CustomerPurchaseOrderUncheckedCreateWithoutDeliveryChallansInput = {
   customerId: string
   branchId: string
   quotationId?: string | null
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: string | null
   receivedDate: Date | string
   status?: $Enums.CustomerPoStatus
   filePath?: string | null
@@ -1320,6 +1848,8 @@ export type CustomerPurchaseOrderUncheckedCreateWithoutDeliveryChallansInput = {
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  revisions?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutRevisedFromInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutCustomerPoInput
   lines?: Prisma.CustomerPurchaseOrderLineUncheckedCreateNestedManyWithoutCustomerPoInput
 }
 
@@ -1342,6 +1872,9 @@ export type CustomerPurchaseOrderUpdateToOneWithWhereWithoutDeliveryChallansInpu
 export type CustomerPurchaseOrderUpdateWithoutDeliveryChallansInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   poNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
   filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1354,6 +1887,9 @@ export type CustomerPurchaseOrderUpdateWithoutDeliveryChallansInput = {
   customer?: Prisma.CustomerUpdateOneRequiredWithoutCustomerPurchaseOrdersNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutCustomerPurchaseOrdersNestedInput
   quotation?: Prisma.QuotationUpdateOneWithoutCustomerPurchaseOrdersNestedInput
+  revisedFrom?: Prisma.CustomerPurchaseOrderUpdateOneWithoutRevisionsNestedInput
+  revisions?: Prisma.CustomerPurchaseOrderUpdateManyWithoutRevisedFromNestedInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutCustomerPoNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedCustomerPosNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedCustomerPosNestedInput
   lines?: Prisma.CustomerPurchaseOrderLineUpdateManyWithoutCustomerPoNestedInput
@@ -1365,6 +1901,10 @@ export type CustomerPurchaseOrderUncheckedUpdateWithoutDeliveryChallansInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
   quotationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
   filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1376,7 +1916,129 @@ export type CustomerPurchaseOrderUncheckedUpdateWithoutDeliveryChallansInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revisions?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutRevisedFromNestedInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutCustomerPoNestedInput
   lines?: Prisma.CustomerPurchaseOrderLineUncheckedUpdateManyWithoutCustomerPoNestedInput
+}
+
+export type CustomerPurchaseOrderCreateWithoutBuybackAllocationInput = {
+  id?: string
+  poNumber: string
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedDate: Date | string
+  status?: $Enums.CustomerPoStatus
+  filePath?: string | null
+  fileName?: string | null
+  notes?: string | null
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  customer: Prisma.CustomerCreateNestedOneWithoutCustomerPurchaseOrdersInput
+  branch: Prisma.BranchCreateNestedOneWithoutCustomerPurchaseOrdersInput
+  quotation?: Prisma.QuotationCreateNestedOneWithoutCustomerPurchaseOrdersInput
+  revisedFrom?: Prisma.CustomerPurchaseOrderCreateNestedOneWithoutRevisionsInput
+  revisions?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutRevisedFromInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedCustomerPosInput
+  createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedCustomerPosInput
+  lines?: Prisma.CustomerPurchaseOrderLineCreateNestedManyWithoutCustomerPoInput
+  deliveryChallans?: Prisma.DeliveryChallanCreateNestedManyWithoutCustomerPoInput
+}
+
+export type CustomerPurchaseOrderUncheckedCreateWithoutBuybackAllocationInput = {
+  id?: string
+  poNumber: string
+  customerId: string
+  branchId: string
+  quotationId?: string | null
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: string | null
+  receivedDate: Date | string
+  status?: $Enums.CustomerPoStatus
+  filePath?: string | null
+  fileName?: string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  createdByTechId?: string | null
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  revisions?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutRevisedFromInput
+  lines?: Prisma.CustomerPurchaseOrderLineUncheckedCreateNestedManyWithoutCustomerPoInput
+  deliveryChallans?: Prisma.DeliveryChallanUncheckedCreateNestedManyWithoutCustomerPoInput
+}
+
+export type CustomerPurchaseOrderCreateOrConnectWithoutBuybackAllocationInput = {
+  where: Prisma.CustomerPurchaseOrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.CustomerPurchaseOrderCreateWithoutBuybackAllocationInput, Prisma.CustomerPurchaseOrderUncheckedCreateWithoutBuybackAllocationInput>
+}
+
+export type CustomerPurchaseOrderUpsertWithoutBuybackAllocationInput = {
+  update: Prisma.XOR<Prisma.CustomerPurchaseOrderUpdateWithoutBuybackAllocationInput, Prisma.CustomerPurchaseOrderUncheckedUpdateWithoutBuybackAllocationInput>
+  create: Prisma.XOR<Prisma.CustomerPurchaseOrderCreateWithoutBuybackAllocationInput, Prisma.CustomerPurchaseOrderUncheckedCreateWithoutBuybackAllocationInput>
+  where?: Prisma.CustomerPurchaseOrderWhereInput
+}
+
+export type CustomerPurchaseOrderUpdateToOneWithWhereWithoutBuybackAllocationInput = {
+  where?: Prisma.CustomerPurchaseOrderWhereInput
+  data: Prisma.XOR<Prisma.CustomerPurchaseOrderUpdateWithoutBuybackAllocationInput, Prisma.CustomerPurchaseOrderUncheckedUpdateWithoutBuybackAllocationInput>
+}
+
+export type CustomerPurchaseOrderUpdateWithoutBuybackAllocationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  poNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
+  filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customer?: Prisma.CustomerUpdateOneRequiredWithoutCustomerPurchaseOrdersNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutCustomerPurchaseOrdersNestedInput
+  quotation?: Prisma.QuotationUpdateOneWithoutCustomerPurchaseOrdersNestedInput
+  revisedFrom?: Prisma.CustomerPurchaseOrderUpdateOneWithoutRevisionsNestedInput
+  revisions?: Prisma.CustomerPurchaseOrderUpdateManyWithoutRevisedFromNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedCustomerPosNestedInput
+  createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedCustomerPosNestedInput
+  lines?: Prisma.CustomerPurchaseOrderLineUpdateManyWithoutCustomerPoNestedInput
+  deliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCustomerPoNestedInput
+}
+
+export type CustomerPurchaseOrderUncheckedUpdateWithoutBuybackAllocationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  poNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  quotationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
+  filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revisions?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutRevisedFromNestedInput
+  lines?: Prisma.CustomerPurchaseOrderLineUncheckedUpdateManyWithoutCustomerPoNestedInput
+  deliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCustomerPoNestedInput
 }
 
 export type CustomerPurchaseOrderCreateManyCreatedByUserInput = {
@@ -1385,6 +2047,10 @@ export type CustomerPurchaseOrderCreateManyCreatedByUserInput = {
   customerId: string
   branchId: string
   quotationId?: string | null
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: string | null
   receivedDate: Date | string
   status?: $Enums.CustomerPoStatus
   filePath?: string | null
@@ -1400,6 +2066,9 @@ export type CustomerPurchaseOrderCreateManyCreatedByUserInput = {
 export type CustomerPurchaseOrderUpdateWithoutCreatedByUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   poNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
   filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1412,6 +2081,9 @@ export type CustomerPurchaseOrderUpdateWithoutCreatedByUserInput = {
   customer?: Prisma.CustomerUpdateOneRequiredWithoutCustomerPurchaseOrdersNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutCustomerPurchaseOrdersNestedInput
   quotation?: Prisma.QuotationUpdateOneWithoutCustomerPurchaseOrdersNestedInput
+  revisedFrom?: Prisma.CustomerPurchaseOrderUpdateOneWithoutRevisionsNestedInput
+  revisions?: Prisma.CustomerPurchaseOrderUpdateManyWithoutRevisedFromNestedInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutCustomerPoNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedCustomerPosNestedInput
   lines?: Prisma.CustomerPurchaseOrderLineUpdateManyWithoutCustomerPoNestedInput
   deliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCustomerPoNestedInput
@@ -1423,6 +2095,10 @@ export type CustomerPurchaseOrderUncheckedUpdateWithoutCreatedByUserInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
   quotationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
   filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1433,6 +2109,8 @@ export type CustomerPurchaseOrderUncheckedUpdateWithoutCreatedByUserInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revisions?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutRevisedFromNestedInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutCustomerPoNestedInput
   lines?: Prisma.CustomerPurchaseOrderLineUncheckedUpdateManyWithoutCustomerPoNestedInput
   deliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCustomerPoNestedInput
 }
@@ -1443,6 +2121,10 @@ export type CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByUserInput = 
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
   quotationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
   filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1461,6 +2143,10 @@ export type CustomerPurchaseOrderCreateManyCreatedByTechInput = {
   customerId: string
   branchId: string
   quotationId?: string | null
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: string | null
   receivedDate: Date | string
   status?: $Enums.CustomerPoStatus
   filePath?: string | null
@@ -1476,6 +2162,9 @@ export type CustomerPurchaseOrderCreateManyCreatedByTechInput = {
 export type CustomerPurchaseOrderUpdateWithoutCreatedByTechInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   poNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
   filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1488,6 +2177,9 @@ export type CustomerPurchaseOrderUpdateWithoutCreatedByTechInput = {
   customer?: Prisma.CustomerUpdateOneRequiredWithoutCustomerPurchaseOrdersNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutCustomerPurchaseOrdersNestedInput
   quotation?: Prisma.QuotationUpdateOneWithoutCustomerPurchaseOrdersNestedInput
+  revisedFrom?: Prisma.CustomerPurchaseOrderUpdateOneWithoutRevisionsNestedInput
+  revisions?: Prisma.CustomerPurchaseOrderUpdateManyWithoutRevisedFromNestedInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutCustomerPoNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedCustomerPosNestedInput
   lines?: Prisma.CustomerPurchaseOrderLineUpdateManyWithoutCustomerPoNestedInput
   deliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCustomerPoNestedInput
@@ -1499,6 +2191,10 @@ export type CustomerPurchaseOrderUncheckedUpdateWithoutCreatedByTechInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
   quotationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
   filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1509,6 +2205,8 @@ export type CustomerPurchaseOrderUncheckedUpdateWithoutCreatedByTechInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revisions?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutRevisedFromNestedInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutCustomerPoNestedInput
   lines?: Prisma.CustomerPurchaseOrderLineUncheckedUpdateManyWithoutCustomerPoNestedInput
   deliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCustomerPoNestedInput
 }
@@ -1519,6 +2217,10 @@ export type CustomerPurchaseOrderUncheckedUpdateManyWithoutCreatedByTechInput = 
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
   quotationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
   filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1536,6 +2238,10 @@ export type CustomerPurchaseOrderCreateManyBranchInput = {
   poNumber: string
   customerId: string
   quotationId?: string | null
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: string | null
   receivedDate: Date | string
   status?: $Enums.CustomerPoStatus
   filePath?: string | null
@@ -1552,6 +2258,9 @@ export type CustomerPurchaseOrderCreateManyBranchInput = {
 export type CustomerPurchaseOrderUpdateWithoutBranchInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   poNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
   filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1563,6 +2272,9 @@ export type CustomerPurchaseOrderUpdateWithoutBranchInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.CustomerUpdateOneRequiredWithoutCustomerPurchaseOrdersNestedInput
   quotation?: Prisma.QuotationUpdateOneWithoutCustomerPurchaseOrdersNestedInput
+  revisedFrom?: Prisma.CustomerPurchaseOrderUpdateOneWithoutRevisionsNestedInput
+  revisions?: Prisma.CustomerPurchaseOrderUpdateManyWithoutRevisedFromNestedInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutCustomerPoNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedCustomerPosNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedCustomerPosNestedInput
   lines?: Prisma.CustomerPurchaseOrderLineUpdateManyWithoutCustomerPoNestedInput
@@ -1574,6 +2286,10 @@ export type CustomerPurchaseOrderUncheckedUpdateWithoutBranchInput = {
   poNumber?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   quotationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
   filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1585,6 +2301,8 @@ export type CustomerPurchaseOrderUncheckedUpdateWithoutBranchInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revisions?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutRevisedFromNestedInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutCustomerPoNestedInput
   lines?: Prisma.CustomerPurchaseOrderLineUncheckedUpdateManyWithoutCustomerPoNestedInput
   deliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCustomerPoNestedInput
 }
@@ -1594,6 +2312,10 @@ export type CustomerPurchaseOrderUncheckedUpdateManyWithoutBranchInput = {
   poNumber?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   quotationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
   filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1612,6 +2334,10 @@ export type CustomerPurchaseOrderCreateManyCustomerInput = {
   poNumber: string
   branchId: string
   quotationId?: string | null
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: string | null
   receivedDate: Date | string
   status?: $Enums.CustomerPoStatus
   filePath?: string | null
@@ -1628,6 +2354,9 @@ export type CustomerPurchaseOrderCreateManyCustomerInput = {
 export type CustomerPurchaseOrderUpdateWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   poNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
   filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1639,6 +2368,9 @@ export type CustomerPurchaseOrderUpdateWithoutCustomerInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneRequiredWithoutCustomerPurchaseOrdersNestedInput
   quotation?: Prisma.QuotationUpdateOneWithoutCustomerPurchaseOrdersNestedInput
+  revisedFrom?: Prisma.CustomerPurchaseOrderUpdateOneWithoutRevisionsNestedInput
+  revisions?: Prisma.CustomerPurchaseOrderUpdateManyWithoutRevisedFromNestedInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutCustomerPoNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedCustomerPosNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedCustomerPosNestedInput
   lines?: Prisma.CustomerPurchaseOrderLineUpdateManyWithoutCustomerPoNestedInput
@@ -1650,6 +2382,10 @@ export type CustomerPurchaseOrderUncheckedUpdateWithoutCustomerInput = {
   poNumber?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
   quotationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
   filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1661,6 +2397,8 @@ export type CustomerPurchaseOrderUncheckedUpdateWithoutCustomerInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revisions?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutRevisedFromNestedInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutCustomerPoNestedInput
   lines?: Prisma.CustomerPurchaseOrderLineUncheckedUpdateManyWithoutCustomerPoNestedInput
   deliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCustomerPoNestedInput
 }
@@ -1670,6 +2408,10 @@ export type CustomerPurchaseOrderUncheckedUpdateManyWithoutCustomerInput = {
   poNumber?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
   quotationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
   filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1688,6 +2430,10 @@ export type CustomerPurchaseOrderCreateManyQuotationInput = {
   poNumber: string
   customerId: string
   branchId: string
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: string | null
   receivedDate: Date | string
   status?: $Enums.CustomerPoStatus
   filePath?: string | null
@@ -1704,6 +2450,9 @@ export type CustomerPurchaseOrderCreateManyQuotationInput = {
 export type CustomerPurchaseOrderUpdateWithoutQuotationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   poNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
   filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1715,6 +2464,9 @@ export type CustomerPurchaseOrderUpdateWithoutQuotationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.CustomerUpdateOneRequiredWithoutCustomerPurchaseOrdersNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutCustomerPurchaseOrdersNestedInput
+  revisedFrom?: Prisma.CustomerPurchaseOrderUpdateOneWithoutRevisionsNestedInput
+  revisions?: Prisma.CustomerPurchaseOrderUpdateManyWithoutRevisedFromNestedInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutCustomerPoNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedCustomerPosNestedInput
   createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedCustomerPosNestedInput
   lines?: Prisma.CustomerPurchaseOrderLineUpdateManyWithoutCustomerPoNestedInput
@@ -1726,6 +2478,10 @@ export type CustomerPurchaseOrderUncheckedUpdateWithoutQuotationInput = {
   poNumber?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
   filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1737,6 +2493,8 @@ export type CustomerPurchaseOrderUncheckedUpdateWithoutQuotationInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revisions?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutRevisedFromNestedInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutCustomerPoNestedInput
   lines?: Prisma.CustomerPurchaseOrderLineUncheckedUpdateManyWithoutCustomerPoNestedInput
   deliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCustomerPoNestedInput
 }
@@ -1746,6 +2504,106 @@ export type CustomerPurchaseOrderUncheckedUpdateManyWithoutQuotationInput = {
   poNumber?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  revisedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
+  filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type CustomerPurchaseOrderCreateManyRevisedFromInput = {
+  id?: string
+  poNumber: string
+  customerId: string
+  branchId: string
+  quotationId?: string | null
+  buybackCredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedDate: Date | string
+  status?: $Enums.CustomerPoStatus
+  filePath?: string | null
+  fileName?: string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  createdByTechId?: string | null
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type CustomerPurchaseOrderUpdateWithoutRevisedFromInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  poNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
+  filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customer?: Prisma.CustomerUpdateOneRequiredWithoutCustomerPurchaseOrdersNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutCustomerPurchaseOrdersNestedInput
+  quotation?: Prisma.QuotationUpdateOneWithoutCustomerPurchaseOrdersNestedInput
+  revisions?: Prisma.CustomerPurchaseOrderUpdateManyWithoutRevisedFromNestedInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutCustomerPoNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedCustomerPosNestedInput
+  createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedCustomerPosNestedInput
+  lines?: Prisma.CustomerPurchaseOrderLineUpdateManyWithoutCustomerPoNestedInput
+  deliveryChallans?: Prisma.DeliveryChallanUpdateManyWithoutCustomerPoNestedInput
+}
+
+export type CustomerPurchaseOrderUncheckedUpdateWithoutRevisedFromInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  poNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  quotationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
+  filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revisions?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutRevisedFromNestedInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutCustomerPoNestedInput
+  lines?: Prisma.CustomerPurchaseOrderLineUncheckedUpdateManyWithoutCustomerPoNestedInput
+  deliveryChallans?: Prisma.DeliveryChallanUncheckedUpdateManyWithoutCustomerPoNestedInput
+}
+
+export type CustomerPurchaseOrderUncheckedUpdateManyWithoutRevisedFromInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  poNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  quotationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buybackCredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  invoiceTotalSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payableAmountSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receivedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumCustomerPoStatusFieldUpdateOperationsInput | $Enums.CustomerPoStatus
   filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1765,11 +2623,13 @@ export type CustomerPurchaseOrderUncheckedUpdateManyWithoutQuotationInput = {
  */
 
 export type CustomerPurchaseOrderCountOutputType = {
+  revisions: number
   lines: number
   deliveryChallans: number
 }
 
 export type CustomerPurchaseOrderCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  revisions?: boolean | CustomerPurchaseOrderCountOutputTypeCountRevisionsArgs
   lines?: boolean | CustomerPurchaseOrderCountOutputTypeCountLinesArgs
   deliveryChallans?: boolean | CustomerPurchaseOrderCountOutputTypeCountDeliveryChallansArgs
 }
@@ -1782,6 +2642,13 @@ export type CustomerPurchaseOrderCountOutputTypeDefaultArgs<ExtArgs extends runt
    * Select specific fields to fetch from the CustomerPurchaseOrderCountOutputType
    */
   select?: Prisma.CustomerPurchaseOrderCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * CustomerPurchaseOrderCountOutputType without action
+ */
+export type CustomerPurchaseOrderCountOutputTypeCountRevisionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CustomerPurchaseOrderWhereInput
 }
 
 /**
@@ -1805,6 +2672,10 @@ export type CustomerPurchaseOrderSelect<ExtArgs extends runtime.Types.Extensions
   customerId?: boolean
   branchId?: boolean
   quotationId?: boolean
+  buybackCredit?: boolean
+  invoiceTotalSnapshot?: boolean
+  payableAmountSnapshot?: boolean
+  revisedFromId?: boolean
   receivedDate?: boolean
   status?: boolean
   filePath?: boolean
@@ -1819,6 +2690,9 @@ export type CustomerPurchaseOrderSelect<ExtArgs extends runtime.Types.Extensions
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   quotation?: boolean | Prisma.CustomerPurchaseOrder$quotationArgs<ExtArgs>
+  revisedFrom?: boolean | Prisma.CustomerPurchaseOrder$revisedFromArgs<ExtArgs>
+  revisions?: boolean | Prisma.CustomerPurchaseOrder$revisionsArgs<ExtArgs>
+  buybackAllocation?: boolean | Prisma.CustomerPurchaseOrder$buybackAllocationArgs<ExtArgs>
   createdByUser?: boolean | Prisma.CustomerPurchaseOrder$createdByUserArgs<ExtArgs>
   createdByTech?: boolean | Prisma.CustomerPurchaseOrder$createdByTechArgs<ExtArgs>
   lines?: boolean | Prisma.CustomerPurchaseOrder$linesArgs<ExtArgs>
@@ -1832,6 +2706,10 @@ export type CustomerPurchaseOrderSelectCreateManyAndReturn<ExtArgs extends runti
   customerId?: boolean
   branchId?: boolean
   quotationId?: boolean
+  buybackCredit?: boolean
+  invoiceTotalSnapshot?: boolean
+  payableAmountSnapshot?: boolean
+  revisedFromId?: boolean
   receivedDate?: boolean
   status?: boolean
   filePath?: boolean
@@ -1846,6 +2724,7 @@ export type CustomerPurchaseOrderSelectCreateManyAndReturn<ExtArgs extends runti
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   quotation?: boolean | Prisma.CustomerPurchaseOrder$quotationArgs<ExtArgs>
+  revisedFrom?: boolean | Prisma.CustomerPurchaseOrder$revisedFromArgs<ExtArgs>
   createdByUser?: boolean | Prisma.CustomerPurchaseOrder$createdByUserArgs<ExtArgs>
   createdByTech?: boolean | Prisma.CustomerPurchaseOrder$createdByTechArgs<ExtArgs>
 }, ExtArgs["result"]["customerPurchaseOrder"]>
@@ -1856,6 +2735,10 @@ export type CustomerPurchaseOrderSelectUpdateManyAndReturn<ExtArgs extends runti
   customerId?: boolean
   branchId?: boolean
   quotationId?: boolean
+  buybackCredit?: boolean
+  invoiceTotalSnapshot?: boolean
+  payableAmountSnapshot?: boolean
+  revisedFromId?: boolean
   receivedDate?: boolean
   status?: boolean
   filePath?: boolean
@@ -1870,6 +2753,7 @@ export type CustomerPurchaseOrderSelectUpdateManyAndReturn<ExtArgs extends runti
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   quotation?: boolean | Prisma.CustomerPurchaseOrder$quotationArgs<ExtArgs>
+  revisedFrom?: boolean | Prisma.CustomerPurchaseOrder$revisedFromArgs<ExtArgs>
   createdByUser?: boolean | Prisma.CustomerPurchaseOrder$createdByUserArgs<ExtArgs>
   createdByTech?: boolean | Prisma.CustomerPurchaseOrder$createdByTechArgs<ExtArgs>
 }, ExtArgs["result"]["customerPurchaseOrder"]>
@@ -1880,6 +2764,10 @@ export type CustomerPurchaseOrderSelectScalar = {
   customerId?: boolean
   branchId?: boolean
   quotationId?: boolean
+  buybackCredit?: boolean
+  invoiceTotalSnapshot?: boolean
+  payableAmountSnapshot?: boolean
+  revisedFromId?: boolean
   receivedDate?: boolean
   status?: boolean
   filePath?: boolean
@@ -1893,11 +2781,14 @@ export type CustomerPurchaseOrderSelectScalar = {
   updatedAt?: boolean
 }
 
-export type CustomerPurchaseOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "poNumber" | "customerId" | "branchId" | "quotationId" | "receivedDate" | "status" | "filePath" | "fileName" | "notes" | "createdByUserId" | "createdByTechId" | "isDeleted" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["customerPurchaseOrder"]>
+export type CustomerPurchaseOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "poNumber" | "customerId" | "branchId" | "quotationId" | "buybackCredit" | "invoiceTotalSnapshot" | "payableAmountSnapshot" | "revisedFromId" | "receivedDate" | "status" | "filePath" | "fileName" | "notes" | "createdByUserId" | "createdByTechId" | "isDeleted" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["customerPurchaseOrder"]>
 export type CustomerPurchaseOrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   quotation?: boolean | Prisma.CustomerPurchaseOrder$quotationArgs<ExtArgs>
+  revisedFrom?: boolean | Prisma.CustomerPurchaseOrder$revisedFromArgs<ExtArgs>
+  revisions?: boolean | Prisma.CustomerPurchaseOrder$revisionsArgs<ExtArgs>
+  buybackAllocation?: boolean | Prisma.CustomerPurchaseOrder$buybackAllocationArgs<ExtArgs>
   createdByUser?: boolean | Prisma.CustomerPurchaseOrder$createdByUserArgs<ExtArgs>
   createdByTech?: boolean | Prisma.CustomerPurchaseOrder$createdByTechArgs<ExtArgs>
   lines?: boolean | Prisma.CustomerPurchaseOrder$linesArgs<ExtArgs>
@@ -1908,6 +2799,7 @@ export type CustomerPurchaseOrderIncludeCreateManyAndReturn<ExtArgs extends runt
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   quotation?: boolean | Prisma.CustomerPurchaseOrder$quotationArgs<ExtArgs>
+  revisedFrom?: boolean | Prisma.CustomerPurchaseOrder$revisedFromArgs<ExtArgs>
   createdByUser?: boolean | Prisma.CustomerPurchaseOrder$createdByUserArgs<ExtArgs>
   createdByTech?: boolean | Prisma.CustomerPurchaseOrder$createdByTechArgs<ExtArgs>
 }
@@ -1915,6 +2807,7 @@ export type CustomerPurchaseOrderIncludeUpdateManyAndReturn<ExtArgs extends runt
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   quotation?: boolean | Prisma.CustomerPurchaseOrder$quotationArgs<ExtArgs>
+  revisedFrom?: boolean | Prisma.CustomerPurchaseOrder$revisedFromArgs<ExtArgs>
   createdByUser?: boolean | Prisma.CustomerPurchaseOrder$createdByUserArgs<ExtArgs>
   createdByTech?: boolean | Prisma.CustomerPurchaseOrder$createdByTechArgs<ExtArgs>
 }
@@ -1925,6 +2818,9 @@ export type $CustomerPurchaseOrderPayload<ExtArgs extends runtime.Types.Extensio
     customer: Prisma.$CustomerPayload<ExtArgs>
     branch: Prisma.$BranchPayload<ExtArgs>
     quotation: Prisma.$QuotationPayload<ExtArgs> | null
+    revisedFrom: Prisma.$CustomerPurchaseOrderPayload<ExtArgs> | null
+    revisions: Prisma.$CustomerPurchaseOrderPayload<ExtArgs>[]
+    buybackAllocation: Prisma.$QuotationBuybackAllocationPayload<ExtArgs> | null
     createdByUser: Prisma.$UserPayload<ExtArgs> | null
     createdByTech: Prisma.$TechnicianPayload<ExtArgs> | null
     lines: Prisma.$CustomerPurchaseOrderLinePayload<ExtArgs>[]
@@ -1936,6 +2832,10 @@ export type $CustomerPurchaseOrderPayload<ExtArgs extends runtime.Types.Extensio
     customerId: string
     branchId: string
     quotationId: string | null
+    buybackCredit: runtime.Decimal
+    invoiceTotalSnapshot: runtime.Decimal | null
+    payableAmountSnapshot: runtime.Decimal | null
+    revisedFromId: string | null
     receivedDate: Date
     status: $Enums.CustomerPoStatus
     filePath: string | null
@@ -2344,6 +3244,9 @@ export interface Prisma__CustomerPurchaseOrderClient<T, Null = never, ExtArgs ex
   customer<T extends Prisma.CustomerDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerDefaultArgs<ExtArgs>>): Prisma.Prisma__CustomerClient<runtime.Types.Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   branch<T extends Prisma.BranchDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BranchDefaultArgs<ExtArgs>>): Prisma.Prisma__BranchClient<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   quotation<T extends Prisma.CustomerPurchaseOrder$quotationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerPurchaseOrder$quotationArgs<ExtArgs>>): Prisma.Prisma__QuotationClient<runtime.Types.Result.GetResult<Prisma.$QuotationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  revisedFrom<T extends Prisma.CustomerPurchaseOrder$revisedFromArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerPurchaseOrder$revisedFromArgs<ExtArgs>>): Prisma.Prisma__CustomerPurchaseOrderClient<runtime.Types.Result.GetResult<Prisma.$CustomerPurchaseOrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  revisions<T extends Prisma.CustomerPurchaseOrder$revisionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerPurchaseOrder$revisionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerPurchaseOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  buybackAllocation<T extends Prisma.CustomerPurchaseOrder$buybackAllocationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerPurchaseOrder$buybackAllocationArgs<ExtArgs>>): Prisma.Prisma__QuotationBuybackAllocationClient<runtime.Types.Result.GetResult<Prisma.$QuotationBuybackAllocationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   createdByUser<T extends Prisma.CustomerPurchaseOrder$createdByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerPurchaseOrder$createdByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   createdByTech<T extends Prisma.CustomerPurchaseOrder$createdByTechArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerPurchaseOrder$createdByTechArgs<ExtArgs>>): Prisma.Prisma__TechnicianClient<runtime.Types.Result.GetResult<Prisma.$TechnicianPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   lines<T extends Prisma.CustomerPurchaseOrder$linesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerPurchaseOrder$linesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerPurchaseOrderLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2382,6 +3285,10 @@ export interface CustomerPurchaseOrderFieldRefs {
   readonly customerId: Prisma.FieldRef<"CustomerPurchaseOrder", 'String'>
   readonly branchId: Prisma.FieldRef<"CustomerPurchaseOrder", 'String'>
   readonly quotationId: Prisma.FieldRef<"CustomerPurchaseOrder", 'String'>
+  readonly buybackCredit: Prisma.FieldRef<"CustomerPurchaseOrder", 'Decimal'>
+  readonly invoiceTotalSnapshot: Prisma.FieldRef<"CustomerPurchaseOrder", 'Decimal'>
+  readonly payableAmountSnapshot: Prisma.FieldRef<"CustomerPurchaseOrder", 'Decimal'>
+  readonly revisedFromId: Prisma.FieldRef<"CustomerPurchaseOrder", 'String'>
   readonly receivedDate: Prisma.FieldRef<"CustomerPurchaseOrder", 'DateTime'>
   readonly status: Prisma.FieldRef<"CustomerPurchaseOrder", 'CustomerPoStatus'>
   readonly filePath: Prisma.FieldRef<"CustomerPurchaseOrder", 'String'>
@@ -2810,6 +3717,68 @@ export type CustomerPurchaseOrder$quotationArgs<ExtArgs extends runtime.Types.Ex
    */
   include?: Prisma.QuotationInclude<ExtArgs> | null
   where?: Prisma.QuotationWhereInput
+}
+
+/**
+ * CustomerPurchaseOrder.revisedFrom
+ */
+export type CustomerPurchaseOrder$revisedFromArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CustomerPurchaseOrder
+   */
+  select?: Prisma.CustomerPurchaseOrderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CustomerPurchaseOrder
+   */
+  omit?: Prisma.CustomerPurchaseOrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CustomerPurchaseOrderInclude<ExtArgs> | null
+  where?: Prisma.CustomerPurchaseOrderWhereInput
+}
+
+/**
+ * CustomerPurchaseOrder.revisions
+ */
+export type CustomerPurchaseOrder$revisionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CustomerPurchaseOrder
+   */
+  select?: Prisma.CustomerPurchaseOrderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CustomerPurchaseOrder
+   */
+  omit?: Prisma.CustomerPurchaseOrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CustomerPurchaseOrderInclude<ExtArgs> | null
+  where?: Prisma.CustomerPurchaseOrderWhereInput
+  orderBy?: Prisma.CustomerPurchaseOrderOrderByWithRelationInput | Prisma.CustomerPurchaseOrderOrderByWithRelationInput[]
+  cursor?: Prisma.CustomerPurchaseOrderWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CustomerPurchaseOrderScalarFieldEnum | Prisma.CustomerPurchaseOrderScalarFieldEnum[]
+}
+
+/**
+ * CustomerPurchaseOrder.buybackAllocation
+ */
+export type CustomerPurchaseOrder$buybackAllocationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the QuotationBuybackAllocation
+   */
+  select?: Prisma.QuotationBuybackAllocationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the QuotationBuybackAllocation
+   */
+  omit?: Prisma.QuotationBuybackAllocationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QuotationBuybackAllocationInclude<ExtArgs> | null
+  where?: Prisma.QuotationBuybackAllocationWhereInput
 }
 
 /**

@@ -11,6 +11,7 @@ import quotationSettingsService from "./settings.service.mts";
 import {
   buildExportFilename,
   buildExportContext,
+  buildQuotationSubjectPdfFilename,
 } from "./letter-common.mts";
 import type { IQuotation } from "./interface.mts";
 import { prisma } from "@/lib/prisma.mts";
@@ -70,10 +71,14 @@ class QuotationEmailService {
 <p>${context.letter.introText}</p>
 <p>Regards,<br/>${context.letter.companyName}</p>`;
 
-    const filename = buildExportFilename(
+    const fallbackFilename = buildExportFilename(
       customerName,
       quotation.issueDate,
       "pdf",
+    );
+    const filename = buildQuotationSubjectPdfFilename(
+      quotation.notes,
+      fallbackFilename,
     );
 
     await getTransporter().sendMail({

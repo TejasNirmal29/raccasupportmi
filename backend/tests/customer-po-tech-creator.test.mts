@@ -30,8 +30,12 @@ describe("Customer PO dual-creator & audit actor FK", () => {
     const origTechBranchFindMany = prisma.technicianBranch.findMany;
     const origPoFindFirst = prisma.customerPurchaseOrder.findFirst;
     const origPoCreate = prisma.customerPurchaseOrder.create;
+    const origTransaction = prisma.$transaction;
     const origAuditLog = AuditService.log;
 
+    (prisma.$transaction as unknown) = async (
+      fn: (tx: typeof prisma) => Promise<unknown>,
+    ) => fn(prisma);
     (prisma.branch.findFirst as unknown) = async () => ({
       id: "branch-1",
       name: "Main",
@@ -105,6 +109,7 @@ describe("Customer PO dual-creator & audit actor FK", () => {
       prisma.technicianBranch.findMany = origTechBranchFindMany;
       prisma.customerPurchaseOrder.findFirst = origPoFindFirst;
       prisma.customerPurchaseOrder.create = origPoCreate;
+      prisma.$transaction = origTransaction;
       AuditService.log = origAuditLog;
     }
   });
@@ -118,8 +123,12 @@ describe("Customer PO dual-creator & audit actor FK", () => {
     const origCustomerFind = prisma.customer.findFirst;
     const origPoFindFirst = prisma.customerPurchaseOrder.findFirst;
     const origPoCreate = prisma.customerPurchaseOrder.create;
+    const origTransaction = prisma.$transaction;
     const origAuditLog = AuditService.log;
 
+    (prisma.$transaction as unknown) = async (
+      fn: (tx: typeof prisma) => Promise<unknown>,
+    ) => fn(prisma);
     (prisma.branch.findFirst as unknown) = async () => ({
       id: "branch-1",
       name: "Main",
@@ -189,6 +198,7 @@ describe("Customer PO dual-creator & audit actor FK", () => {
       prisma.customer.findFirst = origCustomerFind;
       prisma.customerPurchaseOrder.findFirst = origPoFindFirst;
       prisma.customerPurchaseOrder.create = origPoCreate;
+      prisma.$transaction = origTransaction;
       AuditService.log = origAuditLog;
     }
   });

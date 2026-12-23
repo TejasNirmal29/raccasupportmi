@@ -544,3 +544,11 @@ export const QuotationApprovalStatus = {
 } as const
 
 export type QuotationApprovalStatus = (typeof QuotationApprovalStatus)[keyof typeof QuotationApprovalStatus]
+
+
+export const BuybackCollectionStatus = {
+  PENDING: 'PENDING',
+  COLLECTED: 'COLLECTED'
+} as const
+
+export type BuybackCollectionStatus = (typeof BuybackCollectionStatus)[keyof typeof BuybackCollectionStatus]

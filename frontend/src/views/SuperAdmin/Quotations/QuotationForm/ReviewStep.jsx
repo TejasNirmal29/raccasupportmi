@@ -14,6 +14,7 @@ const { Text, Title } = Typography;
 export default function ReviewStep({
   customer,
   totals,
+  buybackTotal = 0,
   isInterState,
   gstEnabled = true,
 }) {
@@ -97,6 +98,7 @@ export default function ReviewStep({
       <Col xs={24} lg={8}>
         <PricingSummary
           totals={totals}
+          buybackTotal={buybackTotal}
           isInterState={isInterState}
           gstEnabled={gstEnabled}
           sticky

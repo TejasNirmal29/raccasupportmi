@@ -437,4 +437,110 @@ describe("quotation Excel export", () => {
     assert.equal(pdfHeaders.includes("Purchase Price"), false);
     assert.equal(pdfHeaders.includes("Purchase Total Amount"), false);
   });
+
+  it("renders buyback rows as negative lines and uses payableAmount for amount-in-words (GST on and off)", async () => {
+    const settings = buildSettings();
+    const quotation = buildPreviewQuotation(settings);
+    const qAny = quotation as any;
+    qAny.grandTotal = 11800;
+    qAny.buybackTotal = 1800;
+    qAny.payableAmount = 10000;
+    qAny.buybacks = [
+      {
+        productName: "Old Router",
+        sku: "RTR-OLD",
+        quantity: 2,
+        totalCost: -1000,
+        remarks: "Working condition",
+      },
+      {
+        productName: "Old Switch",
+        sku: "",
+        quantity: 1,
+        totalCost: 800,
+        remarks: "",
+      },
+    ];
+
+    for (const gstEnabled of [true, false]) {
+      settings.gstEnabled = gstEnabled;
+      const ctx = buildExportContext(quotation, settings);
+      ctx.gstEnabled = gstEnabled;
+      const buf = await generateQuotationExcel(ctx);
+      const wb = await parseWorkbook(buf);
+      const ws = wb.getWorksheet("Quotation")!;
+
+      const rowsText: string[] = [];
+      let amountInWordsText = "";
+      let netPayableFound = false;
+      let buybackCreditFound = false;
+      let grandTotalCount = 0;
+      let negativeRouterFound = false;
+      let negativeSwitchFound = false;
+
+      ws.eachRow((row) => {
+        const vals: string[] = [];
+        row.eachCell((cell) => vals.push(cellText(cell.value)));
+        const joined = vals.join(" | ");
+        rowsText.push(joined);
+
+        if (vals.some((v) => v.includes("Buyback: Old Router - Working condition"))) {
+          assert.ok(vals.includes("RTR-OLD"), "SKU should appear in buyback row");
+          assert.ok(vals.includes("-1000"), "Negative buyback amount should appear");
+          negativeRouterFound = true;
+        }
+        if (vals.some((v) => v.includes("Buyback: Old Switch"))) {
+          assert.ok(vals.includes("-800"), "Positive input should be normalized to negative credit");
+          negativeSwitchFound = true;
+        }
+        if (vals.some((v) => v === (gstEnabled ? "Grand Total" : "Total"))) {
+          const expectedGross = gstEnabled ? 11800 : 10000;
+          assert.ok(vals.some((v) => Number(v) === expectedGross), `Gross total should equal ${expectedGross}, got: ${joined}`);
+          grandTotalCount += 1;
+        }
+        if (vals.some((v) => v.includes("Buyback Credit"))) {
+          assert.ok(vals.some((v) => Number(v) === -1800), `Buyback Credit should equal -1800, got: ${joined}`);
+          buybackCreditFound = true;
+        }
+        if (vals.some((v) => v.includes("Net Customer Payable"))) {
+          assert.ok(vals.some((v) => Number(v) === 10000), `Net Customer Payable should equal 10000, got: ${joined}`);
+          netPayableFound = true;
+        }
+        if (vals[0]?.includes("Amount Chargeable (in words)")) {
+          amountInWordsText = vals[1] ?? "";
+        }
+      });
+
+      assert.ok(negativeRouterFound, `Router buyback row missing (gstEnabled=${gstEnabled})`);
+      assert.ok(negativeSwitchFound, `Switch buyback row missing (gstEnabled=${gstEnabled})`);
+      assert.equal(grandTotalCount, 1, `Gross total should appear exactly once (gstEnabled=${gstEnabled})`);
+      assert.ok(buybackCreditFound, `Buyback Credit row missing (gstEnabled=${gstEnabled})`);
+      assert.ok(netPayableFound, `Net Customer Payable row missing (gstEnabled=${gstEnabled})`);
+      assert.ok(
+        amountInWordsText.includes("Ten Thousand"),
+        `Amount in Words should reflect payableAmount (10000), got: ${amountInWordsText}`,
+      );
+    }
+  });
+
+  it("omits buyback summary rows when no buybacks exist", async () => {
+    const settings = buildSettings();
+    const quotation = buildPreviewQuotation(settings);
+    const ctx = buildExportContext(quotation, settings);
+    const buf = await generateQuotationExcel(ctx);
+    const wb = await parseWorkbook(buf);
+    const ws = wb.getWorksheet("Quotation")!;
+
+    let foundBuybackSummary = false;
+    ws.eachRow((row) => {
+      row.eachCell((cell) => {
+        const val = cellText(cell.value);
+        if (val.includes("Buyback Credit") || val.includes("Net Customer Payable")) {
+          foundBuybackSummary = true;
+        }
+      });
+    });
+
+    assert.equal(foundBuybackSummary, false, "No-buyback Excel should not render buyback summary rows");
+  });
 });

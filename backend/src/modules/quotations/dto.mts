@@ -1,5 +1,8 @@
 import { z } from "zod";
 import { QuotationCloseReason, QuotationStatus } from "@prisma/client.ts";
+import { buybackItemSchema, UpdateBuybackCollectionDto } from "./buyback.mjs";
+
+export { UpdateBuybackCollectionDto };
 import { parseQuotationDate } from "./quotation-date.mts";
 import { startOfUtcDay } from "./quotation-validity.mts";
 
@@ -127,6 +130,7 @@ export const CreateQuotationDto = z.object({
     .refine((items) => items.every((item) => item.lineType === "PRODUCT"), {
       message: "Only product line items are allowed",
     }),
+  buybacks: z.array(buybackItemSchema).default([]),
 }).refine((data) => data.validUntil >= data.issueDate, {
   message: "Valid until must be on or after issue date",
   path: ["validUntil"],
@@ -171,6 +175,7 @@ export const UpdateQuotationDto = z
         message: "Only product line items are allowed",
       })
       .optional(),
+    buybacks: z.array(buybackItemSchema).optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {
     message: "At least one field must be provided",

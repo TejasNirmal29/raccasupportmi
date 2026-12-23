@@ -108,6 +108,61 @@ function tableRowValues(
   );
 }
 
+function buybackDescriptionForColumn(
+  doc: PDFDoc,
+  buyback: { productName?: string | null; remarks?: string | null },
+  innerWidth: number,
+  density: TableDensity,
+): string {
+  doc.font(FONTS.regular).fontSize(density.bodySize);
+  const width = Math.max(innerWidth, 8);
+  const title = `Buyback: ${buyback.productName?.trim() || "—"}`;
+  const lines = wrapTextToWidth(doc, title, width);
+  const remarks = buyback.remarks?.trim();
+  if (remarks) {
+    lines.push(...wrapTextToWidth(doc, remarks, width));
+  }
+  return lines.join("\n") || "—";
+}
+
+function buybackRowValues(
+  doc: PDFDoc,
+  cols: TableCol[],
+  buyback: {
+    productName?: string | null;
+    sku?: string | null;
+    quantity?: number | null;
+    remarks?: string | null;
+    totalCost?: number | null;
+  },
+  rowIndex: number,
+  vis: QuoteColumnVisibility,
+  density: TableDensity,
+): string[] {
+  const descCol =
+    cols.find((c) => c.key === "description") ??
+    cols.find((c) => c.ellipsis === false) ??
+    cols[1];
+  const inner = (descCol?.width ?? 80) - density.pad * 2;
+  const description = buybackDescriptionForColumn(doc, buyback, inner, density);
+  const credit = Math.abs(Number(buyback.totalCost ?? 0));
+  const byKey: Record<string, string> = {
+    sl: String(rowIndex + 1),
+    description,
+    hsn: buyback.sku?.trim() || "—",
+    qty: String(buyback.quantity ?? 1),
+    rate: "—",
+    per: "—",
+    disc: "—",
+    gst: "—",
+    amount: `-${formatQuotationCurrency(credit)}`,
+    purchasePrice: "—",
+    purchaseTotalAmount: "—",
+    internalNote: "—",
+  };
+  return invoiceColumnKeys(vis).map((k) => byKey[k] ?? "");
+}
+
 function resolveDefaultUom(
   quotation: QuotationPdfContext["quotation"],
   defaultUom?: string,
@@ -335,19 +390,41 @@ export function measureInvoiceTableHeight(
   const vis = normalizeColumnVis(visOrGst);
   const cols = buildCols(pageW, vis, options);
   const uom = resolveDefaultUom(quotation, defaultUom);
-  const density = resolveTableDensity(quotation.lineItems.length, options?.compact === true, {
-    bodySize: FONT_SIZES.body,
-    headerSize: FONT_SIZES.tableHeader,
-    pad: SPACING.tableCellPadding,
-    rowMin: TABLE_ROW_MIN_HEIGHT,
-    lineGap: 1,
-  });
+  const buybacks: any[] = Array.isArray((quotation as any).buybacks)
+    ? (quotation as any).buybacks
+    : [];
+  const density = resolveTableDensity(
+    quotation.lineItems.length + buybacks.length,
+    options?.compact === true,
+    {
+      bodySize: FONT_SIZES.body,
+      headerSize: FONT_SIZES.tableHeader,
+      pad: SPACING.tableCellPadding,
+      rowMin: TABLE_ROW_MIN_HEIGHT,
+      lineGap: 1,
+    },
+  );
   let total = density.rowMin;
 
   quotation.lineItems.forEach((item, index) => {
     const rowCols = valuesToRowCols(
       cols,
       tableRowValues(doc, cols, item, index, uom, vis, density, options),
+    );
+    total += measureRowHeight(doc, rowCols, FONTS.regular, density.bodySize, density);
+  });
+
+  buybacks.forEach((buyback, bIndex) => {
+    const rowCols = valuesToRowCols(
+      cols,
+      buybackRowValues(
+        doc,
+        cols,
+        buyback,
+        quotation.lineItems.length + bIndex,
+        vis,
+        density,
+      ),
     );
     total += measureRowHeight(doc, rowCols, FONTS.regular, density.bodySize, density);
   });
@@ -383,13 +460,20 @@ export function drawInvoiceTable(
   const vis = normalizeColumnVis(visOrGst);
   const cols = buildCols(pageW, vis, options);
   const uom = resolveDefaultUom(quotation, defaultUom);
-  const density = resolveTableDensity(quotation.lineItems.length, options?.compact === true, {
-    bodySize: FONT_SIZES.body,
-    headerSize: FONT_SIZES.tableHeader,
-    pad: SPACING.tableCellPadding,
-    rowMin: TABLE_ROW_MIN_HEIGHT,
-    lineGap: 1,
-  });
+  const buybacks: any[] = Array.isArray((quotation as any).buybacks)
+    ? (quotation as any).buybacks
+    : [];
+  const density = resolveTableDensity(
+    quotation.lineItems.length + buybacks.length,
+    options?.compact === true,
+    {
+      bodySize: FONT_SIZES.body,
+      headerSize: FONT_SIZES.tableHeader,
+      pad: SPACING.tableCellPadding,
+      rowMin: TABLE_ROW_MIN_HEIGHT,
+      lineGap: 1,
+    },
+  );
   const summaries = buildPdfSummaryRows(quotation, vis.gstEnabled);
   const summaryBlockH = summaries.reduce(
     (sum, summary) =>
@@ -444,6 +528,25 @@ export function drawInvoiceTable(
 
     y = drawRow(doc, y, rowCols, density, {
       fill: index % 2 === 1 ? COLORS.tableStripe : COLORS.white,
+      rowH,
+    });
+  });
+
+  buybacks.forEach((buyback, bIndex) => {
+    const rowIndex = quotation.lineItems.length + bIndex;
+    const rowCols = valuesToRowCols(
+      cols,
+      buybackRowValues(doc, cols, buyback, rowIndex, vis, density),
+    );
+    const rowH = measureRowHeight(doc, rowCols, FONTS.regular, density.bodySize, density);
+    if (y + rowH > contentBottom(doc)) {
+      doc.addPage();
+      y = redrawPageTop();
+      drawHeader();
+    }
+
+    y = drawRow(doc, y, rowCols, density, {
+      fill: rowIndex % 2 === 1 ? COLORS.tableStripe : COLORS.white,
       rowH,
     });
   });

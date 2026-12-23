@@ -23,6 +23,7 @@ function Row({ label, value, bold = false }) {
 
 export default function PricingSummary({
   totals,
+  buybackTotal = 0,
   isInterState,
   sticky = false,
   gstEnabled = true,
@@ -90,6 +91,19 @@ export default function PricingSummary({
                 {formatQuotationCurrency(safe.grandTotal)}
               </Title>
             </Flex>
+            {Number(buybackTotal) > 0 && (
+              <>
+                <Row label="Less: Buyback Credit" value={-Number(buybackTotal)} />
+                <Flex justify="space-between" align="baseline">
+                  <Title level={5} style={{ margin: 0, color: "#059669" }}>
+                    Net Customer Payable
+                  </Title>
+                  <Title level={5} style={{ margin: 0, color: "#059669" }}>
+                    {formatQuotationCurrency(Math.max(0, Number(safe.grandTotal) - Number(buybackTotal)))}
+                  </Title>
+                </Flex>
+              </>
+            )}
             <Text type="secondary" style={{ fontSize: 12 }}>
               Tax type is calculated automatically under applicable GST rules
               using the place of supply. Final amounts lock on save.
@@ -112,6 +126,19 @@ export default function PricingSummary({
                 {formatQuotationCurrency(safe.grandTotal)}
               </Title>
             </Flex>
+            {Number(buybackTotal) > 0 && (
+              <>
+                <Row label="Less: Buyback Credit" value={-Number(buybackTotal)} />
+                <Flex justify="space-between" align="baseline">
+                  <Title level={5} style={{ margin: 0, color: "#059669" }}>
+                    Net Customer Payable
+                  </Title>
+                  <Title level={5} style={{ margin: 0, color: "#059669" }}>
+                    {formatQuotationCurrency(Math.max(0, Number(safe.grandTotal) - Number(buybackTotal)))}
+                  </Title>
+                </Flex>
+              </>
+            )}
             <Text type="secondary" style={{ fontSize: 12 }}>
               GST is disabled. No tax is calculated or shown.
             </Text>

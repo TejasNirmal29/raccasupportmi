@@ -10,6 +10,7 @@ import type {
   DcPrefillQueryDtoType,
   DcSelectableQueryDtoType,
   IdParamDtoType,
+  ReviseCustomerPoDtoType,
   UpdateCustomerPoDtoType,
 } from "./dto.mts";
 import type { InventoryProductSearchQueryDtoType } from "@modules/inventory/dto.mts";
@@ -148,6 +149,16 @@ class CustomerPoController {
       uploadedFile,
     );
     HttpResponse.ok(res, data, "Customer PO updated");
+  };
+
+  revise = async (req: Request, res: Response): Promise<void> => {
+    const data = await customerPoService.revise(
+      getParsedParams<IdParamDtoType>(req).id,
+      req.body as ReviseCustomerPoDtoType,
+      req.user!,
+      req.ip,
+    );
+    res.status(201).json({ success: true, message: "Customer PO revised", data });
   };
 
   remove = async (req: Request, res: Response): Promise<void> => {

@@ -109,7 +109,9 @@ export const ModelName = {
   DeliveryChallanSettings: 'DeliveryChallanSettings',
   LeaveRequest: 'LeaveRequest',
   LeadCampaign: 'LeadCampaign',
-  Lead: 'Lead'
+  Lead: 'Lead',
+  QuotationBuybackItem: 'QuotationBuybackItem',
+  QuotationBuybackAllocation: 'QuotationBuybackAllocation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -684,6 +686,8 @@ export const QuotationScalarFieldEnum = {
   igstAmount: 'igstAmount',
   taxTotal: 'taxTotal',
   grandTotal: 'grandTotal',
+  buybackTotal: 'buybackTotal',
+  payableAmount: 'payableAmount',
   placeOfSupply: 'placeOfSupply',
   isInterState: 'isInterState',
   gstEnabled: 'gstEnabled',
@@ -736,6 +740,7 @@ export const QuotationScalarFieldEnum = {
   createdByTechId: 'createdByTechId',
   createdByActorName: 'createdByActorName',
   branchId: 'branchId',
+  revisedFromId: 'revisedFromId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -1169,6 +1174,10 @@ export const CustomerPurchaseOrderScalarFieldEnum = {
   customerId: 'customerId',
   branchId: 'branchId',
   quotationId: 'quotationId',
+  buybackCredit: 'buybackCredit',
+  invoiceTotalSnapshot: 'invoiceTotalSnapshot',
+  payableAmountSnapshot: 'payableAmountSnapshot',
+  revisedFromId: 'revisedFromId',
   receivedDate: 'receivedDate',
   status: 'status',
   filePath: 'filePath',
@@ -1372,6 +1381,41 @@ export const LeadScalarFieldEnum = {
 } as const
 
 export type LeadScalarFieldEnum = (typeof LeadScalarFieldEnum)[keyof typeof LeadScalarFieldEnum]
+
+
+export const QuotationBuybackItemScalarFieldEnum = {
+  id: 'id',
+  quotationId: 'quotationId',
+  sortOrder: 'sortOrder',
+  productId: 'productId',
+  productName: 'productName',
+  sku: 'sku',
+  quantity: 'quantity',
+  totalCost: 'totalCost',
+  remarks: 'remarks',
+  collectionStatus: 'collectionStatus',
+  collectedAt: 'collectedAt',
+  collectedByUserId: 'collectedByUserId',
+  collectedByTechId: 'collectedByTechId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type QuotationBuybackItemScalarFieldEnum = (typeof QuotationBuybackItemScalarFieldEnum)[keyof typeof QuotationBuybackItemScalarFieldEnum]
+
+
+export const QuotationBuybackAllocationScalarFieldEnum = {
+  id: 'id',
+  quotationId: 'quotationId',
+  rootQuotationId: 'rootQuotationId',
+  customerPoId: 'customerPoId',
+  allocatedAmount: 'allocatedAmount',
+  allocatedAt: 'allocatedAt',
+  allocatedByUserId: 'allocatedByUserId',
+  allocatedByTechId: 'allocatedByTechId'
+} as const
+
+export type QuotationBuybackAllocationScalarFieldEnum = (typeof QuotationBuybackAllocationScalarFieldEnum)[keyof typeof QuotationBuybackAllocationScalarFieldEnum]
 
 
 export const SortOrder = {

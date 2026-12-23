@@ -1,6 +1,9 @@
 import { Router } from "express";
 import { AppModule } from "@prisma/client.ts";
 import controller from "./controller.mts";
+import quotationService from "./service.mts";
+import { z } from "zod";
+import { ActorType } from "@prisma/client.ts";
 import authMiddleware, {
   requireRole,
   requireSystemAdmin,
@@ -12,6 +15,7 @@ import asyncHandler from "@/lib/asyncHandler.mts";
 import {
   CreateQuotationDto,
   UpdateQuotationDto,
+  UpdateBuybackCollectionDto,
   QuotationListQueryDto,
   QuotationStatsQueryDto,
   IdParamDto,
@@ -168,6 +172,38 @@ router.post(
   requireQuotationPermission("create"),
   validate(IdParamDto, "params"),
   asyncHandler(controller.duplicate),
+);
+
+router.post(
+  "/:id/revise",
+  requireQuotationPermission("create"),
+  validate(IdParamDto, "params"),
+  asyncHandler(async (req, res) => {
+    const actor = req.user!;
+    const actorType = actor.role === "TECHNICIAN" ? ActorType.TECHNICIAN : ActorType.USER;
+    const data = await quotationService.reviseQuotation(String(req.params.id), actor, actorType, req.ip);
+    res.status(201).json({ success: true, data });
+  }),
+);
+
+router.patch(
+  "/:id/buybacks/:buybackId/collection",
+  requireQuotationPermission("edit"),
+  validate(z.object({ id: z.string().cuid(), buybackId: z.string().cuid() }), "params"),
+  validate(UpdateBuybackCollectionDto),
+  asyncHandler(async (req, res) => {
+    const actor = req.user!;
+    const actorType = actor.role === "TECHNICIAN" ? ActorType.TECHNICIAN : ActorType.USER;
+    const data = await quotationService.updateBuybackCollection(
+      String(req.params.id),
+      String(req.params.buybackId),
+      req.body.collectionStatus,
+      actor,
+      actorType,
+      req.ip,
+    );
+    res.json({ success: true, data });
+  }),
 );
 
 router.post(

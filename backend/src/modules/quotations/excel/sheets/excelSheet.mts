@@ -333,6 +333,50 @@ function renderLineItemsSection(
     r += 1;
   });
 
+  const qAny = quotation as any;
+  const buybacks: any[] = Array.isArray(qAny.buybacks) ? qAny.buybacks : [];
+  buybacks.forEach((b, bIdx) => {
+    const rowIdx = quotation.lineItems.length + bIdx;
+    const row = ws.getRow(r);
+    const creditAmount = -Math.abs(Number(b.totalCost ?? 0));
+    const descParts = [
+      `Buyback: ${b.productName || "Item"}`,
+      b.remarks?.trim() ? b.remarks.trim() : "",
+    ].filter(Boolean);
+    const byCol: Record<string, string | number> = {
+      sl: rowIdx + 1,
+      description: descParts.join(" - "),
+      hsn: b.sku?.trim() || "",
+      qty: Number(b.quantity ?? 1),
+      per: defaultUom,
+      rate: "",
+      disc: "",
+      gst: "",
+      amount: creditAmount,
+      purchasePrice: "",
+      purchaseTotalAmount: "",
+      internalNote: "",
+    };
+
+    cols.forEach((col, i) => {
+      const cell = row.getCell(i + 1);
+      cell.value = safeCellValue(byCol[col]);
+      cell.font = cellFont(false, 11);
+      cell.alignment = {
+        horizontal: aligns[i],
+        vertical: "top",
+        wrapText: col === "description",
+      };
+      if (rowIdx % 2 === 1) cell.fill = FILL_STRIPE;
+      const numFmt = cellNumberFormat(col);
+      if (numFmt && typeof byCol[col] === "number") cell.numFmt = numFmt;
+    });
+    applyBorder(row, 1, colLast);
+    const descLen = String(byCol.description ?? "").length;
+    ws.getRow(r).height = Math.max(18, Math.ceil(descLen / 40) * 15);
+    r += 1;
+  });
+
   const dataEnd = r - 1;
   const appendTotalRow = (label: string, amount: number, valueCol: number) => {
     const labelCol = valueCol > 1 ? valueCol - 1 : 1;
@@ -369,7 +413,12 @@ function renderLineItemsSection(
         ? lastNonPurchaseColIdx
         : colLast + 1;
 
-  appendTotalRow("Grand Total", Number(quotation.grandTotal ?? 0), grandTotalValueCol);
+  const hasBuybacks =
+    Array.isArray((quotation as any).buybacks) &&
+    (quotation as any).buybacks.length > 0;
+  if (!hasBuybacks) {
+    appendTotalRow("Grand Total", Number(quotation.grandTotal ?? 0), grandTotalValueCol);
+  }
 
   const purchaseTotalColIdx = cols.indexOf("purchaseTotalAmount") + 1;
   if (purchaseTotalColIdx > 0) {
@@ -406,10 +455,16 @@ function renderSummarySection(
     r += 1;
   }
 
+  const qAny = quotation as any;
+  const hasBuybacks = Array.isArray(qAny.buybacks) && qAny.buybacks.length > 0;
+  const effectivePayable = hasBuybacks
+    ? (qAny.payableAmount ?? quotation.grandTotal)
+    : quotation.grandTotal;
+
   r += 1;
   ws.getCell(r, 1).value = safeCellValue(QUOTATION_EXPORT_SECTIONS.amountInWords);
   ws.getCell(r, 1).font = cellFont(true, 11, "FF595959");
-  ws.getCell(r, 2).value = safeCellValue(formatInrAmountInWords(quotation.grandTotal));
+  ws.getCell(r, 2).value = safeCellValue(formatInrAmountInWords(effectivePayable));
   ws.getCell(r, 2).font = cellFont(false, 11);
   ws.mergeCells(r, 2, r, colLast);
   return r + 2;
@@ -551,6 +606,19 @@ export function renderExcelSheet(
     1,
   );
 
+  const hasBuybacks =
+    Array.isArray((quotation as any).buybacks) &&
+    (quotation as any).buybacks.length > 0;
+  const endRow = hasBuybacks
+    ? renderSummarySection(
+        ws,
+        quotation,
+        settings.gstEnabled !== false,
+        colLast,
+        items.next,
+      )
+    : items.next;
+
   columnWidths(colVis).forEach((w, i) => {
     ws.getColumn(i + 1).width = w;
   });
@@ -571,7 +639,7 @@ export function renderExcelSheet(
     fitToWidth: 1,
     fitToHeight: 0,
     margins: { left: 0.3, right: 0.3, top: 0.3, bottom: 0.3, header: 0.2, footer: 0.2 },
-    printArea: `A1:${excelColLetter(colLast)}${Math.max(items.next - 1, 1)}`,
+    printArea: `A1:${excelColLetter(colLast)}${Math.max(endRow - 1, 1)}`,
     showGridLines: true,
   };
 }

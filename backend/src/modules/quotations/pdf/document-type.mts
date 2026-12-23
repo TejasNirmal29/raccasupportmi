@@ -9,14 +9,14 @@ export function quotationPdfDocumentTitle(type: QuotationPdfDocumentType): strin
   return type === "QUOTATION" ? "QUOTATION" : "PROFORMA INVOICE";
 }
 
-export function quotationPdfUsesCustomerAddress(type: QuotationPdfDocumentType): boolean {
-  return type === "QUOTATION";
+export function quotationPdfUsesCustomerAddress(_type: QuotationPdfDocumentType): boolean {
+  return false;
 }
 
-export function quotationPdfShowsAddressCards(type: QuotationPdfDocumentType): boolean {
-  return type !== "QUOTATION";
+export function quotationPdfShowsAddressCards(_type: QuotationPdfDocumentType): boolean {
+  return true;
 }
 
-export function quotationPdfShowsBankDetails(type: QuotationPdfDocumentType): boolean {
-  return type !== "QUOTATION";
+export function quotationPdfShowsBankDetails(_type: QuotationPdfDocumentType): boolean {
+  return true;
 }

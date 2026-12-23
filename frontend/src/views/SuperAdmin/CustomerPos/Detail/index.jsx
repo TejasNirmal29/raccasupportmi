@@ -35,6 +35,7 @@ import {
   useDeleteCustomerPoMutation,
   useGetCustomerPoByIdQuery,
   useLazyDownloadCustomerPoFileQuery,
+  useReviseCustomerPoMutation,
 } from "@redux/api/customerPoApi";
 import useQuotationBasePath from "@hooks/useQuotationBasePath";
 import {
@@ -87,6 +88,7 @@ export default function CustomerPoDetail() {
     error,
   } = useGetCustomerPoByIdQuery(id, { skip: !id });
   const [deletePo, { isLoading: deleting }] = useDeleteCustomerPoMutation();
+  const [revisePo, { isLoading: revising }] = useReviseCustomerPoMutation();
   const [fetchFile, { isFetching: fileLoading }] =
     useLazyDownloadCustomerPoFileQuery();
 
@@ -250,6 +252,35 @@ export default function CustomerPoDetail() {
                 onClick={() => navigate(`${dcBase}/new?poId=${id}`)}
               >
                 Create Delivery Challan
+              </Button>
+            )}
+            {canEdit && po.status !== "ARCHIVED" && (
+              <Button
+                aria-label="Revise customer PO"
+                loading={revising}
+                onClick={() => {
+                  Modal.confirm({
+                    title: "Revise Customer PO",
+                    content:
+                      "This will archive the current PO snapshot and create a new editable revision.",
+                    okText: "Revise PO",
+                    onOk: async () => {
+                      try {
+                        const res = await revisePo({ id: po.id }).unwrap();
+                        notify.success("Customer PO revised");
+                        if (res?.data?.id) {
+                          navigate(`${customerPoBase}/${res.data.id}`);
+                        }
+                      } catch (err) {
+                        notify.error(
+                          err?.data?.message || "Failed to revise Customer PO",
+                        );
+                      }
+                    },
+                  });
+                }}
+              >
+                Revise PO
               </Button>
             )}
             {canEdit && (

@@ -356,3 +356,62 @@ test("listDeliveryChallanSelectable uses bounded scanTake, caps results at limit
     prisma.branch.findFirst = origBranchFindFirst;
   }
 });
+
+test("mapCustomerPoToDcPrefill resolves pocPhone with primary precedence, legacy fallback, and named-secondary exclusion", async () => {
+  const { mapCustomerPoToDcPrefill } = await import("../src/modules/customer-pos/service.mts");
+  const baseRow = {
+    id: "po-1",
+    poNumber: "PO-001",
+    receivedDate: new Date("2026-01-01T00:00:00.000Z"),
+    branchId: "branch-1",
+    customerId: "cust-1",
+    quotationId: null,
+    quotation: null,
+    lines: [],
+  };
+
+  const primary = mapCustomerPoToDcPrefill({
+    ...baseRow,
+    customer: {
+      companyName: "Acme",
+      address: null,
+      city: null,
+      pocName: "Primary",
+      pocPhone: "9876543210",
+      secondaryPocName: "Secondary",
+      secondaryPocPhone: "9123456789",
+      gstNumber: null,
+    },
+  });
+  assert.equal(primary.pocPhone, "9876543210");
+
+  const legacyFallback = mapCustomerPoToDcPrefill({
+    ...baseRow,
+    customer: {
+      companyName: "Legacy Co",
+      address: null,
+      city: null,
+      pocName: "Primary",
+      pocPhone: null,
+      secondaryPocName: null,
+      secondaryPocPhone: "9123456789",
+      gstNumber: null,
+    },
+  });
+  assert.equal(legacyFallback.pocPhone, "9123456789");
+
+  const namedSecondaryExcluded = mapCustomerPoToDcPrefill({
+    ...baseRow,
+    customer: {
+      companyName: "Named Secondary Co",
+      address: null,
+      city: null,
+      pocName: "Primary",
+      pocPhone: "   ",
+      secondaryPocName: "Jane Doe",
+      secondaryPocPhone: "9123456789",
+      gstNumber: null,
+    },
+  });
+  assert.equal(namedSecondaryExcluded.pocPhone, null);
+});

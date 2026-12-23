@@ -1129,6 +1129,23 @@ export type EnumLeadStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumLeadStatusFilter<$PrismaModel>
 }
 
+export type EnumBuybackCollectionStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.BuybackCollectionStatus | Prisma.EnumBuybackCollectionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.BuybackCollectionStatus[] | Prisma.ListEnumBuybackCollectionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BuybackCollectionStatus[] | Prisma.ListEnumBuybackCollectionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBuybackCollectionStatusFilter<$PrismaModel> | $Enums.BuybackCollectionStatus
+}
+
+export type EnumBuybackCollectionStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BuybackCollectionStatus | Prisma.EnumBuybackCollectionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.BuybackCollectionStatus[] | Prisma.ListEnumBuybackCollectionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BuybackCollectionStatus[] | Prisma.ListEnumBuybackCollectionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBuybackCollectionStatusWithAggregatesFilter<$PrismaModel> | $Enums.BuybackCollectionStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBuybackCollectionStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBuybackCollectionStatusFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -2217,6 +2234,23 @@ export type NestedEnumLeadStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumLeadStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumLeadStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumBuybackCollectionStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.BuybackCollectionStatus | Prisma.EnumBuybackCollectionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.BuybackCollectionStatus[] | Prisma.ListEnumBuybackCollectionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BuybackCollectionStatus[] | Prisma.ListEnumBuybackCollectionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBuybackCollectionStatusFilter<$PrismaModel> | $Enums.BuybackCollectionStatus
+}
+
+export type NestedEnumBuybackCollectionStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BuybackCollectionStatus | Prisma.EnumBuybackCollectionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.BuybackCollectionStatus[] | Prisma.ListEnumBuybackCollectionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BuybackCollectionStatus[] | Prisma.ListEnumBuybackCollectionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBuybackCollectionStatusWithAggregatesFilter<$PrismaModel> | $Enums.BuybackCollectionStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBuybackCollectionStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBuybackCollectionStatusFilter<$PrismaModel>
 }
 
 

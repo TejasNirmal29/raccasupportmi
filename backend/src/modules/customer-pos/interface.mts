@@ -61,9 +61,23 @@ export interface ICustomerPurchaseOrder {
   deletedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
-  customer?: { id: string; companyName: string; pocName?: string | null };
+  customer?: {
+    id: string;
+    companyName: string;
+    pocName?: string | null;
+    pocPhone?: string | null;
+    secondaryPocName?: string | null;
+    secondaryPocPhone?: string | null;
+    address?: string | null;
+    city?: string | null;
+    gstNumber?: string | null;
+  };
   branch?: { id: string; name: string; code: string };
-  quotation?: { id: string; quoteNo: string } | null;
+  quotation?: {
+    id: string;
+    quoteNo: string;
+    grandTotal?: number;
+  } | null;
   lines?: ICustomerPurchaseOrderLine[];
   deliveryChallans?: ICustomerPoLinkedDeliveryChallan[];
 }

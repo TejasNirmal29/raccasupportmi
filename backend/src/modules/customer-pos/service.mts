@@ -52,6 +52,7 @@ import type {
   CreateCustomerPoDtoType,
   CustomerPoLineInputType,
   CustomerPoListQueryDtoType,
+  ReviseCustomerPoDtoType,
   UpdateCustomerPoDtoType,
 } from "./dto.mts";
 
@@ -121,6 +122,8 @@ export interface CustomerPoDcPrefillSource {
     city: string | null;
     pocName: string | null;
     pocPhone: string | null;
+    secondaryPocName?: string | null;
+    secondaryPocPhone?: string | null;
     gstNumber: string | null;
   };
   quotation: {
@@ -176,6 +179,11 @@ export function mapCustomerPoToDcPrefill(
     },
   );
 
+  const primaryPhone = String(row.customer.pocPhone ?? "").trim();
+  const secondaryPhone = String(row.customer.secondaryPocPhone ?? "").trim();
+  const resolvedPocPhone =
+    primaryPhone || (!row.customer.secondaryPocName ? secondaryPhone : "") || null;
+
   return {
     poId: row.id,
     poNumber: row.poNumber,
@@ -186,7 +194,7 @@ export function mapCustomerPoToDcPrefill(
     address: row.customer.address ?? null,
     city: row.customer.city ?? null,
     pocName: row.customer.pocName ?? null,
-    pocPhone: row.customer.pocPhone ?? null,
+    pocPhone: resolvedPocPhone,
     gstNumber: row.customer.gstNumber ?? null,
     quotationId: activeQuotation?.id ?? null,
     quoteNo: activeQuotation?.quoteNo ?? null,
@@ -448,6 +456,33 @@ async function assertPoNumberUnique(
   if (existing) {
     throw new AppError(`Customer PO number "${poNumber}" already exists`, 409);
   }
+}
+
+export async function resolveRootQuotationId(
+  tx: {
+    quotation: {
+      findUnique: (args: {
+        where: { id: string };
+        select: { id: true; revisedFromId: true };
+      }) => Promise<{ id: string; revisedFromId: string | null } | null>;
+    };
+  },
+  quotationId: string,
+): Promise<string> {
+  let currentId = quotationId;
+  const visited = new Set<string>();
+  while (currentId && !visited.has(currentId)) {
+    visited.add(currentId);
+    const row = await tx.quotation.findUnique({
+      where: { id: currentId },
+      select: { id: true, revisedFromId: true },
+    });
+    if (!row || !row.revisedFromId) {
+      return row?.id ?? currentId;
+    }
+    currentId = row.revisedFromId;
+  }
+  return currentId;
 }
 
 class CustomerPoService {
@@ -793,29 +828,66 @@ class CustomerPoService {
 
     let row;
     try {
-      row = await prisma.customerPurchaseOrder.create({
-        data: {
-          poNumber: dto.poNumber,
-          customerId: dto.customerId,
-          branchId,
-          quotationId: dto.quotationId ?? null,
-          receivedDate: dto.receivedDate,
-          status: dto.quotationId
-            ? CustomerPoStatus.LINKED
-            : CustomerPoStatus.RECEIVED,
-          filePath: uploadedFile?.filePath ?? null,
-          fileName: uploadedFile?.fileName ?? null,
-          notes: dto.notes ?? null,
-          ...dualCreatorFields(actor),
-          ...(resolvedLines.length > 0 && {
-            lines: {
-              create: resolvedLines,
-            },
-          }),
-        },
-        include: customerPoInclude,
+      row = await prisma.$transaction(async (tx) => {
+        let invoiceTotalSnapshot: number | string | null = null;
+        let payableAmountSnapshot: number | string | null = null;
+
+        if (dto.quotationId) {
+          const quote = await tx.quotation.findFirst({
+            where: { id: dto.quotationId, isDeleted: false },
+            select: { id: true, grandTotal: true },
+          });
+          if (quote) {
+            invoiceTotalSnapshot = quote.grandTotal.toString();
+            payableAmountSnapshot = quote.grandTotal.toString();
+          }
+        }
+
+        const created = await tx.customerPurchaseOrder.create({
+          data: {
+            poNumber: dto.poNumber,
+            customerId: dto.customerId,
+            branchId,
+            quotationId: dto.quotationId ?? null,
+            buybackCredit: 0,
+            invoiceTotalSnapshot,
+            payableAmountSnapshot,
+            receivedDate: dto.receivedDate,
+            status: dto.quotationId
+              ? CustomerPoStatus.LINKED
+              : CustomerPoStatus.RECEIVED,
+            filePath: uploadedFile?.filePath ?? null,
+            fileName: uploadedFile?.fileName ?? null,
+            notes: dto.notes ?? null,
+            ...dualCreatorFields(actor),
+            ...(resolvedLines.length > 0 && {
+              lines: {
+                create: resolvedLines,
+              },
+            }),
+          },
+          include: customerPoInclude,
+        });
+
+        return created;
       });
-    } catch (err) {
+    } catch (err: any) {
+      if (isUniquePoNumberError(err)) {
+        throw new AppError(
+          `Customer PO number "${dto.poNumber ?? "generated"}" already exists`,
+          409,
+        );
+      }
+      const target = String(err?.meta?.target ?? "");
+      if (
+        err?.code === "P2002" &&
+        (target.includes("quotationId") || target.includes("rootQuotationId"))
+      ) {
+        throw new AppError(
+          "A Customer PO for this quotation (or its revision family) already exists",
+          409,
+        );
+      }
       if (isUniquePoNumberError(err)) {
         throw new AppError(
           `Customer PO number "${dto.poNumber}" already exists`,
@@ -982,6 +1054,29 @@ class CustomerPoService {
         await applyCustomerPoLineUpdatesInTx(tx, id, nextLinesToWrite);
       }
 
+      let snapshotPatch: {
+        invoiceTotalSnapshot?: string | null;
+        payableAmountSnapshot?: string | null;
+      } = {};
+
+      if (quotationChanged) {
+        if (!nextQuotationId) {
+          snapshotPatch = {
+            invoiceTotalSnapshot: null,
+            payableAmountSnapshot: null,
+          };
+        } else {
+          const quote = await tx.quotation.findFirst({
+            where: { id: nextQuotationId, isDeleted: false },
+            select: { id: true, grandTotal: true },
+          });
+          snapshotPatch = {
+            invoiceTotalSnapshot: quote ? quote.grandTotal.toString() : null,
+            payableAmountSnapshot: quote ? quote.grandTotal.toString() : null,
+          };
+        }
+      }
+
       const updated = await tx.customerPurchaseOrder.update({
         where: { id },
         data: {
@@ -989,6 +1084,7 @@ class CustomerPoService {
           ...(dto.customerId && { customerId: dto.customerId }),
           ...(dto.branchId && { branchId: dto.branchId }),
           ...(quotationChanged && { quotationId: nextQuotationId }),
+          ...snapshotPatch,
           ...(dto.receivedDate && { receivedDate: dto.receivedDate }),
           status: nextStatus,
           ...(uploadedFile
@@ -1006,7 +1102,17 @@ class CustomerPoService {
 
       return { row: updated, previousFilePath: lockedHeader?.filePath ?? null };
         });
-      } catch (err) {
+      } catch (err: any) {
+        const target = String(err?.meta?.target ?? "");
+        if (
+          err?.code === "P2002" &&
+          (target.includes("quotationId") || target.includes("rootQuotationId"))
+        ) {
+          throw new AppError(
+            "A Customer PO for this quotation already exists",
+            409,
+          );
+        }
         if (dto.poNumber !== undefined && isUniquePoNumberError(err)) {
           throw new AppError(
             `Customer PO number "${dto.poNumber}" already exists`,
@@ -1058,6 +1164,193 @@ class CustomerPoService {
       }
       throw err;
     }
+  }
+
+  async revise(
+    id: string,
+    dto: ReviseCustomerPoDtoType,
+    actor: JWTPayload,
+    ip?: string,
+  ): Promise<ICustomerPurchaseOrder> {
+    const existing = await prisma.customerPurchaseOrder.findFirst({
+      where: { id, isDeleted: false },
+      include: {
+        lines: { orderBy: { createdAt: "asc" } },
+      },
+    });
+    if (!existing) {
+      throw new AppError("Customer PO not found", 404);
+    }
+
+    await assertUserCanAccessBranch(actor, existing.branchId);
+    await assertActorCanAccessCustomer(actor, existing.customerId);
+
+    const targetQuotationId =
+      dto.quotationId !== undefined ? dto.quotationId : existing.quotationId;
+
+    if (targetQuotationId) {
+      await this.assertQuotationLinkValid(
+        targetQuotationId,
+        existing.customerId,
+        actor,
+      );
+    }
+
+    let revised;
+    try {
+      revised = await prisma.$transaction(async (tx) => {
+        await lockCustomerPoHeaderInTx(tx, id);
+
+        const lockedPredecessor = await tx.customerPurchaseOrder.findFirst({
+          where: { id, isDeleted: false },
+          include: {
+            lines: { orderBy: { createdAt: "asc" } },
+          },
+        });
+        if (!lockedPredecessor) {
+          throw new AppError("Customer PO not found", 404);
+        }
+        const existingChildRevision = await tx.customerPurchaseOrder.findFirst({
+          where: { revisedFromId: id, isDeleted: false },
+          select: { id: true },
+        });
+        if (
+          lockedPredecessor.status === CustomerPoStatus.ARCHIVED ||
+          existingChildRevision
+        ) {
+          throw new AppError(
+            "Customer PO has already been archived or revised",
+            409,
+          );
+        }
+
+        let nextPoNumber: string;
+        if (dto.poNumber !== undefined) {
+          const conflictingPo = await tx.customerPurchaseOrder.findFirst({
+            where: { poNumber: dto.poNumber, isDeleted: false },
+            select: { id: true },
+          });
+          if (conflictingPo) {
+            throw new AppError(
+              `Customer PO number "${dto.poNumber}" already exists`,
+              409,
+            );
+          }
+          nextPoNumber = dto.poNumber;
+        } else {
+          const basePoNumber = lockedPredecessor.poNumber.replace(
+            /-REV-\d+$/i,
+            "",
+          );
+          let rev = 1;
+          while (true) {
+            const candidate = `${basePoNumber}-REV-${rev}`;
+            const collision = await tx.customerPurchaseOrder.findFirst({
+              where: { poNumber: candidate, isDeleted: false },
+              select: { id: true },
+            });
+            if (!collision) {
+              nextPoNumber = candidate;
+              break;
+            }
+            rev += 1;
+          }
+        }
+
+        let invoiceTotalSnapshot: string | null = null;
+        let payableAmountSnapshot: string | null = null;
+
+        if (targetQuotationId) {
+          const quote = await tx.quotation.findFirst({
+            where: { id: targetQuotationId, isDeleted: false },
+            select: {
+              id: true,
+              grandTotal: true,
+            },
+          });
+          if (quote) {
+            invoiceTotalSnapshot = quote.grandTotal.toString();
+            payableAmountSnapshot = quote.grandTotal.toString();
+          }
+        }
+
+        await tx.customerPurchaseOrder.update({
+          where: { id },
+          data: { status: CustomerPoStatus.ARCHIVED },
+        });
+
+        const created = await tx.customerPurchaseOrder.create({
+          data: {
+            poNumber: nextPoNumber,
+            customerId: lockedPredecessor.customerId,
+            branchId: lockedPredecessor.branchId,
+            quotationId: targetQuotationId ?? null,
+            buybackCredit: 0,
+            invoiceTotalSnapshot,
+            payableAmountSnapshot,
+            revisedFromId: lockedPredecessor.id,
+            receivedDate: lockedPredecessor.receivedDate,
+            status: targetQuotationId
+              ? CustomerPoStatus.LINKED
+              : CustomerPoStatus.RECEIVED,
+            filePath: lockedPredecessor.filePath,
+            fileName: lockedPredecessor.fileName,
+            notes: dto.notes !== undefined ? dto.notes : lockedPredecessor.notes,
+            ...dualCreatorFields(actor),
+            ...(lockedPredecessor.lines.length > 0 && {
+              lines: {
+                create: lockedPredecessor.lines.map((line) => ({
+                  productId: line.productId,
+                  description: line.description,
+                  sku: line.sku,
+                  uom: line.uom,
+                  hsnSac: line.hsnSac,
+                  orderedQty: line.orderedQty,
+                })),
+              },
+            }),
+          },
+          include: customerPoInclude,
+        });
+
+        await tx.auditLog.create({
+          data: {
+            ...auditPerformerFields(actor, resolveActorType(actor)),
+            action: AuditAction.CUSTOMER_PO_UPDATED,
+            entityType: "CustomerPurchaseOrder",
+            entityId: created.id,
+            detail: {
+              event: "CUSTOMER_PO_REVISED",
+              revisedFromId: existing.id,
+              quotationId: targetQuotationId ?? null,
+            },
+            ipAddress: ip ?? null,
+          } as any,
+        });
+
+        return created;
+      });
+    } catch (err: any) {
+      if (isUniquePoNumberError(err)) {
+        throw new AppError(
+          `Customer PO number "${dto.poNumber ?? "generated"}" already exists`,
+          409,
+        );
+      }
+      const target = String(err?.meta?.target ?? "");
+      if (
+        err?.code === "P2002" &&
+        (target.includes("quotationId") || target.includes("rootQuotationId"))
+      ) {
+        throw new AppError(
+          "A Customer PO for this quotation (or its revision family) already exists",
+          409,
+        );
+      }
+      throw err;
+    }
+
+    return mapCustomerPo(revised);
   }
 
   async softDelete(
@@ -1152,6 +1445,8 @@ class CustomerPoService {
             city: true,
             pocName: true,
             pocPhone: true,
+            secondaryPocName: true,
+            secondaryPocPhone: true,
             gstNumber: true,
           },
         },

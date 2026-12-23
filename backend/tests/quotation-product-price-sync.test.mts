@@ -158,6 +158,8 @@ test("syncProductPurchasePricesInTx updates changed active non-deleted product a
       productName: "Widget A",
       oldPurchasePrice: 100,
       newPurchasePrice: 150,
+      oldUnitPrice: null,
+      newUnitPrice: null,
     },
   ]);
 });
@@ -221,6 +223,93 @@ test("syncProductPurchasePricesInTx skips unchanged prices and absent or soft-de
 
   assert.deepEqual(updates, []);
   assert.deepEqual(changes, []);
+});
+
+test("planProductPurchasePriceSync plans selling price (unitPrice) and purchasePrice independently and together", () => {
+  // Selling price only on create
+  assert.deepEqual(
+    planProductPurchasePriceSync([
+      { productId: "p1", unitPrice: 500, purchasePrice: null },
+      { productId: null, unitPrice: 999, purchasePrice: 400 },
+    ]),
+    [{ productId: "p1", unitPrice: 500 }],
+  );
+
+  // Both selling price and purchase price on create
+  assert.deepEqual(
+    planProductPurchasePriceSync([
+      { productId: "p1", unitPrice: 500, purchasePrice: 300 },
+    ]),
+    [{ productId: "p1", purchasePrice: 300, unitPrice: 500 }],
+  );
+
+  // Edit: only unitPrice changed -> only unitPrice planned
+  assert.deepEqual(
+    planProductPurchasePriceSync(
+      [{ productId: "p1", unitPrice: 550, purchasePrice: 300 }],
+      [{ productId: "p1", unitPrice: 500, purchasePrice: 300 }],
+    ),
+    [{ productId: "p1", unitPrice: 550 }],
+  );
+
+  // Edit: both changed -> both planned
+  assert.deepEqual(
+    planProductPurchasePriceSync(
+      [{ productId: "p1", unitPrice: 550, purchasePrice: 320 }],
+      [{ productId: "p1", unitPrice: 500, purchasePrice: 300 }],
+    ),
+    [{ productId: "p1", purchasePrice: 320, unitPrice: 550 }],
+  );
+});
+
+test("syncProductPurchasePricesInTx updates existing Product in place for unitPrice and purchasePrice without calling create", async () => {
+  const updates: Array<{ where: unknown; data: unknown }> = [];
+  let createCalled = false;
+
+  const fakeTx = {
+    product: {
+      async findMany() {
+        return [
+          {
+            id: "prod-1",
+            name: "Widget A",
+            purchasePrice: 100,
+            unitPrice: 200,
+          },
+        ];
+      },
+      async update(args: { where: unknown; data: unknown }) {
+        updates.push(args);
+        return args;
+      },
+      async create() {
+        createCalled = true;
+        throw new Error("product.create must never be called");
+      },
+    },
+  } as unknown as Prisma.TransactionClient;
+
+  const changes = await syncProductPurchasePricesInTx(fakeTx, [
+    { productId: "prod-1", unitPrice: 250 },
+  ]);
+
+  assert.equal(createCalled, false);
+  assert.deepEqual(updates, [
+    {
+      where: { id: "prod-1" },
+      data: { unitPrice: 250 },
+    },
+  ]);
+  assert.deepEqual(changes, [
+    {
+      productId: "prod-1",
+      productName: "Widget A",
+      oldPurchasePrice: 100,
+      newPurchasePrice: 100,
+      oldUnitPrice: 200,
+      newUnitPrice: 250,
+    },
+  ]);
 });
 
 

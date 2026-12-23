@@ -568,6 +568,8 @@ model User {
   assignedLeads         Lead[] @relation("LeadAssigneeUser")
   createdLeads          Lead[] @relation("LeadCreatedByUser")
 
+  buybacksCollected     QuotationBuybackItem[] @relation("BuybackCollectedByUser")
+
   @@index([email])
   @@index([phone])
   @@index([role, isActive])
@@ -1539,6 +1541,8 @@ model Quotation {
   igstAmount     Decimal @db.Decimal(12, 2) @default(0)
   taxTotal       Decimal @db.Decimal(12, 2) @default(0)
   grandTotal     Decimal @db.Decimal(12, 2)
+  buybackTotal   Decimal @db.Decimal(12, 2) @default(0)
+  payableAmount  Decimal @db.Decimal(12, 2) @default(0)
   placeOfSupply  String?
   isInterState   Boolean @default(false)
 
@@ -1617,7 +1621,13 @@ model Quotation {
   branchId String
   branch   Branch @relation(fields: [branchId], references: [id], onDelete: Restrict)
 
+  revisedFromId String?
+  revisedFrom   Quotation?  @relation("QuotationRevision", fields: [revisedFromId], references: [id], onDelete: SetNull)
+  revisions     Quotation[] @relation("QuotationRevision")
+
   lineItems QuotationLineItem[]
+  buybacks  QuotationBuybackItem[]
+  buybackAllocation QuotationBuybackAllocation?
   statusHistory QuotationStatusHistory[]
   comments      QuotationComment[]
   attachments   QuotationAttachment[]
@@ -1851,6 +1861,7 @@ model Product {
   purchaseOrderLines   PurchaseOrderLineItem[]
   deliveryChallanLines       DeliveryChallanLineItem[]
   customerPurchaseOrderLines CustomerPurchaseOrderLine[]
+  quotationBuybackItems      QuotationBuybackItem[]
   warranties                 Warranty[]
 
   @@index([sku])
@@ -2245,6 +2256,14 @@ model CustomerPurchaseOrder {
   quotationId String?
   quotation   Quotation? @relation(fields: [quotationId], references: [id], onDelete: SetNull)
 
+  buybackCredit         Decimal  @db.Decimal(12, 2) @default(0)
+  invoiceTotalSnapshot  Decimal? @db.Decimal(12, 2)
+  payableAmountSnapshot Decimal? @db.Decimal(12, 2)
+  revisedFromId         String?
+  revisedFrom           CustomerPurchaseOrder?  @relation("CustomerPoRevision", fields: [revisedFromId], references: [id], onDelete: SetNull)
+  revisions             CustomerPurchaseOrder[] @relation("CustomerPoRevision")
+  buybackAllocation     QuotationBuybackAllocation?
+
   receivedDate DateTime         @db.Date
   status       CustomerPoStatus @default(RECEIVED)
   filePath     String?
@@ -2559,4 +2578,53 @@ model Lead {
   @@index([createdByUserId])
   @@index([createdByTechId])
   @@map("leads")
+}
+
+
+enum BuybackCollectionStatus {
+  PENDING
+  COLLECTED
+}
+
+model QuotationBuybackItem {
+  id          String    @id @default(cuid())
+  quotationId String
+  quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  sortOrder   Int       @default(0)
+
+  productId   String?
+  product     Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName String
+  sku         String?
+  quantity    Decimal   @db.Decimal(12, 3) @default(1)
+  totalCost   Decimal   @db.Decimal(12, 2)
+  remarks     String?
+
+  collectionStatus  BuybackCollectionStatus @default(PENDING)
+  collectedAt       DateTime?
+  collectedByUserId String?
+  collectedByUser   User?                   @relation("BuybackCollectedByUser", fields: [collectedByUserId], references: [id], onDelete: SetNull)
+  collectedByTechId String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([quotationId])
+  @@index([productId])
+  @@map("quotation_buyback_items")
+}
+
+model QuotationBuybackAllocation {
+  id                String                @id @default(cuid())
+  quotationId       String                @unique
+  quotation         Quotation             @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  rootQuotationId   String                @unique
+  customerPoId      String                @unique
+  customerPo        CustomerPurchaseOrder @relation(fields: [customerPoId], references: [id], onDelete: Cascade)
+  allocatedAmount   Decimal               @db.Decimal(12, 2)
+  allocatedAt       DateTime              @default(now())
+  allocatedByUserId String?
+  allocatedByTechId String?
+
+  @@map("quotation_buyback_allocations")
 }

@@ -137,6 +137,8 @@ export function buildExportFilename(
   return `${safe} Quote ${formatQuotationDateFile(issueDate)}.${ext}`;
 }
 
+export { buildQuotationSubjectPdfFilename } from "@/lib/export-filename.mts";
+
 export function buildPreviewQuotation(settings: IQuotationSettings): IQuotation {
   const now = new Date();
   const valid = new Date(now);

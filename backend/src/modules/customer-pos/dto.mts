@@ -101,6 +101,16 @@ export const UpdateCustomerPoDto = z.object({
 });
 export type UpdateCustomerPoDtoType = z.infer<typeof UpdateCustomerPoDto>;
 
+export const ReviseCustomerPoDto = z.object({
+  poNumber: z.string().trim().min(1).max(100).optional(),
+  quotationId: z.preprocess(
+    (v) => (v === "" ? null : v),
+    z.string().cuid("Invalid quotation ID").optional().nullable(),
+  ),
+  notes: optionalText(2000),
+});
+export type ReviseCustomerPoDtoType = z.infer<typeof ReviseCustomerPoDto>;
+
 export const CustomerPoListQueryDto = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(25),

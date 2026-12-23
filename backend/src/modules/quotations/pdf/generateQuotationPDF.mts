@@ -51,7 +51,7 @@ export async function generateQuotationPdf(
         : buildLetterheadFallbackLines(
             organization,
             settings,
-            documentType !== "QUOTATION",
+            true,
           ),
   };
 
@@ -110,7 +110,6 @@ export async function generateQuotationPdf(
         i + 1,
         pageTotal,
         footerImage,
-        documentType === "QUOTATION" ? FONT_SIZES.body : undefined,
       );
     }
 

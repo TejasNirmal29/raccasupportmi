@@ -442,7 +442,9 @@ export const ModelName = {
   DeliveryChallanSettings: 'DeliveryChallanSettings',
   LeaveRequest: 'LeaveRequest',
   LeadCampaign: 'LeadCampaign',
-  Lead: 'Lead'
+  Lead: 'Lead',
+  QuotationBuybackItem: 'QuotationBuybackItem',
+  QuotationBuybackAllocation: 'QuotationBuybackAllocation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -458,7 +460,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "idCounter" | "user" | "technician" | "hrFormLink" | "hrFormSubmission" | "hrFormAttachment" | "branch" | "userBranch" | "technicianBranch" | "clockLog" | "attendanceSettings" | "customerType" | "customerCategory" | "authSession" | "customer" | "productCategory" | "warranty" | "ticket" | "ticketAssignment" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification" | "techNotification" | "expenseReport" | "expenseAssignmentEvent" | "expenseStatusHistory" | "expenseComment" | "expenseAttachment" | "quotation" | "quotationLineItem" | "quotationSettings" | "quotationStatusHistory" | "quotationComment" | "quotationAttachment" | "quotationApproval" | "product" | "inventoryBranchStock" | "inventoryMovement" | "inventoryItemSerial" | "vendor" | "purchaseOrder" | "purchaseOrderLineItem" | "department" | "orgRole" | "orgRolePermission" | "actorPermissionOverride" | "purchaseEnquiry" | "purchaseEnquiryLineItem" | "customerPurchaseOrder" | "customerPurchaseOrderLine" | "deliveryChallan" | "deliveryChallanPodDocument" | "deliveryChallanLineItem" | "deliveryChallanLineSerial" | "deliveryChallanSettings" | "leaveRequest" | "leadCampaign" | "lead"
+    modelProps: "idCounter" | "user" | "technician" | "hrFormLink" | "hrFormSubmission" | "hrFormAttachment" | "branch" | "userBranch" | "technicianBranch" | "clockLog" | "attendanceSettings" | "customerType" | "customerCategory" | "authSession" | "customer" | "productCategory" | "warranty" | "ticket" | "ticketAssignment" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification" | "techNotification" | "expenseReport" | "expenseAssignmentEvent" | "expenseStatusHistory" | "expenseComment" | "expenseAttachment" | "quotation" | "quotationLineItem" | "quotationSettings" | "quotationStatusHistory" | "quotationComment" | "quotationAttachment" | "quotationApproval" | "product" | "inventoryBranchStock" | "inventoryMovement" | "inventoryItemSerial" | "vendor" | "purchaseOrder" | "purchaseOrderLineItem" | "department" | "orgRole" | "orgRolePermission" | "actorPermissionOverride" | "purchaseEnquiry" | "purchaseEnquiryLineItem" | "customerPurchaseOrder" | "customerPurchaseOrderLine" | "deliveryChallan" | "deliveryChallanPodDocument" | "deliveryChallanLineItem" | "deliveryChallanLineSerial" | "deliveryChallanSettings" | "leaveRequest" | "leadCampaign" | "lead" | "quotationBuybackItem" | "quotationBuybackAllocation"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4828,6 +4830,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    QuotationBuybackItem: {
+      payload: Prisma.$QuotationBuybackItemPayload<ExtArgs>
+      fields: Prisma.QuotationBuybackItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.QuotationBuybackItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationBuybackItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.QuotationBuybackItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationBuybackItemPayload>
+        }
+        findFirst: {
+          args: Prisma.QuotationBuybackItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationBuybackItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.QuotationBuybackItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationBuybackItemPayload>
+        }
+        findMany: {
+          args: Prisma.QuotationBuybackItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationBuybackItemPayload>[]
+        }
+        create: {
+          args: Prisma.QuotationBuybackItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationBuybackItemPayload>
+        }
+        createMany: {
+          args: Prisma.QuotationBuybackItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.QuotationBuybackItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationBuybackItemPayload>[]
+        }
+        delete: {
+          args: Prisma.QuotationBuybackItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationBuybackItemPayload>
+        }
+        update: {
+          args: Prisma.QuotationBuybackItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationBuybackItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.QuotationBuybackItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.QuotationBuybackItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.QuotationBuybackItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationBuybackItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.QuotationBuybackItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationBuybackItemPayload>
+        }
+        aggregate: {
+          args: Prisma.QuotationBuybackItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateQuotationBuybackItem>
+        }
+        groupBy: {
+          args: Prisma.QuotationBuybackItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QuotationBuybackItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.QuotationBuybackItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QuotationBuybackItemCountAggregateOutputType> | number
+        }
+      }
+    }
+    QuotationBuybackAllocation: {
+      payload: Prisma.$QuotationBuybackAllocationPayload<ExtArgs>
+      fields: Prisma.QuotationBuybackAllocationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.QuotationBuybackAllocationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationBuybackAllocationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.QuotationBuybackAllocationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationBuybackAllocationPayload>
+        }
+        findFirst: {
+          args: Prisma.QuotationBuybackAllocationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationBuybackAllocationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.QuotationBuybackAllocationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationBuybackAllocationPayload>
+        }
+        findMany: {
+          args: Prisma.QuotationBuybackAllocationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationBuybackAllocationPayload>[]
+        }
+        create: {
+          args: Prisma.QuotationBuybackAllocationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationBuybackAllocationPayload>
+        }
+        createMany: {
+          args: Prisma.QuotationBuybackAllocationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.QuotationBuybackAllocationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationBuybackAllocationPayload>[]
+        }
+        delete: {
+          args: Prisma.QuotationBuybackAllocationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationBuybackAllocationPayload>
+        }
+        update: {
+          args: Prisma.QuotationBuybackAllocationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationBuybackAllocationPayload>
+        }
+        deleteMany: {
+          args: Prisma.QuotationBuybackAllocationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.QuotationBuybackAllocationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.QuotationBuybackAllocationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationBuybackAllocationPayload>[]
+        }
+        upsert: {
+          args: Prisma.QuotationBuybackAllocationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuotationBuybackAllocationPayload>
+        }
+        aggregate: {
+          args: Prisma.QuotationBuybackAllocationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateQuotationBuybackAllocation>
+        }
+        groupBy: {
+          args: Prisma.QuotationBuybackAllocationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QuotationBuybackAllocationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.QuotationBuybackAllocationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QuotationBuybackAllocationCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -5423,6 +5573,8 @@ export const QuotationScalarFieldEnum = {
   igstAmount: 'igstAmount',
   taxTotal: 'taxTotal',
   grandTotal: 'grandTotal',
+  buybackTotal: 'buybackTotal',
+  payableAmount: 'payableAmount',
   placeOfSupply: 'placeOfSupply',
   isInterState: 'isInterState',
   gstEnabled: 'gstEnabled',
@@ -5475,6 +5627,7 @@ export const QuotationScalarFieldEnum = {
   createdByTechId: 'createdByTechId',
   createdByActorName: 'createdByActorName',
   branchId: 'branchId',
+  revisedFromId: 'revisedFromId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -5908,6 +6061,10 @@ export const CustomerPurchaseOrderScalarFieldEnum = {
   customerId: 'customerId',
   branchId: 'branchId',
   quotationId: 'quotationId',
+  buybackCredit: 'buybackCredit',
+  invoiceTotalSnapshot: 'invoiceTotalSnapshot',
+  payableAmountSnapshot: 'payableAmountSnapshot',
+  revisedFromId: 'revisedFromId',
   receivedDate: 'receivedDate',
   status: 'status',
   filePath: 'filePath',
@@ -6111,6 +6268,41 @@ export const LeadScalarFieldEnum = {
 } as const
 
 export type LeadScalarFieldEnum = (typeof LeadScalarFieldEnum)[keyof typeof LeadScalarFieldEnum]
+
+
+export const QuotationBuybackItemScalarFieldEnum = {
+  id: 'id',
+  quotationId: 'quotationId',
+  sortOrder: 'sortOrder',
+  productId: 'productId',
+  productName: 'productName',
+  sku: 'sku',
+  quantity: 'quantity',
+  totalCost: 'totalCost',
+  remarks: 'remarks',
+  collectionStatus: 'collectionStatus',
+  collectedAt: 'collectedAt',
+  collectedByUserId: 'collectedByUserId',
+  collectedByTechId: 'collectedByTechId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type QuotationBuybackItemScalarFieldEnum = (typeof QuotationBuybackItemScalarFieldEnum)[keyof typeof QuotationBuybackItemScalarFieldEnum]
+
+
+export const QuotationBuybackAllocationScalarFieldEnum = {
+  id: 'id',
+  quotationId: 'quotationId',
+  rootQuotationId: 'rootQuotationId',
+  customerPoId: 'customerPoId',
+  allocatedAmount: 'allocatedAmount',
+  allocatedAt: 'allocatedAt',
+  allocatedByUserId: 'allocatedByUserId',
+  allocatedByTechId: 'allocatedByTechId'
+} as const
+
+export type QuotationBuybackAllocationScalarFieldEnum = (typeof QuotationBuybackAllocationScalarFieldEnum)[keyof typeof QuotationBuybackAllocationScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -6824,6 +7016,20 @@ export type EnumLeadStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Prism
 export type ListEnumLeadStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LeadStatus[]'>
     
 
+
+/**
+ * Reference to a field of type 'BuybackCollectionStatus'
+ */
+export type EnumBuybackCollectionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BuybackCollectionStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'BuybackCollectionStatus[]'
+ */
+export type ListEnumBuybackCollectionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BuybackCollectionStatus[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -6978,6 +7184,8 @@ export type GlobalOmitConfig = {
   leaveRequest?: Prisma.LeaveRequestOmit
   leadCampaign?: Prisma.LeadCampaignOmit
   lead?: Prisma.LeadOmit
+  quotationBuybackItem?: Prisma.QuotationBuybackItemOmit
+  quotationBuybackAllocation?: Prisma.QuotationBuybackAllocationOmit
 }
 
 /* Types for Logging */

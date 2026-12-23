@@ -17,6 +17,7 @@ import {
   DcPrefillQueryDto,
   DcSelectableQueryDto,
   IdParamDto,
+  ReviseCustomerPoDto,
   UpdateCustomerPoDto,
 } from "./dto.mts";
 import { InventoryProductSearchQueryDto } from "@modules/inventory/dto.mts";
@@ -114,6 +115,14 @@ router.patch(
   validate(UpdateCustomerPoDto),
   cleanupUploadedCustomerPoOnError,
   asyncHandler(controller.update),
+);
+
+router.post(
+  "/:id/revise",
+  requireModulePermission(AppModule.CUSTOMER_POS, "edit"),
+  validate(IdParamDto, "params"),
+  validate(ReviseCustomerPoDto),
+  asyncHandler(controller.revise),
 );
 
 router.delete(

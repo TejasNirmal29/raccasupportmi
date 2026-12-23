@@ -1,7 +1,7 @@
 import { AuditAction, type ActorType, type Prisma } from "@prisma/client.ts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 
-export type PurchasePriceInput =
+export type PriceInput =
   | number
   | string
   | Prisma.Decimal
@@ -9,21 +9,27 @@ export type PurchasePriceInput =
   | null
   | undefined;
 
+export type PurchasePriceInput = PriceInput;
+
 export interface QuoteLinePurchasePriceSnapshot {
   productId?: string | null;
-  purchasePrice?: PurchasePriceInput;
+  purchasePrice?: PriceInput;
+  unitPrice?: PriceInput;
 }
 
 export interface PlannedProductPurchasePriceUpdate {
   productId: string;
-  purchasePrice: number;
+  purchasePrice?: number;
+  unitPrice?: number;
 }
 
 export interface SyncedProductPurchasePriceChange {
   productId: string;
   productName: string;
   oldPurchasePrice: number | null;
-  newPurchasePrice: number;
+  newPurchasePrice: number | null;
+  oldUnitPrice: number | null;
+  newUnitPrice: number | null;
 }
 
 function normalizeProductId(productId: string | null | undefined): string | null {
@@ -32,28 +38,26 @@ function normalizeProductId(productId: string | null | undefined): string | null
   return trimmed.length > 0 ? trimmed : null;
 }
 
-function normalizePurchasePrice(
-  purchasePrice: PurchasePriceInput,
-): number | null {
-  if (purchasePrice == null) return null;
+function normalizePrice(price: PriceInput): number | null {
+  if (price == null) return null;
 
-  if (typeof purchasePrice === "number") {
-    return Number.isFinite(purchasePrice) ? purchasePrice : null;
+  if (typeof price === "number") {
+    return Number.isFinite(price) ? price : null;
   }
 
-  if (typeof purchasePrice === "string") {
-    const trimmed = purchasePrice.trim();
+  if (typeof price === "string") {
+    const trimmed = price.trim();
     if (trimmed.length === 0) return null;
     const parsed = Number(trimmed);
     return Number.isFinite(parsed) ? parsed : null;
   }
 
   if (
-    typeof purchasePrice === "object" &&
-    "toNumber" in purchasePrice &&
-    typeof purchasePrice.toNumber === "function"
+    typeof price === "object" &&
+    "toNumber" in price &&
+    typeof price.toNumber === "function"
   ) {
-    const parsed = purchasePrice.toNumber();
+    const parsed = price.toNumber();
     return typeof parsed === "number" && Number.isFinite(parsed) ? parsed : null;
   }
 
@@ -62,15 +66,16 @@ function normalizePurchasePrice(
 
 /**
  * Computes which catalog products should have their global `purchasePrice`
- * updated from saved quotation line items.
+ * and/or `unitPrice` (selling price) updated from saved quotation line items.
  *
  * Rules:
- * - Only lines with a non-empty `productId` and non-null finite `purchasePrice`
- *   are considered; null/blank purchase prices never clear catalog prices.
- * - On edits (`previousLines` provided), each `(productId, purchasePrice)` pair
- *   is matched against the multiset of `previousLines`. Only genuinely new or
- *   changed non-null values trigger a catalog sync, so saving an old quote with
- *   unchanged purchase prices never reverts a newer catalog price.
+ * - Only lines with a non-empty `productId` and non-null finite price
+ *   are considered; null/blank prices never clear catalog prices.
+ * - On edits (`previousLines` provided), each `(productId, price)` pair
+ *   is matched against the multiset of `previousLines` independently for
+ *   `purchasePrice` and `unitPrice`. Only genuinely new or changed non-null
+ *   values trigger a catalog sync, so saving an old quote with unchanged
+ *   prices never reverts a newer catalog price.
  * - If the same product appears multiple times with multiple changed prices,
  *   the last changed quote-line in order wins deterministically.
  */
@@ -78,49 +83,74 @@ export function planProductPurchasePriceSync(
   nextLines: ReadonlyArray<QuoteLinePurchasePriceSnapshot>,
   previousLines: ReadonlyArray<QuoteLinePurchasePriceSnapshot> = [],
 ): PlannedProductPurchasePriceUpdate[] {
-  const previousCounts = new Map<string, Map<number, number>>();
+  const prevPurchaseCounts = new Map<string, Map<number, number>>();
+  const prevUnitCounts = new Map<string, Map<number, number>>();
+
+  const addCount = (
+    map: Map<string, Map<number, number>>,
+    productId: string,
+    value: number | null,
+  ) => {
+    if (value === null) return;
+    let counts = map.get(productId);
+    if (!counts) {
+      counts = new Map<number, number>();
+      map.set(productId, counts);
+    }
+    counts.set(value, (counts.get(value) ?? 0) + 1);
+  };
 
   for (const line of previousLines) {
     const productId = normalizeProductId(line.productId);
-    const purchasePrice = normalizePurchasePrice(line.purchasePrice);
-    if (!productId || purchasePrice === null) continue;
-
-    let priceCounts = previousCounts.get(productId);
-    if (!priceCounts) {
-      priceCounts = new Map<number, number>();
-      previousCounts.set(productId, priceCounts);
-    }
-    priceCounts.set(purchasePrice, (priceCounts.get(purchasePrice) ?? 0) + 1);
+    if (!productId) continue;
+    addCount(prevPurchaseCounts, productId, normalizePrice(line.purchasePrice));
+    addCount(prevUnitCounts, productId, normalizePrice(line.unitPrice));
   }
 
-  const plannedByProduct = new Map<string, number>();
+  const plannedByProduct = new Map<string, PlannedProductPurchasePriceUpdate>();
+
+  const consumeOrPlan = (
+    prevMap: Map<string, Map<number, number>>,
+    productId: string,
+    value: number | null,
+    field: "purchasePrice" | "unitPrice",
+  ) => {
+    if (value === null) return;
+    const counts = prevMap.get(productId);
+    const existingCount = counts?.get(value) ?? 0;
+    if (existingCount > 0 && counts) {
+      counts.set(value, existingCount - 1);
+      return;
+    }
+    const existingPlan = plannedByProduct.get(productId) ?? { productId };
+    existingPlan[field] = value;
+    plannedByProduct.set(productId, existingPlan);
+  };
 
   for (const line of nextLines) {
     const productId = normalizeProductId(line.productId);
-    const purchasePrice = normalizePurchasePrice(line.purchasePrice);
-    if (!productId || purchasePrice === null) continue;
-
-    const priceCounts = previousCounts.get(productId);
-    const existingCount = priceCounts?.get(purchasePrice) ?? 0;
-    if (existingCount > 0 && priceCounts) {
-      priceCounts.set(purchasePrice, existingCount - 1);
-      continue;
-    }
-
-    plannedByProduct.set(productId, purchasePrice);
+    if (!productId) continue;
+    consumeOrPlan(
+      prevPurchaseCounts,
+      productId,
+      normalizePrice(line.purchasePrice),
+      "purchasePrice",
+    );
+    consumeOrPlan(
+      prevUnitCounts,
+      productId,
+      normalizePrice(line.unitPrice),
+      "unitPrice",
+    );
   }
 
-  return Array.from(plannedByProduct.entries()).map(
-    ([productId, purchasePrice]) => ({
-      productId,
-      purchasePrice,
-    }),
-  );
+  return Array.from(plannedByProduct.values());
 }
 
 /**
- * Updates `Product.purchasePrice` for active linked products inside the same
- * database transaction as the quotation save.
+ * Updates `Product.purchasePrice` and/or `Product.unitPrice` in place for active
+ * linked products inside the same database transaction as the quotation save.
+ * Never creates a new Product.
  */
 export async function syncProductPurchasePricesInTx(
   tx: Prisma.TransactionClient,
@@ -139,6 +169,7 @@ export async function syncProductPurchasePricesInTx(
       id: true,
       name: true,
       purchasePrice: true,
+      unitPrice: true,
     },
   });
 
@@ -151,18 +182,37 @@ export async function syncProductPurchasePricesInTx(
 
     const oldPurchasePrice =
       product.purchasePrice != null ? Number(product.purchasePrice) : null;
-    if (oldPurchasePrice === planned.purchasePrice) continue;
+    const oldUnitPrice =
+      product.unitPrice != null ? Number(product.unitPrice) : null;
+
+    const data: { purchasePrice?: number; unitPrice?: number } = {};
+    if (
+      planned.purchasePrice !== undefined &&
+      oldPurchasePrice !== planned.purchasePrice
+    ) {
+      data.purchasePrice = planned.purchasePrice;
+    }
+    if (
+      planned.unitPrice !== undefined &&
+      oldUnitPrice !== planned.unitPrice
+    ) {
+      data.unitPrice = planned.unitPrice;
+    }
+
+    if (Object.keys(data).length === 0) continue;
 
     await tx.product.update({
       where: { id: product.id },
-      data: { purchasePrice: planned.purchasePrice },
+      data,
     });
 
     changes.push({
       productId: product.id,
       productName: product.name,
       oldPurchasePrice,
-      newPurchasePrice: planned.purchasePrice,
+      newPurchasePrice: data.purchasePrice ?? oldPurchasePrice,
+      oldUnitPrice,
+      newUnitPrice: data.unitPrice ?? oldUnitPrice,
     });
   }
 
@@ -204,6 +254,8 @@ export async function logSyncedProductPurchasePrices(params: {
           productName: change.productName,
           oldPurchasePrice: change.oldPurchasePrice,
           newPurchasePrice: change.newPurchasePrice,
+          oldUnitPrice: change.oldUnitPrice,
+          newUnitPrice: change.newUnitPrice,
         },
         ipAddress: ip,
       });

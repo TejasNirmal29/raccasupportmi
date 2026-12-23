@@ -117,10 +117,13 @@ function CustomerOption({ customer, query }) {
                 {customerContactPhone(customer)}
               </Text>
             )}
-            {customer.city && (
-              <Text style={{ fontSize: 11, color: "#6b7280" }}>
+            {(customer.address || customer.city) && (
+              <Text
+                ellipsis
+                style={{ fontSize: 11, color: "#6b7280", maxWidth: 260 }}
+              >
                 <EnvironmentOutlined style={{ marginRight: 3 }} />
-                {customer.city}
+                {[customer.address, customer.city].filter(Boolean).join(", ")}
               </Text>
             )}
           </Flex>

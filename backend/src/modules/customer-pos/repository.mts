@@ -9,9 +9,27 @@ import type {
 } from "./interface.mts";
 
 const customerPoInclude = {
-  customer: { select: { id: true, companyName: true, pocName: true } },
+  customer: {
+    select: {
+      id: true,
+      companyName: true,
+      pocName: true,
+      pocPhone: true,
+      secondaryPocName: true,
+      secondaryPocPhone: true,
+      address: true,
+      city: true,
+      gstNumber: true,
+    },
+  },
   branch: { select: { id: true, name: true, code: true } },
-  quotation: { select: { id: true, quoteNo: true } },
+  quotation: {
+    select: {
+      id: true,
+      quoteNo: true,
+      grandTotal: true,
+    },
+  },
   lines: {
     orderBy: { sortOrder: "asc" as const },
     include: {
@@ -55,7 +73,13 @@ export function mapCustomerPo(row: Row): ICustomerPurchaseOrder {
     updatedAt: row.updatedAt,
     customer: row.customer,
     branch: row.branch,
-    quotation: row.quotation,
+    quotation: row.quotation
+      ? {
+          id: row.quotation.id,
+          quoteNo: row.quotation.quoteNo,
+          grandTotal: Number(row.quotation.grandTotal ?? 0),
+        }
+      : null,
     lines: row.lines?.map((l) => ({
       id: l.id,
       customerPoId: l.customerPoId,

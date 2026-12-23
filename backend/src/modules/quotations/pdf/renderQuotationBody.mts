@@ -62,7 +62,7 @@ function estimateBodyHeight(
 ): number {
   const { pageW, quotation, organization, settings, customerLines, letter } = ctx;
   const documentType = ctx.documentType;
-  const compact = documentType === "QUOTATION";
+  const compact = false;
   const gstEnabled = isGstEnabledForQuote(quotation, settings);
   const colVis = quoteColumnVisibility(quotation, settings);
   const showAddressCards = quotationPdfShowsAddressCards(documentType);
@@ -78,11 +78,10 @@ function estimateBodyHeight(
   const customerHeading = quotationPdfUsesCustomerAddress(documentType) ? "To:" : undefined;
   const metaCells = buildQuoteMetaCells(quotation, {
     gstEnabled,
-    includeTaxType: documentType !== "QUOTATION",
-    includeCurrency: documentType !== "QUOTATION",
-    includePlaceOfSupply: documentType === "QUOTATION",
+    includeTaxType: true,
+    includeCurrency: true,
+    includePlaceOfSupply: false,
   });
-  const subject = letter.subject?.trim().replace(/\s+/g, " ");
   const tableOptions = { compact };
 
   const sellerMetaGap = compact ? 0 : blockGap;
@@ -92,6 +91,7 @@ function estimateBodyHeight(
     total += measureAddressCardsHeight(doc, pageW, addressCards) + blockGap;
   }
 
+  const subject = letter.subject?.trim().replace(/\s+/g, " ");
   if (subject) {
     total += measureInlineSubjectHeight(doc, pageW, subject, compact) + blockGap;
   }
@@ -105,7 +105,10 @@ function estimateBodyHeight(
       colVis,
       tableOptions,
     ) + blockGap;
-  total += measureAmountInWordsHeight(doc, pageW, quotation.grandTotal, compact) + blockGap;
+  const qAny = quotation as any;
+  const hasBuybacks = Array.isArray(qAny.buybacks) && qAny.buybacks.length > 0;
+  const effectivePayable = hasBuybacks ? qAny.payableAmount ?? quotation.grandTotal : quotation.grandTotal;
+  total += measureAmountInWordsHeight(doc, pageW, effectivePayable, compact) + blockGap;
 
   if (termLines.length > 0) {
     total += measureCompactTermsHeight(doc, pageW, termLines, { compact }) + blockGap;
@@ -145,7 +148,7 @@ function resolveBlockGap(doc: PDFDoc, ctx: PdfContext, startY: number): number {
   const hasFooter =
     leftBankRows.length > 0 || rightBankRows.length > 0 || Boolean(pan) || Boolean(from.fromName);
 
-  const normalGap = documentType === "QUOTATION" ? 1 : SPACING.blockGap;
+  const normalGap = SPACING.blockGap;
   const available = contentBottom(doc) - startY;
   const normalHeight = estimateBodyHeight(
     doc,
@@ -177,7 +180,7 @@ export function renderQuotationBody(ctx: PdfContext): void {
   } = ctx;
 
   let startY = redrawPageTop();
-  const compact = ctx.documentType === "QUOTATION";
+  const compact = false;
   doc.font(FONTS.bold).fontSize(compact ? 11 : FONT_SIZES.documentTitle).fillColor(COLORS.text);
   const documentTitle = quotationPdfDocumentTitle(ctx.documentType);
   const titleHeight = doc.heightOfString(documentTitle, { width: pageW, align: "center" });
@@ -205,9 +208,9 @@ export function renderQuotationBody(ctx: PdfContext): void {
   const customerHeading = quotationPdfUsesCustomerAddress(ctx.documentType) ? "To:" : undefined;
   const metaCells = buildQuoteMetaCells(quotation, {
     gstEnabled,
-    includeTaxType: ctx.documentType !== "QUOTATION",
-    includeCurrency: ctx.documentType !== "QUOTATION",
-    includePlaceOfSupply: ctx.documentType === "QUOTATION",
+    includeTaxType: true,
+    includeCurrency: true,
+    includePlaceOfSupply: false,
   });
   const sellerMetaGap = compact ? 0 : blockGap;
   state = renderBlock(
@@ -251,10 +254,13 @@ export function renderQuotationBody(ctx: PdfContext): void {
     state = { ...state, y: y + blockGap };
   }
 
+  const qAny = quotation as any;
+  const hasBuybacks = Array.isArray(qAny.buybacks) && qAny.buybacks.length > 0;
+  const effectivePayable = hasBuybacks ? qAny.payableAmount ?? quotation.grandTotal : quotation.grandTotal;
   state = renderBlock(
     state,
-    (d) => measureAmountInWordsHeight(d, pageW, quotation.grandTotal, compact),
-    (d, y) => paintAmountInWords(d, y, pageW, quotation.grandTotal, compact),
+    (d) => measureAmountInWordsHeight(d, pageW, effectivePayable, compact),
+    (d, y) => paintAmountInWords(d, y, pageW, effectivePayable, compact),
     blockGap,
   );
 
