@@ -16,6 +16,7 @@ import {
   resolveCreateBranchId,
 } from "@/lib/branch-scope.mts";
 import { resolvePurchaseOrderSignOff } from "./signoff.mts";
+import { resolvePurchaseOrderTermsCategoryUpdate } from "./pdf/terms.mts";
 import AuditService, {
   auditPerformerFields,
 } from "@/utils/audit.service.mts";
@@ -373,7 +374,8 @@ class PurchaseOrderService {
           showSkuHsn,
           showDiscount,
           ...companyProfileSnapshot(companyProfile),
-          terms: dto.terms ?? settings.defaultTerms ?? null,
+          termsCategory: dto.termsCategory ?? "GENERAL",
+          terms: dto.terms !== undefined ? dto.terms : (settings.poDefaultTerms ?? null),
           notes: dto.notes ?? null,
           ...fromSignOff,
           ...addresses,
@@ -440,6 +442,10 @@ class PurchaseOrderService {
         })
       : [];
     const activeProductIds = new Set(activeProducts.map(({ id: productId }) => productId));
+    const duplicateTerms =
+      source.termsCategory === null && !source.terms?.trim()
+        ? (await quotationSettingsService.getOrCreate()).defaultTerms?.trim() || null
+        : source.terms;
 
     const duplicate = await this.create(
       {
@@ -451,7 +457,10 @@ class PurchaseOrderService {
         showSkuHsn: source.showSkuHsn,
         showDiscount: source.showDiscount,
         placeOfSupply: source.placeOfSupply,
-        terms: source.terms,
+        termsCategory:
+          (source.termsCategory as CreatePurchaseOrderDtoType["termsCategory"]) ??
+          null,
+        terms: duplicateTerms,
         notes: source.notes,
         fromName: source.fromName,
         fromTitle: source.fromTitle,
@@ -635,6 +644,16 @@ class PurchaseOrderService {
           ...(dto.status && { status: dto.status }),
           ...(dto.issueDate && { issueDate: dto.issueDate }),
           ...(dto.validUntil && { validUntil: dto.validUntil }),
+          ...(dto.termsCategory !== undefined || dto.terms !== undefined
+            ? {
+                termsCategory: resolvePurchaseOrderTermsCategoryUpdate(
+                  existing.termsCategory,
+                  existing.terms,
+                  dto.termsCategory,
+                  dto.terms,
+                ),
+              }
+            : {}),
           ...(dto.terms !== undefined && { terms: dto.terms }),
           ...(dto.notes !== undefined && { notes: dto.notes }),
           ...(dto.fromName !== undefined && { fromName: dto.fromName }),
@@ -943,7 +962,8 @@ class PurchaseOrderService {
           showSkuHsn,
           showDiscount,
           ...companyProfileSnapshot(companyProfile),
-          terms: settings.defaultTerms ?? null,
+          termsCategory: "GENERAL",
+          terms: settings.poDefaultTerms ?? null,
           notes: quotation.customer?.companyName
             ? `Converted from quotation ${quotation.quoteNo} (${quotation.customer.companyName})`
             : `Converted from quotation ${quotation.quoteNo}`,
@@ -1051,6 +1071,7 @@ class PurchaseOrderService {
         sellerState: po.sellerState,
         sellerPincode: po.sellerPincode,
         sellerGstin: po.sellerGstin,
+        termsCategory: po.termsCategory ?? null,
         terms: po.terms,
         notes: po.notes,
         subtotal: Number(po.subtotal),
@@ -1396,6 +1417,47 @@ class PurchaseOrderService {
       purchaseOrder: await this.getById(id, actor),
       received,
       skipped,
+    };
+  }
+
+  async getTermsSettings() {
+    const settings = await quotationSettingsService.getOrCreate();
+    return {
+      poDefaultTerms: settings.poDefaultTerms ?? null,
+      poTermsPresets:
+        (settings.poTermsPresets as Record<string, string | null> | null) ??
+        null,
+    };
+  }
+
+  async updateTermsSettings(dto: {
+    poDefaultTerms?: string | null;
+    poTermsPresets?: Record<string, string | null | undefined> | null;
+  }) {
+    await quotationSettingsService.getOrCreate();
+    const updated = await prisma.quotationSettings.update({
+      where: { id: "default" },
+      data: {
+        ...(dto.poDefaultTerms !== undefined && {
+          poDefaultTerms: dto.poDefaultTerms,
+        }),
+        ...(dto.poTermsPresets !== undefined && {
+          poTermsPresets:
+            dto.poTermsPresets === null
+              ? Prisma.JsonNull
+              : (dto.poTermsPresets as Prisma.InputJsonValue),
+        }),
+      },
+      select: {
+        poDefaultTerms: true,
+        poTermsPresets: true,
+      },
+    });
+    return {
+      poDefaultTerms: updated.poDefaultTerms ?? null,
+      poTermsPresets:
+        (updated.poTermsPresets as Record<string, string | null> | null) ??
+        null,
     };
   }
 }

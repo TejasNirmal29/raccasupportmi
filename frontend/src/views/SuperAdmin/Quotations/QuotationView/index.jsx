@@ -12,6 +12,7 @@ import {
   Modal,
   Statistic,
   Alert,
+  Dropdown,
 } from "antd";
 import {
   CopyOutlined,
@@ -20,6 +21,9 @@ import {
   ShoppingCartOutlined,
   FileSearchOutlined,
   CalendarOutlined,
+  FileExcelOutlined,
+  FilePdfOutlined,
+  MoreOutlined,
 } from "@ant-design/icons";
 import { useNavigate, useParams, useSearchParams, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -50,7 +54,7 @@ import {
   useCreatePurchaseEnquiryFromQuotationMutation,
 } from "@redux/api/purchaseEnquiryApi";
 import VendorSelect from "@views/SuperAdmin/PurchaseOrders/VendorSelect";
-import QuotationExportButtons from "../QuotationExportButtons";
+import { useQuotationExport } from "../QuotationExportButtons";
 import QuotationFollowUpModal from "../QuotationFollowUpModal";
 import { QuotationStatusBadge } from "../design";
 import {
@@ -138,6 +142,20 @@ export default function QuotationView() {
   }, [id]);
 
   const quotation = response?.data;
+  const {
+    canExport,
+    pdfLoading,
+    excelLoading,
+    handleExport,
+    openExcelModal,
+    excelModal,
+  } = useQuotationExport({
+    quotationId: id,
+    quoteNo: quotation?.quoteNo,
+    issueDate: quotation?.issueDate,
+    customerName: quotation?.customer?.companyName,
+    subject: quotation?.notes,
+  });
   const settings = settingsRes?.data;
   const gstEnabled = quotation?.gstEnabled !== false;
   const hasBuybacks = (quotation?.buybacks ?? []).length > 0;
@@ -372,6 +390,151 @@ export default function QuotationView() {
     );
   }
 
+  const openCustomerPo = () => {
+    const params = new URLSearchParams();
+    if (quotation?.id) params.set("quotationId", String(quotation.id));
+    if (quotation?.customerId) {
+      params.set("customerId", String(quotation.customerId));
+    }
+    if (quotation?.branchId) {
+      params.set("branchId", String(quotation.branchId));
+    }
+    const query = params.toString();
+    navigate(
+      query ? `${customerPoBase}/new?${query}` : `${customerPoBase}/new`,
+    );
+  };
+
+  const exportMenuItems = canExport
+    ? [
+        {
+          key: "export-quotation-pdf",
+          icon: <FilePdfOutlined />,
+          label: "Quotation PDF",
+          disabled: pdfLoading,
+        },
+        {
+          key: "export-proforma-pdf",
+          icon: <FilePdfOutlined />,
+          label: "Proforma Invoice PDF",
+          disabled: pdfLoading,
+        },
+        {
+          key: "export-excel",
+          icon: <FileExcelOutlined />,
+          label: "Excel",
+          disabled: excelLoading,
+        },
+      ]
+    : [];
+
+  const middleMenuItems = [
+    showFollowUpActions && {
+      key: "follow-up",
+      icon: <CalendarOutlined />,
+      label: "Follow up",
+    },
+    showCreateEnquiryFromDraft && {
+      key: "create-enquiry-from-draft",
+      icon: <FileSearchOutlined />,
+      label: "Create Purchase Enquiry",
+      disabled: completingQuote,
+    },
+    showPurchaseEnquiryButton && {
+      key: "purchase-enquiry",
+      icon: <FileSearchOutlined />,
+      label: "Purchase Enquiry",
+    },
+    showCreateEnquiryButton && {
+      key: "create-enquiry",
+      icon: <FileSearchOutlined />,
+      label: "Create Purchase Enquiry",
+      disabled: creatingEnquiry,
+    },
+    canCreatePo && {
+      key: "create-po",
+      icon: <ShoppingCartOutlined />,
+      label: "Create PO",
+      disabled: creatingPo,
+    },
+    canCreateCustomerPo && {
+      key: "create-customer-po",
+      icon: <ShoppingCartOutlined />,
+      label: "Create Customer PO",
+    },
+    showDuplicate && {
+      key: "duplicate",
+      icon: <CopyOutlined />,
+      label: "Duplicate as draft",
+      disabled: duplicating,
+    },
+  ].filter(Boolean);
+
+  const deleteMenuItems = canDelete
+    ? [
+        {
+          key: "delete",
+          icon: <DeleteOutlined />,
+          label: "Delete",
+          danger: true,
+          disabled: deleting,
+        },
+      ]
+    : [];
+
+  const actionMenuItems = [
+    ...exportMenuItems,
+    ...(exportMenuItems.length > 0 && middleMenuItems.length > 0
+      ? [{ type: "divider", key: "divider-export" }]
+      : []),
+    ...middleMenuItems,
+    ...((exportMenuItems.length > 0 || middleMenuItems.length > 0) &&
+    deleteMenuItems.length > 0
+      ? [{ type: "divider", key: "divider-delete" }]
+      : []),
+    ...deleteMenuItems,
+  ];
+
+  const handleActionMenuClick = ({ key }) => {
+    switch (key) {
+      case "export-quotation-pdf":
+        handleExport("pdf", "pdf", "QUOTATION");
+        break;
+      case "export-proforma-pdf":
+        handleExport("pdf", "pdf", "PROFORMA_INVOICE");
+        break;
+      case "export-excel":
+        openExcelModal();
+        break;
+      case "follow-up":
+        setFollowUpModalOpen(true);
+        break;
+      case "create-enquiry-from-draft":
+        handleCompleteAndCreateEnquiry();
+        break;
+      case "purchase-enquiry":
+        openPurchaseEnquiry();
+        break;
+      case "create-enquiry":
+        handleCreatePurchaseEnquiry();
+        break;
+      case "create-po":
+        openCreatePo();
+        break;
+      case "create-customer-po":
+        openCustomerPo();
+        break;
+      case "duplicate":
+        handleDuplicate();
+        break;
+      case "delete":
+        confirmDelete();
+        break;
+      default:
+        break;
+    }
+  };
+
   return (
     <AppLayout>
       <PageShell
@@ -381,77 +544,6 @@ export default function QuotationView() {
         backPath={base}
         extra={
           <Space wrap>
-            <QuotationExportButtons
-              quotationId={id}
-              quoteNo={quotation.quoteNo}
-              issueDate={quotation.issueDate}
-              customerName={quotation.customer?.companyName}
-            />
-            {showFollowUpActions && (
-              <Button
-                icon={<CalendarOutlined />}
-                onClick={() => setFollowUpModalOpen(true)}
-              >
-                Follow up
-              </Button>
-            )}
-            {showCreateEnquiryFromDraft && (
-              <Button
-                type="primary"
-                icon={<FileSearchOutlined />}
-                loading={completingQuote}
-                onClick={handleCompleteAndCreateEnquiry}
-                style={{ background: "#701a40" }}
-              >
-                Create Purchase Enquiry
-              </Button>
-            )}
-            {showPurchaseEnquiryButton && (
-              <Button icon={<FileSearchOutlined />} onClick={openPurchaseEnquiry}>
-                Purchase Enquiry
-              </Button>
-            )}
-            {showCreateEnquiryButton && (
-              <Button
-                icon={<FileSearchOutlined />}
-                loading={creatingEnquiry}
-                onClick={handleCreatePurchaseEnquiry}
-              >
-                Create Purchase Enquiry
-              </Button>
-            )}
-            {canCreatePo && (
-              <Button
-                icon={<ShoppingCartOutlined />}
-                loading={creatingPo}
-                onClick={openCreatePo}
-              >
-                Create PO
-              </Button>
-            )}
-            {canCreateCustomerPo && (
-              <Button
-                icon={<ShoppingCartOutlined />}
-                onClick={() => {
-                  const params = new URLSearchParams();
-                  if (quotation?.id) params.set("quotationId", String(quotation.id));
-                  if (quotation?.customerId) {
-                    params.set("customerId", String(quotation.customerId));
-                  }
-                  if (quotation?.branchId) {
-                    params.set("branchId", String(quotation.branchId));
-                  }
-                  const query = params.toString();
-                  navigate(
-                    query
-                      ? `${customerPoBase}/new?${query}`
-                      : `${customerPoBase}/new`,
-                  );
-                }}
-              >
-                Create Customer PO
-              </Button>
-            )}
             {showEdit && (
               <Button
                 type="primary"
@@ -462,29 +554,22 @@ export default function QuotationView() {
                 Edit
               </Button>
             )}
-            {showDuplicate && (
-              <Button
-                icon={<CopyOutlined />}
-                loading={duplicating}
-                onClick={handleDuplicate}
+            {actionMenuItems.length > 0 && (
+              <Dropdown
+                menu={{ items: actionMenuItems, onClick: handleActionMenuClick }}
+                trigger={["click"]}
               >
-                Duplicate as draft
-              </Button>
-            )}
-            {canDelete && (
-              <Button
-                danger
-                icon={<DeleteOutlined />}
-                loading={deleting}
-                onClick={confirmDelete}
-              >
-                Delete
-              </Button>
+                <Button
+                  icon={<MoreOutlined />}
+                  aria-label="Quotation actions"
+                />
+              </Dropdown>
             )}
           </Space>
         }
       >
         {contextHolder}
+        {excelModal}
 
         {followUpDue && (
           <Alert

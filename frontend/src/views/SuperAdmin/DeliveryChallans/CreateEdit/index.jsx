@@ -57,22 +57,31 @@ import {
   parseSerialLines,
   toDcDatePayload,
 } from "../deliveryChallanUtils";
+import {
+  buildDerivedShippingFromCustomer,
+  computeRefreshedShippingFields,
+  CUSTOMER_DERIVED_SHIPPING_FIELDS,
+} from "./shippingUtils";
 import { deliveryChallanBasePath } from "../deliveryChallanPaths";
 
 const { TextArea } = Input;
 const { Text, Title } = Typography;
 const BRAND = "#701a40";
 
-function applyCustomerToForm(form, customer) {
+function applyCustomerToForm(form, customer, lastDerivedShippingRef) {
   if (!customer) return;
+  const currentValues = form.getFieldsValue(CUSTOMER_DERIVED_SHIPPING_FIELDS);
+  const { updates, nextDerived } = computeRefreshedShippingFields(
+    currentValues,
+    customer,
+    lastDerivedShippingRef?.current ?? null,
+  );
+  if (lastDerivedShippingRef) {
+    lastDerivedShippingRef.current = nextDerived;
+  }
   form.setFieldsValue({
     customerId: customer.id,
-    shippingCompanyName: customer.companyName || "",
-    shippingContactName: customer.pocName || "",
-    shippingPhone: customerContactPhone(customer),
-    shippingAddress: customer.address || "",
-    shippingCity: customer.city || "",
-    shippingGstNumber: customer.gstNumber || "",
+    ...updates,
   });
 }
 
@@ -309,6 +318,7 @@ export default function DeliveryChallanCreateEdit() {
     membershipError,
   } = useBranch();
   const [customerSeed, setCustomerSeed] = useState(null);
+  const lastDerivedShippingRef = useRef(null);
   const formBranchId = Form.useWatch("branchId", form);
   const prevFormBranchRef = useRef(null);
 
@@ -396,15 +406,21 @@ export default function DeliveryChallanCreateEdit() {
       mapPoPrefillLineToDcLine(line, dcSettings),
     );
 
-    applyCustomerToForm(form, {
-      id: prefill.customerId,
-      companyName: prefill.companyName,
-      pocName: prefill.pocName,
-      pocPhone: prefill.pocPhone,
-      address: prefill.address,
-      city: prefill.city,
-      gstNumber: prefill.gstNumber,
-    });
+    applyCustomerToForm(
+      form,
+      {
+        id: prefill.customerId,
+        companyName: prefill.companyName,
+        pocName: prefill.pocName,
+        pocPhone: prefill.pocPhone,
+        address: prefill.address,
+        city: prefill.city,
+        state: prefill.state,
+        pincode: prefill.pincode,
+        gstNumber: prefill.gstNumber,
+      },
+      lastDerivedShippingRef,
+    );
 
     form.setFieldsValue({
       branchId: prefill.branchId || form.getFieldValue("branchId"),
@@ -519,6 +535,9 @@ export default function DeliveryChallanCreateEdit() {
   useEffect(() => {
     if (!existing) return;
     setCustomerSeed(existing.customer ?? null);
+    lastDerivedShippingRef.current = existing.customer
+      ? buildDerivedShippingFromCustomer(existing.customer)
+      : null;
     form.setFieldsValue({
       branchId: existing.branchId,
       dcNo: existing.dcNo,
@@ -946,7 +965,7 @@ export default function DeliveryChallanCreateEdit() {
                     size="large"
                     initialCustomer={customerSeed}
                     onSelect={(_id, customer) =>
-                      applyCustomerToForm(form, customer)
+                      applyCustomerToForm(form, customer, lastDerivedShippingRef)
                     }
                   />
                 </Form.Item>

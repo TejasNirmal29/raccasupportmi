@@ -89,12 +89,16 @@ export const customerPoApi = baseApi.injectEndpoints({
       invalidatesTags: (result, error, { id }) => [
         { type: "CustomerPos", id },
         { type: "CustomerPos", id: "LIST" },
+        { type: "DeliveryChallans" },
       ],
     }),
 
     deleteCustomerPo: builder.mutation({
       query: (id) => ({ url: `/customer-pos/${id}`, method: "DELETE" }),
-      invalidatesTags: [{ type: "CustomerPos", id: "LIST" }],
+      invalidatesTags: [
+        { type: "CustomerPos", id: "LIST" },
+        { type: "DeliveryChallans" },
+      ],
     }),
 
     reviseCustomerPo: builder.mutation({
@@ -106,6 +110,7 @@ export const customerPoApi = baseApi.injectEndpoints({
       invalidatesTags: (result, error, { id }) => [
         { type: "CustomerPos", id },
         { type: "CustomerPos", id: "LIST" },
+        { type: "DeliveryChallans" },
       ],
     }),
     getCatalogProducts: builder.query({

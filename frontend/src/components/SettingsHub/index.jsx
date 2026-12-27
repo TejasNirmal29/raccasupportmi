@@ -100,7 +100,7 @@ export const SUPER_ADMIN_SETTINGS_GROUPS = [
   {
     id: "access",
     title: "Access & documents",
-    subtitle: "Roles, permissions, quotes, and delivery challans",
+    subtitle: "Roles, permissions, quotes, vendor POs, and delivery challans",
     items: [
       {
         key: "roles",
@@ -122,6 +122,17 @@ export const SUPER_ADMIN_SETTINGS_GROUPS = [
         icon: <FileProtectOutlined />,
         systemAdminOnly: true,
         panel: "quotation-settings",
+      },
+      {
+        key: "vendor-po-settings",
+        title: "Vendor PO / Terms & Conditions",
+        desc: "Default General terms and category presets for Vendor Purchase Orders",
+        path: "/super-admin/purchase-orders/settings",
+        color: "#0284c7",
+        icon: <FileProtectOutlined />,
+        module: MODULE.PURCHASE_ORDERS,
+        moduleAction: "edit",
+        panel: "vendor-po-settings",
       },
       {
         key: "delivery-challan-settings",
@@ -259,6 +270,9 @@ const PANEL_COMPONENTS = {
   audit: lazy(() => import("@views/SuperAdmin/AuditTrail")),
   "quotation-settings": lazy(
     () => import("@views/SuperAdmin/Quotations/QuotationSettings"),
+  ),
+  "vendor-po-settings": lazy(
+    () => import("@views/SuperAdmin/PurchaseOrders/Settings"),
   ),
   "delivery-challan-settings": lazy(
     () => import("@views/SuperAdmin/DeliveryChallans/Settings"),

@@ -33,7 +33,9 @@ import {
   useGetPurchaseOrderByIdQuery,
   useCreatePurchaseOrderMutation,
   useUpdatePurchaseOrderMutation,
+  useGetPurchaseOrderTermsSettingsQuery,
 } from "@redux/api/purchaseOrderApi";
+import PurchaseOrderTermsSection from "./PurchaseOrderTermsSection";
 import { useGetQuotationSettingsQuery } from "@redux/api/quotationApi";
 import VendorSelect from "../VendorSelect";
 import UomSelect from "@components/UomSelect";
@@ -130,6 +132,24 @@ export default function PurchaseOrderCreateEdit() {
   const signatoryPrefilledRef = useRef(false);
   const authUser = useSelector((state) => state.auth?.user);
   const { data: settingsRes } = useGetQuotationSettingsQuery();
+  const { data: poTermsRes } = useGetPurchaseOrderTermsSettingsQuery();
+  const poTermsSettings = poTermsRes?.data;
+  const termsPrefilledRef = useRef(false);
+
+  useEffect(() => {
+    if (isEdit || termsPrefilledRef.current) return;
+    if (!poTermsSettings) return;
+    termsPrefilledRef.current = true;
+    const currentTerms = form.getFieldValue("terms");
+    const currentCat = form.getFieldValue("termsCategory");
+    form.setFieldsValue({
+      termsCategory: currentCat || "GENERAL",
+      terms:
+        currentTerms !== undefined && currentTerms !== null
+          ? currentTerms
+          : poTermsSettings.poDefaultTerms || "",
+    });
+  }, [isEdit, poTermsSettings, form]);
   const settings = settingsRes?.data;
   const billingAddressPreview = [
     billingCompanyName,
@@ -190,7 +210,8 @@ export default function PurchaseOrderCreateEdit() {
       gstEnabled: po.gstEnabled !== false,
       showSkuHsn: po.showSkuHsn === true,
       showDiscount: po.showDiscount === true,
-      terms: po.terms,
+      termsCategory: po.termsCategory ?? null,
+      terms: po.terms ?? "",
       notes: po.notes,
       fromName: po.fromName ?? undefined,
       fromTitle: po.fromTitle ?? undefined,
@@ -350,6 +371,15 @@ export default function PurchaseOrderCreateEdit() {
         showDiscount: values.showDiscount === true,
         issueDate: toPoDatePayload(values.issueDate),
         validUntil: toPoDatePayload(values.validUntil),
+        termsCategory: (() => {
+          if (values.termsCategory) return values.termsCategory;
+          if (!isEdit) return "GENERAL";
+          const nextTerms = values.terms?.trim() || "";
+          const prevTerms = po?.terms?.trim() || "";
+          // Deliberate clear on a legacy PO must set a category so PDF fallback stays disabled.
+          if (!nextTerms && prevTerms) return "GENERAL";
+          return null;
+        })(),
         terms: values.terms?.trim() || null,
         notes: values.notes?.trim() || null,
         fromName: values.fromName?.trim() || null,
@@ -1039,9 +1069,7 @@ export default function PurchaseOrderCreateEdit() {
           </Card>
 
           <Card title="Terms & Notes" style={{ borderRadius: 12, marginBottom: 16 }}>
-            <Form.Item name="terms" label="Terms & Conditions">
-              <TextArea rows={4} />
-            </Form.Item>
+            <PurchaseOrderTermsSection form={form} settings={poTermsSettings} />
             <Form.Item name="notes" label="Internal Notes">
               <TextArea rows={2} />
             </Form.Item>

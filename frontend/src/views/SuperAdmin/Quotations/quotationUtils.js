@@ -491,6 +491,8 @@ export function buildQuotationExportFilename(
   return `${safe} Quote ${datePart}.${ext}`;
 }
 
+export { buildQuotationSubjectPdfFilename } from "./quotationSubjectPdfFilename.js";
+
 export async function validateExportBlob(blob) {
   if (!blob || !(blob instanceof Blob)) {
     throw new Error("Export returned an invalid file");

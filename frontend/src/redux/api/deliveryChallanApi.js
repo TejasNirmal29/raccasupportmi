@@ -67,7 +67,14 @@ export const deliveryChallanApi = baseApi.injectEndpoints({
 
     createDeliveryChallan: builder.mutation({
       query: (body) => ({ url: "/delivery-challans", method: "POST", body }),
-      invalidatesTags: [{ type: "DeliveryChallans", id: "LIST" }],
+      invalidatesTags: (result, error, arg) => {
+        const poId = result?.data?.customerPoId || arg?.customerPoId;
+        return [
+          { type: "DeliveryChallans", id: "LIST" },
+          { type: "CustomerPos", id: "LIST" },
+          ...(poId ? [{ type: "CustomerPos", id: poId }] : []),
+        ];
+      },
     }),
 
     updateDeliveryChallan: builder.mutation({
@@ -79,15 +86,21 @@ export const deliveryChallanApi = baseApi.injectEndpoints({
       invalidatesTags: (result, error, { id }) => [
         { type: "DeliveryChallans", id },
         { type: "DeliveryChallans", id: "LIST" },
+        { type: "CustomerPos" },
       ],
     }),
 
     deleteDeliveryChallan: builder.mutation({
       query: (id) => ({ url: `/delivery-challans/${id}`, method: "DELETE" }),
-      invalidatesTags: (result, error, id) => [
-        { type: "DeliveryChallans", id },
-        { type: "DeliveryChallans", id: "LIST" },
-      ],
+      invalidatesTags: (result, error, id) => {
+        const poId = result?.data?.customerPoId;
+        return [
+          { type: "DeliveryChallans", id },
+          { type: "DeliveryChallans", id: "LIST" },
+          { type: "CustomerPos", id: "LIST" },
+          ...(poId ? [{ type: "CustomerPos", id: poId }] : []),
+        ];
+      },
     }),
 
     dispatchDeliveryChallan: builder.mutation({
@@ -117,6 +130,7 @@ export const deliveryChallanApi = baseApi.injectEndpoints({
       invalidatesTags: (result, error, { id }) => [
         { type: "DeliveryChallans", id },
         { type: "DeliveryChallans", id: "LIST" },
+        { type: "CustomerPos" },
       ],
     }),
     uploadDeliveryChallanPod: builder.mutation({
@@ -148,6 +162,7 @@ export const deliveryChallanApi = baseApi.injectEndpoints({
       invalidatesTags: (result, error, { id }) => [
         { type: "DeliveryChallans", id },
         { type: "DeliveryChallans", id: "LIST" },
+        { type: "CustomerPos" },
       ],
     }),
     removeLegacyDeliveryChallanPod: builder.mutation({

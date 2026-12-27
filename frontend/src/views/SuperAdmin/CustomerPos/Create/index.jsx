@@ -191,6 +191,9 @@ export default function CustomerPoCreateEdit() {
 
   const singleBranchOnly = !canViewAll && branchOptions.length === 1;
   const hasLinkedDc = Boolean(isEdit && (po?.deliveryChallans?.length ?? 0) > 0);
+  const hasNonDraftLinkedDc = Boolean(
+    isEdit && (po?.deliveryChallans ?? []).some((dc) => dc.status !== "DRAFT"),
+  );
   const branchSelectDisabled = singleBranchOnly || membershipError || hasLinkedDc;
   const { data: prefillQuoteRes } = useGetQuotationByIdQuery(
     prefillQuotationId,
@@ -593,10 +596,18 @@ export default function CustomerPoCreateEdit() {
                   name="customerId"
                   label="Customer"
                   rules={[{ required: true, message: "Select customer" }]}
+                  extra={
+                    hasNonDraftLinkedDc
+                      ? "Customer cannot be changed because this Customer PO has non-draft Delivery Challans"
+                      : hasLinkedDc
+                        ? "Changing customer will automatically update linked draft Delivery Challans"
+                        : undefined
+                  }
                 >
                   <CustomerSearchSelect
                     key={customerSelectKey}
                     initialCustomer={customerSeed}
+                    disabled={hasNonDraftLinkedDc}
                     allowCreate={can(MODULE.CUSTOMERS, "create")}
                   />
                 </Form.Item>

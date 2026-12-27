@@ -49,6 +49,15 @@ const lineItemSchema = z.object({
   productId: z.string().cuid("Invalid product ID").optional().nullable(),
 });
 
+const poTermsCategorySchema = z
+  .string()
+  .regex(
+    /^(GENERAL|[A-Z][A-Z0-9_]{0,39})$/,
+    "Invalid terms category",
+  )
+  .nullable()
+  .optional();
+
 // ─── Purchase order ───────────────────────────────────────────────────────────
 
 export const CreatePurchaseOrderDto = z
@@ -61,6 +70,7 @@ export const CreatePurchaseOrderDto = z
     issueDate: z.coerce.date(),
     validUntil: z.coerce.date(),
     placeOfSupply: optionalText(100),
+    termsCategory: poTermsCategorySchema,
     terms: optionalText(12000),
     notes: optionalText(2000),
   ...addressFields,
@@ -86,6 +96,7 @@ export const UpdatePurchaseOrderDto = z
     issueDate: z.coerce.date().optional(),
     validUntil: z.coerce.date().optional(),
     placeOfSupply: optionalText(100),
+    termsCategory: poTermsCategorySchema,
     terms: optionalText(12000),
     notes: optionalText(2000),
   ...addressFields,
@@ -443,3 +454,27 @@ export type VendorListQueryDtoType = z.infer<typeof VendorListQueryDto>;
 
 export const VendorIdParamDto = z.object({ id: z.string().cuid("Invalid ID") });
 export type VendorIdParamDtoType = z.infer<typeof VendorIdParamDto>;
+
+export const UpdatePurchaseOrderTermsSettingsDto = z.object({
+  poDefaultTerms: optionalText(12000),
+  poTermsPresets: z
+    .record(
+      z
+        .string()
+        .regex(/^(?!GENERAL$)[A-Z][A-Z0-9_]{0,39}$/, "Invalid category key"),
+      optionalText(12000),
+    )
+    .superRefine((presets, ctx) => {
+      if (Object.keys(presets).length > 30) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "At most 30 category presets are allowed",
+        });
+      }
+    })
+    .nullable()
+    .optional(),
+});
+export type UpdatePurchaseOrderTermsSettingsDtoType = z.infer<
+  typeof UpdatePurchaseOrderTermsSettingsDto
+>;

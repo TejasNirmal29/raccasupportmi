@@ -1744,6 +1744,10 @@ model QuotationSettings {
   /// Category term templates: { IT, ELV, NETWORKING, SOFTWARE }
   termsPresets Json?
 
+  poDefaultTerms String?
+  /// Category term templates for Vendor POs: { IT, ELV, NETWORKING, SOFTWARE }
+  poTermsPresets Json?
+
   defaultGstRate Decimal? @db.Decimal(5, 2)
   gstEnabled     Boolean  @default(true)
   showSkuHsn     Boolean  @default(false)
@@ -2025,8 +2029,9 @@ model PurchaseOrder {
   shippingPincode       String?
   shippingGstNumber     String?
 
-  terms String?
-  notes String?
+  termsCategory String?
+  terms         String?
+  notes         String?
 
   fromName  String?
   fromTitle String?

@@ -111,6 +111,8 @@ export interface IQuotationSettings {
   stampImagePath: string | null;
   defaultTerms: string | null;
   termsPresets: Record<TermsPresetKey, string>;
+  poDefaultTerms?: string | null;
+  poTermsPresets?: Record<string, string> | null;
   defaultUom: string | null;
   defaultValidityDays: number;
   defaultWarranty: string | null;
@@ -134,6 +136,15 @@ export interface IQuotationSettings {
   createdAt: Date;
   updatedAt: Date;
 }
+
+import { toPublicQuotationSettings } from "./settings-projection.mts";
+
+export type PublicQuotationSettings = Omit<
+  IQuotationSettings,
+  "poDefaultTerms" | "poTermsPresets"
+>;
+
+export { toPublicQuotationSettings };
 
 function dec(v: unknown): number | null {
   if (v == null) return null;

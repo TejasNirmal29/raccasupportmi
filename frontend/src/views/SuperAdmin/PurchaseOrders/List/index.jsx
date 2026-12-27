@@ -7,6 +7,7 @@ import {
   EditOutlined,
   CopyOutlined,
   ClearOutlined,
+  SettingOutlined,
 } from "@ant-design/icons";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useDebounce } from "use-debounce";
@@ -45,6 +46,7 @@ export default function PurchaseOrderList({ embedded = false }) {
   const { branchQueryParam, membershipError } = useBranch();
   const { can } = useModulePermission();
   const canCreate = can(MODULE.PURCHASE_ORDERS, "create");
+  const canEdit = can(MODULE.PURCHASE_ORDERS, "edit");
   const notify = useNotifier();
   const [duplicatePurchaseOrder, { isLoading: isDuplicating }] =
     useDuplicatePurchaseOrderMutation();
@@ -276,6 +278,15 @@ export default function PurchaseOrderList({ embedded = false }) {
         backPath={`${base}?tab=vendor`}
         extra={
           <PageActionBar>
+            {canEdit && (
+              <Button
+                icon={<SettingOutlined />}
+                style={{ borderRadius: 8 }}
+                onClick={() => navigate(`${base}/settings`)}
+              >
+                Terms Settings
+              </Button>
+            )}
             {canCreate && (
               <Button
                 type="primary"

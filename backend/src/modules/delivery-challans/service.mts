@@ -140,7 +140,7 @@ export interface DcCustomerShippingFallback {
   gstNumber?: string | null;
 }
 
-function resolveCustomerContactPhone(
+export function resolveCustomerContactPhone(
   customer?: DcCustomerShippingFallback | null,
 ): string | null {
   if (!customer) return null;
@@ -198,12 +198,19 @@ async function assertUniqueDcNo(
   dcNo: string,
   branchId: string,
   excludeId?: string,
+  tx?: Prisma.TransactionClient,
 ) {
-  const existing = await deliveryChallanRepository.findByDcNo(
-    dcNo,
-    branchId,
-    excludeId,
-  );
+  const existing = tx
+    ? await tx.deliveryChallan.findFirst({
+        where: {
+          branchId,
+          dcNo: { equals: dcNo, mode: "insensitive" },
+          isDeleted: false,
+          ...(excludeId ? { id: { not: excludeId } } : {}),
+        },
+        select: { id: true },
+      })
+    : await deliveryChallanRepository.findByDcNo(dcNo, branchId, excludeId);
   if (existing) {
     throw new AppError(
       "Delivery challan number already exists for this branch",
@@ -561,21 +568,43 @@ export async function runCreateDeliveryChallanTx(
     !dto.shippingCity ||
     !dto.shippingGstNumber;
   const customerFallback =
-    needsCustomerFallback && tx.customer?.findUnique
-      ? await tx.customer.findUnique({
-        where: { id: dto.customerId },
-        select: {
-          companyName: true,
-          pocName: true,
-          pocPhone: true,
-          secondaryPocName: true,
-          secondaryPocPhone: true,
-          address: true,
-          city: true,
-          gstNumber: true,
-        },
-      })
-    : null;
+    needsCustomerFallback && (tx.customer?.findFirst || tx.customer?.findUnique)
+      ? tx.customer.findFirst
+        ? await tx.customer.findFirst({
+            where: { id: dto.customerId, isActive: true },
+            select: {
+              companyName: true,
+              pocName: true,
+              pocPhone: true,
+              secondaryPocName: true,
+              secondaryPocPhone: true,
+              address: true,
+              city: true,
+              gstNumber: true,
+            },
+          })
+        : await tx.customer.findUnique({
+            where: { id: dto.customerId },
+            select: {
+              companyName: true,
+              pocName: true,
+              pocPhone: true,
+              secondaryPocName: true,
+              secondaryPocPhone: true,
+              address: true,
+              city: true,
+              gstNumber: true,
+            },
+          })
+      : null;
+  if (
+    needsCustomerFallback &&
+    (typeof tx.customer?.findFirst === "function" ||
+      typeof tx.customer?.findUnique === "function") &&
+    !customerFallback
+  ) {
+    throw new AppError("Customer not found", 404);
+  }
   return tx.deliveryChallan.create({
     data: {
       dcNo,
@@ -599,6 +628,19 @@ export async function runCreateDeliveryChallanTx(
   });
 }
 
+async function lockCustomerPoHeadersInOrder(
+  tx: { $queryRaw?: typeof prisma.$queryRaw },
+  poIds: Array<string | null | undefined>,
+): Promise<void> {
+  if (!tx.$queryRaw) return;
+  const uniqueSorted = Array.from(
+    new Set(poIds.filter((id): id is string => Boolean(id))),
+  ).sort();
+  for (const poId of uniqueSorted) {
+    await tx.$queryRaw`SELECT id FROM "customer_purchase_orders" WHERE id = ${poId} AND "isDeleted" = false FOR UPDATE`;
+  }
+}
+
 export async function runUpdateDeliveryChallanTx(
   tx: TxClient,
   params: {
@@ -617,7 +659,24 @@ export async function runUpdateDeliveryChallanTx(
   const lockDc = deps?.lockDc ?? lockDeliveryChallanForMutation;
   const validatePo = deps?.validatePoFulfillment ?? validateCustomerPoFulfillment;
 
+  const preLockDc = tx.deliveryChallan?.findFirst
+    ? await tx.deliveryChallan.findFirst({
+        where: { id, isDeleted: false },
+        select: { id: true, customerPoId: true },
+      })
+    : null;
+  await lockCustomerPoHeadersInOrder(tx, [
+    preLockDc?.customerPoId,
+    dto.customerPoId,
+  ]);
+
   const locked = await lockDc(tx, id);
+  if (preLockDc && locked.customerPoId !== preLockDc.customerPoId) {
+    throw new AppError(
+      "Delivery challan PO link changed concurrently; please retry",
+      409,
+    );
+  }
   if (locked.status !== DeliveryChallanStatus.DRAFT) {
     throw new AppError("Only draft delivery challans can be edited", 422);
   }
@@ -663,6 +722,10 @@ export async function runUpdateDeliveryChallanTx(
     );
   }
 
+  if (dto.dcNo || branchId !== locked.branchId) {
+    await lockDeliveryChallanCounter(tx);
+    await assertUniqueDcNo(dto.dcNo?.trim() || locked.dcNo, branchId, id, tx);
+  }
   if (dto.dcNo) {
     await bumpDeliveryChallanCounterIfNeeded(tx, branchId, dto.dcNo);
   }
@@ -834,10 +897,21 @@ class DeliveryChallanService {
       if (nextDcNo.toLowerCase() === existing.dcNo.toLowerCase()) {
         return existing;
       }
-      await assertUniqueDcNo(nextDcNo, branchId, id);
 
       const updated = await prisma.$transaction(async (tx) => {
-        await bumpDeliveryChallanCounterIfNeeded(tx, branchId, nextDcNo);
+        const locked = await lockDeliveryChallanForMutation(tx, id);
+        if (locked.status !== DeliveryChallanStatus.DISPATCHED) {
+          throw new AppError(
+            "Only the DC number can be changed on a dispatched challan",
+            422,
+          );
+        }
+        if (nextDcNo.toLowerCase() === locked.dcNo.toLowerCase()) {
+          return locked;
+        }
+        await lockDeliveryChallanCounter(tx);
+        await assertUniqueDcNo(nextDcNo, locked.branchId, id, tx);
+        await bumpDeliveryChallanCounterIfNeeded(tx, locked.branchId, nextDcNo);
         return tx.deliveryChallan.update({
           where: { id },
           data: { dcNo: nextDcNo },
@@ -1085,9 +1159,21 @@ class DeliveryChallanService {
       await this.ensureExists(id, actor);
       const soldAt = new Date();
       await prisma.$transaction(async (tx) => {
+        const preLockDc = await tx.deliveryChallan.findFirst({
+          where: { id, isDeleted: false },
+          select: { id: true, customerPoId: true },
+        });
+        await lockCustomerPoHeadersInOrder(tx, [preLockDc?.customerPoId]);
+
         // The lock serializes dispatch against every draft mutation so the
         // serials, customer, and stock movement always describe the same DC.
         const full = await lockDeliveryChallanForMutation(tx, id);
+        if (preLockDc && full.customerPoId !== preLockDc.customerPoId) {
+          throw new AppError(
+            "Delivery challan PO link changed concurrently; please retry",
+            409,
+          );
+        }
         // Treat a zero-file retried dispatch as idempotent success without repeating stock movement.
         // If new POD files were uploaded on an already-dispatched DC, fail clearly so the caller
         // appends them via POST /:id/pod instead of falsely treating the upload as received.
@@ -1379,9 +1465,9 @@ class DeliveryChallanService {
           },
           data: {
             podStatus: "RECEIVED",
-            podReceivedAt: existing.podReceivedAt ?? receivedAt,
+            podReceivedAt: full.podReceivedAt ?? receivedAt,
             podDueDate: null,
-            ...(!existing.podFileName
+            ...(!full.podFileName
               ? {
                   podFilePath: podUploads[0].path,
                   podFileName: podUploads[0].name,
@@ -1401,10 +1487,10 @@ class DeliveryChallanService {
             performedByUserId: actor.role === "TECHNICIAN" ? null : actor.id,
             performedByTechId: actor.role === "TECHNICIAN" ? actor.id : null,
             detail: {
-              dcNo: existing.dcNo,
+              dcNo: full.dcNo,
               fileName: podUploads[0].name,
               fileNames: podUploads.map((f) => f.name),
-              receivedAt: (existing.podReceivedAt ?? receivedAt).toISOString(),
+              receivedAt: (full.podReceivedAt ?? receivedAt).toISOString(),
             },
           },
         });
@@ -1606,17 +1692,15 @@ class DeliveryChallanService {
   }
 
   async getOrCreateSettings() {
-    const existing = await prisma.deliveryChallanSettings.findUnique({
+    const settings = await prisma.deliveryChallanSettings.upsert({
       where: { id: "default" },
-    });
-    if (existing) return this.mapSettings(existing);
-    const created = await prisma.deliveryChallanSettings.create({
-      data: {
+      update: {},
+      create: {
         id: "default",
         acknowledgmentText: DEFAULT_DC_ACKNOWLEDGMENT,
       },
     });
-    return this.mapSettings(created);
+    return this.mapSettings(settings);
   }
 
   async updateSettings(

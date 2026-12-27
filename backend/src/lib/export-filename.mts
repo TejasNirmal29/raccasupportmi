@@ -43,6 +43,7 @@ export function quotationPdfFilename(
 export function buildQuotationSubjectPdfFilename(
   subject: string | null | undefined,
   fallbackFilename: string,
+  documentType: "QUOTATION" | "PROFORMA_INVOICE" = "PROFORMA_INVOICE",
 ): string {
   if (!subject) return fallbackFilename;
   const sanitized = subject
@@ -54,7 +55,10 @@ export function buildQuotationSubjectPdfFilename(
     .replace(/[. ]+$/g, "")
     .slice(0, 120)
     .replace(/[. ]+$/g, "");
-  return sanitized ? `${sanitized}.pdf` : fallbackFilename;
+  if (!sanitized) return fallbackFilename;
+  const suffix =
+    documentType === "QUOTATION" ? "Quotation" : "Proforma Invoice";
+  return `${sanitized} - ${suffix}.pdf`;
 }
 
 /** Build a safe Content-Disposition attachment value with UTF-8 filename support. */

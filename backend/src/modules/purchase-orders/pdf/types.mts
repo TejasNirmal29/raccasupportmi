@@ -35,6 +35,7 @@ export interface PurchaseOrderExportContext {
     sellerState: string | null;
     sellerPincode: string | null;
     sellerGstin: string | null;
+    termsCategory: string | null;
     terms: string | null;
     notes: string | null;
     subtotal: number;

@@ -28,6 +28,7 @@ import {
 } from "@/utils/actor-creator.mts";
 import { auditPerformerFields } from "@/utils/audit.service.mts";
 import { ensureCatalogProductsForUnlinkedLines } from "@modules/inventory/product-validate.mts";
+import { resolveCustomerContactPhone } from "@modules/delivery-challans/service.mts";
 import {
   assertActorCanAccessCustomer,
   assertUserCanAccessBranch,
@@ -399,6 +400,183 @@ export async function assertNoLinkedDeliveryChallansInTx(
       `${actionMessage} (referenced by Delivery Challan ${linkedDc.dcNo})`,
       409,
     );
+  }
+}
+
+function buildCustomerDerivedShipping(customer: {
+  companyName: string | null;
+  pocName: string | null;
+  pocPhone: string | null;
+  secondaryPocName: string | null;
+  secondaryPocPhone: string | null;
+  address: string | null;
+  city: string | null;
+  gstNumber: string | null;
+}) {
+  return {
+    shippingCompanyName: customer.companyName ?? null,
+    shippingContactName: customer.pocName ?? null,
+    shippingPhone: resolveCustomerContactPhone(customer),
+    shippingAddress: customer.address ?? null,
+    shippingCity: customer.city ?? null,
+    shippingGstNumber: customer.gstNumber ?? null,
+  };
+}
+
+function normalizeShippingVal(v: string | null | undefined): string | null {
+  if (v === undefined || v === null || v === "") return null;
+  return v;
+}
+
+function matchesDerivedShipping(
+  dc: {
+    shippingCompanyName: string | null;
+    shippingContactName: string | null;
+    shippingPhone: string | null;
+    shippingAddress: string | null;
+    shippingCity: string | null;
+    shippingGstNumber: string | null;
+  },
+  derived: ReturnType<typeof buildCustomerDerivedShipping>,
+): boolean {
+  return (
+    normalizeShippingVal(dc.shippingCompanyName) ===
+      normalizeShippingVal(derived.shippingCompanyName) &&
+    normalizeShippingVal(dc.shippingContactName) ===
+      normalizeShippingVal(derived.shippingContactName) &&
+    normalizeShippingVal(dc.shippingPhone) ===
+      normalizeShippingVal(derived.shippingPhone) &&
+    normalizeShippingVal(dc.shippingAddress) ===
+      normalizeShippingVal(derived.shippingAddress) &&
+    normalizeShippingVal(dc.shippingCity) ===
+      normalizeShippingVal(derived.shippingCity) &&
+    normalizeShippingVal(dc.shippingGstNumber) ===
+      normalizeShippingVal(derived.shippingGstNumber)
+  );
+}
+
+export async function syncLinkedDraftDeliveryChallansOnPoUpdateInTx(
+  tx: Pick<typeof prisma, "deliveryChallan" | "customer">,
+  params: {
+    customerPoId: string;
+    customerChanged: boolean;
+    previousCustomerId?: string;
+    nextCustomerId: string;
+    poNumber?: string;
+    receivedDate?: Date;
+  },
+): Promise<void> {
+  const {
+    customerPoId,
+    customerChanged,
+    previousCustomerId,
+    nextCustomerId,
+    poNumber,
+    receivedDate,
+  } = params;
+
+  const basePoUpdate: Record<string, unknown> = {};
+  if (poNumber !== undefined) {
+    basePoUpdate.customerPoNumber = poNumber;
+  }
+  if (receivedDate !== undefined) {
+    basePoUpdate.customerPoDate = receivedDate;
+  }
+
+  if (!customerChanged) {
+    if (Object.keys(basePoUpdate).length === 0) {
+      return;
+    }
+    await tx.deliveryChallan.updateMany({
+      where: {
+        customerPoId,
+        isDeleted: false,
+        status: DeliveryChallanStatus.DRAFT,
+      },
+      data: basePoUpdate,
+    });
+    return;
+  }
+
+  const nonDraftDc = await tx.deliveryChallan.findFirst({
+    where: {
+      customerPoId,
+      isDeleted: false,
+      status: { not: DeliveryChallanStatus.DRAFT },
+    },
+    select: { id: true, dcNo: true },
+  });
+  if (nonDraftDc) {
+    throw new AppError(
+      `Cannot change customer on a Customer PO that has non-draft Delivery Challans (referenced by Delivery Challan ${nonDraftDc.dcNo})`,
+      409,
+    );
+  }
+
+  const customerSelect = {
+    companyName: true,
+    pocName: true,
+    pocPhone: true,
+    secondaryPocName: true,
+    secondaryPocPhone: true,
+    address: true,
+    city: true,
+    gstNumber: true,
+  } as const;
+
+  const nextCustomer = await tx.customer.findFirst({
+    where: { id: nextCustomerId, isActive: true },
+    select: customerSelect,
+  });
+  if (!nextCustomer) {
+    throw new AppError("Customer not found", 404);
+  }
+
+  const draftDcs = await tx.deliveryChallan.findMany({
+    where: {
+      customerPoId,
+      isDeleted: false,
+      status: DeliveryChallanStatus.DRAFT,
+    },
+    select: {
+      id: true,
+      shippingCompanyName: true,
+      shippingContactName: true,
+      shippingPhone: true,
+      shippingAddress: true,
+      shippingCity: true,
+      shippingState: true,
+      shippingPincode: true,
+      shippingGstNumber: true,
+    },
+  });
+
+  if (draftDcs.length === 0) {
+    return;
+  }
+
+  const previousCustomer = previousCustomerId
+    ? await tx.customer.findFirst({
+        where: { id: previousCustomerId },
+        select: customerSelect,
+      })
+    : null;
+  const previousDerived = previousCustomer
+    ? buildCustomerDerivedShipping(previousCustomer)
+    : null;
+  const nextDerived = buildCustomerDerivedShipping(nextCustomer);
+
+  for (const dc of draftDcs) {
+    const shouldRefreshShipping =
+      previousDerived !== null && matchesDerivedShipping(dc, previousDerived);
+    await tx.deliveryChallan.update({
+      where: { id: dc.id },
+      data: {
+        ...basePoUpdate,
+        customerId: nextCustomerId,
+        ...(shouldRefreshShipping ? nextDerived : {}),
+      },
+    });
   }
 }
 
@@ -1030,9 +1208,7 @@ class CustomerPoService {
       await assertPoNumberUnique(dto.poNumber, id);
     }
 
-    const identityChanged =
-      Boolean(dto.customerId && dto.customerId !== existing.customerId) ||
-      Boolean(dto.branchId && dto.branchId !== existing.branchId);
+    const branchChanged = Boolean(dto.branchId && dto.branchId !== existing.branchId);
 
     const { row, previousFilePath } = await (async () => {
       try {
@@ -1042,12 +1218,27 @@ class CustomerPoService {
         where: { id },
         select: { filePath: true },
       });
-      if (identityChanged) {
+      if (branchChanged) {
         await assertNoLinkedDeliveryChallansInTx(
           tx,
           id,
-          "Cannot change customer or branch on a Customer PO that is linked to a Delivery Challan",
+          "Cannot change branch on a Customer PO that is linked to a Delivery Challan",
         );
+      }
+
+      if (
+        customerChanged ||
+        dto.poNumber !== undefined ||
+        dto.receivedDate !== undefined
+      ) {
+        await syncLinkedDraftDeliveryChallansOnPoUpdateInTx(tx, {
+          customerPoId: id,
+          customerChanged,
+          previousCustomerId: existing.customerId,
+          nextCustomerId,
+          poNumber: dto.poNumber,
+          receivedDate: dto.receivedDate,
+        });
       }
 
       if (nextLinesToWrite !== undefined) {

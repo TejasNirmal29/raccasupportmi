@@ -21,6 +21,14 @@ const purchaseOrderRoutes = [
     moduleAction: "create",
   },
   {
+    path: "/super-admin/purchase-orders/settings",
+    component: lazy(() => import("@views/SuperAdmin/PurchaseOrders/Settings")),
+    protected: true,
+    role: Constants.Role.SUPER_ADMIN,
+    module: "PURCHASE_ORDERS",
+    moduleAction: "edit",
+  },
+  {
     path: "/super-admin/purchase-orders/:id/edit",
     component: lazy(() => import("@views/SuperAdmin/PurchaseOrders/CreateEdit")),
     protected: true,

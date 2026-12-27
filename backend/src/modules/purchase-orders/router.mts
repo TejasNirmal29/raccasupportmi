@@ -20,6 +20,7 @@ import {
   PurchaseOrderTransitionDto,
   ReceivePurchaseOrderDto,
   UpdatePurchaseOrderDto,
+  UpdatePurchaseOrderTermsSettingsDto,
   UpdateVendorDto,
   VendorIdParamDto,
   VendorListQueryDto,
@@ -29,6 +30,24 @@ import { spreadsheetUploadMiddleware } from "@/middlewares/upload.mts";
 const router = Router();
 router.use(authMiddleware);
 router.use(requireRole("SUPER_ADMIN", "TECHNICIAN"));
+
+// ── Purchase Order Terms Settings (registered before /:id) ─────────────────
+router.get(
+  "/terms-settings",
+  requireAnyModulePermission([
+    [AppModule.PURCHASE_ORDERS, "view"],
+    [AppModule.PURCHASE_ORDERS, "create"],
+    [AppModule.PURCHASE_ORDERS, "edit"],
+  ]),
+  asyncHandler(controller.getTermsSettings),
+);
+
+router.patch(
+  "/terms-settings",
+  requireModulePermission(AppModule.PURCHASE_ORDERS, "edit"),
+  validate(UpdatePurchaseOrderTermsSettingsDto),
+  asyncHandler(controller.updateTermsSettings),
+);
 
 // ── Vendors — registered before /:id to avoid path collisions ──────────────
 router.get(

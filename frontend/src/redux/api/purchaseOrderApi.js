@@ -181,6 +181,20 @@ export const purchaseOrderApi = baseApi.injectEndpoints({
         responseType: "blob",
       }),
     }),
+
+    getPurchaseOrderTermsSettings: builder.query({
+      query: () => ({ url: "/purchase-orders/terms-settings", method: "GET" }),
+      providesTags: [{ type: "PurchaseOrders", id: "TERMS_SETTINGS" }],
+    }),
+
+    updatePurchaseOrderTermsSettings: builder.mutation({
+      query: (body) => ({
+        url: "/purchase-orders/terms-settings",
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: [{ type: "PurchaseOrders", id: "TERMS_SETTINGS" }],
+    }),
   }),
 });
 
@@ -202,4 +216,6 @@ export const {
   useUpdateVendorMutation,
   useDeleteVendorMutation,
   useLazyExportPurchaseOrderPdfQuery,
+  useGetPurchaseOrderTermsSettingsQuery,
+  useUpdatePurchaseOrderTermsSettingsMutation,
 } = purchaseOrderApi;

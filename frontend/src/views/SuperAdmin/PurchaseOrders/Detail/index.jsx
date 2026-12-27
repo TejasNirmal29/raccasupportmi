@@ -479,6 +479,9 @@ export default function PurchaseOrderDetail() {
               </div>
             </Descriptions.Item>
             <Descriptions.Item label="Terms & Conditions" span={3}>
+              {po.termsCategory ? (
+                <Tag style={{ marginBottom: 6 }}>{po.termsCategory}</Tag>
+              ) : null}
               <Paragraph style={{ marginBottom: 0, whiteSpace: "pre-wrap" }}>
                 {po.terms || "—"}
               </Paragraph>

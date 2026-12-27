@@ -78,9 +78,10 @@ test("draft DC branchId can be updated when no PO or serial conflict", async () 
   prisma.deliveryChallan.findFirst = (async () => null) as any;
   prisma.$transaction = (async (fn: any) => {
     const tx = {
+      $executeRaw: async () => 0,
       $queryRaw: async () => [{ id: "dc_1", status: DeliveryChallanStatus.DRAFT }],
       deliveryChallan: {
-        findFirst: async () => draft,
+        findFirst: async ({ where }: any) => where.dcNo ? null : draft,
         findUnique: async () => draft,
         update: async (args: any) => {
           updatedData = args.data;

@@ -525,6 +525,7 @@ export default function QuotationList() {
               quoteNo={row.quoteNo}
               issueDate={row.issueDate}
               customerName={row.customer?.companyName}
+              subject={row.notes}
               size="small"
             />
           )}

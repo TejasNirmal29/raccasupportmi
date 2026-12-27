@@ -11,6 +11,7 @@ import {
 } from "@redux/api/quotationApi";
 import {
   buildQuotationExportFilename,
+  buildQuotationSubjectPdfFilename,
   validateExportBlob,
 } from "./quotationUtils";
 import { logRecentDownload } from "./design";
@@ -33,13 +34,12 @@ const DEFAULT_EXCEL_LINE_ITEM_COLUMNS = EXCEL_LINE_ITEM_COLUMNS
   .map(([key]) => key)
   .filter((key) => !["purchaseColumns", "internalNote"].includes(key));
 
-export default function QuotationExportButtons({
+export function useQuotationExport({
   quotationId,
   quoteNo,
   issueDate,
   customerName,
-  size = "middle",
-  block = false,
+  subject,
 }) {
   const notify = useNotifier();
   const { canExport } = useQuotationPermissions();
@@ -50,8 +50,6 @@ export default function QuotationExportButtons({
   const [exportPdf, { isFetching: pdfLoading }] = useLazyExportQuotationPdfQuery();
   const [exportExcel, { isFetching: excelLoading }] =
     useLazyExportQuotationExcelQuery();
-
-  if (!canExport) return null;
 
   const handleExport = async (formatKey, ext, documentType) => {
     try {
@@ -73,9 +71,14 @@ export default function QuotationExportButtons({
         ext,
       );
       if (formatKey === "pdf") {
-        filename = filename.replace(
+        const fallbackFilename = filename.replace(
           /\.pdf$/i,
           ` - ${documentType === "QUOTATION" ? "Quotation" : "Proforma Invoice"}.pdf`,
+        );
+        filename = buildQuotationSubjectPdfFilename(
+          subject,
+          fallbackFilename,
+          documentType,
         );
       }
       if (formatKey === "products-excel") {
@@ -101,6 +104,79 @@ export default function QuotationExportButtons({
     }
   };
 
+  const excelModal = (
+    <Modal
+      title="Download quotation Excel"
+      open={excelModalOpen}
+      onCancel={() => setExcelModalOpen(false)}
+      okText="Download Excel"
+      confirmLoading={excelLoading}
+      okButtonProps={{ disabled: excelColumns.length === 0 }}
+      onOk={async () => {
+        await handleExport("excel", "xlsx");
+        setExcelModalOpen(false);
+      }}
+    >
+      <Typography.Paragraph type="secondary">
+        Select the optional columns to include in this workbook. Sensitive
+        columns are disabled by default.
+      </Typography.Paragraph>
+      <Space direction="vertical">
+        {EXCEL_LINE_ITEM_COLUMNS.map(([key, label]) => (
+          <Checkbox
+            key={key}
+            checked={excelColumns.includes(key)}
+            onChange={(event) =>
+              setExcelColumns((current) =>
+                event.target.checked
+                  ? [...current, key]
+                  : current.filter((selectedKey) => selectedKey !== key),
+              )
+            }
+          >
+            {label}
+          </Checkbox>
+        ))}
+      </Space>
+    </Modal>
+  );
+
+  return {
+    canExport,
+    pdfLoading,
+    excelLoading,
+    handleExport,
+    openExcelModal: () => setExcelModalOpen(true),
+    excelModal,
+  };
+}
+
+export default function QuotationExportButtons({
+  quotationId,
+  quoteNo,
+  issueDate,
+  customerName,
+  subject,
+  size = "middle",
+  block = false,
+}) {
+  const {
+    canExport,
+    pdfLoading,
+    excelLoading,
+    handleExport,
+    openExcelModal,
+    excelModal,
+  } = useQuotationExport({
+    quotationId,
+    quoteNo,
+    issueDate,
+    customerName,
+    subject,
+  });
+
+  if (!canExport) return null;
+
   return (
     <Space
       direction={block ? "vertical" : "horizontal"}
@@ -125,44 +201,11 @@ export default function QuotationExportButtons({
         block={block}
         icon={<FileExcelOutlined />}
         loading={excelLoading}
-        onClick={() => setExcelModalOpen(true)}
+        onClick={openExcelModal}
       >
         Excel
       </Button>
-      <Modal
-        title="Download quotation Excel"
-        open={excelModalOpen}
-        onCancel={() => setExcelModalOpen(false)}
-        okText="Download Excel"
-        confirmLoading={excelLoading}
-        okButtonProps={{ disabled: excelColumns.length === 0 }}
-        onOk={async () => {
-          await handleExport("excel", "xlsx");
-          setExcelModalOpen(false);
-        }}
-      >
-        <Typography.Paragraph type="secondary">
-          Select the optional columns to include in this workbook. Sensitive
-          columns are disabled by default.
-        </Typography.Paragraph>
-        <Space direction="vertical">
-          {EXCEL_LINE_ITEM_COLUMNS.map(([key, label]) => (
-            <Checkbox
-              key={key}
-              checked={excelColumns.includes(key)}
-              onChange={(event) =>
-                setExcelColumns((current) =>
-                  event.target.checked
-                    ? [...current, key]
-                    : current.filter((selectedKey) => selectedKey !== key),
-                )
-              }
-            >
-              {label}
-            </Checkbox>
-          ))}
-        </Space>
-      </Modal>
+      {excelModal}
     </Space>
   );
 }

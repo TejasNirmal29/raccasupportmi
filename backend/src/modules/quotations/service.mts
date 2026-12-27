@@ -462,6 +462,7 @@ class QuotationService {
     const filename = buildQuotationSubjectPdfFilename(
       context.quotation.notes,
       fallbackFilename,
+      documentType,
     );
     await AuditService.log({
       action: AuditAction.QUOTATION_EXPORTED,
@@ -588,6 +589,7 @@ class QuotationService {
       filename: buildQuotationSubjectPdfFilename(
         quotation.notes,
         fallbackFilename,
+        documentType,
       ),
     };
   }

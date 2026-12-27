@@ -24,6 +24,7 @@ import type {
 } from "./dto.mts";
 import type { UpdateQuotationSettingsDtoType } from "./settings.dto.mts";
 import type { BrandingSlot } from "./branding-upload.mts";
+import { toPublicQuotationSettings } from "./settings.service.mts";
 import { attachmentContentDisposition } from "@/lib/export-filename.mts";
 
 function actorType(req: Request): ActorType {
@@ -91,7 +92,7 @@ class QuotationController {
   getSettings = async (_req: Request, res: Response): Promise<void> => {
     res.setHeader("Cache-Control", "private, no-store");
     const data = await quotationService.getSettings();
-    HttpResponse.ok(res, data, "Quotation settings fetched");
+    HttpResponse.ok(res, toPublicQuotationSettings(data), "Quotation settings fetched");
   };
 
   updateSettings = async (req: Request, res: Response): Promise<void> => {
@@ -101,7 +102,7 @@ class QuotationController {
       actorType(req),
       req.ip,
     );
-    HttpResponse.ok(res, data, "Quotation settings updated");
+    HttpResponse.ok(res, toPublicQuotationSettings(data), "Quotation settings updated");
   };
 
   uploadBranding = async (req: Request, res: Response): Promise<void> => {
@@ -116,7 +117,7 @@ class QuotationController {
       actorType(req),
       req.ip,
     );
-    HttpResponse.ok(res, data, "Branding asset uploaded");
+    HttpResponse.ok(res, toPublicQuotationSettings(data), "Branding asset uploaded");
   };
 
   removeBranding = async (req: Request, res: Response): Promise<void> => {
@@ -127,7 +128,7 @@ class QuotationController {
       actorType(req),
       req.ip,
     );
-    HttpResponse.ok(res, data, "Branding asset removed");
+    HttpResponse.ok(res, toPublicQuotationSettings(data), "Branding asset removed");
   };
 
   previewPdf = async (req: Request, res: Response): Promise<void> => {

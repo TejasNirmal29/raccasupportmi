@@ -68,6 +68,7 @@ export interface IPurchaseOrder {
   shippingState: string | null;
   shippingPincode: string | null;
   shippingGstNumber: string | null;
+  termsCategory: string | null;
   terms: string | null;
   notes: string | null;
   fromName: string | null;

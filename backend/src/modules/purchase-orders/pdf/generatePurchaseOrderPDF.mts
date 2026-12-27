@@ -231,6 +231,22 @@ function buildTableInput(po: PurchaseOrderExportContext["po"]) {
   };
 }
 
+import { selectPurchaseOrderPdfTerms } from "./terms.mts";
+
+/** Resolve the displayable terms lines for a purchase order PDF, preserving legacy fallback only when termsCategory is null. */
+export function resolvePurchaseOrderPdfTermsLines(
+  terms: string | null | undefined,
+  termsCategory?: string | null,
+  legacyDefaultTerms?: string | null,
+): string[] {
+  const termsText = selectPurchaseOrderPdfTerms(
+    terms,
+    termsCategory,
+    legacyDefaultTerms,
+  );
+  return termsText ? formatTermsDisplayLines(termsText) : [];
+}
+
 export async function generatePurchaseOrderPdf(
   context: PurchaseOrderExportContext,
 ): Promise<Buffer> {
@@ -268,15 +284,13 @@ export async function generatePurchaseOrderPdf(
     from.fromName || from.fromTitle || from.fromPhone || from.fromEmail,
   );
 
-  const termsText =
-    po.terms?.trim() ||
-    (typeof settings.purchaseOrderDefaultTerms === "string"
-      ? settings.purchaseOrderDefaultTerms.trim()
-      : "") ||
-    (typeof settings.quotationDefaultTerms === "string"
-      ? settings.quotationDefaultTerms.trim()
-      : "");
-  const termLines = termsText ? formatTermsDisplayLines(termsText) : [];
+  const termLines = resolvePurchaseOrderPdfTermsLines(
+    po.terms,
+    po.termsCategory,
+    typeof settings.purchaseOrderDefaultTerms === "string"
+      ? settings.purchaseOrderDefaultTerms
+      : undefined,
+  );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const tableInput = buildTableInput(po) as any;

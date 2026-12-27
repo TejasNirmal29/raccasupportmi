@@ -197,6 +197,8 @@ class QuotationWorkflowService {
     if (!attachment) throw new AppError("Attachment not found", 404);
 
     const absPath = resolveBrandingAbsolutePath(attachment.filePath);
+    await prisma.quotationAttachment.delete({ where: { id: attachmentId } });
+
     if (absPath && fs.existsSync(absPath)) {
       try {
         fs.unlinkSync(absPath);
@@ -204,8 +206,6 @@ class QuotationWorkflowService {
         /* ignore missing file */
       }
     }
-
-    await prisma.quotationAttachment.delete({ where: { id: attachmentId } });
 
     await AuditService.log({
       action: AuditAction.QUOTATION_ATTACHMENT_DELETED,
@@ -228,12 +228,12 @@ class QuotationWorkflowService {
     // Compare date-only: still valid on validUntil day; expire from next UTC day.
     const todayStart = expiredBeforeDateFilter(asOf);
 
-    return prisma.$transaction(async (tx) => {
+    const expired = await prisma.$transaction(async (tx) => {
       // Transaction-scoped lock — released on commit/rollback (safe with pool).
       const [{ acquired }] = await tx.$queryRaw<[{ acquired: boolean }]>`
         SELECT pg_try_advisory_xact_lock(222333444::bigint) AS acquired
       `;
-      if (!acquired) return 0;
+      if (!acquired) return [];
 
       const candidates = await tx.quotation.findMany({
         where: {
@@ -246,7 +246,7 @@ class QuotationWorkflowService {
         select: { id: true, status: true, quoteNo: true },
       });
 
-      if (!candidates.length) return 0;
+      if (!candidates.length) return [];
 
       for (const q of candidates) {
         await tx.quotation.update({
@@ -275,25 +275,25 @@ class QuotationWorkflowService {
         });
       }
 
-      // Audits after commit would be better; log best-effort inside tx side-effect
-      // is avoided — schedule after transaction via return + caller.
-      for (const q of candidates) {
-        await AuditService.log({
-          action: AuditAction.QUOTATION_EXPIRED,
-          actorType: ActorType.USER,
-          actorName: "System",
-          entityType: "Quotation",
-          entityId: q.id,
-          detail: {
-            quoteNo: q.quoteNo,
-            fromStatus: q.status,
-            system: true,
-          },
-        });
-      }
-
-      return candidates.length;
+      return candidates;
     });
+
+    for (const q of expired) {
+      await AuditService.log({
+        action: AuditAction.QUOTATION_EXPIRED,
+        actorType: ActorType.USER,
+        actorName: "System",
+        entityType: "Quotation",
+        entityId: q.id,
+        detail: {
+          quoteNo: q.quoteNo,
+          fromStatus: q.status,
+          system: true,
+        },
+      });
+    }
+
+    return expired.length;
   }
 }
 

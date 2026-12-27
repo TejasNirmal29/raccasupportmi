@@ -17,6 +17,7 @@ import type {
   VendorIdParamDtoType,
   VendorListQueryDtoType,
   ReceivePurchaseOrderDtoType,
+  UpdatePurchaseOrderTermsSettingsDtoType,
 } from "./dto.mts";
 
 function getParsedParams<T>(req: Request): T {
@@ -44,6 +45,18 @@ function sendDownload(
 }
 
 class PurchaseOrderController {
+  getTermsSettings = async (_req: Request, res: Response): Promise<void> => {
+    const settings = await purchaseOrderService.getTermsSettings();
+    HttpResponse.ok(res, settings, "Purchase order terms settings fetched");
+  };
+
+  updateTermsSettings = async (req: Request, res: Response): Promise<void> => {
+    const settings = await purchaseOrderService.updateTermsSettings(
+      req.body as UpdatePurchaseOrderTermsSettingsDtoType,
+    );
+    HttpResponse.ok(res, settings, "Purchase order terms settings updated");
+  };
+
   list = async (req: Request, res: Response): Promise<void> => {
     const result = await purchaseOrderService.list(
       getParsedQuery<PurchaseOrderListQueryDtoType>(req),

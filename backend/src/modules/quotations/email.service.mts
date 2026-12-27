@@ -79,6 +79,7 @@ class QuotationEmailService {
     const filename = buildQuotationSubjectPdfFilename(
       quotation.notes,
       fallbackFilename,
+      "QUOTATION",
     );
 
     await getTransporter().sendMail({

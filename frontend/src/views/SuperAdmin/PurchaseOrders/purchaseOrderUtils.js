@@ -156,3 +156,81 @@ export function mapPoLineItemsPayload(lineItems) {
     normalizeUom: storedUomOrNull,
   });
 }
+
+export const PO_TERMS_CATEGORIES = [
+  { key: "GENERAL", label: "General" },
+  { key: "IT", label: "IT" },
+  { key: "ELV", label: "ELV" },
+  { key: "NETWORKING", label: "Networking" },
+  { key: "SOFTWARE", label: "Software" },
+];
+
+export const isPoTermsPresetKey = (key) =>
+  typeof key === "string" &&
+  key !== "GENERAL" &&
+  /^[A-Z][A-Z0-9_]{0,39}$/.test(key);
+
+export function poTermsCategoryLabel(key) {
+  const known = PO_TERMS_CATEGORIES.find((c) => c.key === key)?.label;
+  if (known) return known;
+  if (!key || key === "GENERAL") return "General";
+  return String(key)
+    .replace(/_/g, " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+export function normalizePoTermsPresets(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const out = {};
+  for (const [key, val] of Object.entries(raw)) {
+    if (!isPoTermsPresetKey(key)) continue;
+    if (val === null || typeof val === "string") {
+      out[key] = typeof val === "string" ? val.trim().slice(0, 12000) : "";
+    }
+  }
+  return out;
+}
+
+export function resolvePoTermsForCategory(category, settings) {
+  if (!category || category === "GENERAL") {
+    return settings?.poDefaultTerms?.trim() || "";
+  }
+  const presets = normalizePoTermsPresets(settings?.poTermsPresets);
+  return presets[category]?.trim() || "";
+}
+
+export function poTermsCategoryOptions(settings, currentCategory = null) {
+  const generalHasText = Boolean(settings?.poDefaultTerms?.trim());
+  const options = [
+    {
+      value: "GENERAL",
+      label: generalHasText ? "General" : "General (empty)",
+    },
+  ];
+  const presetKeys = Object.keys(
+    normalizePoTermsPresets(settings?.poTermsPresets),
+  );
+
+  for (const key of presetKeys) {
+    const label = poTermsCategoryLabel(key);
+    const hasText = Boolean(resolvePoTermsForCategory(key, settings));
+    options.push({
+      value: key,
+      label: hasText ? label : `${label} (empty)`,
+    });
+  }
+
+  if (
+    currentCategory &&
+    currentCategory !== "GENERAL" &&
+    !presetKeys.includes(currentCategory)
+  ) {
+    options.push({
+      value: currentCategory,
+      label: `${poTermsCategoryLabel(currentCategory)} (removed)`,
+    });
+  }
+
+  return options;
+}

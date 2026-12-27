@@ -90,6 +90,7 @@ export type PurchaseOrderMinAggregateOutputType = {
   shippingState: string | null
   shippingPincode: string | null
   shippingGstNumber: string | null
+  termsCategory: string | null
   terms: string | null
   notes: string | null
   fromName: string | null
@@ -151,6 +152,7 @@ export type PurchaseOrderMaxAggregateOutputType = {
   shippingState: string | null
   shippingPincode: string | null
   shippingGstNumber: string | null
+  termsCategory: string | null
   terms: string | null
   notes: string | null
   fromName: string | null
@@ -212,6 +214,7 @@ export type PurchaseOrderCountAggregateOutputType = {
   shippingState: number
   shippingPincode: number
   shippingGstNumber: number
+  termsCategory: number
   terms: number
   notes: number
   fromName: number
@@ -295,6 +298,7 @@ export type PurchaseOrderMinAggregateInputType = {
   shippingState?: true
   shippingPincode?: true
   shippingGstNumber?: true
+  termsCategory?: true
   terms?: true
   notes?: true
   fromName?: true
@@ -356,6 +360,7 @@ export type PurchaseOrderMaxAggregateInputType = {
   shippingState?: true
   shippingPincode?: true
   shippingGstNumber?: true
+  termsCategory?: true
   terms?: true
   notes?: true
   fromName?: true
@@ -417,6 +422,7 @@ export type PurchaseOrderCountAggregateInputType = {
   shippingState?: true
   shippingPincode?: true
   shippingGstNumber?: true
+  termsCategory?: true
   terms?: true
   notes?: true
   fromName?: true
@@ -565,6 +571,7 @@ export type PurchaseOrderGroupByOutputType = {
   shippingState: string | null
   shippingPincode: string | null
   shippingGstNumber: string | null
+  termsCategory: string | null
   terms: string | null
   notes: string | null
   fromName: string | null
@@ -649,6 +656,7 @@ export type PurchaseOrderWhereInput = {
   shippingState?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   shippingPincode?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   shippingGstNumber?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  termsCategory?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   terms?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   notes?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   fromName?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
@@ -718,6 +726,7 @@ export type PurchaseOrderOrderByWithRelationInput = {
   shippingState?: Prisma.SortOrderInput | Prisma.SortOrder
   shippingPincode?: Prisma.SortOrderInput | Prisma.SortOrder
   shippingGstNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  termsCategory?: Prisma.SortOrderInput | Prisma.SortOrder
   terms?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   fromName?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -790,6 +799,7 @@ export type PurchaseOrderWhereUniqueInput = Prisma.AtLeast<{
   shippingState?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   shippingPincode?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   shippingGstNumber?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  termsCategory?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   terms?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   notes?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   fromName?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
@@ -859,6 +869,7 @@ export type PurchaseOrderOrderByWithAggregationInput = {
   shippingState?: Prisma.SortOrderInput | Prisma.SortOrder
   shippingPincode?: Prisma.SortOrderInput | Prisma.SortOrder
   shippingGstNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  termsCategory?: Prisma.SortOrderInput | Prisma.SortOrder
   terms?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   fromName?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -928,6 +939,7 @@ export type PurchaseOrderScalarWhereWithAggregatesInput = {
   shippingState?: Prisma.StringNullableWithAggregatesFilter<"PurchaseOrder"> | string | null
   shippingPincode?: Prisma.StringNullableWithAggregatesFilter<"PurchaseOrder"> | string | null
   shippingGstNumber?: Prisma.StringNullableWithAggregatesFilter<"PurchaseOrder"> | string | null
+  termsCategory?: Prisma.StringNullableWithAggregatesFilter<"PurchaseOrder"> | string | null
   terms?: Prisma.StringNullableWithAggregatesFilter<"PurchaseOrder"> | string | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"PurchaseOrder"> | string | null
   fromName?: Prisma.StringNullableWithAggregatesFilter<"PurchaseOrder"> | string | null
@@ -986,6 +998,7 @@ export type PurchaseOrderCreateInput = {
   shippingState?: string | null
   shippingPincode?: string | null
   shippingGstNumber?: string | null
+  termsCategory?: string | null
   terms?: string | null
   notes?: string | null
   fromName?: string | null
@@ -1052,6 +1065,7 @@ export type PurchaseOrderUncheckedCreateInput = {
   shippingState?: string | null
   shippingPincode?: string | null
   shippingGstNumber?: string | null
+  termsCategory?: string | null
   terms?: string | null
   notes?: string | null
   fromName?: string | null
@@ -1112,6 +1126,7 @@ export type PurchaseOrderUpdateInput = {
   shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1178,6 +1193,7 @@ export type PurchaseOrderUncheckedUpdateInput = {
   shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1241,6 +1257,7 @@ export type PurchaseOrderCreateManyInput = {
   shippingState?: string | null
   shippingPincode?: string | null
   shippingGstNumber?: string | null
+  termsCategory?: string | null
   terms?: string | null
   notes?: string | null
   fromName?: string | null
@@ -1299,6 +1316,7 @@ export type PurchaseOrderUpdateManyMutationInput = {
   shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1357,6 +1375,7 @@ export type PurchaseOrderUncheckedUpdateManyInput = {
   shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1428,6 +1447,7 @@ export type PurchaseOrderCountOrderByAggregateInput = {
   shippingState?: Prisma.SortOrder
   shippingPincode?: Prisma.SortOrder
   shippingGstNumber?: Prisma.SortOrder
+  termsCategory?: Prisma.SortOrder
   terms?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   fromName?: Prisma.SortOrder
@@ -1499,6 +1519,7 @@ export type PurchaseOrderMaxOrderByAggregateInput = {
   shippingState?: Prisma.SortOrder
   shippingPincode?: Prisma.SortOrder
   shippingGstNumber?: Prisma.SortOrder
+  termsCategory?: Prisma.SortOrder
   terms?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   fromName?: Prisma.SortOrder
@@ -1560,6 +1581,7 @@ export type PurchaseOrderMinOrderByAggregateInput = {
   shippingState?: Prisma.SortOrder
   shippingPincode?: Prisma.SortOrder
   shippingGstNumber?: Prisma.SortOrder
+  termsCategory?: Prisma.SortOrder
   terms?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   fromName?: Prisma.SortOrder
@@ -1924,6 +1946,7 @@ export type PurchaseOrderCreateWithoutCreatedByUserInput = {
   shippingState?: string | null
   shippingPincode?: string | null
   shippingGstNumber?: string | null
+  termsCategory?: string | null
   terms?: string | null
   notes?: string | null
   fromName?: string | null
@@ -1989,6 +2012,7 @@ export type PurchaseOrderUncheckedCreateWithoutCreatedByUserInput = {
   shippingState?: string | null
   shippingPincode?: string | null
   shippingGstNumber?: string | null
+  termsCategory?: string | null
   terms?: string | null
   notes?: string | null
   fromName?: string | null
@@ -2058,6 +2082,7 @@ export type PurchaseOrderCreateWithoutApprovedByUserInput = {
   shippingState?: string | null
   shippingPincode?: string | null
   shippingGstNumber?: string | null
+  termsCategory?: string | null
   terms?: string | null
   notes?: string | null
   fromName?: string | null
@@ -2123,6 +2148,7 @@ export type PurchaseOrderUncheckedCreateWithoutApprovedByUserInput = {
   shippingState?: string | null
   shippingPincode?: string | null
   shippingGstNumber?: string | null
+  termsCategory?: string | null
   terms?: string | null
   notes?: string | null
   fromName?: string | null
@@ -2214,6 +2240,7 @@ export type PurchaseOrderScalarWhereInput = {
   shippingState?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   shippingPincode?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   shippingGstNumber?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
+  termsCategory?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   terms?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   notes?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
   fromName?: Prisma.StringNullableFilter<"PurchaseOrder"> | string | null
@@ -2288,6 +2315,7 @@ export type PurchaseOrderCreateWithoutCreatedByTechInput = {
   shippingState?: string | null
   shippingPincode?: string | null
   shippingGstNumber?: string | null
+  termsCategory?: string | null
   terms?: string | null
   notes?: string | null
   fromName?: string | null
@@ -2353,6 +2381,7 @@ export type PurchaseOrderUncheckedCreateWithoutCreatedByTechInput = {
   shippingState?: string | null
   shippingPincode?: string | null
   shippingGstNumber?: string | null
+  termsCategory?: string | null
   terms?: string | null
   notes?: string | null
   fromName?: string | null
@@ -2438,6 +2467,7 @@ export type PurchaseOrderCreateWithoutBranchInput = {
   shippingState?: string | null
   shippingPincode?: string | null
   shippingGstNumber?: string | null
+  termsCategory?: string | null
   terms?: string | null
   notes?: string | null
   fromName?: string | null
@@ -2502,6 +2532,7 @@ export type PurchaseOrderUncheckedCreateWithoutBranchInput = {
   shippingState?: string | null
   shippingPincode?: string | null
   shippingGstNumber?: string | null
+  termsCategory?: string | null
   terms?: string | null
   notes?: string | null
   fromName?: string | null
@@ -2588,6 +2619,7 @@ export type PurchaseOrderCreateWithoutSourceQuotationInput = {
   shippingState?: string | null
   shippingPincode?: string | null
   shippingGstNumber?: string | null
+  termsCategory?: string | null
   terms?: string | null
   notes?: string | null
   fromName?: string | null
@@ -2652,6 +2684,7 @@ export type PurchaseOrderUncheckedCreateWithoutSourceQuotationInput = {
   shippingState?: string | null
   shippingPincode?: string | null
   shippingGstNumber?: string | null
+  termsCategory?: string | null
   terms?: string | null
   notes?: string | null
   fromName?: string | null
@@ -2738,6 +2771,7 @@ export type PurchaseOrderCreateWithoutVendorInput = {
   shippingState?: string | null
   shippingPincode?: string | null
   shippingGstNumber?: string | null
+  termsCategory?: string | null
   terms?: string | null
   notes?: string | null
   fromName?: string | null
@@ -2802,6 +2836,7 @@ export type PurchaseOrderUncheckedCreateWithoutVendorInput = {
   shippingState?: string | null
   shippingPincode?: string | null
   shippingGstNumber?: string | null
+  termsCategory?: string | null
   terms?: string | null
   notes?: string | null
   fromName?: string | null
@@ -2888,6 +2923,7 @@ export type PurchaseOrderCreateWithoutLineItemsInput = {
   shippingState?: string | null
   shippingPincode?: string | null
   shippingGstNumber?: string | null
+  termsCategory?: string | null
   terms?: string | null
   notes?: string | null
   fromName?: string | null
@@ -2953,6 +2989,7 @@ export type PurchaseOrderUncheckedCreateWithoutLineItemsInput = {
   shippingState?: string | null
   shippingPincode?: string | null
   shippingGstNumber?: string | null
+  termsCategory?: string | null
   terms?: string | null
   notes?: string | null
   fromName?: string | null
@@ -3028,6 +3065,7 @@ export type PurchaseOrderUpdateWithoutLineItemsInput = {
   shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3093,6 +3131,7 @@ export type PurchaseOrderUncheckedUpdateWithoutLineItemsInput = {
   shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3152,6 +3191,7 @@ export type PurchaseOrderCreateWithoutConvertedFromEnquiryInput = {
   shippingState?: string | null
   shippingPincode?: string | null
   shippingGstNumber?: string | null
+  termsCategory?: string | null
   terms?: string | null
   notes?: string | null
   fromName?: string | null
@@ -3217,6 +3257,7 @@ export type PurchaseOrderUncheckedCreateWithoutConvertedFromEnquiryInput = {
   shippingState?: string | null
   shippingPincode?: string | null
   shippingGstNumber?: string | null
+  termsCategory?: string | null
   terms?: string | null
   notes?: string | null
   fromName?: string | null
@@ -3292,6 +3333,7 @@ export type PurchaseOrderUpdateWithoutConvertedFromEnquiryInput = {
   shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3357,6 +3399,7 @@ export type PurchaseOrderUncheckedUpdateWithoutConvertedFromEnquiryInput = {
   shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3419,6 +3462,7 @@ export type PurchaseOrderCreateManyCreatedByUserInput = {
   shippingState?: string | null
   shippingPincode?: string | null
   shippingGstNumber?: string | null
+  termsCategory?: string | null
   terms?: string | null
   notes?: string | null
   fromName?: string | null
@@ -3479,6 +3523,7 @@ export type PurchaseOrderCreateManyApprovedByUserInput = {
   shippingState?: string | null
   shippingPincode?: string | null
   shippingGstNumber?: string | null
+  termsCategory?: string | null
   terms?: string | null
   notes?: string | null
   fromName?: string | null
@@ -3536,6 +3581,7 @@ export type PurchaseOrderUpdateWithoutCreatedByUserInput = {
   shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3601,6 +3647,7 @@ export type PurchaseOrderUncheckedUpdateWithoutCreatedByUserInput = {
   shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3663,6 +3710,7 @@ export type PurchaseOrderUncheckedUpdateManyWithoutCreatedByUserInput = {
   shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3720,6 +3768,7 @@ export type PurchaseOrderUpdateWithoutApprovedByUserInput = {
   shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3785,6 +3834,7 @@ export type PurchaseOrderUncheckedUpdateWithoutApprovedByUserInput = {
   shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3847,6 +3897,7 @@ export type PurchaseOrderUncheckedUpdateManyWithoutApprovedByUserInput = {
   shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3907,6 +3958,7 @@ export type PurchaseOrderCreateManyCreatedByTechInput = {
   shippingState?: string | null
   shippingPincode?: string | null
   shippingGstNumber?: string | null
+  termsCategory?: string | null
   terms?: string | null
   notes?: string | null
   fromName?: string | null
@@ -3964,6 +4016,7 @@ export type PurchaseOrderUpdateWithoutCreatedByTechInput = {
   shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4029,6 +4082,7 @@ export type PurchaseOrderUncheckedUpdateWithoutCreatedByTechInput = {
   shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4091,6 +4145,7 @@ export type PurchaseOrderUncheckedUpdateManyWithoutCreatedByTechInput = {
   shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4150,6 +4205,7 @@ export type PurchaseOrderCreateManyBranchInput = {
   shippingState?: string | null
   shippingPincode?: string | null
   shippingGstNumber?: string | null
+  termsCategory?: string | null
   terms?: string | null
   notes?: string | null
   fromName?: string | null
@@ -4208,6 +4264,7 @@ export type PurchaseOrderUpdateWithoutBranchInput = {
   shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4272,6 +4329,7 @@ export type PurchaseOrderUncheckedUpdateWithoutBranchInput = {
   shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4334,6 +4392,7 @@ export type PurchaseOrderUncheckedUpdateManyWithoutBranchInput = {
   shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4394,6 +4453,7 @@ export type PurchaseOrderCreateManySourceQuotationInput = {
   shippingState?: string | null
   shippingPincode?: string | null
   shippingGstNumber?: string | null
+  termsCategory?: string | null
   terms?: string | null
   notes?: string | null
   fromName?: string | null
@@ -4452,6 +4512,7 @@ export type PurchaseOrderUpdateWithoutSourceQuotationInput = {
   shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4516,6 +4577,7 @@ export type PurchaseOrderUncheckedUpdateWithoutSourceQuotationInput = {
   shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4578,6 +4640,7 @@ export type PurchaseOrderUncheckedUpdateManyWithoutSourceQuotationInput = {
   shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4638,6 +4701,7 @@ export type PurchaseOrderCreateManyVendorInput = {
   shippingState?: string | null
   shippingPincode?: string | null
   shippingGstNumber?: string | null
+  termsCategory?: string | null
   terms?: string | null
   notes?: string | null
   fromName?: string | null
@@ -4696,6 +4760,7 @@ export type PurchaseOrderUpdateWithoutVendorInput = {
   shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4760,6 +4825,7 @@ export type PurchaseOrderUncheckedUpdateWithoutVendorInput = {
   shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4822,6 +4888,7 @@ export type PurchaseOrderUncheckedUpdateManyWithoutVendorInput = {
   shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4914,6 +4981,7 @@ export type PurchaseOrderSelect<ExtArgs extends runtime.Types.Extensions.Interna
   shippingState?: boolean
   shippingPincode?: boolean
   shippingGstNumber?: boolean
+  termsCategory?: boolean
   terms?: boolean
   notes?: boolean
   fromName?: boolean
@@ -4984,6 +5052,7 @@ export type PurchaseOrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   shippingState?: boolean
   shippingPincode?: boolean
   shippingGstNumber?: boolean
+  termsCategory?: boolean
   terms?: boolean
   notes?: boolean
   fromName?: boolean
@@ -5051,6 +5120,7 @@ export type PurchaseOrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   shippingState?: boolean
   shippingPincode?: boolean
   shippingGstNumber?: boolean
+  termsCategory?: boolean
   terms?: boolean
   notes?: boolean
   fromName?: boolean
@@ -5118,6 +5188,7 @@ export type PurchaseOrderSelectScalar = {
   shippingState?: boolean
   shippingPincode?: boolean
   shippingGstNumber?: boolean
+  termsCategory?: boolean
   terms?: boolean
   notes?: boolean
   fromName?: boolean
@@ -5135,7 +5206,7 @@ export type PurchaseOrderSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PurchaseOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "poNo" | "branchId" | "vendorId" | "sourceQuotationId" | "status" | "issueDate" | "validUntil" | "subtotal" | "discountTotal" | "cgstAmount" | "sgstAmount" | "igstAmount" | "taxTotal" | "grandTotal" | "placeOfSupply" | "isInterState" | "gstEnabled" | "showSkuHsn" | "showDiscount" | "sellerCompanyName" | "sellerAddress" | "sellerCity" | "sellerState" | "sellerPincode" | "sellerGstin" | "billingCompanyName" | "billingContactName" | "billingPhone" | "billingAddress" | "billingCity" | "billingState" | "billingPincode" | "billingGstNumber" | "shippingSameAsBilling" | "shippingCompanyName" | "shippingContactName" | "shippingPhone" | "shippingAddress" | "shippingCity" | "shippingState" | "shippingPincode" | "shippingGstNumber" | "terms" | "notes" | "fromName" | "fromTitle" | "fromPhone" | "fromEmail" | "isDeleted" | "deletedAt" | "createdByUserId" | "createdByTechId" | "approvedByUserId" | "approvedAt" | "receivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["purchaseOrder"]>
+export type PurchaseOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "poNo" | "branchId" | "vendorId" | "sourceQuotationId" | "status" | "issueDate" | "validUntil" | "subtotal" | "discountTotal" | "cgstAmount" | "sgstAmount" | "igstAmount" | "taxTotal" | "grandTotal" | "placeOfSupply" | "isInterState" | "gstEnabled" | "showSkuHsn" | "showDiscount" | "sellerCompanyName" | "sellerAddress" | "sellerCity" | "sellerState" | "sellerPincode" | "sellerGstin" | "billingCompanyName" | "billingContactName" | "billingPhone" | "billingAddress" | "billingCity" | "billingState" | "billingPincode" | "billingGstNumber" | "shippingSameAsBilling" | "shippingCompanyName" | "shippingContactName" | "shippingPhone" | "shippingAddress" | "shippingCity" | "shippingState" | "shippingPincode" | "shippingGstNumber" | "termsCategory" | "terms" | "notes" | "fromName" | "fromTitle" | "fromPhone" | "fromEmail" | "isDeleted" | "deletedAt" | "createdByUserId" | "createdByTechId" | "approvedByUserId" | "approvedAt" | "receivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["purchaseOrder"]>
 export type PurchaseOrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   vendor?: boolean | Prisma.VendorDefaultArgs<ExtArgs>
@@ -5220,6 +5291,7 @@ export type $PurchaseOrderPayload<ExtArgs extends runtime.Types.Extensions.Inter
     shippingState: string | null
     shippingPincode: string | null
     shippingGstNumber: string | null
+    termsCategory: string | null
     terms: string | null
     notes: string | null
     fromName: string | null
@@ -5709,6 +5781,7 @@ export interface PurchaseOrderFieldRefs {
   readonly shippingState: Prisma.FieldRef<"PurchaseOrder", 'String'>
   readonly shippingPincode: Prisma.FieldRef<"PurchaseOrder", 'String'>
   readonly shippingGstNumber: Prisma.FieldRef<"PurchaseOrder", 'String'>
+  readonly termsCategory: Prisma.FieldRef<"PurchaseOrder", 'String'>
   readonly terms: Prisma.FieldRef<"PurchaseOrder", 'String'>
   readonly notes: Prisma.FieldRef<"PurchaseOrder", 'String'>
   readonly fromName: Prisma.FieldRef<"PurchaseOrder", 'String'>
