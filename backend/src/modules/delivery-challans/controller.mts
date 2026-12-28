@@ -4,6 +4,7 @@ import fs from "fs";
 import path from "path";
 import deliveryChallanService from "./service.mts";
 import HttpResponse from "@/utils/response.mts";
+import { attachmentContentDisposition } from "@/lib/export-filename.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
 import type { PodUploadFile } from "./pod-upload.mts";
@@ -35,7 +36,7 @@ function sendDownload(
   res.setHeader("Content-Type", contentType);
   res.setHeader(
     "Content-Disposition",
-    `attachment; filename="${filename.replace(/"/g, "")}"`,
+    attachmentContentDisposition(filename),
   );
   res.setHeader("Content-Length", buffer.length);
   res.setHeader("Cache-Control", "no-store");
