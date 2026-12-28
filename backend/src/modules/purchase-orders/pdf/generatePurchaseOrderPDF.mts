@@ -215,7 +215,6 @@ function buildTableInput(po: PurchaseOrderExportContext["po"]) {
   return {
     lineItems: po.lineItems.map((item) => ({
       ...item,
-      sku: null,
       warrantyMonths: null,
       warrantyNotes: null,
       module: null,

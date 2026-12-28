@@ -516,13 +516,17 @@ export default function PurchaseOrderDetail() {
                       ? "Linked"
                       : "—",
               },
-              {
-                title: "SKU / HSN",
-                key: "skuHsn",
-                width: 120,
-                render: (_, row) =>
-                  row.sku?.trim() || row.hsnSac?.trim() || "—",
-              },
+              ...(po.showSkuHsn
+                ? [
+                    {
+                      title: "SKU / HSN",
+                      key: "skuHsn",
+                      width: 120,
+                      render: (_, row) =>
+                        row.sku?.trim() || row.hsnSac?.trim() || "—",
+                    },
+                  ]
+                : []),
               { title: "Qty", dataIndex: "quantity", width: 80 },
               { title: "UOM", dataIndex: "uom", width: 80 },
               {
@@ -542,7 +546,7 @@ export default function PurchaseOrderDetail() {
             ]}
             summary={() => (
               <Table.Summary.Row>
-                <Table.Summary.Cell index={0} colSpan={6}>
+                <Table.Summary.Cell index={0} colSpan={po.showSkuHsn ? 6 : 5}>
                   <Text strong>Totals</Text>
                 </Table.Summary.Cell>
                 <Table.Summary.Cell index={1}>

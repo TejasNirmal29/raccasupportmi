@@ -18,8 +18,9 @@ import {
   Switch,
   Tooltip,
 } from "antd";
-import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
-import LineReorderButtons from "@components/LineReorderButtons";
+import { PlusOutlined } from "@ant-design/icons";
+import PoLineItemRow from "./PoLineItemRow";
+import { computeEdgeScrollDelta } from "@views/SuperAdmin/Quotations/QuotationForm/dragAutoScroll";
 import { useNavigate, useParams, useSearchParams, useLocation } from "react-router-dom";
 import dayjs from "dayjs";
 import AppLayout from "@layouts/index";
@@ -43,6 +44,7 @@ import { uomFieldRules, DEFAULT_UOM } from "@constants/uom";
 import { getGstStateName } from "../../Quotations/gstStateCodes";
 import {
   computeLineTotal,
+  computeLineTaxable,
   computePoDraftTotals,
   createEmptyPoLineItem,
   PO_LINE_LIMITS,
@@ -127,7 +129,10 @@ export default function PurchaseOrderCreateEdit() {
   const billingPincode = Form.useWatch("billingPincode", form);
   const billingGstNumber = Form.useWatch("billingGstNumber", form);
   const gstEnabled = Form.useWatch("gstEnabled", form) !== false;
+  const showSkuHsn = Form.useWatch("showSkuHsn", form) === true;
   const showDiscount = Form.useWatch("showDiscount", form) === true;
+  const [dragIndex, setDragIndex] = useState(null);
+  const [dragOverIndex, setDragOverIndex] = useState(null);
   const appliedBranchRef = useRef(null);
   const signatoryPrefilledRef = useRef(false);
   const authUser = useSelector((state) => state.auth?.user);
@@ -240,9 +245,9 @@ export default function PurchaseOrderCreateEdit() {
                 ? productSelectLabel(li.product)
                 : null,
               description: li.description,
-              sku: code,
+              sku: li.sku ?? code,
               uom: li.uom,
-              hsnSac: code,
+              hsnSac: li.hsnSac ?? code,
               quantity: Number(li.quantity),
               unitPrice: Number(li.unitPrice),
               discountPercent: Number(li.discountPercent) || 0,
@@ -353,7 +358,10 @@ export default function PurchaseOrderCreateEdit() {
   const totals = computePoDraftTotals(lineItems, { gstEnabled, showDiscount });
 
   const onFinish = async (values) => {
-    const lineItemsPayload = mapPoLineItemsPayload(values.lineItems);
+    const lineItemsPayload = mapPoLineItemsPayload(
+      values.lineItems,
+      values.showSkuHsn !== true,
+    );
     if (!lineItemsPayload.length) {
       notify("error", {
         message: "Add at least one line item",
@@ -806,189 +814,65 @@ export default function PurchaseOrderCreateEdit() {
                 return (
                 <>
                   {fields.map((field, index) => (
-                    <div
+                    <PoLineItemRow
                       key={`${lineListEpoch}-${field.key}`}
-                      style={{
-                        marginBottom: 12,
-                        padding: 12,
-                        border: "1px solid #f0f0f0",
-                        borderRadius: 8,
-                        background: "#fafafa",
+                      field={field}
+                      serialNo={index + 1}
+                      canRemove={fields.length > 1}
+                      onRemove={() => remove(field.name)}
+                      canMoveUp={index > 0}
+                      canMoveDown={index < fields.length - 1}
+                      onMoveUp={() => moveLine(index, index - 1)}
+                      onMoveDown={() => moveLine(index, index + 1)}
+                      canDrag={fields.length > 1}
+                      isDragging={dragIndex === index}
+                      isDragOver={dragOverIndex === index && dragIndex !== index}
+                      onDragStart={() => setDragIndex(index)}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        const delta = computeEdgeScrollDelta(e.clientY, window.innerHeight);
+                        if (delta !== 0) window.scrollBy(0, delta);
+                        if (dragOverIndex !== index) setDragOverIndex(index);
                       }}
-                    >
-                      <Row gutter={[8, 0]} align="top">
-                        <Col xs={24}>
-                          <Form.Item name={[field.name, "productId"]} hidden>
-                            <Input />
-                          </Form.Item>
-                          <Form.Item name={[field.name, "productLabel"]} hidden>
-                            <Input />
-                          </Form.Item>
-                          <Form.Item
-                            label={index === 0 ? "Product" : undefined}
-                            style={{ marginBottom: 8 }}
-                          >
-                            <ProductLinePicker
-                              fieldName={field.name}
-                              applyProduct={applyProductToPoLine}
-                            />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={24} md={22}>
-                          <Form.Item
-                            name={[field.name, "description"]}
-                            label={index === 0 ? "Description" : undefined}
-                            rules={[
-                              { required: true, whitespace: true, message: "Description is required" },
-                              {
-                                max: PO_LINE_LIMITS.description,
-                                message: `Max ${PO_LINE_LIMITS.description.toLocaleString()} characters`,
-                              },
-                            ]}
-                            style={{ marginBottom: 8 }}
-                          >
-                            <TextArea
-                              autoSize={{ minRows: 2, maxRows: 12 }}
-                              placeholder="Item / service description"
-                              maxLength={PO_LINE_LIMITS.description}
-                              showCount
-                            />
-                          </Form.Item>
-                        </Col>
-                        <Col
-                          xs={24}
-                          md={2}
-                          style={{
-                            textAlign: "right",
-                            paddingTop: index === 0 ? 30 : 0,
-                          }}
-                        >
-                          <Space size={0} wrap>
-                            <LineReorderButtons
-                              canMoveUp={index > 0}
-                              canMoveDown={index < fields.length - 1}
-                              onMoveUp={() => moveLine(index, index - 1)}
-                              onMoveDown={() => moveLine(index, index + 1)}
-                            />
-                            {fields.length > 1 && (
-                              <Button
-                                type="text"
-                                htmlType="button"
-                                danger
-                                icon={<DeleteOutlined />}
-                                aria-label="Remove line item"
-                                onClick={() => remove(field.name)}
-                              />
-                            )}
-                          </Space>
-                        </Col>
-                      </Row>
-                      <Row gutter={[12, 8]} align="top">
-                        <Col xs={24} sm={12} md={6}>
-                          <Form.Item
-                            name={[field.name, "hsnSac"]}
-                            label={index === 0 ? "SKU / HSN" : undefined}
-                            tooltip={
-                              index === 0
-                                ? "Used for inventory receive when no product is linked"
-                                : undefined
-                            }
-                            rules={[
-                              {
-                                required: true,
-                                whitespace: true,
-                                message: "Enter SKU / HSN",
-                              },
-                              { max: SKU_HSN_LINE_MAX },
-                            ]}
-                            style={{ marginBottom: 0 }}
-                          >
-                            <Input
-                              maxLength={SKU_HSN_LINE_MAX}
-                              placeholder="SKU / HSN"
-                            />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={12} sm={6} md={3}>
-                          <Form.Item
-                            name={[field.name, "quantity"]}
-                            label={index === 0 ? "Qty" : undefined}
-                            rules={[{ required: true, message: "Required" }]}
-                            style={{ marginBottom: 0 }}
-                          >
-                            <InputNumber min={0.01} style={{ width: "100%" }} />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={12} sm={6} md={3}>
-                          <Form.Item
-                            name={[field.name, "uom"]}
-                            label={index === 0 ? "UOM" : undefined}
-                            rules={uomFieldRules({ max: PO_LINE_LIMITS.uom })}
-                            style={{ marginBottom: 0 }}
-                          >
-                            <UomSelect placeholder={DEFAULT_UOM} />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={12} sm={8} md={4}>
-                          <Form.Item
-                            name={[field.name, "unitPrice"]}
-                            label={index === 0 ? "Unit price" : undefined}
-                            rules={[{ required: true, message: "Required" }]}
-                            style={{ marginBottom: 0 }}
-                          >
-                            <InputNumber min={0} style={{ width: "100%" }} />
-                          </Form.Item>
-                        </Col>
-                        {showDiscount && (
-                          <Col xs={12} sm={8} md={3}>
-                            <Form.Item
-                              name={[field.name, "discountPercent"]}
-                              label={index === 0 ? "Disc %" : undefined}
-                              style={{ marginBottom: 0 }}
-                            >
-                              <InputNumber min={0} max={100} style={{ width: "100%" }} />
-                            </Form.Item>
-                          </Col>
-                        )}
-                        {gstEnabled && (
-                          <Col xs={12} sm={8} md={3}>
-                            <Form.Item
-                              name={[field.name, "gstRate"]}
-                              label={index === 0 ? "GST %" : undefined}
-                              style={{ marginBottom: 0 }}
-                            >
-                              <InputNumber min={0} max={100} style={{ width: "100%" }} />
-                            </Form.Item>
-                          </Col>
-                        )}
-                        <Col xs={24} sm={24} md={2}>
-                          <div
-                            style={{
-                              paddingTop: index === 0 ? 30 : 4,
-                              textAlign: "right",
-                            }}
-                          >
-                            <Text type="secondary" style={{ fontSize: 12 }}>
-                              Amount
-                            </Text>
-                            <div>
-                              <Text strong>
-                                {formatPoCurrency(
-                                  computeLineTotal(
-                                    lineItems?.[index]?.quantity,
-                                    lineItems?.[index]?.unitPrice,
-                                    lineItems?.[index]?.discountPercent,
-                                    lineItems?.[index]?.gstRate,
-                                    gstEnabled,
-                                    showDiscount,
-                                  ),
-                                )}
-                              </Text>
-                            </div>
-                          </div>
-                        </Col>
-                      </Row>
-                    </div>
+                      onDragLeave={() => {
+                        if (dragOverIndex === index) setDragOverIndex(null);
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        if (dragIndex !== null && dragIndex !== index) {
+                          moveLine(dragIndex, index);
+                        }
+                        setDragIndex(null);
+                        setDragOverIndex(null);
+                      }}
+                      onDragEnd={() => {
+                        setDragIndex(null);
+                        setDragOverIndex(null);
+                      }}
+                      showSkuHsn={showSkuHsn}
+                      showDiscount={showDiscount}
+                      gstEnabled={gstEnabled}
+                      lineTotal={formatPoCurrency(
+                        computeLineTotal(
+                          lineItems[index]?.quantity,
+                          lineItems[index]?.unitPrice,
+                          lineItems[index]?.discountPercent,
+                          lineItems[index]?.gstRate,
+                          gstEnabled,
+                          showDiscount,
+                        ),
+                      )}
+                      taxableTotal={formatPoCurrency(
+                        computeLineTaxable(
+                          lineItems[index]?.quantity,
+                          lineItems[index]?.unitPrice,
+                          lineItems[index]?.discountPercent,
+                          showDiscount,
+                        ),
+                      )}
+                      ProductLinePicker={ProductLinePicker}
+                      applyProductToPoLine={applyProductToPoLine}
+                    />
                   ))}
                   <Button
                     type="dashed"

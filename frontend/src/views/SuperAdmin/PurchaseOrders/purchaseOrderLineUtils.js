@@ -26,7 +26,7 @@ export function isFilledPoLineItem(item) {
 
 export function mapPoLineItemsPayload(
   lineItems,
-  { getCode = defaultGetCode, normalizeUom = defaultNormalizeUom } = {},
+  { getCode = defaultGetCode, normalizeUom = defaultNormalizeUom, preserveCodes = false } = {},
 ) {
   return (lineItems ?? [])
     .filter(isFilledPoLineItem)
@@ -37,9 +37,9 @@ export function mapPoLineItemsPayload(
         lineType: "PRODUCT",
         productId: item.productId || null,
         description: item.description.trim(),
-        sku: code,
+        sku: preserveCodes ? (item.sku ?? null) : code,
         uom: normalizeUom(item.uom),
-        hsnSac: code,
+        hsnSac: preserveCodes ? (item.hsnSac ?? null) : code,
         quantity: Number(item.quantity),
         unitPrice: Number(item.unitPrice),
         discountPercent: Number(item.discountPercent) || 0,

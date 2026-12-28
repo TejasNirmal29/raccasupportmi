@@ -142,7 +142,7 @@ function resolveBlockGap(doc: PDFDoc, ctx: PdfContext, startY: number): number {
   const rightBankRows = quotationPdfShowsBankDetails(documentType) && accounts[1]
     ? buildBankDetailRowsForAccount(accounts[1])
     : [];
-  const pan = quotationPdfShowsBankDetails(documentType) ? orgSetting(settings, "pan") : "";
+  const pan = orgSetting(settings, "pan");
   const from = quotationFromSignOff(quotation);
   const companyName = organization.name?.trim() || "Racca Infotech";
   const hasFooter =
@@ -274,7 +274,7 @@ export function renderQuotationBody(ctx: PdfContext): void {
   const rightBankRows = quotationPdfShowsBankDetails(ctx.documentType) && accounts[1]
     ? buildBankDetailRowsForAccount(accounts[1])
     : [];
-  const pan = quotationPdfShowsBankDetails(ctx.documentType) ? orgSetting(settings, "pan") : "";
+  const pan = orgSetting(settings, "pan");
   const from = quotationFromSignOff(quotation);
   const companyName = organization.name?.trim() || "Racca Infotech";
   const hasFooter =

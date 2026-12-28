@@ -146,3 +146,12 @@ test("mapPoLineItemsPayload preserves productId and uses edited hsnSac over old 
   assert.equal(payload.sku, "NEW-PO-SKU");
   assert.equal(payload.hsnSac, "NEW-PO-SKU");
 });
+
+test("hiding SKU / HSN preserves distinct saved values", () => {
+  const [payload] = mapPoLineItemsPayload(
+    [{ description: "Scanner", sku: "SKU-1", hsnSac: "8471", quantity: 1, unitPrice: 100 }],
+    { preserveCodes: true },
+  );
+  assert.equal(payload.sku, "SKU-1");
+  assert.equal(payload.hsnSac, "8471");
+});

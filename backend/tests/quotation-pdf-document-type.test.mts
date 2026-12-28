@@ -17,15 +17,16 @@ const { renderQuotationBody } = await import(
 );
 
 describe("quotation PDF document variants", () => {
-  it("uses the same complete layout for both Quotation and Proforma Invoice, differing only in document title", () => {
+  it("shows bank details for Proforma Invoice and hides them for Quotation", () => {
     assert.equal(quotationPdfDocumentTitle("PROFORMA_INVOICE"), "PROFORMA INVOICE");
     assert.equal(quotationPdfDocumentTitle("QUOTATION"), "QUOTATION");
 
     for (const type of ["PROFORMA_INVOICE", "QUOTATION"] as const) {
       assert.equal(quotationPdfUsesCustomerAddress(type), false);
       assert.equal(quotationPdfShowsAddressCards(type), true);
-      assert.equal(quotationPdfShowsBankDetails(type), true);
     }
+    assert.equal(quotationPdfShowsBankDetails("PROFORMA_INVOICE"), true);
+    assert.equal(quotationPdfShowsBankDetails("QUOTATION"), false);
   });
 
   it("uses compact table metrics for Quotation without changing Proforma Invoice", () => {
@@ -181,5 +182,71 @@ describe("quotation PDF document variants", () => {
       assert.ok(Buffer.isBuffer(buf) && buf.length > 0, `Expected non-empty PDF buffer for ${documentType}`);
       assert.equal(buf.subarray(0, 5).toString("ascii"), "%PDF-");
     }
+  });
+
+  it("omits bank details from QUOTATION while retaining PAN and Proforma Invoice bank details", () => {
+    const renderAndCollectText = (documentType: "QUOTATION" | "PROFORMA_INVOICE") => {
+      const doc = new PDFDocument({ size: "A4", margin: 36 });
+      registerQuotationPdfFonts(doc as any);
+      const textCalls: string[] = [];
+      const originalText = doc.text.bind(doc);
+      doc.text = ((text: string, x?: number, y?: number, options?: unknown) => {
+        if (typeof text === "string") {
+          textCalls.push(text);
+        }
+        return originalText(text, x as number, y as number, options as any);
+      }) as typeof doc.text;
+
+      renderQuotationBody({
+        doc: doc as any,
+        documentType,
+        pageW: doc.page.width - 72,
+        quotation: {
+          quoteNumber: "QT-2026-003",
+          issueDate: new Date("2026-01-01T00:00:00Z"),
+          createdAt: new Date("2026-01-01T00:00:00Z"),
+          customer: { companyName: "Acme Corp" },
+          quoteDate: new Date("2026-01-01T00:00:00Z"),
+          validUntil: new Date("2026-01-31T00:00:00Z"),
+          currency: "INR",
+          gstEnabled: true,
+          subtotal: 1000,
+          taxTotal: 180,
+          grandTotal: 1180,
+          lineItems: [
+            {
+              description: "Server Support",
+              qty: 1,
+              unitPrice: 1000,
+              taxRate: 18,
+              lineTotal: 1180,
+            },
+          ],
+        } as any,
+        organization: { name: "Racca Infotech" } as any,
+        letter: { defaultUom: "Nos" } as any,
+        redrawPageTop: () => 36,
+        customerLines: ["Acme Corp"],
+        settings: {
+          bankName: "HDFC Bank",
+          bankAccount: "1234567890",
+          bankIfsc: "HDFC0001234",
+          bankBranch: "Mumbai Main",
+          pan: "AAACR1234A",
+        } as any,
+      });
+
+      return textCalls.join("\n");
+    };
+
+    const quotationText = renderAndCollectText("QUOTATION");
+    assert.ok(!quotationText.includes("HDFC Bank"));
+    assert.ok(!quotationText.includes("1234567890"));
+    assert.ok(quotationText.includes("AAACR1234A"));
+
+    const proformaText = renderAndCollectText("PROFORMA_INVOICE");
+    assert.ok(proformaText.includes("HDFC Bank"));
+    assert.ok(proformaText.includes("1234567890"));
+    assert.ok(proformaText.includes("AAACR1234A"));
   });
 });

@@ -17,6 +17,6 @@ export function quotationPdfShowsAddressCards(_type: QuotationPdfDocumentType): 
   return true;
 }
 
-export function quotationPdfShowsBankDetails(_type: QuotationPdfDocumentType): boolean {
-  return true;
+export function quotationPdfShowsBankDetails(type: QuotationPdfDocumentType): boolean {
+  return type !== "QUOTATION";
 }

@@ -83,6 +83,18 @@ export const CreatePurchaseOrderDto = z
   .refine((d) => d.validUntil >= d.issueDate, {
     message: "Valid until must be on or after issue date",
     path: ["validUntil"],
+  })
+  .superRefine((d, ctx) => {
+    if (d.showSkuHsn !== true) return;
+    d.lineItems.forEach((item, idx) => {
+      if (!(item.hsnSac?.trim() || item.sku?.trim())) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "SKU / HSN is required when Show SKU / HSN is enabled",
+          path: ["lineItems", idx, "hsnSac"],
+        });
+      }
+    });
   });
 export type CreatePurchaseOrderDtoType = z.infer<typeof CreatePurchaseOrderDto>;
 

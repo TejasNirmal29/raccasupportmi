@@ -150,10 +150,11 @@ export function createEmptyPoLineItem(overrides = {}) {
 
 export { isFilledPoLineItem };
 
-export function mapPoLineItemsPayload(lineItems) {
+export function mapPoLineItemsPayload(lineItems, preserveCodes = false) {
   return mapPoLineItemsPayloadBase(lineItems, {
     getCode: (item) => poLineSkuHsnBlank(item, SKU_HSN_LINE_MAX) || null,
     normalizeUom: storedUomOrNull,
+    preserveCodes,
   });
 }
 

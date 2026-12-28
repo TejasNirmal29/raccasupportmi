@@ -215,6 +215,20 @@ async function resolvePurchaseOrderCompanyProfileFromSnapshot(
   };
 }
 
+function assertPoLineSkuHsn(
+  enabled: boolean,
+  lines: Array<{ sku?: string | null; hsnSac?: string | null }>,
+) {
+  if (!enabled) return;
+  const index = lines.findIndex((line) => !(line.hsnSac?.trim() || line.sku?.trim()));
+  if (index >= 0) {
+    throw new AppError(
+      `Line ${index + 1}: SKU / HSN is required when Show SKU / HSN is enabled`,
+      400,
+    );
+  }
+}
+
 const lineItemCreateData = (
   line: QuotationTotals["lineItems"][number] & { productId?: string | null },
 ) => ({
@@ -332,6 +346,7 @@ class PurchaseOrderService {
     const gstEnabled = dto.gstEnabled !== false;
     const showDiscount = dto.showDiscount === true;
     const showSkuHsn = dto.showSkuHsn === true;
+    assertPoLineSkuHsn(showSkuHsn, dto.lineItems);
     const companyProfile = await resolvePurchaseOrderCompanyProfile(
       branchId,
       gstEnabled,
@@ -526,6 +541,13 @@ class PurchaseOrderService {
     const validUntil = dto.validUntil ?? existing.validUntil;
     if (validUntil < issueDate) {
       throw new AppError("Valid until must be on or after issue date", 400);
+    }
+
+    if (dto.showSkuHsn !== undefined || dto.lineItems !== undefined) {
+      assertPoLineSkuHsn(
+        dto.showSkuHsn ?? existing.showSkuHsn,
+        dto.lineItems ?? existing.lineItems,
+      );
     }
 
     const branchId = dto.branchId ?? existing.branchId;
@@ -899,6 +921,7 @@ class PurchaseOrderService {
     const gstEnabled = quotation.gstEnabled !== false;
     const showDiscount = quotation.showDiscount === true;
     const showSkuHsn = quotation.showSkuHsn === true;
+    assertPoLineSkuHsn(showSkuHsn, productLines);
     const companyProfile = await resolvePurchaseOrderCompanyProfile(
       branchId,
       gstEnabled,
