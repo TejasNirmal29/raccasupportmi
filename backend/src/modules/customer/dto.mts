@@ -100,6 +100,15 @@ const gstNumberField = z
     "Invalid GST number",
   );
 
+const optionalGstNumberField = z.preprocess(
+  (v) => {
+    if (v === undefined || v === null || typeof v !== "string") return v;
+    const trimmed = v.trim();
+    return trimmed === "" ? null : trimmed.toUpperCase();
+  },
+  gstNumberField.nullable().optional(),
+);
+
 // Works for both JSON booleans and query-string / multipart strings
 const booleanField = z.preprocess((val) => {
   if (["true", true, "1", 1].includes(val as never)) return true;
@@ -134,7 +143,7 @@ export const CreateCustomerDto = z
 
     gmapLink: gmapLinkField.optional(),
 
-    gstNumber: gstNumberField.optional(),
+    gstNumber: optionalGstNumberField,
     gstImageUrl: z.string().optional(),
 
     categoryId: z.cuid("Invalid category ID"),
@@ -175,7 +184,7 @@ export const UpdateCustomerDto = z
     gmapLink: gmapLinkField.optional(),
     portalEnabled: booleanField.optional(),
 
-    gstNumber: gstNumberField.optional(),
+    gstNumber: optionalGstNumberField,
     gstImageUrl: z.string().optional(),
     isActive: booleanField.optional(),
     categoryId: z.cuid("Invalid category ID").optional(),

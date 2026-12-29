@@ -69,7 +69,7 @@ export interface CreateCustomerData {
   city: string;
   address?: string;
   gmapLink?: string;
-  gstNumber?: string;
+  gstNumber?: string | null;
   gstImageUrl?: string;
   categoryId: string;
   customerTypeId: string;
@@ -91,7 +91,7 @@ export interface UpdateCustomerData {
   city?: string;
   address?: string;
   gmapLink?: string;
-  gstNumber?: string;
+  gstNumber?: string | null;
   gstImageUrl?: string;
   isActive?: boolean;
   portalEnabled?: boolean;

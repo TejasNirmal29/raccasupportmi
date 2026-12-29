@@ -215,6 +215,7 @@ export default function EditCustomer() {
       "secondaryPocName",
       "secondaryPocPhone",
       "secondaryPocEmail",
+      "gstNumber",
     ]);
     textFields.forEach((field) => {
       if (values[field] !== undefined && values[field] !== null) {
