@@ -3,6 +3,7 @@ import {
   ActorType,
   QuotationApprovalStatus,
   QuotationStatus,
+  QuotationVersionChangeType,
 } from "@prisma/client.ts";
 import { prisma } from "@/lib/prisma.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
@@ -17,6 +18,14 @@ import {
   assertUserCanAccessBranch,
   assertActorCanAccessCustomer,
 } from "@/lib/branch-scope.mts";
+import {
+  buildQuotationSnapshot,
+  buildQuotationTimeline,
+  captureQuotationVersionInTx,
+  hasQuotationContentChanges,
+  redactQuotationSnapshot,
+  type QuotationSnapshot,
+} from "./version-history.mts";
 import quotationRepository, {
   quotationInclude,
   mapQuotation,
@@ -781,6 +790,16 @@ class QuotationService {
         plannedPriceSyncs,
       );
 
+      await captureQuotationVersionInTx(tx, {
+        quotationId: createdQuote.id,
+        changeType: QuotationVersionChangeType.CREATE,
+        snapshot: buildQuotationSnapshot(createdQuote),
+        summary: "Initial quotation created",
+        actorUserId: actor.role === "SUPER_ADMIN" ? actor.id : null,
+        actorTechId: actor.role === "TECHNICIAN" ? actor.id : null,
+        actorName: actor.name,
+      });
+
       return { created: createdQuote, syncedPriceChanges };
     });
 
@@ -1300,21 +1319,35 @@ class QuotationService {
         plannedPriceSyncs,
       );
 
-      if (
+      const finalQuote =
         (nextStatus === QuotationStatus.SENT ||
           nextStatus === QuotationStatus.ACCEPTED) &&
         existing.status !== QuotationStatus.SENT &&
         existing.status !== QuotationStatus.ACCEPTED
-      ) {
-        await createDraftEnquiryFromQuotationInTx(tx, id, actor);
-        const refreshed = await tx.quotation.findFirstOrThrow({
-          where: { id },
-          include: quotationInclude,
+          ? await (async () => {
+              await createDraftEnquiryFromQuotationInTx(tx, id, actor);
+              return tx.quotation.findFirstOrThrow({
+                where: { id },
+                include: quotationInclude,
+              });
+            })()
+          : updated;
+
+      const beforeSnapshot = buildQuotationSnapshot(existing);
+      const afterSnapshot = buildQuotationSnapshot(finalQuote);
+      if (hasQuotationContentChanges(beforeSnapshot, afterSnapshot)) {
+        await captureQuotationVersionInTx(tx, {
+          quotationId: id,
+          changeType: QuotationVersionChangeType.UPDATE,
+          snapshot: afterSnapshot,
+          summary: "Quotation content updated",
+          actorUserId: actor.role === "SUPER_ADMIN" ? actor.id : null,
+          actorTechId: actor.role === "TECHNICIAN" ? actor.id : null,
+          actorName: actor.name,
         });
-        return { updated: refreshed, syncedPriceChanges };
       }
 
-      return { updated, syncedPriceChanges };
+      return { updated: finalQuote, syncedPriceChanges };
     });
 
     await logSyncedProductPurchasePrices({
@@ -1612,7 +1645,7 @@ class QuotationService {
 
     const revised = await prisma.$transaction(async (tx) => {
       const quoteNo = await generateQuoteNo(tx);
-      return tx.quotation.create({
+      const createdRevision = await tx.quotation.create({
         data: {
           quoteNo,
           customerId: existing.customerId,
@@ -1706,6 +1739,18 @@ class QuotationService {
         },
         include: quotationInclude,
       });
+
+      await captureQuotationVersionInTx(tx, {
+        quotationId: createdRevision.id,
+        changeType: QuotationVersionChangeType.REVISE,
+        snapshot: buildQuotationSnapshot(createdRevision),
+        summary: `Revised from ${existing.quoteNo}`,
+        actorUserId: actor.role === "SUPER_ADMIN" ? actor.id : null,
+        actorTechId: actor.role === "TECHNICIAN" ? actor.id : null,
+        actorName: actor.name,
+      });
+
+      return createdRevision;
     });
 
     await AuditService.log({
@@ -1745,18 +1790,39 @@ class QuotationService {
     }
 
     const isCollected = collectionStatus === "COLLECTED";
-    const updated = await prisma.quotationBuybackItem.update({
-      where: { id: buybackId },
-      data: {
-        collectionStatus,
-        collectedAt: isCollected ? new Date() : null,
-        collectedByUserId: isCollected && actor.role === "SUPER_ADMIN" ? actor.id : null,
-        collectedByTechId: isCollected && actor.role === "TECHNICIAN" ? actor.id : null,
-      },
-      include: {
-        product: { select: { id: true, name: true, sku: true } },
-        collectedByUser: { select: { id: true, name: true } },
-      },
+    const fromStatus = item.collectionStatus;
+    const updated = await prisma.$transaction(async (tx) => {
+      const next = await tx.quotationBuybackItem.update({
+        where: { id: buybackId },
+        data: {
+          collectionStatus,
+          collectedAt: isCollected ? new Date() : null,
+          collectedByUserId: isCollected && actor.role === "SUPER_ADMIN" ? actor.id : null,
+          collectedByTechId: isCollected && actor.role === "TECHNICIAN" ? actor.id : null,
+        },
+        include: {
+          product: { select: { id: true, name: true, sku: true } },
+          collectedByUser: { select: { id: true, name: true } },
+        },
+      });
+
+      if (fromStatus !== collectionStatus) {
+        await tx.quotationBuybackEvent.create({
+          data: {
+            quotationId,
+            buybackItemId: buybackId,
+            productName: next.productName,
+            fromStatus,
+            toStatus: collectionStatus,
+            actorUserId: actor.role === "SUPER_ADMIN" ? actor.id : null,
+            actorTechId: actor.role === "TECHNICIAN" ? actor.id : null,
+            actorName: actor.name,
+            isBaseline: false,
+          },
+        });
+      }
+
+      return next;
     });
 
     await AuditService.log({
@@ -1770,6 +1836,88 @@ class QuotationService {
     });
 
     return updated;
+  }
+
+  async getTimeline(quotationId: string, actor: JWTPayload) {
+    await this.getById(quotationId, actor);
+    const [versions, statusHistory, buybackEvents] = await Promise.all([
+      prisma.quotationVersion.findMany({
+        where: { quotationId },
+        orderBy: { versionNumber: "desc" },
+        select: {
+          id: true,
+          versionNumber: true,
+          changeType: true,
+          summary: true,
+          changedByName: true,
+          createdAt: true,
+        },
+      }),
+      prisma.quotationStatusHistory.findMany({
+        where: { quotationId },
+        orderBy: { createdAt: "desc" },
+        select: {
+          id: true,
+          fromStatus: true,
+          toStatus: true,
+          note: true,
+          changedByName: true,
+          createdAt: true,
+        },
+      }),
+      prisma.quotationBuybackEvent.findMany({
+        where: { quotationId },
+        orderBy: { createdAt: "desc" },
+        select: {
+          id: true,
+          buybackItemId: true,
+          productName: true,
+          fromStatus: true,
+          toStatus: true,
+          isBaseline: true,
+          actorName: true,
+          createdAt: true,
+        },
+      }),
+    ]);
+
+    return buildQuotationTimeline({ versions, statusHistory, buybackEvents });
+  }
+
+  async getVersionSnapshot(
+    quotationId: string,
+    versionId: string,
+    actor: JWTPayload,
+  ) {
+    await this.getById(quotationId, actor);
+    const version = await prisma.quotationVersion.findFirst({
+      where: { id: versionId, quotationId },
+      select: {
+        id: true,
+        quotationId: true,
+        versionNumber: true,
+        changeType: true,
+        summary: true,
+        snapshot: true,
+        changedByName: true,
+        createdAt: true,
+      },
+    });
+    if (!version) {
+      throw new AppError("Quotation version not found", 404);
+    }
+
+    const perms = await loadQuotationPermsForActor(actor);
+    const canEdit = hasQuotationPermission(perms, "edit");
+    const snapshot = redactQuotationSnapshot(
+      version.snapshot as unknown as QuotationSnapshot,
+      canEdit,
+    );
+
+    return {
+      ...version,
+      snapshot,
+    };
   }
 }
 

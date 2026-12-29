@@ -122,6 +122,10 @@ describe("quotationService regression tests", () => {
     stubMethod(prisma, "$transaction", async (fn: any) => {
       const tx = {
         $executeRaw: async () => 0,
+        quotationVersion: {
+          findFirst: async () => null,
+          create: async (args: any) => args.data,
+        },
         idCounter: {
           upsert: async () => ({ lastSeq: 1 }),
         },
@@ -261,6 +265,10 @@ describe("quotationService regression tests", () => {
     stubMethod(prisma, "$transaction", async (fn: any) => {
       const tx = {
         $executeRaw: async () => 0,
+        quotationVersion: {
+          findFirst: async () => null,
+          create: async (args: any) => args.data,
+        },
         idCounter: {
           upsert: async () => ({ lastSeq: 1 }),
         },
@@ -395,6 +403,11 @@ describe("quotationService regression tests", () => {
 
     stubMethod(prisma, "$transaction", async (fn: any) => {
       const tx = {
+        $executeRaw: async () => 0,
+        quotationVersion: {
+          findFirst: async () => null,
+          create: async (args: any) => args.data,
+        },
         quotation: {
           updateMany: async () => ({ count: 1 }),
           update: async ({ data }: { data: Record<string, any> }) => {
@@ -519,6 +532,10 @@ describe("quotationService regression tests", () => {
     stubMethod(prisma, "$transaction", async (fn: any) => {
       const tx = {
         $executeRaw: async () => 0,
+        quotationVersion: {
+          findFirst: async () => null,
+          create: async (args: any) => args.data,
+        },
         quotationLineItem: {
           deleteMany: async () => ({ count: 1 }),
         },
@@ -741,6 +758,11 @@ describe("quotationService regression tests", () => {
 
     stubMethod(prisma, "$transaction", async (fn: any) => {
       const tx = {
+        $executeRaw: async () => 0,
+        quotationVersion: {
+          findFirst: async () => null,
+          create: async (args: any) => args.data,
+        },
         quotationBuybackAllocation: {
           findUnique: async () => null,
         },
@@ -844,6 +866,11 @@ describe("quotationService regression tests", () => {
     let capturedUpdateData: Record<string, any> | null = null;
     stubMethod(prisma, "$transaction", async (fn: any) => {
       const tx = {
+        $executeRaw: async () => 0,
+        quotationVersion: {
+          findFirst: async () => null,
+          create: async (args: any) => args.data,
+        },
         quotationBuybackAllocation: {
           findUnique: async () => null,
         },
@@ -943,6 +970,11 @@ describe("quotationService regression tests", () => {
     let capturedUpdateData: Record<string, any> | null = null;
     stubMethod(prisma, "$transaction", async (fn: any) => {
       const tx = {
+        $executeRaw: async () => 0,
+        quotationVersion: {
+          findFirst: async () => null,
+          create: async (args: any) => args.data,
+        },
         quotationBuybackAllocation: {
           findUnique: async () => null,
         },

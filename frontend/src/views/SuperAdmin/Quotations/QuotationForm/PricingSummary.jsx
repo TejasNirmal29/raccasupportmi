@@ -39,6 +39,11 @@ export default function PricingSummary({
     grandTotal: 0,
   };
 
+  const grandTotal = Number(safe.grandTotal) || 0;
+  const buybackNum = Number(buybackTotal) || 0;
+  const payableAmount = Math.max(0, grandTotal - buybackNum);
+  const customerCreditDue = Math.max(0, buybackNum - grandTotal);
+
   return (
     <Card
       bordered={false}
@@ -91,17 +96,27 @@ export default function PricingSummary({
                 {formatQuotationCurrency(safe.grandTotal)}
               </Title>
             </Flex>
-            {Number(buybackTotal) > 0 && (
+            {buybackNum > 0 && (
               <>
-                <Row label="Less: Buyback Credit" value={-Number(buybackTotal)} />
+                <Row label="Less: Buyback Credit" value={-buybackNum} />
                 <Flex justify="space-between" align="baseline">
                   <Title level={5} style={{ margin: 0, color: "#059669" }}>
                     Net Customer Payable
                   </Title>
                   <Title level={5} style={{ margin: 0, color: "#059669" }}>
-                    {formatQuotationCurrency(Math.max(0, Number(safe.grandTotal) - Number(buybackTotal)))}
+                    {formatQuotationCurrency(payableAmount)}
                   </Title>
                 </Flex>
+                {customerCreditDue > 0 && (
+                  <Flex justify="space-between" align="baseline">
+                    <Title level={5} style={{ margin: 0, color: "#b45309" }}>
+                      Customer Credit / Refund Due
+                    </Title>
+                    <Title level={5} style={{ margin: 0, color: "#b45309" }}>
+                      {formatQuotationCurrency(customerCreditDue)}
+                    </Title>
+                  </Flex>
+                )}
               </>
             )}
             <Text type="secondary" style={{ fontSize: 12 }}>
@@ -126,17 +141,27 @@ export default function PricingSummary({
                 {formatQuotationCurrency(safe.grandTotal)}
               </Title>
             </Flex>
-            {Number(buybackTotal) > 0 && (
+            {buybackNum > 0 && (
               <>
-                <Row label="Less: Buyback Credit" value={-Number(buybackTotal)} />
+                <Row label="Less: Buyback Credit" value={-buybackNum} />
                 <Flex justify="space-between" align="baseline">
                   <Title level={5} style={{ margin: 0, color: "#059669" }}>
                     Net Customer Payable
                   </Title>
                   <Title level={5} style={{ margin: 0, color: "#059669" }}>
-                    {formatQuotationCurrency(Math.max(0, Number(safe.grandTotal) - Number(buybackTotal)))}
+                    {formatQuotationCurrency(payableAmount)}
                   </Title>
                 </Flex>
+                {customerCreditDue > 0 && (
+                  <Flex justify="space-between" align="baseline">
+                    <Title level={5} style={{ margin: 0, color: "#b45309" }}>
+                      Customer Credit / Refund Due
+                    </Title>
+                    <Title level={5} style={{ margin: 0, color: "#b45309" }}>
+                      {formatQuotationCurrency(customerCreditDue)}
+                    </Title>
+                  </Flex>
+                )}
               </>
             )}
             <Text type="secondary" style={{ fontSize: 12 }}>

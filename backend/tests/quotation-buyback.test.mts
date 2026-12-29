@@ -35,10 +35,10 @@ test("buybackItemSchema: normalizes negative totalCost to positive magnitude", (
   assert.equal(parsed.totalCost, 8500);
 });
 
-test("computeBuybackTotals: rejects buybackTotal exceeding grandTotal", () => {
-  assert.throws(() => computeBuybackTotals([{ totalCost: 120000 }], 118000), {
-    message: /cannot exceed invoice total/,
-  });
+test("computeBuybackTotals: allows buybackTotal exceeding grandTotal with payableAmount floored at 0", () => {
+  const res = computeBuybackTotals([{ totalCost: 11000 }], 10023);
+  assert.equal(res.buybackTotal.toFixed(2), "11000.00");
+  assert.equal(res.payableAmount.toFixed(2), "0.00");
 });
 
 test("buybackItemSchema: supports custom product without productId and does not multiply by quantity", () => {

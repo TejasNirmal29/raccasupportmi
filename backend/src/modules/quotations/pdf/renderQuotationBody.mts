@@ -107,8 +107,18 @@ function estimateBodyHeight(
     ) + blockGap;
   const qAny = quotation as any;
   const hasBuybacks = Array.isArray(qAny.buybacks) && qAny.buybacks.length > 0;
-  const effectivePayable = hasBuybacks ? qAny.payableAmount ?? quotation.grandTotal : quotation.grandTotal;
-  total += measureAmountInWordsHeight(doc, pageW, effectivePayable, compact) + blockGap;
+  const buybackTotal = hasBuybacks ? Math.abs(Number(qAny.buybackTotal ?? 0)) : 0;
+  const grandTotalNum = Number(quotation.grandTotal ?? 0);
+  const customerCreditDue = hasBuybacks
+    ? Math.max(0, Math.round((buybackTotal - grandTotalNum) * 100) / 100)
+    : 0;
+  const effectiveWordsAmount =
+    customerCreditDue > 0
+      ? customerCreditDue
+      : hasBuybacks
+        ? Math.max(0, Number(qAny.payableAmount ?? Math.max(0, grandTotalNum - buybackTotal)))
+        : grandTotalNum;
+  total += measureAmountInWordsHeight(doc, pageW, effectiveWordsAmount, compact) + blockGap;
 
   if (termLines.length > 0) {
     total += measureCompactTermsHeight(doc, pageW, termLines, { compact }) + blockGap;
@@ -256,11 +266,25 @@ export function renderQuotationBody(ctx: PdfContext): void {
 
   const qAny = quotation as any;
   const hasBuybacks = Array.isArray(qAny.buybacks) && qAny.buybacks.length > 0;
-  const effectivePayable = hasBuybacks ? qAny.payableAmount ?? quotation.grandTotal : quotation.grandTotal;
+  const buybackTotal = hasBuybacks ? Math.abs(Number(qAny.buybackTotal ?? 0)) : 0;
+  const grandTotalNum = Number(quotation.grandTotal ?? 0);
+  const customerCreditDue = hasBuybacks
+    ? Math.max(0, Math.round((buybackTotal - grandTotalNum) * 100) / 100)
+    : 0;
+  const effectiveWordsAmount =
+    customerCreditDue > 0
+      ? customerCreditDue
+      : hasBuybacks
+        ? Math.max(0, Number(qAny.payableAmount ?? Math.max(0, grandTotalNum - buybackTotal)))
+        : grandTotalNum;
+  const amountWordsLabel =
+    customerCreditDue > 0
+      ? "Customer Credit / Refund Due (in words):"
+      : undefined;
   state = renderBlock(
     state,
-    (d) => measureAmountInWordsHeight(d, pageW, effectivePayable, compact),
-    (d, y) => paintAmountInWords(d, y, pageW, effectivePayable, compact),
+    (d) => measureAmountInWordsHeight(d, pageW, effectiveWordsAmount, compact),
+    (d, y) => paintAmountInWords(d, y, pageW, effectiveWordsAmount, compact, amountWordsLabel),
     blockGap,
   );
 

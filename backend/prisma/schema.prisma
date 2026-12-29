@@ -1629,6 +1629,8 @@ model Quotation {
   buybacks  QuotationBuybackItem[]
   buybackAllocation QuotationBuybackAllocation?
   statusHistory QuotationStatusHistory[]
+  versions      QuotationVersion[]
+  buybackEvents QuotationBuybackEvent[]
   comments      QuotationComment[]
   attachments   QuotationAttachment[]
   approvals     QuotationApproval[]
@@ -1778,6 +1780,50 @@ model QuotationStatusHistory {
 
   @@index([quotationId, createdAt])
   @@map("quotation_status_history")
+}
+
+enum QuotationVersionChangeType {
+  CREATE
+  UPDATE
+  REVISE
+  BACKFILL
+}
+
+model QuotationVersion {
+  id              String                     @id @default(cuid())
+  quotationId     String
+  quotation       Quotation                  @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  versionNumber   Int
+  changeType      QuotationVersionChangeType
+  summary         String?
+  snapshot        Json
+  changedByUserId String?
+  changedByTechId String?
+  changedByName   String?
+  createdAt       DateTime                   @default(now())
+
+  @@unique([quotationId, versionNumber])
+  @@index([quotationId, versionNumber(sort: Desc)])
+  @@index([quotationId, createdAt])
+  @@map("quotation_versions")
+}
+
+model QuotationBuybackEvent {
+  id            String                   @id @default(cuid())
+  quotationId   String
+  quotation     Quotation                @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  buybackItemId String?
+  productName   String
+  fromStatus    BuybackCollectionStatus?
+  toStatus      BuybackCollectionStatus
+  actorUserId   String?
+  actorTechId   String?
+  actorName     String?
+  isBaseline    Boolean                  @default(false)
+  createdAt     DateTime                 @default(now())
+
+  @@index([quotationId, createdAt])
+  @@map("quotation_buyback_events")
 }
 
 model QuotationComment {

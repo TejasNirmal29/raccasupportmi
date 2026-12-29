@@ -24,6 +24,7 @@ import {
   QuotationExcelExportQueryDto,
   QuotationPdfExportQueryDto,
   AttachmentIdParamDto,
+  VersionSnapshotParamDto,
   BrandingSlotParamDto,
   BulkStatusDto,
   BulkDeleteDto,
@@ -281,6 +282,20 @@ router.get(
   requireQuotationPermission("view"),
   validate(IdParamDto, "params"),
   asyncHandler(controller.getHistory),
+);
+
+router.get(
+  "/:id/timeline",
+  requireQuotationPermission("view"),
+  validate(IdParamDto, "params"),
+  asyncHandler(controller.getTimeline),
+);
+
+router.get(
+  "/:id/versions/:versionId",
+  requireQuotationPermission("view"),
+  validate(VersionSnapshotParamDto, "params"),
+  asyncHandler(controller.getVersionSnapshot),
 );
 
 router.get(

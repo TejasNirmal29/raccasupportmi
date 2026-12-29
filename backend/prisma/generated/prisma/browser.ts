@@ -183,6 +183,16 @@ export type QuotationSettings = Prisma.QuotationSettingsModel
  */
 export type QuotationStatusHistory = Prisma.QuotationStatusHistoryModel
 /**
+ * Model QuotationVersion
+ * 
+ */
+export type QuotationVersion = Prisma.QuotationVersionModel
+/**
+ * Model QuotationBuybackEvent
+ * 
+ */
+export type QuotationBuybackEvent = Prisma.QuotationBuybackEventModel
+/**
  * Model QuotationComment
  * 
  */

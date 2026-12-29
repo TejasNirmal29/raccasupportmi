@@ -2,7 +2,6 @@ import React from "react";
 import { Button, Card, Col, Divider, Flex, Input, InputNumber, Row, Typography } from "antd";
 import { DeleteOutlined } from "@ant-design/icons";
 import ProductSearchSelect from "@components/ProductSearchSelect";
-import { formatQuotationCurrency } from "../quotationUtils";
 import { Q } from "../design/tokens";
 
 const { Text } = Typography;
@@ -56,8 +55,6 @@ export default function BuybackSection({
     onChange(next);
   };
 
-  const totalCredit = buybacks.reduce((sum, b) => sum + Math.abs(Number(b.totalCost) || 0), 0);
-
   if (buybacks.length === 0) {
     return null;
   }
@@ -67,12 +64,6 @@ export default function BuybackSection({
       <Divider style={{ margin: "12px 0" }} />
       <Flex justify="space-between" align="center" wrap="wrap" gap={8} style={{ marginBottom: 10 }}>
         <Text strong>Product Buyback / Exchange Credit</Text>
-        <Text type="secondary" style={{ fontSize: 12 }}>
-          Total Credit:{" "}
-          <Text strong style={{ color: "#059669" }}>
-            {formatQuotationCurrency(totalCredit)}
-          </Text>
-        </Text>
       </Flex>
       <div>
         {buybacks.map((item, idx) => (

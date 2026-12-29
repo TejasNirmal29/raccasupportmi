@@ -723,10 +723,6 @@ export type QuotationBuybackItemUncheckedUpdateManyWithoutProductNestedInput = {
   deleteMany?: Prisma.QuotationBuybackItemScalarWhereInput | Prisma.QuotationBuybackItemScalarWhereInput[]
 }
 
-export type EnumBuybackCollectionStatusFieldUpdateOperationsInput = {
-  set?: $Enums.BuybackCollectionStatus
-}
-
 export type QuotationBuybackItemCreateWithoutCollectedByUserInput = {
   id?: string
   sortOrder?: number

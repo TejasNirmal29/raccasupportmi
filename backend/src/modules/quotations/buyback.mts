@@ -41,13 +41,7 @@ export function computeBuybackTotals(
   }
 
   const buybackTotal = sum.toDecimalPlaces(2);
-  if (buybackTotal.gt(grandTotalDec)) {
-    throw new AppError(
-      `Buyback total credit (${buybackTotal.toFixed(2)}) cannot exceed invoice total (${grandTotalDec.toFixed(2)})`,
-      400,
-    );
-  }
-
-  const payableAmount = grandTotalDec.sub(buybackTotal).toDecimalPlaces(2);
+  const diff = grandTotalDec.sub(buybackTotal).toDecimalPlaces(2);
+  const payableAmount = diff.gt(0) ? diff : new Prisma.Decimal(0);
   return { buybackTotal, payableAmount };
 }

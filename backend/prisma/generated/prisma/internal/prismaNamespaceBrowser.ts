@@ -84,6 +84,8 @@ export const ModelName = {
   QuotationLineItem: 'QuotationLineItem',
   QuotationSettings: 'QuotationSettings',
   QuotationStatusHistory: 'QuotationStatusHistory',
+  QuotationVersion: 'QuotationVersion',
+  QuotationBuybackEvent: 'QuotationBuybackEvent',
   QuotationComment: 'QuotationComment',
   QuotationAttachment: 'QuotationAttachment',
   QuotationApproval: 'QuotationApproval',
@@ -849,6 +851,39 @@ export const QuotationStatusHistoryScalarFieldEnum = {
 export type QuotationStatusHistoryScalarFieldEnum = (typeof QuotationStatusHistoryScalarFieldEnum)[keyof typeof QuotationStatusHistoryScalarFieldEnum]
 
 
+export const QuotationVersionScalarFieldEnum = {
+  id: 'id',
+  quotationId: 'quotationId',
+  versionNumber: 'versionNumber',
+  changeType: 'changeType',
+  summary: 'summary',
+  snapshot: 'snapshot',
+  changedByUserId: 'changedByUserId',
+  changedByTechId: 'changedByTechId',
+  changedByName: 'changedByName',
+  createdAt: 'createdAt'
+} as const
+
+export type QuotationVersionScalarFieldEnum = (typeof QuotationVersionScalarFieldEnum)[keyof typeof QuotationVersionScalarFieldEnum]
+
+
+export const QuotationBuybackEventScalarFieldEnum = {
+  id: 'id',
+  quotationId: 'quotationId',
+  buybackItemId: 'buybackItemId',
+  productName: 'productName',
+  fromStatus: 'fromStatus',
+  toStatus: 'toStatus',
+  actorUserId: 'actorUserId',
+  actorTechId: 'actorTechId',
+  actorName: 'actorName',
+  isBaseline: 'isBaseline',
+  createdAt: 'createdAt'
+} as const
+
+export type QuotationBuybackEventScalarFieldEnum = (typeof QuotationBuybackEventScalarFieldEnum)[keyof typeof QuotationBuybackEventScalarFieldEnum]
+
+
 export const QuotationCommentScalarFieldEnum = {
   id: 'id',
   quotationId: 'quotationId',
@@ -1435,6 +1470,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {

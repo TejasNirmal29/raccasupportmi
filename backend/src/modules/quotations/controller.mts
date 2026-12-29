@@ -388,6 +388,24 @@ class QuotationController {
     HttpResponse.ok(res, data, "Status history fetched");
   };
 
+  getTimeline = async (req: Request, res: Response): Promise<void> => {
+    const id = (req.parsedParams as IdParamDtoType).id;
+    const data = await quotationService.getTimeline(id, (req as AuthRequest).user);
+    res.setHeader("Cache-Control", "private, no-store");
+    HttpResponse.ok(res, data, "Quotation timeline fetched");
+  };
+
+  getVersionSnapshot = async (req: Request, res: Response): Promise<void> => {
+    const { id, versionId } = req.parsedParams as { id: string; versionId: string };
+    const data = await quotationService.getVersionSnapshot(
+      id,
+      versionId,
+      (req as AuthRequest).user,
+    );
+    res.setHeader("Cache-Control", "private, no-store");
+    HttpResponse.ok(res, data, "Quotation version snapshot fetched");
+  };
+
 }
 
 export default new QuotationController();

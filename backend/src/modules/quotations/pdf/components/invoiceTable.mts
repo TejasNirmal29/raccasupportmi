@@ -602,11 +602,12 @@ export function paintAmountInWords(
   pageW: number,
   grandTotal: number,
   compact = false,
+  label: string = QUOTATION_EXPORT_SECTIONS.amountInWords,
 ): number {
   const x0 = contentLeft();
   const words = formatInrAmountInWords(grandTotal);
   doc.font(FONTS.bold).fontSize(compact ? FONT_SIZES.body : FONT_SIZES.small).fillColor(COLORS.text);
-  doc.text(QUOTATION_EXPORT_SECTIONS.amountInWords, x0, y, { width: pageW });
+  doc.text(label, x0, y, { width: pageW });
   y += 11;
   const lineGap = compact ? 0.5 : 1;
   const fontSize = FONT_SIZES.body;

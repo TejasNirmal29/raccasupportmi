@@ -53,15 +53,30 @@ function appendBuybackSummaryRows(
 ): InvoiceSummaryRow[] {
   const qAny = quotation as any;
   if (Array.isArray(qAny.buybacks) && qAny.buybacks.length > 0) {
+    const buybackTotal = Math.abs(Number(qAny.buybackTotal ?? 0));
+    const grandTotal = Number(quotation.grandTotal ?? 0);
+    const payableAmount = Math.max(
+      0,
+      Number(qAny.payableAmount ?? Math.max(0, grandTotal - buybackTotal)),
+    );
+    const customerCreditDue = Math.max(0, round2(buybackTotal - grandTotal));
+
     rows.push({
       label: "Less: Total Buyback Credit",
-      amount: -Math.abs(Number(qAny.buybackTotal ?? 0)),
+      amount: -buybackTotal,
     });
     rows.push({
       label: "Net Customer Payable",
-      amount: Number(qAny.payableAmount ?? quotation.grandTotal ?? 0),
+      amount: payableAmount,
       bold: true,
     });
+    if (customerCreditDue > 0) {
+      rows.push({
+        label: "Customer Credit / Refund Due",
+        amount: customerCreditDue,
+        bold: true,
+      });
+    }
   }
   return rows;
 }

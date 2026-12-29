@@ -543,4 +543,68 @@ describe("quotation Excel export", () => {
 
     assert.equal(foundBuybackSummary, false, "No-buyback Excel should not render buyback summary rows");
   });
+
+  it("shows Customer Credit / Refund Due and aligns amount-in-words when buyback exceeds grandTotal", async () => {
+    const settings = buildSettings({ gstEnabled: false });
+    const quotation = buildPreviewQuotation(settings);
+    const qAny = quotation as any;
+    qAny.lineItems[0] = {
+      ...qAny.lineItems[0],
+      quantity: 1,
+      unitPrice: 10023,
+      lineTotal: 10023,
+      gstRate: 0,
+      taxAmount: 0,
+    };
+    qAny.subtotal = 10023;
+    qAny.grandTotal = 10023;
+    qAny.buybackTotal = 11000;
+    qAny.payableAmount = 0;
+    qAny.buybacks = [
+      {
+        productName: "High-value Exchange Unit",
+        sku: "EX-999",
+        quantity: 1,
+        totalCost: 11000,
+        remarks: "",
+      },
+    ];
+
+    const ctx = buildExportContext(quotation, settings);
+    ctx.gstEnabled = false;
+    const buf = await generateQuotationExcel(ctx);
+    const wb = await parseWorkbook(buf);
+    const ws = wb.getWorksheet("Quotation")!;
+
+    let foundNetPayableZero = false;
+    let foundExcessDue = false;
+    let amountInWordsLabel = "";
+    let amountInWordsText = "";
+
+    ws.eachRow((row) => {
+      const vals: string[] = [];
+      row.eachCell((cell) => vals.push(cellText(cell.value)));
+      if (vals.some((v) => v === "Net Customer Payable") && vals.some((v) => Number(v) === 0)) {
+        foundNetPayableZero = true;
+      }
+      if (
+        vals.some((v) => v === "Customer Credit / Refund Due") &&
+        vals.some((v) => Number(v) === 977)
+      ) {
+        foundExcessDue = true;
+      }
+      if (vals[0]?.includes("Customer Credit / Refund Due (in words):")) {
+        amountInWordsLabel = vals[0];
+        amountInWordsText = vals[1] ?? "";
+      }
+    });
+
+    assert.ok(foundNetPayableZero, "Excel must show Net Customer Payable = 0");
+    assert.ok(foundExcessDue, "Excel must show Customer Credit / Refund Due = 977");
+    assert.ok(amountInWordsLabel, "Excel must label amount-in-words as Customer Credit / Refund Due");
+    assert.ok(
+      amountInWordsText.includes("Nine Hundred Seventy Seven"),
+      `Excel amount-in-words should spell out 977, got: ${amountInWordsText}`,
+    );
+  });
 });

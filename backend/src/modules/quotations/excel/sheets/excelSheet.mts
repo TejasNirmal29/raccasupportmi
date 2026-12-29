@@ -457,14 +457,26 @@ function renderSummarySection(
 
   const qAny = quotation as any;
   const hasBuybacks = Array.isArray(qAny.buybacks) && qAny.buybacks.length > 0;
-  const effectivePayable = hasBuybacks
-    ? (qAny.payableAmount ?? quotation.grandTotal)
-    : quotation.grandTotal;
+  const buybackTotal = hasBuybacks ? Math.abs(Number(qAny.buybackTotal ?? 0)) : 0;
+  const grandTotalNum = Number(quotation.grandTotal ?? 0);
+  const customerCreditDue = hasBuybacks
+    ? Math.max(0, Math.round((buybackTotal - grandTotalNum) * 100) / 100)
+    : 0;
+  const effectiveWordsAmount =
+    customerCreditDue > 0
+      ? customerCreditDue
+      : hasBuybacks
+        ? Math.max(0, Number(qAny.payableAmount ?? Math.max(0, grandTotalNum - buybackTotal)))
+        : grandTotalNum;
+  const amountWordsLabel =
+    customerCreditDue > 0
+      ? "Customer Credit / Refund Due (in words):"
+      : QUOTATION_EXPORT_SECTIONS.amountInWords;
 
   r += 1;
-  ws.getCell(r, 1).value = safeCellValue(QUOTATION_EXPORT_SECTIONS.amountInWords);
+  ws.getCell(r, 1).value = safeCellValue(amountWordsLabel);
   ws.getCell(r, 1).font = cellFont(true, 11, "FF595959");
-  ws.getCell(r, 2).value = safeCellValue(formatInrAmountInWords(effectivePayable));
+  ws.getCell(r, 2).value = safeCellValue(formatInrAmountInWords(effectiveWordsAmount));
   ws.getCell(r, 2).font = cellFont(false, 11);
   ws.mergeCells(r, 2, r, colLast);
   return r + 2;

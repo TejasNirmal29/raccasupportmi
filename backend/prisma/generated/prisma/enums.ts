@@ -537,6 +537,16 @@ export const ApprovalTakenFromType = {
 export type ApprovalTakenFromType = (typeof ApprovalTakenFromType)[keyof typeof ApprovalTakenFromType]
 
 
+export const QuotationVersionChangeType = {
+  CREATE: 'CREATE',
+  UPDATE: 'UPDATE',
+  REVISE: 'REVISE',
+  BACKFILL: 'BACKFILL'
+} as const
+
+export type QuotationVersionChangeType = (typeof QuotationVersionChangeType)[keyof typeof QuotationVersionChangeType]
+
+
 export const QuotationApprovalStatus = {
   PENDING: 'PENDING',
   APPROVED: 'APPROVED',

@@ -139,4 +139,66 @@ describe("quotation PDF buyback rendering", () => {
 
     doc.end();
   });
+
+  it("shows Customer Credit / Refund Due and aligns amount-in-words when buyback exceeds grandTotal", () => {
+    const { doc, textCalls } = createTrackedDoc();
+    const quotation = {
+      ...makeQuotationWithBuybacks([
+        {
+          productName: "High-value Exchange Unit",
+          sku: "EX-999",
+          quantity: 1,
+          remarks: "Exceeds invoice total",
+          totalCost: 11000,
+        },
+      ]),
+      subTotal: 10023,
+      taxTotal: 0,
+      grandTotal: 10023,
+      buybackTotal: 11000,
+      payableAmount: 0,
+      lineItems: [
+        {
+          description: "Service Item",
+          hsnCode: "9987",
+          quantity: 1,
+          unitPrice: 10023,
+          taxRate: 0,
+          taxAmount: 0,
+          total: 10023,
+        },
+      ],
+    };
+
+    renderQuotationBody({
+      doc,
+      pageW: doc.page.width - doc.page.margins.left - doc.page.margins.right,
+      quotation: quotation as any,
+      organization: { name: "Racca Infotech" } as any,
+      letter: {} as any,
+      redrawPageTop: () => doc.page.margins.top,
+      customerLines: ["Acme Corp"],
+      settings: {},
+      documentType: "QUOTATION",
+    });
+
+    assert.ok(
+      textCalls.some((c) => c.text.includes("Customer Credit / Refund Due")),
+      "PDF summary must show Customer Credit / Refund Due",
+    );
+    assert.ok(
+      textCalls.some((c) => c.text.includes("977")),
+      "PDF summary must show excess credit amount 977",
+    );
+    assert.ok(
+      textCalls.some((c) => c.text.includes("Customer Credit / Refund Due (in words):")),
+      "PDF amount-in-words label must reflect Customer Credit / Refund Due",
+    );
+    assert.ok(
+      textCalls.some((c) => c.text.includes("Nine Hundred Seventy Seven")),
+      "PDF amount-in-words must spell out excess credit 977",
+    );
+
+    doc.end();
+  });
 });

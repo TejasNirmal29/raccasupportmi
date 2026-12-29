@@ -88,6 +88,8 @@ export const quotationApi = baseApi.injectEndpoints({
         { type: "Quotations", id: "STATS" },
         { type: "ProductSourcingNotes" },
         { type: "Quotations", id },
+        { type: "Quotations", id: `timeline-${id}` },
+        { type: "Quotations", id: `history-${id}` },
         { type: "PurchaseEnquiries", id: "LIST" },
       ],
     }),
@@ -156,6 +158,8 @@ export const quotationApi = baseApi.injectEndpoints({
         { type: "Quotations", id },
         { type: "Quotations", id: "LIST" },
         { type: "Quotations", id: "STATS" },
+        { type: "Quotations", id: `timeline-${id}` },
+        { type: "Quotations", id: `history-${id}` },
       ],
     }),
 
@@ -169,6 +173,8 @@ export const quotationApi = baseApi.injectEndpoints({
         { type: "Quotations", id },
         { type: "Quotations", id: "LIST" },
         { type: "Quotations", id: "STATS" },
+        { type: "Quotations", id: `timeline-${id}` },
+        { type: "Quotations", id: `history-${id}` },
       ],
     }),
 
@@ -182,6 +188,8 @@ export const quotationApi = baseApi.injectEndpoints({
         { type: "Quotations", id },
         { type: "Quotations", id: "LIST" },
         { type: "Quotations", id: "STATS" },
+        { type: "Quotations", id: `timeline-${id}` },
+        { type: "Quotations", id: `history-${id}` },
       ],
     }),
 
@@ -212,6 +220,21 @@ export const quotationApi = baseApi.injectEndpoints({
     getQuotationHistory: builder.query({
       query: (id) => ({ url: `/quotations/${id}/history`, method: "GET" }),
       providesTags: (r, e, id) => [{ type: "Quotations", id: `history-${id}` }],
+    }),
+
+    getQuotationTimeline: builder.query({
+      query: (id) => ({ url: `/quotations/${id}/timeline`, method: "GET" }),
+      providesTags: (r, e, id) => [
+        { type: "Quotations", id: `timeline-${id}` },
+        { type: "Quotations", id: `history-${id}` },
+      ],
+    }),
+
+    getQuotationVersionSnapshot: builder.query({
+      query: ({ id, versionId }) => ({
+        url: `/quotations/${id}/versions/${versionId}`,
+        method: "GET",
+      }),
     }),
 
     getQuotationAttachments: builder.query({
@@ -270,6 +293,8 @@ export const {
   useGetQuotationCommentsQuery,
   useAddQuotationCommentMutation,
   useGetQuotationHistoryQuery,
+  useGetQuotationTimelineQuery,
+  useLazyGetQuotationVersionSnapshotQuery,
   useGetQuotationAttachmentsQuery,
   useLazyExportQuotationPdfQuery,
   useLazyExportQuotationExcelQuery,

@@ -227,6 +227,11 @@ export const AttachmentIdParamDto = z.object({
   attachmentId: z.string().cuid("Invalid attachment ID"),
 });
 
+export const VersionSnapshotParamDto = z.object({
+  id: z.string().cuid("Invalid ID"),
+  versionId: z.string().min(1).max(64),
+});
+
 export const BrandingSlotParamDto = z.object({
   slot: z.enum(["logo", "letterhead", "footer"]),
 });

@@ -1612,24 +1612,6 @@ export default function QuotationForm() {
                                 )}
                               </Space>
                             </Col>
-                            <Col>
-                              <Space direction="vertical" align="end" size={0}>
-                                <Text type="secondary">
-                                  {pricingMode === "total"
-                                    ? gstEnabled
-                                      ? "All products total (ex-GST)"
-                                      : "All products total"
-                                    : gstEnabled
-                                      ? "Quote subtotal (ex-GST)"
-                                      : "Quote subtotal"}
-                                </Text>
-                                <Text strong style={{ fontSize: 16 }}>
-                                  {formatQuotationCurrency(
-                                    pricingTotals.taxableAmount,
-                                  )}
-                                </Text>
-                              </Space>
-                            </Col>
                           </Row>
                           <Form.ErrorList errors={errors} />
                         </>

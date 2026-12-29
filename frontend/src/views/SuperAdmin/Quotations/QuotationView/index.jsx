@@ -56,6 +56,7 @@ import {
 import VendorSelect from "@views/SuperAdmin/PurchaseOrders/VendorSelect";
 import { useQuotationExport } from "../QuotationExportButtons";
 import QuotationFollowUpModal from "../QuotationFollowUpModal";
+import QuotationVersionTimeline from "./QuotationVersionTimeline";
 import { QuotationStatusBadge } from "../design";
 import {
   formatQuotationCurrency,
@@ -174,6 +175,9 @@ export default function QuotationView() {
           Math.max(0, Number(quotation.grandTotal ?? 0) - buybackTotal),
       )
     : Number(quotation?.grandTotal ?? 0);
+  const customerCreditDue = hasBuybacks
+    ? Math.max(0, buybackTotal - Number(quotation.grandTotal ?? 0))
+    : 0;
   const showSkuHsn = quotation?.showSkuHsn === true;
   const showUom = quotation?.showUom !== false;
   const showDiscount = quotation?.showDiscount === true;
@@ -695,6 +699,15 @@ export default function QuotationView() {
                 />
               </Col>
             ) : null}
+            {customerCreditDue > 0 ? (
+              <Col xs={24} sm={12} lg={6}>
+                <SummaryStat
+                  title="Customer Credit / Refund Due"
+                  value={formatQuotationCurrency(customerCreditDue)}
+                  strong
+                />
+              </Col>
+            ) : null}
             <Col xs={24} sm={12} lg={6}>
               <SummaryStat
                 title="Valid until"
@@ -809,6 +822,13 @@ export default function QuotationView() {
                           {formatQuotationCurrency(payableAmount)}
                         </Text>
                       </Descriptions.Item>
+                      {customerCreditDue > 0 ? (
+                        <Descriptions.Item label="Customer Credit / Refund Due">
+                          <Text strong style={{ color: "#b45309" }}>
+                            {formatQuotationCurrency(customerCreditDue)}
+                          </Text>
+                        </Descriptions.Item>
+                      ) : null}
                     </>
                   ) : null}
                 </Descriptions>
@@ -996,6 +1016,8 @@ export default function QuotationView() {
         <Card title="Status" size="small">
           <QuotationStatusBadge status={quotation.status} />
         </Card>
+
+        <QuotationVersionTimeline quotationId={quotation.id} />
       </PageShell>
     </AppLayout>
   );

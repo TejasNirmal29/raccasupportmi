@@ -784,6 +784,8 @@ export type QuotationWhereInput = {
   buybacks?: Prisma.QuotationBuybackItemListRelationFilter
   buybackAllocation?: Prisma.XOR<Prisma.QuotationBuybackAllocationNullableScalarRelationFilter, Prisma.QuotationBuybackAllocationWhereInput> | null
   statusHistory?: Prisma.QuotationStatusHistoryListRelationFilter
+  versions?: Prisma.QuotationVersionListRelationFilter
+  buybackEvents?: Prisma.QuotationBuybackEventListRelationFilter
   comments?: Prisma.QuotationCommentListRelationFilter
   attachments?: Prisma.QuotationAttachmentListRelationFilter
   approvals?: Prisma.QuotationApprovalListRelationFilter
@@ -875,6 +877,8 @@ export type QuotationOrderByWithRelationInput = {
   buybacks?: Prisma.QuotationBuybackItemOrderByRelationAggregateInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationOrderByWithRelationInput
   statusHistory?: Prisma.QuotationStatusHistoryOrderByRelationAggregateInput
+  versions?: Prisma.QuotationVersionOrderByRelationAggregateInput
+  buybackEvents?: Prisma.QuotationBuybackEventOrderByRelationAggregateInput
   comments?: Prisma.QuotationCommentOrderByRelationAggregateInput
   attachments?: Prisma.QuotationAttachmentOrderByRelationAggregateInput
   approvals?: Prisma.QuotationApprovalOrderByRelationAggregateInput
@@ -969,6 +973,8 @@ export type QuotationWhereUniqueInput = Prisma.AtLeast<{
   buybacks?: Prisma.QuotationBuybackItemListRelationFilter
   buybackAllocation?: Prisma.XOR<Prisma.QuotationBuybackAllocationNullableScalarRelationFilter, Prisma.QuotationBuybackAllocationWhereInput> | null
   statusHistory?: Prisma.QuotationStatusHistoryListRelationFilter
+  versions?: Prisma.QuotationVersionListRelationFilter
+  buybackEvents?: Prisma.QuotationBuybackEventListRelationFilter
   comments?: Prisma.QuotationCommentListRelationFilter
   attachments?: Prisma.QuotationAttachmentListRelationFilter
   approvals?: Prisma.QuotationApprovalListRelationFilter
@@ -1207,6 +1213,8 @@ export type QuotationCreateInput = {
   buybacks?: Prisma.QuotationBuybackItemCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalCreateNestedManyWithoutQuotationInput
@@ -1291,6 +1299,8 @@ export type QuotationUncheckedCreateInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionUncheckedCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentUncheckedCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutQuotationInput
@@ -1375,6 +1385,8 @@ export type QuotationUpdateInput = {
   buybacks?: Prisma.QuotationBuybackItemUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUpdateManyWithoutQuotationNestedInput
@@ -1459,6 +1471,8 @@ export type QuotationUncheckedUpdateInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUncheckedUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUncheckedUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutQuotationNestedInput
@@ -2290,6 +2304,34 @@ export type QuotationUpdateOneRequiredWithoutStatusHistoryNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.QuotationUpdateToOneWithWhereWithoutStatusHistoryInput, Prisma.QuotationUpdateWithoutStatusHistoryInput>, Prisma.QuotationUncheckedUpdateWithoutStatusHistoryInput>
 }
 
+export type QuotationCreateNestedOneWithoutVersionsInput = {
+  create?: Prisma.XOR<Prisma.QuotationCreateWithoutVersionsInput, Prisma.QuotationUncheckedCreateWithoutVersionsInput>
+  connectOrCreate?: Prisma.QuotationCreateOrConnectWithoutVersionsInput
+  connect?: Prisma.QuotationWhereUniqueInput
+}
+
+export type QuotationUpdateOneRequiredWithoutVersionsNestedInput = {
+  create?: Prisma.XOR<Prisma.QuotationCreateWithoutVersionsInput, Prisma.QuotationUncheckedCreateWithoutVersionsInput>
+  connectOrCreate?: Prisma.QuotationCreateOrConnectWithoutVersionsInput
+  upsert?: Prisma.QuotationUpsertWithoutVersionsInput
+  connect?: Prisma.QuotationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.QuotationUpdateToOneWithWhereWithoutVersionsInput, Prisma.QuotationUpdateWithoutVersionsInput>, Prisma.QuotationUncheckedUpdateWithoutVersionsInput>
+}
+
+export type QuotationCreateNestedOneWithoutBuybackEventsInput = {
+  create?: Prisma.XOR<Prisma.QuotationCreateWithoutBuybackEventsInput, Prisma.QuotationUncheckedCreateWithoutBuybackEventsInput>
+  connectOrCreate?: Prisma.QuotationCreateOrConnectWithoutBuybackEventsInput
+  connect?: Prisma.QuotationWhereUniqueInput
+}
+
+export type QuotationUpdateOneRequiredWithoutBuybackEventsNestedInput = {
+  create?: Prisma.XOR<Prisma.QuotationCreateWithoutBuybackEventsInput, Prisma.QuotationUncheckedCreateWithoutBuybackEventsInput>
+  connectOrCreate?: Prisma.QuotationCreateOrConnectWithoutBuybackEventsInput
+  upsert?: Prisma.QuotationUpsertWithoutBuybackEventsInput
+  connect?: Prisma.QuotationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.QuotationUpdateToOneWithWhereWithoutBuybackEventsInput, Prisma.QuotationUpdateWithoutBuybackEventsInput>, Prisma.QuotationUncheckedUpdateWithoutBuybackEventsInput>
+}
+
 export type QuotationCreateNestedOneWithoutCommentsInput = {
   create?: Prisma.XOR<Prisma.QuotationCreateWithoutCommentsInput, Prisma.QuotationUncheckedCreateWithoutCommentsInput>
   connectOrCreate?: Prisma.QuotationCreateOrConnectWithoutCommentsInput
@@ -2483,6 +2525,8 @@ export type QuotationCreateWithoutCreatedByUserInput = {
   buybacks?: Prisma.QuotationBuybackItemCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalCreateNestedManyWithoutQuotationInput
@@ -2566,6 +2610,8 @@ export type QuotationUncheckedCreateWithoutCreatedByUserInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionUncheckedCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentUncheckedCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutQuotationInput
@@ -2659,6 +2705,8 @@ export type QuotationCreateWithoutSalespersonUserInput = {
   buybacks?: Prisma.QuotationBuybackItemCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalCreateNestedManyWithoutQuotationInput
@@ -2742,6 +2790,8 @@ export type QuotationUncheckedCreateWithoutSalespersonUserInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionUncheckedCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentUncheckedCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutQuotationInput
@@ -2835,6 +2885,8 @@ export type QuotationCreateWithoutApprovedByUserInput = {
   buybacks?: Prisma.QuotationBuybackItemCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalCreateNestedManyWithoutQuotationInput
@@ -2918,6 +2970,8 @@ export type QuotationUncheckedCreateWithoutApprovedByUserInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionUncheckedCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentUncheckedCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutQuotationInput
@@ -3135,6 +3189,8 @@ export type QuotationCreateWithoutCreatedByTechInput = {
   buybacks?: Prisma.QuotationBuybackItemCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalCreateNestedManyWithoutQuotationInput
@@ -3218,6 +3274,8 @@ export type QuotationUncheckedCreateWithoutCreatedByTechInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionUncheckedCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentUncheckedCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutQuotationInput
@@ -3327,6 +3385,8 @@ export type QuotationCreateWithoutBranchInput = {
   buybacks?: Prisma.QuotationBuybackItemCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalCreateNestedManyWithoutQuotationInput
@@ -3410,6 +3470,8 @@ export type QuotationUncheckedCreateWithoutBranchInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionUncheckedCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentUncheckedCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutQuotationInput
@@ -3519,6 +3581,8 @@ export type QuotationCreateWithoutCustomerInput = {
   buybacks?: Prisma.QuotationBuybackItemCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalCreateNestedManyWithoutQuotationInput
@@ -3602,6 +3666,8 @@ export type QuotationUncheckedCreateWithoutCustomerInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionUncheckedCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentUncheckedCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutQuotationInput
@@ -3711,6 +3777,8 @@ export type QuotationCreateWithoutRevisionsInput = {
   buybacks?: Prisma.QuotationBuybackItemCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalCreateNestedManyWithoutQuotationInput
@@ -3794,6 +3862,8 @@ export type QuotationUncheckedCreateWithoutRevisionsInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionUncheckedCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentUncheckedCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutQuotationInput
@@ -3882,6 +3952,8 @@ export type QuotationCreateWithoutRevisedFromInput = {
   buybacks?: Prisma.QuotationBuybackItemCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalCreateNestedManyWithoutQuotationInput
@@ -3965,6 +4037,8 @@ export type QuotationUncheckedCreateWithoutRevisedFromInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionUncheckedCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentUncheckedCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutQuotationInput
@@ -4069,6 +4143,8 @@ export type QuotationUpdateWithoutRevisionsInput = {
   buybacks?: Prisma.QuotationBuybackItemUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUpdateManyWithoutQuotationNestedInput
@@ -4152,6 +4228,8 @@ export type QuotationUncheckedUpdateWithoutRevisionsInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUncheckedUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUncheckedUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutQuotationNestedInput
@@ -4251,6 +4329,8 @@ export type QuotationCreateWithoutLineItemsInput = {
   buybacks?: Prisma.QuotationBuybackItemCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalCreateNestedManyWithoutQuotationInput
@@ -4334,6 +4414,8 @@ export type QuotationUncheckedCreateWithoutLineItemsInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionUncheckedCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentUncheckedCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutQuotationInput
@@ -4433,6 +4515,8 @@ export type QuotationUpdateWithoutLineItemsInput = {
   buybacks?: Prisma.QuotationBuybackItemUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUpdateManyWithoutQuotationNestedInput
@@ -4516,6 +4600,8 @@ export type QuotationUncheckedUpdateWithoutLineItemsInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUncheckedUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUncheckedUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutQuotationNestedInput
@@ -4599,6 +4685,8 @@ export type QuotationCreateWithoutStatusHistoryInput = {
   lineItems?: Prisma.QuotationLineItemCreateNestedManyWithoutQuotationInput
   buybacks?: Prisma.QuotationBuybackItemCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutQuotationInput
+  versions?: Prisma.QuotationVersionCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalCreateNestedManyWithoutQuotationInput
@@ -4682,6 +4770,8 @@ export type QuotationUncheckedCreateWithoutStatusHistoryInput = {
   lineItems?: Prisma.QuotationLineItemUncheckedCreateNestedManyWithoutQuotationInput
   buybacks?: Prisma.QuotationBuybackItemUncheckedCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutQuotationInput
+  versions?: Prisma.QuotationVersionUncheckedCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentUncheckedCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutQuotationInput
@@ -4781,6 +4871,8 @@ export type QuotationUpdateWithoutStatusHistoryInput = {
   lineItems?: Prisma.QuotationLineItemUpdateManyWithoutQuotationNestedInput
   buybacks?: Prisma.QuotationBuybackItemUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUpdateManyWithoutQuotationNestedInput
@@ -4864,6 +4956,720 @@ export type QuotationUncheckedUpdateWithoutStatusHistoryInput = {
   lineItems?: Prisma.QuotationLineItemUncheckedUpdateManyWithoutQuotationNestedInput
   buybacks?: Prisma.QuotationBuybackItemUncheckedUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUncheckedUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedUpdateManyWithoutQuotationNestedInput
+  comments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutQuotationNestedInput
+  attachments?: Prisma.QuotationAttachmentUncheckedUpdateManyWithoutQuotationNestedInput
+  approvals?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutQuotationNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutSourceQuotationNestedInput
+  customerPurchaseOrders?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutQuotationNestedInput
+  purchaseEnquiry?: Prisma.PurchaseEnquiryUncheckedUpdateOneWithoutSourceQuotationNestedInput
+}
+
+export type QuotationCreateWithoutVersionsInput = {
+  id?: string
+  quoteNo: string
+  status?: $Enums.QuotationStatus
+  issueDate: Date | string
+  validUntil: Date | string
+  subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  cgstAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sgstAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  igstAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  taxTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  grandTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  buybackTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  placeOfSupply?: string | null
+  isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
+  pricingMode?: string
+  combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  companyGstState?: string | null
+  companyGstin?: string | null
+  billingCompanyName?: string | null
+  billingContactName?: string | null
+  billingPhone?: string | null
+  billingAddress?: string | null
+  billingCity?: string | null
+  billingState?: string | null
+  billingPincode?: string | null
+  billingGstNumber?: string | null
+  shippingSameAsBilling?: boolean
+  shippingCompanyName?: string | null
+  shippingContactName?: string | null
+  shippingPhone?: string | null
+  shippingAddress?: string | null
+  shippingCity?: string | null
+  shippingState?: string | null
+  shippingPincode?: string | null
+  shippingGstNumber?: string | null
+  terms?: string | null
+  termsCategory?: string | null
+  notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
+  referenceNo?: string | null
+  currency?: string | null
+  approvedAt?: Date | string | null
+  sentAt?: Date | string | null
+  emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdByActorName?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  customer: Prisma.CustomerCreateNestedOneWithoutQuotationsInput
+  salespersonUser?: Prisma.UserCreateNestedOneWithoutSalesQuotationsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedQuotationsInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedQuotationsInput
+  createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedQuotationsInput
+  branch: Prisma.BranchCreateNestedOneWithoutQuotationsInput
+  revisedFrom?: Prisma.QuotationCreateNestedOneWithoutRevisionsInput
+  revisions?: Prisma.QuotationCreateNestedManyWithoutRevisedFromInput
+  lineItems?: Prisma.QuotationLineItemCreateNestedManyWithoutQuotationInput
+  buybacks?: Prisma.QuotationBuybackItemCreateNestedManyWithoutQuotationInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutQuotationInput
+  statusHistory?: Prisma.QuotationStatusHistoryCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventCreateNestedManyWithoutQuotationInput
+  comments?: Prisma.QuotationCommentCreateNestedManyWithoutQuotationInput
+  attachments?: Prisma.QuotationAttachmentCreateNestedManyWithoutQuotationInput
+  approvals?: Prisma.QuotationApprovalCreateNestedManyWithoutQuotationInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutSourceQuotationInput
+  customerPurchaseOrders?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutQuotationInput
+  purchaseEnquiry?: Prisma.PurchaseEnquiryCreateNestedOneWithoutSourceQuotationInput
+}
+
+export type QuotationUncheckedCreateWithoutVersionsInput = {
+  id?: string
+  quoteNo: string
+  customerId: string
+  status?: $Enums.QuotationStatus
+  issueDate: Date | string
+  validUntil: Date | string
+  subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  cgstAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sgstAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  igstAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  taxTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  grandTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  buybackTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  placeOfSupply?: string | null
+  isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
+  pricingMode?: string
+  combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  companyGstState?: string | null
+  companyGstin?: string | null
+  billingCompanyName?: string | null
+  billingContactName?: string | null
+  billingPhone?: string | null
+  billingAddress?: string | null
+  billingCity?: string | null
+  billingState?: string | null
+  billingPincode?: string | null
+  billingGstNumber?: string | null
+  shippingSameAsBilling?: boolean
+  shippingCompanyName?: string | null
+  shippingContactName?: string | null
+  shippingPhone?: string | null
+  shippingAddress?: string | null
+  shippingCity?: string | null
+  shippingState?: string | null
+  shippingPincode?: string | null
+  shippingGstNumber?: string | null
+  terms?: string | null
+  termsCategory?: string | null
+  notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
+  referenceNo?: string | null
+  currency?: string | null
+  salespersonUserId?: string | null
+  approvedAt?: Date | string | null
+  approvedByUserId?: string | null
+  sentAt?: Date | string | null
+  emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdByUserId?: string | null
+  createdByTechId?: string | null
+  createdByActorName?: string | null
+  branchId: string
+  revisedFromId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  revisions?: Prisma.QuotationUncheckedCreateNestedManyWithoutRevisedFromInput
+  lineItems?: Prisma.QuotationLineItemUncheckedCreateNestedManyWithoutQuotationInput
+  buybacks?: Prisma.QuotationBuybackItemUncheckedCreateNestedManyWithoutQuotationInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutQuotationInput
+  statusHistory?: Prisma.QuotationStatusHistoryUncheckedCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedCreateNestedManyWithoutQuotationInput
+  comments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutQuotationInput
+  attachments?: Prisma.QuotationAttachmentUncheckedCreateNestedManyWithoutQuotationInput
+  approvals?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutQuotationInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutSourceQuotationInput
+  customerPurchaseOrders?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutQuotationInput
+  purchaseEnquiry?: Prisma.PurchaseEnquiryUncheckedCreateNestedOneWithoutSourceQuotationInput
+}
+
+export type QuotationCreateOrConnectWithoutVersionsInput = {
+  where: Prisma.QuotationWhereUniqueInput
+  create: Prisma.XOR<Prisma.QuotationCreateWithoutVersionsInput, Prisma.QuotationUncheckedCreateWithoutVersionsInput>
+}
+
+export type QuotationUpsertWithoutVersionsInput = {
+  update: Prisma.XOR<Prisma.QuotationUpdateWithoutVersionsInput, Prisma.QuotationUncheckedUpdateWithoutVersionsInput>
+  create: Prisma.XOR<Prisma.QuotationCreateWithoutVersionsInput, Prisma.QuotationUncheckedCreateWithoutVersionsInput>
+  where?: Prisma.QuotationWhereInput
+}
+
+export type QuotationUpdateToOneWithWhereWithoutVersionsInput = {
+  where?: Prisma.QuotationWhereInput
+  data: Prisma.XOR<Prisma.QuotationUpdateWithoutVersionsInput, Prisma.QuotationUncheckedUpdateWithoutVersionsInput>
+}
+
+export type QuotationUpdateWithoutVersionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  quoteNo?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus
+  issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  cgstAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sgstAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  igstAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  taxTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  buybackTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
+  combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingSameAsBilling?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shippingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referenceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByActorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customer?: Prisma.CustomerUpdateOneRequiredWithoutQuotationsNestedInput
+  salespersonUser?: Prisma.UserUpdateOneWithoutSalesQuotationsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedQuotationsNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedQuotationsNestedInput
+  createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedQuotationsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutQuotationsNestedInput
+  revisedFrom?: Prisma.QuotationUpdateOneWithoutRevisionsNestedInput
+  revisions?: Prisma.QuotationUpdateManyWithoutRevisedFromNestedInput
+  lineItems?: Prisma.QuotationLineItemUpdateManyWithoutQuotationNestedInput
+  buybacks?: Prisma.QuotationBuybackItemUpdateManyWithoutQuotationNestedInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutQuotationNestedInput
+  statusHistory?: Prisma.QuotationStatusHistoryUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUpdateManyWithoutQuotationNestedInput
+  comments?: Prisma.QuotationCommentUpdateManyWithoutQuotationNestedInput
+  attachments?: Prisma.QuotationAttachmentUpdateManyWithoutQuotationNestedInput
+  approvals?: Prisma.QuotationApprovalUpdateManyWithoutQuotationNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutSourceQuotationNestedInput
+  customerPurchaseOrders?: Prisma.CustomerPurchaseOrderUpdateManyWithoutQuotationNestedInput
+  purchaseEnquiry?: Prisma.PurchaseEnquiryUpdateOneWithoutSourceQuotationNestedInput
+}
+
+export type QuotationUncheckedUpdateWithoutVersionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  quoteNo?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus
+  issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  cgstAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sgstAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  igstAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  taxTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  buybackTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
+  combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingSameAsBilling?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shippingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referenceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  salespersonUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByActorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  revisedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revisions?: Prisma.QuotationUncheckedUpdateManyWithoutRevisedFromNestedInput
+  lineItems?: Prisma.QuotationLineItemUncheckedUpdateManyWithoutQuotationNestedInput
+  buybacks?: Prisma.QuotationBuybackItemUncheckedUpdateManyWithoutQuotationNestedInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutQuotationNestedInput
+  statusHistory?: Prisma.QuotationStatusHistoryUncheckedUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedUpdateManyWithoutQuotationNestedInput
+  comments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutQuotationNestedInput
+  attachments?: Prisma.QuotationAttachmentUncheckedUpdateManyWithoutQuotationNestedInput
+  approvals?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutQuotationNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutSourceQuotationNestedInput
+  customerPurchaseOrders?: Prisma.CustomerPurchaseOrderUncheckedUpdateManyWithoutQuotationNestedInput
+  purchaseEnquiry?: Prisma.PurchaseEnquiryUncheckedUpdateOneWithoutSourceQuotationNestedInput
+}
+
+export type QuotationCreateWithoutBuybackEventsInput = {
+  id?: string
+  quoteNo: string
+  status?: $Enums.QuotationStatus
+  issueDate: Date | string
+  validUntil: Date | string
+  subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  cgstAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sgstAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  igstAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  taxTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  grandTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  buybackTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  placeOfSupply?: string | null
+  isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
+  pricingMode?: string
+  combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  companyGstState?: string | null
+  companyGstin?: string | null
+  billingCompanyName?: string | null
+  billingContactName?: string | null
+  billingPhone?: string | null
+  billingAddress?: string | null
+  billingCity?: string | null
+  billingState?: string | null
+  billingPincode?: string | null
+  billingGstNumber?: string | null
+  shippingSameAsBilling?: boolean
+  shippingCompanyName?: string | null
+  shippingContactName?: string | null
+  shippingPhone?: string | null
+  shippingAddress?: string | null
+  shippingCity?: string | null
+  shippingState?: string | null
+  shippingPincode?: string | null
+  shippingGstNumber?: string | null
+  terms?: string | null
+  termsCategory?: string | null
+  notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
+  referenceNo?: string | null
+  currency?: string | null
+  approvedAt?: Date | string | null
+  sentAt?: Date | string | null
+  emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdByActorName?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  customer: Prisma.CustomerCreateNestedOneWithoutQuotationsInput
+  salespersonUser?: Prisma.UserCreateNestedOneWithoutSalesQuotationsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedQuotationsInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedQuotationsInput
+  createdByTech?: Prisma.TechnicianCreateNestedOneWithoutCreatedQuotationsInput
+  branch: Prisma.BranchCreateNestedOneWithoutQuotationsInput
+  revisedFrom?: Prisma.QuotationCreateNestedOneWithoutRevisionsInput
+  revisions?: Prisma.QuotationCreateNestedManyWithoutRevisedFromInput
+  lineItems?: Prisma.QuotationLineItemCreateNestedManyWithoutQuotationInput
+  buybacks?: Prisma.QuotationBuybackItemCreateNestedManyWithoutQuotationInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutQuotationInput
+  statusHistory?: Prisma.QuotationStatusHistoryCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionCreateNestedManyWithoutQuotationInput
+  comments?: Prisma.QuotationCommentCreateNestedManyWithoutQuotationInput
+  attachments?: Prisma.QuotationAttachmentCreateNestedManyWithoutQuotationInput
+  approvals?: Prisma.QuotationApprovalCreateNestedManyWithoutQuotationInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutSourceQuotationInput
+  customerPurchaseOrders?: Prisma.CustomerPurchaseOrderCreateNestedManyWithoutQuotationInput
+  purchaseEnquiry?: Prisma.PurchaseEnquiryCreateNestedOneWithoutSourceQuotationInput
+}
+
+export type QuotationUncheckedCreateWithoutBuybackEventsInput = {
+  id?: string
+  quoteNo: string
+  customerId: string
+  status?: $Enums.QuotationStatus
+  issueDate: Date | string
+  validUntil: Date | string
+  subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  cgstAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sgstAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  igstAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  taxTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  grandTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  buybackTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  placeOfSupply?: string | null
+  isInterState?: boolean
+  gstEnabled?: boolean
+  showSkuHsn?: boolean
+  showUom?: boolean
+  showDiscount?: boolean
+  pricingMode?: string
+  combinedProductTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  companyGstState?: string | null
+  companyGstin?: string | null
+  billingCompanyName?: string | null
+  billingContactName?: string | null
+  billingPhone?: string | null
+  billingAddress?: string | null
+  billingCity?: string | null
+  billingState?: string | null
+  billingPincode?: string | null
+  billingGstNumber?: string | null
+  shippingSameAsBilling?: boolean
+  shippingCompanyName?: string | null
+  shippingContactName?: string | null
+  shippingPhone?: string | null
+  shippingAddress?: string | null
+  shippingCity?: string | null
+  shippingState?: string | null
+  shippingPincode?: string | null
+  shippingGstNumber?: string | null
+  terms?: string | null
+  termsCategory?: string | null
+  notes?: string | null
+  fromName?: string | null
+  fromTitle?: string | null
+  fromPhone?: string | null
+  fromEmail?: string | null
+  referenceNo?: string | null
+  currency?: string | null
+  salespersonUserId?: string | null
+  approvedAt?: Date | string | null
+  approvedByUserId?: string | null
+  sentAt?: Date | string | null
+  emailSentTo?: string | null
+  completedAt?: Date | string | null
+  nextFollowUpAt?: Date | string | null
+  closeReason?: $Enums.QuotationCloseReason | null
+  closeReasonNote?: string | null
+  closedAt?: Date | string | null
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdByUserId?: string | null
+  createdByTechId?: string | null
+  createdByActorName?: string | null
+  branchId: string
+  revisedFromId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  revisions?: Prisma.QuotationUncheckedCreateNestedManyWithoutRevisedFromInput
+  lineItems?: Prisma.QuotationLineItemUncheckedCreateNestedManyWithoutQuotationInput
+  buybacks?: Prisma.QuotationBuybackItemUncheckedCreateNestedManyWithoutQuotationInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutQuotationInput
+  statusHistory?: Prisma.QuotationStatusHistoryUncheckedCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionUncheckedCreateNestedManyWithoutQuotationInput
+  comments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutQuotationInput
+  attachments?: Prisma.QuotationAttachmentUncheckedCreateNestedManyWithoutQuotationInput
+  approvals?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutQuotationInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutSourceQuotationInput
+  customerPurchaseOrders?: Prisma.CustomerPurchaseOrderUncheckedCreateNestedManyWithoutQuotationInput
+  purchaseEnquiry?: Prisma.PurchaseEnquiryUncheckedCreateNestedOneWithoutSourceQuotationInput
+}
+
+export type QuotationCreateOrConnectWithoutBuybackEventsInput = {
+  where: Prisma.QuotationWhereUniqueInput
+  create: Prisma.XOR<Prisma.QuotationCreateWithoutBuybackEventsInput, Prisma.QuotationUncheckedCreateWithoutBuybackEventsInput>
+}
+
+export type QuotationUpsertWithoutBuybackEventsInput = {
+  update: Prisma.XOR<Prisma.QuotationUpdateWithoutBuybackEventsInput, Prisma.QuotationUncheckedUpdateWithoutBuybackEventsInput>
+  create: Prisma.XOR<Prisma.QuotationCreateWithoutBuybackEventsInput, Prisma.QuotationUncheckedCreateWithoutBuybackEventsInput>
+  where?: Prisma.QuotationWhereInput
+}
+
+export type QuotationUpdateToOneWithWhereWithoutBuybackEventsInput = {
+  where?: Prisma.QuotationWhereInput
+  data: Prisma.XOR<Prisma.QuotationUpdateWithoutBuybackEventsInput, Prisma.QuotationUncheckedUpdateWithoutBuybackEventsInput>
+}
+
+export type QuotationUpdateWithoutBuybackEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  quoteNo?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus
+  issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  cgstAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sgstAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  igstAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  taxTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  buybackTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
+  combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingSameAsBilling?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shippingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referenceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByActorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customer?: Prisma.CustomerUpdateOneRequiredWithoutQuotationsNestedInput
+  salespersonUser?: Prisma.UserUpdateOneWithoutSalesQuotationsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedQuotationsNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedQuotationsNestedInput
+  createdByTech?: Prisma.TechnicianUpdateOneWithoutCreatedQuotationsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutQuotationsNestedInput
+  revisedFrom?: Prisma.QuotationUpdateOneWithoutRevisionsNestedInput
+  revisions?: Prisma.QuotationUpdateManyWithoutRevisedFromNestedInput
+  lineItems?: Prisma.QuotationLineItemUpdateManyWithoutQuotationNestedInput
+  buybacks?: Prisma.QuotationBuybackItemUpdateManyWithoutQuotationNestedInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutQuotationNestedInput
+  statusHistory?: Prisma.QuotationStatusHistoryUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUpdateManyWithoutQuotationNestedInput
+  comments?: Prisma.QuotationCommentUpdateManyWithoutQuotationNestedInput
+  attachments?: Prisma.QuotationAttachmentUpdateManyWithoutQuotationNestedInput
+  approvals?: Prisma.QuotationApprovalUpdateManyWithoutQuotationNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutSourceQuotationNestedInput
+  customerPurchaseOrders?: Prisma.CustomerPurchaseOrderUpdateManyWithoutQuotationNestedInput
+  purchaseEnquiry?: Prisma.PurchaseEnquiryUpdateOneWithoutSourceQuotationNestedInput
+}
+
+export type QuotationUncheckedUpdateWithoutBuybackEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  quoteNo?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus
+  issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  cgstAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sgstAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  igstAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  taxTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  buybackTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  placeOfSupply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isInterState?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSkuHsn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showUom?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showDiscount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pricingMode?: Prisma.StringFieldUpdateOperationsInput | string
+  combinedProductTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  companyGstState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingSameAsBilling?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shippingCompanyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingGstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  terms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referenceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  salespersonUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextFollowUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closeReason?: Prisma.NullableEnumQuotationCloseReasonFieldUpdateOperationsInput | $Enums.QuotationCloseReason | null
+  closeReasonNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByTechId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByActorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  revisedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revisions?: Prisma.QuotationUncheckedUpdateManyWithoutRevisedFromNestedInput
+  lineItems?: Prisma.QuotationLineItemUncheckedUpdateManyWithoutQuotationNestedInput
+  buybacks?: Prisma.QuotationBuybackItemUncheckedUpdateManyWithoutQuotationNestedInput
+  buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutQuotationNestedInput
+  statusHistory?: Prisma.QuotationStatusHistoryUncheckedUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUncheckedUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUncheckedUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutQuotationNestedInput
@@ -4948,6 +5754,8 @@ export type QuotationCreateWithoutCommentsInput = {
   buybacks?: Prisma.QuotationBuybackItemCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalCreateNestedManyWithoutQuotationInput
   purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutSourceQuotationInput
@@ -5031,6 +5839,8 @@ export type QuotationUncheckedCreateWithoutCommentsInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionUncheckedCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentUncheckedCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutQuotationInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutSourceQuotationInput
@@ -5130,6 +5940,8 @@ export type QuotationUpdateWithoutCommentsInput = {
   buybacks?: Prisma.QuotationBuybackItemUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUpdateManyWithoutQuotationNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutSourceQuotationNestedInput
@@ -5213,6 +6025,8 @@ export type QuotationUncheckedUpdateWithoutCommentsInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUncheckedUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUncheckedUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutQuotationNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutSourceQuotationNestedInput
@@ -5296,6 +6110,8 @@ export type QuotationCreateWithoutAttachmentsInput = {
   buybacks?: Prisma.QuotationBuybackItemCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalCreateNestedManyWithoutQuotationInput
   purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutSourceQuotationInput
@@ -5379,6 +6195,8 @@ export type QuotationUncheckedCreateWithoutAttachmentsInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionUncheckedCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutQuotationInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutSourceQuotationInput
@@ -5478,6 +6296,8 @@ export type QuotationUpdateWithoutAttachmentsInput = {
   buybacks?: Prisma.QuotationBuybackItemUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUpdateManyWithoutQuotationNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutSourceQuotationNestedInput
@@ -5561,6 +6381,8 @@ export type QuotationUncheckedUpdateWithoutAttachmentsInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUncheckedUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutQuotationNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutSourceQuotationNestedInput
@@ -5644,6 +6466,8 @@ export type QuotationCreateWithoutApprovalsInput = {
   buybacks?: Prisma.QuotationBuybackItemCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentCreateNestedManyWithoutQuotationInput
   purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutSourceQuotationInput
@@ -5727,6 +6551,8 @@ export type QuotationUncheckedCreateWithoutApprovalsInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionUncheckedCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentUncheckedCreateNestedManyWithoutQuotationInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutSourceQuotationInput
@@ -5826,6 +6652,8 @@ export type QuotationUpdateWithoutApprovalsInput = {
   buybacks?: Prisma.QuotationBuybackItemUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUpdateManyWithoutQuotationNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutSourceQuotationNestedInput
@@ -5909,6 +6737,8 @@ export type QuotationUncheckedUpdateWithoutApprovalsInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUncheckedUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUncheckedUpdateManyWithoutQuotationNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutSourceQuotationNestedInput
@@ -5992,6 +6822,8 @@ export type QuotationCreateWithoutPurchaseOrdersInput = {
   buybacks?: Prisma.QuotationBuybackItemCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalCreateNestedManyWithoutQuotationInput
@@ -6075,6 +6907,8 @@ export type QuotationUncheckedCreateWithoutPurchaseOrdersInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionUncheckedCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentUncheckedCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutQuotationInput
@@ -6174,6 +7008,8 @@ export type QuotationUpdateWithoutPurchaseOrdersInput = {
   buybacks?: Prisma.QuotationBuybackItemUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUpdateManyWithoutQuotationNestedInput
@@ -6257,6 +7093,8 @@ export type QuotationUncheckedUpdateWithoutPurchaseOrdersInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUncheckedUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUncheckedUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutQuotationNestedInput
@@ -6340,6 +7178,8 @@ export type QuotationCreateWithoutPurchaseEnquiryInput = {
   buybacks?: Prisma.QuotationBuybackItemCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalCreateNestedManyWithoutQuotationInput
@@ -6423,6 +7263,8 @@ export type QuotationUncheckedCreateWithoutPurchaseEnquiryInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionUncheckedCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentUncheckedCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutQuotationInput
@@ -6522,6 +7364,8 @@ export type QuotationUpdateWithoutPurchaseEnquiryInput = {
   buybacks?: Prisma.QuotationBuybackItemUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUpdateManyWithoutQuotationNestedInput
@@ -6605,6 +7449,8 @@ export type QuotationUncheckedUpdateWithoutPurchaseEnquiryInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUncheckedUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUncheckedUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutQuotationNestedInput
@@ -6688,6 +7534,8 @@ export type QuotationCreateWithoutCustomerPurchaseOrdersInput = {
   buybacks?: Prisma.QuotationBuybackItemCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalCreateNestedManyWithoutQuotationInput
@@ -6771,6 +7619,8 @@ export type QuotationUncheckedCreateWithoutCustomerPurchaseOrdersInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionUncheckedCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentUncheckedCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutQuotationInput
@@ -6870,6 +7720,8 @@ export type QuotationUpdateWithoutCustomerPurchaseOrdersInput = {
   buybacks?: Prisma.QuotationBuybackItemUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUpdateManyWithoutQuotationNestedInput
@@ -6953,6 +7805,8 @@ export type QuotationUncheckedUpdateWithoutCustomerPurchaseOrdersInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUncheckedUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUncheckedUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutQuotationNestedInput
@@ -7035,6 +7889,8 @@ export type QuotationCreateWithoutBuybacksInput = {
   lineItems?: Prisma.QuotationLineItemCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalCreateNestedManyWithoutQuotationInput
@@ -7118,6 +7974,8 @@ export type QuotationUncheckedCreateWithoutBuybacksInput = {
   lineItems?: Prisma.QuotationLineItemUncheckedCreateNestedManyWithoutQuotationInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedCreateNestedOneWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionUncheckedCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentUncheckedCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutQuotationInput
@@ -7217,6 +8075,8 @@ export type QuotationUpdateWithoutBuybacksInput = {
   lineItems?: Prisma.QuotationLineItemUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUpdateManyWithoutQuotationNestedInput
@@ -7300,6 +8160,8 @@ export type QuotationUncheckedUpdateWithoutBuybacksInput = {
   lineItems?: Prisma.QuotationLineItemUncheckedUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUncheckedUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUncheckedUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutQuotationNestedInput
@@ -7383,6 +8245,8 @@ export type QuotationCreateWithoutBuybackAllocationInput = {
   lineItems?: Prisma.QuotationLineItemCreateNestedManyWithoutQuotationInput
   buybacks?: Prisma.QuotationBuybackItemCreateNestedManyWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalCreateNestedManyWithoutQuotationInput
@@ -7466,6 +8330,8 @@ export type QuotationUncheckedCreateWithoutBuybackAllocationInput = {
   lineItems?: Prisma.QuotationLineItemUncheckedCreateNestedManyWithoutQuotationInput
   buybacks?: Prisma.QuotationBuybackItemUncheckedCreateNestedManyWithoutQuotationInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedCreateNestedManyWithoutQuotationInput
+  versions?: Prisma.QuotationVersionUncheckedCreateNestedManyWithoutQuotationInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedCreateNestedManyWithoutQuotationInput
   comments?: Prisma.QuotationCommentUncheckedCreateNestedManyWithoutQuotationInput
   attachments?: Prisma.QuotationAttachmentUncheckedCreateNestedManyWithoutQuotationInput
   approvals?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutQuotationInput
@@ -7565,6 +8431,8 @@ export type QuotationUpdateWithoutBuybackAllocationInput = {
   lineItems?: Prisma.QuotationLineItemUpdateManyWithoutQuotationNestedInput
   buybacks?: Prisma.QuotationBuybackItemUpdateManyWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUpdateManyWithoutQuotationNestedInput
@@ -7648,6 +8516,8 @@ export type QuotationUncheckedUpdateWithoutBuybackAllocationInput = {
   lineItems?: Prisma.QuotationLineItemUncheckedUpdateManyWithoutQuotationNestedInput
   buybacks?: Prisma.QuotationBuybackItemUncheckedUpdateManyWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUncheckedUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUncheckedUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutQuotationNestedInput
@@ -7947,6 +8817,8 @@ export type QuotationUpdateWithoutCreatedByUserInput = {
   buybacks?: Prisma.QuotationBuybackItemUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUpdateManyWithoutQuotationNestedInput
@@ -8030,6 +8902,8 @@ export type QuotationUncheckedUpdateWithoutCreatedByUserInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUncheckedUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUncheckedUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutQuotationNestedInput
@@ -8185,6 +9059,8 @@ export type QuotationUpdateWithoutSalespersonUserInput = {
   buybacks?: Prisma.QuotationBuybackItemUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUpdateManyWithoutQuotationNestedInput
@@ -8268,6 +9144,8 @@ export type QuotationUncheckedUpdateWithoutSalespersonUserInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUncheckedUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUncheckedUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutQuotationNestedInput
@@ -8423,6 +9301,8 @@ export type QuotationUpdateWithoutApprovedByUserInput = {
   buybacks?: Prisma.QuotationBuybackItemUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUpdateManyWithoutQuotationNestedInput
@@ -8506,6 +9386,8 @@ export type QuotationUncheckedUpdateWithoutApprovedByUserInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUncheckedUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUncheckedUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutQuotationNestedInput
@@ -8733,6 +9615,8 @@ export type QuotationUpdateWithoutCreatedByTechInput = {
   buybacks?: Prisma.QuotationBuybackItemUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUpdateManyWithoutQuotationNestedInput
@@ -8816,6 +9700,8 @@ export type QuotationUncheckedUpdateWithoutCreatedByTechInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUncheckedUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUncheckedUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutQuotationNestedInput
@@ -9043,6 +9929,8 @@ export type QuotationUpdateWithoutBranchInput = {
   buybacks?: Prisma.QuotationBuybackItemUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUpdateManyWithoutQuotationNestedInput
@@ -9126,6 +10014,8 @@ export type QuotationUncheckedUpdateWithoutBranchInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUncheckedUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUncheckedUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutQuotationNestedInput
@@ -9353,6 +10243,8 @@ export type QuotationUpdateWithoutCustomerInput = {
   buybacks?: Prisma.QuotationBuybackItemUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUpdateManyWithoutQuotationNestedInput
@@ -9436,6 +10328,8 @@ export type QuotationUncheckedUpdateWithoutCustomerInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUncheckedUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUncheckedUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutQuotationNestedInput
@@ -9663,6 +10557,8 @@ export type QuotationUpdateWithoutRevisedFromInput = {
   buybacks?: Prisma.QuotationBuybackItemUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUpdateManyWithoutQuotationNestedInput
@@ -9746,6 +10642,8 @@ export type QuotationUncheckedUpdateWithoutRevisedFromInput = {
   buybacks?: Prisma.QuotationBuybackItemUncheckedUpdateManyWithoutQuotationNestedInput
   buybackAllocation?: Prisma.QuotationBuybackAllocationUncheckedUpdateOneWithoutQuotationNestedInput
   statusHistory?: Prisma.QuotationStatusHistoryUncheckedUpdateManyWithoutQuotationNestedInput
+  versions?: Prisma.QuotationVersionUncheckedUpdateManyWithoutQuotationNestedInput
+  buybackEvents?: Prisma.QuotationBuybackEventUncheckedUpdateManyWithoutQuotationNestedInput
   comments?: Prisma.QuotationCommentUncheckedUpdateManyWithoutQuotationNestedInput
   attachments?: Prisma.QuotationAttachmentUncheckedUpdateManyWithoutQuotationNestedInput
   approvals?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutQuotationNestedInput
@@ -9836,6 +10734,8 @@ export type QuotationCountOutputType = {
   lineItems: number
   buybacks: number
   statusHistory: number
+  versions: number
+  buybackEvents: number
   comments: number
   attachments: number
   approvals: number
@@ -9848,6 +10748,8 @@ export type QuotationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensi
   lineItems?: boolean | QuotationCountOutputTypeCountLineItemsArgs
   buybacks?: boolean | QuotationCountOutputTypeCountBuybacksArgs
   statusHistory?: boolean | QuotationCountOutputTypeCountStatusHistoryArgs
+  versions?: boolean | QuotationCountOutputTypeCountVersionsArgs
+  buybackEvents?: boolean | QuotationCountOutputTypeCountBuybackEventsArgs
   comments?: boolean | QuotationCountOutputTypeCountCommentsArgs
   attachments?: boolean | QuotationCountOutputTypeCountAttachmentsArgs
   approvals?: boolean | QuotationCountOutputTypeCountApprovalsArgs
@@ -9891,6 +10793,20 @@ export type QuotationCountOutputTypeCountBuybacksArgs<ExtArgs extends runtime.Ty
  */
 export type QuotationCountOutputTypeCountStatusHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.QuotationStatusHistoryWhereInput
+}
+
+/**
+ * QuotationCountOutputType without action
+ */
+export type QuotationCountOutputTypeCountVersionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.QuotationVersionWhereInput
+}
+
+/**
+ * QuotationCountOutputType without action
+ */
+export type QuotationCountOutputTypeCountBuybackEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.QuotationBuybackEventWhereInput
 }
 
 /**
@@ -10012,6 +10928,8 @@ export type QuotationSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   buybacks?: boolean | Prisma.Quotation$buybacksArgs<ExtArgs>
   buybackAllocation?: boolean | Prisma.Quotation$buybackAllocationArgs<ExtArgs>
   statusHistory?: boolean | Prisma.Quotation$statusHistoryArgs<ExtArgs>
+  versions?: boolean | Prisma.Quotation$versionsArgs<ExtArgs>
+  buybackEvents?: boolean | Prisma.Quotation$buybackEventsArgs<ExtArgs>
   comments?: boolean | Prisma.Quotation$commentsArgs<ExtArgs>
   attachments?: boolean | Prisma.Quotation$attachmentsArgs<ExtArgs>
   approvals?: boolean | Prisma.Quotation$approvalsArgs<ExtArgs>
@@ -10268,6 +11186,8 @@ export type QuotationInclude<ExtArgs extends runtime.Types.Extensions.InternalAr
   buybacks?: boolean | Prisma.Quotation$buybacksArgs<ExtArgs>
   buybackAllocation?: boolean | Prisma.Quotation$buybackAllocationArgs<ExtArgs>
   statusHistory?: boolean | Prisma.Quotation$statusHistoryArgs<ExtArgs>
+  versions?: boolean | Prisma.Quotation$versionsArgs<ExtArgs>
+  buybackEvents?: boolean | Prisma.Quotation$buybackEventsArgs<ExtArgs>
   comments?: boolean | Prisma.Quotation$commentsArgs<ExtArgs>
   attachments?: boolean | Prisma.Quotation$attachmentsArgs<ExtArgs>
   approvals?: boolean | Prisma.Quotation$approvalsArgs<ExtArgs>
@@ -10310,6 +11230,8 @@ export type $QuotationPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     buybacks: Prisma.$QuotationBuybackItemPayload<ExtArgs>[]
     buybackAllocation: Prisma.$QuotationBuybackAllocationPayload<ExtArgs> | null
     statusHistory: Prisma.$QuotationStatusHistoryPayload<ExtArgs>[]
+    versions: Prisma.$QuotationVersionPayload<ExtArgs>[]
+    buybackEvents: Prisma.$QuotationBuybackEventPayload<ExtArgs>[]
     comments: Prisma.$QuotationCommentPayload<ExtArgs>[]
     attachments: Prisma.$QuotationAttachmentPayload<ExtArgs>[]
     approvals: Prisma.$QuotationApprovalPayload<ExtArgs>[]
@@ -10818,6 +11740,8 @@ export interface Prisma__QuotationClient<T, Null = never, ExtArgs extends runtim
   buybacks<T extends Prisma.Quotation$buybacksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Quotation$buybacksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuotationBuybackItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   buybackAllocation<T extends Prisma.Quotation$buybackAllocationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Quotation$buybackAllocationArgs<ExtArgs>>): Prisma.Prisma__QuotationBuybackAllocationClient<runtime.Types.Result.GetResult<Prisma.$QuotationBuybackAllocationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   statusHistory<T extends Prisma.Quotation$statusHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Quotation$statusHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuotationStatusHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  versions<T extends Prisma.Quotation$versionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Quotation$versionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuotationVersionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  buybackEvents<T extends Prisma.Quotation$buybackEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Quotation$buybackEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuotationBuybackEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   comments<T extends Prisma.Quotation$commentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Quotation$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuotationCommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   attachments<T extends Prisma.Quotation$attachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Quotation$attachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuotationAttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   approvals<T extends Prisma.Quotation$approvalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Quotation$approvalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuotationApprovalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -11531,6 +12455,54 @@ export type Quotation$statusHistoryArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.QuotationStatusHistoryScalarFieldEnum | Prisma.QuotationStatusHistoryScalarFieldEnum[]
+}
+
+/**
+ * Quotation.versions
+ */
+export type Quotation$versionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the QuotationVersion
+   */
+  select?: Prisma.QuotationVersionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the QuotationVersion
+   */
+  omit?: Prisma.QuotationVersionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QuotationVersionInclude<ExtArgs> | null
+  where?: Prisma.QuotationVersionWhereInput
+  orderBy?: Prisma.QuotationVersionOrderByWithRelationInput | Prisma.QuotationVersionOrderByWithRelationInput[]
+  cursor?: Prisma.QuotationVersionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.QuotationVersionScalarFieldEnum | Prisma.QuotationVersionScalarFieldEnum[]
+}
+
+/**
+ * Quotation.buybackEvents
+ */
+export type Quotation$buybackEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the QuotationBuybackEvent
+   */
+  select?: Prisma.QuotationBuybackEventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the QuotationBuybackEvent
+   */
+  omit?: Prisma.QuotationBuybackEventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QuotationBuybackEventInclude<ExtArgs> | null
+  where?: Prisma.QuotationBuybackEventWhereInput
+  orderBy?: Prisma.QuotationBuybackEventOrderByWithRelationInput | Prisma.QuotationBuybackEventOrderByWithRelationInput[]
+  cursor?: Prisma.QuotationBuybackEventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.QuotationBuybackEventScalarFieldEnum | Prisma.QuotationBuybackEventScalarFieldEnum[]
 }
 
 /**
